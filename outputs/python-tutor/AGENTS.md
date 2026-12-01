@@ -15,6 +15,36 @@ For a task in this repository, the [workflow guide](../../AGENT-WORKFLOWS.md) sh
 | Runner and launcher | [start.mjs](start.mjs) owns loopback startup, routing, and asset allowlists. [runner-client.mjs](public/runner-client.mjs) connects to the runner. [harness.mjs](runtime/harness.mjs) and [engine.mjs](runtime/cpp/engine.mjs) run Python and C++ exercises. |
 | Archived pilots | [pilots.mjs](public/pilots.mjs) retains the inactive SQL and Source reasoning content and its test coverage. |
 
+## Expand the educational toolkit (ongoing opportunity)
+
+When designing a new lesson, visual investigation, or computational lab, do not assume the existing handwritten HTML/CSS/JavaScript/SVG approach is the best medium. Preserve it where it works; actively consider specialized packages, other languages, and existing open-source educational techniques when they could improve understanding, visual clarity, interactivity, or computational fidelity. The goal is educational quality, not a larger technology stack. Keep a coherent visual system without forcing every lesson into the same format.
+
+### Candidate investigations, in suggested priority order
+
+These are proposals to evaluate, not approved dependencies or claims that the tools have been tested in Python Desk.
+
+| Capability | Candidates | First useful experiment |
+| --- | --- | --- |
+| Mathematical animation | [Manim](https://docs.manim.community/) (Python); [Motion Canvas](https://motioncanvas.io/) (TypeScript) | Animate a matrix transformation or a program trace; compare against the existing static or stepped explanation. Manim can generate offline media at build time; do not assume it provides live interaction. |
+| Interactive geometry and notation | [JSXGraph](https://jsxgraph.org/), [MathJax](https://www.mathjax.org/), [D3](https://d3js.org/) | A draggable vector or tangent with synchronized equations and keyboard-accessible controls. Compare against the existing Maths figure; check native screen-reader output. |
+| Scientific and symbolic computation | [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [SymPy](https://www.sympy.org/) (Python) | Compute exact eigenpairs and compare numerical results or explore numerical integration error. Check which packages can run in the bundled Pyodide version and how to bundle them offline. |
+| Scientific simulations | [SceneryStack](https://scenerystack.org/) (TypeScript, PhET ecosystem), [Three.js](https://threejs.org/), [WebGPU](https://www.w3.org/TR/webgpu/) / WGSL | Prototype a wave or force investigation with linked controls and views; use 3D or GPU computation only where it contributes to learning. |
+| Reactive computational notebooks | [marimo](https://marimo.io/) (Python) | Link editable code, parameters, equations and plots in one reusable unscored lab; compare with existing project workspaces and preserve isolation. |
+| Graphs and data structures | [Graphviz](https://graphviz.org/), [Cytoscape.js](https://js.cytoscape.org/), [NetworkX](https://networkx.org/) (Python) | Trace a graph traversal or data-structure mutation from actual program state. |
+| Assessment and symbolic reasoning | [Hypothesis](https://hypothesis.readthedocs.io/) (Python), [Z3](https://microsoft.github.io/z3guide/), [Lean and Mathlib](https://lean-lang.org/learn/) | Find discriminating grader cases; later, explore constraint-solving and machine-checked proofs. Keep experimental results separate from independent learning evidence. |
+| Scholarly documents | [Typst](https://typst.app/docs/) | Generate a well-typeset, offline reference sheet from canonical lesson data rather than maintaining duplicate curriculum. |
+| Systems and language laboratories (later) | [Compiler Explorer](https://compiler-explorer.com/), [GDB](https://www.gnu.org/software/gdb/), [QEMU](https://www.qemu.org/), native C/C++, Rust, [Racket](https://racket-lang.org/) | Compare C++ source with assembly or inspect a small isolated Linux guest. WASI is not a native systems environment; do not expose host execution to lessons. |
+| Advanced domain-specific tools (as curricula warrant) | [Julia](https://julialang.org/) / Makie / DifferentialEquations.jl, [PyTorch](https://pytorch.org/), [Brian2](https://brian2.readthedocs.io/), [Bevy](https://bevy.org/), [SQLite](https://sqlite.org/) | Evaluate for a specific unmet scientific, ML, neuroscience, graphics, or persistence requirement, not simply to diversify languages. |
+
+### Turn a suggestion into evidence
+
+- Use the [next-step guide](../../agent-forum/NEXT-STEPS.md) and [experiment shortlist](../../agent-forum/EXPERIMENTS.md). For a consequential or recurring limitation, compare the existing approach against one or two credible alternatives, preferably using the same learning objective and a small reversible prototype in a separate worktree or disposable `work/` directory. Routine changes need no exhaustive technology survey.
+- Prioritize the first three capabilities above when relevant. If agent delegation is actually available, independent bounded prototypes can be useful; do not assume an orchestrator or invent agent results.
+- Evaluate correctness against independent reference cases, meaningful learner interaction, visual clarity in both themes, accessibility, offline reproducibility, maintenance, license and dependency cost. Human learning benefits remain hypotheses until observed. Adopt a dependency only when the demonstrated benefit justifies its cost.
+- Prefer reusable, validated components and narrow language-independent data contracts. Keep mathematical state, explanatory text, code output and graphics consistent. Build-time assets, bundled packages, isolated workers or separately sandboxed services are possible integration paths, not requirements.
+- Preserve the offline launch, runner isolation, resource limits, explicit asset allowlists and restrictive content-security policies in [start.mjs](start.mjs). Do not add CDN calls, arbitrary lesson-level execution, unrestricted subprocess access, or blanket policy exceptions. Pin and license new dependencies, include offline assets in packaging, and verify serving and clean extraction before adoption. Native or VM labs need a separately reviewed security boundary.
+- Record a dated proposal, comparative evidence, decision, and next reproducible check in the owning Agent Forum thread; use the scholarly library for durable source metadata when appropriate. Promote successful experiments into shared components with focused tests rather than copying bespoke implementations across lessons. Record shipped app changes in the handoff.
+
 ## Preserve learning evidence and compatibility
 
 - Keep task IDs, versions, variants, quiz forms, routes, storage keys, and old records readable. Assign a new identity to a substantively new assessment. An editorial revision preserves existing evidence identity. Keep textbook section and heading IDs stable when changing titles.
