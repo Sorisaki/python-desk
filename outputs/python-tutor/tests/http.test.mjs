@@ -45,6 +45,12 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     assert.match(courseMenu, /value="\/math#learn\/math-unit-calculus@1">Numerical Calculus/)
     assert.match(courseMenu, /value="\/physics#learn">Physics/)
     assert.doesNotMatch(courseMenu, /Source reasoning|>SQL</)
+    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap.css', 'text/css']]) {
+      const response = await fetch(app + '/' + asset, { method: 'HEAD' })
+      assert.equal(response.status, 200)
+      assert.ok(response.headers.get('content-type').startsWith(mime))
+      assert.equal((await fetch(sandbox + '/' + asset, { method: 'HEAD' })).status, 404)
+    }
     assert.equal((await fetch(app + '/physics')).status, 200)
     for (const module of ['course', 'motion', 'forces', 'conservation', 'equilibrium', 'routes', 'ui', 'study',
       'wave-motion', 'wave-interference', 'electric-fields', 'circuits', 'magnetic-fields', 'induction', 'model-notes', 'visuals', 'visual-ui']) {

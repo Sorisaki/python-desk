@@ -22,6 +22,14 @@ For a task in this repository, the [workflow guide](../../AGENT-WORKFLOWS.md) sh
 - Reuse the isolated runners and graders. Give new coding checks a runnable reference and fixtures for a plausible mistake and a correct alternative. Map each quiz item to the objective it measures.
 - Keep projects, worked examples, guided attempts, and retakes separate from independent evidence. Three distinct delayed tasks cover the default review cycle. Use canonical readiness and exact return links when adding cross-course work.
 
+## Extend the Knowledge constellation
+
+- [roadmap-graph.mjs](public/roadmap-graph.mjs) reads the assembled tracks and Maths strands. Units and lesson search follow existing identifiers and versioned routes. The two featured Python units are aliases for real units. New lessons appear in course details and search automatically. A newly registered course receives a fallback anchor until it merits an editorial position.
+- Keep positions stable. Use the editorial anchors to group models, programming, algorithms, and systems. The SVG shows courses, a few featured units, and planned areas at a glance. Course and unit views carry the detailed lesson sequence. Maintain the same destinations and status text in the Index.
+- Use `contains` for course membership, `related` for shared ideas, `preparation` for helpful background, and `specialization` for optional branches. Give every added connection a concrete teaching rationale. Cite the [systems curriculum plan](../../research/python-desk-systems-knowledge-map.md) for planned areas and use live unit or lesson IDs for shipped material. Strict application eligibility comes from `applicationReadiness` in [math-model.mjs](public/math-model.mjs).
+- Read versioned checkpoint, position, and quiz records through [learn-model.mjs](public/learn-model.mjs). A sequence completes when every listed chapter resolves, every checkpoint has a response, and each current quiz form has a submission. Report verified answers and first scores separately. Use a quiet outline animation on a newly complete map node and a persistent symbol and status label. Honor reduced motion and preserve the symbol in the Index as text.
+- Keep the SVG anchors keyboard reachable and use named controls for pan and zoom. Verify the Index and search independently of the visual map. Keep artwork and browser assets offline. Use the Roadmap and Maths tests, the content checker, and the local HTTP allowlist test. The [handoff](HANDOFF.md#knowledge-constellation--2026-11-30) links the visual and interaction checks.
+
 ## Verify the affected journey
 
 Run the content checker, the focused tests for the changed area, and the full suite for app releases. Use disposable progress for browser checks. Record what actually ran and what is still open.

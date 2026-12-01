@@ -8,7 +8,7 @@ The live source is `outputs/python-tutor`. Python has eight runnable projects an
 | --- | --- |
 | **Python Course book** | Eight units, 17 chapters, 50 main lesson blocks, and 34 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
 | **Python projects** | Eight unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
-| **Roadmap** | Shows evidence for Python, C++, both Maths strands, and Physics. Distinct checkpoint responses drive the progress bar. Verified correct answers and first quiz results appear separately. The next step opens the earliest outstanding checkpoint or quiz in course order. An existing answer draft restores focus to the checkpoint. |
+| **Roadmap** | Opens the Knowledge constellation with five courses, two featured Python units, and ten planned areas. The Index, search, and course views open existing lessons, checkpoint drafts, projects, and first quiz results. Application readiness uses the existing Maths and Python evidence rules. |
 | **Maths readiness** | Two optional fresh applications use the same Maths and Python prerequisites from Roadmap, either course, or a direct link. Reset or changed evidence can close the gate while preserving the draft. |
 | **Physics** | Ten chapters with companion readings, investigations, and links to related Maths, Python, and C++ material. See the history for model assumptions, source credits, and per-chapter verification. |
 
@@ -21,6 +21,14 @@ The live source is `outputs/python-tutor`. Python has eight runnable projects an
 3. **Roadmap → Cross-course unlocks.** Compare zero, one, and two verified prerequisites. The application should open only when the same evidence makes it ready from Maths. To exercise an unscored cross-course path, open **Read a timing gate** from Physics Learn and follow its C++ lesson link back to the experiment.
 
 ## Verification
+
+### Knowledge constellation · 2026-11-30
+
+Open **Roadmap** and choose **From Python to the kernel**, then select **Linux kernel development**. Its panel explains the optional route from operating systems and the role of concurrency. Choose **Index** for the same topics in a list. Search **Algorithms and the cost of work**, open the unit, follow a lesson, and use Browser Back. The unit should reopen with keyboard focus on its summary. Use **Check application readiness** on Python or either Maths strand to review the required evidence.
+
+The app's Browser was checked at 2560 × 1440, 1920 × 1080, 1366 × 768, and 390 × 844. On a disposable address a wrong-then-correct response persisted as one tried checkpoint and one verified answer. A scripted fixture moved Algorithms from available through in progress to sequence complete and the transform application from zero through one to both verified prerequisites. The Browser had reduced motion enabled and showed the persistent completion mark. [Before](../design-review/constellation-before.jpg) · [Map](../design-review/constellation-after.jpg) · [Course](../design-review/constellation-course.jpg) · [Completion](../design-review/constellation-progress.jpg) · [Mobile](../design-review/constellation-narrow.jpg)
+
+The [Agent Forum record](../../agent-forum/threads/2026-11-30-knowledge-constellation.md) has the fixture method, the independent review corrections, and the remaining usability checks. [Implementation conventions](AGENTS.md#extend-the-knowledge-constellation)
 
 ### Text streams and reliable reports · 2026-11-30
 

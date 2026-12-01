@@ -190,7 +190,7 @@ function render() {
 
 function renderView(next) {
   if (page === 'project' && projectUI) return projectUI.render(next.key)
-  if (page === 'roadmap') return roadmap.render(next.key, mathematics ? mathStrand.id : subject)
+  if (page === 'roadmap') return roadmap.render(next.key, mathematics ? mathStrand.id : subject, next.detail)
   if (page === 'field-study') return fieldUI.render(next.key, next.detail)
   if (page === 'applications' && (mathematics || subject === 'python')) return mathUI.renderApplications(mathStrand)
   if (page === 'math-book' && mathematics) return mathUI.bookContents(mathStrand)
@@ -1104,9 +1104,14 @@ function focusRoute(oldURL) {
   if (mathematics && ((section === 'learn' && subsection === 'code-help') ||
       (section === 'practice' && focus === 'code-help')) && mathUI.focusCodeNote()) return
   if (section === 'roadmap') {
-    const target = detail === 'unlocks' ? '#roadmap-unlocks' : '#roadmap-course-title'
-    main.querySelector(target)?.focus({ preventScroll: detail !== 'unlocks' })
-    if (detail !== 'unlocks') scrollTo(0, 0)
+    const unit = [...main.querySelectorAll('[data-unit]')].find(element => element.dataset.unit === detail)
+    if (unit) unit.querySelector('summary').focus()
+    else if (detail === 'unlocks') main.querySelector('#roadmap-unlocks')?.focus()
+    else if (detail && main.querySelector('#atlas-selected')) main.querySelector('#atlas-selected').focus()
+    else {
+      main.querySelector('#roadmap-course-title')?.focus({ preventScroll: true })
+      scrollTo(0, 0)
+    }
     return
   }
   if (section === 'learn' && subsection === 'checkpoint' && main.querySelector('#checkpoint-title')) {
