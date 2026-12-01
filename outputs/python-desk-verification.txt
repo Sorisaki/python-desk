@@ -1,0 +1,21 @@
+Python Desk interface release verification
+
+Artifact: outputs/python-desk.zip
+SHA-256: 216FA68EC20F5E639366575ADF761AE6DBB25D55FD9541CEDE4CAD9D90BE6258
+Size: 69059423 bytes
+
+Suite and bundled Python
+- The content checker passed for all four subjects. The full suite passed 116 tests.
+- Four study tests executed the exact lesson code in bundled CPython and verified the helper handoff, binary-search bounds and probe positions, BFS queue and visited set, and alias and copy operations. The established grading, storage, and controlled-clock review checks passed.
+
+Browser with disposable progress
+- Ran Today to the exact small-functions block and opened and closed Why Python works this way by keyboard. Focus stayed on the summary. Followed the linked worked comparison, reloaded on the subsection, and returned to the exact block and open note. Ran the lesson and book comparison. Keyboard focus stayed on the trace controls while revealing steps.
+- Restored the per-bag editor draft after reload. The fractional case returned 3 against 3.5. Correcting and rerunning that public case kept totals at 0 independent attempts, 1 guided attempt, 0 delayed attempts, and 0 transfers for the skill. A distinct reading-time check passed 5/5 and Today showed the next-day review.
+- The quiz restored Question 2 of 5 and its answered count. Back recovered the original radio answer. A paused quiz returned from Today to the exact question. Search found the lost-fraction heading with its chapter path and opened the exact subsection.
+- Checked Light and Dark at a 390 CSS pixel viewport and 200% root text (32px) across Today, Learn, Textbook, Practice, quizzes, and Progress. Fixed page overflow in the course picker and Today heading. Code and table scrolling stayed local. Checked desktop at 1440 CSS pixels, visible keyboard focus, manual theme persistence, and System resolving the browser dark preference. The checked text pairs measured at least 6.58:1 in both palettes, and the focus ring against paper measured 5.69:1 in Light and 11.62:1 in Dark.
+
+Clean Windows archive
+- Started bundled windows/node.exe and start.mjs from a fresh extraction. The test preload rejected a non-loopback fetch and TCP connect and allowed loopback. The shipped browser content policy restricts the app and runner resources to the local servers. Confirmed both server ports and the Python, Textbook, C++, SQL, and Source reasoning routes returned HTTP 200. This test did not change the machine's network settings.
+- In the exact final extraction, ran the lesson to 6.5 0, opened the note, stepped the visual aid, ran the textbook's positive and negative quotient comparison, and returned to the same lesson after reload. Verified the search candidate strip and BFS waiting queue by keyboard. A fresh alternative solution passed 5/5 and Continue on Today led to the matching next-day review.
+- The extracted browser smoke exercised C++ compile feedback, SQL results (Dee 0, Ira 3, Nora 0), and Source reasoning's 2/2 quotation verification with no completed reasoning self-review. Rechecked Learn, Practice, and Progress for all three sibling subjects on the final archive.
+- Browser verification used Chromium. The enlarged-text check was an emulation in a separate extraction. Native browser zoom and screen-reader output were not checked.

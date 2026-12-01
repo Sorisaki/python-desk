@@ -1,0 +1,66 @@
+import { choice } from './studio-defs.mjs'
+import { numericProblem, openStaxPhysics, mitElectromagnetism } from './physics-study.mjs'
+
+const id = 'physics-magnetic-fields'
+const sources = 'physics-magnetic-sources', force = 'physics-magnetic-force', paths = 'physics-magnetic-paths'
+export const magneticTask = numericProblem('physics-check-bending-charge', id, paths, 'Predict which way a charged bead bends', [40, 8, -1], {
+  prompt: 'A bead of mass 2 × 10⁻⁹ kg and charge −2 μC enters a uniform 0.50 T magnetic field. Initially it moves right at 40 m/s and the field points into the page. Ignore gravity, air resistance, and electric forces. Define right and up as positive. Enter [force magnitude in μN, radius in cm, initial bend code] as whole numbers. Use +1 for up or −1 for down. 1 μN = 10⁻⁶ N and 1 m = 100 cm.',
+  reflection: 'Optional explanation. Why can the bead speed stay constant even as its velocity changes?',
+  category: 'magnetic-force-sign',
+  hints: ['Find the direction for a positive charge, then apply the bead’s charge sign.', 'Use the perpendicular force in mv²/r. Make sure μC has been converted to C.'],
+  explanation: 'A positive charge moving right with B into the page would turn up. The negative bead turns down. The magnitude is |q|vB = 40 μN, and r = mv²/F = 0.08 m = 8 cm.'
+})
+export const magneticFieldsUnit = {
+  id, title: 'Magnetic fields, forces, and motion', requires: ['physics-forces', 'physics-circuits'],
+  intro: 'Start with a compass, then predict how a field directs a moving charge or turns a current loop.',
+  before: 'Bring vectors, the idea of a net force, circular motion, and the turning effect of a couple.',
+  practice: magneticTask.id,
+  parts: [
+    {
+      id: sources, title: 'Read a magnetic field around a current',
+      lesson: ['A current creates a magnetic field around it. For a long straight wire, point your right thumb along conventional current. Your fingers curl in the direction of the field.'],
+      prose: [
+        'The magnetic field B is a vector measured in teslas (T). A small compass points approximately along the local field, including contributions from other sources. Around a long straight wire, ideal field lines are circles centred on the wire. At a given point, the field is tangent to the circle. It grows with current and weakens as you move farther from the wire.',
+        'For a loop, curl your fingers along the conventional current; your thumb gives the field direction through its centre. Putting many turns together makes a coil. A long closely wound coil has an approximately uniform interior field away from its ends. Magnetic field lines form closed paths; a north end of a bar magnet is paired with a south end.'
+      ],
+      worked: ['A straight wire carries current out of the page. At a point to its right, which way does the wire’s field point?', 'You see the right-hand fingers curl counterclockwise, so at the rightmost point the tangent is up. Reversing current reverses that arrow.'],
+      check: ['Viewed face-on, a loop carries counterclockwise conventional current. Which way does its field point through the centre?', ['Into the page', 'Out of the page', 'Right, in the plane of the page'], 1, 'Curl your fingers counterclockwise; your right thumb points toward you.'],
+      margin: { title: 'Ørsted watched a compass turn', text: 'Ørsted’s 1820 pamphlet describes how a wire in a completed circuit deflected a nearby magnetic needle. The direction of the deflection depended on how the wire and needle were arranged, showing an effect around the wire rather than a simple pull along it.', source: ['Ørsted · Experimenta circa effectum conflictus electrici in acum magneticam (1820), Smithsonian Libraries', 'https://library.si.edu/digital-library/book/experimentacirc00orst'] },
+      source: openStaxPhysics('22.9 Magnetic fields produced by currents', '22-9-magnetic-fields-produced-by-currents-amperes-law')
+    },
+    {
+      id: force, title: 'Use the charge sign and the perpendicular component',
+      lesson: ['The magnetic part of the force is q(v × B). First find the right-hand direction for a positive charge, then reverse it for a negative one.'],
+      prose: [
+        'The force magnitude is |q|vB sin θ, where θ is the angle between velocity and field. Curl the fingers of your right hand from the velocity toward the magnetic field through the smaller angle. The thumb gives the force direction for a positive charge. In a right-handed frame, right crossed with up is out of the page; right crossed with into the page is up.',
+        'For a charge at rest or moving parallel to the field, the magnetic force is zero. For a perpendicular velocity it is largest at the given speed and field. A magnetic force on a point charge is perpendicular to its instantaneous velocity so it does no work. The electric part of the Lorentz force qE can change speed when it has a component along the velocity.'
+      ],
+      math: ['F_magnetic = q(v × B)', '|F_magnetic| = |q|vB sin θ'],
+      schematic: { caption: 'Initial force for a charge moving right into a region with B into the page',
+        description: 'Velocity points right from the centre. The field points into the page. The positive-charge force arrow points up and the negative-charge force arrow points down.',
+        box: [400, 190], paths: ['M155 85h105l-9-5 M260 85l-9 5', 'M155 85V29l-5 9 M155 29l5 9', 'M155 85v59l-5-9 M155 144l5-9', 'M62 73l14 14 M76 73L62 87'],
+        labels: [[282, 89, 'Velocity'], [171, 28, 'Force on +q'], [171, 147, 'Force on −q'], [18, 117, 'B into page']], dots: [[155, 85]] },
+      worked: ['A +3 μC particle moves upward at 20 m/s in a 0.40 T field that points upward. Find its magnetic force.', 'The directions are parallel. The perpendicular component is zero, so its magnetic force is zero even though it is moving.'],
+      check: ['A negative charge moves right. The field points into the page. Which way does its force point?', ['Up', 'Down', 'Into the page'], 1, 'The right-hand direction is up for a positive charge. The negative charge flips it.'],
+      source: openStaxPhysics('22.4 Magnetic field and force on a moving charge', '22-4-magnetic-field-strength-force-on-a-moving-charge-in-a-magnetic-field')
+    },
+    {
+      id: paths, title: 'Connect bending and motor torque to mechanics',
+      lesson: ['With uniform B and a perpendicular velocity, magnetic force supplies the inward force for circular motion. Force can also turn a current loop.'],
+      prose: [
+        'With no other forces, a point charge moving perpendicular to a uniform magnetic field feels a force of constant magnitude that stays perpendicular to its motion. Apply the circular-motion rule from Mechanics: |q|vB = mv²/r, so r = mv/(|q|B). A velocity component parallel to B goes unchanged, yielding a helix if a perpendicular component is present.',
+        'A straight wire segment of length L in uniform B feels a force of magnitude ILB sin θ. Conventional current sets the direction of the length vector. On two opposite sides of a current loop the forces are opposite. A loop in a uniform field has zero net force, yet the separated forces can turn it like the couple in the torque chapter. With the loop normal parallel to the field its torque is zero.'
+      ],
+      math: ['r = mv/(|q|B) for circular motion with v perpendicular to B', '|F_wire| = ILB sin θ for a straight segment in uniform B'],
+      worked: ['For the same charge and field, predict the orbit radius if the initial perpendicular speed doubles.', 'The radius doubles. The magnetic force doubles too, but mv²/r needs four times the numerator at the old radius. Doubling r makes the force relationship hold.'],
+      check: ['A current loop in a uniform field feels zero total force. Which outcome is still possible?', ['Its centre of mass accelerates from that field', 'Its orientation changes due to a torque', 'Only a heavier loop can turn'], 1, 'Opposite forces on different parts of a loop may have moments of the same sign.'],
+      questions: [['Why is there no bend when the velocity is parallel to the field?', 'A parallel velocity contributes zero to the cross product. There is no perpendicular acceleration from the field in that case.']],
+      source: mitElectromagnetism('Chapter 8, §§8.3–8.5, forces, torque and trajectories', 'ch8magneti_field')
+    }
+  ],
+  quiz: [
+    choice('physics-q-wire-field', sources, 'Viewed from above, a wire carries current into the page. Which way does its field circle?', ['Clockwise', 'Counterclockwise', 'Along the wire'], 0, 'The thumb points away from you and the fingers curl clockwise.'),
+    choice('physics-q-magnetic-work', force, 'Only a magnetic force acts on a moving charge. What can change?', ['Its direction of motion', 'Its speed only', 'Its kinetic energy only'], 0, 'The force is perpendicular to motion and does no work on the charge.'),
+    choice('physics-q-field-radius', paths, 'For the same perpendicular speed and mass, what does doubling the magnetic field do to r?', ['Doubles it', 'Halves it', 'Keeps it the same'], 1, 'The radius is inversely proportional to B for these conditions.')
+  ]
+}

@@ -1,2 +1,21 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalize text in the repository, but leave bundled binaries untouched.
+# LF keeps the tree identical across Windows, WSL, Linux, and hosted agents.
+* text=auto eol=lf
+
+# Windows entry points must keep CRLF so cmd.exe and PowerShell read them reliably.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Bundled runtimes, release archives, reference documents, and images are binary.
+*.exe binary
+*.wasm binary
+*.zip binary
+*.tar binary
+*.tgz binary
+*.gz binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary

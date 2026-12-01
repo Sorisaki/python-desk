@@ -1,0 +1,133 @@
+import { choice } from './studio-defs.mjs'
+import { intervalSlopes, slopeGraph } from './physics-visuals.mjs'
+import { numericProblem, openStaxPhysics, mitElectromagnetism, waveform } from './physics-study.mjs'
+import { codingTask } from './math-linear.mjs'
+
+const id = 'physics-induction'
+const flux = 'physics-magnetic-flux', change = 'physics-faraday-lenz', generation = 'physics-generator-transformer', light = 'physics-electromagnetic-waves'
+export const inductionTask = numericProblem('physics-check-coil-reversal', id, change, 'Explain a pickup coil’s changing signal', [30, 0, -60], {
+  prompt: 'A fixed 6-turn coil has the same signed flux per turn at a given instant. Positive flux points out of the page; positive emf runs counterclockwise as viewed from the front. Its flux per turn is [−10, −20, −20, +10] μWb at times [0, 2, 3, 6] ms. Assume a straight flux segment between each pair of readings. Use 1 μWb/ms = 1 mV. Enter the average signed emf on each successive interval as three whole numbers in mV, in time order.',
+  reflection: 'Optional model check. Which interval has zero emf despite nonzero flux? Explain how the last sign follows from the change in flux.',
+  category: 'signed-flux-rate',
+  hints: ['Compute the flux difference separately on each interval, even if both endpoints are negative.', 'Divide by the width of that interval. Then apply the turn count and Lenz minus sign.'],
+  explanation: 'The changes are −10, 0 and +30 μWb over 2, 1 and 3 ms. Multiplying the rates by −6 gives +30, 0 and −60 mV. The constant middle flux gives zero emf.'
+})
+export const lightTask = numericProblem('physics-transfer-radio-delay', id, light, 'Compare two signals crossing empty space', [3, 2, 1], {
+  kind: 'transfer',
+  prompt: 'Two vacuum radio signals share the same path, one at 100 MHz and one at 150 MHz. The path is 300 km long. Use c = 3 × 10⁸ m/s, 1 MHz = 10⁶ Hz, and 1 km = 1000 m. Enter [wavelength of the 100 MHz signal in m, wavelength of the 150 MHz signal in m, travel time for either signal in ms] as whole numbers.',
+  category: 'vacuum-wave-speed',
+  hints: ['Both signals propagate at c in this model. First compute what changes when frequency changes.'],
+  explanation: 'Dividing the same speed by 100 MHz and 150 MHz gives 3 m and 2 m. The 300 km path takes 0.001 s = 1 ms for both.'
+})
+
+export const inductionLab = { ...codingTask('physics-induction-emf-lab', id, change, 'lab',
+  'Estimate signed emf from a sampled flux log',
+  'Implement coil_emf(turns, readings). Turns is a positive integer. Each row is [time_ms, flux_uWb_per_turn], with whole-number times increasing strictly and signed whole-number flux. Use the same sign convention for both readings in a pair. Return one average signed emf in millivolts per interval, in chronological order, rounded to six decimal places. Return [] for fewer than two readings. 1 μWb/ms = 1 mV.',
+  'def coil_emf(turns, readings):\n    result = []\n    for (t0, phi0), (t1, phi1) in zip(readings, readings[1:]):\n        # Measure how much flux changes per turn over the actual interval.\n        pass\n    return result',
+  'def coil_emf(turns, readings):\n    return [round(-turns * (phi1 - phi0) / (t1 - t0), 6)\n            for (t0, phi0), (t1, phi1) in zip(readings, readings[1:])]',
+  [['coil_emf', [10, [[0, 4], [2, 8], [5, 8], [7, 2]]], [-20, 0, 30], 'Rise, plateau, and reversal', 'The change is positive, zero, then negative. The emf reverses each nonzero sign.'],
+    ['coil_emf', [2, [[2, -3], [5, -2], [9, -3]]], [-0.666667, 0.5], 'Unequal widths and fractional readings', 'Use 3 ms then 4 ms; the absolute flux stays negative throughout.'],
+    ['coil_emf', [1, [[0, 25], [40000, 24]]], [0.000025], 'Slow change near zero', 'A small positive emf can differ from zero.'],
+    ['coil_emf', [3, [[9, 6]]], [], 'One reading', 'One sample has no interval.'],
+    ['coil_emf', [1, []], [], 'Empty log', 'There is no change to measure.']],
+  ['Look at an interval where flux stays high but does not change. What should it report?', 'Compute Δflux ÷ Δtime at one pair, then multiply by −turns.'],
+  'The average emf depends on the signed change and the width of each interval. Flux itself is not the emf.'), optional: true }
+
+const emfSamples = [[0, 4], [2, 8], [5, 8], [7, 2]]
+const turns = 10
+const intervals = intervalSlopes(emfSamples, -turns)
+const fluxGraph = { ...waveform('Signed flux per turn', 'Flux rises from 4 to 8 μWb by 2 ms, stays at 8 until 5 ms, then falls to 2 at 7 ms.',
+  'Time (ms)', 'Flux per turn (μWb)', [0, 2, 5, 7], [0, 2, 4, 6, 8],
+  [{ label: 'Straight segments between samples', points: emfSamples }]), dots: emfSamples }
+const emfGraph = slopeGraph(intervals, { caption: 'Signed induced emf in all 10 turns',
+  description: 'Minus 20 mV during the rise, zero during the plateau, and plus 30 mV during the fall.',
+  xLabel: 'Time (ms)', yLabel: 'Induced emf (mV)', quantity: 'Constant within each interval' }, [-30, -20, 0, 20, 30])
+const signed = n => (n > 0 ? '+' + n : String(n).replace('-', '−'))
+const intervalRow = ({ start, end, change, rate }) => [start + '–' + end, signed(change), String(end - start), signed(rate)]
+const emfChoices = intervals.map(interval => {
+  const { start, end, change, rate } = interval
+  const guides = [{ x: start, label: 'Start' }, { x: end, label: 'End' }]
+  return { id: String(start), label: start + ' to ' + end + ' ms', graph: { ...fluxGraph, guides }, secondaryGraph: { ...emfGraph, guides },
+    explanation: 'Over ' + start + ' to ' + end + ' ms, flux per turn changes by ' + signed(change) + ' μWb in ' + (end - start) +
+      ' ms. Applying the minus sign and ' + turns + ' turns gives ' + signed(rate) + ' mV.',
+    table: { caption: 'Apply −10 × flux change ÷ interval width', columns: ['Time (ms)', 'Change (μWb per turn)', 'Width (ms)', 'Emf (mV)'],
+      rows: [intervalRow(interval)] }
+  }
+})
+export const inductionUnit = {
+  id, title: 'Induction and electromagnetic waves', requires: ['physics-wave-motion', 'physics-magnetic-fields'],
+  intro: 'Predict the sign of an induced voltage, explain how a changing flux powers a generator, and connect electric and magnetic fields to light.',
+  before: 'Bring magnetic field direction, dot products or perpendicular components, and the idea of a signed rate of change. The optional links refresh each one.',
+  practice: inductionTask.id,
+  parts: [
+    {
+      id: flux, title: 'Project a magnetic field through an oriented area',
+      lesson: ['Choose a normal arrow perpendicular to the loop. Flux measures the part of the field aligned with that arrow, times the area.'],
+      prose: [
+        'For a flat loop in a uniform magnetic field, Φ = BA cos θ, where θ is measured from the chosen normal, not from the plane. Flux is signed. If B points along the normal, Φ = +BA. If B points opposite to it, Φ = −BA. If B runs along the plane, Φ = 0. The weber (Wb) is a tesla times a square metre.',
+        'Imagine a 0.020 m² loop with a uniform 0.30 T field. Start with B aligned with your normal, giving +0.006 Wb. Rotate the loop until B lies in its plane and the flux falls to zero. The field strength can stay fixed while the flux changes. A nonuniform field instead requires adding the normal contributions over the area.'
+      ],
+      math: ['Φ = B · A = BA cos θ for a uniform field over a flat loop'],
+      worked: ['The same loop is held with its normal opposite the field. Predict signed flux.', 'The angle is 180°, and cos 180° = −1, so Φ = −0.006 Wb. The magnitude is unchanged by reversing orientation.'],
+      check: ['The field is parallel to the loop’s normal. What can change the flux if the field strength and angle are fixed?', ['The loop’s area', 'The wire material alone', 'Moving the loop within a region of identical uniform field'], 0, 'With B and the angle fixed, Φ is proportional to area.'],
+      bridge: 'flux-dot',
+      source: mitElectromagnetism('Chapter 10, §10.1 Magnetic flux and changing flux', 'cha10faraday_law')
+    },
+    {
+      id: change, title: 'Predict when induced emf reverses or vanishes',
+      lesson: ['Keep one orientation for all readings. Compare flux at the two ends of each interval. A change in flux induces an emf whose sign opposes the change.'],
+      prose: [
+        'The average induced electromotive force (emf) around an N-turn loop is −NΔΦ/Δt when each turn links the same flux. Current direction depends on the circuit. In a closed resistive coil the induced current produces a field opposing the change in flux; in an open coil a changing flux can induce a voltage without a sustained loop current.',
+        'Choose the outward normal so the positive sense around the loop is counterclockwise as seen from the front. Increasing outward flux drives a clockwise current in a simple closed resistive loop. Decreasing outward flux drives counterclockwise current, reinforcing the outward field as it falls. A large but steady flux produces no emf.',
+        'For the ten-turn example, the flux per turn goes from +4 to +8 μWb in 2 ms, then stays at +8 for 3 ms and falls to +2 in 2 ms. Use each interval’s flux change and width. A straight line between points makes the emf constant within that interval.'
+      ],
+      math: ['Average emf = −NΔΦ/Δt', '1 Wb/s = 1 V; 1 μWb/ms = 1 mV'],
+      prediction: 'Predict the sign during the rise, the plateau, and the fall. In which interval is the flux positive and the emf zero?',
+      graph: fluxGraph,
+      investigation: {
+        prompt: 'The coil has 10 turns. Viewed face-on, its chosen normal points out of the page and counterclockwise emf is positive. Every turn links the same flux. Choose a time interval and predict its emf sign before comparing.',
+        label: 'Time interval', action: 'Reveal flux and emf', choices: emfChoices,
+        caption: 'Start and End mark one interval on both time axes. Read the slope on the flux graph and the value on the emf graph. Flux uses μWb per turn and emf uses mV for the whole coil. Corners mark idealized abrupt slope changes.'
+      },
+      worked: ['The outward flux in a single loop drops by 6 μWb in 3 ms. Predict the average emf and current direction for a closed resistive loop.', 'The rate is −2 μWb/ms, giving +2 mV. The positive sense is counterclockwise from the front, producing an outward field while the original outward flux decreases.'],
+      check: ['A magnet is held motionless relative to a fixed coil for a long time, with no other change. What does an ideal induced-emf sensor read?', ['A constant positive voltage', 'A constant negative voltage', 'Zero induced emf'], 2, 'The field can thread the coil without producing an emf if the flux remains constant.'],
+      bridge: 'flux-rate',
+      example: { label: 'Run the signed slope calculation', prediction: 'Which interval produces the largest magnitude signal?',
+        code: 'samples = [[0, 4], [2, 8], [5, 8], [7, 2]]\nfor (a, f0), (b, f1) in zip(samples, samples[1:]):\n    print(b - a, -10 * (f1 - f0) / (b - a))',
+        observed: '2 -20.0\n3 0.0\n2 30.0' },
+      margin: { title: 'Faraday looked for the effect of change', text: 'In 1831 Faraday described induction in a secondary circuit when the current in a nearby circuit changed. The brief response at switching gives a way to distinguish a magnetic influence that is present from a flux that is changing.', source: ['Faraday · Experimental Researches in Electricity (1831), Royal Society Archives', 'https://makingscience.royalsociety.org/items/pt_20_4/paper-experimental-researches-in-electricity-by-m-michael-faraday'] },
+      source: openStaxPhysics('23.2 Faraday’s law and Lenz’s law', '23-2-faradays-law-of-induction-lenzs-law')
+    },
+    {
+      id: generation, title: 'Follow energy through a generator or transformer',
+      lesson: ['A generator changes flux with motion. A transformer changes flux using a time-varying current. Identify what supplies the energy in each case.'],
+      prose: [
+        'In a simple generator a coil rotates in a magnetic field. The flux depends on the angle of the normal, so continuous rotation makes the flux change sign each half turn and gives an alternating emf. When the absolute flux is at a maximum, the instantaneous flux slope is zero. The largest emf occurs when the sinusoidal flux crosses zero, where its slope magnitude is greatest.',
+        'In an ideal transformer both coils link the same changing core flux per turn. The ratio of secondary to primary voltage magnitudes equals the ratio of turn counts under ideal AC operation. In a loaded lossless transformer the input and output powers balance, so stepping up voltage steps down current. With a steady DC input there is no sustained change of flux and no sustained induced secondary voltage.'
+      ],
+      math: ['Ideal transformer: |V_secondary/V_primary| = N_secondary/N_primary'],
+      worked: ['An ideal transformer has 100 primary turns, 25 secondary turns, and 12 V RMS applied to the primary. What is the secondary RMS voltage?', 'The ratio is 25/100 = 1/4, so the secondary voltage is 3 V RMS. “RMS” denotes the effective magnitude used for this AC comparison.'],
+      check: ['The flux of a steadily rotating generator coil is at the top of a sine curve. At that instant what is its emf?', ['Largest positive', 'Largest negative', 'Zero'], 2, 'The curve’s instantaneous slope is zero at the peak.'],
+      source: openStaxPhysics('23.7 Transformers', '23-7-transformers')
+    },
+    {
+      id: light, title: 'Connect field waves to light and radio',
+      lesson: ['In a vacuum electromagnetic wave, electric and magnetic fields oscillate perpendicular to the direction of travel. A vacuum wave needs no string or air to carry it.'],
+      prose: [
+        'In a linearly polarized plane wave in vacuum the E and B vectors are perpendicular to each other and to the direction of propagation. Their sinusoidal components reach their maxima and zeros together. If E points up and B out of the page at one instant, their right-hand cross product points right, the direction in which energy travels.',
+        'Maxwell’s equations relate time-varying fields and their spatial changes. In empty space they allow travelling waves at c ≈ 3.00 × 10⁸ m/s. Like a string wave, a sinusoidal electromagnetic wave has v = fλ. It differs in what oscillates: the field values rather than the displacement of matter. Frequency distinguishes radio waves, infrared, visible light, and other regions of the spectrum; in vacuum they share the same speed.'
+      ],
+      math: ['λ = c/f in vacuum', 'For a plane wave in vacuum: |E| = c|B|'],
+      worked: ['Predict the wavelength of a 200 MHz signal in vacuum using c = 3 × 10⁸ m/s.', 'Convert 200 MHz to 2 × 10⁸ Hz. Dividing c by this frequency gives 1.5 m. A 100 MHz signal in vacuum goes at the same speed and has twice the wavelength.'],
+      check: ['Compare two vacuum radio waves. Which has the shorter wavelength?', ['The lower frequency wave', 'The higher frequency wave', 'Neither, because their speeds are equal'], 1, 'With a fixed speed, a shorter cycle gives the pattern less distance per cycle.'],
+      margin: { title: 'Maxwell compared two measurements of speed', text: 'In Part VI of Maxwell’s 1865 paper, the wave speed calculated from electromagnetic quantities is compared with measurements of the speed of light. The match gave a reason to treat light as an electromagnetic wave and apply the same relations beyond visible light.', source: ['Maxwell · A Dynamical Theory of the Electromagnetic Field (1865), Part VI', 'https://library.si.edu/digital-library/book/dynamicaltheoryo00maxw'] },
+      source: mitElectromagnetism('Chapter 13, §13.4 Plane electromagnetic waves', 'chapte13em_waves')
+    }
+  ],
+  quiz: [
+    choice('physics-q-flux-angle', flux, 'A uniform field of fixed magnitude turns from parallel to a loop’s area normal to perpendicular to it. What happens to flux magnitude?', ['It falls to zero', 'It stays fixed', 'It doubles'], 0, 'Use the component along the area normal.'),
+    choice('physics-q-lenz', change, 'The positive flux through a resistive loop is dropping. Which way is the induced field relative to the chosen positive normal?', ['Along it', 'Opposite it', 'There is no induced field'], 0, 'An induced field in the positive direction opposes a decrease in positive flux.'),
+    choice('physics-q-transformer', generation, 'An ideal AC transformer has twice as many secondary as primary turns. How do the voltage magnitudes compare?', ['Secondary is half', 'They match', 'Secondary is double'], 2, 'The turns ratio sets the voltage ratio for shared changing flux.'),
+    choice('physics-q-light-travel', light, 'In a vacuum plane wave, how are the electric field and direction of travel related?', ['Parallel', 'Perpendicular', 'They alternate between parallel and perpendicular'], 1, 'Electric and magnetic fields are transverse to propagation.')
+  ]
+}

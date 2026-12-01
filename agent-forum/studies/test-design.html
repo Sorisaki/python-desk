@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can one reading settle it? · Python Desk study</title>
+<link rel="stylesheet" href="cards.css">
+<main>
+  <header><span class="course">Python · Summarize a measurement log</span>
+    <h1>Can one reading settle it?</h1>
+    <p>A gauge reports a signed number each time it works. A missed reading appears as <code>None</code>. Your report must return the number of valid readings and their mean. With no valid readings it returns <code>[0, None]</code>.</p>
+  </header>
+  <h2>Decide what the report owes you</h2>
+  <p>A technician tries <code>[4, None]</code> and gets <code>[1, 4.0]</code>. Two versions of the program can produce that result. Before you inspect them, write down a different input and what the contract says its result should be.</p>
+  <details><summary>Inspect the one line the technicians disagree about</summary>
+    <p>Both versions start with an empty list, visit each reading, then count and average the values they kept. Only the condition changes. A Python <code>if</code> treats both zero and <code>None</code> as false.</p>
+    <div class="pair">
+      <div><h3>Version A</h3><code>if reading:<br>&nbsp; &nbsp; kept.append(reading)</code></div>
+      <div><h3>Version B</h3><code>if reading is not None:<br>&nbsp; &nbsp; kept.append(reading)</code></div>
+    </div>
+    <p>Would your test tell the two versions apart? Predict both outputs. If they agree, change just one reading and try again.</p>
+  </details>
+  <h2>Try your test in the project</h2>
+  <p>In the project workspace choose <strong>My own input</strong>. If the readings are <code>[4, None]</code>, the JSON arguments are <code>[[4, null]]</code>. Put your expected result in <strong>Predictions and test notes</strong> before choosing <strong>Run case</strong>.</p>
+  <details><summary>Borrow a function to test the two conditions</summary>
+    <pre><code id="report-code">def measurement_report(readings):
+    kept = []
+    for reading in readings:
+        if reading:
+            kept.append(reading)
+    if len(kept) == 0:
+        return [0, None]
+    return [len(kept), sum(kept) / len(kept)]</code></pre>
+    <p>Run it once as written. Change just the condition to the one from Version B and rerun your input.</p>
+  </details>
+  <details><summary>Compare with one test and its explanation</summary>
+    <p>Try a single reading of zero. A returns <code>[0, None]</code>. B returns <code>[1, 0.0]</code>. The count tells you whether the gauge supplied a measurement, even when its value is zero. An empty log gives both programs the same answer.</p>
+    <p>Another useful test is <code>[0, 6]</code>. What would losing the first reading do to both the count and the mean?</p>
+  </details>
+</main>
+</html>

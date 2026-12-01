@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which number belongs in the running total? · Python Desk study</title>
+<link rel="stylesheet" href="cards.css">
+<main>
+  <header><span class="course">Numerical Calculus × Python · Signed accumulation</span>
+    <h1>Which number belongs in the running total?</h1>
+    <p>Two fictional carts log the same numbers. One instrument records velocity, the other measures the whole change in position during each interval. East is positive. Which cart finishes west of where it started?</p>
+  </header>
+  <table><caption>Two complete intervals from each trip</caption>
+    <thead><tr><th scope="col">Clock time (s)</th><th scope="col">Cart A<br>constant velocity (m/s)</th><th scope="col">Cart B<br>signed change (m)</th></tr></thead>
+    <tbody><tr><th scope="row">5 to 8</th><td>+2</td><td>+2</td></tr><tr><th scope="row">8 to 9</th><td>−3</td><td>−3</td></tr></tbody>
+  </table>
+  <h2>Predict on paper</h2>
+  <p>Work out each cart’s first contribution in metres. Then add the second. Which column needs the interval width? Explain how the unit on its heading helped you decide.</p>
+  <h2>Choose a line of Python</h2>
+  <p>Each loop starts with <code>total = 0</code> and visits one row at a time. <code>start</code> and <code>end</code> hold clock times in seconds. <code>value</code> holds the number in that cart’s column. Pair each line with a cart.</p>
+  <div class="pair"><div><h3>One update</h3><code>total += value</code></div><div><h3>Another update</h3><code>total += (end - start) * value</code></div></div>
+  <details><summary>Trace the two totals</summary>
+    <table><caption>Displacement from the start (m)</caption><thead><tr><th scope="col">At</th><th scope="col">Cart A</th><th scope="col">Cart B</th></tr></thead>
+      <tbody><tr><th scope="row">8 s</th><td>3 × 2 = +6</td><td>+2</td></tr><tr><th scope="row">9 s</th><td>6 + 1 × (−3) = +3</td><td>2 + (−3) = −1</td></tr></tbody>
+    </table>
+    <p>Cart B finishes one metre west. The three seconds matter for Cart A because its first entry tells you what happens <em>each second</em>. For Cart B those three seconds are already accounted for in the reported change. The last one-second interval on its own would hide the difference between the two programs.</p>
+  </details>
+  <details><summary>Trace the same rows in Python</summary>
+    <pre><code id="cart-code">rows = [(5, 8, 2), (8, 9, -3)]
+from_velocity = 0
+from_change = 0
+for start, end, value in rows:
+    from_velocity += (end - start) * value
+    from_change += value
+    print(from_velocity, from_change)</code></pre>
+    <p>The first number on each line is A’s running total, the second is B’s. This calculation for A assumes constant velocity throughout each recorded interval. Two endpoint speeds from a steadily changing velocity would call for a different calculation.</p>
+  </details>
+</main>
+</html>

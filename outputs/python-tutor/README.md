@@ -1,0 +1,65 @@
+# Python Desk
+
+Python Desk is an offline study app for Python, C++, Linear Algebra, Numerical Calculus, and Physics. It combines runnable examples, visual investigations, practice, and progress saved in your browser.
+
+## Start on Windows
+
+1. If you received a ZIP, extract the entire archive. In the app folder, double-click **Start Python Desk.cmd**. Keep the launcher window open during study.
+2. Choose a subject in the **Course** picker and select **Open**. Python opens **Course book**. The other subjects use **Learn** for lessons.
+3. For a first Python session, open **Course book → Python fundamentals → Expressions & variables**. Run the worked example, answer the checkpoint, and then open **Roadmap** to see what comes next.
+
+The usual address is [http://127.0.0.1:4317](http://127.0.0.1:4317). Use the address printed by the launcher if the browser does not open. If a different Python Desk build is running there, close its launcher and start this copy to keep using the same browser data. If an unrelated service occupies the port, Python Desk remembers a free app port in `.python-desk-port`. A busy runner port can move independently. Set `TUTOR_PORT` if this launch needs a specific base port.
+
+On another platform, run `node start.mjs` from the app folder with Node.js 22 or later and open the printed address in a current Chrome or Edge browser.
+
+## Find your way around
+
+| Area | What you can do |
+| --- | --- |
+| **Today** | Start the recommended activity, take a due review, or resume a saved task, quiz, lesson, or Python project. |
+| **Course book** | Read and run examples across Python’s 15 chapters and 44 main lesson blocks. Use **Read deeper** inside a lesson and **Search the book** for the index, glossary, and sources. The index also opens at `/textbook`. |
+| **Learn** and **Textbook** | Study C++ through nine chapters and read alongside the examples in Learn. Each Maths strand has a three-block opening lesson and a four-chapter textbook. Physics has ten chapters across mechanics, waves, and electromagnetism. |
+| **Roadmap** | See distinct checkpoints tried, verified correct answers, and the next checkpoint or quiz. Expand a unit to open individual blocks and first quiz results. |
+| **Practice** | Choose **Run sample** for ordinary output and **Submit check** for a grade. When feedback offers **Edit and rerun this case**, compare your revision with one case before submitting again. |
+| **Progress** | Open dated results and evidence, change review settings, export JSON, or confirm a reset. |
+
+Use Tab and Shift+Tab to move, Enter to activate controls, and Alt+Enter in the Practice or Python project editor to run. **Go to output** in Practice moves keyboard focus to the result. **Theme** offers System, Light, and Dark.
+
+## Build and explore
+
+- **Python projects.** Each of the seven units has a project workspace with a starter function, three public cases, one editable custom input, and saved notes. Start with **Course book → Python fundamentals → Build a trip estimate → Open project workspace**. Try **Exactly on budget**, then change the budget under **My own input**. After you edit a completed run’s code or input, the result is labeled **Output from before your latest edit** until you rerun or restore the original values.
+- **Attendance capstone.** Find **Event registration report** in **Course book → Practical Python**. Its optional maintenance follow-up opens seven elapsed days after your first independent build grade, including a miss. This timing is separate from core reviews.
+- **Math applications.** Python and Maths open the same catalog. Guided labs and prerequisite explanations are available immediately. A fresh application requires a correct first result on an eligible Maths form plus an eligible independent Python pass or readiness diagnostic. **Roadmap → Cross-course unlocks** links to the checks and applications.
+- **Visual field studies.** Try **Balance the pulls** or **Read a timing gate** from the relevant course contents. Change the setup, predict the result, and run the matching code. Follow a linked lesson and return to the same setup in that tab. In Physics, try **Torque and static equilibrium → Predict a turn before balancing the beam** to compare signed torques.
+
+## Evidence, reviews, and saved data
+
+- **Independent Practice** records the first valid grade on a fresh, unexposed check. In-app help and the switch to coached practice affect eligibility. Subsequent grades on the same item count as retries. Delayed and transfer checks keep their activity labels.
+- **Learn and quizzes** record checkpoint activity, drafts, and first quiz results separately from Practice. Correct quiz answers earn one point each. Results link missed objectives to their lessons. Quiz retakes, self-reviewed explanations, project runs, and textbook examples stay outside independent Practice evidence.
+- **Reviews** use default gaps of 1, 3, and 7 elapsed days. A delayed miss keeps the current step and halves its normal gap. A labeled refresher becomes available when the bank runs out of fresh items. Python and C++ have delayed item banks. Physics and the Maths pilots use their own course activities.
+- **Recommendations** use a 30-day evidence window by default. One independent miss since the latest pass prompts a recheck. Two distinct misses can prompt focused practice. A period comparison needs at least five comparable independent observations in each 30-day period.
+- **Saved work** belongs to the browser profile and loopback address. **Progress → Export JSON** saves a readable record. Confirmed reset clears the selected storage scope. Both Maths strands share a scope, and their export includes a readiness snapshot. Python export owns the full Python history and project drafts. The app offers local storage and JSON export, with no built-in import or sync.
+
+## Builder checks
+
+Windows includes Node.js 24.22.3. The bundled Python runner uses Pyodide 314.0.8 with CPython 3.14.2. The C++ runner uses Clang/LLD and WASI for single-file C++20. Both use isolated workers on a separate loopback origin with execution and output limits. Lessons, curated hints, and grading work without an account or API key. The [C++ runtime notices](runtime/cpp/THIRD-PARTY.md) record the bundled compiler and runtime credits.
+
+From the app folder in PowerShell:
+
+```powershell
+.\windows\node.exe tools/check-content.mjs
+.\windows\node.exe --test tests/projects.test.mjs tests/roadmap.test.mjs
+.\windows\node.exe --test --test-concurrency=1 tests/*.test.mjs
+```
+
+Use `node` in place of `.\windows\node.exe` when using your own Node installation. The full suite includes actual compiler and runner checks. See the [maintenance guide](AGENTS.md) for focused commands by area and the [handoff](HANDOFF.md) for verified learner paths.
+
+### Build a Windows ZIP
+
+From the workspace folder containing `outputs`:
+
+```powershell
+tar.exe -a -cf outputs/python-desk.zip --exclude=.python-desk-port -C outputs python-tutor
+```
+
+Extract the resulting ZIP into a fresh folder and start that copy. For the release smoke test, allow loopback, block external requests, and open the courses and a runnable lesson. Record the artifact and checks in the handoff.

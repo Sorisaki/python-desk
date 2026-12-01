@@ -1,0 +1,19 @@
+# Acquired scholarly reference material is kept locally and is not published.
+# The catalog, provenance notes, licences, and acquisition tools are tracked.
+# See library/README.md, library/SOURCES-MANIFEST.md, and library/PROVENANCE.md.
+/library/sources/
+
+# Disposable build, extraction, and verification copies.
+/work/
+
+# Release archives are rebuilt from source; see outputs/python-tutor/README.md.
+/outputs/*.zip
+
+# Launcher state (remembered loopback port).
+.python-desk-port
+
+# Editor, browser, and operating-system noise.
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log

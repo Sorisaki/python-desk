@@ -1,0 +1,52 @@
+import { skills as pythonSkills, bank as pythonBank, solutionNotes as pythonNotes } from './bank.mjs'
+import { cppBank, cppSkills, cppNotes } from './cpp-bank.mjs'
+import { pythonCourse } from './curriculum.mjs'
+import { cppCourse } from './cpp-curriculum.mjs'
+import { makeCourse } from './course.mjs'
+import { debuggingStudies, extensions } from './extensions.mjs'
+import { pythonBridge, pythonBridgeSkill, pythonBridgeBank, pythonBridgeUnit,
+  cppBridge, cppBridgeSkill, cppBridgeBank, cppBridgeUnit } from './bridges.mjs'
+import { pythonPractical } from './python-practical.mjs'
+import { cppPractical } from './cpp-practical.mjs'
+import { pythonCombine } from './python-combine.mjs'
+import { pythonAlgorithms } from './python-algorithms.mjs'
+import { pythonStructures } from './python-structures.mjs'
+import { pythonCapstone } from './python-capstone.mjs'
+import { smallFunctionPractice } from './python-practice-pilot.mjs'
+import { foundationsPractice } from './python-practice-foundations.mjs'
+import { recordsPractice } from './python-practice-records.mjs'
+import { algorithmPractice } from './python-practice-algorithms.mjs'
+import { objectiveHints, taskStudy } from './python-study.mjs'
+import { mathTrack } from './math-model.mjs'
+import { physicsTrack } from './physics-course.mjs'
+
+function programmingCourse(base, bridge, ...additions) {
+  const core = base.chapters.map(chapter => ({ ...chapter, extension: extensions[chapter.id], study: debuggingStudies[chapter.id] }))
+  return makeCourse([...core, bridge.chapter, ...additions.flatMap(unit => unit.chapters)],
+    [...base.units, bridge.unit, ...additions.map(unit => unit.unit)])
+}
+
+export const tracks = {
+  python: {
+    language: 'Python', notes: pythonNotes, capstone: pythonCapstone,
+    bank: [...pythonBank, ...pythonBridgeBank, ...pythonPractical.bank, ...pythonCombine.bank,
+      ...pythonAlgorithms.bank, ...pythonStructures.bank, ...pythonCapstone.bank].map(task => {
+      const study = taskStudy[task.id]
+      const hints = study?.hints ?? (task.hints.length === 1 ? objectiveHints[task.objective] ?? task.hints : task.hints)
+      return study ? { ...task, objective: study.objective ?? task.objective, hints, study } :
+        hints !== task.hints ? { ...task, hints } : task
+    }).concat(foundationsPractice, recordsPractice, smallFunctionPractice, algorithmPractice),
+    skills: [...pythonSkills, pythonBridgeSkill, ...pythonPractical.skills, ...pythonCombine.skills,
+      ...pythonAlgorithms.skills, ...pythonStructures.skills, pythonCapstone.skill],
+    course: programmingCourse(pythonCourse, { chapter: pythonBridge, unit: pythonBridgeUnit },
+      pythonPractical, pythonCombine, pythonAlgorithms, pythonStructures)
+  },
+  cpp: {
+    language: 'C++', notes: cppNotes,
+    bank: [...cppBank, ...cppBridgeBank, ...cppPractical.bank],
+    skills: [...cppSkills, cppBridgeSkill, ...cppPractical.skills],
+    course: programmingCourse(cppCourse, { chapter: cppBridge, unit: cppBridgeUnit }, cppPractical)
+  },
+  math: mathTrack,
+  physics: physicsTrack
+}

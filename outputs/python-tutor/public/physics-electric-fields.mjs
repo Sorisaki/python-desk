@@ -1,0 +1,79 @@
+import { choice } from './studio-defs.mjs'
+import { numericProblem, openStaxPhysics, mitElectromagnetism } from './physics-study.mjs'
+
+const id = 'physics-electric-fields'
+const charge = 'physics-charge-interactions', field = 'physics-electric-field', potential = 'physics-electric-potential', cap = 'physics-capacitance'
+export const fieldTask = numericProblem('physics-check-field-direction', id, field, 'Predict a bead’s force from two fixed charges', [10000, -20], {
+  prompt: 'On the x-axis a fixed +1 μC charge is at x = −3 m and a fixed −4 μC charge at x = +2 m. Treat them as point charges and use k = 9 × 10⁹ N·m²/C² and 1 μC = 10⁻⁶ C. Positive x points right. A very small test charge of −2 μC is placed at x = 0 without moving the sources. Enter [signed x component of the net electric field in N/C, signed x component of the force on the test charge in mN] as whole numbers. 1 mN = 10⁻³ N.',
+  reflection: 'Optional force sketch. Draw the two electric field arrows first, then decide what a negative test charge does.',
+  category: 'electric-field-direction',
+  hints: ['Draw the field at the target from each source separately. Use a positive test charge to define those arrows.', 'Convert the actual test charge to coulombs before multiplying by the net field. Keep its sign.'],
+  explanation: 'The positive source to the left contributes +1000 N/C, and the negative source to the right contributes +9000 N/C. The net field points right. Multiplying by −2 × 10⁻⁶ C gives −0.020 N = −20 mN.'
+})
+export const electricFieldsUnit = {
+  id, title: 'Electric charge, field, and potential', requires: ['physics-forces', 'physics-conservation'],
+  intro: 'Use a signed force law, add the field from more than one source, and distinguish field strength from energy per charge.',
+  before: 'Bring force and energy, signed directions, and powers of ten. The examples convert microcoulombs into coulombs.',
+  practice: fieldTask.id,
+  parts: [
+    {
+      id: charge, title: 'Predict attraction, repulsion, and distance effects',
+      lesson: ['Like signs repel; unlike signs attract. The force is along the line joining the two charges. Use the distance to compute the magnitude and the signs to decide direction.'],
+      prose: [
+        'Charge is measured in coulombs (C). Ordinary objects can gain or lose electrons, but the net charge of an isolated system stays constant. In a conductor some charges can rearrange over macroscopic distances. Charge in an insulator is comparatively limited in how far it can move. Even a neutral object can be attracted to a charged object after its charge distribution shifts.',
+        'For two point charges at rest in vacuum or approximately in air, Coulomb’s law has the same inverse-square distance pattern as gravitation. Use k ≈ 9.0 × 10⁹ N·m²/C². A microcoulomb is 10⁻⁶ C. The pair of forces has equal magnitude and opposite direction, acting on different charges. Fix one charge in place and compare the force after doubling the separation: the magnitude is one-quarter as large.'
+      ],
+      math: ['|F| = k|q₁q₂|/r²'],
+      worked: ['Two charges of +2 μC and −2 μC are 0.30 m apart. Predict attraction or repulsion and the magnitude.', 'They attract. The magnitude is (9 × 10⁹)(4 × 10⁻¹²)/(0.30²) = 0.40 N. At 0.60 m it would be 0.10 N.'],
+      check: ['With fixed charges, how does the magnitude change when the distance triples?', ['Becomes three times as large', 'Becomes one-third', 'Becomes one-ninth'], 2, 'The denominator is the square of the distance.'],
+      margin: { title: 'Coulomb used torque to measure a weak force', text: 'In his first 1785 memoir, Coulomb used the twist of a calibrated suspension to compare the repulsion of charged spheres at different separations. The mechanical balance made a distance law for electric force testable.', source: ['Coulomb · Premier mémoire sur l’électricité et le magnétisme, pp. 569–577', 'https://www.academie-sciences.fr/pdf/dossiers/Coulomb/Coulomb_pdf/Mem1785_p569.pdf'] },
+      source: openStaxPhysics('18.3 Coulomb’s law', '18-3-coulombs-law')
+    },
+    {
+      id: field, title: 'Add field vectors before applying a test charge',
+      lesson: ['The electric field points in the direction a tiny positive test charge would be pushed. Add the contributions from the sources first. For a negative test charge, the force reverses.'],
+      prose: [
+        'The field E gives force per unit charge in N/C. It points away from a positive point source and toward a negative point source. Its magnitude is k|q_source|/r². For several fixed sources add the vectors at exactly the same observation point. Field arrows are a map for a possible force, even before you put a test charge there.',
+        'Consider the origin with a +1 μC source at (−1, 0) m and a −1 μC source at (0, +1) m. At the origin the first field points right and the second points up. The two equal contributions are (+9000, 0) and (0, +9000) N/C. The total is (+9000, +9000) N/C, with magnitude 9000√2. A −1 μC test charge there feels (−9, −9) mN.'
+      ],
+      math: ['E_total = E₁ + E₂ + …', 'F_test = q_test E_total'],
+      diagram: { caption: 'Two field contributions at the same observation point. Arrows are schematic.',
+        description: 'At the origin, the positive source to the left gives a rightward field. The negative source above gives an upward field.',
+        arrows: [{ end: [90, 0], at: [99, 5], label: 'From + charge' }, { end: [0, -53], at: [8, -51], label: 'From − charge' }] },
+      worked: ['At the midpoint between equal positive sources, predict the electric field and the direction of the force on a test charge.', 'The fields have equal magnitudes and opposite directions, so their sum is zero. The force from the sources is zero for either sign of test charge.'],
+      check: ['At the midpoint between equal-magnitude opposite charges, where does the field point?', ['Toward the negative source', 'Toward the positive source', 'Nowhere; the fields cancel'], 0, 'The field away from the positive source and the field toward the negative source point the same way.'],
+      bridge: 'electric-components',
+      source: mitElectromagnetism('Chapter 2, §2.3 and Example 2.1', 'chap2coulomb_law')
+    },
+    {
+      id: potential, title: 'Separate field arrows from voltage readings',
+      lesson: ['Electric potential is energy per unit charge relative to a reference. Add its signed values as numbers. Electric field is a vector with different units.'],
+      prose: [
+        'A volt is a joule per coulomb. For a charge q moved from A to B, the change in electric potential energy is q(V_B − V_A). The work by a static electric field is the negative of that change. A positive charge lowers its potential energy by moving to lower potential. A negative charge lowers it by moving to higher potential.',
+        'With zero potential at infinity, one point source contributes V = kq/r. At the midpoint of equal positive charges, the field vectors cancel while their voltages add. At the midpoint of equal opposite charges, the voltages cancel while the electric fields add. A value of zero and a rate of change of zero answer different questions, as on a position graph.'
+      ],
+      math: ['V_point = kq/r, with V = 0 at infinity', 'ΔU = qΔV', 'Along a uniform field: ΔV = −EₓΔx'],
+      worked: ['A 2 μC positive charge moves through a potential drop of 3 V. How does its electric potential energy change?', 'The change is (2 μC)(−3 V) = −6 μJ. The field does +6 μJ of work.'],
+      check: ['Two identical + charges have zero net field at their midpoint. Their potential relative to infinity is…', ['Negative', 'Zero', 'Positive'], 2, 'Both scalar contributions are positive. It is the two field vectors that cancel.'],
+      source: openStaxPhysics('19.3 Electrical potential due to a point charge', '19-3-electrical-potential-due-to-a-point-charge')
+    },
+    {
+      id: cap, title: 'Explain what a capacitor stores',
+      lesson: ['A capacitor holds separated charges on two conductors. Its capacitance tells how much charge magnitude builds up per volt.'],
+      prose: [
+        'A charged two-plate capacitor has +Q on one plate and −Q on the other. Its net charge can be zero while its field stores energy. Capacitance C = Q/ΔV uses the magnitude of the potential difference; the farad is a coulomb per volt. For ideal parallel plates, closer spacing or greater facing area gives greater capacitance when the insulating material is the same.',
+        'A 2 μF capacitor at 6 V holds 12 μC on the positive plate and stores ½C(ΔV)² = 36 μJ. The factor of one-half reflects the rise in voltage from zero to the final value as charge is moved onto the plates. If the charged capacitor is disconnected and leakage is negligible, Q stays fixed. Changing the capacitance can then change the voltage.'
+      ],
+      math: ['Q = CΔV (magnitudes)', 'Stored energy = ½C(ΔV)²'],
+      worked: ['Disconnect the example capacitor. If its capacitance doubles without loss of charge, what voltage do you expect?', 'Q stays 12 μC and C becomes 4 μF, so the voltage becomes 3 V.'],
+      check: ['At the same voltage, how much charge does a capacitor with twice the capacitance store on its positive plate?', ['Half as much', 'The same amount', 'Twice as much'], 2, 'Apply Q = CΔV with ΔV held fixed.'],
+      source: openStaxPhysics('19.5 Capacitors and dielectrics', '19-5-capacitors-and-dielectrics')
+    }
+  ],
+  quiz: [
+    choice('physics-q-charge-distance', charge, 'The same charges are moved from 4 cm apart to 2 cm apart. How does the force magnitude change?', ['Doubles', 'Quadruples', 'Halves'], 1, 'Halving r makes r² one-quarter as large.'),
+    choice('physics-q-electric-sign', field, 'An electric field points up. Which way is the force on an electron?', ['Up', 'Down', 'Zero'], 1, 'The negative charge reverses the direction of qE.'),
+    choice('physics-q-equipotential', potential, 'A charge is moved between two points at the same potential in an electrostatic field. What is the net work done by the electric field?', ['Zero', 'Always positive', 'It is the charge times the absolute potential'], 0, 'The change in potential is zero even when the potential itself is nonzero.'),
+    choice('physics-q-capacitance', cap, 'A 3 μF capacitor is at a 4 V potential difference. How much charge is on its positive plate?', ['3/4 μC', '7 μC', '12 μC'], 2, 'Multiply capacitance by potential difference.')
+  ]
+}

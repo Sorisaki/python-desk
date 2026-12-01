@@ -1,0 +1,272 @@
+import { createServer } from 'node:http'
+import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { createReadStream } from 'node:fs'
+import { readFile, stat, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const host = '127.0.0.1'
+const defaultPort = 4317
+const portFile = path.join(here, '.python-desk-port')
+const explicitPort = process.env.TUTOR_PORT
+const validPort = port => Number.isInteger(port) && port >= 1024 && port <= 65535
+const originFor = port => `http://${host}:${port}`
+const openBrowser = process.platform === 'win32' && process.argv.includes('--open')
+const type = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json', '.wasm': 'application/wasm', '.zip': 'application/zip', '.tar': 'application/x-tar'
+}
+const appFiles = new Map([
+  ...['/', '/cpp', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
+  ['/app.mjs', 'public/app.mjs'], ['/style.css', 'public/style.css'], ['/theme.js', 'public/theme.js'],
+  ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
+  ['/runner-client.mjs', 'public/runner-client.mjs'],
+  ['/learn.mjs', 'public/learn.mjs'], ['/learn-model.mjs', 'public/learn-model.mjs'],
+  ['/curriculum.mjs', 'public/curriculum.mjs'], ['/course.mjs', 'public/course.mjs'],
+  ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'],
+  ...['studio-defs', 'extensions', 'bridges', 'tracks', 'python-practical', 'cpp-practical', 'python-combine', 'python-study',
+    'python-textbook', 'python-textbook-data', 'python-textbook-fundamentals', 'python-textbook-programs', 'python-textbook-records',
+    'python-algorithms', 'python-structures', 'python-cs-defs', 'python-textbook-cs', 'python-textbook-deepening', 'python-capstone',
+    'python-practice-pilot', 'python-practice-foundations', 'python-practice-records', 'python-practice-algorithms',
+    'math-model', 'math-linear', 'math-calculus', 'math-guides', 'math-ui',
+    'math-book-linear', 'math-book-calculus', 'math-textbook', 'study-figures', 'course-art', 'field-studies', 'field-ui', 'roadmap', 'python-course-book', 'python-projects', 'project-ui',
+    'physics-course', 'physics-routes', 'physics-motion', 'physics-forces', 'physics-conservation', 'physics-equilibrium', 'physics-study', 'physics-wave-motion', 'physics-wave-interference', 'physics-electric-fields', 'physics-circuits',
+    'physics-magnetic-fields', 'physics-induction', 'physics-model-notes', 'physics-visuals', 'physics-visual-ui', 'physics-ui']
+    .map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs'])
+])
+const runtimeFiles = new Map([
+  ['/', 'runtime/frame.html'], ['/bridge.mjs', 'runtime/bridge.mjs'], ['/worker.mjs', 'runtime/worker.mjs'],
+  ['/harness.mjs', 'runtime/harness.mjs'],
+  ...['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'pyodide-lock.json', 'python_stdlib.zip']
+    .map(name => ['/' + name, 'runtime/' + name]),
+  ...['engine.mjs', 'worker.mjs', 'clang/bundle.js', 'clang/llvm-resources.tar',
+    'clang/llvm.core.wasm', 'clang/llvm.core2.wasm', 'clang/llvm.core3.wasm', 'clang/llvm.core4.wasm',
+    'wasi/wasi.js', 'wasi/fd.js', 'wasi/fs_mem.js', 'wasi/wasi_defs.js', 'wasi/debug.js']
+    .map(name => ['/cpp/' + name, 'runtime/cpp/' + name])
+])
+const appPolicy = runner => `default-src 'none'; script-src 'self'; style-src 'self'; frame-src ${runner}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+const runnerPolicy = app => `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${app}`
+
+async function appBuild() {
+  const files = ['start.mjs', ...new Set(appFiles.values())].sort()
+  const digest = createHash('sha256')
+  for (const file of files) {
+    const contents = await readFile(path.join(here, file)).catch(error => {
+      if (error.code === 'ENOENT') throw Error('This copy is missing ' + file + '. Extract the full Python Desk ZIP before starting.')
+      throw error
+    })
+    digest.update(file + '\0' + contents.length + '\0').update(contents)
+  }
+  return digest.digest('hex')
+}
+
+function serve(files, role, connection) {
+  return createServer(async (req, res) => {
+    res.setHeader('X-Python-Desk', role)
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    res.setHeader('Cache-Control', 'no-cache')
+    const info = connection[role]
+    if (!info) {
+      res.writeHead(503).end()
+      return
+    }
+    const { origin, policy, config } = info
+    res.setHeader('X-Python-Desk-Build', connection.build)
+    res.setHeader('Content-Security-Policy', policy)
+    if (req.headers.host !== new URL(origin).host || !['GET', 'HEAD'].includes(req.method)) {
+      res.writeHead(403).end()
+      return
+    }
+    if (role === 'app' && ['/sql', '/sql/', '/reasoning', '/reasoning/'].includes(req.url)) {
+      res.writeHead(302, { Location: '/#today' }).end()
+      return
+    }
+    if (req.url === '/config.mjs') {
+      res.setHeader('Content-Type', type['.mjs'])
+      res.end(req.method === 'GET' ? config : undefined)
+      return
+    }
+    const relative = files.get(req.url)
+    if (!relative) {
+      res.writeHead(404).end()
+      return
+    }
+    const file = path.join(here, relative)
+    try {
+      const { size } = await stat(file)
+      res.setHeader('Content-Type', type[path.extname(file)])
+      res.setHeader('Content-Length', size)
+      if (relative.startsWith('runtime/pyodide') || relative.endsWith('.zip') || relative.startsWith('runtime/cpp/clang/')) {
+        res.setHeader('Cache-Control', 'public, max-age=3600')
+      }
+      if (req.method === 'HEAD') res.end()
+      else createReadStream(file).on('error', () => res.destroy()).pipe(res)
+    } catch {
+      res.writeHead(404).end()
+    }
+  })
+}
+function listen(server, bindPort) {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(bindPort, host, () => {
+      server.off('error', reject)
+      resolve()
+    })
+  })
+}
+
+function portUnavailable(error) {
+  return error.code === 'EADDRINUSE' || error.code === 'EACCES'
+}
+
+function candidatePorts(first) {
+  return [...Array.from({ length: 8 }, (_, index) => first + 2 * index).filter(validPort), 0]
+}
+
+async function linkedOrigin(origin, variable) {
+  try {
+    const response = await fetch(origin + '/config.mjs', { redirect: 'error', signal: AbortSignal.timeout(900) })
+    if (response.status === 503 && response.headers.get('X-Python-Desk') === 'app') return 'starting'
+    if (!response.ok || !response.headers.get('content-type')?.startsWith('text/javascript')) {
+      await response.body?.cancel()
+      return null
+    }
+    const prefix = 'export const ' + variable + ' = '
+    const code = (await response.text()).trim()
+    if (!code.startsWith(prefix)) return null
+    const value = JSON.parse(code.slice(prefix.length))
+    if (typeof value !== 'string' || !/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(value)) return null
+    return validPort(Number(new URL(value).port)) ?
+      { origin: value, build: response.headers.get('X-Python-Desk-Build') } : null
+  } catch {
+    return null
+  }
+}
+
+async function hasModule(origin, asset) {
+  try {
+    const response = await fetch(origin + asset, {
+      method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(900)
+    })
+    return response.ok && Boolean(response.headers.get('content-type')?.startsWith('text/javascript'))
+  } catch {
+    return false
+  }
+}
+
+async function runningVersion(appOrigin, build) {
+  let link = await linkedOrigin(appOrigin, 'RUN_ORIGIN')
+  if (link === 'starting') {
+    await wait(150)
+    link = await linkedOrigin(appOrigin, 'RUN_ORIGIN')
+  }
+  const runner = link?.origin
+  if (!runner || runner === appOrigin ||
+    (await linkedOrigin(runner, 'APP_ORIGIN'))?.origin !== appOrigin ||
+    !await hasModule(runner, '/harness.mjs')) return null
+  if (link.build !== build) return 'other-build'
+  return await hasModule(runner, '/cpp/worker.mjs') ? 'current' : 'other-build'
+}
+
+async function startAt(port, build) {
+  const connection = { build }
+  const app = serve(appFiles, 'app', connection)
+  try {
+    await listen(app, port)
+  } catch (error) {
+    if (!portUnavailable(error)) throw error
+    const origin = originFor(port)
+    const version = await runningVersion(origin, build)
+    if (version === 'other-build') throw Error('A different Python Desk build is running at ' + origin +
+      '. Close its launcher window, then start this copy again to keep the same address and saved progress.')
+    return version === 'current' ? { origin, port, reused: true } : null
+  }
+
+  const appPort = app.address().port
+  const runner = serve(runtimeFiles, 'runner', connection)
+  try {
+    for (const candidate of candidatePorts(appPort + 1)) {
+      try {
+        await listen(runner, candidate)
+        break
+      } catch (error) {
+        if (!portUnavailable(error) || candidate === 0) throw error
+      }
+    }
+  } catch (error) {
+    app.close()
+    throw error
+  }
+  const appOrigin = originFor(appPort)
+  const runOrigin = originFor(runner.address().port)
+  connection.app = {
+    origin: appOrigin, policy: appPolicy(runOrigin), config: `export const RUN_ORIGIN = ${JSON.stringify(runOrigin)}`
+  }
+  connection.runner = {
+    origin: runOrigin, policy: runnerPolicy(appOrigin), config: `export const APP_ORIGIN = ${JSON.stringify(appOrigin)}`
+  }
+  return { origin: appOrigin, port: appPort, reused: false }
+}
+
+async function preferredPort() {
+  if (explicitPort) {
+    const port = Number(explicitPort)
+    if (!validPort(port)) throw Error('TUTOR_PORT must be between 1024 and 65535.')
+    return port
+  }
+  try {
+    const saved = Number(await readFile(portFile, 'utf8'))
+    if (validPort(saved)) return saved
+  } catch {
+    // First launch, or the folder is read-only.
+  }
+  return defaultPort
+}
+
+async function startTutor(port, build) {
+  for (const candidate of candidatePorts(port)) {
+    const connection = await startAt(candidate, build)
+    if (connection) return connection
+  }
+  throw Error('Python Desk could not start a local connection.')
+}
+
+function openDefaultBrowser(appOrigin) {
+  const win = process.env.SystemRoot || 'C:\\Windows'
+  const powershell = path.join(win, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+  return new Promise(resolve => {
+    execFile(powershell, [
+      '-NoProfile', '-NonInteractive', '-Command',
+      `Start-Process -FilePath '${appOrigin}' -ErrorAction Stop`
+    ], { windowsHide: true, timeout: 5000 }, error => {
+      if (error) console.error('Open this address in your browser: ' + appOrigin)
+      resolve(!error)
+    })
+  })
+}
+
+try {
+  const preferred = await preferredPort()
+  const { origin, port, reused } = await startTutor(preferred, await appBuild())
+  if (port !== preferred) {
+    console.log(`The usual address was busy. Python Desk chose ${origin}.`)
+    console.log('Saved progress belongs to the browser and address where you practiced.')
+    if (!explicitPort) {
+      await writeFile(portFile, String(port)).catch(() =>
+        console.log('This folder could not remember the new address.'))
+    }
+  }
+  console.log(reused ? 'Python Desk is already running at ' + origin : 'Python Desk is ready at ' + origin)
+  if (openBrowser && !reused) console.log('Keep this window open while you practice. Close it to stop Python Desk.')
+  if (openBrowser && !await openDefaultBrowser(origin) && reused) process.exitCode = 1
+} catch (error) {
+  console.error(error.message)
+  process.exitCode = 1
+}
+

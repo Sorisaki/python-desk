@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a marker be at the same height twice? · Python Desk study</title>
+<link rel="stylesheet" href="cards.css">
+<main>
+  <header><span class="course">Physics · Oscillations and travelling waves</span>
+    <h1>Can a marker be at the same height twice?</h1>
+    <p>Imagine a painted dot on an ideal string at 6 m. A triangular pulse travels right at 2 m/s without changing shape. The dot moves vertically. These snapshots show the same stretch of string at two instants.</p>
+  </header>
+  <div class="pair">
+    <figure><figcaption>Earlier · 0.75 s</figcaption>
+      <svg viewBox="0 0 260 126" role="img" aria-label="Earlier snapshot. Crest at 5.5 metres, left of the dot. The dot is one centimetre high.">
+        <path d="M28 28V90H228"/><path class="sensor" d="M128 28V90"/>
+        <polyline id="early-profile" class="pulse" points="28,90 53,90 103,34 153,90 228,90"/><circle cx="128" cy="62" r="4"/>
+        <text x="6" y="38">2</text><text x="6" y="94">0</text><text x="3" y="19">cm</text><text x="28" y="113">4 m</text><text x="128" y="113" text-anchor="middle">6 m</text><text x="228" y="113" text-anchor="end">8 m</text>
+      </svg>
+    </figure>
+    <figure><figcaption>Later · 1.25 s</figcaption>
+      <svg viewBox="0 0 260 126" role="img" aria-label="Later snapshot. Crest at 6.5 metres, right of the dot. The dot is one centimetre high.">
+        <path d="M28 28V90H228"/><path class="sensor" d="M128 28V90"/>
+        <polyline id="late-profile" class="pulse" points="28,90 103,90 153,34 203,90 228,90"/><circle cx="128" cy="62" r="4"/>
+        <text x="6" y="38">2</text><text x="6" y="94">0</text><text x="3" y="19">cm</text><text x="28" y="113">4 m</text><text x="128" y="113" text-anchor="middle">6 m</text><text x="228" y="113" text-anchor="end">8 m</text>
+      </svg>
+    </figure>
+  </div>
+  <p>Horizontal distance is position along the string in metres. Height is displacement in centimetres. The dashed line marks the sensor. In both snapshots its dot is 1 cm above equilibrium.</p>
+  <h2>Predict the next instant in each frame</h2>
+  <p>Slide the whole pulse a little to the right in your imagination. Just after the earlier instant, will the paint rise, fall or stay level? Start again from the later instant. Which way now? What stays at 6 m in both pictures?</p>
+  <details><summary>Read the snapshot values as a table</summary>
+    <table><caption>Two instants on a common position scale</caption>
+      <thead><tr><th scope="col">Time (s)</th><th scope="col">Crest position (m)</th><th scope="col">Paint position (m)</th><th scope="col">Paint height (cm)</th></tr></thead>
+      <tbody><tr><th scope="row">0.75</th><td>5.5</td><td>6</td><td>+1</td></tr><tr><th scope="row">1.25</th><td>6.5</td><td>6</td><td>+1</td></tr></tbody>
+    </table>
+  </details>
+  <details><summary>Check each prediction one eighth of a second later</summary>
+    <p>From 0.75 to 0.875 s the crest gets closer to the paint. The height rises from 1 to 1.5 cm. From 1.25 to 1.375 s the crest gets farther away. The height falls from 1 to 0.5 cm. The pattern travels right in both cases. The painted material stays at the same horizontal coordinate.</p>
+    <p>In the lesson choose <strong>1 s → Reveal both views</strong>. Find the same reading in each graph. Along the first horizontal axis you move across the string. Along the second you move forward in time while watching one place.</p>
+  </details>
+</main>
+</html>

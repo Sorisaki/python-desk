@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light dark;
+  --paper: #f9f4e9;
+  --ink: #312922;
+  --muted: #67594a;
+  --accent: #814126;
+  --line: #b8aa94;
+  --inset: #efe7d7;
+  font: 1.06rem/1.55 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #24211e; --ink: #f3ecdf; --muted: #c6baaa; --accent: #ffb795; --line: #796c5c; --inset: #302b25; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+main { max-width: 46rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); }
+header { border-bottom: 1px solid var(--line); margin-bottom: 1.4rem; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1 { margin: .4rem 0 .7rem; font: bold clamp(1.9rem, 5vw, 2.7rem)/1.1 Georgia, serif; }
+h2 { font-size: 1.25rem; margin: 1.7rem 0 .5rem; }
+h3 { font-size: 1rem; }
+.course, figcaption, caption { color: var(--muted); }
+.course, caption { font-weight: 650; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
+.pair > div, figure { background: var(--inset); padding: .8rem; margin: 0; border-radius: .35rem; }
+.pair h3 { margin: 0 0 .6rem; }
+code { font: .93em/1.5 ui-monospace, Consolas, monospace; }
+pre { background: var(--inset); padding: .8rem; overflow: auto; border-radius: .35rem; }
+details { margin: 1.2rem 0; padding: .7rem 1rem; border-inline-start: .2rem solid var(--accent); background: var(--inset); }
+summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+table { margin: .8rem 0; width: 100%; border-collapse: collapse; }
+th, td { padding: .42rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+caption { text-align: left; margin-bottom: .4rem; }
+svg { width: 100%; height: auto; color: var(--ink); display: block; }
+svg text { fill: currentColor; font: 13px system-ui, sans-serif; }
+svg path, svg polyline { fill: none; stroke: currentColor; stroke-width: 2; }
+svg .pulse { stroke: var(--accent); stroke-width: 3; }
+svg .sensor { stroke-dasharray: 4 3; }
+svg circle { fill: var(--paper); stroke: currentColor; stroke-width: 2; }
+@media print {
+  :root { --paper: white; --ink: black; --muted: #333; --inset: white; --accent: #333; --line: #999; }
+  main { max-width: none; padding: 0; }
+  figure, table, details { break-inside: avoid; }
+}

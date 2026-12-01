@@ -1,0 +1,89 @@
+import { choice, practice } from './studio-defs.mjs'
+
+const id = 'physics-forces'
+const source = (label, slug) => [label, 'https://openstax.org/books/college-physics-2e/pages/' + slug]
+export const forceTask = practice('physics-balance-forces', id, 'independent', 'Explain a crate moving at steady speed', {
+  objective: 'physics-components', physicsWritten: true, format: 'integer-list', accepted: ['[-20,32]'], solution: '[-20, 32]',
+  prompt: 'A crate slides right at constant speed on a level floor. Its weight is 44 N downward. The rope pulls with 20 N rightward and 12 N upward. The only other forces are floor friction and the floor’s upward normal force. Take right and up as positive. Enter [horizontal friction component, vertical normal component] as signed whole numbers in newtons.',
+  category: 'force-balance',
+  hints: ['Read “constant speed” together with “right.” What is changing about the velocity?', 'Build one force sum for the horizontal direction and another for the vertical direction.'],
+  explanation: 'Constant velocity gives zero acceleration, so the two force sums are zero. Friction cancels +20 N horizontally; N + 12 − 44 = 0 vertically.'
+})
+export const forcesUnit = {
+  id, title: 'Forces and Newton’s laws',
+  intro: 'Choose what to analyse, draw its interactions, and use the net force to predict changes in velocity.',
+  before: 'Know how to describe acceleration and tell positive and negative directions apart. Use the vector refresher if components are unfamiliar.',
+  practice: forceTask.id,
+  parts: [
+    {
+      id: 'physics-system', title: 'Draw only forces on the chosen system',
+      lesson: ['Circle the object whose motion you are explaining. For each arrow, name an outside object pulling or pushing it. Add the arrows as vectors to find the net force.'],
+      prose: [
+        'Newton’s first law describes an inertial frame: with zero net force, an object stays at rest or continues with constant velocity. A rolling cart on an ordinary floor slows because it interacts with the floor and air. Motion alone tells you neither which forces act nor whether they cancel.',
+        'In an inertial frame Newton’s second law relates net external force to acceleration for constant mass. One newton (N) is 1 kg·m/s². A 2 kg cart with 7 N right and 3 N left has net force 4 N right and acceleration 2 m/s² right, even if it is currently moving left.',
+        'Newton’s third-law pair acts on different objects. If a hand pushes right on a cart, the cart pushes left on the hand with equal magnitude. Only the first force belongs on a cart-only diagram. For a system containing both hand and cart, the pair is internal and cancels from the net force on that larger system.'
+      ],
+      math: ['ΣF_external = ma'],
+      worked: ['A cart moves right steadily while its tow rope pulls right and the floor resists left. Predict the horizontal net force.', 'The velocity is constant. Its horizontal acceleration is zero and the two horizontal forces cancel.'],
+      check: ['Your system is the cart. Where does the reaction to the hand’s push belong?', ['On the cart diagram too', 'On a diagram for the hand', 'Nowhere because it cancels gravity'], 1, 'The second force is exerted by the cart on the hand. The object receiving each arrow decides which diagram it belongs on.'],
+      margin: { title: 'Newton separated motion from change in motion', text: 'In the 1687 Principia, Newton stated a first law about persisting in a state of motion and a second about impressed force changing motion. In the kilogram–metre–second convention, the constant-mass relation above answers a precise question: which acceleration follows from the net force?', source: ['Newton, Philosophiae naturalis principia mathematica, 1687 · Laws of Motion', 'https://www.loc.gov/item/2021667054/'] },
+      source: source('OpenStax · 4.6 Newton’s laws problem-solving strategies', '4-6-problem-solving-strategies')
+    },
+    {
+      id: 'physics-components', title: 'Turn a free-body diagram into two equations',
+      lesson: ['A 4 kg crate slides right on a level floor. Use g = 10 m/s². The rope pulls 12 N right and 5 N up. Kinetic friction is 4 N left. The crate stays on the floor.'],
+      prose: [
+        'Weight is Earth’s gravitational force, directed down near the surface. The floor pushes perpendicular to its surface with a normal force. Friction acts parallel to the contact surface. A taut rope pulls along itself, so its tension can have both horizontal and vertical components.',
+        'Choose right and up as positive. Resolve the single rope arrow into (12, 5) N. Each component goes in exactly one equation. The crate stays at the level of the floor, so a_y = 0 even as a_x is positive. The upward rope component therefore reduces the required floor force. The magnitude of the rope force here is 13 N.'
+      ],
+      diagram: {
+        caption: 'Free-body diagram for the pulled crate. Arrow lengths are schematic.',
+        description: 'At the crate: weight down, normal force up, friction left, and rope tension diagonally up and right.',
+        arrows: [
+          { end: [-90, 0], label: 'Friction', at: [-100, -13], anchor: 'end' },
+          { end: [0, 56], label: 'Weight', at: [8, 61] },
+          { end: [0, -62], label: 'Normal', at: [-8, -56], anchor: 'end' },
+          { end: [95, -42], label: 'Tension', at: [104, -38] }
+        ]
+      },
+      table: { caption: 'Only matching components add', columns: ['Force', 'Horizontal (N)', 'Vertical (N)'],
+        rows: [['Rope', '+12', '+5'], ['Friction', '−4', '0'], ['Weight', '0', '−40'], ['Normal', '0', 'N'], ['Net', '+8', 'N − 35']] },
+      math: ['12 − 4 = 4a_x', 'N + 5 − 40 = 4(0)'],
+      worked: ['Predict the horizontal acceleration and the normal force. Is the normal force equal to the weight?', 'The horizontal net force is +8 N, giving +2 m/s². The vertical equation gives N = 35 N. Adding +5 N from the rope and −40 N from gravity leaves zero.'],
+      check: ['If the upward rope component increases while the crate keeps contact, how does the normal force change?', ['It increases', 'It holds at 40 N', 'It decreases'], 2, 'The vertical acceleration stays zero, so a larger upward rope component requires less upward force from the floor.'],
+      bridge: 'force-components',
+      source: ['Dourmashkin · Classical Mechanics, Chapter 8, worked free-body diagrams', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter8.pdf']
+    },
+    {
+      id: 'physics-contact', title: 'Decide whether a contact is slipping',
+      lesson: ['Static friction resists impending slip and can take values up to a limit. Use kinetic friction along a sliding contact. First decide which model applies.'],
+      prose: [
+        'A crate weighing 20 N rests on a level surface. There are no other vertical forces, so N = 20 N. In the simple dry-friction model with μ_s = 0.40, the maximum static friction is 8 N. A horizontal 6 N push calls for just 6 N in the opposite direction. The coefficient is dimensionless.',
+        'Change the push to 10 N. Remaining at rest would require more than 8 N, so it slips. With μ_k = 0.25, kinetic friction is approximately 5 N left once the crate is sliding right. Its net horizontal force is +5 N. A 2 kg crate then accelerates right at 2.5 m/s². These coefficient rules are models for these contacts.',
+        'Resolve tension along the direction of the rope, pulling away from the object. With an ideal massless rope and ideal frictionless pulley of negligible rotational inertia, a continuous taut rope has the same tension throughout. A real pulley with inertia can require different tensions on its two sides.'
+      ],
+      math: ['Static: 0 ≤ |f_s| ≤ μ_sN', 'Sliding model: |f_k| = μ_kN'],
+      worked: ['Predict the friction force for a 3 N push on the same resting crate.', 'Static friction is 3 N left. The 8 N is an upper limit; using it directly would incorrectly predict acceleration to the left.'],
+      check: ['With the 8 N limit, you push with 7 N right while the crate is still at rest. What is the friction magnitude?', ['7 N', '8 N', '5 N'], 0, 'Static friction supplies the amount needed to prevent sliding, up to 8 N.'],
+      source: source('OpenStax · 5.1 Friction', '5-1-friction')
+    },
+    {
+      id: 'physics-circular', title: 'Explain inward acceleration at steady speed',
+      lesson: ['A moving object can keep the magnitude of its velocity and change its direction. For a circle at constant speed the acceleration points toward the centre.'],
+      prose: [
+        'At every instant the velocity is tangent to the path. If you compare two nearby velocity arrows tail to tail, their difference points approximately inward. The limiting direction as the time interval shrinks is radial and inward. A shorter radius requires a quicker change in direction at the same speed.',
+        'Take a 0.5 kg puck circling on a level low-friction table with radius 2 m and speed 4 m/s. Weight and normal force cancel vertically. Its horizontal net force must be 4 N inward. If a string supplies this entire net force, draw the tension inward once. “Centripetal” describes the inward net force required by the motion.',
+        'If the string is cut, the puck initially travels tangent to the circle. With negligible horizontal forces afterward it continues in that tangent direction. It had no outward velocity component immediately before the cut.'
+      ],
+      math: ['a_inward = v²/r', 'F_net,inward = mv²/r'],
+      worked: ['Predict the net inward force if the same puck doubles its speed at the same radius.', 'The required inward net force quadruples, from 4 N to 16 N, because speed is squared.'],
+      check: ['At the rightmost point of a circle, a puck is moving upward at steady speed. Where does its acceleration point?', ['Up', 'Right', 'Left'], 2, 'The centre is left of the puck at that instant. The tangent points up.'],
+      source: source('OpenStax · 6.2 Centripetal acceleration', '6-2-centripetal-acceleration')
+    }
+  ],
+  quiz: [
+    choice('physics-q-system', 'physics-system', 'A tow truck pulls a trailer forward. Which force is the third-law partner of the pull on the trailer?', ['The road’s friction on the trailer', 'The trailer’s backward pull on the tow truck', 'The trailer’s downward weight'], 1, 'Swap the objects that exert and receive the interaction.'),
+    choice('physics-q-friction', 'physics-contact', 'A resting box needs 5 N of static friction to stay put. Its limit is 9 N. What does the floor supply?', ['5 N', '9 N', '0 N'], 0, 'Only 5 N is needed and it is within the static limit.'),
+    choice('physics-q-circle', 'physics-circular', 'An object travels at 3 m/s around a circle of radius 1.5 m. What is its acceleration?', ['0 m/s²', '2 m/s² tangent', '6 m/s² inward'], 2, 'The radial acceleration magnitude is 3²/1.5 = 6 m/s².')
+  ]
+}

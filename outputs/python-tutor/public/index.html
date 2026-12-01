@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A local study desk for Python, C++, Linear Algebra, Numerical Calculus, and Physics.">
+  <title>Python Desk</title>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#today"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>Python Desk</span></a>
+      <form class="rail-group course-picker" id="course-picker">
+        <label class="rail-label" for="desk-course">Course</label>
+        <p class="course-current" id="active-course"></p>
+        <div class="course-field">
+          <select id="desk-course" aria-describedby="course-instruction">
+            <optgroup label="Programming"><option value="/#learn">Python</option><option value="/cpp#learn">C++</option></optgroup>
+            <optgroup label="Maths">
+              <option value="/math#learn/math-unit-linear@1">Linear Algebra</option>
+              <option value="/math#learn/math-unit-calculus@1">Numerical Calculus</option>
+            </optgroup>
+            <optgroup label="Science">
+              <option value="/physics#learn">Physics</option>
+            </optgroup>
+          </select>
+          <button type="submit" aria-label="Open course">Open</button>
+        </div>
+        <p id="course-instruction" class="visually-hidden">Choose a course, then select Open.</p>
+      </form>
+      <div class="theme-setting"><label for="desk-theme">Theme</label><select id="desk-theme">
+        <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+      </select></div>
+      <div class="rail-group">
+        <p class="rail-label" id="study-label">Study</p>
+        <nav class="main-nav" aria-labelledby="study-label">
+          <a href="#today" data-nav="today"><span aria-hidden="true">◷</span>Today</a>
+          <a href="#learn" data-nav="learn"><span aria-hidden="true">≡</span>Learn</a>
+          <a href="#textbook" data-nav="textbook" hidden><span aria-hidden="true">▥</span>Textbook</a>
+          <a href="#practice" data-nav="practice"><span aria-hidden="true">{ }</span>Practice</a>
+          <a href="#applications" data-nav="applications" hidden><span aria-hidden="true">↔</span>Math applications</a>
+          <a href="#roadmap" data-nav="roadmap"><span aria-hidden="true">⋮</span>Roadmap</a>
+          <a href="#progress" data-nav="progress"><span aria-hidden="true">▤</span>Progress</a>
+        </nav>
+      </div>
+      <div class="rail-bottom"><span class="local-dot" aria-hidden="true"></span> Saved on this browser</div>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="announcement" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
+

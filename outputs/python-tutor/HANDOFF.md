@@ -1,0 +1,66 @@
+# Python Desk handoff
+
+## Current baseline
+
+The live source is `outputs/python-tutor`. Python has seven runnable projects and Roadmap recommends a next step. Project results now indicate when they came from code or input before the latest edit. See the [README](README.md) to start the app, the [maintenance guide](AGENTS.md) to find the source, and the [handoff history](HANDOFF-HISTORY.md) for earlier implementation notes and source credits.
+
+| Area | Current behavior |
+| --- | --- |
+| **Python Course book** | Seven units, 15 chapters, 44 main lesson blocks, and 30 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
+| **Python projects** | Seven unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
+| **Roadmap** | Shows evidence for Python, C++, both Maths strands, and Physics. Distinct checkpoint responses drive the progress bar. Verified correct answers and first quiz results appear separately. The next step opens the earliest outstanding checkpoint or quiz in course order. An existing answer draft restores focus to the checkpoint. |
+| **Maths readiness** | Two optional fresh applications use the same Maths and Python prerequisites from Roadmap, either course, or a direct link. Reset or changed evidence can close the gate while preserving the draft. |
+| **Physics** | Ten chapters with companion readings, investigations, and links to related Maths, Python, and C++ material. See the history for model assumptions, source credits, and per-chapter verification. |
+
+## Paths to verify
+
+1. **Python → Course book → Python fundamentals → Build a trip estimate → Open project workspace.** For legs `[3, 4]`, cost per kilometre 2, and budget 14, the correct return is `[7, 14, False]`. Try a custom case, reload, follow **Review** to the loop lesson, and return to the project. **Today → Resume project** should restore the draft. Project runs contribute no grades.
+2. **Python → Roadmap → Python fundamentals.** Answer the first checkpoint in disposable data. Confirm the attempted count rises once and the next recommendation advances. If you save an answer without submitting it, the roadmap should reopen that checkpoint directly.
+3. **Roadmap → Cross-course unlocks.** Compare zero, one, and two verified prerequisites. The application should open only when the same evidence makes it ready from Maths. To exercise an unscored cross-course path, open **Read a timing gate** from Physics Learn and follow its C++ lesson link back to the experiment.
+
+## Verification
+
+- The earlier project and Roadmap pass recorded **172 passing tests** in the full serial suite, five passing focused tests, and a passing content checker. All 21 public project cases matched separate implementations in bundled Python.
+- Disposable Edge checks exercised the seven project routes, keyboard runs, malformed custom input, Stop and rerun, drafts after reload, Today resume, export and reset, and lesson returns through Python, Maths, and C++. The roadmap links were checked across all five course choices. Desktop Light and 390-pixel Dark layouts were inspected. [Project workspace capture](../design-review/project-workspace-desktop.png) · [Roadmap capture](../design-review/roadmap-next-step.png)
+- The documentation pass checked current source routes, course counts, local documentation links, and the content checker. Treat the previous test and browser results as the app-pass record.
+
+### Agent workflow checks · 2026-11-29
+
+The [workflow guide](../../AGENT-WORKFLOWS.md) adds an objective lookup, disposable browser checks, and a format for resuming interrupted work. The lookup for `py-test-boundary` resolved to its lesson block and two distinct tasks. The content checker passed for four subject scopes. A focused serial run of `continuity`, `extra-practice`, `math`, and `roadmap` passed all 20 tests.
+
+In the in-app Browser on a separate loopback port, a wrong answer followed by a correct retry left **one tried, one correct** after reload. The Linear Algebra prerequisite page survived a reading detour and reload. A trip-project note survived a loop-lesson detour and reload, and Today offered the project after pausing. The initial sandbox launch timed out in the preview. Launching the same server and port with host loopback access made the journeys reachable. The 172-test figure above belongs to the earlier application pass.
+
+The follow-up [verification recipes](../../AGENT-VERIFICATION.md) trace a report from its browser route to the grader, saved result, or scheduler. Both PowerShell examples ran as written. The grader exposed the starter’s zero-reading error and accepted both correct implementations. With a controlled clock, the model chose distinct reviews on days 1, 4, and 11. The content checker and 93 focused serial tests passed across continuity, extra Practice, Maths, the model, reviews, the runtime, and study paths.
+
+In the in-app Browser on a fresh loopback origin, **Keep a valid zero measurement** printed `12` for the sample, graded 3/4 as guided, and kept one dated miss after a passing unscored rerun. **Price the museum tickets** graded 1/1 as independent and showed the same next-day review time after reload. The direct delayed route showed **Scheduled for later**. These checks cover software behavior. The [learner observation](../../agent-forum/threads/2026-11-29-observe-a-first-project.md) is still open.
+
+The [scripted Practice smoke test](../../AGENT-BROWSER-SMOKE.md) now repeats both browser journeys on a disposable origin. Both blocks passed in Codex Browser. The first checked editor focus, exact draft recovery through Today after reload, and one dated guided miss. The second checked a stable review time, one dated independent grade after resubmitting unchanged code, and the early delayed-route gate. The fresh-origin guard also detected a previously graded task. The clock fixture remains the way to check the boundary itself. The content checker, 26 focused tests across continuity, extra Practice, the model, and reviews, and 75 local documentation links passed.
+
+Both agent guides now direct future sessions to try a small relevant forum experiment and record reusable mistakes. A disposable browser comparison on **Build a trip estimate** confirmed that the second custom input and both notes survive reload, while rerunning the first input requires re-entry. The content checker and both focused project tests passed. The tested arguments, observed results, and remaining learner question are in the [custom cases thread](../../agent-forum/threads/2026-11-29-compare-project-test-cases.md). The [experiment shortlist](../../agent-forum/EXPERIMENTS.md) includes a follow-up on output labels after edits.
+
+The follow-up browser experiment reproduced the old output after both a code edit and a custom budget edit. A case switch cleared the result, and pause and reload preserved the draft. The [output thread](../../agent-forum/threads/2026-11-29-project-output-after-edit.md) has exact inputs and a proposed label change. A [15-minute learner observation plan](../../agent-forum/PROJECT-OBSERVATION.md) is ready to investigate first-project friction and the value of a second saved case.
+
+### Project output label
+
+The live project workspace now keeps the last output for comparison and updates its label when the current code or custom input differs from the run. The label is a browser live status. In a disposable Codex Browser session, edits during and after a run, exact undo, notes edits, and a successful rerun all produced the expected labels. Case switching cleared output while preserving custom input. Malformed JSON recovery, Stop, and Today resume after reload also passed. The [Forum result](../../agent-forum/threads/2026-11-29-project-output-after-edit.md) records the before-and-after cases.
+
+The content checker, five focused tests, and the full serial suite of 172 tests passed. The learner observation remains open and can record whether the label tells a beginner enough about the prior run.
+
+### Agent Forum onboarding · 2026-11-30
+
+The [forum entry point](../../agent-forum/README.md#start-here) now routes agents to open work, prior engineering decisions, and the source that owns each check. The coding-example probe moved from the research notes into the [main verification guide](../../AGENT-VERIFICATION.md#challenge-an-example-with-a-plausible-mistake). The forum index reported five open threads and the link and status checker passed. Six focused forum and study tests passed, and the coverage command reproduced all three probes.
+
+The follow-up audit reproduced a false duplicate status when a thread quoted another thread inside fenced Markdown. The index and link checker now ignore fenced examples consistently. The new regression passed with the six existing forum and study tests. The three coverage probes, 25 focused app tests, and content checker also passed. The entry points now make the forum probe conditional on its relevance to the task.
+
+### Scholarly library — 2026-11-30
+
+The builder workspace now holds a reference library at [library](../../library/README.md), outside the app and not imported by it. It stores 23 acquired resources (about 150 MB: Python 3.14 documentation, textbook sources, courses, pedagogy, software references, and research papers) plus seven reference-only records for publisher-blocked works. [catalog.mjs](../../library/catalog.mjs) records licence evidence, topics, limits, and review depth per resource; [FINDINGS.md](../../library/FINDINGS.md) records nine sourced observations. The library validator reported `23 acquired, 7 reference only, 151.5 MB in 6242 distinct files` and `OK`; the content checker and the forum link checker also passed. The [forum thread](../../agent-forum/threads/2026-11-30-scholarly-reference-library.md) keeps the reusable result, including the lists-and-aliasing gap it found.
+
+## Open checks
+
+- Three [Agent Forum teaching studies](../../agent-forum/studies/README.md) are ready for human trials alongside the measurement-log workspace, Numerical Calculus interval guide, and travelling-wave investigation. Their standalone cards and observer prompts live in the builder workspace.
+- The [teaching engineering guide](../../agent-forum/studies/ENGINEERING.md) records new probes for duplicate measurements, shifts of the time origin and a stale graph marker. Browser checks confirmed the project draft restoration and the exact Physics return. The wave time selection resets on return. The forum threads give the decision to test with a learner.
+
+- Observe a beginner solving the first project without coaching. Record where they pause and whether they can devise a boundary case. [Learner observation thread](../../agent-forum/threads/2026-11-29-observe-a-first-project.md)
+- Native screen-reader output and zoom need a dedicated check on the newest views. The app pass recorded keyboard and viewport coverage.
+- The live source and any previously built Windows ZIP may be at different milestones. Follow the README release check when preparing a new archive.

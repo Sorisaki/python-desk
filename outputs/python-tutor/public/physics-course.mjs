@@ -1,0 +1,45 @@
+import { makeCourse } from './course.mjs'
+import { block, choice, unit, versioned } from './studio-defs.mjs'
+import { motionUnit, graphTask, displacementTask } from './physics-motion.mjs'
+import { forcesUnit, forceTask } from './physics-forces.mjs'
+import { conservationUnit, collisionTask } from './physics-conservation.mjs'
+import { equilibriumUnit, balanceTask, torqueLab, torqueTask, supportsTask } from './physics-equilibrium.mjs'
+import { waveMotionUnit, crestTask, waveArrivalLab } from './physics-wave-motion.mjs'
+import { waveInterferenceUnit, harmonicTask, waveOverlapLab } from './physics-wave-interference.mjs'
+import { electricFieldsUnit, fieldTask } from './physics-electric-fields.mjs'
+import { circuitsUnit, circuitTask, circuitLab } from './physics-circuits.mjs'
+import { magneticFieldsUnit, magneticTask } from './physics-magnetic-fields.mjs'
+import { inductionUnit, inductionTask, inductionLab, lightTask } from './physics-induction.mjs'
+
+export const physicsTopics = [
+  { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit] },
+  { title: 'Wave mechanics', units: [waveMotionUnit, waveInterferenceUnit] },
+  { title: 'Electricity and magnetism', units: [electricFieldsUnit, circuitsUnit, magneticFieldsUnit, inductionUnit] }
+]
+export const physicsUnits = physicsTopics.flatMap(topic => topic.units)
+export const physicsBook = {
+  title: 'Physics',
+  introduction: 'An algebra-based course in mechanics, wave motion, electricity, and magnetism.',
+  groups: physicsTopics.map(topic => ({ title: topic.title, chapters: topic.units.map(unit => unit.id) })),
+  start: 'Start with motion if you are new to physics. You can also begin at Wave mechanics or Electricity and magnetism. You can read the chapters, do their checkpoints, and solve the core problems without writing Python.',
+  chapters: physicsUnits.map(chapter => ({ ...chapter, lesson: chapter.parts[0].id,
+    parts: chapter.parts.map(part => {
+      const [prompt, choices, correct, explain] = part.check
+      return { ...part, check: { prompt, choices, correct, explain } }
+    })
+  }))
+}
+
+export const physicsTrack = {
+  language: 'Physics',
+  bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, crestTask, waveArrivalLab, harmonicTask, waveOverlapLab,
+    fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask],
+  skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({
+    id, title, summary: intro, requires: requires ?? (i ? [physicsUnits[i - 1].id] : [])
+  })),
+  course: makeCourse(physicsUnits.map(({ id, title, parts, practice, quiz }) => versioned(id, {
+    title, practice, blocks: parts.map(part =>
+      block(part.id, part.title, part.lesson, {}, choice(part.id + '-check', part.id, ...part.check))),
+    quiz: versioned(id + '-quiz', { title: title + ' quiz', chapter: id, items: quiz })
+  })), physicsUnits.map(({ id, title }) => unit(id + '-unit', title, [id])))
+}

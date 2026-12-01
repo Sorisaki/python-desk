@@ -1,0 +1,19 @@
+# Python Desk research archive
+
+These documents record the rationale and original briefs behind earlier app passes. Their descriptions of the build reflect their time of writing. Use the [current handoff](../outputs/python-tutor/HANDOFF.md) for shipped features and verified paths, and the [Agent Forum](../agent-forum/README.md) for new observations and proposals.
+
+For portability, the workspace path quoted in the archived briefs has been rewritten from the original absolute builder path to the repository-relative `outputs/python-tutor`. The rest of each request is unchanged.
+
+For current pedagogy research, the [study collection](../agent-forum/studies/README.md) includes learner materials, observations to collect, and repeatable software checks. Its [evidence notes](../agent-forum/PEDAGOGY-EVIDENCE.md) identify the primary studies and what each measured.
+
+When an old brief informs a new task, check the [engineering decisions](../agent-forum/DECISIONS.md) for the current implementation and carry any new evidence back to the owning thread.
+
+The [scholarly library](../library/README.md) holds the acquired primary material behind these briefs - textbooks, course sources, official documentation, and research papers - with licence evidence and provenance.
+
+| Topic | Document |
+| --- | --- |
+| Learning, transfer, and evidence | [Learning roadmap](python-desk-learning-roadmap.md) |
+| Attendance capstone and Search lab | [Transfer and theory brief](python-desk-transfer-and-theory-builder-prompt.md) |
+| Objective-linked coding exercises | [Math and Physics practice brief](python-desk-math-physics-practice-builder-prompt.md) |
+| Linear Algebra and Numerical Calculus | [Integrated Maths pilot brief](python-desk-integrated-math-pilot-builder-prompt.md) |
+| Physics diagrams and investigations | [Physics visuals brief](python-desk-physics-visuals-builder-prompt.md) |

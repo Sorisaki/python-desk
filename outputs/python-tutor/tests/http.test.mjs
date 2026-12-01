@@ -1,0 +1,85 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { fileURLToPath } from 'node:url'
+
+test('loopback app and runner serve separate CSPs and only authorized read-only routes', async () => {
+  const port = 45318
+  const app = 'http://127.0.0.1:' + port
+  const sandbox = 'http://127.0.0.1:' + (port + 1)
+  const server = spawn(process.execPath, [fileURLToPath(new URL('../start.mjs', import.meta.url))],
+    { env: { ...process.env, TUTOR_PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] })
+  let timer
+  try {
+    await Promise.race([
+      once(server.stdout, 'data'),
+      once(server, 'exit').then(() => { throw Error('Tutor process exited before startup.') }),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Tutor startup timed out.')), 5000) })
+    ])
+    const lesson = await fetch(app)
+    assert.equal(lesson.status, 200)
+    assert.equal(lesson.headers.get('x-python-desk'), 'app')
+    assert.match(lesson.headers.get('content-security-policy'), /default-src 'none'/)
+    assert.ok(lesson.headers.get('content-security-policy').includes('frame-src ' + sandbox))
+    assert.match(await lesson.text(), /Python Desk/)
+    const book = await fetch(app + '/textbook')
+    assert.equal(book.status, 200)
+    assert.match(await book.text(), /href="#textbook" data-nav="textbook"/)
+    const bookModule = await fetch(app + '/python-textbook.mjs', { method: 'HEAD' })
+    assert.equal(bookModule.status, 200)
+    assert.match(bookModule.headers.get('content-type'), /text\/javascript/)
+    const cppPage = await fetch(app + '/cpp')
+    assert.equal(cppPage.status, 200)
+    assert.match(await cppPage.text(), /value="\/cpp#learn">C\+\+/)
+    const mathPage = await fetch(app + '/math')
+    assert.equal(mathPage.status, 200)
+    const courseMenu = await mathPage.text()
+    assert.match(courseMenu, /<optgroup label="Programming">/)
+    assert.match(courseMenu, /<optgroup label="Maths">/)
+    assert.match(courseMenu, /value="\/math#learn\/math-unit-linear@1">Linear Algebra/)
+    assert.match(courseMenu, /value="\/math#learn\/math-unit-calculus@1">Numerical Calculus/)
+    assert.match(courseMenu, /value="\/physics#learn">Physics/)
+    assert.doesNotMatch(courseMenu, /Source reasoning|>SQL</)
+    assert.equal((await fetch(app + '/physics')).status, 200)
+    for (const module of ['course', 'motion', 'forces', 'conservation', 'equilibrium', 'routes', 'ui', 'study',
+      'wave-motion', 'wave-interference', 'electric-fields', 'circuits', 'magnetic-fields', 'induction', 'model-notes', 'visuals', 'visual-ui']) {
+      assert.equal((await fetch(app + '/physics-' + module + '.mjs', { method: 'HEAD' })).status, 200)
+    }
+    assert.equal((await fetch(sandbox + '/physics-course.mjs')).status, 404)
+    for (const route of ['/sql', '/reasoning']) {
+      const retired = await fetch(app + route, { redirect: 'manual' })
+      assert.equal(retired.status, 302)
+      assert.equal(retired.headers.get('location'), '/#today')
+    }
+    assert.equal((await fetch(app + '/pilots.mjs')).status, 404)
+    const worker = await fetch(sandbox + '/worker.mjs')
+    const policy = worker.headers.get('content-security-policy')
+    assert.equal(worker.status, 200)
+    assert.equal(worker.headers.get('x-python-desk'), 'runner')
+    assert.ok(policy.includes("default-src 'none'"))
+    assert.ok(policy.includes("connect-src 'self'"))
+    assert.ok(policy.includes('frame-ancestors ' + app))
+    assert.equal(worker.headers.get('access-control-allow-origin'), null)
+    assert.match(await worker.text(), /loadPyodide/)
+    const cppWorker = await fetch(sandbox + '/cpp/worker.mjs', { method: 'HEAD' })
+    assert.equal(cppWorker.status, 200)
+    assert.equal(cppWorker.headers.get('content-security-policy'), policy)
+    assert.equal((await fetch(sandbox + '/cpp/clang/llvm.core.wasm', { method: 'HEAD' })).headers.get('content-type'), 'application/wasm')
+    assert.equal((await fetch(app + '/cpp/clang/llvm.core.wasm', { method: 'HEAD' })).status, 404)
+    const sqlWorker = await fetch(sandbox + '/sql/worker.mjs', { method: 'HEAD' })
+    assert.equal(sqlWorker.status, 404)
+    assert.equal((await fetch(sandbox + '/sql/sql-wasm-browser.wasm', { method: 'HEAD' })).status, 404)
+    assert.equal((await fetch(app + '/sql/sql-wasm-browser.wasm', { method: 'HEAD' })).status, 404)
+    assert.equal((await fetch(sandbox + '/pyodide.asm.wasm', { method: 'HEAD' })).headers.get('content-type'), 'application/wasm')
+    assert.equal((await fetch(sandbox + '/bank.mjs')).status, 404)
+    assert.equal((await fetch(sandbox + '/start.mjs')).status, 404)
+    assert.equal((await fetch(app + '/worker.mjs')).status, 404)
+    assert.equal((await fetch(sandbox + '/worker.mjs', { method: 'POST' })).status, 403)
+  } finally {
+    clearTimeout(timer)
+    server.kill()
+    await once(server, 'close')
+  }
+})
+

@@ -1,0 +1,148 @@
+import { studyFigure } from './study-figures.mjs'
+import { mathBooks, mathBookURL, mathReadingURL, mathPracticeURL, strands } from './math-model.mjs'
+
+export function createMathTextbook({ main, escape, heading, breadcrumbs, findPractice, relatedLesson, run, publication, partConnections }) {
+  const link = (url, label, css = '') =>
+    `<a href="${escape(url)}"${css ? ' class="' + css + '"' : ''}>${escape(label)}</a>`
+  const bookFor = publication?.book ?? (strand => mathBooks[strand.id])
+  const contentsURL = publication?.contents ?? mathBookURL
+  const readingURL = publication?.reading ?? mathReadingURL
+  const practiceURL = publication?.practice ?? mathPracticeURL
+  const studyURL = publication?.study ?? (strand => '/math#learn/math-unit-' + strand.id + '@1')
+  const prose = lines => lines.map(line => '<p>' + escape(line) + '</p>').join('')
+  const source = ([label, url]) => link(url, label + ' (online)')
+  const textbooks = current => publication ? '' : '<nav class="book-navigation actions" aria-label="Maths textbooks">' +
+    strands.map(strand => '<a href="' + escape(mathBookURL(strand)) + '"' +
+      (strand === current ? ' aria-current="true"' : '') + '>' + escape(strand.title) + '</a>').join('') + '</nav>'
+
+  function contents(strand) {
+    const book = bookFor(strand)
+    const chapterList = (chapters, start = 1) => '<ol class="chapter-list" start="' + start + '">' + chapters.map(chapter =>
+      '<li><div>' + link(readingURL(strand, chapter.id), chapter.title) + '<p>' + escape(chapter.intro) + '</p></div></li>'
+    ).join('') + '</ol>'
+    main.innerHTML = heading(book.title + ' Textbook', book.introduction,
+      breadcrumbs([[strand.title, studyURL(strand)], ['Textbook']])) +
+      textbooks(strand) + '<article class="card lesson-sheet math-book-contents">' +
+      '<h2>Contents</h2><p>' + escape(book.start) + '</p>' + (book.groups ?
+        book.groups.map(group => '<section class="book-contents-group"><h3>' + escape(group.title) + '</h3>' +
+          chapterList(book.chapters.filter(chapter => group.chapters.includes(chapter.id)),
+            1 + book.chapters.findIndex(chapter => chapter.id === group.chapters[0])) + '</section>').join('') :
+        chapterList(book.chapters)) + '</article>'
+  }
+
+  function table({ caption, columns, rows }) {
+    return '<div class="table-scroll" role="region" aria-label="' + escape(caption) + '" tabindex="0"><table><caption>' +
+      escape(caption) + '</caption><thead><tr>' + columns.map(name => '<th scope="col">' + escape(name) + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.map(([name, ...cells]) => '<tr><th scope="row">' + escape(name) + '</th>' +
+        cells.map(cell => '<td>' + escape(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'
+  }
+
+  function graph({ caption, description, xLabel, yLabel, x, y, curves, dots = [], referenceY, guides = [], markers, separateSegments = false }) {
+    const px = value => Math.round(47 + (value - x[0]) * 327 / (x.at(-1) - x[0]))
+    const plotTop = guides.length ? 62 : 36
+    const py = value => Math.round(189 - (value - y[0]) * (189 - plotTop) / (y.at(-1) - y[0]))
+    const xTicks = x.map(value => `<path d="M${px(value)},189v5"/><text x="${px(value)}" y="211" text-anchor="middle">${value}</text>`).join('')
+    const yTicks = y.map(value => `<path d="M42,${py(value)}h5"/><text x="35" y="${py(value) + 4}" text-anchor="end">${value}</text>`).join('')
+    return `<figure class="math-book-graph"><figcaption>${escape(caption)}</figcaption>
+      <svg viewBox="0 0 400 245" role="img" aria-label="${escape(description)}">
+        <g class="math-axes"><path d="M47,${plotTop}V189h327"/>${xTicks}${yTicks}
+          <text x="48" y="21">${escape(yLabel)}</text><text x="218" y="236" text-anchor="middle">${escape(xLabel)}</text>
+        </g>
+        ${referenceY === undefined ? '' : `<path class="math-reference-line" d="M47,${py(referenceY)}h327"/>`}
+        ${guides.map(guide => `<path class="math-reference-line" d="M${px(guide.x)},${plotTop}V189"/>${guide.label ? `<text class="math-guide-label" x="${px(guide.x)}" y="${plotTop - 8}" text-anchor="${guide.x === x[0] ? 'start' : guide.x === x.at(-1) ? 'end' : 'middle'}">${escape(guide.label)}</text>` : ''}`).join('')}
+        ${curves.map(({ points }, i) => `<polyline class="math-curve curve-${separateSegments ? 0 : i}" points="${points.map(([a, b]) => px(a) + ',' + py(b)).join(' ')}"/>`).join('')}
+        ${dots.map(([a, b]) => `<circle class="math-graph-dot" cx="${px(a)}" cy="${py(b)}" r="4"/>`).join('')}
+      </svg>
+      <ul class="math-graph-legend">${(separateSegments ? curves.slice(0, 1) : curves).map(({ label }, i) => '<li>' + (i === 0 ? 'Solid' : 'Dashed') + ' · ' + escape(label) + '</li>').join('')}${markers ? '<li>Dots · ' + escape(markers) + '</li>' : ''}</ul>
+    </figure>`
+  }
+
+  const question = ([prompt, answer]) => '<details class="study-disclosure math-book-question"><summary>' +
+    escape(prompt) + '</summary><p>' + escape(answer) + '</p></details>'
+  const checkpoint = (check, id) => '<form class="math-book-check" data-math-book-check="' + escape(id) + '">' +
+    '<fieldset class="learn-options"><legend>' + escape(check.prompt) + '</legend>' +
+    check.choices.map((label, i) => '<label><input type="radio" name="answer" value="' + i + '" required> ' +
+      '<span>' + escape(label) + '</span></label>').join('') + '</fieldset>' +
+    '<button type="submit">Check my answer</button><p role="status" data-math-book-check-result></p></form>'
+  const note = margin => '<aside class="math-book-margin"><details><summary>' + escape(margin.title) +
+    '</summary><p>' + escape(margin.text) + '</p><p class="small">' + source(margin.source) + '</p></details></aside>'
+
+  function partMarkup(part, strand, chapter, context, returnLink) {
+    return '<section class="math-book-part" aria-labelledby="math-book-' + escape(part.id) + '"><div class="math-book-copy"><h2 id="math-book-' +
+      escape(part.id) + '" tabindex="-1">' + escape(part.title) + '</h2>' +
+      (returnLink ? '<p class="return-link">' + link(...returnLink) + '</p>' : '') + prose(part.prose) +
+      (part.math ? '<div class="math-book-equations">' + prose(part.math) + '</div>' : '') +
+      (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
+      (publication?.partGraph?.(part) ?? ((part.graph ? (part.prediction ? '<details class="study-disclosure"><summary>Reveal the graph and trace</summary>' + graph(part.graph) + (part.table ? table(part.table) : '') + '</details>' : graph(part.graph)) : '') +
+      (part.table && !(part.graph && part.prediction) ? table(part.table) : ''))) +
+      (part.id === 'trace-the-orders' ? studyFigure('orders') : part.id === 'choose-an-interpolation' ? studyFigure('cart') : '') +
+      (part.worked ? '<p class="study-prediction"><strong>Predict first.</strong> ' + escape(part.worked[0]) + '</p>' +
+        question(['Show worked reasoning', part.worked[1]]) : '') +
+      (part.check ? checkpoint(part.check, part.id) : '') +
+      (part.example ? '<details class="study-disclosure math-book-example"><summary>Explore with Python</summary>' +
+        (part.example.prediction ? '<p>' + escape(part.example.prediction) + '</p>' : '') +
+        '<pre class="code"><code>' + escape(part.example.code) + '</code></pre>' +
+        '<button type="button" data-math-book-run="' + escape(part.id) + '">' + escape(part.example.label) + '</button>' +
+        '<pre class="output" data-math-book-output tabindex="-1" aria-label="Example output" hidden></pre></details>' : '') +
+      (part.questions?.map(question).join('') ?? '') + (publication?.extraPart?.(part, chapter, context) ?? '') + (partConnections?.(strand, chapter, part, context) ?? '') +
+      (part.source ? '<p class="small math-book-credit">Further reading · ' + source(part.source) + '</p>' : '') +
+      '</div>' + (part.margin ? note(part.margin) : '') + '</section>'
+  }
+
+  function section(strand, chapter, { origin, returnLink, readinessLink, practiceOrigin, partContext, lessonPart, returnPart }) {
+    const book = bookFor(strand)
+    const localReturn = returnLink && chapter.parts.some(part => part.id === returnPart)
+    const index = book.chapters.indexOf(chapter)
+    const chapterLink = (other, label) => link(readingURL(strand, other.id, origin), label + ' ' + other.title)
+    const task = findPractice(chapter.practice)
+    const taskLink = task && link(practiceURL(task, practiceOrigin), task.title, 'button primary')
+    main.innerHTML = heading(chapter.title, chapter.intro,
+      breadcrumbs([[strand.title, studyURL(strand)], ['Textbook', contentsURL(strand)], ['Chapter ' + (index + 1) + ' of ' + book.chapters.length]])) +
+      textbooks(strand) + (origin && returnLink && !localReturn ? '<p class="return-link">' + link(...returnLink) + '</p>' : '') +
+      '<article class="card lesson-sheet math-book-section"><p class="study-start"><strong>Before you start.</strong> ' + escape(chapter.before) + '</p>' +
+      '<details class="reading-map"><summary>On this page</summary><nav aria-label="On this page"><ul class="library">' +
+      chapter.parts.map(entry => '<li>' + link(readingURL(strand, chapter.id, origin, entry.id), entry.title) + '</li>').join('') +
+      '<li>' + link(readingURL(strand, chapter.id, origin, 'practice'), 'Practice and next reading') + '</li></ul></nav></details>' +
+      chapter.parts.map(part => partMarkup(part, strand, chapter, partContext, localReturn && part.id === returnPart ? returnLink : undefined)).join('') +
+      '<section class="math-book-part" aria-labelledby="math-book-practice"><div class="math-book-copy"><h2 id="math-book-practice" tabindex="-1">Put it to work</h2>' +
+      (chapter.practiceNote ? '<p>' + escape(chapter.practiceNote) + '</p>' : '') +
+      '<div class="actions spaced">' + (taskLink || '') + readinessLink + link(relatedLesson(strand, lessonPart ?? chapter.lesson, chapter), 'Open the related lesson') +
+      '</div></div></section>' +
+      '</article><nav class="book-neighbors" aria-label="Chapter navigation">' +
+      (index > 0 ? chapterLink(book.chapters[index - 1], 'Previous ·') : link(contentsURL(strand), 'Back to contents')) +
+      (index < book.chapters.length - 1 ? chapterLink(book.chapters[index + 1], 'Next ·') : link(contentsURL(strand), 'All chapters')) +
+      '</nav>'
+
+    for (const button of main.querySelectorAll('[data-math-book-run]')) {
+      button.onclick = async () => {
+        const { example } = chapter.parts.find(entry => entry.id === button.dataset.mathBookRun)
+        const result = await run(button, example.code)
+        if (!result || !button.isConnected) return
+        const output = button.parentElement.querySelector('[data-math-book-output]')
+        output.textContent = result.infrastructure ?? result.error ?? (result.output || 'No output.')
+        output.hidden = false
+        if (document.activeElement === button) output.focus()
+      }
+    }
+    for (const form of main.querySelectorAll('[data-math-book-check]')) {
+      form.onsubmit = event => {
+        event.preventDefault()
+        const { check } = chapter.parts.find(entry => entry.id === form.dataset.mathBookCheck)
+        const answer = new FormData(form).get('answer')
+        if (answer === null) return
+        const result = form.querySelector('[data-math-book-check-result]')
+        result.textContent = (Number(answer) === check.correct ? 'Correct. ' : 'Try again. ') + check.explain
+      }
+    }
+  }
+
+  function focus(part) {
+    const title = part && main.querySelector('#math-book-' + CSS.escape(part))
+    if (!title) return false
+    title.focus({ preventScroll: true })
+    title.scrollIntoView({ block: 'start' })
+    return true
+  }
+
+  return { contents, section, focus, graph, table }
+}
