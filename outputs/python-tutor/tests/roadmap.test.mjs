@@ -69,6 +69,22 @@ test('the atlas uses assembled courses and real featured units, with preparation
   assert.equal(atlasProgress(roadmapEvidence(cpp.course, cpp.units, [], []), graph.byId.get('cpp')).status, 'available')
 })
 
+test('Discrete Mathematics replaces its planned area at the same anchor and keeps its connections', () => {
+  const courses = roadmapCourses()
+  const graph = atlasGraph(courses)
+  const node = graph.byId.get('discrete')
+  assert.deepEqual([node.kind, node.title, node.x, node.y, node.family], ['course', 'Discrete Mathematics', 347, 213, 'theory'])
+  assert.equal(graph.nodes.filter(entry => entry.id === 'discrete').length, 1)
+  for (const to of ['algorithms', 'architecture', 'python'])
+    assert.ok(graph.edges.some(edge => edge.from === 'discrete' && edge.to === to && edge.kind === 'related'), to)
+  const course = courses.find(entry => entry.id === 'discrete')
+  assert.deepEqual(course.units.map(unit => unit.id), ['math-unit-discrete'])
+  assert.equal(atlasProgress(roadmapEvidence(course.course, course.units, [], []), node).status, 'available')
+  const search = atlasSearch(graph, courses, 'finite-state machine')
+  assert.ok(search.matches.some(result => result.href === '/math#learn/math-discrete@1/math-state-machine'))
+  assert.ok(pathways.algorithms.nodes.includes('discrete'))
+})
+
 test('curriculum growth leaves existing anchors stable and search resolves versioned lesson routes', () => {
   const courses = roadmapCourses()
   const original = atlasGraph(courses)
