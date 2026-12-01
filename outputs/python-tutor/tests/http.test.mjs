@@ -45,7 +45,7 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     assert.match(courseMenu, /value="\/math#learn\/math-unit-calculus@1">Numerical Calculus/)
     assert.match(courseMenu, /value="\/physics#learn">Physics/)
     assert.doesNotMatch(courseMenu, /Source reasoning|>SQL</)
-    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap-solar.mjs', 'text/javascript'], ['roadmap.css', 'text/css']]) {
+    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap-solar.mjs', 'text/javascript'], ['roadmap-sky.mjs', 'text/javascript'], ['roadmap.css', 'text/css']]) {
       const response = await fetch(app + '/' + asset, { method: 'HEAD' })
       assert.equal(response.status, 200)
       assert.ok(response.headers.get('content-type').startsWith(mime))

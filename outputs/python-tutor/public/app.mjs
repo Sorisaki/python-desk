@@ -183,7 +183,7 @@ function render() {
   courseSelect.value = mathematics ? '/math#learn/math-unit-' + mathStrand.id + '@1' : cpp ? '/cpp#learn' : physics ? '/physics#learn' : '/#learn'
   document.querySelector('#active-course').textContent = 'Studying ' + courseName
   document.querySelector('#study-label').textContent = courseName + ' study'
-  const title = main.querySelector('.page-head h1, #solar-title')?.textContent
+  const title = main.querySelector('.page-head h1')?.textContent
   const block = main.querySelector('#lesson-block')?.textContent
   document.title = [...new Set([block || title, courseName, 'Python Desk'].filter(Boolean))].join(' · ')
 }
@@ -1107,13 +1107,11 @@ function focusRoute(oldURL) {
   if (mathematics && ((section === 'learn' && subsection === 'code-help') ||
       (section === 'practice' && focus === 'code-help')) && mathUI.focusCodeNote()) return
   if (section === 'roadmap') {
-    const solarTitle = main.querySelector('#solar-title')
-    if (solarTitle) {
-      const previous = oldURL && new URL(oldURL)
-      const planet = [...main.querySelectorAll('.solar-planet')].find(link => link.href === previous?.href)
-      const destination = planet ?? solarTitle
-      destination.focus()
-      if (!planet) scrollTo(0, 0)
+    // Returning from a lesson opened from a lesson system restores focus to that lesson's entry.
+    const previous = oldURL && new URL(oldURL).href
+    const lesson = previous && [...main.querySelectorAll('.atlas-lesson-blocks a[data-planet]')].find(link => link.href === previous)
+    if (lesson) {
+      lesson.focus()
       return
     }
     if (!detail && oldURL && new URL(oldURL).hash === '#roadmap/system/algorithms') {

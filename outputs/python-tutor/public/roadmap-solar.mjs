@@ -1,90 +1,212 @@
 import { lessonLink } from './course.mjs'
 
-export const algorithmsSystemURL = '#roadmap/system/algorithms'
-
-// Only the short chart captions and artwork are editorial. Chapter membership,
-// lesson order, destinations, and learner evidence come from the assembled course.
-const captions = new Map([
-  ['py-search-scan', 'Linear scan'], ['py-search-half', 'Binary search'], ['py-search-cost', 'Probe counts'],
-  ['py-sort-prefix', 'Sorted prefix'], ['py-sort-ties', 'Stable ties'], ['py-sort-work', 'Shift counts']
-])
-
-function orbitalSky() {
-  const stars = Array.from({ length: 125 }, (_, i) => {
-    const x = (i * 313 + 41) % 1000, y = (i * i * 13 + i * 73 + 29) % 600
-    return '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 9 ? 1.1 : 2) + '"/>'
-  }).join('')
-  return '<svg class="solar-sky" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">' +
-    '<g fill="#c4d2e9" opacity=".62">' + stars + '</g>' +
-    '<g fill="none" stroke="#8095b8" opacity=".62"><ellipse cx="500" cy="300" rx="260" ry="148"/>' +
-    '<ellipse cx="500" cy="300" rx="400" ry="235" stroke-dasharray="5 5"/></g>' +
-    '<g fill="none" stroke="#7387a6" opacity=".25"><ellipse cx="500" cy="300" rx="407" ry="240"/>' +
-    '<path d="M25 42V24h22m906 0h22v18M25 558v18h22m906 0h22v-18"/></g></svg>'
+// A lesson system draws one featured unit as a small orrery inside the constellation:
+// the unit star is the sun, each chapter is an orbit and each main lesson block is a planet.
+// Only the composition below is editorial. Membership, order, destinations and learner
+// evidence come from the assembled course, and the chart is withheld if they diverge.
+export const systems = {
+  algorithms: {
+    orbits: [[60, 38], [116, 62]],
+    // Unit title offset from the sun, above the outer orbit and clear of neighbouring labels.
+    title: [0, -74],
+    // [block id, short caption, orbit, angle in degrees (0 = east, clockwise), radius, caption side, number side, surface]
+    // Numbers stay visible. The caption appears while a planet or its lesson-map entry is pointed at or focused.
+    planets: [
+      ['py-search-scan', 'Linear scan', 0, 190, 8, 'left', 'nw', 'ember'],
+      ['py-search-half', 'Binary search', 0, 270, 9.5, 'above', 'ne', 'tide'],
+      ['py-search-cost', 'Probe counts', 0, 350, 7, 'below', 'ne', 'moon'],
+      ['py-sort-prefix', 'Sorted prefix', 1, 215, 10, 'left', 'sw', 'ringed'],
+      ['py-sort-ties', 'Stable ties', 1, 325, 8.5, 'above', 'ne', 'verdant'],
+      ['py-sort-work', 'Shift counts', 1, 95, 7.5, 'below', 'e', 'ice']
+    ]
+  }
 }
 
-export function algorithmsSystem(row, course, escape) {
-  let count = 0
-  const chapters = row.chapters.map(({ chapter, blocks }) => ({
-    title: chapter.title,
-    planets: blocks.map(({ block, tried, correct }) => {
-      const href = course.path + lessonLink(chapter, block)
-      return { id: block.id, objective: block.objective, number: ++count, href, current: href === course.resumeHref,
-        state: correct ? 'Verified correct' : tried ? 'Tried' : 'Not tried', mark: correct ? '✓' : tried ? '◐' : '○' }
-    })
-  }))
-  // A curriculum revision must always retain the complete directory. The pilot
-  // chart has a deliberately composed layout for these two chapter orbits.
-  const order = [...captions.keys()]
-  const chartFits = chapters.length === 2 && chapters.every(({ planets }, orbit) =>
-    planets.length === 3 && planets.every((planet, i) => planet.id === order[orbit * 3 + i]))
-  const number = planet => String(planet.number).padStart(2, '0')
-  const status = planet => planet.state + (planet.current ? ' · Last visited' : '')
-  const current = planet => planet.current ? ' aria-current="location"' : ''
-  const planetLink = planet => '<a class="solar-planet" data-planet="' + planet.number + '" href="' + escape(planet.href) +
-    '"' + current(planet) + ' aria-label="' + escape(number(planet) + ' ' + captions.get(planet.id) + ' · ' + planet.objective + ' · ' + status(planet)) + '">' +
-    '<span class="solar-world" aria-hidden="true"></span><span class="solar-caption"><b>' + number(planet) +
-    '</b> ' + captions.get(planet.id) + '<span class="solar-mark" aria-hidden="true">' + planet.mark + '</span></span></a>'
-  const directory = chapters.map(({ title, planets }, i) => '<section class="solar-chapter"><h2>' +
-    '<span class="solar-orbit-label">' + (chartFits ? 'Orbit ' : 'Chapter ') + (i + 1) + '</span>' + escape(title) + '</h2><ol role="list">' +
-    planets.map(planet => '<li><a href="' + escape(planet.href) + '"' + current(planet) + '><span class="solar-number" aria-hidden="true">' +
-      number(planet) + '</span><span>' + escape(planet.objective) + '<small><span aria-hidden="true">' + planet.mark + '</span> ' +
-      status(planet) + '</small></span></a></li>').join('') + '</ol></section>').join('')
+// Legacy address of the former standalone page. It now opens the same system on the map.
+export const legacySystemURL = '#roadmap/system/algorithms'
 
-  return '<nav class="solar-breadcrumb" aria-label="Roadmap navigation"><a href="#roadmap/map">← Constellation</a>' +
-    '<a href="#roadmap/index/algorithms">Topic index</a></nav><section class="atlas-shell solar-system" aria-labelledby="solar-title">' +
-    '<header class="solar-header"><div><p class="atlas-kicker">Python · Lesson system</p><h1 tabindex="-1" id="solar-title">Algorithms</h1>' +
-    '<p>' + (chartFits ? 'Choose a planet to open its lesson.' : escape(row.unit.title)) +
-    '</p></div><div class="solar-metrics"><span><strong>' + row.tried + '/' + row.total +
-    '</strong> checkpoints tried</span><span><strong>' + row.correct + '</strong> verified correct</span></div></header>' +
-    '<div class="solar-layout">' + (chartFits ? '<div class="solar-chart"><div class="solar-field" role="group" aria-label="Checkpoint planets">' +
-    orbitalSky() + '<div class="solar-sun" aria-hidden="true"></div>' + chapters.flatMap(ch => ch.planets).map(planetLink).join('') +
-    '</div><p class="solar-key"><span>○ Not tried</span><span>◐ Tried</span><span>✓ Verified correct</span></p></div>' : '') +
-    '<section class="solar-directory" aria-label="Lessons by chapter">' + directory + '</section></div>' +
-    '<footer class="solar-footer"><a href="#roadmap/' + escape(course.id) + '/' + escape(row.unit.id) +
-    '">Full unit, quizzes &amp; projects ↗</a></footer></section>'
+const states = { untried: 'Not tried', tried: 'Tried', correct: 'Verified correct' }
+const captionSize = 10.5
+const round = value => Math.round(value * 100) / 100
+const number = planet => String(planet.number).padStart(2, '0')
+
+// Palettes follow the earlier lesson-system artwork. Bands are drawn as repeating gradients.
+const surfaces = {
+  ember: { angle: 25, stops: [['#b76556', 0], ['#f8b883', .67], ['#e5a088', 1]], spots: [[-.25, -.3, .22, '#935348'], [.3, .32, .28, '#be775f']] },
+  tide: { angle: 158, bands: ['#386b84', '#84ccd0', '#529dae', '#a9d8ca'] },
+  moon: { angle: 130, stops: [['#eadcc8', 0], ['#ada4be', .55], ['#62647b', 1]], spots: [[-.38, -.02, .2, '#737181'], [.38, -.5, .26, '#aba1aa'], [.1, .45, .14, '#86829a']] },
+  ringed: { angle: 14, bands: ['#755f8e', '#b08ba9', '#e5b8b4', '#a28aaa'], ring: true },
+  verdant: { angle: 148, bands: ['#387574', '#85b69a', '#b7c79f', '#5d9783'], spots: [[.22, .15, .22, '#cfc180']] },
+  ice: { angle: 145, stops: [['#b8ccea', 0], ['#717fa8', .58], ['#485781', 1]], spots: [[.36, -.32, .22, '#a4aabe']] }
 }
 
-export function bindSolarZoom(svg) {
-  const star = svg.querySelector('[data-node="algorithms"]')
-  if (!star) return
-  const viewport = svg.ownerDocument.defaultView
-  let flight
-  star.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
-      viewport.matchMedia('(prefers-reduced-motion: reduce)').matches || !svg.animate) return
-    event.preventDefault()
-    if (flight) return
-    const route = viewport.location.href
-    const map = svg.getBoundingClientRect(), core = star.querySelector('.atlas-core').getBoundingClientRect()
-    const x = core.left + core.width / 2 - map.left, y = core.top + core.height / 2 - map.top
-    const origin = x + 'px ' + y + 'px'
-    const center = 'translate(' + (map.width / 2 - x) + 'px, ' + (map.height / 2 - y) + 'px) '
-    flight = svg.animate([{ transformOrigin: origin, transform: 'scale(1)' },
-      { transformOrigin: origin, transform: center + 'scale(4)', opacity: .12 }], { duration: 320, easing: 'cubic-bezier(.55,.08,.85,.45)', fill: 'forwards' })
-    flight.onfinish = () => {
-      if (svg.isConnected && viewport.location.href === route) viewport.location.hash = algorithmsSystemURL
-      flight.cancel()
-      flight = undefined
+export function systemLayout(node, row, course) {
+  const design = systems[node?.id]
+  if (!design || !row) return null
+  const entries = row.chapters.flatMap(({ chapter, blocks }, orbit) => blocks.map(entry => ({ ...entry, chapter, orbit })))
+  const fits = row.chapters.length === design.orbits.length && entries.length === design.planets.length &&
+    entries.every((entry, i) => entry.block.id === design.planets[i][0] && entry.orbit === design.planets[i][2])
+  if (!fits) return null
+  const planets = entries.map((entry, i) => {
+    const [id, caption, orbit, angle, size, side, tag, surface] = design.planets[i]
+    const [rx, ry] = design.orbits[orbit]
+    const radians = angle * Math.PI / 180
+    const href = course.path + lessonLink(entry.chapter, entry.block)
+    return {
+      number: i + 1, id, caption, objective: entry.block.objective, orbit, size, side, tag, surface, href,
+      x: round(rx * Math.cos(radians)), y: round(ry * Math.sin(radians)),
+      state: entry.correct ? 'correct' : entry.tried ? 'tried' : 'untried', current: href === course.resumeHref
     }
   })
+  return { id: node.id, x: node.x, y: node.y, title: node.title, design, planets, chapters: row.chapters.map(({ chapter }) => chapter.title) }
+}
+
+// Distance from the sun to the outer orbit along a unit direction, so connections meet the system edge.
+export function systemBoundary(layout, ux, uy) {
+  const [rx, ry] = layout.design.orbits.at(-1)
+  return 1 / Math.hypot(ux / rx, uy / ry)
+}
+
+export function captionPlacement(planet) {
+  const ring = planet.size + 4
+  return {
+    left: { x: planet.x - ring - 4, y: planet.y + 4, anchor: 'end' },
+    right: { x: planet.x + ring + 4, y: planet.y + 4, anchor: 'start' },
+    above: { x: planet.x, y: planet.y - ring - 3, anchor: 'middle' },
+    below: { x: planet.x, y: planet.y + ring + 11, anchor: 'middle' }
+  }[planet.side]
+}
+
+export function numberPlacement(planet) {
+  const ring = planet.size + 4, d = ring * .74 + 2
+  return {
+    ne: { x: planet.x + d, y: planet.y - d + 2, anchor: 'start' }, nw: { x: planet.x - d, y: planet.y - d + 2, anchor: 'end' },
+    sw: { x: planet.x - d, y: planet.y + d + 6, anchor: 'end' }, e: { x: planet.x + ring + 3, y: planet.y + 4, anchor: 'start' }
+  }[planet.tag]
+}
+
+// Approximate text extent in map units, used to frame the camera and check clearances.
+export function captionBox(planet) {
+  const { x, y, anchor } = captionPlacement(planet)
+  const width = (number(planet).length + planet.caption.length + 1) * captionSize * .54
+  const left = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x
+  return { left, top: y - captionSize * .8, right: left + width, bottom: y + captionSize * .25 }
+}
+
+export function systemBounds(layout) {
+  const boxes = layout.planets.flatMap(planet => [captionBox(planet), {
+    left: planet.x - planet.size - 6, right: planet.x + planet.size + 6, top: planet.y - planet.size - 6, bottom: planet.y + planet.size + 6
+  }])
+  const [rx, ry] = layout.design.orbits.at(-1)
+  const [tx, ty] = layout.design.title
+  const titleWidth = layout.title.length * 19 * .56
+  boxes.push({ left: -rx, right: rx, top: -ry, bottom: ry },
+    { left: tx - titleWidth / 2, right: tx + titleWidth / 2, top: ty - 16, bottom: ty + 5 })
+  return {
+    left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)),
+    top: Math.min(...boxes.map(box => box.top)), bottom: Math.max(...boxes.map(box => box.bottom))
+  }
+}
+
+// A camera view that keeps the whole system and some of its neighbours in sight.
+export function systemFrame(layout, { ratio, minWidth, maxWidth, margin = 46 }) {
+  const box = systemBounds(layout)
+  const width = Math.min(maxWidth, Math.max(minWidth, box.right - box.left + 2 * margin, (box.bottom - box.top + 2 * margin) / ratio))
+  const cx = layout.x + (box.left + box.right) / 2, cy = layout.y + (box.top + box.bottom) / 2
+  return { x: cx - width / 2, y: cy - width * ratio / 2, width }
+}
+
+function surfaceDefs(planet) {
+  const id = 'orrery-' + planet.number
+  const look = surfaces[planet.surface]
+  const fill = look.bands ?
+    '<linearGradient id="' + id + '-fill" gradientUnits="userSpaceOnUse" x1="0" y1="' + -planet.size + '" x2="0" y2="' + round(planet.size * .3) +
+      '" spreadMethod="reflect" gradientTransform="rotate(' + (look.angle - 90) + ')">' +
+      look.bands.map((color, i) => '<stop offset="' + round(i / (look.bands.length - 1)) + '" stop-color="' + color + '"/>').join('') + '</linearGradient>' :
+    '<linearGradient id="' + id + '-fill" gradientTransform="rotate(' + look.angle + ' .5 .5)">' +
+      look.stops.map(([color, offset]) => '<stop offset="' + offset + '" stop-color="' + color + '"/>').join('') + '</linearGradient>'
+  // The lit hemisphere faces the sun, so the terminator turns as planets sit around their orbits.
+  const distance = Math.hypot(planet.x, planet.y) || 1
+  const fx = round(.5 - .3 * planet.x / distance), fy = round(.5 - .3 * planet.y / distance)
+  return fill + '<radialGradient id="' + id + '-shade" fx="' + fx + '" fy="' + fy + '" r=".62">' +
+    '<stop offset="0" stop-color="#fffbe9" stop-opacity=".26"/><stop offset=".38" stop-color="#0a1120" stop-opacity="0"/>' +
+    '<stop offset=".78" stop-color="#070d1a" stop-opacity=".62"/><stop offset="1" stop-color="#050a14" stop-opacity=".9"/></radialGradient>'
+}
+
+export function systemDefs(layout) {
+  return '<radialGradient id="orrery-sun-glow"><stop offset="0" stop-color="#ffefb8" stop-opacity=".95"/>' +
+    '<stop offset=".22" stop-color="#ffd38a" stop-opacity=".62"/><stop offset=".55" stop-color="#e98d55" stop-opacity=".16"/>' +
+    '<stop offset="1" stop-color="#e98d55" stop-opacity="0"/></radialGradient>' +
+    '<filter id="orrery-grain" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".45 1.6" numOctaves="3" seed="11"/>' +
+    '<feColorMatrix values="0 0 0 0 0  0 0 0 0 .02  0 0 0 0 .05  0 0 0 -1.15 .9"/><feComposite in2="SourceGraphic" operator="in"/></filter>' +
+    layout.planets.map(surfaceDefs).join('')
+}
+
+function planetBody(planet) {
+  const id = 'orrery-' + planet.number
+  const look = surfaces[planet.surface]
+  const r = planet.size
+  const ring = look.ring ? (half, opacity) => '<path class="orrery-ring" d="M' + round(-r * 1.75) + ' 0a' + round(r * 1.75) + ' ' + round(r * .5) +
+    ' 0 0 ' + half + ' ' + round(r * 3.5) + ' 0" transform="rotate(-22)" opacity="' + opacity + '"/>' : () => ''
+  return '<g class="orrery-body" transform="translate(' + planet.x + ' ' + planet.y + ')">' + ring(0, .45) +
+    '<circle r="' + r + '" fill="url(#' + id + '-fill)"/>' +
+    (look.spots ?? []).map(([x, y, size, color]) => '<circle cx="' + round(x * r) + '" cy="' + round(y * r) + '" r="' + round(size * r) + '" fill="' + color + '"/>').join('') +
+    '<circle r="' + r + '" fill="#fff" filter="url(#orrery-grain)" opacity=".5"/>' +
+    '<circle class="orrery-limb" r="' + r + '" fill="url(#' + id + '-shade)"/>' + ring(1, .95) + '</g>'
+}
+
+// The verified badge sits on the diagonal opposite the planet number.
+const badgeSide = { ne: [-1, 1], nw: [1, 1], sw: [1, -1], e: [-1, -1] }
+
+function statusRing(planet) {
+  const r = planet.size + 4
+  const [sx, sy] = badgeSide[planet.tag]
+  return '<circle class="orrery-status" r="' + r + '" transform="translate(' + planet.x + ' ' + planet.y + ')"/>' +
+    (planet.state === 'correct' ? '<g class="orrery-badge" transform="translate(' + round(planet.x + sx * r * .72) + ' ' + round(planet.y + sy * r * .72) + ')">' +
+      '<circle r="4.2"/><path d="M-2 0l1.4 1.4 2.6-2.8"/></g>' : '')
+}
+
+// Decorative preview inside the unit star: every visitor sees the system and its progress at a glance.
+export function systemOrbits(layout) {
+  const outer = layout.design.orbits.at(-1)
+  return '<g class="orrery-orbits" aria-hidden="true"><circle class="orrery-sun" r="30" fill="url(#orrery-sun-glow)"/>' +
+    layout.design.orbits.map(([rx, ry], i) => '<ellipse class="orrery-orbit" data-orbit="' + (i + 1) + '" rx="' + rx + '" ry="' + ry + '"/>').join('') +
+    '<ellipse class="orrery-orbit-halo" rx="' + (outer[0] + 9) + '" ry="' + (outer[1] + 6) + '"/></g>'
+}
+
+export function systemPreview(layout) {
+  return '<g class="orrery-planets orrery-preview" aria-hidden="true">' + layout.planets.map(planet =>
+    '<g class="orrery-planet" data-state="' + planet.state + '">' + planetBody(planet) + statusRing(planet) + '</g>').join('') + '</g>'
+}
+
+// Interactive planets follow the unit star in the DOM, so keyboard order moves from the sun to its lessons.
+export function systemPlanets(layout, escape) {
+  return '<g class="orrery-planets" data-system="' + layout.id + '" transform="translate(' + layout.x + ' ' + layout.y + ')">' + layout.planets.map(planet => {
+    const caption = captionPlacement(planet), tag = numberPlacement(planet)
+    const status = states[planet.state] + (planet.current ? ' · Last visited' : '')
+    return '<a class="orrery-planet" href="' + escape(planet.href) + '" data-planet="' + planet.number + '" data-state="' + planet.state + '"' +
+      (planet.current ? ' aria-current="location"' : '') + ' aria-label="' +
+      escape(number(planet) + ' ' + planet.caption + ' · ' + planet.objective + ' · ' + status) + '">' +
+      '<circle class="orrery-hit" r="' + Math.max(16, planet.size + 8) + '" cx="' + planet.x + '" cy="' + planet.y + '"/>' + planetBody(planet) + statusRing(planet) +
+      (planet.current ? '<circle class="orrery-current" r="' + (planet.size + 7.5) + '" transform="translate(' + planet.x + ' ' + planet.y + ')"/>' : '') +
+      '<text class="orrery-number" x="' + round(tag.x) + '" y="' + round(tag.y) + '" text-anchor="' + tag.anchor + '">' + number(planet) + '</text>' +
+      '<text class="orrery-caption" x="' + round(caption.x) + '" y="' + round(caption.y) + '" text-anchor="' + caption.anchor + '">' +
+      '<tspan class="orrery-caption-number">' + number(planet) + '</tspan> ' + escape(planet.caption) + '</text></a>'
+  }).join('') + '</g>'
+}
+
+// Lesson-map entries carry the same numbers as the planets, so the list doubles as the chart legend.
+export function systemNumbers(layout) {
+  return new Map(layout.planets.map(planet => [planet.href, number(planet)]))
+}
+
+// Pointing at or focusing a planet highlights its lesson-map entry, and the reverse.
+export function bindSystem(root) {
+  const mark = (number, on) => root.querySelectorAll('[data-planet="' + number + '"]').forEach(element => element.toggleAttribute('data-active', on))
+  for (const element of root.querySelectorAll('[data-planet]')) {
+    const { planet } = element.dataset
+    for (const [type, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) {
+      element.addEventListener(type, () => mark(planet, on))
+    }
+  }
 }

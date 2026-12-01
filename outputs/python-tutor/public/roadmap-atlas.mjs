@@ -1,36 +1,47 @@
 import { atlasGraph, atlasProgress, atlasSearch, families, pathways, relationships } from './roadmap-graph.mjs'
 import { lessonLink } from './course.mjs'
-import { algorithmsSystem, algorithmsSystemURL, bindSolarZoom } from './roadmap-solar.mjs'
+import { bindSystem, systemBoundary, systemDefs, systemFrame, systemLayout, systemNumbers, systemOrbits, systemPlanets, systemPreview } from './roadmap-solar.mjs'
+import { createSky, skyScene } from './roadmap-sky.mjs'
 
 const names = { available: 'Available', studying: 'In progress', complete: 'Sequence complete', planned: 'Planned' }
 const sides = { n: [0, -27, 'middle'], s: [0, 36, 'middle'], e: [25, 6, 'start'], w: [-26, 6, 'end'], se: [18, 31, 'start'] }
 const mapURL = (mode, id) => '#roadmap/' + mode + (id ? '/' + id : '')
 
-function atlasLine(edge, graph) {
+// A connection meets a lesson system at its outer orbit, and any other topic just outside its star.
+export function edgeCurve(edge, graph, systems = new Map()) {
   const a = graph.byId.get(edge.from), b = graph.byId.get(edge.to)
   const dx = b.x - a.x, dy = b.y - a.y
   const length = Math.hypot(dx, dy)
-  const start = [a.x + 16 * dx / length, a.y + 16 * dy / length]
-  const end = [b.x - 17 * dx / length, b.y - 17 * dy / length]
+  const inset = (node, fallback, sign) => systems.has(node.id) ?
+    systemBoundary(systems.get(node.id), sign * dx / length, sign * dy / length) + 3 : fallback
+  const from = inset(a, 16, 1), to = inset(b, 17, -1)
+  const start = [a.x + from * dx / length, a.y + from * dy / length]
+  const end = [b.x - to * dx / length, b.y - to * dy / length]
   const curve = { top: -103, arc: -38, short: 0, lower: 65 }[edge.bend] ?? (Math.abs(dx) > 185 ? -20 : 10)
   const control = [(start[0] + end[0]) / 2 - curve * dy / length, (start[1] + end[1]) / 2 + curve * dx / length]
-  return '<path class="atlas-edge" data-kind="' + edge.kind + '" data-from="' + a.id + '" data-to="' + b.id + '" d="M' +
+  const fixed = point => point.map(value => Math.round(value * 100) / 100)
+  return [fixed(start), fixed(control), fixed(end)]
+}
+
+function atlasLine(edge, graph, systems) {
+  const [start, control, end] = edgeCurve(edge, graph, systems)
+  return '<path class="atlas-edge" data-kind="' + edge.kind + '" data-from="' + edge.from + '" data-to="' + edge.to + '" d="M' +
     start.join(' ') + ' Q' + control.join(' ') + ' ' + end.join(' ') + '"' +
     (['preparation', 'specialization'].includes(edge.kind) ? ' marker-end="url(#atlas-arrow)"' : '') + '/>'
 }
 
-function atlasStar(node, progress, position, selected, activated, escape) {
-  const [x, y, anchor] = sides[node.side]
+function atlasStar(node, progress, position, selected, activated, escape, system) {
+  const [x, y, anchor] = system ? [...system.design.title, 'middle'] : sides[node.side]
   const here = position === node.id
   const kind = node.kind
   const points = kind === 'planned' ? '0,-8 8,0 0,8 -8,0' : '0,-10 3,-3 10,0 3,3 0,10 -3,3 -10,0 -3,-3'
   const title = node.id === 'kernel' ? ['Linux kernel', 'development'] : node.id === 'performance' ? ['Performance', 'engineering'] : [node.title]
-  const pilot = node.id === 'algorithms'
-  return '<a class="atlas-star" href="' + (pilot ? algorithmsSystemURL : mapURL('map', node.id)) + '" data-node="' + node.id + '" data-family="' + node.family +
-    '" data-state="' + progress.status + '" data-type="' + kind + '"' +
+  return '<a class="atlas-star" href="' + mapURL('map', node.id) + '" data-node="' + node.id + '" data-family="' + node.family +
+    '" data-state="' + progress.status + '" data-type="' + kind + '"' + (system ? ' data-orrery' : '') +
     (here ? ' data-here' : '') + (selected ? ' aria-current="location"' : '') + (activated ? ' data-earned' : '') +
-    ' aria-label="' + escape(title.join(' ') + (pilot ? ' · Open lesson system' : '') + ' · ' + names[progress.status] + (here ? ' · Study position' : '')) +
-    '" transform="translate(' + node.x + ' ' + node.y + ')">' +
+    ' aria-label="' + escape(title.join(' ') + (system ? ' · Lesson system with ' + system.planets.length + ' lessons' : '') +
+      ' · ' + names[progress.status] + (here ? ' · Study position' : '')) +
+    '" transform="translate(' + node.x + ' ' + node.y + ')">' + (system ? systemOrbits(system) + (selected ? '' : systemPreview(system)) : '') +
     '<circle class="atlas-hit" r="23"/><circle class="atlas-outer" r="18"/><circle class="atlas-inner" r="13"/>' +
     (kind === 'unit' ? '<rect class="atlas-core" x="-5" y="-5" width="10" height="10" rx="1" transform="rotate(45)"/>' :
       '<polygon class="atlas-core" points="' + points + '"/>') +
@@ -39,14 +50,14 @@ function atlasStar(node, progress, position, selected, activated, escape) {
     title.map((line, i) => '<tspan x="' + x + '" dy="' + (i ? 21 : 0) + '">' + escape(line) + '</tspan>').join('') + '</text></a>'
 }
 
-function sky(width, height) {
+function sky(width, height, systems) {
   const specks = Array.from({ length: Math.ceil(width * height / 8500) }, (_, i) => {
     const x = (67 + i * 317) % width, y = (47 + i * i * 23 + i * 53) % height
     return '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 7 === 0 ? 1.35 : .82) + '"/>'
   }).join('')
   return '<defs><pattern id="atlas-grid" width="31" height="31" patternUnits="userSpaceOnUse">' +
     '<circle cx="1" cy="1" r=".85"/></pattern><marker id="atlas-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto">' +
-    '<path d="M1 1l5 3-5 3" fill="none" stroke="context-stroke" stroke-width="1.1"/></marker></defs>' +
+    '<path d="M1 1l5 3-5 3" fill="none" stroke="context-stroke" stroke-width="1.1"/></marker>' + systems.map(systemDefs).join('') + '</defs>' +
     '<g class="atlas-sky" aria-hidden="true"><rect width="' + width + '" height="' + height + '" fill="url(#atlas-grid)"/>' +
     '<g class="atlas-specks">' + specks + '</g><g class="atlas-orbits">' +
     '<ellipse cx="222" cy="212" rx="181" ry="154"/><ellipse cx="222" cy="212" rx="168" ry="141"/>' +
@@ -57,12 +68,29 @@ function sky(width, height) {
     '<text x="355" y="75">ALGORITHMIC REASONING</text><text x="936" y="89" text-anchor="end">COMPUTER SYSTEMS</text></g></g>'
 }
 
-function bindCamera(svg, graph, camera, zoomButtons) {
+export function motionAllowed(view) {
+  return Boolean(view?.requestAnimationFrame) && !view.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+
+// Eased camera path. Width changes geometrically so a zoom feels even, and the centre moves with it.
+export function cameraStep(from, to, t, height) {
+  if (t <= 0 || t >= 1) return { ...(t <= 0 ? from : to) }
+  const eased = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+  const width = Math.exp(Math.log(from.width) + (Math.log(to.width) - Math.log(from.width)) * eased)
+  const centre = [from.x + from.width / 2, from.y + height(from.width) / 2]
+  const target = [to.x + to.width / 2, to.y + height(to.width) / 2]
+  const x = centre[0] + (target[0] - centre[0]) * eased, y = centre[1] + (target[1] - centre[1]) * eased
+  return { x: x - width / 2, y: y - height(width) / 2, width }
+}
+
+function bindCamera(svg, graph, camera, zoomButtons, changed) {
   const min = Math.max(310, Math.min(480, graph.width / 3))
   const compact = svg.clientWidth < 530
   const fit = () => ({ x: 0, y: 0, width: graph.width })
   const initial = compact ? { x: 20, y: 54, width: 595 } : fit()
+  const viewport = svg.ownerDocument.defaultView
   let view = camera.view ?? initial
+  let motion = 0
   const ratio = compact ? .82 : graph.height / graph.width
   const height = width => Math.min(graph.height, width * ratio)
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
@@ -74,6 +102,25 @@ function bindCamera(svg, graph, camera, zoomButtons) {
     svg.setAttribute('viewBox', [view.x, view.y, view.width, height(view.width)].join(' '))
     zoomButtons.in.disabled = view.width <= min
     zoomButtons.out.disabled = view.width >= graph.width
+    changed?.()
+  }
+  // Manual movement always wins over an automatic glide and ends any automatic return.
+  const manual = () => {
+    if (motion) viewport.cancelAnimationFrame(motion)
+    motion = 0
+    if (camera.focus) camera.focus.manual = true
+  }
+  function glide(target) {
+    if (motion) viewport.cancelAnimationFrame(motion)
+    motion = 0
+    if (!motionAllowed(viewport)) return set(target)
+    const from = { ...view }, started = viewport.performance.now()
+    const frame = now => {
+      const t = Math.min(1, (now - started) / 560)
+      set(cameraStep(from, target, t, height))
+      motion = t < 1 ? viewport.requestAnimationFrame(frame) : 0
+    }
+    motion = viewport.requestAnimationFrame(frame)
   }
   function zoom(factor, origin = { x: view.x + view.width / 2, y: view.y + height(view.width) / 2 }) {
     const width = clamp(view.width * factor, min, graph.width)
@@ -86,13 +133,16 @@ function bindCamera(svg, graph, camera, zoomButtons) {
     set({ x: node.x - view.width / 2, y: node.y - height(view.width) / 2, width: view.width })
   }
   set(view)
-  svg.addEventListener('focusin', event => reveal(graph.byId.get(event.target.dataset.node)))
-  zoomButtons.in.addEventListener('click', () => zoom(.78))
-  zoomButtons.out.addEventListener('click', () => zoom(1 / .78))
-  zoomButtons.fit.addEventListener('click', () => set(fit()))
+  svg.addEventListener('focusin', event => {
+    if (!motion) reveal(graph.byId.get(event.target.dataset.node ?? event.target.closest('[data-system]')?.dataset.system))
+  })
+  zoomButtons.in.addEventListener('click', () => { manual(); zoom(.78) })
+  zoomButtons.out.addEventListener('click', () => { manual(); zoom(1 / .78) })
+  zoomButtons.fit.addEventListener('click', () => { manual(); set(fit()) })
   svg.addEventListener('wheel', event => {
     if (!event.ctrlKey && !event.metaKey) return
     event.preventDefault()
+    manual()
     zoom(Math.exp(Math.max(-.32, Math.min(.32, event.deltaY * .006))), point(event.clientX, event.clientY))
   }, { passive: false })
   svg.addEventListener('keydown', event => {
@@ -103,6 +153,7 @@ function bindCamera(svg, graph, camera, zoomButtons) {
     else if (event.key === '-') zoom(1 / .78)
     else if (event.key === '0') set(fit())
     else return
+    manual()
     event.preventDefault()
   })
 
@@ -122,6 +173,7 @@ function bindCamera(svg, graph, camera, zoomButtons) {
     const previous = geometry()
     const next = { x: event.clientX, y: event.clientY }
     if (pointers.size === 1 && !dragged && Math.hypot(next.x - previous.x, next.y - previous.y) < 5) return
+    if (!dragged) manual()
     dragged = true
     svg.setPointerCapture(event.pointerId)
     svg.dataset.dragging = ''
@@ -142,10 +194,11 @@ function bindCamera(svg, graph, camera, zoomButtons) {
     if (dragged && event.detail) event.preventDefault()
     dragged = false
   }, true)
-  return reveal
+  return { reveal, glide, compact, ratio, view: () => view }
 }
 
-export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape) {
+export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape, system) {
+  const numbers = system ? systemNumbers(system) : new Map()
   if (!chapters.length) return ''
   const sequence = chapters.map(({ chapter, blocks }) => {
     const tried = blocks.filter(block => block.tried).length
@@ -155,8 +208,10 @@ export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape)
       const state = correct ? 'correct' : tried ? 'tried' : 'untried'
       const label = correct ? 'Verified correct' : tried ? 'Tried' : 'Not tried'
       const marker = correct ? '✦' : tried ? '◆' : '◇'
-      return '<li><a href="' + escape(href) + '" data-checkpoint="' + state + '"' +
+      const planet = numbers.get(href)
+      return '<li><a href="' + escape(href) + '" data-checkpoint="' + state + '"' + (planet ? ' data-planet="' + Number(planet) + '"' : '') +
         (current ? ' aria-current="location"' : '') + '><span class="atlas-lesson-marker" aria-hidden="true">' + marker + '</span>' +
+        (planet ? '<span class="atlas-lesson-number" aria-hidden="true">' + planet + '</span>' : '') +
         '<span class="atlas-lesson-title">' + escape(block.objective) + '</span>' +
         '<span class="atlas-lesson-state">' + label + (current ? ' · Last visited' : '') + '</span></a></li>'
     }).join('')
@@ -166,12 +221,13 @@ export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape)
   }).join('')
   return '<section class="atlas-lesson-map" id="atlas-lesson-map" aria-labelledby="atlas-lesson-heading">' +
     '<header><h3 id="atlas-lesson-heading" tabindex="-1">' + escape(unit.title) + ' · Lesson map</h3>' +
-    '<p>Follow the chapter order or open any lesson.</p></header>' +
+    '<p>Follow the chapter order or open any lesson.' + (system ? ' Numbers match the planets in the map.' : '') + '</p></header>' +
     '<ol class="atlas-lesson-chapters" role="list">' + sequence + '</ol></section>'
 }
 
 export function createAtlas({ main, escape }) {
   const camera = {}
+  let backdrop = null
   let availability = 'all', pathway = ''
   let previous = new Map()
   const heading = '<header class="page-head atlas-heading"><div><p class="atlas-kicker">Curriculum roadmap</p>' +
@@ -182,20 +238,22 @@ export function createAtlas({ main, escape }) {
     '<li title="' + escape(type.explanation) + '"><i data-kind="' + kind + '" aria-hidden="true"></i><span>' + type.name +
     '</span><span class="visually-hidden">. ' + escape(type.explanation) + '</span></li>').join('') + '</ul>'
 
-  function render({ mode, key, fallback, courses, courseView, readiness }) {
+  function render({ mode: requested, key, fallback, courses, courseView, readiness }) {
+    backdrop?.dispose()
+    backdrop = null
+    // The former standalone lesson-system address now opens the same system on the map.
+    const mode = requested === 'index' ? 'index' : 'map'
     const graph = atlasGraph(courses)
     const current = courses.find(course => course.id === fallback) ?? courses[0]
     const selected = graph.byId.get(key) ?? graph.byId.get(current.id) ?? graph.nodes[0]
     const explicit = graph.byId.has(key)
-    if (mode === 'system' && selected.id === 'algorithms') {
-      const source = courseView(selected.courseId)
-      const row = source.evidence.find(entry => entry.unit.id === selected.unitId)
-      if (row) {
-        main.innerHTML = algorithmsSystem(row, source, escape)
-        return
-      }
-    }
     const index = mode === 'index'
+    const systems = new Map(graph.nodes.flatMap(node => {
+      const source = node.unitId && courseView(node.courseId)
+      const layout = source && systemLayout(node, source.evidence.find(row => row.unit.id === node.unitId), source)
+      return layout ? [[node.id, layout]] : []
+    }))
+    const selectedSystem = systems.get(selected.id)
     const course = courseView(current.id)
     const next = course.next
     const positionLabel = course.activeUnit?.title ?? next?.unit.title ?? ''
@@ -215,7 +273,7 @@ export function createAtlas({ main, escape }) {
     const status = evidence.get(selected.id)
     const selectedCourse = courseView(selected.courseId ?? selected.id)
     const featured = selected.unitId && selectedCourse?.evidence.find(row => row.unit.id === selected.unitId)
-    const lessonMap = featured ? atlasLessonMap(featured, selectedCourse, escape) : ''
+    const lessonMap = featured ? atlasLessonMap(featured, selectedCourse, escape, selectedSystem) : ''
     const lessonMapButton = lessonMap ? '<button type="button" class="atlas-primary" data-open-lesson-map ' +
       'aria-controls="atlas-lesson-map">Explore lesson map ↓</button>' : ''
     const action = selectedCourse ? link('#roadmap/' + selectedCourse.id + (selected.unitId ? '/' + selected.unitId : ''),
@@ -235,9 +293,11 @@ export function createAtlas({ main, escape }) {
     const overview = !index ? '<div class="atlas-chart"><div class="atlas-camera" aria-label="Map zoom">' +
       '<button type="button" data-camera="out" aria-label="Zoom out">−</button><button type="button" data-camera="in" aria-label="Zoom in">+</button>' +
       '<button type="button" data-camera="fit" aria-label="Fit entire map">Fit</button></div>' +
+      '<canvas class="atlas-sky-canvas" aria-hidden="true"></canvas>' +
       '<svg class="atlas-svg" viewBox="0 0 ' + graph.width + ' ' + graph.height + '" tabindex="0" role="group" aria-label="Interactive curriculum map" aria-describedby="atlas-map-help">' +
-      sky(graph.width, graph.height) + '<g aria-hidden="true">' + graph.edges.map(edge => atlasLine(edge, graph)).join('') + '</g>' +
-      graph.nodes.map(node => atlasStar(node, evidence.get(node.id), current.id, node.id === selected.id, earned.has(node.id), escape)).join('') +
+      sky(graph.width, graph.height, [...systems.values()]) + '<g aria-hidden="true">' + graph.edges.map(edge => atlasLine(edge, graph, systems)).join('') + '</g>' +
+      graph.nodes.map(node => atlasStar(node, evidence.get(node.id), current.id, node.id === selected.id, earned.has(node.id), escape, systems.get(node.id)) +
+        (node.id === selected.id && selectedSystem ? systemPlanets(selectedSystem, escape) : '')).join('') +
       '</svg>' +
       '<div class="atlas-compass" aria-hidden="true">✦</div></div>' : '<div class="atlas-index">' + Object.entries(families).map(([family, title]) =>
       '<section data-family-section="' + family + '"><h3>' + title + '</h3><ul>' + graph.nodes.filter(node => node.family === family).map(node =>
@@ -274,8 +334,7 @@ export function createAtlas({ main, escape }) {
         '<div class="atlas-evidence"><p><strong>' + status.tried + '/' + status.total + '</strong> checkpoints tried</p>' +
         (status.total ? '<progress value="' + status.tried + '" max="' + status.total + '" aria-label="Checkpoints tried for ' + escape(selected.title) + '"></progress>' : '') +
         '<p>' + status.correct + ' verified correct' + (!featured ? ' · ' + status.completed + '/' + status.units + ' units complete' : '') + '</p></div>') +
-      (action ? '<div class="atlas-panel-actions">' + (selected.id === 'algorithms' ?
-        link(algorithmsSystemURL, 'Enter lesson system', 'button atlas-primary') : '') + lessonMapButton + action + recommendation + '</div>' : '') + details +
+      (action ? '<div class="atlas-panel-actions">' + lessonMapButton + action + recommendation + '</div>' : '') + details +
       (['python', 'linear', 'calculus'].includes(selected.id) ? link(mapURL(mode, 'unlocks'), 'Check application readiness ↓', 'atlas-readiness-link') : '') +
       '</aside></div>' + lessonMap + '</div>' +
       '<section class="atlas-applications" aria-labelledby="roadmap-unlocks"><header><p class="atlas-kicker">Cross-course applications</p>' +
@@ -301,12 +360,17 @@ export function createAtlas({ main, escape }) {
         element.toggleAttribute('data-highlight', relevant)
         element.toggleAttribute('data-muted', focusing && !relevant)
       })
+      main.querySelectorAll('[data-system]').forEach(element => element.toggleAttribute('hidden', !matching.has(element.dataset.system)))
       main.querySelectorAll('[data-family-section]').forEach(section => section.hidden = !section.querySelector('li:not([hidden])'))
       const counter = main.querySelector('.atlas-filter-count')
       counter.hidden = !pathway && availability === 'all'
       counter.textContent = matching.size ? matching.size + ' of ' + graph.nodes.length + ' topics shown' : 'No topics match this pathway and availability filter.'
       main.querySelector('.atlas-filter-note').hidden = matching.has(selected.id)
+      shown = matching
+      backdrop?.update(skyScene(graph, { selected: explicit ? selected.id : undefined, here: current.id, shown,
+        focusing: explicit && matching.has(selected.id), adjacent, sun: [...systems.values()][0] }))
     }
+    let shown = new Set(graph.nodes.map(node => node.id))
     // Following a connection or a search result always reveals its destination.
     if (explicit && (pathway && !pathways[pathway].nodes.includes(key) ||
       availability !== 'all' && (selected.kind === 'planned') !== (availability === 'planned'))) {
@@ -336,10 +400,29 @@ export function createAtlas({ main, escape }) {
 
     const svg = main.querySelector('.atlas-svg')
     if (svg) {
+      const chart = svg.closest('.atlas-chart')
+      backdrop = createSky(chart.querySelector('.atlas-sky-canvas'), svg)
+      if (backdrop) {
+        chart.dataset.sky = 'gl'
+        chart.addEventListener('skyunavailable', () => { chart.dataset.sky = 'off' })
+        updateFilters()
+      }
       const buttons = Object.fromEntries([...main.querySelectorAll('[data-camera]')].map(button => [button.dataset.camera, button]))
-      const reveal = bindCamera(svg, graph, camera, buttons)
-      bindSolarZoom(svg)
-      reveal(selected)
+      const lens = bindCamera(svg, graph, camera, buttons, () => backdrop?.draw())
+      // Selecting a lesson system glides the same map toward it; choosing another topic returns to the earlier view.
+      if (explicit && selectedSystem) {
+        if (camera.focus?.id !== selected.id) {
+          camera.focus = { id: selected.id, home: { ...lens.view() } }
+          lens.glide(systemFrame(selectedSystem, lens.compact ?
+            { ratio: lens.ratio, minWidth: 380, maxWidth: 595 } : { ratio: lens.ratio, minWidth: 720, maxWidth: graph.width }))
+        }
+      } else if (camera.focus) {
+        const { home, manual } = camera.focus
+        camera.focus = null
+        if (manual || !home) lens.reveal(selected)
+        else lens.glide(home)
+      } else lens.reveal(selected)
+      bindSystem(main)
     }
     main.querySelector('.atlas-locate').addEventListener('click', event => {
       if (location.hash !== event.currentTarget.hash) return

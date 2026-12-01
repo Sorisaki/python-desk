@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { tracks } from '../public/tracks.mjs'
 import { contentKey, lessonLink } from '../public/course.mjs'
-import { atlasLessonMap } from '../public/roadmap-atlas.mjs'
-import { algorithmsSystem, algorithmsSystemURL, bindSolarZoom } from '../public/roadmap-solar.mjs'
+import { atlasLessonMap, cameraStep, edgeCurve, motionAllowed } from '../public/roadmap-atlas.mjs'
+import { captionBox, systemBoundary, systemFrame, systemLayout, systemPlanets, systemPreview, systems } from '../public/roadmap-solar.mjs'
+import { createSky, fragmentShader, skyAvailable, skyScene, softwareRenderer, uniformNames } from '../public/roadmap-sky.mjs'
 import { nextRoadmapStep, roadmapEvidence } from '../public/roadmap.mjs'
 import { comparisons, projects } from '../public/python-course-book.mjs'
 import { atlasGraph, atlasProgress, atlasSearch, pathways, roadmapCourses, unitProgress } from '../public/roadmap-graph.mjs'
@@ -156,9 +157,11 @@ test('featured lesson maps link all main blocks in authored order and label chec
   }
 })
 
-test('Algorithms planets and their directory share versioned destinations and distinct evidence', () => {
-  const descriptor = roadmapCourses().find(course => course.id === 'python')
-  const node = atlasGraph(roadmapCourses()).byId.get('algorithms')
+function algorithmsFixture() {
+  const courses = roadmapCourses()
+  const descriptor = courses.find(course => course.id === 'python')
+  const graph = atlasGraph(courses)
+  const node = graph.byId.get('algorithms')
   const unit = descriptor.units.find(unit => unit.id === node.unitId)
   const chapters = unit.members.map(descriptor.course.findChapter)
   const urls = chapters.flatMap(chapter => chapter.blocks.map(block => descriptor.path + lessonLink(chapter, block)))
@@ -169,59 +172,127 @@ test('Algorithms planets and their directory share versioned destinations and di
     { item: contentKey(third.checkpoint), action: 'skip' }
   ]
   const [row] = roadmapEvidence(descriptor.course, [unit], events, [])
-  const render = data => algorithmsSystem(data, { ...descriptor, resumeHref: urls[2] }, String)
-  const html = render(row)
-  const planets = [...html.matchAll(/<a class="solar-planet"[^>]*>/g)].map(match => match[0])
+  return { graph, node, descriptor, row, urls, chapters }
+}
+
+test('the Algorithms lesson system shares versioned destinations, numbers and distinct evidence with its lesson map', () => {
+  const { node, descriptor, row, urls } = algorithmsFixture()
+  const layout = systemLayout(node, row, { ...descriptor, resumeHref: urls[2] })
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+  const html = systemPlanets(layout, escape)
+  const planets = [...html.matchAll(/<a class="orrery-planet"[^>]*>/g)].map(match => match[0])
   assert.deepEqual(planets.map(tag => tag.match(/href="([^"]+)"/)[1]), urls)
-  assert.deepEqual([...html.matchAll(/<li><a href="([^"]+)"/g)].map(match => match[1]), urls)
-  assert.match(planets[0], / · Tried"/)
+  assert.deepEqual(planets.map(tag => tag.match(/data-state="([^"]+)"/)[1]), ['tried', 'correct', 'untried', 'untried', 'untried', 'untried'])
+  assert.match(planets[0], /aria-label="01 Linear scan · Trace a scan until it finds a match · Tried"/)
   assert.match(planets[1], / · Verified correct"/)
   assert.match(planets[2], /aria-current="location".*Not tried · Last visited"/)
-  assert.match(html, /2\/6<\/strong> checkpoints tried/)
-  assert.match(html, /1<\/strong> verified correct/)
-  const revised = render({ ...row, chapters: row.chapters.slice(1) })
-  assert.doesNotMatch(revised, /class="solar-planet"/)
-  assert.deepEqual([...revised.matchAll(/<li><a href="([^"]+)"/g)].map(match => match[1]), urls.slice(3))
+  assert.equal(planets.filter(tag => tag.includes('aria-current')).length, 1)
+  // The decorative preview is hidden from assistive technology and has no destinations of its own.
+  const preview = systemPreview(layout)
+  assert.match(preview, /^<g class="orrery-planets orrery-preview" aria-hidden="true">/)
+  assert.doesNotMatch(preview, /href=/)
+  // The lesson map carries the same planet numbers on the same destinations.
+  const map = atlasLessonMap(row, { ...descriptor, resumeHref: urls[2] }, escape, layout)
+  const entries = [...map.matchAll(/<a href="([^"]+)" data-checkpoint="[^"]+" data-planet="(\d)"/g)]
+  assert.deepEqual(entries.map(([, href, number]) => [href, Number(number)]), urls.map((href, i) => [href, i + 1]))
+  assert.match(map, /Numbers match the planets in the map/)
+  assert.doesNotMatch(atlasLessonMap(row, descriptor, escape), /data-planet|Numbers match/)
 })
 
-test('the flight targets the rendered Algorithms core and respects native navigation and motion preferences', () => {
-  const star = new EventTarget()
-  star.querySelector = () => ({ getBoundingClientRect: () => ({ left: 300, top: 240, width: 12, height: 12 }) })
-  let reduced = true
-  const location = new URL('http://localhost/#roadmap/map')
-  const flights = []
-  const svg = {
-    isConnected: true, querySelector: () => star,
-    ownerDocument: { defaultView: { location, matchMedia: () => ({ matches: reduced }) } },
-    getBoundingClientRect: () => ({ left: 100, top: 200, width: 800, height: 400 }),
-    animate(frames) {
-      const animation = { frames, cancel() {} }
-      flights.push(animation)
-      return animation
+test('a lesson system is withheld when the curriculum no longer matches its composition', () => {
+  const { node, descriptor, row } = algorithmsFixture()
+  assert.equal(systemLayout(node, { ...row, chapters: row.chapters.slice(1) }, descriptor), null)
+  const reordered = { ...row, chapters: [{ ...row.chapters[0], blocks: [...row.chapters[0].blocks].reverse() }, row.chapters[1]] }
+  assert.equal(systemLayout(node, reordered, descriptor), null)
+  const extended = { ...row, chapters: [row.chapters[0], { ...row.chapters[1], blocks: [...row.chapters[1].blocks, row.chapters[1].blocks[0]] }] }
+  assert.equal(systemLayout(node, extended, descriptor), null)
+  assert.equal(systemLayout(atlasGraph(roadmapCourses()).byId.get('structures'), row, descriptor), null)
+  assert.deepEqual(Object.keys(systems), ['algorithms'])
+})
+
+test('the Algorithms system keeps clear of neighbouring stars and connections, which meet its outer orbit', () => {
+  const { graph, node, descriptor, row } = algorithmsFixture()
+  const layout = systemLayout(node, row, descriptor)
+  const lookup = new Map([[node.id, layout]])
+  const quad = ([start, control, end], t) => [0, 1].map(axis => (1 - t) ** 2 * start[axis] + 2 * (1 - t) * t * control[axis] + t * t * end[axis])
+  const sample = curve => Array.from({ length: 101 }, (_, i) => quad(curve, i / 100))
+  for (const planet of layout.planets) {
+    const at = [node.x + planet.x, node.y + planet.y]
+    const ring = planet.size + 4
+    assert.ok(Math.hypot(planet.x, planet.y) - ring >= 22, planet.id + ' clears the sun')
+    for (const other of graph.nodes.filter(other => other.id !== node.id)) {
+      assert.ok(Math.hypot(at[0] - other.x, at[1] - other.y) - ring - 18 >= 25, planet.id + ' clears ' + other.id)
     }
+    for (const edge of graph.edges) {
+      const distance = Math.min(...sample(edgeCurve(edge, graph, lookup)).map(([x, y]) => Math.hypot(x - at[0], y - at[1])))
+      assert.ok(distance - ring >= 4, planet.id + ' clears ' + edge.from + '→' + edge.to)
+    }
+    const box = captionBox(planet)
+    assert.ok(box.right > box.left && box.bottom > box.top)
   }
-  bindSolarZoom(svg)
-  const activate = (options = {}) => {
-    const event = Object.assign(new Event('click', { cancelable: true }), { button: 0 }, options)
-    star.dispatchEvent(event)
-    return event.defaultPrevented
+  for (const edge of graph.edges.filter(edge => edge.from === node.id || edge.to === node.id)) {
+    const [start, , end] = edgeCurve(edge, graph, lookup)
+    const [x, y] = edge.from === node.id ? start : end
+    const dx = x - node.x, dy = y - node.y, length = Math.hypot(dx, dy)
+    assert.ok(Math.abs(length - systemBoundary(layout, dx / length, dy / length) - 3) < .05, edge.from + '→' + edge.to + ' meets the orbit')
   }
-  assert.equal(activate(), false)
-  reduced = false
-  assert.equal(activate({ ctrlKey: true }), false)
-  assert.equal(activate({ button: 1 }), false)
-  assert.equal(flights.length, 0)
-  assert.equal(activate(), true)
-  assert.equal(activate(), true)
-  assert.equal(flights.length, 1)
-  assert.equal(flights[0].frames[1].transformOrigin, '206px 46px')
-  assert.equal(flights[0].frames[1].transform, 'translate(194px, 154px) scale(4)')
-  location.hash = '#today'
-  flights[0].onfinish()
-  assert.equal(location.hash, '#today')
-  location.hash = '#roadmap/map'
-  activate()
-  flights[1].onfinish()
-  assert.equal(location.hash, algorithmsSystemURL)
+  const plain = graph.edges.find(edge => edge.from === 'python' && edge.to === 'structures')
+  assert.deepEqual(edgeCurve(plain, graph, lookup), edgeCurve(plain, graph))
 })
 
+test('the system camera frame keeps every planet in view and leaves neighbouring topics visible', () => {
+  const { graph, node, descriptor, row } = algorithmsFixture()
+  const layout = systemLayout(node, row, descriptor)
+  const ratio = graph.height / graph.width
+  const frame = systemFrame(layout, { ratio, minWidth: 720, maxWidth: graph.width })
+  assert.equal(frame.width, 720)
+  for (const planet of layout.planets) {
+    const [x, y] = [node.x + planet.x, node.y + planet.y]
+    assert.ok(x > frame.x + 20 && x < frame.x + frame.width - 20 && y > frame.y + 20 && y < frame.y + frame.width * ratio - 20, planet.id)
+  }
+  const neighbours = ['python', 'discrete', 'structures', 'c'].map(id => graph.byId.get(id))
+  assert.ok(neighbours.every(({ x, y }) => x > frame.x && x < frame.x + frame.width && y > frame.y && y < frame.y + frame.width * ratio))
+  const compact = systemFrame(layout, { ratio: .82, minWidth: 380, maxWidth: 595 })
+  assert.ok(compact.width >= 380 && compact.width <= 595)
+})
+
+test('the camera glide is eased, ends exactly on its target and is skipped for reduced motion', () => {
+  const height = width => width * .55
+  const from = { x: 0, y: 0, width: 1120 }, to = { x: 100, y: 150, width: 720 }
+  assert.deepEqual(cameraStep(from, to, 0, height), from)
+  assert.deepEqual(cameraStep(from, to, 1, height), to)
+  const middle = cameraStep(from, to, .5, height)
+  assert.ok(middle.width < from.width && middle.width > to.width)
+  const widths = [0, .25, .5, .75, 1].map(t => cameraStep(from, to, t, height).width)
+  assert.ok(widths.every((width, i) => !i || width <= widths[i - 1]))
+  const view = reduce => ({ requestAnimationFrame() {}, matchMedia: () => ({ matches: reduce }) })
+  assert.equal(motionAllowed(view(false)), true)
+  assert.equal(motionAllowed(view(true)), false)
+  assert.equal(motionAllowed({}), false)
+})
+
+test('the decorative sky follows the map selection and filters and steps aside without WebGL2', () => {
+  const graph = atlasGraph(roadmapCourses())
+  const all = skyScene(graph, { here: 'python' })
+  assert.equal(all.glows.length, graph.nodes.length)
+  const shown = new Set(['python', 'algorithms', 'discrete'])
+  const scene = skyScene(graph, { selected: 'algorithms', here: 'python', shown, focusing: true, adjacent: new Set(['algorithms', 'python']), sun: graph.byId.get('algorithms') })
+  assert.deepEqual(scene.glows.map(glow => [glow.x, glow.y]).sort(), [...shown].map(id => [graph.byId.get(id).x, graph.byId.get(id).y]).sort())
+  const strength = id => scene.glows.find(glow => glow.x === graph.byId.get(id).x && glow.y === graph.byId.get(id).y).strength
+  assert.ok(strength('algorithms') > strength('python') && strength('python') > strength('discrete'))
+  assert.equal(scene.sun.strength, .95)
+  assert.equal(skyScene(graph, { shown: new Set(['python']), sun: graph.byId.get('algorithms') }).sun, null)
+  assert.equal(scene.clusters.length, 4)
+  for (const name of uniformNames) assert.match(fragmentShader, new RegExp('uniform \\w+ ' + name + '[\\[;]'))
+  assert.equal(skyAvailable({}), false)
+  assert.equal(skyAvailable({ WebGL2RenderingContext: class {}, matchMedia: () => ({ matches: true }) }), false)
+  assert.equal(createSky({ ownerDocument: { defaultView: {} } }), null)
+  assert.equal(createSky(null), null)
+  // A software rasteriser keeps the SVG sky and releases its context.
+  let released = false
+  const gl = { RENDERER: 1, getExtension: name => name === 'WEBGL_lose_context' ? { loseContext: () => { released = true } } : null, getParameter: () => 'ANGLE (SwiftShader Device)' }
+  const view = { WebGL2RenderingContext: class {}, matchMedia: () => ({ matches: false }) }
+  assert.equal(createSky({ ownerDocument: { defaultView: view }, getContext: () => gl }), null)
+  assert.equal(released, true)
+  assert.ok(softwareRenderer.test('Microsoft Basic Render Driver') && !softwareRenderer.test('ANGLE (AMD, Radeon RX 7800 XT Direct3D11)'))
+})
