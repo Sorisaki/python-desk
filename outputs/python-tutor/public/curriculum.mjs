@@ -212,7 +212,18 @@ export const chapters = [
     ], 'ports = [8, 5, 3]\nports[1] = 9\nports.append(2)\nprint(ports)', '[8, 9, 3, 2]',
     predict('cp-lists-index', 'lists-index', 'Type the number printed.',
       'readings = [6, 4, 9]\nreadings[-1] = readings[0]\nprint(readings[1] + readings[-1])', 10,
-      'The replacement copies the first value, 6, into the last position. Position 1 still holds 4.')),
+      'The assignment stores the first item, 6, in the last position. Position 1 still holds 4.')),
+    block('lists-shared-state', 'Trace a shared list through mutation, copying, and rebinding', [
+      'In view = original, Python binds view to the same list as original. The two names are aliases. Assigning to view[0] or calling view.append changes that one list. Assigning a new list to view changes where that name leads. The original name still leads to its previous list.',
+      'Use copy() to create separate outer positions. Each new position initially refers to the same item as its old position. If an item is itself a list, changing that inner list is visible through both outer lists. Repeating [[]] with * 2 also reuses one inner list. To keep independent editable rows of numbers or strings, create a separate list for each row.',
+      'For each line in the example, record the list each name refers to. Then mark which list, if any, changes. Predict both printed lines before running.'
+    ], 'schedule = [4, 8]\nview = schedule\ndraft = schedule.copy()\nview[0] = 6\nview = [2]\nprint(schedule, view)\nprint(draft)', '[6, 8] [2]\n[4, 8]',
+    predict('cp-lists-shared-state', 'lists-shared-state', 'Type the three numbers printed, separated by spaces.',
+      'labels = [3, 5]\nsaved = labels\nsaved.append(7)\nbefore = len(labels)\nlabels = [9]\nprint(before, len(labels), len(saved))', '3 1 3',
+      'Appending adds a third item to the shared list. The last assignment moves labels to a new list. saved still names the list with three items.',
+      { '2 1 3': 'Which object did append edit before any name was rebound?',
+        '3 1 1': 'Which name is on the left of the final assignment? Follow saved back to the list it still names.',
+        '3 3 3': 'The last assignment creates a one-item list. Which name now refers to it?' })),
     block('lists-build', 'Build a result list in original order using a loop', [
       'A for loop over a list receives the items themselves. Start with a separate result list and append each qualifying item as you encounter it.',
       'This pattern preserves order and repeated matches. Try tracing the result after each input. With an empty input, the loop makes no visits and returns the empty result.'
@@ -349,7 +360,7 @@ export const units = [
       'The first return exits immediately for zero people. Division is never evaluated in that call.'),
     predict('u2-position', 'lists-index', 'Predict the one number printed.',
       'notes = [2, 5, 8]\nnotes[0] = notes[-1]\nnotes.append(1)\nprint(notes[0] + notes[-1])', 9,
-      'The assignment copies the old last item, 8, into the first position. After append, the new last item is 1.'),
+      'The assignment stores the old last item, 8, in the first position. After append, the new last item is 1.'),
     coding('u2-make-queue', 'lists-build', 'Write wait_slots(minutes). For every positive wait, add one to its value and append it to a new result list. Keep order and duplicates. Return the result.',
       'def wait_slots(minutes):\n    pass',
       [called('wait_slots', [[2, 0, 5, -1, 2]], [3, 6, 3], 'Transforms ordered matching waits'),

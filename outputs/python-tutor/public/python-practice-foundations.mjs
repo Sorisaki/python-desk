@@ -99,6 +99,16 @@ export const foundationsPractice = [
       ['Write a small table of valid and invalid rates.', 'Guard the rate itself, then compute the quotient.'], 'A numerator of zero can be valid. The denominator is what determines whether this model can return a duration.']
   ]),
   ...drills('lists', [
+    ['lists-shared-state', 'Debug and test', 'Keep a shelf mark on one row', 'mark_shelf(count, position, label)',
+      'Return count shelf rows as lists, initially empty. Append label only to the row at position. count is nonnegative. If position is negative or outside the available rows, leave all rows empty. Before running the starter, predict which rows will display the mark.',
+      'rows = [[]] * count\nif 0 <= position < count:\n    rows[position].append(label)\nreturn rows',
+      'rows = []\nfor index in range(count):\n    rows.append([])\nif 0 <= position < count:\n    rows[position].append(label)\nreturn rows',
+      [[[3, 1, 'Hold'], [[], ['Hold'], []], 'One marked shelf between two others', 'Track the number of distinct inner lists before the edit.'],
+        [[2, -1, 'Hold'], [[], []], 'Negative position', 'The brief treats a negative position as invalid.'],
+        [[0, 0, 'Hold'], [], 'No shelves', 'Skip the edit when there is no target row.'],
+        [[1, 0, 'Ready'], [['Ready']], 'One shelf', 'A single row cannot expose the shared-row bug.']],
+      ['Does repeating a list create new items or reuse its existing items?', 'Build the rows one at a time. Each visit should create a new empty list.'],
+      'Creating multiple outer positions can leave all of them pointing to one inner list.'],
     ['lists-index', 'Modify', 'Replace the center calibration point', 'replace_center(values, corrected)',
       'An odd-length nonempty list of integer calibration points has a single center. Return a new list with just the center replaced by corrected. An empty input returns []. Preserve the input, duplicates, and order. Predict the center index when the list has five items.',
       'result = values.copy()\nif result:\n    result[0] = corrected\nreturn result',

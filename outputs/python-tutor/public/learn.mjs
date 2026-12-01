@@ -1,4 +1,4 @@
-import { projectReturn, projectURL } from './python-projects.mjs'
+import { projectsForUnit, projectReturn, projectURL } from './python-projects.mjs'
 import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
 import { courseArt } from './course-art.mjs'
@@ -188,6 +188,8 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       <dl><dt>First steps</dt><dd>${escape(steps)}</dd><dt>Test it</dt><dd>${escape(test)}</dd></dl>
       <div class="actions">${anchor(projectURL(unit.id), 'Open project workspace', 'button primary')}
       ${firstTask ? anchor('#practice/' + taskKey(firstTask), 'Warm up with ' + firstTask.title, 'button') : ''}</div>
+      ${projectsForUnit(unit.id).filter(([id]) => id !== unit.id).map(([id, plan]) =>
+        `<p class="spaced">${anchor(projectURL(id), 'Cumulative project · ' + plan.title)}</p>`).join('')}
       </div></section>`
   }
 
@@ -291,9 +293,10 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const teaching = block.teaching ?? lessonStudy[block.id]
     const trace = language === 'Python' && lessonTraces[block.id]
     const studyPath = studyPaths[block.id]?.map(id => bank.find(task => task.id === id))
-    const objectivePractice = language === 'Python' ? tasksFor(chapter.id, undefined, bank).filter(task =>
+    const objectiveSkills = language === 'Python' ? new Set(bank.filter(task => task.objective === block.id).map(task => task.skill)) : []
+    const objectivePractice = [...objectiveSkills].flatMap(skill => tasksFor(skill, undefined, bank)).filter(task =>
       task.objective === block.id && task.tests?.length && ['extra', 'guided', 'independent', 'transfer'].includes(task.kind) &&
-      !studyPath?.some(link => link?.id === task.id)) : []
+      !studyPath?.some(link => link?.id === task.id))
     const reading = language === 'Python' && sectionForBlock(chapter.id, block.relatedObjective ?? block.id)
     const deeper = reading && deepReadingForBlock(block.id)
     const forward = reading && sections.find(section => section.id === forwardReadings[block.id])

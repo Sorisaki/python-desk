@@ -117,6 +117,13 @@ export const lessonStudy = {
       text: 'Python lists hold references to their items. A shallow copy makes new outer positions, with references to the same items. An update to an outer position stays in that list. An update inside a shared inner list can be seen through both copies.',
       url: 'https://docs.python.org/3.14/tutorial/datastructures.html#more-on-lists', source: 'Python tutorial on lists' }
   },
+  'lists-shared-state': {
+    predict: 'Which names see the edit to the first position? Which list does view refer to after the final assignment?',
+    columns: ['After this line', 'schedule', 'view', 'draft'],
+    rows: [['draft = schedule.copy()', 'List A [4, 8]', 'List A [4, 8]', 'List B [4, 8]'],
+      ['view[0] = 6', 'List A [6, 8]', 'List A [6, 8]', 'List B [4, 8]'],
+      ['view = [2]', 'List A [6, 8]', 'List C [2]', 'List B [4, 8]']]
+  },
   'lists-build': {
     predict: 'Write down kept after each visit, including the rejected value and the repeated 5.',
     columns: ['Visit', 'Decision', 'kept after the visit'],
@@ -182,6 +189,7 @@ export const studyPaths = {
   'loops-total': ['loops-boxes', 'loops-pages'],
   'functions-return': ['functions-boxes', 'functions-repair-return'],
   'lists-build': ['lists-lengths', 'lists-endpoints'],
+  'lists-shared-state': ['py-list-state-proof', 'py-list-state-manifest'],
   'debugging-trace': ['debugging-balance', 'debugging-last-book'],
   'text-count': ['python-text-count-known', 'python-text-tally'],
   'py-record-project': ['py-record-returned', 'py-record-repairs'],

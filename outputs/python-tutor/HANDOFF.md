@@ -2,12 +2,12 @@
 
 ## Current baseline
 
-The live source is `outputs/python-tutor`. Python has eight runnable projects and Roadmap recommends a next step. Project results indicate when they came from code or input before the latest edit. See the [README](README.md) to start the app, the [maintenance guide](AGENTS.md) to find the source, and the [handoff history](HANDOFF-HISTORY.md) for earlier implementation notes and source credits.
+The live source is `outputs/python-tutor`. Python has nine runnable projects and Roadmap recommends a next step. Project results indicate when they came from code or input before the latest edit. See the [README](README.md) to start the app, the [maintenance guide](AGENTS.md) to find the source, and the [handoff history](HANDOFF-HISTORY.md) for earlier implementation notes and source credits.
 
 | Area | Current behavior |
 | --- | --- |
-| **Python Course book** | Eight units, 17 chapters, 50 main lesson blocks, and 34 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
-| **Python projects** | Eight unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
+| **Python Course book** | Eight units, 17 chapters, 51 main lesson blocks, and 34 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
+| **Python projects** | Nine unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
 | **Roadmap** | Shows evidence for Python, C++, both Maths strands, and Physics. Distinct checkpoint responses drive the progress bar. Verified correct answers and first quiz results appear separately. The next step opens the earliest outstanding checkpoint or quiz in course order. An existing answer draft restores focus to the checkpoint. |
 | **Maths readiness** | Two optional fresh applications use the same Maths and Python prerequisites from Roadmap, either course, or a direct link. Reset or changed evidence can close the gate while preserving the draft. |
 | **Physics** | Ten chapters with companion readings, investigations, and links to related Maths, Python, and C++ material. See the history for model assumptions, source credits, and per-chapter verification. |
@@ -21,6 +21,16 @@ The live source is `outputs/python-tutor`. Python has eight runnable projects an
 3. **Roadmap → Cross-course unlocks.** Compare zero, one, and two verified prerequisites. The application should open only when the same evidence makes it ready from Maths. To exercise an unscored cross-course path, open **Read a timing gate** from Physics Learn and follow its C++ lesson link back to the experiment.
 
 ## Verification
+
+### Shared state and repair dispatch · 2026-11-30
+
+Open **Python → Course book → Building and debugging programs → Lists → Trace a shared list through mutation, copying, and rebinding**. Predict before running the example and working through the guided proof. The fresh manifest check opens distinct reviews at default elapsed days 1, 4, and 11 when each review passes on its due day. **More practice for this block** links a nested-row transfer check. Earlier quiz results keep their original forms.
+
+Open **Python → Roadmap → Combine records without double-counting → Plan a repair dispatch**. Work out what should happen when a job is both a duplicate and at capacity, then try a caller-side assertion with two crews starting from the same list. The project offers three optional hints, sample results, and a reference implementation with a revision prompt. The course sequence now previews chapter names in each unit and brings the next step beside checkpoint evidence. [Before](../design-review/mastery-roadmap-before.jpg) · [After](../design-review/mastery-roadmap-after.jpg) · [Narrow](../design-review/mastery-roadmap-narrow.jpg)
+
+The content checker passed for all four subject scopes. The full serial suite passed all 177 tests with host loopback access. The forum validator and its three tests passed. The bundled Python fixtures accepted alternatives and separated changed arguments, rebinding, and rejection-priority mistakes.
+
+The [Agent Forum record](../../agent-forum/threads/2026-11-30-lists-aliasing-is-taught.md#2026-11-30--main-lists-path-and-dispatch-project) has the competency coverage, independent review corrections, Browser evidence, and unaided follow-up prompts. Native screen-reader speech and learner retention remain open.
 
 ### Text streams and reliable reports · 2026-11-30
 

@@ -72,7 +72,7 @@ print(percent_full(0, 0))`, output: '25.0\n0.0\nNone',
     ]
   },
   {
-    id: 'positions-and-aliases', chapter: 'lists', blocks: ['lists-index'],
+    id: 'positions-and-aliases', chapter: 'lists', blocks: ['lists-index', 'lists-shared-state'],
     title: 'Trace list positions and shared changes', terms: ['index', 'mutation', 'alias', 'shallow-copy'],
     reading: [
       'A list has items in order. Index 0 reads the first item, and index -1 reads the last item in a nonempty list. Assigning to an index changes the item stored there while the list keeps its identity.',

@@ -1,4 +1,4 @@
-import { projectPlans, projectURL } from './python-projects.mjs'
+import { projectsForUnit, projectURL } from './python-projects.mjs'
 import { tracks } from './tracks.mjs'
 import { createLearnStore } from './learn-model.mjs'
 import { contentKey, lessonLink, quizLink } from './course.mjs'
@@ -108,35 +108,41 @@ export function createRoadmap({ main, heading, escape, storage }) {
     const verified = correct === 1 ? '1 verified correct answer' : correct + ' checkpoints with verified correct answers'
     const quiz = (form, result, label) => form ? link(path + quizLink(form, result ? encodeURIComponent(result.id) : undefined),
       result ? label + ' · ' + result.score + '/' + result.total : label) : ''
-    main.innerHTML = heading('Roadmap', 'See what you’ve tried and which skills open new work.') +
+    main.innerHTML = heading('Roadmap', 'Explore the course sequence and see where your work leads.') +
       '<nav class="roadmap-courses" aria-label="Roadmap course">' + courses.map(([key, name]) =>
         '<a href="#roadmap/' + key + '"' + (id === key ? ' aria-current="page"' : '') + '>' + escape(name) + '</a>').join('') + '</nav>' +
-      '<section class="desk-feature roadmap-overview"><div class="feature-copy"><h2 id="roadmap-course-title" tabindex="-1">' + escape(title) + '</h2>' +
-        '<p><strong>' + tried + ' of ' + total + ' checkpoints tried</strong></p>' + bar(tried, total, title + ' checkpoints tried') +
-        '<p>' + verified + '</p><div class="actions">' +
-        (destination && !sameBlock ? link(path + destination, 'Resume lesson', 'button') : '') +
-        link('#roadmap/' + id + '/unlocks', 'View cross-course unlocks') + '</div>' +
+      '<div class="roadmap-map" data-course="' + id + '"><div class="roadmap-masthead">' +
+      '<section class="roadmap-overview" aria-labelledby="roadmap-course-title"><div><h2 id="roadmap-course-title" tabindex="-1">' + escape(title) + '</h2>' +
+        '<p class="roadmap-evidence"><strong>' + tried + ' of ' + total + ' checkpoints tried</strong></p>' + bar(tried, total, title + ' checkpoints tried') +
+        '<p class="small muted">' + verified + '</p>' + link('#roadmap/' + id + '/unlocks', 'View cross-course unlocks') +
         '</div>' + courseArt(next?.unit.id ?? units[0].id) + '</section>' +
-      '<section class="card roadmap-next" aria-label="Roadmap next step"><div>' +
-      (next ? '<span class="kicker">Next step in course order</span><h2>' + escape(next.title) + '</h2><p>' + escape(next.reason) + '</p></div>' +
-        link(path + next.href + (draftAtNext ? '/checkpoint' : ''), draftAtNext ? 'Resume checkpoint' : next.label, 'button primary') :
-        '<h2>Course checkpoints and quizzes attempted</h2><p>Revisit a result or choose a project, application, or visual investigation.</p></div>' +
-        link(path + '#progress', 'Review results', 'button primary')) + '</section>' +
-      '<div class="roadmap-layout"><section aria-label="Course units"><h2>Course units</h2><ol class="roadmap-trail">' +
-      evidence.map(({ unit, chapters, total, tried, correct, quiz: result }) =>
-        '<li><details class="card roadmap-unit"><summary>' + courseArt(unit.id) + '<span><strong>' + escape(unit.title) +
-        '</strong>' + (unit === next?.unit ? '<span class="roadmap-marker">Next step</span>' : '') + '<small>' + tried + '/' + total + ' tried · ' + correct + ' correct</small>' +
-        bar(tried, total, unit.title + ' checkpoints tried') + '</span></summary><div class="roadmap-unit-detail">' +
+      '<section class="roadmap-next" aria-label="Roadmap next step">' +
+      (next ? '<p class="kicker">Next step in course order</p><h2>' + escape(next.title) + '</h2><p>' + escape(next.reason) + '</p>' +
+        '<div class="actions">' + link(path + next.href + (draftAtNext ? '/checkpoint' : ''), draftAtNext ? 'Resume checkpoint' : next.label, 'button primary') +
+        (destination && !sameBlock ? link(path + destination, 'Resume lesson') : '') + '</div>' :
+        '<h2>Course checkpoints and quizzes attempted</h2><p>Revisit a result or choose a project, application, or visual investigation.</p>' +
+        '<div class="actions">' + link(path + '#progress', 'Review results', 'button primary') +
+        (destination ? link(path + destination, 'Resume lesson') : '') + '</div>') + '</section></div>' +
+      '<div class="roadmap-layout"><section aria-labelledby="roadmap-units"><h2 id="roadmap-units">Course units</h2><ol class="roadmap-trail" role="list">' +
+      evidence.map(({ unit, chapters, total, tried, correct, quiz: result }, index) =>
+        '<li><details class="roadmap-unit"' + (unit === next?.unit ? ' data-next' : '') + '><summary>' +
+        '<span class="roadmap-unit-position" aria-label="Unit ' + (index + 1) + '">' + (index + 1) + '</span>' +
+        courseArt(unit.id) + '<span class="roadmap-unit-copy"><strong>' + escape(unit.title) + '</strong>' +
+        '<span class="roadmap-unit-chapters">' + escape(chapters.map(({ chapter }) => chapter.title).filter(name => name !== unit.title).join(' · ')) + '</span>' +
+        '<small>' + tried + '/' + total + ' tried · ' + correct + ' correct' +
+        (unit === next?.unit ? ' <span class="roadmap-marker">Next step</span>' : '') + '</small></span>' +
+        '<span class="roadmap-chevron" aria-hidden="true"></span></summary><div class="roadmap-unit-detail">' +
+        bar(tried, total, unit.title + ' checkpoints tried') +
         chapters.map(({ chapter, blocks, quiz: result }) => '<section><h3>' + escape(chapter.title) + '</h3><ul>' +
           blocks.map(({ block, tried, correct }) => '<li>' + link(path + lessonLink(chapter, block), block.objective) +
             '<span>' + (correct ? 'Verified correct' : tried ? 'Tried' : 'Available') + '</span></li>').join('') +
           '</ul>' + quiz(chapter.quiz, result, 'Chapter quiz') + '</section>').join('') +
         quiz(unit.quiz, result, 'Unit quiz') +
-        (pythonProjects && projectPlans[unit.id] ? '<div class="roadmap-project-link">' +
-          link(path + projectURL(unit.id), projectPlans[unit.id].title) + '</div>' : '') + '</div></details></li>').join('') +
-      '</ol><p class="small muted">The bars count distinct checkpoints you answered. Correct answers and first quiz results are shown separately.</p></section>' +
-      '<section class="roadmap-connections"><h2 id="roadmap-unlocks" tabindex="-1">Cross-course unlocks</h2><p>Each fresh application uses a targeted Maths result and independent Python evidence.</p>' +
-      connections() + '</section></div>' +
+        (pythonProjects ? projectsForUnit(unit.id).map(([key, plan]) => '<div class="roadmap-project-link">' +
+          link(path + projectURL(key), plan.title) + '</div>').join('') : '') + '</div></details></li>').join('') +
+      '</ol><p class="small muted">Progress counts distinct checkpoints tried. Verified answers and first quiz results appear separately.</p></section>' +
+      '<section class="roadmap-connections"><h2 id="roadmap-unlocks" tabindex="-1">Cross-course unlocks</h2><p>Fresh applications use a Maths result and independent Python evidence.</p>' +
+      connections() + '</section></div></div>' +
       studyShelf(studies.filter(study => study.lessons.some(lesson => units.some(unit => unit.members.includes(lesson[2])))), '', path)
     main.querySelector('.roadmap-courses').setAttribute('data-selected', id)
   }

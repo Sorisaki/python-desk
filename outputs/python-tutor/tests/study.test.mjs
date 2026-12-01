@@ -114,7 +114,8 @@ test('every Python chapter links a runnable trace to distinct guided and indepen
     assert.equal(guide.kind, 'guided')
     assert.equal(check.kind, 'independent')
     for (const task of [guide, check]) {
-      assert.equal(task.skill, chapter.id)
+      const skill = tracks.python.skills.find(skill => skill.id === task.skill)
+      assert.ok(task.skill === chapter.id || skill?.requires.includes(chapter.id), task.id)
       assert.equal(course.objectiveFor(task.objective).chapter.id, chapter.id)
       assert.equal(task.hints.length, 2)
       assert.ok(task.study.takeaway && task.study.walkthrough.length >= 3)

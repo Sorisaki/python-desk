@@ -8,6 +8,8 @@ import { pythonCombine } from '../public/python-combine.mjs'
 import { pythonAlgorithms } from '../public/python-algorithms.mjs'
 import { pythonStructures } from '../public/python-structures.mjs'
 import { pythonStreams } from '../public/python-streams.mjs'
+import { listStateBank, listStateSkill } from '../public/python-list-state.mjs'
+import { tracks } from '../public/tracks.mjs'
 import { DAY, DEFAULTS, isFresh, recommend, recordGrade, schedule, summarize } from '../public/model.mjs'
 
 const anchor = Date.UTC(2030, 0, 1)
@@ -15,7 +17,8 @@ const at = offset => anchor + offset * DAY
 const pass = { results: [{ ok: true }] }
 const miss = { results: [{ ok: false, category: 'return' }] }
 
-for (const { skills, bank } of [pythonPractical, cppPractical, pythonCombine, pythonAlgorithms, pythonStructures, pythonStreams]) {
+for (const { skills, bank } of [pythonPractical, cppPractical, pythonCombine, pythonAlgorithms, pythonStructures, pythonStreams,
+  { skills: [listStateSkill], bank: listStateBank }]) {
   for (const skill of skills) {
     test(`${skill.title}: three fresh due reviews, a shorter retry gap, and a refresher`, () => {
       const original = bank.find(task => task.skill === skill.id && task.kind === 'independent')
@@ -70,6 +73,70 @@ for (const { skills, bank } of [pythonPractical, cppPractical, pythonCombine, py
     })
   }
 }
+
+test('shared-list assessments reject plausible mistakes and accept different correct approaches', async () => {
+  const python = await loadPyodide()
+  python.runPython(harness)
+  const run = python.globals.get('run_task')
+  const grade = (task, code) => JSON.parse(run(code, JSON.stringify(task.tests)))
+  const alternatives = {
+    'py-list-state-proof': `def make_proof(pages, mark):
+    return pages + [mark]`,
+    'py-list-state-manifest': `def loading_plan(booked, waiting, capacity):
+    plan = list(booked)
+    for parcel in waiting:
+        if len(plan) >= capacity:
+            break
+        plan.append(parcel)
+    return plan`,
+    'py-list-state-live': listStateBank.find(task => task.id === 'py-list-state-live').solution.replace('schedule.append(departure)', 'schedule += [departure]'),
+    'py-list-state-sample': `def retest_batch(readings, low, high):
+    return [x for x in readings if low <= x <= high]`,
+    'py-list-state-take': `def add_cue(rows, position, cue):
+    result = rows.copy()
+    if 0 <= position < len(rows):
+        result[position] = rows[position] + [cue]
+    return result`,
+    'py-list-state-transfer': `def split_dispatch(queue, count):
+    return [[[name, rank + 1] for name, rank in queue[:count]], queue[count:]]`,
+    'py-extra-mark-shelf': `def mark_shelf(count, position, label):
+    return [[label] if index == position else [] for index in range(count)]`
+  }
+  const extra = tracks.python.bank.find(task => task.id === 'py-extra-mark-shelf')
+  for (const task of [...listStateBank, extra]) {
+    for (const code of [task.solution, alternatives[task.id]]) {
+      const result = grade(task, code)
+      assert.equal(result.results.length, task.tests.length, task.id)
+      assert.ok(result.results.every(row => row.ok), task.id + ' ' + JSON.stringify(result))
+    }
+  }
+  const get = id => listStateBank.find(task => task.id === 'py-list-state-' + id)
+  const proof = get('proof')
+  const mutation = grade(proof, proof.starter)
+  assert.equal(mutation.caseDetail.inputChanged, true)
+  assert.equal(mutation.results[0].category, 'mutation')
+  assert.equal(grade(get('live'), get('live').starter).results[0].ok, false)
+  const rebindDisplay = get('live').starter.replace('schedule = schedule + [departure]', 'entry_display = entry_display + [departure]')
+  assert.equal(grade(get('live'), rebindDisplay).results[0].ok, false)
+  assert.deepEqual(grade(extra, extra.starter).results.map(row => row.ok), [false, true, true, true])
+  for (const [task, code, category] of [
+    [get('manifest'), 'def loading_plan(booked, waiting, capacity):\n    booked.extend(waiting[:max(0, capacity - len(booked))])\n    return booked', 'mutation'],
+    [get('manifest'), 'def loading_plan(booked, waiting, capacity):\n    return ["W", "B", "A"]', 'return'],
+    [get('sample'), get('sample').solution.replace('low <= value <= high', 'low < value < high'), 'return'],
+    [get('take'), `def add_cue(rows, position, cue):
+    result = rows.copy()
+    if 0 <= position < len(result):
+        result[position].append(cue)
+    return result`, 'mutation'],
+    [get('transfer'), `def split_dispatch(queue, count):
+    part = queue[:count]
+    for row in part:
+        row[1] += 1
+    return [part, queue[count:]]`, 'mutation']
+  ]) {
+    assert.ok(grade(task, code).results.some(row => !row.ok && row.category === category), task.id)
+  }
+})
 
 test('Build and test small functions: real Python distinguishes empty handoffs and boundary tests', async () => {
   const python = await loadPyodide()

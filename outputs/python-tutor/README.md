@@ -17,7 +17,7 @@ On another platform, run `node start.mjs` from the app folder with Node.js 22 or
 | Area | What you can do |
 | --- | --- |
 | **Today** | Start the recommended activity, take a due review, or resume a saved task, quiz, lesson, or Python project. |
-| **Course book** | Read and run examples across Python’s 17 chapters and 50 main lesson blocks. Use **Read deeper** inside a lesson and **Search the book** for the index, glossary, and sources. The index also opens at `/textbook`. |
+| **Course book** | Read and run examples across Python’s 17 chapters and 51 main lesson blocks. Use **Read deeper** inside a lesson and **Search the book** for the index, glossary, and sources. The index also opens at `/textbook`. |
 | **Learn** and **Textbook** | Study C++ through nine chapters and read alongside the examples in Learn. Each Maths strand has a three-block opening lesson and a four-chapter textbook. Physics has ten chapters across mechanics, waves, and electromagnetism. |
 | **Roadmap** | See distinct checkpoints tried, verified correct answers, and the next checkpoint or quiz. Expand a unit to open individual blocks and first quiz results. |
 | **Practice** | Choose **Run sample** for ordinary output and **Submit check** for a grade. When feedback offers **Edit and rerun this case**, compare your revision with one case before submitting again. |
@@ -27,7 +27,7 @@ Use Tab and Shift+Tab to move, Enter to activate controls, and Alt+Enter in the 
 
 ## Build and explore
 
-- **Python projects.** Each of the eight units has a project workspace with a starter function, three public cases, one editable custom input, and saved notes. Start with **Course book → Python fundamentals → Build a trip estimate → Open project workspace**. Try **Exactly on budget**, then change the budget under **My own input**. After you edit a completed run’s code or input, the result is labeled **Output from before your latest edit** until you rerun or restore the original values.
+- **Python projects.** Each of the eight units has a project workspace with a starter function, three public cases, one editable custom input, and saved notes. Start with **Course book → Python fundamentals → Build a trip estimate → Open project workspace**. After you edit a completed run’s code or input, the result is labeled **Output from before your latest edit** until you rerun or restore the original values. Unit 5 also offers **Plan a repair dispatch**, where you can write tests for rule priority and what a caller sees after changing a returned queue.
 - **Text streams.** Open **Course book → Text streams and reliable reports** after practicing loops, lists, and tests for small functions. Follow an iterator after a loop stops early, then build the greenhouse delivery report. Examples and project cases use text supplied in the editor. The reading shows how the same report function can take lines from a file in desktop Python.
 - **Attendance capstone.** Find **Event registration report** in **Course book → Practical Python**. Its optional maintenance follow-up opens seven elapsed days after your first independent build grade, including a miss. This timing is separate from core reviews.
 - **Math applications.** Python and Maths open the same catalog. Guided labs and prerequisite explanations are available immediately. A fresh application requires a correct first result on an eligible Maths form plus an eligible independent Python pass or readiness diagnostic. **Roadmap → Cross-course unlocks** links to the checks and applications.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { tracks } from '../public/tracks.mjs'
 import { lessonLink } from '../public/course.mjs'
-import { projectPlans, projectCall, projectReturn } from '../public/python-projects.mjs'
+import { projectPlans, projectCall, projectReturn, projectsForUnit } from '../public/python-projects.mjs'
 import { pythonLiteral } from '../public/python-study.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
 import { harness } from '../runtime/harness.mjs'
@@ -99,8 +99,10 @@ const reference = {
 
 test('each unit project links to an authored objective and exports valid Python calls', () => {
   const course = tracks.python.course
-  assert.deepEqual(Object.keys(projectPlans), course.units.map(u => u.id))
+  assert.deepEqual(Object.keys(projectPlans).filter(id => projectPlans[id].unit === id), course.units.map(u => u.id))
+  assert.deepEqual(projectsForUnit('python-combine-unit').map(([id]) => id), ['python-combine-unit', 'repair-dispatch'])
   for (const [id, plan] of Object.entries(projectPlans)) {
+    assert.ok(course.units.some(unit => unit.id === plan.unit))
     const { chapter, block } = course.objectiveFor(plan.objective)
     assert.equal(projectReturn('project~' + id, '/', block.id, lessonLink(chapter, block)), '/#project/' + id)
     assert.equal(projectReturn('project~' + id, '/', 'unrelated', ''), '')
@@ -122,7 +124,7 @@ test('all public project cases agree with a separate implementation in bundled P
   const execute = py.globals.get('run_task')
   for (const [id, plan] of Object.entries(projectPlans)) {
     for (const [name, args, expected] of plan.cases) {
-      const code = reference[id] + '\nassert ' + projectCall(plan, args) + ' == ' + pythonLiteral(expected) + '\nprint("matches")'
+      const code = (reference[id] ?? plan.reference) + '\nassert ' + projectCall(plan, args) + ' == ' + pythonLiteral(expected) + '\nprint("matches")'
       const result = JSON.parse(execute(code, 'null'))
       assert.equal(result.error, undefined, id + ': ' + name + ' ' + result.error)
       assert.equal(result.output.trim(), 'matches')
@@ -137,5 +139,54 @@ test('all public project cases agree with a separate implementation in bundled P
   assert.equal(JSON.parse(execute(code, 'null')).error, undefined)
   const renumbered = code.replace('enumerate(lines, 1)', 'enumerate((line for line in lines if line.strip()), 1)')
   assert.equal(JSON.parse(execute(renumbered, 'null')).category, 'AssertionError')
+
+  const dispatch = projectPlans['repair-dispatch'].reference
+  const alternateDispatch = `def plan_dispatch(roster, requests, limit):
+    queues = {}
+    for crew, jobs in roster.items():
+        queues[crew] = list(jobs)
+    issues = []
+    for position, request in enumerate(requests, 1):
+        crew, job = request
+        if crew in queues:
+            queue = queues[crew]
+            if job in queue:
+                reason = "duplicate"
+            elif len(queue) < limit:
+                queue.append(job)
+                continue
+            else:
+                reason = "full"
+        else:
+            reason = "unknown"
+        issues.append([position, reason])
+    return [queues, issues]`
+  const mixed = `
+shared = ["orig"]
+roster = {"A": shared, "B": shared, "C": [], "D": ["p", "x", "y"]}
+requests = [["Z", "orig"], ["A", "orig"], ["A", "same"], ["A", "new"],
+            ["A", "same"], ["B", "same"], ["D", "p"], ["D", "q"]]
+queues, issues = plan_dispatch(roster, requests, 2)
+assert queues == {"A": ["orig", "same"], "B": ["orig", "same"], "C": [], "D": ["p", "x", "y"]}
+assert issues == [[1, "unknown"], [2, "duplicate"], [4, "full"], [5, "duplicate"], [7, "duplicate"], [8, "full"]]
+assert roster == {"A": ["orig"], "B": ["orig"], "C": [], "D": ["p", "x", "y"]}
+assert len(requests) == 8 and requests[2] == ["A", "same"]
+assert plan_dispatch({}, [["a", "x"]], 0) == [{}, [[1, "unknown"]]]`
+  const ownership = `
+shared = []
+roster = {"A": shared, "B": shared}
+queues, issues = plan_dispatch(roster, [], 2)
+assert issues == [] and queues == {"A": [], "B": []}
+queues["A"].append("later")
+assert roster == {"A": [], "B": []} and queues["B"] == []`
+  for (const solution of [dispatch, alternateDispatch]) {
+    assert.equal(JSON.parse(execute(solution + mixed + '\n' + ownership, 'null')).error, undefined)
+  }
+  for (const bad of [dispatch.replace('{crew: roster[crew].copy() for crew in roster}', 'roster.copy()'),
+    dispatch.replace('>= limit', '> limit'), dispatch.replace('job in queues[crew]', 'False')]) {
+    assert.equal(JSON.parse(execute(bad + mixed, 'null')).category, 'AssertionError')
+  }
+  const reuseFirst = dispatch.replace('{crew: roster[crew].copy() for crew in roster}', 'dict.fromkeys(roster, [])')
+  assert.equal(JSON.parse(execute(reuseFirst + ownership, 'null')).category, 'AssertionError')
 })
 

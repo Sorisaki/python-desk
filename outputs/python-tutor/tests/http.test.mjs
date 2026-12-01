@@ -29,7 +29,7 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     const bookModule = await fetch(app + '/python-textbook.mjs', { method: 'HEAD' })
     assert.equal(bookModule.status, 200)
     assert.match(bookModule.headers.get('content-type'), /text\/javascript/)
-    for (const module of ['python-streams', 'python-textbook-streams']) {
+    for (const module of ['python-streams', 'python-textbook-streams', 'python-list-state']) {
       assert.equal((await fetch(app + '/' + module + '.mjs', { method: 'HEAD' })).status, 200)
       assert.equal((await fetch(sandbox + '/' + module + '.mjs', { method: 'HEAD' })).status, 404)
     }
