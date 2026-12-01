@@ -183,7 +183,7 @@ function render() {
   courseSelect.value = mathematics ? '/math#learn/math-unit-' + mathStrand.id + '@1' : cpp ? '/cpp#learn' : physics ? '/physics#learn' : '/#learn'
   document.querySelector('#active-course').textContent = 'Studying ' + courseName
   document.querySelector('#study-label').textContent = courseName + ' study'
-  const title = main.querySelector('.page-head h1')?.textContent
+  const title = main.querySelector('.page-head h1, #solar-title')?.textContent
   const block = main.querySelector('#lesson-block')?.textContent
   document.title = [...new Set([block || title, courseName, 'Python Desk'].filter(Boolean))].join(' · ')
 }
@@ -435,8 +435,11 @@ function renderPractice(task, events, attempt, mathOrigin) {
   const sampleCall = publicCase ? publicCase.fn + '([\n' + publicCase.args[0].map(row => '    ' + pythonLiteral(row) + ',').join('\n') + '\n])' : sample?.call
   const runHint = sample ? 'Run sample prints the return value for the call above. Submit checks the function on several inputs.' : task.accepted ? 'Run executes the code. Submit grades your written answer.' :
     'Run uses the sample. Submit checks your work for a grade.'
+  const chapter = course.findChapter(task.skill)
+  const objective = course.objectiveFor(task.objective)
   const trail = mathematics ? mathUI.practiceTrail(task) :
-    breadcrumbs([[language + ' Learn', '#learn'], [nameOf(task.skill), course.findChapter(task.skill) ? lessonLink(course.findChapter(task.skill)) : undefined],
+    breadcrumbs([[language + ' Learn', '#learn'], [nameOf(task.skill), chapter ? lessonLink(chapter) :
+      objective ? lessonLink(objective.chapter, objective.block) : undefined],
       ['Practice']])
   const origin = task.kind === 'extra' && course.objectiveFor(task.objective)
   const reading = origin && sectionForBlock(origin.chapter.id, origin.block.id)
@@ -598,8 +601,8 @@ function gradeFeedback(grade, archived = false) {
   const passed = result?.results?.filter(test => test.ok).length ?? 0
   const verdict = grade.outcome === 'pass' ? 'Passed' : diagnosticHeading(grade)
   const task = findTask(keyOfEvent(grade))
-  const chapter = task && course.findChapter(task.skill)
-  const destination = chapter && course.objectiveFor(task.objective)
+  const destination = task && course.objectiveFor(task.objective)
+  const chapter = destination?.chapter ?? (task && course.findChapter(task.skill))
   const review = task && schedule(history(), task.skill, Date.now(), settings())
   const now = Date.now()
   const next = todayPlan(history(), now, settings())
@@ -614,7 +617,7 @@ function gradeFeedback(grade, archived = false) {
       '<a class="button" href="#today">Back to Today</a>'
   const example = task && feedbackCase(task, grade)
   const nextMove = example && (result.caseDetail.inputChanged
-    ? 'Compare the first changed input position before and after the call. Try reordering a copy, then rerun this case.'
+    ? 'Compare the input before and after the call. Trace which object each name refers to when the first edit happens, then rerun this case.'
     : task.study?.feedback?.[result.caseDetail.index])
   const diagnostic = !example && issues.find(issue => issue.error)
   return `<div class="feedback ${grade.outcome === 'miss' ? 'miss' : ''}" id="grade" tabindex="-1">
@@ -1104,6 +1107,19 @@ function focusRoute(oldURL) {
   if (mathematics && ((section === 'learn' && subsection === 'code-help') ||
       (section === 'practice' && focus === 'code-help')) && mathUI.focusCodeNote()) return
   if (section === 'roadmap') {
+    const solarTitle = main.querySelector('#solar-title')
+    if (solarTitle) {
+      const previous = oldURL && new URL(oldURL)
+      const planet = [...main.querySelectorAll('.solar-planet')].find(link => link.href === previous?.href)
+      const destination = planet ?? solarTitle
+      destination.focus()
+      if (!planet) scrollTo(0, 0)
+      return
+    }
+    if (!detail && oldURL && new URL(oldURL).hash === '#roadmap/system/algorithms') {
+      const star = main.querySelector('[data-node="algorithms"]:not([hidden])')
+      if (star) { star.focus(); return }
+    }
     const unit = [...main.querySelectorAll('[data-unit]')].find(element => element.dataset.unit === detail)
     if (unit) unit.querySelector('summary').focus()
     else if (detail === 'unlocks') main.querySelector('#roadmap-unlocks')?.focus()

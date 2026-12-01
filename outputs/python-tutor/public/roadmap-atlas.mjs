@@ -1,4 +1,6 @@
 import { atlasGraph, atlasProgress, atlasSearch, families, pathways, relationships } from './roadmap-graph.mjs'
+import { lessonLink } from './course.mjs'
+import { algorithmsSystem, algorithmsSystemURL, bindSolarZoom } from './roadmap-solar.mjs'
 
 const names = { available: 'Available', studying: 'In progress', complete: 'Sequence complete', planned: 'Planned' }
 const sides = { n: [0, -27, 'middle'], s: [0, 36, 'middle'], e: [25, 6, 'start'], w: [-26, 6, 'end'], se: [18, 31, 'start'] }
@@ -23,10 +25,11 @@ function atlasStar(node, progress, position, selected, activated, escape) {
   const kind = node.kind
   const points = kind === 'planned' ? '0,-8 8,0 0,8 -8,0' : '0,-10 3,-3 10,0 3,3 0,10 -3,3 -10,0 -3,-3'
   const title = node.id === 'kernel' ? ['Linux kernel', 'development'] : node.id === 'performance' ? ['Performance', 'engineering'] : [node.title]
-  return '<a class="atlas-star" href="' + mapURL('map', node.id) + '" data-node="' + node.id + '" data-family="' + node.family +
+  const pilot = node.id === 'algorithms'
+  return '<a class="atlas-star" href="' + (pilot ? algorithmsSystemURL : mapURL('map', node.id)) + '" data-node="' + node.id + '" data-family="' + node.family +
     '" data-state="' + progress.status + '" data-type="' + kind + '"' +
     (here ? ' data-here' : '') + (selected ? ' aria-current="location"' : '') + (activated ? ' data-earned' : '') +
-    ' aria-label="' + escape(title.join(' ') + ' · ' + names[progress.status] + (here ? ' · Study position' : '')) +
+    ' aria-label="' + escape(title.join(' ') + (pilot ? ' · Open lesson system' : '') + ' · ' + names[progress.status] + (here ? ' · Study position' : '')) +
     '" transform="translate(' + node.x + ' ' + node.y + ')">' +
     '<circle class="atlas-hit" r="23"/><circle class="atlas-outer" r="18"/><circle class="atlas-inner" r="13"/>' +
     (kind === 'unit' ? '<rect class="atlas-core" x="-5" y="-5" width="10" height="10" rx="1" transform="rotate(45)"/>' :
@@ -142,6 +145,31 @@ function bindCamera(svg, graph, camera, zoomButtons) {
   return reveal
 }
 
+export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape) {
+  if (!chapters.length) return ''
+  const sequence = chapters.map(({ chapter, blocks }) => {
+    const tried = blocks.filter(block => block.tried).length
+    const lessons = blocks.map(({ block, tried, correct }) => {
+      const href = path + lessonLink(chapter, block)
+      const current = href === resumeHref
+      const state = correct ? 'correct' : tried ? 'tried' : 'untried'
+      const label = correct ? 'Verified correct' : tried ? 'Tried' : 'Not tried'
+      const marker = correct ? '✦' : tried ? '◆' : '◇'
+      return '<li><a href="' + escape(href) + '" data-checkpoint="' + state + '"' +
+        (current ? ' aria-current="location"' : '') + '><span class="atlas-lesson-marker" aria-hidden="true">' + marker + '</span>' +
+        '<span class="atlas-lesson-title">' + escape(block.objective) + '</span>' +
+        '<span class="atlas-lesson-state">' + label + (current ? ' · Last visited' : '') + '</span></a></li>'
+    }).join('')
+    return '<li class="atlas-lesson-chapter"><h4>' + escape(chapter.title) + '</h4>' +
+      '<p>' + tried + ' of ' + blocks.length + ' checkpoints tried</p>' +
+      '<ol class="atlas-lesson-blocks" role="list">' + lessons + '</ol></li>'
+  }).join('')
+  return '<section class="atlas-lesson-map" id="atlas-lesson-map" aria-labelledby="atlas-lesson-heading">' +
+    '<header><h3 id="atlas-lesson-heading" tabindex="-1">' + escape(unit.title) + ' · Lesson map</h3>' +
+    '<p>Follow the chapter order or open any lesson.</p></header>' +
+    '<ol class="atlas-lesson-chapters" role="list">' + sequence + '</ol></section>'
+}
+
 export function createAtlas({ main, escape }) {
   const camera = {}
   let availability = 'all', pathway = ''
@@ -159,6 +187,14 @@ export function createAtlas({ main, escape }) {
     const current = courses.find(course => course.id === fallback) ?? courses[0]
     const selected = graph.byId.get(key) ?? graph.byId.get(current.id) ?? graph.nodes[0]
     const explicit = graph.byId.has(key)
+    if (mode === 'system' && selected.id === 'algorithms') {
+      const source = courseView(selected.courseId)
+      const row = source.evidence.find(entry => entry.unit.id === selected.unitId)
+      if (row) {
+        main.innerHTML = algorithmsSystem(row, source, escape)
+        return
+      }
+    }
     const index = mode === 'index'
     const course = courseView(current.id)
     const next = course.next
@@ -179,8 +215,12 @@ export function createAtlas({ main, escape }) {
     const status = evidence.get(selected.id)
     const selectedCourse = courseView(selected.courseId ?? selected.id)
     const featured = selected.unitId && selectedCourse?.evidence.find(row => row.unit.id === selected.unitId)
+    const lessonMap = featured ? atlasLessonMap(featured, selectedCourse, escape) : ''
+    const lessonMapButton = lessonMap ? '<button type="button" class="atlas-primary" data-open-lesson-map ' +
+      'aria-controls="atlas-lesson-map">Explore lesson map ↓</button>' : ''
     const action = selectedCourse ? link('#roadmap/' + selectedCourse.id + (selected.unitId ? '/' + selected.unitId : ''),
-      selected.unitId ? 'Open unit & lessons' : 'Explore course & units', 'button atlas-primary') : ''
+      lessonMap ? 'Open full unit' : selected.unitId ? 'Open unit & lessons' : 'Explore course & units',
+      lessonMap ? 'atlas-study-link' : 'button atlas-primary') : ''
     const recommendation = !selected.unitId && selectedCourse?.next ? link(selectedCourse.nextHref, selectedCourse.draftAtNext ? 'Resume checkpoint' : 'Study next', 'atlas-study-link') : ''
     const connection = edge => {
       const forward = edge.from === selected.id
@@ -234,9 +274,10 @@ export function createAtlas({ main, escape }) {
         '<div class="atlas-evidence"><p><strong>' + status.tried + '/' + status.total + '</strong> checkpoints tried</p>' +
         (status.total ? '<progress value="' + status.tried + '" max="' + status.total + '" aria-label="Checkpoints tried for ' + escape(selected.title) + '"></progress>' : '') +
         '<p>' + status.correct + ' verified correct' + (!featured ? ' · ' + status.completed + '/' + status.units + ' units complete' : '') + '</p></div>') +
-      (action ? '<div class="atlas-panel-actions">' + action + recommendation + '</div>' : '') + details +
+      (action ? '<div class="atlas-panel-actions">' + (selected.id === 'algorithms' ?
+        link(algorithmsSystemURL, 'Enter lesson system', 'button atlas-primary') : '') + lessonMapButton + action + recommendation + '</div>' : '') + details +
       (['python', 'linear', 'calculus'].includes(selected.id) ? link(mapURL(mode, 'unlocks'), 'Check application readiness ↓', 'atlas-readiness-link') : '') +
-      '</aside></div></div>' +
+      '</aside></div>' + lessonMap + '</div>' +
       '<section class="atlas-applications" aria-labelledby="roadmap-unlocks"><header><p class="atlas-kicker">Cross-course applications</p>' +
       '<h2 id="roadmap-unlocks" tabindex="-1">Put two subjects to work</h2><p>These optional assessments require a Maths result and independent Python evidence.</p></header>' +
       '<div>' + readiness + '</div></section>'
@@ -287,10 +328,17 @@ export function createAtlas({ main, escape }) {
     })
     updateFilters()
 
+    main.querySelector('[data-open-lesson-map]')?.addEventListener('click', () => {
+      const title = main.querySelector('#atlas-lesson-heading')
+      title.focus({ preventScroll: true })
+      title.scrollIntoView({ block: 'start' })
+    })
+
     const svg = main.querySelector('.atlas-svg')
     if (svg) {
       const buttons = Object.fromEntries([...main.querySelectorAll('[data-camera]')].map(button => [button.dataset.camera, button]))
       const reveal = bindCamera(svg, graph, camera, buttons)
+      bindSolarZoom(svg)
       reveal(selected)
     }
     main.querySelector('.atlas-locate').addEventListener('click', event => {

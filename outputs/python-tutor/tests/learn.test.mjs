@@ -6,6 +6,8 @@ import { bank, taskKey, tasksFor } from '../public/bank.mjs'
 import { recordGrade, summarize, schedule, recommend, DAY } from '../public/model.mjs'
 import { chapters, quizzes, units, contentKey, objectiveFor, lessonLink } from '../public/curriculum.mjs'
 import { createLearnStore, evaluateItem, evaluateQuiz, objectiveEvidence } from '../public/learn-model.mjs'
+import { studyPaths } from '../public/python-study.mjs'
+import { tracks } from '../public/tracks.mjs'
 
 const python = await loadPyodide()
 python.runPython(harness)
@@ -25,7 +27,7 @@ test('curriculum covers six chapters, all objectives, and two complementary unit
   assert.equal(units.length, 2)
   assert.equal(quizzes.length, 8)
   assert.equal(questions.length, 48)
-  assert.equal(blocks.length, 18)
+  assert.deepEqual(chapters.map(chapter => chapter.blocks.length), [3, 3, 3, 3, 4, 3])
   assert.deepEqual(units.map(unit => unit.members), [
     ['expressions', 'conditionals', 'loops'], ['functions', 'lists', 'debugging']
   ])
@@ -33,11 +35,12 @@ test('curriculum covers six chapters, all objectives, and two complementary unit
   assert.equal(new Set(allContent.map(contentKey)).size, allContent.length)
   for (const chapter of chapters) {
     assert.equal(chapter.quiz.items.length, 5)
-    assert.equal(chapter.blocks.length, 3)
     assert.ok(chapter.blocks.some(block => block.checkpoint.kind === 'explain'))
     assert.ok(bank.some(task => task.id === chapter.practice && task.skill === chapter.id))
     for (const block of chapter.blocks) {
-      assert.ok(chapter.quiz.items.some(item => item.objective === block.id))
+      const independentId = studyPaths[block.id]?.[1]
+      assert.ok(chapter.quiz.items.some(item => item.objective === block.id) || tracks.python.bank.some(task =>
+        task.id === independentId && task.objective === block.id && task.kind === 'independent'), block.id)
       assert.equal(block.checkpoint.objective, block.id)
       assert.ok(block.prose.length >= 2)
     }
@@ -55,6 +58,15 @@ test('curriculum covers six chapters, all objectives, and two complementary unit
   assert.equal(new Set(snippets).size, snippets.length)
   assert.ok(snippets.every(snippet => !oldSnippets.has(snippet)))
   for (const quiz of quizzes) assert.ok(quiz.items.some(item => item.kind === 'code'))
+})
+
+test('the shared-list checkpoint distinguishes copying, rebinding both names, and skipping a rebinding', async () => {
+  const { checkpoint } = objectiveFor('lists-shared-state').block
+  const misconceptions = ['2 1 3', '3 1 1', '3 3 3']
+  const results = await Promise.all(misconceptions.map(answer => evaluateItem(checkpoint, answer, run)))
+  assert.ok(results.every(({ ok, detail }) => !ok && detail))
+  assert.equal(new Set(results.map(({ detail }) => detail)).size, misconceptions.length)
+  assert.equal((await evaluateItem(checkpoint, '3 1 3', run)).ok, true)
 })
 
 test('all runnable examples, checkpoint references, and quiz answers match the actual grader', async () => {

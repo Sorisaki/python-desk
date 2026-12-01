@@ -84,13 +84,58 @@ const plans = {
       ['Repeated rows, cancellation and extra fields', [['east -2', 'east -2', 'east 4', 'north 2 extra', 'solo']], [{east: 0}, [[4, 'fields'], [5, 'fields']]]],
       ['No lines', [[]], [{}, []]]
     ]
+  },
+  'repair-dispatch': {
+    unit: 'python-combine-unit',
+    title: 'Plan a repair dispatch',
+    signature: 'plan_dispatch(roster, requests, limit)',
+    contract: 'A roster maps each crew to an ordered list of existing job IDs. Each request is [crew, job_id] in arrival order. Crew names and job IDs are nonempty, case-sensitive strings. Existing IDs are unique within a crew, and two crews may start with the same list object. limit is a nonnegative integer per crew.',
+    rules: [
+      'Return [queues, issues]. queues maps every original crew to its proposed queue. Keep all existing jobs and their order, even when a crew starts over capacity. Append accepted jobs in arrival order. Dictionary key order is flexible.',
+      'For each rejected request, put [request_number, reason] in issues in arrival order. Number all requests starting at 1. Apply the first rule that fits: "unknown" for a missing crew, "duplicate" for a job already in that crew’s current queue, then "full" if the crew is at or above limit. Otherwise, accept the request. The same ID can appear in different crews.',
+      'Leave both arguments unchanged. After the call, editing any returned crew queue must leave the original roster and all other returned queues unchanged.'
+    ],
+    steps: 'Write down how you will represent each crew’s proposed queue. Before you run anything, predict one case and write a test that could distinguish a plausible mistake. Use the sample cases to check your interpretation, then add assertions below your function for effects that a displayed return value cannot show.',
+    hints: [
+      'Trace one accepted and one rejected request. What changes after each? Which requirement only becomes observable if the caller edits a returned queue?',
+      'Try constructing a Python roster in which two crew keys start with the same list. After calling your function, change one returned list and check both the original roster and the other crew’s returned list. A custom JSON case can test values, but it cannot create shared lists.',
+      'Make one new list per crew before processing requests. Then choose whether to keep the rejection rules in your processing loop or extract them into a small helper.'
+    ],
+    reflection: 'After the cases pass, compare a short loop with a helper that decides the rejection reason. Explain where you would add a new rule and which test would catch a change to rejection priority.',
+    reference: `def plan_dispatch(roster, requests, limit):
+    queues = {crew: roster[crew].copy() for crew in roster}
+    issues = []
+    position = 0
+    for crew, job in requests:
+        position += 1
+        if crew not in queues:
+            issues.append([position, "unknown"])
+        elif job in queues[crew]:
+            issues.append([position, "duplicate"])
+        elif len(queues[crew]) >= limit:
+            issues.append([position, "full"])
+        else:
+            queues[crew].append(job)
+    return [queues, issues]`,
+    objective: 'py-combine-verify',
+    cases: [
+      ['Arrival order, repeats, and crew capacity', [{North: ['J0'], South: [], West: []},
+        [['East', 'J0'], ['North', 'K'], ['South', 'Z'], ['South', 'B'], ['North', 'J0'], ['North', 'N'], ['South', 'K']], 3],
+      [{North: ['J0', 'K', 'N'], South: ['Z', 'B', 'K'], West: []}, [[1, 'unknown'], [5, 'duplicate']]]],
+      ['Duplicate and full at the limit', [{Bench: ['X', 'Y'], Spare: []},
+        [['Bench', 'X'], ['Bench', 'Z'], ['Spare', 'X'], ['Spare', 'X']], 2],
+      [{Bench: ['X', 'Y'], Spare: ['X']}, [[1, 'duplicate'], [2, 'full'], [4, 'duplicate']]]],
+      ['Zero capacity with existing work', [{A: ['R'], B: []}, [['B', 'Q'], ['A', 'Q']], 0],
+        [{A: ['R'], B: []}, [[1, 'full'], [2, 'full']]]]
+    ]
   }
 }
 
 export const projectPlans = Object.fromEntries(Object.entries(plans).map(([id, plan]) => [id, {
-  ...plan, title: projects[id][0], steps: projects[id][3], name: plan.signature.split('(')[0],
+  ...plan, unit: plan.unit ?? id, title: plan.title ?? projects[id][0], steps: plan.steps ?? projects[id][3], name: plan.signature.split('(')[0],
   starter: 'def ' + plan.signature + ':\n    # Write your solution here.\n    pass\n'
 }]))
+export const projectsForUnit = unit => Object.entries(projectPlans).filter(([, plan]) => plan.unit === unit)
 export const projectURL = id => '#project/' + id
 export function projectReturn(token, pathname, block, lessonURL) {
   if (!token?.startsWith('project~')) return ''

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { tracks } from '../public/tracks.mjs'
-import { contentKey } from '../public/course.mjs'
+import { contentKey, lessonLink } from '../public/course.mjs'
+import { atlasLessonMap } from '../public/roadmap-atlas.mjs'
+import { algorithmsSystem, algorithmsSystemURL, bindSolarZoom } from '../public/roadmap-solar.mjs'
 import { nextRoadmapStep, roadmapEvidence } from '../public/roadmap.mjs'
 import { comparisons, projects } from '../public/python-course-book.mjs'
 import { atlasGraph, atlasProgress, atlasSearch, pathways, roadmapCourses, unitProgress } from '../public/roadmap-graph.mjs'
@@ -119,5 +121,107 @@ test('a current revised quiz submission advances the roadmap without replacing f
   assert.equal(submitted[0].chapters[0].quiz, undefined)
   assert.equal(submitted[0].chapters[0].submission, practice)
   assert.match(nextRoadmapStep(submitted).href, /conditionals-boundary$/)
+})
+
+test('featured lesson maps link all main blocks in authored order and label checkpoint evidence', () => {
+  const courses = roadmapCourses()
+  const graph = atlasGraph(courses)
+  const lessonNodes = graph.nodes.filter(node => node.kind === 'unit')
+  assert.deepEqual(lessonNodes.map(node => node.id), ['algorithms', 'structures'])
+  const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+
+  for (const node of lessonNodes) {
+    const descriptor = courses.find(course => course.id === node.courseId)
+    const { course, path, units } = descriptor
+    const unit = units.find(unit => unit.id === node.unitId)
+    const chapters = unit.members.map(course.findChapter)
+    const [first, second, third] = chapters[0].blocks
+    const events = [
+      { item: contentKey(first.checkpoint), action: 'response', grade: { ok: false } },
+      { item: contentKey(second.checkpoint), action: 'response', grade: { ok: true } },
+      { item: contentKey(third.checkpoint), action: 'skip' }
+    ]
+    const [row] = roadmapEvidence(course, [unit], events, [])
+    const resumeHref = path + lessonLink(chapters[0], third)
+    const html = atlasLessonMap(row, { ...descriptor, resumeHref }, escape)
+    const links = [...html.matchAll(/<a href="([^"]+)" data-checkpoint="([^"]+)"([^>]*)>/g)]
+    assert.deepEqual(links.map(([, href]) => href),
+      chapters.flatMap(chapter => chapter.blocks.map(block => path + lessonLink(chapter, block))))
+    assert.deepEqual(links.map(([, , state]) => state), ['tried', 'correct', 'untried', 'untried', 'untried', 'untried'])
+    assert.deepEqual(links.filter(([, , , attrs]) => attrs.includes('aria-current')).map(([, href]) => href), [resumeHref])
+    assert.match(html, /2 of 3 checkpoints tried/)
+    assert.match(html, /Verified correct/)
+    assert.match(html, /Not tried · Last visited/)
+    assert.equal(atlasLessonMap({ ...row, chapters: [] }, descriptor, escape), '')
+  }
+})
+
+test('Algorithms planets and their directory share versioned destinations and distinct evidence', () => {
+  const descriptor = roadmapCourses().find(course => course.id === 'python')
+  const node = atlasGraph(roadmapCourses()).byId.get('algorithms')
+  const unit = descriptor.units.find(unit => unit.id === node.unitId)
+  const chapters = unit.members.map(descriptor.course.findChapter)
+  const urls = chapters.flatMap(chapter => chapter.blocks.map(block => descriptor.path + lessonLink(chapter, block)))
+  const [first, second, third] = chapters[0].blocks
+  const events = [
+    { item: contentKey(first.checkpoint), action: 'response', grade: { ok: false } },
+    { item: contentKey(second.checkpoint), action: 'response', grade: { ok: true } },
+    { item: contentKey(third.checkpoint), action: 'skip' }
+  ]
+  const [row] = roadmapEvidence(descriptor.course, [unit], events, [])
+  const render = data => algorithmsSystem(data, { ...descriptor, resumeHref: urls[2] }, String)
+  const html = render(row)
+  const planets = [...html.matchAll(/<a class="solar-planet"[^>]*>/g)].map(match => match[0])
+  assert.deepEqual(planets.map(tag => tag.match(/href="([^"]+)"/)[1]), urls)
+  assert.deepEqual([...html.matchAll(/<li><a href="([^"]+)"/g)].map(match => match[1]), urls)
+  assert.match(planets[0], / · Tried"/)
+  assert.match(planets[1], / · Verified correct"/)
+  assert.match(planets[2], /aria-current="location".*Not tried · Last visited"/)
+  assert.match(html, /2\/6<\/strong> checkpoints tried/)
+  assert.match(html, /1<\/strong> verified correct/)
+  const revised = render({ ...row, chapters: row.chapters.slice(1) })
+  assert.doesNotMatch(revised, /class="solar-planet"/)
+  assert.deepEqual([...revised.matchAll(/<li><a href="([^"]+)"/g)].map(match => match[1]), urls.slice(3))
+})
+
+test('the flight targets the rendered Algorithms core and respects native navigation and motion preferences', () => {
+  const star = new EventTarget()
+  star.querySelector = () => ({ getBoundingClientRect: () => ({ left: 300, top: 240, width: 12, height: 12 }) })
+  let reduced = true
+  const location = new URL('http://localhost/#roadmap/map')
+  const flights = []
+  const svg = {
+    isConnected: true, querySelector: () => star,
+    ownerDocument: { defaultView: { location, matchMedia: () => ({ matches: reduced }) } },
+    getBoundingClientRect: () => ({ left: 100, top: 200, width: 800, height: 400 }),
+    animate(frames) {
+      const animation = { frames, cancel() {} }
+      flights.push(animation)
+      return animation
+    }
+  }
+  bindSolarZoom(svg)
+  const activate = (options = {}) => {
+    const event = Object.assign(new Event('click', { cancelable: true }), { button: 0 }, options)
+    star.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  assert.equal(activate(), false)
+  reduced = false
+  assert.equal(activate({ ctrlKey: true }), false)
+  assert.equal(activate({ button: 1 }), false)
+  assert.equal(flights.length, 0)
+  assert.equal(activate(), true)
+  assert.equal(activate(), true)
+  assert.equal(flights.length, 1)
+  assert.equal(flights[0].frames[1].transformOrigin, '206px 46px')
+  assert.equal(flights[0].frames[1].transform, 'translate(194px, 154px) scale(4)')
+  location.hash = '#today'
+  flights[0].onfinish()
+  assert.equal(location.hash, '#today')
+  location.hash = '#roadmap/map'
+  activate()
+  flights[1].onfinish()
+  assert.equal(location.hash, algorithmsSystemURL)
 })
 

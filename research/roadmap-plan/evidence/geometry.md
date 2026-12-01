@@ -1,0 +1,213 @@
+# Laptop geometry sample
+
+**Verified · 2026-12-01.** Dark theme, fresh default camera at 1366 × 768 CSS pixels. Algorithm and interpretation in [visual rubric](../visual-quality.md). Coordinates in SVG units. Each crossing entry lists two directed edge IDs and its rounded point. Contact entries count sampled points inside any label rectangle, including an edge’s own endpoint labels.
+
+```json
+{
+  "scale": 0.6783254523026315,
+  "all": [
+    [
+      "linear>python",
+      "calculus>physics",
+      [
+        161,
+        216
+      ]
+    ],
+    [
+      "physics>cpp",
+      "linear>python",
+      [
+        236,
+        316
+      ]
+    ],
+    [
+      "physics>cpp",
+      "calculus>python",
+      [
+        228,
+        329
+      ]
+    ],
+    [
+      "python>c",
+      "structures>concurrency",
+      [
+        539,
+        361
+      ]
+    ],
+    [
+      "c>architecture",
+      "structures>concurrency",
+      [
+        588,
+        322
+      ]
+    ],
+    [
+      "architecture>os",
+      "structures>concurrency",
+      [
+        681,
+        258
+      ]
+    ],
+    [
+      "algorithms>performance",
+      "structures>concurrency",
+      [
+        525,
+        373
+      ]
+    ],
+    [
+      "algorithms>performance",
+      "python>c",
+      [
+        492,
+        354
+      ]
+    ],
+    [
+      "algorithms>performance",
+      "c>systems",
+      [
+        585,
+        402
+      ]
+    ],
+    [
+      "algorithms>performance",
+      "systems>os",
+      [
+        693,
+        434
+      ]
+    ],
+    [
+      "architecture>performance",
+      "structures>concurrency",
+      [
+        691,
+        252
+      ]
+    ],
+    [
+      "architecture>performance",
+      "os>distributed",
+      [
+        771,
+        353
+      ]
+    ]
+  ],
+  "central": [
+    [
+      "python>c",
+      "structures>concurrency",
+      [
+        539,
+        361
+      ]
+    ],
+    [
+      "c>architecture",
+      "structures>concurrency",
+      [
+        588,
+        322
+      ]
+    ],
+    [
+      "architecture>os",
+      "structures>concurrency",
+      [
+        681,
+        258
+      ]
+    ],
+    [
+      "algorithms>performance",
+      "c>systems",
+      [
+        585,
+        402
+      ]
+    ],
+    [
+      "algorithms>performance",
+      "systems>os",
+      [
+        693,
+        434
+      ]
+    ],
+    [
+      "architecture>performance",
+      "structures>concurrency",
+      [
+        691,
+        252
+      ]
+    ],
+    [
+      "architecture>performance",
+      "os>distributed",
+      [
+        771,
+        353
+      ]
+    ]
+  ],
+  "contact": [
+    [
+      "linear>python",
+      "Numerical Calculus"
+    ],
+    [
+      "calculus>python",
+      "Numerical Calculus"
+    ],
+    [
+      "physics>cpp",
+      "Python"
+    ],
+    [
+      "discrete>algorithms",
+      "Algorithms"
+    ],
+    [
+      "discrete>architecture",
+      "Discrete mathematics"
+    ],
+    [
+      "structures>concurrency",
+      "C"
+    ],
+    [
+      "c>architecture",
+      "C"
+    ],
+    [
+      "systems>os",
+      "Operating systems"
+    ],
+    [
+      "os>distributed",
+      "Operating systems"
+    ],
+    [
+      "os>distributed",
+      "Performanceengineering"
+    ],
+    [
+      "architecture>performance",
+      "Operating systems"
+    ]
+  ],
+  "overlap": [],
+  "cLabel": 8
+}
+```

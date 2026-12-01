@@ -24,6 +24,7 @@ const appFiles = new Map([
   ...['/', '/cpp', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
   ['/app.mjs', 'public/app.mjs'], ['/style.css', 'public/style.css'], ['/theme.js', 'public/theme.js'],
   ['/roadmap.css', 'public/roadmap.css'], ['/roadmap-atlas.mjs', 'public/roadmap-atlas.mjs'], ['/roadmap-graph.mjs', 'public/roadmap-graph.mjs'],
+  ['/roadmap-solar.mjs', 'public/roadmap-solar.mjs'],
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
   ['/runner-client.mjs', 'public/runner-client.mjs'],
   ['/learn.mjs', 'public/learn.mjs'], ['/learn-model.mjs', 'public/learn-model.mjs'],
@@ -35,7 +36,7 @@ const appFiles = new Map([
     'python-textbook-deepening', 'python-capstone',
     'python-practice-pilot', 'python-practice-foundations', 'python-practice-records', 'python-practice-algorithms',
     'math-model', 'math-linear', 'math-calculus', 'math-guides', 'math-ui',
-    'math-book-linear', 'math-book-calculus', 'math-textbook', 'study-figures', 'course-art', 'field-studies', 'field-ui', 'roadmap', 'python-course-book', 'python-projects', 'project-ui',
+    'math-book-linear', 'math-book-calculus', 'math-textbook', 'study-figures', 'course-art', 'field-studies', 'field-ui', 'roadmap', 'python-course-book', 'python-projects', 'project-ui', 'python-list-state',
     'physics-course', 'physics-routes', 'physics-motion', 'physics-forces', 'physics-conservation', 'physics-equilibrium', 'physics-study', 'physics-wave-motion', 'physics-wave-interference', 'physics-electric-fields', 'physics-circuits',
     'physics-magnetic-fields', 'physics-induction', 'physics-model-notes', 'physics-visuals', 'physics-visual-ui', 'physics-ui']
     .map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs'])

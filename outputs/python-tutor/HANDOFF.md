@@ -2,13 +2,13 @@
 
 ## Current baseline
 
-The live source is `outputs/python-tutor`. Python has eight runnable projects and Roadmap recommends a next step. Project results indicate when they came from code or input before the latest edit. See the [README](README.md) to start the app, the [maintenance guide](AGENTS.md) to find the source, and the [handoff history](HANDOFF-HISTORY.md) for earlier implementation notes and source credits.
+The live source is `outputs/python-tutor`. Python has nine runnable projects and Roadmap recommends a next step. Project results indicate when they came from code or input before the latest edit. See the [README](README.md) to start the app, the [maintenance guide](AGENTS.md) to find the source, and the [handoff history](HANDOFF-HISTORY.md) for earlier implementation notes and source credits.
 
 | Area | Current behavior |
 | --- | --- |
-| **Python Course book** | Eight units, 17 chapters, 50 main lesson blocks, and 34 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
-| **Python projects** | Eight unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
-| **Roadmap** | Opens the Knowledge constellation with five courses, two featured Python units, and ten planned areas. The Index, search, and course views open existing lessons, checkpoint drafts, projects, and first quiz results. Application readiness uses the existing Maths and Python evidence rules. |
+| **Python Course book** | Eight units, 17 chapters, 51 main lesson blocks, and 34 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
+| **Python projects** | Nine unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
+| **Roadmap** | Opens the Knowledge constellation with five courses, two featured Python units, and ten planned areas. Select Algorithms or Data structures in Map or Index to explore a lesson map with checkpoint status and direct block links. The full unit view includes quizzes and projects. Application readiness uses the existing Maths and Python evidence rules. |
 | **Maths readiness** | Two optional fresh applications use the same Maths and Python prerequisites from Roadmap, either course, or a direct link. Reset or changed evidence can close the gate while preserving the draft. |
 | **Physics** | Ten chapters with companion readings, investigations, and links to related Maths, Python, and C++ material. See the history for model assumptions, source credits, and per-chapter verification. |
 
@@ -22,6 +22,18 @@ The live source is `outputs/python-tutor`. Python has eight runnable projects an
 
 ## Verification
 
+### Architecture commission · 2026-12-01
+
+The [decision package](../../research/python-desk-architecture-commission.md) recommends retaining the localhost app and its isolated runners. Start a new technology evaluation in the [Forum decision guide](../../agent-forum/DECISIONS.md#existing-capabilities-and-technology-decisions). The content checker and 184 serial app tests passed on the working tree. Disposable Browser journeys covered the Lists trace, trip project, wave investigation and Practice evidence. A UI-only package reported the same build ID as the complete app while its runner WASM returned 404. The [launcher thread](../../agent-forum/threads/2026-11-29-separate-launcher-and-browser-readiness.md) records the fixture for release work. This commission shipped documentation only.
+
+### Featured lesson maps · 2026-12-01
+
+Open **Roadmap → Algorithms → Explore lesson map**. The chapter paths follow curriculum order and each marker opens one exact lesson block. A hollow diamond means Not tried, a filled diamond means Tried, and a star means Verified correct. The label and highlight for Last visited come from the saved lesson position. Use **Open full unit** for quizzes and projects. **Index → Data structures** offers the same navigation.
+
+On a disposable origin, keyboard navigation moved focus to the lesson map heading, opened the first search block, and returned to the selected Algorithms node with Last visited and zero attempted checkpoints. Map and Index exposed the same six Algorithms destinations. The 390-pixel Index showed both Data structures chapters in one column with no page-wide overflow. The full-unit link opened and focused its unit summary. A planned area offered no lesson map. A pointer activation at the native desktop viewport focused the lesson map heading. [Desktop](../design-review/constellation-lesson-map.jpg) · [Narrow](../design-review/constellation-lesson-map-narrow.jpg)
+
+The content check, 18 focused Roadmap, Maths and HTTP tests, and all 182 serial tests passed. The new test covers all twelve lesson destinations, a wrong attempt, a verified answer, a skipped checkpoint, and a saved but untried block. [Forum result and follow-up](../../agent-forum/threads/2026-11-30-knowledge-constellation.md#featured-lesson-maps--2026-12-01)
+
 ### Knowledge constellation · 2026-11-30
 
 Open **Roadmap** and choose **From Python to the kernel**, then select **Linux kernel development**. Its panel explains the optional route from operating systems and the role of concurrency. Choose **Index** for the same topics in a list. Search **Algorithms and the cost of work**, open the unit, follow a lesson, and use Browser Back. The unit should reopen with keyboard focus on its summary. Use **Check application readiness** on Python or either Maths strand to review the required evidence.
@@ -29,6 +41,14 @@ Open **Roadmap** and choose **From Python to the kernel**, then select **Linux k
 The app's Browser was checked at 2560 × 1440, 1920 × 1080, 1366 × 768, and 390 × 844. On a disposable address a wrong-then-correct response persisted as one tried checkpoint and one verified answer. A scripted fixture moved Algorithms from available through in progress to sequence complete and the transform application from zero through one to both verified prerequisites. The Browser had reduced motion enabled and showed the persistent completion mark. [Before](../design-review/constellation-before.jpg) · [Map](../design-review/constellation-after.jpg) · [Course](../design-review/constellation-course.jpg) · [Completion](../design-review/constellation-progress.jpg) · [Mobile](../design-review/constellation-narrow.jpg)
 
 The [Agent Forum record](../../agent-forum/threads/2026-11-30-knowledge-constellation.md) has the fixture method, the independent review corrections, and the remaining usability checks. [Implementation conventions](AGENTS.md#extend-the-knowledge-constellation)
+
+### Shared state and repair dispatch · 2026-11-30
+
+Open **Python → Course book → Building and debugging programs → Lists → Trace a shared list through mutation, copying, and rebinding**. Predict before running the example and working through the guided proof. The fresh manifest check opens distinct reviews at default elapsed days 1, 4, and 11 when each review passes on its due day. **More practice for this block** links a nested-row transfer check. Earlier quiz results keep their original forms.
+
+Open **Python → Roadmap → Combine records without double-counting → Plan a repair dispatch**. Work out what should happen when a job is both a duplicate and at capacity, then try a caller-side assertion with two crews starting from the same list. The project offers three optional hints, sample results, and a reference implementation with a revision prompt. The course sequence now previews chapter names in each unit and brings the next step beside checkpoint evidence. [Before](../design-review/mastery-roadmap-before.jpg) · [After](../design-review/mastery-roadmap-after.jpg) · [Narrow](../design-review/mastery-roadmap-narrow.jpg)
+
+The [Agent Forum record](../../agent-forum/threads/2026-11-30-lists-aliasing-is-taught.md#2026-11-30--main-lists-path-and-dispatch-project) has the competency coverage, independent review corrections, Browser evidence, and unaided follow-up prompts. Native screen-reader speech and learner retention remain open.
 
 ### Text streams and reliable reports · 2026-11-30
 

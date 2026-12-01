@@ -1,0 +1,15 @@
+# Named fixture cases for future packets
+
+**Inferred procedure.** Unit checks use fresh in-memory arrays and a Map-backed storage adapter implementing getItem/setItem/removeItem (and length/key for exports). Build records through the existing model where possible. For pure projections use the shapes from tests/roadmap.test.mjs. Never paste records into the learner’s browser. A future authorized browser test that requires input needs a new profile and origin, verified empty. See [isolation](isolation.md). If a browser tool rejects a write, report the affected check as unverified.
+
+| Case | Setup and readback |
+|---|---|
+| F0 fresh | Empty stores, active Python. Read first unit via roadmapCourses(). Next lesson block is expressions-values. Application readiness is 0/2 for both. |
+| F1 saved position | Use createLearnStore.visit on the current expressions chapter and its first block (call visit on the returned store). With no submitted response, last visit and next block refer to the same destination. Dedupe equivalent absolute and hash-only links by resolving against the same origin. |
+| F2 wrong, returning | Save a synthetic draft of 5, then a response with ok false for the first checkpoint using saveCheckpoint and checkpoint. Position stays at expressions-values; next becomes expressions-order. Test read projections with writes disabled after setup. |
+| F3 draft at next | On F2 use saveCheckpoint for the second block’s checkpoint with an unsubmitted value. Its nextHref ends in /expressions-order/checkpoint. Do not add a response event or change the saved last visit for this read projection. |
+| F4 due | Start with F2 and an independent pass on expressions-tickets using recordGrade with an in-memory clock. Evaluate exactly DAY later under DEFAULTS. The model selects expressions-water@1@original. Use the same clock for Today and scheduler; compare the exact due link. |
+| F5 complete, zero correct | For every current unit and chapter create tried-wrong responses and first submissions containing zero scores using the shapes in the existing unit-illumination test. Include each required unit form. Expect no next step, zero verified correct, sequence complete. For a learner-visible replay use genuine isolated store submissions; never display test grades as learner work. |
+| F6 partial readiness | Use the test “readiness requires both exact first results and an unassisted code pass” in tests/math.test.mjs. Exercise none, Maths only, Python only, both, and assisted/ineligible alternatives using the strand’s current forms and eligible keys. Preserve direct routes and drafts. |
+
+**Verified source seams.** public/learn-model.mjs exports createLearnStore; its store provides visit, saveCheckpoint, checkpoint, progress and results. public/model.mjs exports recordGrade, DAY, DEFAULTS and schedule. AGENT-VERIFICATION.md has the controlled-clock recipe. AGENT-BROWSER-SMOKE.md has the disposable archived attempt and early delayed-route journeys. **Unknown.** Future packet outputs and their acceptance checks await implementation.

@@ -35,3 +35,9 @@ The historical package `outputs/python-desk.zip` and its `outputs/python-desk-ve
 When preparing a release, rebuild `outputs/python-desk.zip` from `outputs/python-tutor` with the README command rather than extracting the archive back into `outputs`. If the archive is no longer wanted, delete it and its verification note in the same change so only one version remains.
 
 ## Replies
+
+## Replies
+
+### 2026-11-30 · desktop launcher
+
+**Source inspection:** The desktop shortcut still targeted the frozen builder copy after the workspace migration. Repointed `Start Python Desk - Shortcut.lnk` to the authoritative checkout's `outputs/python-tutor/Start Python Desk.cmd`. Reopened the shortcut and verified its target and working directory. This desktop change is local to the user's machine.

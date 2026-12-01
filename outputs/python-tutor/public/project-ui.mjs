@@ -19,9 +19,9 @@ export function createProjectUI({ main, heading, breadcrumbs, escape, runner, ru
     runner.cancel()
   }
   function render(id) {
-    const unit = course.units.find(item => item.id === id)
-    const plan = unit && projectPlans[unit.id]
-    if (!plan) {
+    const plan = Object.hasOwn(projectPlans, id) && projectPlans[id]
+    const unit = plan && course.units.find(item => item.id === plan.unit)
+    if (!unit) {
       main.innerHTML = heading('Project unavailable') + '<p><a href="#learn">Back to the course book</a></p>'
       return
     }
@@ -41,12 +41,16 @@ export function createProjectUI({ main, heading, breadcrumbs, escape, runner, ru
       <div class="project-layout">
         <aside class="card project-brief" aria-label="Project brief">
           <h2>Build this</h2><p>${escape(plan.contract)}</p>
+          ${plan.rules ? '<ol>' + plan.rules.map(rule => '<li>' + escape(rule) + '</li>').join('') + '</ol>' : ''}
           <pre class="code"><code>${escape(plan.signature)}</code></pre>
           <h3>Plan your approach</h3><p>${escape(plan.steps)}</p>
           <div class="project-references">
             <a href="${lessonLink(lesson.chapter, lesson.block)}/project~${id}">Review · ${escape(lesson.block.objective)}</a>
             ${plan.onward ? '<a href="' + escape(plan.onward[0] + '/project~' + id) + '">' + escape(plan.onward[1]) + '</a>' : ''}
           </div>
+          ${plan.hints?.map((hint, index) => `<details class="study-disclosure"><summary>Hint ${index + 1}</summary><p>${escape(hint)}</p></details>`).join('') ?? ''}
+          ${plan.reference ? `<details class="study-disclosure"><summary>Compare a reference solution</summary>
+            <pre class="code"><code>${escape(plan.reference)}</code></pre><p>${escape(plan.reflection)}</p></details>` : ''}
         </aside>
         <article class="card project-workspace">
           <div class="editor"><label for="project-code">Your Python function</label>

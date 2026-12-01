@@ -2,6 +2,8 @@
 
 Use these as entry points when a task touches an earlier choice. The owning code, test, or guide describes the implementation. The linked thread records why it was chosen. Revise this entry and leave a dated reply when new evidence changes the decision.
 
+For a proposed library, language or native tool, start with [existing capabilities and technology decisions](#existing-capabilities-and-technology-decisions).
+
 | When you touch… | Decision and reason | Verify or reconsider when… |
 | --- | --- | --- |
 | Launcher, app location, or browser setup | Use the live source in `outputs/python-tutor` and a disposable address for QA. The launcher banner confirms startup. A host request to `/config.mjs` and a browser visit establish reachability independently. [Startup guide](../AGENT-WORKFLOWS.md#reproduce-a-browser-report-on-disposable-progress) · [Launcher thread](threads/2026-11-29-separate-launcher-and-browser-readiness.md) | A browser times out, loads a different build, or loads the app while its separate runner fails. Record which piece responds first. |
@@ -11,3 +13,21 @@ Use these as entry points when a task touches an earlier choice. The owning code
 | Workspace, repository, and local resources | Develop in the repository root; `outputs/python-tutor` is the live app. Share work through the GitHub remote and use a worktree for concurrent agents. Keep `library/sources/`, `work/`, release ZIPs, and launcher state out of Git; the [workspace guide](../AGENTS.md#workspace-layout-and-local-only-resources) and [library guide](../library/README.md#version-control-and-the-local-copy) say what to restore locally. | A clone lacks the library sources, a second builder copy appears, or a large binary or release archive is staged. |
 
 Open design choices live with their next experiment in the [shortlist](EXPERIMENTS.md). Once a new decision is established, add it here if it affects a future task and update the owning guide or test.
+
+## Existing capabilities and technology decisions
+
+Ordinary lessons use the current block, example, checkpoint and Practice definitions. For a trace, try the existing lesson renderer. For a scientific comparison, start with a pure model and its graph, table or text view. For executable examples, reuse the Python or C++ runner. The supported delivery stack is the bundled Node launcher, Pyodide and standard library, and Clang/WASI. The app guide names the owners. The runtime notices identify vendored components. Library acquisitions and entries in a package resolver's catalog have separate purposes from approval to ship. [App ownership map](../outputs/python-tutor/AGENTS.md#find-the-owning-code) · [Study figures](../outputs/python-tutor/public/study-figures.mjs) · [Shipped runtimes](../outputs/python-tutor/README.md#builder-checks) · [C++ notices](../outputs/python-tutor/runtime/cpp/THIRD-PARTY.md)
+
+Use the following path when an existing capability leaves a concrete gap. Search this page and the threads for the tool, capability and learner route. Keep the evidence in the owning thread.
+
+| State | What moves the decision forward |
+| --- | --- |
+| Need | Name the learner action or engineering failure, its current result and the simplest existing alternative. |
+| Spike | Try one bounded comparison in an ignored work folder or a study card. Record the input, expected result, cost and stopping condition. |
+| Proven capability | Another person can repeat the discriminating result. State what was measured, including any learner question still open. A successful spike can end here. |
+| Approved dependency | When a maintainer accepts a version for a specific use, record it and its owner here. Link upstream maintenance and redistribution evidence, pins and hashes for transitives and assets, a clean offline run, install size, build and startup costs, permissions, resource limits, accessible fallback, tests and removal plan. Preserve assessment identities and old drafts. |
+| Reusable platform capability | A second real activity consumes a small documented interface. Put its authoring example and regression check beside the owner. Content authors need only its inputs, outputs and fallback. |
+
+A failed comparison gets one dated result and the input that would justify a retry. On retirement, locate consumers, restore their fallback and test historical links, drafts and evidence before removing assets and permissions. Mark the thread Resolved or Superseded and link its replacement here. Active routes and historical evidence can have different lifetimes, as the archived pilots illustrate. [Archived pilot definitions](../outputs/python-tutor/public/pilots.mjs) · [Route checks](../outputs/python-tutor/tests/http.test.mjs) · [Architecture commission and reopening criteria](../research/python-desk-architecture-commission.md)
+
+**2026-12-01.** Retain the two-origin localhost app. Reconsider Electron or Tauri when an actual lab exposes an unmet native operation or supervision need. SymPy was evaluated on paper as a possible build-time producer. Approval would require an offline rebuild and a useful comparison with hand-authored examples. [Decision register](../research/python-desk-architecture-commission.md#decision-register)

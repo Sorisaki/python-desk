@@ -29,7 +29,7 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     const bookModule = await fetch(app + '/python-textbook.mjs', { method: 'HEAD' })
     assert.equal(bookModule.status, 200)
     assert.match(bookModule.headers.get('content-type'), /text\/javascript/)
-    for (const module of ['python-streams', 'python-textbook-streams']) {
+    for (const module of ['python-streams', 'python-textbook-streams', 'python-list-state']) {
       assert.equal((await fetch(app + '/' + module + '.mjs', { method: 'HEAD' })).status, 200)
       assert.equal((await fetch(sandbox + '/' + module + '.mjs', { method: 'HEAD' })).status, 404)
     }
@@ -45,7 +45,7 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     assert.match(courseMenu, /value="\/math#learn\/math-unit-calculus@1">Numerical Calculus/)
     assert.match(courseMenu, /value="\/physics#learn">Physics/)
     assert.doesNotMatch(courseMenu, /Source reasoning|>SQL</)
-    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap.css', 'text/css']]) {
+    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap-solar.mjs', 'text/javascript'], ['roadmap.css', 'text/css']]) {
       const response = await fetch(app + '/' + asset, { method: 'HEAD' })
       assert.equal(response.status, 200)
       assert.ok(response.headers.get('content-type').startsWith(mime))

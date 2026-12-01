@@ -73,7 +73,7 @@ export const debuggingStudies = {
     ['Before the loop over days', 'Inside the loop over items for a day', 'After adding each day’s total'], 0, 'Initialize the weekly total once before the loop that accumulates days.')),
   relatedObjective: 'loops-total' },
   lists: { ...block('lists-copy-study', 'Trace an alias and a separate list', [
-    'Assigning one list name to another copies the reference to the list. Appending through the new name still changes the shared list.',
+    'Assignment binds the second name to the same list. Appending through either name changes the shared list.',
     'Use copy() to create a separate outer list of the same elements. Follow each append to the list its name refers to. The elements here are numbers. With nested mutable objects, a shallow copy still shares the inner objects.'
   ], { code: 'original = [4]\nalias = original\nseparate = original.copy()\nalias.append(7)\nseparate.append(9)\nprint(original, separate)', observed: '[4, 7] [4, 9]' },
   exercise('cp-list-copy-study', 'lists-build',
