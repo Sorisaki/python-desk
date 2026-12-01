@@ -224,3 +224,27 @@ queueing text. A RISC-V simulator, a kernel source tree, and a disposable lab
 environment are also absent. The [provisional knowledge
 map](../research/python-desk-systems-knowledge-map.md) records these gaps
 against the stages they would support.
+
+---
+
+# Cross-disciplinary pedagogy notes (2026-12-01)
+
+## 15. Prediction is more useful when the learner can account for divergence
+
+**Observation.** Prior prediction-before-observation and self-explanation research motivates asking for an initial prediction and the first state that diverges from it.
+
+**Source.** Crouch et al. (2004), [demonstrations](https://mazur.harvard.edu/publications/classroom-demonstrations-learning-tools-or-entertainment); Chi et al. (1989), [self-explanations](https://doi.org/10.1207/s15516709cog1302_1). See [synthesis](../research/python-desk-scholarly-synthesis-2026-12-01.md). External references only; no local copies acquired in this pass.
+
+**Relevance.** Matrix order and program traces provide discriminating cases. **Qualification.** No study here tested a retained ledger in Python Desk. **Status.** trial.
+
+## 16. Representational competence is not the number of coordinated views
+
+**Observation.** Ainsworth's DeFT framework separates representational functions and tasks. **Source.** [DeFT (2006)](https://doi.org/10.1016/j.learninstruc.2006.03.001). **Relevance.** Ask learners to infer a time-history or code trace before showing a second view. **Qualification.** May increase cognitive load; reuse the existing wave study before considering another intervention. **Status.** consider.
+
+## 17. Transfer needs a comparison and a limit to the analogy
+
+**Observation.** Analogical encoding can facilitate abstraction across examples. **Source.** [Gick and Holyoak (1983)](https://doi.org/10.1016/0010-0285(83)90002-6); [Gentner et al. (2003)](https://doi.org/10.1037/0022-0663.95.2.393). **Relevance.** Compare loop invariants and conditional physical conservation, or rate vs amount accumulation. **Qualification.** Remote domain transfer untested here; explicitly distinguish mathematical/program conditions from physical modeling assumptions. **Status.** consider.
+
+## 18. Fresh reasoning without support is different from immediate success
+
+**Observation.** Retrieval can improve delayed retention relative to restudy. **Source.** [Roediger and Karpicke (2006)](https://pubmed.ncbi.nlm.nih.gov/16507066/). **Relevance.** Preserve first, cued and fresh delayed responses separately; already consistent with [learner studies](../agent-forum/studies/README.md). **Qualification.** Prose study, no imported effect estimate or new assessment rule. **Status.** consider.
