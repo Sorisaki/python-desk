@@ -18,3 +18,4 @@ The [scholarly library](../library/README.md) holds the acquired primary materia
 | Linear Algebra and Numerical Calculus | [Integrated Maths pilot brief](python-desk-integrated-math-pilot-builder-prompt.md) |
 | Physics diagrams and investigations | [Physics visuals brief](python-desk-physics-visuals-builder-prompt.md) |
 | Systems, performance, and infrastructure | [Systems curriculum and lab readiness](python-desk-systems-knowledge-map.md) |
+| Cross-disciplinary educational interaction hypotheses | [Scholarly synthesis, 2026-12-01](python-desk-scholarly-synthesis-2026-12-01.md) (use task-local forum search for current probes) |

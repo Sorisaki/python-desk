@@ -24,3 +24,12 @@ Use the [trip project observation plan](PROJECT-OBSERVATION.md) to collect evide
 | --- | --- | --- |
 | Where does a beginner first get stuck on the trip project? | Ask them to predict the output and try a boundary case. Record where they pause and what they did before receiving help. [First project observation](threads/2026-11-29-observe-a-first-project.md) | The project route and draft recovery already have browser checks. |
 | Would a second saved input help a learner compare two cases? | Watch whether they return to a case they overwrote and whether that interruption affects their explanation. [Compare custom cases](threads/2026-11-29-compare-project-test-cases.md) | A two-case browser check confirmed that one custom input and both notes survive reload. Rerunning the first input required re-entry. |
+
+### Candidate comparisons (not yet trialled)
+
+If an active Maths task touches these objectives, start with a paper comparison rather than building software. These are separate from the three prepared learner cards above.
+
+| Question | Smallest comparison | Decision |
+| --- | --- | --- |
+| Does a retained matrix prediction improve independent choice of input? | [Matrix prediction ledger](threads/2026-12-01-retained-matrix-prediction.md): ordinary prediction vs paper ledger; changed coefficients. | Keep the shorter route if fresh transfer is equivalent. |
+| Does choosing a refinement improve error-model reasoning? | [Error fingerprints](threads/2026-12-01-error-fingerprints.md): static blank cell vs learner-chosen refinement; fresh error sequence. | Keep the static question if equally useful. |
