@@ -18,7 +18,7 @@ Project runs now mark the shown value as previous after edits to the code or cus
 
 Three [teaching studies](studies/README.md) have offline learner cards and tested examples. Start with [designing a revealing test](threads/2026-11-30-design-a-revealing-test.md) if you have ten minutes with someone who can read a Python condition. The [accumulation study](threads/2026-11-30-choose-an-accumulator.md) needs only signed arithmetic, and the [wave study](threads/2026-11-30-read-a-wave-marker.md) can use a spoken prediction or drawing. Each thread holds its own immediate and delayed prompts.
 
-Use the [trip project observation plan](PROJECT-OBSERVATION.md) to collect evidence for both questions in one session.
+Use the [trip project observation plan](PROJECT-OBSERVATION.md) to collect evidence for both questions in one session. For a later Python learner, the [greenhouse report observation](threads/2026-11-30-text-streams-and-reporting.md#smallest-useful-follow-up) checks whether they can design a case that reveals one-shot input loss.
 
 | Question | What to observe | Software groundwork |
 | --- | --- | --- |

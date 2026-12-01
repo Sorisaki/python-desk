@@ -11,6 +11,7 @@ import { cppPractical } from './cpp-practical.mjs'
 import { pythonCombine } from './python-combine.mjs'
 import { pythonAlgorithms } from './python-algorithms.mjs'
 import { pythonStructures } from './python-structures.mjs'
+import { pythonStreams } from './python-streams.mjs'
 import { pythonCapstone } from './python-capstone.mjs'
 import { smallFunctionPractice } from './python-practice-pilot.mjs'
 import { foundationsPractice } from './python-practice-foundations.mjs'
@@ -30,16 +31,16 @@ export const tracks = {
   python: {
     language: 'Python', notes: pythonNotes, capstone: pythonCapstone,
     bank: [...pythonBank, ...pythonBridgeBank, ...pythonPractical.bank, ...pythonCombine.bank,
-      ...pythonAlgorithms.bank, ...pythonStructures.bank, ...pythonCapstone.bank].map(task => {
+      ...pythonAlgorithms.bank, ...pythonStructures.bank, ...pythonStreams.bank, ...pythonCapstone.bank].map(task => {
       const study = taskStudy[task.id]
       const hints = study?.hints ?? (task.hints.length === 1 ? objectiveHints[task.objective] ?? task.hints : task.hints)
       return study ? { ...task, objective: study.objective ?? task.objective, hints, study } :
         hints !== task.hints ? { ...task, hints } : task
     }).concat(foundationsPractice, recordsPractice, smallFunctionPractice, algorithmPractice),
     skills: [...pythonSkills, pythonBridgeSkill, ...pythonPractical.skills, ...pythonCombine.skills,
-      ...pythonAlgorithms.skills, ...pythonStructures.skills, pythonCapstone.skill],
+      ...pythonAlgorithms.skills, ...pythonStructures.skills, ...pythonStreams.skills, pythonCapstone.skill],
     course: programmingCourse(pythonCourse, { chapter: pythonBridge, unit: pythonBridgeUnit },
-      pythonPractical, pythonCombine, pythonAlgorithms, pythonStructures)
+      pythonPractical, pythonCombine, pythonAlgorithms, pythonStructures, pythonStreams)
   },
   cpp: {
     language: 'C++', notes: cppNotes,

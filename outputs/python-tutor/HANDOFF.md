@@ -2,23 +2,35 @@
 
 ## Current baseline
 
-The live source is `outputs/python-tutor`. Python has seven runnable projects and Roadmap recommends a next step. Project results now indicate when they came from code or input before the latest edit. See the [README](README.md) to start the app, the [maintenance guide](AGENTS.md) to find the source, and the [handoff history](HANDOFF-HISTORY.md) for earlier implementation notes and source credits.
+The live source is `outputs/python-tutor`. Python has eight runnable projects and Roadmap recommends a next step. Project results indicate when they came from code or input before the latest edit. See the [README](README.md) to start the app, the [maintenance guide](AGENTS.md) to find the source, and the [handoff history](HANDOFF-HISTORY.md) for earlier implementation notes and source credits.
 
 | Area | Current behavior |
 | --- | --- |
-| **Python Course book** | Seven units, 15 chapters, 44 main lesson blocks, and 30 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
-| **Python projects** | Seven unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
+| **Python Course book** | Eight units, 17 chapters, 50 main lesson blocks, and 34 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
+| **Python projects** | Eight unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
 | **Roadmap** | Shows evidence for Python, C++, both Maths strands, and Physics. Distinct checkpoint responses drive the progress bar. Verified correct answers and first quiz results appear separately. The next step opens the earliest outstanding checkpoint or quiz in course order. An existing answer draft restores focus to the checkpoint. |
 | **Maths readiness** | Two optional fresh applications use the same Maths and Python prerequisites from Roadmap, either course, or a direct link. Reset or changed evidence can close the gate while preserving the draft. |
 | **Physics** | Ten chapters with companion readings, investigations, and links to related Maths, Python, and C++ material. See the history for model assumptions, source credits, and per-chapter verification. |
 
 ## Paths to verify
 
+**Python → Course book → Text streams and reliable reports.** Run the first example, then open **Find the first unread item after an early stop** and predict what remains after BEGIN. In the greenhouse workspace, design a test with a blank line, a valid zero, and a malformed line before revealing a result. The same list and a fresh generator over it should give the same report.
+
 1. **Python → Course book → Python fundamentals → Build a trip estimate → Open project workspace.** For legs `[3, 4]`, cost per kilometre 2, and budget 14, the correct return is `[7, 14, False]`. Try a custom case, reload, follow **Review** to the loop lesson, and return to the project. **Today → Resume project** should restore the draft. Project runs contribute no grades.
 2. **Python → Roadmap → Python fundamentals.** Answer the first checkpoint in disposable data. Confirm the attempted count rises once and the next recommendation advances. If you save an answer without submitting it, the roadmap should reopen that checkpoint directly.
 3. **Roadmap → Cross-course unlocks.** Compare zero, one, and two verified prerequisites. The application should open only when the same evidence makes it ready from Maths. To exercise an unscored cross-course path, open **Read a timing gate** from Physics Learn and follow its C++ lesson link back to the experiment.
 
 ## Verification
+
+### Text streams and reliable reports · 2026-11-30
+
+Unit 8 follows graph exploration in the course sequence and builds specifically on loops, lists, grouping, and testing functions. **Follow an input stream** distinguishes a reusable collection, a shared iterator, and a file boundary. **Turn text into a checked report** separates row shape, conversion, and recovery, then accumulates totals and physical line diagnostics. Each chapter adds immediate Modify, Debug and test, and Build tasks, a fresh independent check, three delayed activities, and a different transfer problem. The unit quiz includes a cumulative coding check.
+
+In Codex Browser on a fresh origin, the exhaustion example returned an empty second traversal, a wrong-then-correct checkpoint persisted after reload, and the keyboard-driven trace reached the first unread line after BEGIN. A slicing solution passed the independent partition check 5/5 and retained the review time on reload. Roadmap showed one distinct checkpoint tried and correct, plus a separate first unit quiz result of 6/6. Searching the book opened the runnable two-pass counterexample. The greenhouse project matched the custom predicted result with two zero totals and diagnostics on lines 3 and 7. Its code, custom JSON, and notes survived a Review detour and reload, and Today offered to resume it. A 390-pixel narrow view registered no page-wide horizontal overflow.
+
+The case selector passes lists and grading compares observable results. A learner can add a one-shot test in the project editor using a generator fixture. See the [forum record](../../agent-forum/threads/2026-11-30-text-streams-and-reporting.md) for the distinguishing checks and follow-up assignments. The [systems map](../../research/python-desk-systems-knowledge-map.md) carries the C port, isolated lab acceptance criteria, and readiness assessment.
+
+The full serial suite passed all 174 tests. The focused bundled Python checks accepted an alternate implementation and rejected a plausible wrong result for each of the 20 new coding checks. Both new review banks passed the controlled 1-, 4-, and 11-day schedule, and all 24 public project cases passed. Independent review verified the examples and greenhouse contract and led to a separate one-shot project assertion and clearer quiz instructions. A learner trial remains open.
 
 - The earlier project and Roadmap pass recorded **172 passing tests** in the full serial suite, five passing focused tests, and a passing content checker. All 21 public project cases matched separate implementations in bundled Python.
 - Disposable Edge checks exercised the seven project routes, keyboard runs, malformed custom input, Stop and rerun, drafts after reload, Today resume, export and reset, and lesson returns through Python, Maths, and C++. The roadmap links were checked across all five course choices. Desktop Light and 390-pixel Dark layouts were inspected. [Project workspace capture](../design-review/project-workspace-desktop.png) · [Roadmap capture](../design-review/roadmap-next-step.png)

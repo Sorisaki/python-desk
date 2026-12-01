@@ -29,19 +29,19 @@ test('every textbook example executes in the bundled Python practice harness', a
       assert.equal(result.output.trimEnd(), example.output, label)
     }
   }
-  assert.equal(unique.size, 60)
+  assert.equal(unique.size, 66)
 })
 
 test('the local table of contents covers each lesson objective and search uses glossary terms', () => {
   const { course } = tracks.python
   assert.deepEqual(checkTextbook(), [])
-  assert.equal(sections.length, 30)
+  assert.equal(sections.length, 34)
   const units = bookOutline(course)
   assert.deepEqual(units.map(unit => unit.id), course.units.map(unit => unit.id))
   assert.deepEqual(units.flatMap(unit => unit.chapters.map(chapter => chapter.id)), course.units.flatMap(unit => unit.members))
   assert.deepEqual(units.flatMap(unit => unit.chapters.flatMap(chapter => chapter.sections.map(section => section.id))),
     sections.map(section => section.id))
-  assert.equal(units.flatMap(unit => unit.chapters).length, 15)
+  assert.equal(units.flatMap(unit => unit.chapters).length, 17)
   assert.equal(deepening.length, course.chapters.length)
   assert.deepEqual(new Set(deepening.map(topic => course.objectiveFor(topic.lesson).chapter.id)),
     new Set(course.chapters.map(chapter => chapter.id)))
@@ -62,7 +62,7 @@ test('the local table of contents covers each lesson objective and search uses g
       assert.equal(lessonLink(chapter, { id: origin }), lessonLink(chapter, block))
     }
   }
-  assert.deepEqual(searchSections('  InVARIANT ', course).map(entry => entry.id), ['running-state'])
+  assert.deepEqual(searchSections('  InVARIANT ', course).map(entry => entry.id), ['running-state', 'maintain-a-report-prefix'])
   assert.deepEqual(searchSections('hash TABLE', course).map(entry => entry.id), ['dictionary-counts'])
   assert.deepEqual(searchSections('one-to-many repeats', course).map(entry => entry.id), ['one-to-many-pairs'])
   assert.deepEqual(searchSections('not a topic in the book', course), [])
@@ -71,7 +71,8 @@ test('the local table of contents covers each lesson objective and search uses g
     ['erases a total', 'trace-a-rejected-item'], ['aliasing', 'rebind-mutate-or-copy'],
     ['double-counting', 'show-both-amounts-repeat'], ['zero balance', 'verify-side-totals-before-net'],
     ['%', 'trace-units-through-division'], ['mark on enqueue', 'follow-shared-child-and-back-edge'],
-    ['binary search boundaries', 'protect-the-neighbor-of-midpoint'], ['stable ordering', 'make-tie-tests-distinguish-policies']
+    ['binary search boundaries', 'protect-the-neighbor-of-midpoint'], ['stable ordering', 'make-tie-tests-distinguish-policies'],
+    ['accidental second pass', 'test-a-report-on-one-shot-input']
   ]) {
     const { topic, section, chapter, unit } = searchBook(query, course)[0]
     assert.equal(topic.id, expected)
@@ -96,8 +97,9 @@ test('the content checker reports missing chapters, broken links, and incomplete
   entry.practice.push('missing-task')
   entry.depth.sources = ['missing-source']
   book.sections.find(section => section.id === 'test-for-a-bug').topics.at(-1).sources.push('unknown-note-source')
-  book.deepening[0].lesson = 'loops-total'
-  book.deepening[0].section = 'lost-link'
+  const comparison = book.deepening.find(topic => topic.id === 'choose-a-mean-that-exposes-floor-division')
+  comparison.lesson = 'loops-total'
+  comparison.section = 'lost-link'
   entry.topics[0].comparison.output = ''
   entry.topics[1].id = entry.topics[0].id
   entry.topics[0].trace.rows[0].pop()

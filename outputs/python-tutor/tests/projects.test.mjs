@@ -74,7 +74,27 @@ const reference = {
                 seen.add(other)
                 waiting.append([other, hops+1])
         i += 1
-    return -1`
+    return -1`,
+  'python-streams-unit': `def greenhouse_report(lines):
+    def parse(fields):
+        if len(fields) != 2:
+            return "fields", None
+        try:
+            return fields[0], int(fields[1])
+        except ValueError:
+            return "integer", None
+
+    totals = {}
+    issues = []
+    for number, line in enumerate(lines, 1):
+        fields = line.split()
+        if fields:
+            name_or_issue, amount = parse(fields)
+            if amount is None:
+                issues.append([number, name_or_issue])
+            else:
+                totals[name_or_issue] = totals.get(name_or_issue, 0) + amount
+    return [totals, issues]`
 }
 
 test('each unit project links to an authored objective and exports valid Python calls', () => {
@@ -96,7 +116,7 @@ test('each unit project links to an authored objective and exports valid Python 
   }
 })
 
-test('all 21 public project cases agree with a separate implementation in bundled Python', async () => {
+test('all public project cases agree with a separate implementation in bundled Python', async () => {
   const py = await loadPyodide()
   py.runPython(harness)
   const execute = py.globals.get('run_task')
@@ -110,5 +130,12 @@ test('all 21 public project cases agree with a separate implementation in bundle
     const args = plan.cases[0][1]
     assert.equal(JSON.parse(execute(plan.starter + '\nprint(' + projectCall(plan, args) + ')', 'null')).output.trim(), 'None')
   }
+  const stream = reference['python-streams-unit']
+  const input = `["", "bay 0", "bay ?", "hall -2", "hall -2", "hall 4", "desk 2 extra"]`
+  const expected = `[{"bay": 0, "hall": 0}, [[3, "integer"], [7, "fields"]]]`
+  const code = stream + '\nlines = ' + input + '\nassert greenhouse_report((line for line in lines)) == ' + expected
+  assert.equal(JSON.parse(execute(code, 'null')).error, undefined)
+  const renumbered = code.replace('enumerate(lines, 1)', 'enumerate((line for line in lines if line.strip()), 1)')
+  assert.equal(JSON.parse(execute(renumbered, 'null')).category, 'AssertionError')
 })
 

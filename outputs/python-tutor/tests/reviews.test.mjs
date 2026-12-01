@@ -7,6 +7,7 @@ import { cppPractical } from '../public/cpp-practical.mjs'
 import { pythonCombine } from '../public/python-combine.mjs'
 import { pythonAlgorithms } from '../public/python-algorithms.mjs'
 import { pythonStructures } from '../public/python-structures.mjs'
+import { pythonStreams } from '../public/python-streams.mjs'
 import { DAY, DEFAULTS, isFresh, recommend, recordGrade, schedule, summarize } from '../public/model.mjs'
 
 const anchor = Date.UTC(2030, 0, 1)
@@ -14,7 +15,7 @@ const at = offset => anchor + offset * DAY
 const pass = { results: [{ ok: true }] }
 const miss = { results: [{ ok: false, category: 'return' }] }
 
-for (const { skills, bank } of [pythonPractical, cppPractical, pythonCombine, pythonAlgorithms, pythonStructures]) {
+for (const { skills, bank } of [pythonPractical, cppPractical, pythonCombine, pythonAlgorithms, pythonStructures, pythonStreams]) {
   for (const skill of skills) {
     test(`${skill.title}: three fresh due reviews, a shorter retry gap, and a refresher`, () => {
       const original = bank.find(task => task.skill === skill.id && task.kind === 'independent')

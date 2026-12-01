@@ -74,6 +74,16 @@ const plans = {
       ['Stay in the same room', [{A:['B'],B:[]},'A','A'], 0],
       ['One-way door', [{A:['B'],B:[]},'B','A'], -1]
     ]
+  },
+  'python-streams-unit': {
+    signature: 'greenhouse_report(lines)',
+    contract: 'Each string is one physical line. Skip blank lines. Split on whitespace. A valid line has exactly two fields: a case-sensitive greenhouse label and a signed adjustment accepted by int(). Return [totals, issues]. totals maps labels to net adjustments, keeping zero totals and counting repeated deliveries. For each malformed nonblank line, append [1-based line number, reason] in input order. Use "fields" for the wrong field count and "integer" for failed conversion. The case selector passes a list. To check one-shot input, choose a mix of valid and malformed rows. Add an assertion below your function comparing the results for your list and a fresh generator over it.',
+    objective: 'py-stream-report',
+    cases: [
+      ['Blank, zero and a malformed amount', [[' ', 'bay 0', 'bay ?', 'annex 2']], [{bay: 0, annex: 2}, [[3, 'integer']]]],
+      ['Repeated rows, cancellation and extra fields', [['east -2', 'east -2', 'east 4', 'north 2 extra', 'solo']], [{east: 0}, [[4, 'fields'], [5, 'fields']]]],
+      ['No lines', [[]], [{}, []]]
+    ]
   }
 }
 

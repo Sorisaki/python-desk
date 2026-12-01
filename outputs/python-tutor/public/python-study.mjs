@@ -1,5 +1,22 @@
 // Presentation guidance for existing problems. Task keys and grading live in their banks.
 export const lessonTraces = {
+  'py-stream-resume': {
+    title: 'Follow the same iterator through two loops',
+    purpose: 'Predict the next unread item. The lists below describe what the iterator will yield, even though an iterator need not store a list.',
+    steps: [
+      { title: 'Create scan', fields: [['Consumed', 'None'], ['Unread', 'header, BEGIN, bay 2, bay 4']],
+        predict: 'What does the first loop receive before checking for BEGIN?' },
+      { title: 'Visit header', fields: [['Current row', 'header'], ['Consumed', 'header'], ['Unread', 'BEGIN, bay 2, bay 4']],
+        predict: 'When the next pass breaks, will BEGIN still be unread?' },
+      { title: 'Receive BEGIN and break', fields: [['Current row', 'BEGIN'], ['Consumed', 'header, BEGIN'], ['Unread', 'bay 2, bay 4']],
+        note: 'The loop tests the condition after receiving BEGIN.',
+        predict: 'If the second loop uses scan, what does it receive first?' },
+      { title: 'Start the second loop', fields: [['Current row', 'bay 2'], ['Consumed', 'header, BEGIN, bay 2'], ['Unread', 'bay 4']],
+        predict: 'After this loop completes, what remains for a third loop on scan?' },
+      { title: 'Finish the scan', fields: [['Consumed', 'header, BEGIN, bay 2, bay 4'], ['Unread', 'None']],
+        note: 'The iterator is exhausted. The original list can still supply a fresh traversal.' }
+    ]
+  },
   'py-test-compose': {
     title: 'Follow the list between helpers',
     purpose: 'Predict what positive passes to average and when average can divide.',
@@ -174,10 +191,49 @@ export const studyPaths = {
   'py-search-half': ['py-search-shelf-guide', 'py-search-badge'],
   'py-sort-prefix': ['py-sort-readings-guide', 'py-sort-print-jobs'],
   'py-structure-index': ['py-stack-stamps-guide', 'py-queue-desk'],
-  'py-graph-layers': ['py-graph-neighbor-guide', 'py-graph-galleries']
+  'py-graph-layers': ['py-graph-neighbor-guide', 'py-graph-galleries'],
+  'py-stream-resume': ['py-stream-after-start', 'py-stream-partition'],
+  'py-stream-report': ['py-stream-station-parser', 'py-stream-station-audit']
 }
 
 export const taskStudy = {
+  'py-stream-after-start': {
+    hints: ['At what point has scan already yielded START?', 'Check what list(scan) reads immediately after break.'],
+    takeaway: 'Stop after consuming the marker and collect only the unread suffix.',
+    walkthrough: ['Construct the generator once so both operations share its progress.',
+      'Visit items until the first START. The loop has already received that item before break.',
+      'Collect the unread items. If START never appears, the first loop already consumed everything.']
+  },
+  'py-stream-partition': {
+    hints: ['What belongs in the prefix before you reach the first separator?', 'Mark the exact visit on which you decide whether the current row belongs to either result.'],
+    takeaway: 'Store the rows before the first separator and keep the unread tail in order.',
+    walkthrough: ['Initialize the prefix before reading any rows.',
+      'At each visit, check for the separator before appending the current row to the prefix.',
+      'After the first separator, collect all remaining rows. A later separator is ordinary data.'],
+    feedback: ['The first separator is consumed and excluded. The second separator belongs in the tail.',
+      'Without a separator, the prefix contains the full list, including duplicates.',
+      'The first row is a separator. Check whether your prefix adds it before deciding to stop.',
+      'There are no unread items after a final separator.',
+      'With no input, both sides should remain empty.']
+  },
+  'py-stream-station-parser': {
+    hints: ['A well-shaped row can still contain a value int cannot read.', 'Place the try around the conversion and decide what to return on ValueError.'],
+    takeaway: 'Check the field count and identify a failed conversion without discarding valid signed integers.',
+    walkthrough: ['Split the string with no separator argument to handle runs of whitespace.',
+      'After exactly two fields, attempt conversion of the second field. Return None for a ValueError.',
+      'Return the label and the converted number, including legitimate zero.']
+  },
+  'py-stream-station-audit': {
+    hints: ['Which position should an error carry if a blank line came before it?', 'On each visit, classify the line as blank, malformed, or valid before updating any result.'],
+    takeaway: 'Number physical lines before filtering and keep totals separate from malformed positions.',
+    walkthrough: ['Number the input strings starting at 1 and skip blank text after keeping its position.',
+      'Classify bad field count or failed conversion as one diagnostic on that line.',
+      'Add every valid adjustment to the existing total and leave its dictionary key present at zero.'],
+    feedback: ['Check line numbers after the blank, and keep both zero totals and repeated adjustments.',
+      'Apply whitespace splitting to the fields and preserve the original label spelling.',
+      'With only malformed and blank text, keep the dictionary empty and record the malformed positions.',
+      'An empty source has no labels or diagnostic positions.']
+  },
   'expressions-tickets': { objective: 'expressions-order' },
   'expressions-download': { objective: 'expressions-order' },
   'conditionals-studio': { objective: 'conditionals-logic',

@@ -2,12 +2,13 @@ import { fundamentals, fundamentalsChapters } from './python-textbook-fundamenta
 import { programs, programsChapters } from './python-textbook-programs.mjs'
 import { records, recordsChapters } from './python-textbook-records.mjs'
 import { csSections, csChapters } from './python-textbook-cs.mjs'
+import { streamSections, streamChapters } from './python-textbook-streams.mjs'
 import { deepening } from './python-textbook-deepening.mjs'
 
-export const sections = [...fundamentals, ...programs, ...records, ...csSections].map(section => ({
+export const sections = [...fundamentals, ...programs, ...records, ...csSections, ...streamSections].map(section => ({
   ...section, topics: [...section.topics, ...deepening.filter(topic => topic.section === section.id)]
 }))
-export const chapters = [...fundamentalsChapters, ...programsChapters, ...recordsChapters, ...csChapters]
+export const chapters = [...fundamentalsChapters, ...programsChapters, ...recordsChapters, ...csChapters, ...streamChapters]
 
 export const forwardReadings = {
   'loops-total': 'shrink-a-search-interval',
@@ -17,6 +18,9 @@ export const forwardReadings = {
 }
 
 export const terms = [
+  { id: 'iterator', name: 'Iterator', meaning: 'An object that supplies successive items for one traversal and remembers its progress.', section: 'shared-iterator-progress' },
+  { id: 'exhaustion', name: 'Exhaustion', meaning: 'The state reached when an iterator has no further item to give.', section: 'shared-iterator-progress' },
+  { id: 'text-stream', name: 'Text stream', meaning: 'An interface that reads or writes strings, which may be decoded from or encoded to bytes underneath.', section: 'keep-physical-line-positions' },
   { id: 'adjacency-list', name: 'Adjacency list', meaning: 'A representation that lists each node’s outgoing neighbors.', section: 'bfs-queue-and-layers' },
   { id: 'binary-search', name: 'Binary search', meaning: 'Find a target in an ordered collection by testing a midpoint and discarding the impossible side.', section: 'shrink-a-search-interval' },
   { id: 'breadth-first-search', name: 'Breadth-first search', aliases: ['BFS', 'layered exploration'], meaning: 'Explore reachable nodes in increasing distance layers, processing the oldest waiting entry first.', section: 'bfs-queue-and-layers' },
@@ -99,6 +103,9 @@ export const sources = [
   official('python-lists', 'More on lists', 'tutorial/datastructures.html#more-on-lists'),
   official('python-dict', 'Dictionaries', 'tutorial/datastructures.html#dictionaries'),
   official('python-errors', 'Errors and exceptions', 'tutorial/errors.html'),
+  official('python-iterator-types', 'Iterator Types', 'library/stdtypes.html#iterator-types', 'Built-in Types'),
+  official('python-reading-files', 'Reading and writing files', 'tutorial/inputoutput.html#reading-and-writing-files'),
+  official('python-text-io', 'Text I/O', 'library/io.html#text-i-o', 'io — Core tools for working with streams'),
   official('python-sort', 'Key functions', 'howto/sorting.html#key-functions', 'Sorting Techniques'),
   official('python-strings', 'str.casefold', 'library/stdtypes.html#str.casefold', 'Built-in Types'),
   { id: 'python-division', author: 'Moshe Zadka and Guido van Rossum', title: 'PEP 238 – Changing the Division Operator',

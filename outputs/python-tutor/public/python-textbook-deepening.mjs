@@ -1,5 +1,8 @@
+import { streamDeepening } from './python-textbook-streams.mjs'
+
 // Unscored worked comparisons. Keep lesson and topic IDs stable for deep links.
 export const deepening = [
+  ...streamDeepening,
   {
     section: 'test-for-a-bug', lesson: 'py-test-compose',
     id: 'choose-a-mean-that-exposes-floor-division', title: 'Choose a mean that exposes a lost fraction',
