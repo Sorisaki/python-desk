@@ -1,6 +1,9 @@
 # Findings for Python Desk
 
-Nine observations from the 2026-11-30 acquisition pass. Each one names what was observed, where it comes from, what it could change in Python Desk, and what it does not establish.
+Nine pedagogy observations from the 2026-11-30 acquisition pass, followed by
+five systems and performance notes from the same pass. Each one names what was
+observed, where it comes from, what it could change in Python Desk, and what it
+does not establish.
 
 These are research notes, not decisions. Curriculum and architecture changes belong to the principal agents; the [Agent Forum](../../agent-forum/README.md) is where a trial should be recorded.
 
@@ -137,3 +140,87 @@ Status vocabulary: **consider** (worth a curriculum or design decision), **trial
 ## What is missing from this evidence
 
 The four most-cited reviews in this area are not held locally: Sorva on notional machines, Sorva, Karavirta and Malmi on program visualisation, Qian and Lehman on misconceptions, and Dunlosky et al. on learning techniques. Two of them (Qian and Lehman; Dunlosky) would settle questions that findings 2 and 6 raise only partly. Obtaining them through a library, or from an author, is the highest-value next acquisition.
+
+---
+
+# Systems and performance notes
+
+## 10. A small kernel is a better first systems text than a survey
+
+**Observation.** xv6 is deliberately small: a RISC-V kernel with processes, virtual memory, traps, locks, a file system, and system calls in a few thousand lines. The book ties each chapter to named source files, and the MIT 6.1810 labs extend that same tree (system calls, page tables, copy-on-write, threads, networking, locks, file systems, mmap).
+
+**Source.** `sources/xv6-riscv-book` and `sources/xv6-riscv`, plus the 6.1810 course site (`sources/mit-6.1810`, especially `labs/` and `schedule.html`).
+
+**Relevance.** If Python Desk ever teaches what happens below the interpreter, one real system read closely is more defensible than a tour of abstractions. The lab structure also supplies a model for exercises that state a goal, a starting point, and tests without dictating the implementation.
+
+**Qualification.** xv6 is one pedagogical design, not a production kernel; it is RISC-V and assumes C. The labs need a Unix-like machine and QEMU, which this workspace does not provide.
+
+**Status.** consider, only after a decision that systems material belongs in the course.
+
+---
+
+## 11. Performance teaching must begin with measurement design
+
+**Observation.** MIT 6.172 organises performance work around hypotheses, measurement, and machine assumptions: locality, profiling, vectorisation, parallel loops, and measured speed-ups. The course material repeatedly ties a claimed improvement to the benchmark and hardware that produced it.
+
+**Source.** `sources/mit-6.172` (lecture slides and assignments), plus `sources/flamegraph`, `sources/perf-tools`, and `sources/bpftrace` for the observation tools.
+
+**Relevance.** A Python lesson that says "use a set because it is faster" is making an unmeasured claim. The 6.172 structure suggests a better pattern: state the cost model, measure a distribution, name the machine, then generalise only as far as the evidence allows.
+
+**Qualification.** 6.172 assumes C and specific hardware; its speed-up figures are not portable. The library holds reading copies, not the course's build infrastructure.
+
+**Status.** consider for any future performance strand.
+
+---
+
+## 12. Observation before modification is the safe first kernel contact
+
+**Observation.** The acquired Linux material offers two levels of contact: read the API contract in `linux-kernel-docs`, or observe a running kernel with ftrace, perf, or eBPF (`perf-tools`, `bpftrace`). Writing and loading a module (`lkmpg`) is a third, riskier level.
+
+**Source.** `sources/linux-kernel-docs`, `sources/linux-insides`, `sources/lkmpg`, `sources/bpftrace`, `sources/perf-tools`.
+
+**Relevance.** A first lab that asks a learner to load a module on their own machine has a large blast radius for a small learning gain. Observation tools answer real questions with a smaller boundary, and the documentation teaches the contract before the code.
+
+**Qualification.** eBPF and ftrace still need privileges and kernel support; WSL2 may not expose everything. The safe environment is a disposable VM with a snapshot.
+
+**Status.** consider as a safety rule for any future kernel lab.
+
+---
+
+## 13. Reliability is a separate body of knowledge from correctness
+
+**Observation.** The Google SRE material treats SLOs, error budgets, toil, monitoring, release engineering, and postmortems as engineering objects with their own measurements. The MIT 6.033 reading course frames the same territory as names, layers, and failure.
+
+**Source.** `sources/google-sre-book`, `sources/google-sre-workbook`, `sources/software-engineering-at-google`, `sources/mit-6.033`.
+
+**Relevance.** Python Desk's correctness checks answer "does this program produce the right value?" They do not answer "what happens when the reply is lost, the disk is full, or the process is killed?" If a later stage claims to teach systems, it needs the second vocabulary, not only the first.
+
+**Qualification.** Both SRE books assume an organisation with real traffic and on-call. Their practices do not transfer unchanged to a single learner.
+
+**Status.** no action for the current Python curriculum; consider for a later stage.
+
+---
+
+## 14. The systems licences are usable, but several are not remixable
+
+**Observation.** The new acquisitions are mostly openly licensed, but the terms differ in ways that matter: MIT for xv6, Apache-2.0 for bpftrace, GPL-2.0 for the kernel docs and perf-tools, OSL-3.0 for lkmpg, CC BY 4.0 for the RISC-V manual and AOSA, CC BY 3.0 US for the 6.1810 site, and CC BY-NC-ND 4.0 for the SRE books, *Modern C*, and *Software Engineering at Google*. FlameGraph has no top-level licence and mixes CDDL-1.0, GPL-2.0-or-later, and Apache-2.0 per file.
+
+**Source.** Licence files and footers recorded in `catalog.mjs`; see the licence table in `README.md`.
+
+**Relevance.** NoDerivatives material can be quoted but not paraphrased into course prose, and the mixed FlameGraph licences cannot be treated as one grant. Recording this now prevents a later author from assuming that "open" means "remixable".
+
+**Qualification.** Licence statements were read from the acquired copies or the publisher's page; they are not legal advice.
+
+**Status.** no action beyond following the recorded terms.
+
+---
+
+## What is missing from the systems evidence
+
+The library has no modern architecture textbook with exercises, no full
+operating-systems textbook with a clear redistribution licence, no networking
+text beyond sockets, no distributed-systems textbook, and no statistics or
+queueing text. A RISC-V simulator, a kernel source tree, and a disposable lab
+environment are also absent. The [provisional knowledge
+map](../research/python-desk-systems-knowledge-map.md) records these gaps
+against the stages they would support.

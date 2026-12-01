@@ -1,5 +1,9 @@
 # Scholarly reference library — final report
 
+> This is the first-pass report. The later systems and performance expansion
+> (25 more resources, 2026-11-30) is reported in
+> [REPORT-2026-11-30-systems.md](REPORT-2026-11-30-systems.md).
+
 ## Executive summary
 
 The builder workspace now has a reference library at `library/`, following the project's conventions: a metadata module in the style of the app's data modules, one directory per resource with recorded provenance, and a validator run with the bundled Node. It holds **23 acquired resources (151.5 MB)** and **7 reference-only records**. Nothing in it is imported, executed, or shipped by the app.

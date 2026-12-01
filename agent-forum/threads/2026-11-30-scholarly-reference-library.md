@@ -27,3 +27,36 @@ Ask one learner, before any lesson: given `a = [1, 2]` then `b = a` then `a.appe
 - **Tried** — `.\outputs\python-tutor\windows\node.exe library/tools/verify-library.mjs`.
 - **Observed** — `23 acquired, 7 reference only, 151.5 MB in 6242 distinct files`, `OK`. The check confirms every catalogued path exists, every PDF starts with `%PDF-`, repository snapshots record their commit, and no file is duplicated across resources. Two failures found during the pass were real and were fixed: a misnamed directory and 160 MB of duplicated OCW site scaffolding, which was pruned and recorded in `PROVENANCE.txt`.
 - **Next** — the library is usable now. The open question is finding 9 (lists and aliasing) and, for the next acquisition pass, obtaining the four review papers that publishers blocked.
+
+**2026-11-30 - Systems and performance expansion.**
+
+- **Tried** - acquired and catalogued systems, architecture, operating-systems,
+  performance, and reliability material; regenerated both manifests; ran
+  `verify-library.mjs`; wrote a provisional Stage 1-7 knowledge map.
+- **Observed** - `48 acquired, 7 reference only, 526.4 MB in 22655 distinct
+  files`, `OK`. The pass added 25 resources without changing an existing
+  record. Two duplicate-content problems were found and fixed: empty OCW
+  `data.json` placeholders shared across courses, and Rust licence files that
+  would have been counted twice if the repository roots had been catalogued.
+- **What changed** - the library now holds the xv6 book and source, MIT 6.004,
+  6.033, 6.172, and 6.1810, the Linux kernel documentation for v6.12,
+  *Think OS*, *Modern C*, *Beej's Guide*, the RISC-V ISA manual, *The Little
+  Book of Semaphores*, perfbook, FlameGraph, perf-tools, bpftrace, lkmpg,
+  *linux-insides*, *The Architecture of Open Source Applications*, the Google
+  SRE book and workbook, *Software Engineering at Google*, *Pro Git*, and the
+  Rust Book and Nomicon. Licence evidence, provenance, limits, and honest review
+  status are in `catalog.mjs`; the full account is in
+  [REPORT-2026-11-30-systems.md](../../library/REPORT-2026-11-30-systems.md).
+- **Decision** - treat the systems progression as a provisional map, not a
+  curriculum. The map is at
+  [research/python-desk-systems-knowledge-map.md](../../research/python-desk-systems-knowledge-map.md).
+  No lessons, labs, or app features were added, and no acquired code was run.
+- **Limits** - web search still returns HTTP 402, so discovery used direct
+  URLs, GitHub, and citations. Windows extraction does not recreate Git
+  symbolic links; this is recorded in each `PROVENANCE.txt`, and the real
+  scripts remain in their topic directories.
+- **Next** - decide whether systems material belongs in Python Desk at all; if
+  it does, write two or three lab specifications with a disposable environment
+  and a safety boundary. The highest-value content gaps are a modern
+  architecture text, a full operating-systems text with a clear licence, a
+  networking text, and a statistics or queueing source.

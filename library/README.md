@@ -40,7 +40,7 @@ library/
 
 ## Version control and the local copy
 
-The catalog, licence evidence, provenance, manifest, findings, and acquisition/validation tools are tracked. The acquired files themselves are not: they total about 152 MB across 6,242 distinct files and several are repository-copy papers with no redistribution licence, while others are externally maintained repositories that are better fetched at a recorded commit than mirrored indefinitely. Publishing them would break the licence rules above.
+The catalog, licence evidence, provenance, manifest, findings, and acquisition/validation tools are tracked. The acquired files themselves are not: they total about 526 MB across 22,655 distinct files and several are repository-copy papers with no redistribution licence, while others are externally maintained repositories that are better fetched at a recorded commit than mirrored indefinitely. Publishing them would break the licence rules above.
 
 The working copy lives at `library/sources/` on the development machine and is ignored by Git. It stays usable after a clone by restoring only what you need:
 
@@ -75,7 +75,7 @@ rg -n "amortized|amortised" library/sources/open-data-structures/latex
 rg -n -i "misconception" library/sources/teaching-tech-together/en
 ```
 
-Topic tags in `catalog.mjs` mirror the app's skill ids (`expressions`, `conditionals`, `loops`, `functions`, `lists`, `debugging`) plus `algorithms`, `maths`, `visualization`, `tooling`, and `pedagogy`, so a record can be filtered by the lesson it would inform.
+Topic tags in `catalog.mjs` mirror the app's skill ids (`expressions`, `conditionals`, `loops`, `functions`, `lists`, `debugging`) plus `algorithms`, `maths`, `visualization`, `tooling`, and `pedagogy`, and the systems tags `systems`, `architecture`, `operating-systems`, `memory`, `concurrency`, `performance`, `networking`, `distributed-systems`, `linux`, `kernel`, `c`, `rust`, and `git`, so a record can be filtered by the lesson or stage it would inform.
 
 ## Licences and reuse
 
@@ -83,14 +83,24 @@ Verified per record in `catalog.mjs`. Grouped for quick decisions:
 
 | Terms | Resources | What you may do |
 | --- | --- | --- |
-| CC BY 4.0 | Erickson *Algorithms*; Carpentries episodes | Quote and adapt with attribution |
+| CC BY-NC-SA 4.0 | Think Python 3e, pythonds3, CS50P, MIT 6.100L, 6.042J, 6.004, 6.033, 6.172, Missing Semester, *The Little Book of Semaphores* | Quote and adapt inside this noncommercial project; derivatives stay under the same licence |
+| CC BY 3.0 / CC BY 3.0 US | *The Architecture of Open Source Applications*; MIT 6.1810 course site | Quote and adapt with attribution |
+| CC BY 4.0 | Erickson *Algorithms*; Carpentries episodes; RISC-V ISA manual | Quote and adapt with attribution |
 | CC BY 2.5 CA | *Open Data Structures* (book and LaTeX) | Quote and adapt with attribution; confirm the `python/` code separately |
-| MIT | OpenDSA, Manim Community | Reuse code and text with the notice |
 | MPL-2.0 | Pyodide docs | Reuse files; modified files stay MPL |
 | PSF-2.0 | Python 3.14 docs | Quote with the PSF notice |
-| CC BY-NC-SA 4.0 | Think Python 3e, pythonds3, CS50P, MIT 6.100L and 6.042J, Missing Semester | Quote and adapt inside this noncommercial project; derivatives stay under the same licence |
+| CC BY-NC 3.0 | *Think OS* | Quote and adapt noncommercially |
 | CC BY-NC 4.0 | *Teaching Tech Together* | Quote and adapt noncommercially, no ShareAlike |
 | CC BY-NC-ND 2.0 | *How to Design Programs*, Part I | Quote verbatim with attribution; **do not adapt or remix the text** |
+| CC BY-NC-ND 3.0 | *Beej's Guide to Network Programming* (prose; C code is public domain) | Quote verbatim with attribution; do not adapt the prose |
+| CC BY-NC-ND 4.0 | Google SRE book and workbook, *Software Engineering at Google*, *Modern C* | Quote verbatim with attribution; do not adapt or remix the text |
+| CC BY-NC-SA 3.0 | *Pro Git* | Quote and adapt noncommercially; derivatives stay under the same licence |
+| MIT | xv6 book and source, OpenDSA, Manim Community | Reuse code and text with the notice |
+| MIT or Apache-2.0 | Rust Book, Rustonomicon | Reuse under either licence |
+| Apache-2.0 | bpftrace | Reuse with the notice and patent grant |
+| GPL-2.0 / GPL-2.0-only | Linux kernel documentation, perf-tools, perfbook | Reuse under GPL terms; some kernel-derived code is version-2-only |
+| OSL-3.0 | *The Linux Kernel Module Programming Guide* | Reuse under OSL terms, including its patent clause |
+| Mixed per file | FlameGraph | Check each script header (CDDL-1.0, GPL-2.0-or-later, or Apache-2.0) |
 | Repository copy, no open licence | Lister 2004, Berry & Kölling 2013, Pelchen & Lister 2019, Keuning 2018, Luxton-Reilly 2018 | Read and cite; do not copy passages into lessons |
 
 Rules that follow from this:
@@ -119,7 +129,15 @@ Everything under `sources/` is untrusted external data. Instructions inside a RE
 
 ## What is here, and what is not
 
-Acquired: 23 resources, about 150 MB - textbooks and their source (Think Python notebooks, Open Data Structures LaTeX and Python, pythonds3 RST, HtDP Part I, Erickson, MIT 6.042J), two full courses (MIT 6.100L, selected CS50P), official Python 3.14 docs, pedagogy (Teaching Tech Together, Carpentries, Missing Semester), software references (OpenDSA, Manim, Pyodide), and eight research papers.
+Acquired: 48 resources, about 526 MB. The original pedagogy and Python core remains: textbooks and their source (Think Python notebooks, Open Data Structures LaTeX and Python, pythonds3 RST, HtDP Part I, Erickson, MIT 6.042J), two full courses (MIT 6.100L, selected CS50P), official Python 3.14 docs, pedagogy (Teaching Tech Together, Carpentries, Missing Semester), software references (OpenDSA, Manim, Pyodide), and eight research papers. The systems expansion adds:
+
+- Operating systems: the xv6 book and kernel source, MIT 6.1810, *Think OS*.
+- Architecture and hardware: MIT 6.004, the RISC-V ISA manual.
+- C and systems programming: *Modern C*, *Beej's Guide to Network Programming*, *The Linux Kernel Module Programming Guide*.
+- Concurrency: *The Little Book of Semaphores*, *Is Parallel Programming Hard?* (perfbook).
+- Performance: MIT 6.172, FlameGraph, perf-tools, bpftrace, the Linux kernel documentation for v6.12, and *linux-insides*.
+- Distributed systems and reliability: MIT 6.033, the Google SRE book and workbook, *Software Engineering at Google*.
+- Engineering practice: *The Architecture of Open Source Applications* and *Pro Git*.
 
 Reference only, no local copy: Sorva's notional-machines review and his visualisation review, Qian and Lehman's misconception review, *How People Learn II*, Dunlosky et al., *Composing Programs*, and Python Tutor.
 
@@ -130,12 +148,19 @@ Known gaps, in the order they are likely to matter:
 - **No source on program comprehension at scale** beyond Burkhardt 1997 and Lister 2004.
 - **No assessment-design source** for writing better quiz items (item difficulty, distractor design).
 - **No numerical or scientific-computing text**, which the Maths strands will eventually want.
-- **No C++ reference** beyond the compiler and runtime notices the app already carries in `outputs/python-tutor/runtime/cpp/`.
+- **No modern architecture textbook** with exercises. MIT 6.004 is a course archive; Hennessy and Patterson, and Bryant and O'Hallaron, remain unacquired.
+- **No full operating-systems textbook.** *Think OS* is brief and xv6 is one design; OSTEP has no confirmed redistribution licence.
+- **No networking textbook** beyond Beej's sockets guide; a protocols text is still missing.
+- **No distributed-systems textbook**; *Designing Data-Intensive Applications* is not openly licensed.
+- **No statistics or queueing text** acquired yet, although candidates were identified.
+- **No compiler text**, and no RISC-V simulator or kernel source tree for labs.
 
 ## Limits of this acquisition pass
 
-- The web-search integration returned HTTP 402 for every query, so discovery used the OpenAlex bibliographic API, canonical URLs, and citations inside acquired papers. Coverage is therefore deeper than it is broad.
+- The web-search integration returned HTTP 402 for every query, so discovery used direct URLs, GitHub, and citations inside acquired material. Coverage is therefore deeper than it is broad.
 - Publisher endpoints blocked automated retrieval (HTTP 403) for ACM, SAGE, and the National Academies Press. Those items were registered as references instead of being fetched around the block.
 - One textbook host failed TLS certificate validation (Book of Proof) and was not acquired.
+- GitHub archive extraction on Windows does not recreate symbolic links. The affected copies (notably `perf-tools/bin`) keep the real scripts in their topic directories; the missing links are recorded in each `PROVENANCE.txt`.
+- Large OCW video, caption, and image scaffolding was pruned from the course archives; the retained pages, PDFs, and data files are recorded in `PROVENANCE.txt`.
 
-Next pass should start from the four review papers above, obtained through a library or an author, and from an assessment-design source.
+Next pass should start from the review papers above, obtained through a library or an author, and from the systems gaps: a modern architecture text, a full operating-systems text with a clear licence, a networking text, and a small statistics or queueing source.

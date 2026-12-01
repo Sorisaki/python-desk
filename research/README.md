@@ -17,3 +17,4 @@ The [scholarly library](../library/README.md) holds the acquired primary materia
 | Objective-linked coding exercises | [Math and Physics practice brief](python-desk-math-physics-practice-builder-prompt.md) |
 | Linear Algebra and Numerical Calculus | [Integrated Maths pilot brief](python-desk-integrated-math-pilot-builder-prompt.md) |
 | Physics diagrams and investigations | [Physics visuals brief](python-desk-physics-visuals-builder-prompt.md) |
+| Systems, performance, and infrastructure | [Provisional knowledge map](python-desk-systems-knowledge-map.md) |
