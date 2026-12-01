@@ -242,6 +242,21 @@ note: whole repository at the recorded commit; no history or Git metadata
 note: Git symbolic links are not recreated on Windows, so a few convenience links may be absent
 ```
 
+### beej-c
+
+```text
+author: Brian "Beej Jorgensen" Hall
+title: Beej's Guide to C Programming
+edition: v1.1.0, 2026-11-24 (printed on the title page)
+publisher: https://beej.us/guide/bgc/
+download: https://beej.us/guide/bgc/pdf/bgc_a4_bw_1.pdf
+acquired: 2026-11-30
+included: intact publisher PDF, A4 one-sided monochrome, 1276904 bytes
+sha256: 030db4245fbbf6356af8fe9d1023091dc117f9add5b8fe9b44db5ac6d1d85a0a
+license: CC BY-NC-ND 3.0 for the guide, with exceptions in section 1.8. The author dedicates the presented C source code to the public domain.
+note: intact local reading copy. The download URL can roll to a new release.
+```
+
 ### riscv-isa-manual
 
 ```text

@@ -5,7 +5,7 @@ five systems and performance notes from the same pass. Each one names what was
 observed, where it comes from, what it could change in Python Desk, and what it
 does not establish.
 
-These are research notes, not decisions. Curriculum and architecture changes belong to the principal agents; the [Agent Forum](../../agent-forum/README.md) is where a trial should be recorded.
+Record curriculum and architecture trials in the [Agent Forum](../agent-forum/README.md).
 
 Status vocabulary: **consider** (worth a curriculum or design decision), **trial** (needs a local check first), **no action** (informative only).
 
@@ -123,17 +123,17 @@ Status vocabulary: **consider** (worth a curriculum or design decision), **trial
 
 ---
 
-## 9. Python Desk teaches list mutation but never names the name-to-object relation
+## 9. The list chapter gives optional aliasing explanations
 
-**Observation.** The Python course's lists chapter has three blocks: read and update items by position, build a result list, and handle an empty list. The first block explains `ports[1] = 9` and `ports.append(2)` and stops there. A search of the Python course sources for aliasing vocabulary ("two names", "same list", "shares", "points to", "copy of") found nothing, while the C++ course has explicit aliasing content: a `cpp-values` check titled "Trace a copied reading" and a chapter on choosing value or reference parameters.
+**Observation.** The course book comparison, optional debugging study, and deeper reading already ask learners to trace two names referring to one list. The chapter's main practice and quizzes give little direct evidence that a learner can use this model on a fresh case.
 
-**Source.** `outputs/python-tutor/public/curriculum.mjs` (`lists-index`, `lists-build`, `lists-empty`), `public/cpp-bank.mjs`, `public/cpp-practical.mjs`. Inspection only; no acquired material.
+**Source.** The [aliasing forum investigation](../agent-forum/threads/2026-11-30-lists-aliasing-is-taught.md), checked against `positions-and-aliases`, `lists-copy-study`, and the Course book comparison for `lists-index`.
 
-**Relevance.** This is the exact gap findings 1-3 point at. A learner can pass the lists chapter while believing that `b = a` copies a list, and nothing later contradicts it. A single block - two names, one list; what `b = a` does and does not do; what `b = a[:]` does - would close it, and would give the debugging chapter a real misconception to work with.
+**Relevance.** Use the existing prediction and shallow-copy contrast when a learner needs the mechanism. A later assessment can ask for an unfamiliar trace and an explanation of which objects change. The result would help judge readiness for pointers and storage in C.
 
-**Qualification.** Based on block titles, the `lists-index` prose, and a vocabulary search. The full 44 lesson blocks were not read, so a passing mention elsewhere cannot be ruled out.
+**Qualification.** Source inspection establishes coverage and the available checks. Learner responses are still needed to determine how well the optional lesson transfers.
 
-**Status.** consider.
+**Status.** Corrected 2026-11-30. The earlier finding missed material outside the main lesson module.
 
 ---
 
@@ -181,7 +181,7 @@ The four most-cited reviews in this area are not held locally: Sorva on notional
 
 **Relevance.** A first lab that asks a learner to load a module on their own machine has a large blast radius for a small learning gain. Observation tools answer real questions with a smaller boundary, and the documentation teaches the contract before the code.
 
-**Qualification.** eBPF and ftrace still need privileges and kernel support; WSL2 may not expose everything. The safe environment is a disposable VM with a snapshot.
+**Qualification.** Access to traces depends on privileges and kernel configuration. A disposable VM needs a verified isolation boundary as well as a reset mechanism. QEMU explicitly excludes TCG emulation from its guest-isolation guarantee. Use cross-ISA emulation inside the proposed outer guest. [QEMU security policy](https://www.qemu.org/docs/master/system/security.html)
 
 **Status.** consider as a safety rule for any future kernel lab.
 
@@ -203,7 +203,7 @@ The four most-cited reviews in this area are not held locally: Sorva on notional
 
 ## 14. The systems licences are usable, but several are not remixable
 
-**Observation.** The new acquisitions are mostly openly licensed, but the terms differ in ways that matter: MIT for xv6, Apache-2.0 for bpftrace, GPL-2.0 for the kernel docs and perf-tools, OSL-3.0 for lkmpg, CC BY 4.0 for the RISC-V manual and AOSA, CC BY 3.0 US for the 6.1810 site, and CC BY-NC-ND 4.0 for the SRE books, *Modern C*, and *Software Engineering at Google*. FlameGraph has no top-level licence and mixes CDDL-1.0, GPL-2.0-or-later, and Apache-2.0 per file.
+**Observation.** The catalog records MIT for xv6, Apache-2.0 for bpftrace, GPL-2.0 for the kernel docs and perf-tools, OSL-3.0 for lkmpg, CC BY 4.0 for the RISC-V manual, CC BY 3.0 for AOSA, and CC BY 3.0 US for the 6.1810 site. *Modern C* and *Dive into Systems* use CC BY-NC-ND 4.0 for the book text. Beej's C and networking guides use CC BY-NC-ND 3.0 for the prose and separately dedicate the presented C code to the public domain. FlameGraph has no top-level licence and mixes CDDL-1.0, GPL-2.0-or-later, and Apache-2.0 per file.
 
 **Source.** Licence files and footers recorded in `catalog.mjs`; see the licence table in `README.md`.
 
@@ -217,10 +217,10 @@ The four most-cited reviews in this area are not held locally: Sorva on notional
 
 ## What is missing from the systems evidence
 
-The library has no modern architecture textbook with exercises, no full
-operating-systems textbook with a clear redistribution licence, no networking
-text beyond sockets, no distributed-systems textbook, and no statistics or
-queueing text. A RISC-V simulator, a kernel source tree, and a disposable lab
-environment are also absent. The [provisional knowledge
-map](../research/python-desk-systems-knowledge-map.md) records these gaps
-against the stages they would support.
+Architecture and operating-systems gaps have online coverage through
+*Dive into Systems*, Nand2Tetris, and OSTEP. Networking beyond sockets,
+distributed systems, and statistics still need project-specific references.
+The library holds xv6 source and pinned Linux docs. The first Linux reading
+can use the upstream source at the matching tag. See the [systems knowledge
+map](../research/python-desk-systems-knowledge-map.md) for lab prerequisites
+and the untested VM acceptance checks.

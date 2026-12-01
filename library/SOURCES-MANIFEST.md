@@ -50,10 +50,11 @@ so it changes whenever a tracked resource file changes.
 | thinkos | 1 | 368105 | `ef9b757928369969f9b40881477b3ace3413bdefa3cfb2c2dbcd0240e9072c15` |
 | little-book-of-semaphores | 1 | 1307311 | `f73fc05797332ad101b9637ea2e68920b9c342588cb428072118c3b7a8eddc0c` |
 | modern-c | 1 | 3929515 | `a73320fd95ecadf877e76e05c6447aa3b5cc430f1da01a5b621407933d681000` |
+| beej-c | 1 | 1276904 | `7bfb8afed4bcfd8c8ebc10128d9d2dbc082e8c7b745ece098877e3fcf63beacd` |
 | bgnet | 1 | 539195 | `b380a1b8fa6c6d8cfaac39aaa934113eb9fc8e7d22534494bb55f7e9fd57ba87` |
 | riscv-isa-manual | 490 | 6391414 | `b143ddef97dfaefa94bac92e20716e809697e63a40d2ca284add9b5e409721f7` |
 | progit | 155 | 2754397 | `d6c97394fbd77f973c0b3eca3f122606a1c0d45e5cd566b573e75f3712f3f4be` |
 | rust-book | 2115 | 3960570 | `8d951ea0cefce29439bddb8d5b7252fe5bfbbabdad1c1459af64388db941f8df` |
 | rustonomicon | 65 | 347182 | `84a444b08d0eb90bf07eb60f51d245fc4e9cfc70fc3357f95fe5f0db3190b02b` |
 
-Total: 24474 files, 552006126 bytes across 48 acquired resources.
+Total: 24475 files, 553283030 bytes across 49 acquired resources.

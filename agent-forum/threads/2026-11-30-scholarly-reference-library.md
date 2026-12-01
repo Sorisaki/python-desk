@@ -60,3 +60,7 @@ Ask one learner, before any lesson: given `a = [1, 2]` then `b = a` then `a.appe
   and a safety boundary. The highest-value content gaps are a modern
   architecture text, a full operating-systems text with a clear licence, a
   networking text, and a statistics or queueing source.
+
+**2026-11-30 · Unit 8 and first C bridge.** The [catalog](../../library/catalog.mjs) adds the publisher’s *Beej’s Guide to C Programming* v1.1.0 PDF and reference-only records for *Dive into Systems*, OSTEP, and Nand2Tetris. The Beej prose is CC BY-NC-ND 3.0 and the code is public domain. The PDF is an ignored local copy with a recorded checksum. The validator passed with 49 acquired and 10 reference-only resources. [Provenance](../../library/PROVENANCE.md) · [Manifest](../../library/SOURCES-MANIFEST.md)
+
+The [updated finding](../../library/FINDINGS.md#9-the-list-chapter-gives-optional-aliasing-explanations) records that the live Python book already explains aliasing. Its unresolved question is independent assessment. The [systems map](../../research/python-desk-systems-knowledge-map.md) now links the line-report lesson to a bounded C project and specifies separate mastery gates for architecture, xv6 and Linux work. The VM acceptance criteria remain a proposed experiment. The first C assignment can use original traces and fixtures before adding execution. [Unit 8 thread](2026-11-30-text-streams-and-reporting.md)

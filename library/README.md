@@ -40,7 +40,7 @@ library/
 
 ## Version control and the local copy
 
-The catalog, licence evidence, provenance, manifest, findings, and acquisition/validation tools are tracked. The acquired files themselves are not: they total about 526 MB across 22,655 distinct files and several are repository-copy papers with no redistribution licence, while others are externally maintained repositories that are better fetched at a recorded commit than mirrored indefinitely. Publishing them would break the licence rules above.
+The catalog, licence evidence, provenance, manifest, findings, and acquisition/validation tools are tracked. The local-only reading collection totals about 528 MiB across 22,656 distinct files. Some papers have no redistribution grant. Reproduce externally maintained sources from their recorded commits and editions.
 
 The working copy lives at `library/sources/` on the development machine and is ignored by Git. It stays usable after a clone by restoring only what you need:
 
@@ -92,9 +92,9 @@ Verified per record in `catalog.mjs`. Grouped for quick decisions:
 | CC BY-NC 3.0 | *Think OS* | Quote and adapt noncommercially |
 | CC BY-NC 4.0 | *Teaching Tech Together* | Quote and adapt noncommercially, no ShareAlike |
 | CC BY-NC-ND 2.0 | *How to Design Programs*, Part I | Quote verbatim with attribution; **do not adapt or remix the text** |
-| CC BY-NC-ND 3.0 | *Beej's Guide to Network Programming* (prose; C code is public domain) | Quote verbatim with attribution; do not adapt the prose |
-| CC BY-NC-ND 4.0 | Google SRE book and workbook, *Software Engineering at Google*, *Modern C* | Quote verbatim with attribution; do not adapt or remix the text |
-| CC BY-NC-SA 3.0 | *Pro Git* | Quote and adapt noncommercially; derivatives stay under the same licence |
+| CC BY-NC-ND 3.0 | *Beej's Guide to C Programming* and *Beej's Guide to Network Programming* prose. The presented C code is dedicated to the public domain. | Quote verbatim with attribution |
+| CC BY-NC-ND 4.0 | Google SRE book and workbook, *Software Engineering at Google*, *Modern C*, *Dive into Systems* | Quote verbatim with attribution |
+| CC BY-NC-SA 3.0 | *Pro Git*, Nand2Tetris course website | Quote and adapt noncommercially under the same licence |
 | MIT | xv6 book and source, OpenDSA, Manim Community | Reuse code and text with the notice |
 | MIT or Apache-2.0 | Rust Book, Rustonomicon | Reuse under either licence |
 | Apache-2.0 | bpftrace | Reuse with the notice and patent grant |
@@ -129,17 +129,17 @@ Everything under `sources/` is untrusted external data. Instructions inside a RE
 
 ## What is here, and what is not
 
-Acquired: 48 resources, about 526 MB. The original pedagogy and Python core remains: textbooks and their source (Think Python notebooks, Open Data Structures LaTeX and Python, pythonds3 RST, HtDP Part I, Erickson, MIT 6.042J), two full courses (MIT 6.100L, selected CS50P), official Python 3.14 docs, pedagogy (Teaching Tech Together, Carpentries, Missing Semester), software references (OpenDSA, Manim, Pyodide), and eight research papers. The systems expansion adds:
+Acquired: 49 resources, about 528 MiB. The pedagogy and Python core includes textbooks and their source (Think Python notebooks, Open Data Structures LaTeX and Python, pythonds3 RST, HtDP Part I, Erickson, MIT 6.042J), course material (MIT 6.100L and selected CS50P), official Python 3.14 docs, pedagogy (Teaching Tech Together, Carpentries, Missing Semester), software references (OpenDSA, Manim, Pyodide), and eight research papers. The systems collection includes:
 
 - Operating systems: the xv6 book and kernel source, MIT 6.1810, *Think OS*.
 - Architecture and hardware: MIT 6.004, the RISC-V ISA manual.
-- C and systems programming: *Modern C*, *Beej's Guide to Network Programming*, *The Linux Kernel Module Programming Guide*.
+- C and systems programming: *Beej's Guide to C Programming* v1.1.0, *Modern C* (C23 edition), *Beej's Guide to Network Programming*, *The Linux Kernel Module Programming Guide*.
 - Concurrency: *The Little Book of Semaphores*, *Is Parallel Programming Hard?* (perfbook).
 - Performance: MIT 6.172, FlameGraph, perf-tools, bpftrace, the Linux kernel documentation for v6.12, and *linux-insides*.
 - Distributed systems and reliability: MIT 6.033, the Google SRE book and workbook, *Software Engineering at Google*.
 - Engineering practice: *The Architecture of Open Source Applications* and *Pro Git*.
 
-Reference only, no local copy: Sorva's notional-machines review and his visualisation review, Qian and Lehman's misconception review, *How People Learn II*, Dunlosky et al., *Composing Programs*, and Python Tutor.
+Reference-only records include Sorva's notional-machines and visualisation reviews, Qian and Lehman's misconception review, *How People Learn II*, Dunlosky et al., *Composing Programs*, Python Tutor, *Dive into Systems* v1.2, the Nand2Tetris course projects, and OSTEP v1.00. Use OSTEP's publisher-hosted chapter links as requested by its authors. [OSTEP preface](https://research.cs.wisc.edu/wind/OSTEP/preface.pdf)
 
 Known gaps, in the order they are likely to matter:
 
@@ -148,8 +148,8 @@ Known gaps, in the order they are likely to matter:
 - **No source on program comprehension at scale** beyond Burkhardt 1997 and Lister 2004.
 - **No assessment-design source** for writing better quiz items (item difficulty, distractor design).
 - **No numerical or scientific-computing text**, which the Maths strands will eventually want.
-- **No modern architecture textbook** with exercises. MIT 6.004 is a course archive; Hennessy and Patterson, and Bryant and O'Hallaron, remain unacquired.
-- **No full operating-systems textbook.** *Think OS* is brief and xv6 is one design; OSTEP has no confirmed redistribution licence.
+- **Advanced architecture practice.** MIT 6.004, Nand2Tetris, and *Dive into Systems* cover the first projects. A later course can select a reference for quantitative pipeline and multicore trade-offs.
+- **Full operating-systems text online.** OSTEP supplies broader coverage alongside the short local *Think OS* and xv6. Use the authors' links for OSTEP.
 - **No networking textbook** beyond Beej's sockets guide; a protocols text is still missing.
 - **No distributed-systems textbook**; *Designing Data-Intensive Applications* is not openly licensed.
 - **No statistics or queueing text** acquired yet, although candidates were identified.
@@ -163,4 +163,4 @@ Known gaps, in the order they are likely to matter:
 - GitHub archive extraction on Windows does not recreate symbolic links. The affected copies (notably `perf-tools/bin`) keep the real scripts in their topic directories; the missing links are recorded in each `PROVENANCE.txt`.
 - Large OCW video, caption, and image scaffolding was pruned from the course archives; the retained pages, PDFs, and data files are recorded in `PROVENANCE.txt`.
 
-Next pass should start from the review papers above, obtained through a library or an author, and from the systems gaps: a modern architecture text, a full operating-systems text with a clear licence, a networking text, and a small statistics or queueing source.
+For the next systems activity, start with the C bridge in the [systems knowledge map](../research/python-desk-systems-knowledge-map.md#stage-1---from-python-to-the-machine). Revisit networking and statistics sources when a concrete project needs more coverage.
