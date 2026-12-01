@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Where the unit arrows go · Python Desk experiment</title>
+<link rel="stylesheet" href="lab.css">
+<script src="model.js" defer></script>
+<script src="lab.js" defer></script>
+</head>
+<body>
+<main>
+<header><p class="eyebrow">LINEAR ALGEBRA / UNSCORED INVESTIGATION</p>
+<h1>Where the unit arrows go</h1>
+<p class="lede">A matrix is a rule for moving every point. If you know where its two unit arrows land, can you predict where any vector lands?</p>
+<p class="quiet">Two-dimensional column vectors · integer inputs · no saved progress</p></header>
+<section aria-labelledby="rule-title">
+<h2 id="rule-title"><span class="step">01</span> Choose a rule</h2>
+<p>Change the two columns of the matrix. Each column records the new coordinates of one unit arrow, not a row of the matrix.</p>
+<div class="rule">
+<div class="columns">
+<fieldset><legend class="first-text">First column · image of e₁</legend>
+<label for="a">Horizontal <output id="a-value" for="a">1</output></label><input id="a" type="range" min="-2" max="2" value="1" step="1">
+<label for="c">Vertical <output id="c-value" for="c">0</output></label><input id="c" type="range" min="-2" max="2" value="0" step="1">
+</fieldset>
+<fieldset><legend class="second-text">Second column · image of e₂</legend>
+<label for="b">Horizontal <output id="b-value" for="b">1</output></label><input id="b" type="range" min="-2" max="2" value="1" step="1">
+<label for="d">Vertical <output id="d-value" for="d">1</output></label><input id="d" type="range" min="-2" max="2" value="1" step="1">
+</fieldset>
+</div>
+<div class="matrix-wrap"><span>A =</span><span class="matrix" aria-hidden="true"><span class="first-text" id="m-a">1</span><span class="second-text" id="m-b">1</span><span class="first-text" id="m-c">0</span><span class="second-text" id="m-d">1</span></span></div>
+</div>
+<p id="basis-text" class="equation"></p>
+<div class="presets" aria-label="Example rules">
+<button type="button" data-preset="identity">Identity</button><button type="button" data-preset="shear">Shear</button><button type="button" data-preset="rotation">Quarter turn</button><button type="button" data-preset="reflection">Reflection</button><button type="button" data-preset="collapse">Collapse</button>
+</div>
+</section>
+<section aria-labelledby="predict-title">
+<h2 id="predict-title"><span class="step">02</span> Make a prediction</h2>
+<p>Choose an input vector. The left panel shows the original grid patch; the right shows its image. The origin stays fixed. Both panels use the same scale, which adjusts to fit the entire transformed patch.</p>
+<div class="vector-controls">
+<label for="x">Input x <output id="x-value" for="x">1</output></label><input id="x" type="range" min="-2" max="2" step="1" value="1">
+<label for="y">Input y <output id="y-value" for="y">2</output></label><input id="y" type="range" min="-2" max="2" step="1" value="2">
+</div>
+<div class="figures">
+<figure><figcaption>Original grid · input v</figcaption><svg id="source" viewBox="0 0 360 360" aria-hidden="true"></svg><p id="source-text" class="equation"></p></figure>
+<figure><figcaption>Transformed grid · output Av</figcaption><svg id="image" viewBox="0 0 360 360" aria-hidden="true"></svg><p id="image-text" class="equation"></p></figure>
+</div>
+<p class="quiet" id="scale-text"></p>
+<p class="legend"><span class="first-text">Solid: e₁ / Ae₁</span><span class="second-text">Dashed: e₂ / Ae₂</span><span>Heavy: v / Av (after reveal)</span></p>
+<p>Multiply each new unit arrow by the matching input coordinate, then add. Where should the output end?</p>
+<div class="prediction"><label for="px">Predicted horizontal coordinate<input id="px" type="number" min="-8" max="8" step="1" required inputmode="numeric"></label><label for="py">Predicted vertical coordinate<input id="py" type="number" min="-8" max="8" step="1" required inputmode="numeric"></label><button id="reveal" type="button" class="primary">Reveal the image</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="answer" hidden><h3>Read the columns</h3><p id="calculation" class="equation"></p><p id="comparison"></p></div>
+</section>
+<section aria-labelledby="explain-title">
+<h2 id="explain-title"><span class="step">03</span> Explain what stays true</h2>
+<p>Change only the second column. Choose an input for which that change makes no difference to the output. Why?</p>
+<details><summary>Check your explanation</summary><p>Choose an input with y = 0, for example (2, 0). Its second-column contribution is zero, so changing the second column cannot affect that image. Changing the first column can still affect it.</p></details>
+<p>Try a new rule and predict before revealing. No score is stored.</p>
+</section>
+<noscript>This investigation needs local JavaScript; no network connection is used.</noscript>
+</main></body></html>
