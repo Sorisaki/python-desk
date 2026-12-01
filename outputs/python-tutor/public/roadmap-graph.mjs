@@ -29,6 +29,7 @@ const courseNotes = {
   cpp: 'Work with types, references, containers, and ownership in the C++ course. Compare how different languages express the same computation.',
   linear: 'Use vectors and linear transformations to describe forces, coordinates, and the way a display changes.',
   calculus: 'Estimate rates and recover accumulated change from samples of a moving system.',
+  discrete: 'Use truth tables, loop invariants, and finite-state machines to reason about conditions, searches, and machines.',
   physics: 'Model motion, forces, waves, and circuits. Use diagrams, measurements, and programs to test predictions.'
 }
 
@@ -61,6 +62,7 @@ const connections = [
   ['python', 'algorithms', 'contains', 'Search, sorting, and the cost of work are taught within Python.'],
   ['python', 'structures', 'contains', 'Stacks, queues, and graph exploration are taught within Python.'],
   ['discrete', 'algorithms', 'related', 'Invariants explain why search is correct, and growth rates describe how much work it does.'],
+  ['discrete', 'python', 'related', 'Python dictionary lookups run a state machine’s transition table, and truth tables explain and, or, and not.'],
   ['discrete', 'architecture', 'related', 'Boolean algebra and finite-state models help describe logic and registers.'],
   ['structures', 'concurrency', 'related', 'Queue behavior carries over to the planned bounded-queue exercise on shared state.', 'arc'],
   ['python', 'c', 'preparation', 'Functions, conditionals, loops, and boundary tests prepare you for C while you continue Python.'],

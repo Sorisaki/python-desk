@@ -1,6 +1,6 @@
 # Python Desk
 
-Python Desk is an offline study app for Python, C++, Linear Algebra, Numerical Calculus, and Physics. It combines runnable examples, visual investigations, practice, and progress saved in your browser.
+Python Desk is an offline study app for Python, C++, Linear Algebra, Numerical Calculus, Discrete Mathematics, and Physics. It combines runnable examples, visual investigations, practice, and progress saved in your browser.
 
 ## Start on Windows
 
@@ -18,7 +18,7 @@ On another platform, run `node start.mjs` from the app folder with Node.js 22 or
 | --- | --- |
 | **Today** | Start the recommended activity, take a due review, or resume a saved task, quiz, lesson, or Python project. |
 | **Course book** | Read and run examples across Python’s 17 chapters and 51 main lesson blocks. Use **Read deeper** inside a lesson and **Search the book** for the index, glossary, and sources. The index also opens at `/textbook`. |
-| **Learn** and **Textbook** | Study C++ through nine chapters and read alongside the examples in Learn. Each Maths strand has a three-block opening lesson and a four-chapter textbook. Physics has ten chapters across mechanics, waves, and electromagnetism. |
+| **Learn** and **Textbook** | Study C++ through nine chapters and read alongside the examples in Learn. Each Maths strand (Linear Algebra, Numerical Calculus, and Discrete Mathematics) has a three-block opening lesson and a four-chapter textbook. Physics has ten chapters across mechanics, waves, and electromagnetism. |
 | **Roadmap** | Explore the Knowledge constellation or its Index. Search for a topic or lesson, follow a connection, or open a course to see its units, next step, and saved results. |
 | **Practice** | Choose **Run sample** for ordinary output and **Submit check** for a grade. When feedback offers **Edit and rerun this case**, compare your revision with one case before submitting again. |
 | **Progress** | Open dated results and evidence, change review settings, export JSON, or confirm a reset. |
@@ -39,7 +39,7 @@ Use Tab and Shift+Tab to move, Enter to activate controls, and Alt+Enter in the 
 - **Learn and quizzes** record checkpoint activity, drafts, and first quiz results separately from Practice. Correct quiz answers earn one point each. Results link missed objectives to their lessons. Quiz retakes, self-reviewed explanations, project runs, and textbook examples stay outside independent Practice evidence.
 - **Reviews** use default gaps of 1, 3, and 7 elapsed days. A delayed miss keeps the current step and halves its normal gap. A labeled refresher becomes available when the bank runs out of fresh items. Python and C++ have delayed item banks. Physics and the Maths pilots use their own course activities.
 - **Recommendations** use a 30-day evidence window by default. One independent miss since the latest pass prompts a recheck. Two distinct misses can prompt focused practice. A period comparison needs at least five comparable independent observations in each 30-day period.
-- **Saved work** belongs to the browser profile and loopback address. **Progress → Export JSON** saves a readable record. Confirmed reset clears the selected storage scope. Both Maths strands share a scope, and their export includes a readiness snapshot. Python export owns the full Python history and project drafts. The app offers local storage and JSON export, with no built-in import or sync.
+- **Saved work** belongs to the browser profile and loopback address. **Progress → Export JSON** saves a readable record. Confirmed reset clears the selected storage scope. All three Maths strands share a scope, and their export includes a readiness snapshot. Python export owns the full Python history and project drafts. The app offers local storage and JSON export, with no built-in import or sync.
 
 ## Builder checks
 

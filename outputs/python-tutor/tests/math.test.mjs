@@ -11,7 +11,7 @@ import { studySample } from '../public/python-study.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
 import { harness } from '../runtime/harness.mjs'
 
-const [linear, calculus] = strands
+const [linear, calculus, discrete] = strands
 const execute = loadPyodide().then(python => {
   python.runPython(harness)
   const run = python.globals.get('run_task')
@@ -234,11 +234,53 @@ test('calculus grading distinguishes interval widths, signed contributions, and 
   assert.equal(run('def survey_displacement(readings):\n    return 0.0000000001', [whole]).results[0].ok, false)
 })
 
+test('discrete grading isolates stuck transitions, carried state and nested defaults', async () => {
+  const run = await execute
+  assert.equal(discrete.id, 'discrete')
+  const [lookup, follow] = discrete.diagnostics
+  const app = discrete.application
+  const alt = [
+    'def accepts(step, start, accepting, events):',
+    '    state = start',
+    '    for event in events:',
+    '        try:',
+    '            state = step[state][event]',
+    '        except KeyError:',
+    '            return False',
+    '    return accepting.count(state) > 0'
+  ].join('\n')
+  const carried = 'def trace_states(step, start, keys):\n    path = [start]\n    for key in keys:\n        path.append(step[path[-1]][key])\n    return path'
+  for (const [task, code, wrong, fixture] of [
+    [discrete.lab, carried, discrete.lab.starter, 'A then B opens'],
+    [lookup, 'def price_or_none(prices, item, size):\n    if item in prices and size in prices[item]:\n        return prices[item][size]\n    return None',
+      'def price_or_none(prices, item, size):\n    return prices.get(item, {}).get(size) or None', 'A stored zero'],
+    [lookup, 'def price_or_none(prices, item, size):\n    return prices.get(item, {}).get(size)', 'def price_or_none(prices, item, size):\n    return prices[item].get(size)', 'Missing outer key'],
+    [follow, 'def stop_after(next_stop, start, moves):\n    while moves:\n        start = next_stop[start]\n        moves -= 1\n    return start',
+      'def stop_after(next_stop, start, moves):\n    stop = start\n    for _ in range(moves):\n        stop = next_stop[start]\n    return stop', 'Two moves'],
+    [app, alt, alt.replace('            return False', '            continue'), 'Stuck, then a valid event'],
+    [app, alt, alt.replace('accepting.count(state) > 0', 'True'), 'Log ends with the door open'],
+    [app, alt, alt.replace('accepting.count(state) > 0', 'state == accepting[0]'), 'Several accepting states'],
+    [app, alt, alt.replace('step[state][event]', 'step[start][event]'), 'Normal entry'],
+    [app, alt, 'def accepts(step, start, accepting, events):\n    state = start\n    for event in events:\n        state = step[state][event]\n    return state in accepting', 'Open without a badge']
+  ]) {
+    assert.ok(run(code, task.tests).results?.every(row => row.ok), task.id)
+    assert.ok(run(wrong, task.tests).results?.some(row => row.label === fixture && !row.ok), task.id + ' ' + fixture)
+  }
+  const keypad = mathCodeNotes[discrete.lab.id].run
+  assert.equal(run(keypad.code).output.trim(), keypad.observed)
+  const note = mathCodeNotes[discrete.mathObjective]
+  assert.ok(discrete.blocks.at(-1).example.code.includes(note.highlight))
+  assert.deepEqual(note.trace.rows.map(row => row.at(-1)), discrete.blocks.at(-1).teaching.rows.map(row => row.at(-1)))
+  assert.equal(run(discrete.lab.starter + '\nprint(trace_states({"idle": {"A": "armed", "B": "idle"}, "armed": {"A": "armed", "B": "open"}}, "idle", ["A", "B"]))').output.trim(),
+    "['idle', 'armed', 'idle']")
+})
+
 test('opening guided tasks expose an axis copy and a missing rate divisor without adding readiness', async () => {
   const run = await execute
   const alternatives = [
     [linear, 'def scale_move(move, factor):\n    return [value * factor for value in move]', 'Vertical movement only'],
-    [calculus, 'def average_velocity(first, last):\n    start_t, start_x = first\n    end_t, end_x = last\n    return (end_x - start_x) / (end_t - start_t) if end_t != start_t else None', 'Negative fractional rate']
+    [calculus, 'def average_velocity(first, last):\n    start_t, start_x = first\n    end_t, end_x = last\n    return (end_x - start_x) / (end_t - start_t) if end_t != start_t else None', 'Negative fractional rate'],
+    [discrete, 'def implies(p, q):\n    if p:\n        return q\n    return True', 'Alarm off, no check']
   ]
   for (const [strand, code, fixture] of alternatives) {
     const task = strand.openingLab

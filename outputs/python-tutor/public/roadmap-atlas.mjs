@@ -2,6 +2,7 @@ import { atlasGraph, atlasProgress, atlasSearch, families, pathways, relationshi
 import { lessonLink } from './course.mjs'
 import { bindSystem, systemBoundary, systemDefs, systemFrame, systemLayout, systemNumbers, systemOrbits, systemPlanets, systemPreview } from './roadmap-solar.mjs'
 import { createSky, skyScene } from './roadmap-sky.mjs'
+import { strands } from './math-model.mjs'
 
 const names = { available: 'Available', studying: 'In progress', complete: 'Sequence complete', planned: 'Planned' }
 const sides = { n: [0, -27, 'middle'], s: [0, 36, 'middle'], e: [25, 6, 'start'], w: [-26, 6, 'end'], se: [18, 31, 'start'] }
@@ -335,7 +336,7 @@ export function createAtlas({ main, escape }) {
         (status.total ? '<progress value="' + status.tried + '" max="' + status.total + '" aria-label="Checkpoints tried for ' + escape(selected.title) + '"></progress>' : '') +
         '<p>' + status.correct + ' verified correct' + (!featured ? ' · ' + status.completed + '/' + status.units + ' units complete' : '') + '</p></div>') +
       (action ? '<div class="atlas-panel-actions">' + lessonMapButton + action + recommendation + '</div>' : '') + details +
-      (['python', 'linear', 'calculus'].includes(selected.id) ? link(mapURL(mode, 'unlocks'), 'Check application readiness ↓', 'atlas-readiness-link') : '') +
+      (['python', ...strands.map(strand => strand.id)].includes(selected.id) ? link(mapURL(mode, 'unlocks'), 'Check application readiness ↓', 'atlas-readiness-link') : '') +
       '</aside></div>' + lessonMap + '</div>' +
       '<section class="atlas-applications" aria-labelledby="roadmap-unlocks"><header><p class="atlas-kicker">Cross-course applications</p>' +
       '<h2 id="roadmap-unlocks" tabindex="-1">Put two subjects to work</h2><p>These optional assessments require a Maths result and independent Python evidence.</p></header>' +

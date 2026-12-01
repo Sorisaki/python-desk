@@ -43,6 +43,11 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     assert.match(courseMenu, /<optgroup label="Maths">/)
     assert.match(courseMenu, /value="\/math#learn\/math-unit-linear@1">Linear Algebra/)
     assert.match(courseMenu, /value="\/math#learn\/math-unit-calculus@1">Numerical Calculus/)
+    assert.match(courseMenu, /value="\/math#learn\/math-unit-discrete@1">Discrete Mathematics/)
+    for (const module of ['math-discrete', 'math-book-discrete']) {
+      assert.equal((await fetch(app + '/' + module + '.mjs', { method: 'HEAD' })).status, 200)
+      assert.equal((await fetch(sandbox + '/' + module + '.mjs', { method: 'HEAD' })).status, 404)
+    }
     assert.match(courseMenu, /value="\/physics#learn">Physics/)
     assert.doesNotMatch(courseMenu, /Source reasoning|>SQL</)
     for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap-solar.mjs', 'text/javascript'], ['roadmap-sky.mjs', 'text/javascript'], ['roadmap.css', 'text/css']]) {

@@ -11,6 +11,7 @@ const diagrams = {
   force: '<rect x="54" y="46" width="35" height="27" rx="2"/><path d="M24 74h96M72 46V18m-7 8 7-8 7 8M89 59h28m-8-6 8 6-8 6"/>',
   balance: '<path d="m58 78 14-25 14 25zM16 50h111M29 19v25m-6-8 6 8 6-8m68-17v25m-6-8 6 8 6-8"/>',
   wave: '<path stroke-dasharray="3 5" d="M12 50h120"/><path d="M12 50q15-51 30 0t30 0 30 0 30 0"/>',
+  states: '<circle cx="40" cy="50" r="16"/><circle cx="104" cy="50" r="16"/><circle cx="104" cy="50" r="11"/><path d="M14 50h10M55 42q17-14 34 0m-7-6 7 6-9 2M89 58q-17 14-34 0m7 6-7-6 9-2M30 35q10-20 20 0m-4-7 4 7-7-2"/>',
   circuit: '<path d="M24 50V26h32l4-7 7 14 7-14 7 14 5-7h33v47H75m-8 0H24V50m43 14v19m8-15v11"/>',
   field: '<path d="M20 22q59 43 104 0M20 50h104M20 78q59-43 104 0m-14-62 14 6-7 13m-13 9 11 6-11 6"/>'
 }
@@ -18,7 +19,7 @@ const units = {
   fundamentals:'flow','cpp-fundamentals':'flow',programs:'modules','cpp-programs':'modules',
   'python-bridge-unit':'records','cpp-bridge-unit':'records','python-practical-unit':'modules','cpp-practical-unit':'sort',
   'python-combine-unit':'combine','python-algorithms-unit':'sort','python-structures-unit':'graph',
-  'math-unit-linear':'vectors','math-unit-calculus':'motion','physics-motion-unit':'motion','physics-forces-unit':'force',
+  'math-unit-linear':'vectors','math-unit-calculus':'motion','math-unit-discrete':'states','physics-motion-unit':'motion','physics-forces-unit':'force',
   'physics-conservation-unit':'motion','physics-equilibrium-unit':'balance','physics-wave-motion-unit':'wave',
   'physics-wave-interference-unit':'wave','physics-circuits-unit':'circuit','physics-electric-fields-unit':'field',
   'physics-magnetic-fields-unit':'field','physics-induction-unit':'wave'
