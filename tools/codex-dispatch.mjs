@@ -111,6 +111,11 @@ export function main(argv) {
   let base
   if (opts.resume) {
     if (!existsSync(tree)) throw new Error('--resume: no kept worktree at ' + tree)
+    // Bring the kept worktree up to the branch tip, in case it moved while the run was stopped.
+    git(opts.repo, 'fetch', 'origin')
+    git(tree, 'stash', 'push', '--include-untracked')
+    git(tree, 'merge', '--ff-only', 'origin/' + opts.branch)
+    git(tree, 'stash', 'pop')
     base = git(tree, 'rev-parse', 'HEAD')
     report.push('- Resumed the kept worktree at `' + base.slice(0, 7) + '`; Codex not rerun', '- Profile: `' + opts.profile + '`')
   } else {
