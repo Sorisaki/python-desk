@@ -1,0 +1,13 @@
+{
+  "name": "python-desk-browser-tests",
+  "private": true,
+  "type": "module",
+  "description": "Automated browser checks for Python Desk. Dev-only: the app itself has no npm dependencies.",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

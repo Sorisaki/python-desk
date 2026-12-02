@@ -305,6 +305,104 @@ export const inductionPractice = { ...codingTask('math-book-discrete-partial-sum
   ['Keep a running total, and compare it with the claim after adding each term.', 'Count k from 1 with enumerate(..., start=1). Return as soon as one claim fails.'],
   'A program like this can only find a counterexample or check finitely many cases. When it finds none, an induction proof is still needed to cover every k.'), optional: true }
 
+export const choosePractice = { ...codingTask('math-book-discrete-choose', skill, 'math-combinations', 'independent',
+  'Count the groups of k from n',
+  'Implement choose(n, k), the number of ways to choose k items from n different items when order does not matter. n is a whole number 0 or more. Return 0 when k is negative or larger than n. Choosing nothing can be done in exactly one way. Use whole-number arithmetic so that large answers stay exact, and do not list the groups.',
+  'def choose(n, k):\n    pass',
+  [
+    'def choose(n, k):',
+    '    if k < 0 or k > n:',
+    '        return 0',
+    '    result = 1',
+    '    for i in range(1, k + 1):',
+    '        result = result * (n - k + i) // i',
+    '    return result',
+  ].join('\n'),
+  [
+    ['choose', [5, 3], 10, 'Relay teams', 'The 60 ordered podiums group into teams of 3! = 6 orders each.'],
+    ['choose', [6, 2], 15, 'Two toppings', '6 × 5 ordered pairs, each counted twice.'],
+    ['choose', [6, 0], 1, 'Choose nothing', 'There is one empty group.'],
+    ['choose', [6, 6], 1, 'Choose everything', 'Only one group contains all six.'],
+    ['choose', [4, 5], 0, 'Too many', 'Five different items cannot come from four.'],
+    ['choose', [5, -1], 0, 'Negative k', 'No group has a negative size.'],
+    ['choose', [52, 5], 2598960, 'Five-card hands', '52 × 51 × 50 × 49 × 48 ÷ 120.'],
+    ['choose', [40, 20], 137846528820, 'A large count', 'Keep whole numbers: dividing with / would lose exactness.'],
+  ],
+  ['Count the ordered choices, then divide by k!.', 'Multiply and divide one step at a time with //. After step i the running value is C(n − k + i, i), a whole number.'],
+  'Forgetting to divide counts ordered choices: 60 instead of 10 relay teams. A recursive Pascal’s rule without a table is correct but far too slow for C(40, 20).'), optional: true }
+
+export const checkDigitPractice = { ...codingTask('math-book-discrete-check-digit', skill, 'math-modular', 'independent',
+  'Compute an ISBN-10 check digit',
+  'An ISBN-10 has ten characters. Weight the characters 10, 9, …, 1 from left to right and add the products. The tenth character, the check digit, is chosen so that the total is divisible by 11. A check value of 10 is written X. Implement check_digit(first9), where first9 is a string of the first nine digits. Return the check character as a one-character string: "0" to "9" or "X".',
+  'def check_digit(first9):\n    pass',
+  [
+    'def check_digit(first9):',
+    '    total = 0',
+    '    for position, digit in enumerate(first9):',
+    '        total += (10 - position) * int(digit)',
+    '    value = (-total) % 11',
+    '    return "X" if value == 10 else str(value)',
+  ].join('\n'),
+  [
+    ['check_digit', ['030640615'], '2', 'A published ISBN', 'The weighted total of all ten is 132 = 12 × 11.'],
+    ['check_digit', ['043942089'], 'X', 'Check value 10', 'The check value is 10, written X.'],
+    ['check_digit', ['000000000'], '0', 'All zeros', 'The total is already 0.'],
+    ['check_digit', ['100000000'], '1', 'Total of 10', 'The first nine give 10, so the check digit must add 1 to reach 11.'],
+    ['check_digit', ['999999999'], '9', 'All nines', '9 × (10 + 9 + … + 2) = 486. 486 + 9 = 495 = 45 × 11.'],
+  ],
+  ['Find the total of the first nine weighted digits. Which value from 0 to 10 makes the total with the check digit (weight 1) divisible by 11?', 'That value is (−total) mod 11. Python’s % already gives a result between 0 and 10.'],
+  'total % 11 gives the remainder already present, not what must be added to cancel it. Weighting 1 to 9 instead of 10 to 2 changes every answer.'), optional: true }
+
+export const unrollPractice = { ...codingTask('math-book-discrete-unroll', skill, 'math-recurrence', 'independent',
+  'Unroll a first-order recurrence',
+  'The recurrence aₖ = r × aₖ₋₁ + d starts from a₀. Implement unroll(a0, r, d, n), which returns the list [a₀, a₁, …, aₙ], so n + 1 terms. n is 0 or more, and every input is a whole number.',
+  'def unroll(a0, r, d, n):\n    pass',
+  [
+    'def unroll(a0, r, d, n):',
+    '    terms = [a0]',
+    '    for _ in range(n):',
+    '        terms.append(r * terms[-1] + d)',
+    '    return terms',
+  ].join('\n'),
+  [
+    ['unroll', [0, 2, 1, 5], [0, 1, 3, 7, 15, 31], 'Tower moves', 'Double and add 1: the terms are 2ᵏ − 1.'],
+    ['unroll', [2, 3, 0, 3], [2, 6, 18, 54], 'Multiply only', 'With d = 0 the terms are 2 × 3ᵏ.'],
+    ['unroll', [5, 1, 4, 3], [5, 9, 13, 17], 'Add only', 'With r = 1 the terms are 5 + 4k.'],
+    ['unroll', [7, 5, 3, 0], [7], 'No steps', 'n = 0 returns only a₀.'],
+    ['unroll', [1, -1, 0, 4], [1, -1, 1, -1, 1], 'Alternating signs', 'Multiplying by −1 flips the sign each step.'],
+  ],
+  ['Start the list with a₀. How many times must the rule be applied to reach aₙ?', 'Apply it n times, each time to the last term in the list.'],
+  'Applying the rule n − 1 times stops one term short, and applying it to a₀ every time repeats a₁.'), optional: true }
+
+export const layersPractice = { ...codingTask('math-book-discrete-layers', skill, 'math-graphs', 'independent',
+  'Group a graph’s vertices by distance',
+  'adj is an adjacency list: a dictionary from each vertex name to the list of its neighbours. Implement layers(adj, start). Return a list of layers: layer d is the sorted list of vertices whose fewest-edge distance from start is d. Layer 0 is [start]. Leave out vertices that cannot be reached. A vertex may have no entry in adj, which means it has no neighbours.',
+  'def layers(adj, start):\n    pass',
+  [
+    'def layers(adj, start):',
+    '    dist = {start: 0}',
+    '    queue = [start]',
+    '    while queue:',
+    '        v = queue.pop(0)',
+    '        for w in adj.get(v, []):',
+    '            if w not in dist:',
+    '                dist[w] = dist[v] + 1',
+    '                queue.append(w)',
+    '    result = [[] for _ in range(max(dist.values()) + 1)]',
+    '    for v, d in dist.items():',
+    '        result[d].append(v)',
+    '    return [sorted(layer) for layer in result]',
+  ].join('\n'),
+  [
+    ['layers', [{ A: ['B', 'C'], B: ['A', 'D'], C: ['A', 'D'], D: ['B', 'C', 'E'], E: ['D'], F: ['G'], G: ['F'] }, 'A'], [['A'], ['B', 'C'], ['D'], ['E']], 'The lesson graph', 'F and G are not reachable from A, so they appear in no layer.'],
+    ['layers', [{ A: ['B', 'C'], B: ['A', 'D'], C: ['A', 'E'], D: ['B', 'E'], E: ['C', 'D'] }, 'A'], [['A'], ['B', 'C'], ['D', 'E']], 'A five-cycle', 'Taking the newest vertex first reaches D through C and E at distance 3. Take the oldest.'],
+    ['layers', [{ A: ['B'], B: ['A', 'C'], C: ['B', 'D'], D: ['C'] }, 'C'], [['C'], ['B', 'D'], ['A']], 'Start in the middle', 'Distances run both ways along a path.'],
+    ['layers', [{ A: ['B'], B: ['A'] }, 'Z'], [['Z']], 'A vertex with no entry', 'Z has no neighbours, so only layer 0 exists.'],
+    ['layers', [{ s: ['a', 'b', 'c'], a: ['s'], b: ['s'], c: ['s', 'd'], d: ['c'] }, 's'], [['s'], ['a', 'b', 'c'], ['d']], 'Sorted layers', 'Sort each layer so the order does not depend on the adjacency lists.'],
+  ],
+  ['Keep a distance for every vertex you have seen, and a queue of vertices still to take.', 'Take from the front with pop(0), mark a neighbour seen when it joins the queue, then group by distance.'],
+  'A stack, pop() instead of pop(0), can reach a vertex first along a longer path and record the wrong distance.'), optional: true }
+
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
   intro: 'Use induction to prove how many probes a halving search can need, and compare that growth with a scan.',
@@ -423,9 +521,212 @@ const inductionChapter = {
   practice: inductionPractice.id,
 }
 
+const combinations = {
+  id: 'math-combinations', title: 'Count groups by dividing out order', lesson: 'math-combinations',
+  intro: 'Count teams, hands and subsets, where order does not matter, by dividing out orderings or by adding with Pascal’s rule.',
+  before: 'Read Count outcomes without listing them first. You need the product rule and n!.',
+  parts: [
+    {
+      id: 'divide-out-order', title: 'Divide out the orderings',
+      prose: [
+        'Choosing 2 of 5 runners in order, first then second, gives 5 × 4 = 20 outcomes. Each pair of runners appears twice, once in each order, so there are 20 ÷ 2 = 10 pairs. In general, count the ordered choices and divide by the k! orders every group of k has.',
+        'The result is the binomial coefficient C(n, k). Choosing which k to take is the same as choosing which n − k to leave, so the table reads the same from both ends.',
+      ],
+      math: ['C(n, k) = n × (n − 1) × … × (n − k + 1) ÷ k!', 'C(n, k) = C(n, n − k)'],
+      table: { caption: 'Choices of k from 5 runners, with and without order', columns: ['k', 'Ordered choices', 'Orders of one group (k!)', 'Groups C(5, k)'],
+        rows: [['0', '1', '1', '1'], ['1', '5', '1', '5'], ['2', '20', '2', '10'], ['3', '60', '6', '10'], ['4', '120', '24', '5'], ['5', '120', '120', '1']] },
+      source: levin('Binomial coefficients', 'sec_counting-binom')
+    },
+    {
+      id: 'pascals-rule', title: 'Build Pascal’s triangle from one choice',
+      prose: [
+        'Fix one runner, Ana. Every team of k either contains Ana, and the other k − 1 members come from the other n − 1 runners, or it does not, and all k come from those n − 1. No team is in both groups, so C(n, k) = C(n − 1, k − 1) + C(n − 1, k).',
+        'A recursive function can follow the rule directly. It stops when k is 0 or n, where there is exactly one group.',
+      ],
+      example: {
+        code: ['def choose(n, k):', '    if k == 0 or k == n:', '        return 1', '    return choose(n - 1, k - 1) + choose(n - 1, k)', '',
+          'print(choose(5, 2), choose(6, 3), choose(7, 4))', 'print([choose(6, k) for k in range(7)])'].join('\n'),
+        observed: '10 20 35\n[1, 6, 15, 20, 15, 6, 1]',
+        label: 'Compute counts with Pascal’s rule',
+      },
+      check: { prompt: 'Row 6 of Pascal’s triangle is 1, 6, 15, 20, 15, 6, 1. What is C(7, 3)?', choices: ['35', '21', '20'], correct: 0,
+        explain: 'C(7, 3) = C(6, 2) + C(6, 3) = 15 + 20 = 35. Check with the formula: 7 × 6 × 5 ÷ 6 = 35.' },
+      questions: [
+        ['Why is the recursive choose very slow for C(30, 15)?', 'Every call eventually ends in calls that return 1, and those ones add up to the answer. So it makes at least C(30, 15) = 155,117,520 final calls, recomputing the same smaller counts again and again. Building the triangle row by row computes each entry once.'],
+        ['How many routes of 6 steps, each one step right or one step up, lead from (0, 0) to (4, 2)?', 'A route is fixed by which 2 of its 6 steps go up, so there are C(6, 2) = 15 routes.'],
+      ]
+    },
+    {
+      id: 'subsets-by-size', title: 'Add a row to count every subset',
+      prose: [
+        'Sort the subsets of {a, b, c, d} by size. The counts are row 4 of Pascal’s triangle, and together they are all 2⁴ = 16 subsets, the number the product rule gives by deciding in or out for each item.',
+      ],
+      table: { caption: 'The subsets of {a, b, c, d} by size', columns: ['Size', 'Subsets', 'Count'],
+        rows: [['0', 'the empty set', '1'], ['1', 'a, b, c, d', '4'], ['2', 'ab, ac, ad, bc, bd, cd', '6'], ['3', 'abc, abd, acd, bcd', '4'], ['4', 'abcd', '1']] },
+      questions: [['How many subsets of a 4-item set have an even number of items?', 'C(4, 0) + C(4, 2) + C(4, 4) = 1 + 6 + 1 = 8, exactly half of the 16.']]
+    },
+  ],
+  practice: choosePractice.id,
+}
+
+const modularChapter = {
+  id: 'math-modular', title: 'Calculate with remainders', lesson: 'math-modular',
+  intro: 'Split numbers into quotient and remainder, reduce early to keep arithmetic small, build a check digit, and prove a collision must happen.',
+  before: 'Be able to divide whole numbers with a remainder. The Python examples use // and %.',
+  parts: [
+    {
+      id: 'quotient-and-remainder', title: 'Split a number into quotient and remainder',
+      prose: [
+        'For a modulus m ≥ 1, every whole number a, negative or not, can be written in exactly one way as a = q × m + r with 0 ≤ r < m. Python’s divmod(a, m) returns the pair (q, r). For a negative a, q rounds down, below zero, so that r stays between 0 and m − 1.',
+      ],
+      example: {
+        code: ['for a in [17, 5, 0, -1, -12, -13]:', '    q, r = divmod(a, 5)', '    print(a, q, r, q * 5 + r == a)'].join('\n'),
+        observed: '17 3 2 True\n5 1 0 True\n0 0 0 True\n-1 -1 4 True\n-12 -3 3 True\n-13 -3 2 True',
+        label: 'Divide by 5 with remainders',
+      },
+      margin: {
+        title: 'Python and C++ disagree on negative remainders',
+        text: 'The Python language reference says the % operator always gives a result with the same sign as its second operand, or zero, and that x == (x // y) * y + (x % y). C++ divides integers by rounding toward zero, so its % takes the sign of the first operand: −1 % 5 is 4 in Python and −1 in C++.',
+        source: ['Python documentation · Binary arithmetic operations', 'https://docs.python.org/3/reference/expressions.html#binary-arithmetic-operations']
+      },
+      questions: [['Write −13 = q × 5 + r with 0 ≤ r < 5. Why is q not −2?', 'q = −3 and r = 2. With q = −2 the remainder would be −3, which is outside 0 to 4.']],
+      source: levin('Introduction to number theory', 'sec_addtops-numbth')
+    },
+    {
+      id: 'reduce-early', title: 'Reduce early to keep numbers small',
+      prose: [
+        'The last digit of a product depends only on the last digits of the factors, because remainders modulo 10 survive multiplication. So the last digits of 7, 7², 7³, … can be found by multiplying last digits only. They repeat with period 4, and 100 is a multiple of 4, so 7¹⁰⁰ ends in 1.',
+        'pow(a, n, m) does this reduction inside a fast loop. It returns the same answer as a ** n % m without building the full power, which matters when a ** n has thousands of digits.',
+      ],
+      example: {
+        code: ['last = []', 'value = 1', 'for k in range(12):', '    value = value * 7 % 10', '    last.append(value)', 'print(last)', 'print(7 ** 100 % 10, pow(7, 100, 10))'].join('\n'),
+        observed: '[7, 9, 3, 1, 7, 9, 3, 1, 7, 9, 3, 1]\n1 1',
+        label: 'Follow last digits of powers of 7',
+      },
+      check: { prompt: 'What is the last digit of 3²⁰?', choices: ['1', '9', '3'], correct: 0,
+        explain: 'The last digits of 3, 3², 3³, 3⁴ are 3, 9, 7, 1, and then they repeat. 20 is a multiple of 4, so 3²⁰ ends in 1.' },
+      questions: [['2 × 3 ≡ 2 × 9 (mod 12). Why can’t you cancel the 2 to conclude 3 ≡ 9 (mod 12)?', '2 shares a factor with 12, so multiplying by 2 can send different remainders to the same one: 6 and 18 both leave 6. A factor can be cancelled only when it shares no factor with the modulus.']]
+    },
+    {
+      id: 'check-digits', title: 'Catch typing mistakes with a check digit',
+      prose: [
+        'An ISBN-10 weights its ten digits 10, 9, …, 1 and requires the total to be divisible by 11. The last digit is chosen to make that happen, and X stands for 10. Because 11 is prime, changing any single digit, or swapping two neighbouring digits that differ, always changes the remainder, so the mistake is caught.',
+      ],
+      table: { caption: 'The weighted total for ISBN 0-306-40615-2', columns: ['Digit', 'Weight', 'Product'],
+        rows: [['0', '10', '0'], ['3', '9', '27'], ['0', '8', '0'], ['6', '7', '42'], ['4', '6', '24'], ['0', '5', '0'], ['6', '4', '24'], ['1', '3', '3'], ['5', '2', '10'], ['2', '1', '2'], ['Total', '', '132 = 12 × 11']] },
+      questions: [['Someone types 0-306-40615-2 as 0-036-40615-2, swapping the 3 and the 0 after it. How does the check find it?', 'The 3 moves from weight 9 to weight 8 and the 0 moves the other way, so the total drops by 3 to 129. 129 = 11 × 11 + 8 leaves remainder 8, not 0.']]
+    },
+    {
+      id: 'pigeonhole', title: 'Force a collision with the pigeonhole principle',
+      prose: [
+        'If more than m objects go into m boxes, some box gets at least two. Remainders modulo m are m boxes, so among any m + 1 whole numbers two leave the same remainder, and their difference is a multiple of m.',
+        'The principle says a collision exists. It does not say which objects collide, and it says nothing about how evenly the rest spread out.',
+      ],
+      check: { prompt: 'How many people must be in a room to be sure that two were born in the same month?', choices: ['13', '12', '24'], correct: 0,
+        explain: 'With 12 months as boxes, 12 people could all differ, but 13 cannot.' },
+      questions: [['Among any 6 whole numbers, why do two have a difference divisible by 5?', 'There are only 5 remainders modulo 5, so two of the 6 numbers share one. Their difference leaves remainder 0, so 5 divides it.']]
+    },
+  ],
+  practice: checkDigitPractice.id,
+}
+
+const recurrenceChapter = {
+  id: 'math-recurrence', title: 'Solve a recurrence by unrolling and induction', lesson: 'math-recurrence',
+  intro: 'Write out the first terms of a recurrence, guess a closed form, prove it by induction, and compare how fast different recurrences grow.',
+  before: 'Read Prove a statement for every n first. The comparison uses the probe count from Count the work a halving search does.',
+  parts: [
+    {
+      id: 'unroll-the-rule', title: 'Unroll the rule and guess a closed form',
+      prose: [
+        'A recurrence gives a starting value and a rule for each new term. Applying the rule a few times by hand, or in a loop, is called unrolling. The first few terms usually suggest a closed form.',
+        'The function below takes the rule as a small function of the previous term and the step number, so one loop unrolls any of them. The third rule adds n at step n, which counts the pairs among 1, 2, 3, 4 and 5 items.',
+      ],
+      table: { caption: 'Four recurrences, their first five terms and closed forms', columns: ['Rule', 'First terms', 'Closed form'],
+        rows: [['a₀ = 5, aₙ = aₙ₋₁ + 4', '5, 9, 13, 17, 21', '5 + 4n'], ['a₀ = 2, aₙ = 3aₙ₋₁', '2, 6, 18, 54, 162', '2 × 3ⁿ'],
+          ['M(1) = 1, M(n) = 2M(n − 1) + 1', '1, 3, 7, 15, 31', '2ⁿ − 1'], ['W(1) = 0, W(n) = W(n − 1) + (n − 1)', '0, 1, 3, 6, 10', 'n(n − 1)/2']] },
+      example: {
+        code: ['def unroll(start, rule, count):', '    terms = [start]', '    for n in range(1, count):', '        terms.append(rule(terms[-1], n))', '    return terms', '',
+          'print(unroll(5, lambda a, n: a + 4, 5))', 'print(unroll(2, lambda a, n: 3 * a, 5))', 'print(unroll(0, lambda a, n: a + n, 5))'].join('\n'),
+        observed: '[5, 9, 13, 17, 21]\n[2, 6, 18, 54, 162]\n[0, 1, 3, 6, 10]',
+        label: 'Unroll three recurrences',
+      },
+      source: levin('Solving recurrence relations', 'sec_recurrence')
+    },
+    {
+      id: 'prove-the-guess', title: 'Prove the guess by induction',
+      prose: [
+        'To prove M(n) = 2ⁿ − 1, check M(1) = 1 = 2¹ − 1, then assume M(k) = 2ᵏ − 1 and apply the rule once. To prove W(n) = n(n − 1)/2, check W(1) = 0, then assume it for k and add the k new comparisons.',
+        'In both proofs the rule supplies the inductive step. You substitute the guess for the earlier term and simplify until the guess for the next term appears.',
+      ],
+      math: ['M(k + 1) = 2(2ᵏ − 1) + 1 = 2ᵏ⁺¹ − 1', 'W(k + 1) = k(k − 1)/2 + k = (k + 1)k/2'],
+      check: { prompt: 'Which closed form fits a₀ = 1 and aₙ = 2aₙ₋₁ + 1?', choices: ['2ⁿ⁺¹ − 1', '2ⁿ − 1', '2n + 1'], correct: 0,
+        explain: 'The terms are 1, 3, 7, 15. 2ⁿ⁺¹ − 1 gives 1, 3, 7, 15. 2ⁿ − 1 starts at 0, and 2n + 1 gives 5 at n = 2 instead of 7.' },
+      questions: [['Prove that aₙ = a₀ + nd solves aₙ = aₙ₋₁ + d.', 'Base: n = 0 gives a₀. Step: if aₖ = a₀ + kd, then aₖ₊₁ = a₀ + kd + d = a₀ + (k + 1)d.']]
+    },
+    {
+      id: 'compare-recurrences', title: 'Compare how fast three recurrences grow',
+      prose: [
+        'Halving adds one probe each time n doubles. Comparing all pairs roughly quadruples when n doubles. The tower doubles with every single disk added. These three shapes, logarithmic, quadratic and exponential, separate programs that scale from programs that do not.',
+      ],
+      table: { caption: 'Three recurrences at doubling sizes', columns: ['n', 'Halving probes P(n)', 'Pairs W(n)', 'Tower moves M(n)'],
+        rows: [['1', '1', '0', '1'], ['2', '2', '1', '3'], ['4', '3', '6', '15'], ['8', '4', '28', '255'], ['16', '5', '120', '65,535'], ['32', '6', '496', '4,294,967,295']] },
+      questions: [['A program’s work doubles every time the input grows by one item. How does that compare with work that doubles when the input doubles?', 'Doubling per item is exponential, like the tower: 30 more items multiply the work by about a billion. Doubling when the input doubles is linear: twice the items, twice the work.']]
+    },
+  ],
+  practice: unrollPractice.id,
+}
+
+const graphChapter = {
+  id: 'math-graphs', title: 'Find what a graph connects', lesson: 'math-graphs',
+  intro: 'Store a graph as an adjacency list, count its edges from its degrees, and find every reachable vertex with breadth-first search.',
+  before: 'Be able to read a dictionary of lists. A state diagram from Model a process by its states is a graph with directions.',
+  parts: [
+    {
+      id: 'adjacency-list', title: 'Store a graph as an adjacency list',
+      prose: [
+        'Take seven vertices A to G and six edges A–B, A–C, B–D, C–D, D–E and F–G. An adjacency list records, for each vertex, the vertices it shares an edge with. The length of each list is that vertex’s degree.',
+        'F and G are joined to each other but to nothing else. A graph can come in separate pieces, and no path leads from one piece to another.',
+      ],
+      table: { caption: 'Adjacency list and degrees of the lesson graph', columns: ['Vertex', 'Neighbours', 'Degree'],
+        rows: [['A', 'B, C', '2'], ['B', 'A, D', '2'], ['C', 'A, D', '2'], ['D', 'B, C, E', '3'], ['E', 'D', '1'], ['F', 'G', '1'], ['G', 'F', '1']] },
+      source: levin('Graph theory definitions', 'sec_gt-intro')
+    },
+    {
+      id: 'handshake', title: 'Add the degrees: the handshake lemma',
+      prose: [
+        'Each edge has two ends and adds 1 to the degree of each. So the degrees of any graph add up to twice the number of edges. The lesson graph’s degrees add up to 12, and it has 6 edges.',
+        'Because the degree total is even, the vertices of odd degree come in pairs. The lesson graph has four: D, E, F and G.',
+      ],
+      math: ['sum of all degrees = 2 × number of edges'],
+      check: { prompt: 'Can a graph have exactly three vertices of odd degree?', choices: ['No, odd-degree vertices always come in pairs', 'Yes, with degrees 1, 1 and 1', 'Yes, if the graph comes in separate pieces'], correct: 0,
+        explain: 'The degree total is twice the edge count, so it is even. A total with an odd number of odd terms is odd, which is impossible.' },
+      questions: [['Nine people each shake hands with exactly three of the others. Is that possible?', 'No. The degree total would be 9 × 3 = 27, which is odd, but it must be twice the number of handshakes.']]
+    },
+    {
+      id: 'breadth-first-layers', title: 'Find distances layer by layer',
+      prose: [
+        'Breadth-first search can also be written one layer at a time. The frontier holds every vertex at the current distance. The next frontier is every neighbour of the frontier not yet seen. Each layer is exactly one edge further from the start than the one before.',
+        'The order matters. On the five-cycle below, a search that always takes the newest vertex, a stack, goes A, C, E and then reaches D from E, recording distance 3. The true distance is 2, through B.',
+      ],
+      example: {
+        code: ['adj = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "E"], "D": ["B", "E"], "E": ["C", "D"]}', 'frontier, seen, layer = ["A"], {"A"}, 0',
+          'while frontier:', '    print(layer, frontier)', '    nxt = []', '    for v in frontier:', '        for w in adj[v]:', '            if w not in seen:',
+          '                seen.add(w)', '                nxt.append(w)', '    frontier, layer = nxt, layer + 1'].join('\n'),
+        observed: "0 ['A']\n1 ['B', 'C']\n2 ['D', 'E']",
+        label: 'Search a five-cycle layer by layer',
+      },
+      questions: [
+        ['How could breadth-first search list the states a finite-state machine can ever reach?', 'Treat states as vertices and transitions as directed edges, and search from the start state. Every state the search finds is reached by some input. A state it never finds can be deleted without changing which inputs are accepted.'],
+        ['In the five-cycle, which vertices are at distance 2 from B?', 'B’s neighbours A and D are at distance 1. Their unseen neighbours C and E are at distance 2.'],
+      ]
+    },
+  ],
+  practice: layersPractice.id,
+}
+
 export const discreteBook = {
   title: 'Discrete Mathematics',
-  introduction: 'Reason about conditions, loops, machines and counts with truth tables, invariants, states, counting and induction.',
+  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences and graphs.',
   start: 'Start with statements that are true or false. Every question can be worked on paper, and the Python examples are optional.',
-  chapters: [logic, invariant, machine, productRule, inductionChapter, growth]
+  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, growth]
 }
