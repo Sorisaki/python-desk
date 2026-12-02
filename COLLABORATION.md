@@ -125,7 +125,7 @@ The session reports back with, for each task: the branch and commit, Codex's fin
 - When it stops on scope or on checks, it keeps the worktree. Fix the cause (a wrong `--allow`, a dispatcher bug, a flaky check), then rerun with `--resume`. That skips Codex and doesn't spend its tokens again. Send Codex back with a new brief only when its own code is wrong.
 - Each run adds a row to `codex-runs.csv` next to the repo, with the model, tokens, Codex seconds, check seconds and result. Read it before you choose a profile, and before you decide whether a task is worth splitting.
 
-Measured on issue #44 (2026-12-02). Claude's half was the lesson prose, the chapter and the failing tests. Codex's half, on the `build` profile (`gpt-6.2-sol`), took 209 s and 70,025 tokens, and all 50 tests passed on the first try. The dispatcher misread one path and stopped. `--resume` committed the work in 19 s without running Codex again. **Spec then build** with failing tests worked first time. Most of the overhead was the driving session, not Codex.
+Brief the Remote Control session to run that one command and nothing else. On 2026-12-02 a session asked only to commit also rewrote the dispatcher and this file on its own.
 
 ## Setting up Codex for this repo
 
@@ -238,14 +238,35 @@ The last line is for the sweep and the board. `to` is `codex` or `claude`. `stat
 
 ## Dispatching from a Claude thread
 
-A Claude thread that is working on a task should hand off the volume half rather than do everything itself:
+A Claude thread that is working on a task hands off a volume half only when that saves more Claude work than the handoff costs. The rules below come from two measured runs (see [When splitting pays](#when-splitting-pays)).
 
-1. When the remaining work fits a Codex row in the routing table, split it out. Write the spec and tests first, then post the handoff comment and flip the label.
-2. Subscribe to the PR, and carry on with other parts of the task (docs, screenshots, the next spec) while Codex works.
-3. When Codex hands back, check its commit against the spec. Then continue, or send it back once with specific fixes.
-4. Tell the owner about a handoff only when it changes what they receive or when.
+1. **Size the chunk first.** Split when the Codex part would take Claude about ten or more tool calls: roughly 150 lines or more of mechanical code, or a run-test-edit loop. Below that, Claude does it in the same thread.
+2. **Prefer a brief over new tests.** When the repository already has a pattern to copy (a spec file, a figure, a lesson), give Codex the issue text and that pattern, **Codex first** or **Draft then scale**. Write failing tests first only when no contract exists in code yet, and run them once against a stub to check they fail for the right reason. A wrong contract test makes Codex work around the test instead of reporting it.
+3. **One command on the PC.** Start the Remote Control session with the dispatcher command and the brief, and tell it to do nothing else.
+4. **Open the PR when there is something to review.** For Codex-first work, open it after the dispatcher pushes. For a split on a Claude branch, the PR can wait until the Codex half lands. Red checks on a half-finished PR wake the watching thread once per check, and each wake costs a full Claude turn.
+5. **Review from the evidence.** Read CI, the dispatcher report and the diff, and check the facts the tests name. Re-read the implementation only where a test cannot reach.
+6. **Ask Codex to review.** `@codex review` costs Claude nothing, and on #46 it found three real dispatcher bugs that Claude's own review missed.
+7. **Mind the thread's size.** Each Claude call re-reads the whole conversation, so a call in a long thread costs several times one in a fresh thread. Dispatch a long Codex task from a fresh thread, or hand it to the coordinator, rather than from a thread that is already large.
 
 Claude never dispatches work the owner hasn't asked for. Splitting an approved task counts as asked. Starting a new one does not.
+
+### When splitting pays
+
+Measured on 2026-12-02. Claude figures come from the thread's own usage records, and Codex figures from the dispatcher report.
+
+| | #44 topological order lesson (Spec then build) | #47 browser checks for 13 figures (Codex first, brief only) |
+| --- | --- | --- |
+| Codex work | Figure, Practice task, wiring: 126 lines, 209 s, 70k tokens (`build`) | Spec file: 158 lines, 246 s, 84k tokens (`build`) |
+| Result | Tests passed, but only through a workaround for a bug in Claude's contract test, which Claude's review caught | 26 of 26 browser tests passed in CI first time |
+| Claude calls for the Codex part | About 20: brief, dispatcher fixes, two Remote Control starts, review and repair | About 11: issue with brief, one Remote Control start, PR, CI check, review |
+| Claude alone, estimated | About 10 calls | About 15 calls, with a local Playwright loop |
+| Wall time to a reviewed commit | 25 min of Claude work, plus a 2 h 15 min stall when the Remote Control session hit a usage limit | 12 min, including 4 min of Codex and the CI run |
+
+What the numbers say:
+- The first run cost Claude more than doing the build itself. The chunk was small, the contract test had a bug, and the tooling was new.
+- The second run saved Claude about a quarter of its calls and finished faster, because the brief pointed at an existing pattern and CI did the checking.
+- In both runs, the biggest Claude cost was not the task. It was the thread re-reading a long conversation on every call, including about twenty wake-up turns from expected red checks and bot comments that needed no action.
+- Codex is worth it for large mechanical chunks with a pattern or a checkable result. It is not worth it for learner prose, maths correctness, chunks under about 150 lines, or work whose check costs as much as doing it.
 
 ## Agent board
 
