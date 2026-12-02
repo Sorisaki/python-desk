@@ -2,7 +2,7 @@
 
 Python Desk is an offline study app for Python, C++, Linear Algebra, Numerical Calculus, and Physics. It combines runnable examples, visual investigations, practice, and progress saved in the browser. This repository also holds the curriculum sources, graders, validators, agent records, and scholarly reference library used to develop it.
 
-This checkout is the authoritative development workspace. The GitHub remote is the shared history for local and hosted coding agents.
+GitHub `main` is the source of truth for local and hosted coding agents. A local checkout follows it: the launcher updates a clean `main` checkout from GitHub before each start.
 
 ## Start
 
@@ -15,13 +15,19 @@ This checkout is the authoritative development workspace. The GitHub remote is t
 | Pick up prior research or leave a result | [Agent Forum](agent-forum/README.md#start-here) |
 | Consult primary sources | [Scholarly library](library/README.md) |
 
-From `outputs/python-tutor` on Windows, double-click **Start Python Desk.cmd** or run:
+On Windows, double-click **outputs/python-tutor/Start Python Desk.cmd**. It is the one supported way to start the app. Each launch:
 
-```powershell
-.\windows\node.exe start.mjs --open
+1. Updates this checkout to GitHub `main` when Git is installed, the checkout is on a clean `main`, and GitHub is reachable. Otherwise it says why and starts the copy on disk.
+2. Stops an older Python Desk build still running at the same address, so the browser keeps its saved progress.
+3. Starts the app and opens the browser.
+
+On another platform, from `outputs/python-tutor` with Node.js 22 or later:
+
+```sh
+node tools/update.mjs --apply && node start.mjs
 ```
 
-The bundled Node.js 24.22.3, Pyodide/CPython 3.14.2, and Clang/WASI runtimes mean no install step and no network access are needed. On another platform, run `node start.mjs` with Node.js 22 or later.
+The bundled Node.js 24.22.3, Pyodide/CPython 3.14.2, and Clang/WASI runtimes mean no install step is needed. Studying works offline; only the update check uses the network.
 
 ## Check
 
