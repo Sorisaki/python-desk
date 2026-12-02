@@ -64,3 +64,9 @@ tar.exe -a -cf outputs/python-desk.zip --exclude=.python-desk-port -C outputs py
 ```
 
 Extract the resulting ZIP into a fresh folder and start that copy. For the release smoke test, allow loopback, block external requests, and open the courses and a runnable lesson. Record the artifact and checks in the handoff.
+
+### Download a release
+
+To get a ready-to-run copy without building it, open the repository's **Releases** page on GitHub and download `python-desk.zip` from the newest release. Each release is built from a tagged commit on `main`, started from a fresh folder and checked on loopback before it is published. A `python-desk.zip.sha256` file beside it holds the checksum; compare it in PowerShell with `Get-FileHash python-desk.zip -Algorithm SHA256`. Extract the whole archive, then follow [Start on Windows](#start-on-windows).
+
+To publish a release, push a tag such as `v1.0.0` that points at a commit on `main`. The **Windows release ZIP** workflow builds and smoke-tests the ZIP, then attaches it and its checksum to a release named after the tag. Running the workflow by hand, or a pull request that changes it, builds and tests the ZIP as a workflow artifact without publishing anything.
