@@ -1,5 +1,5 @@
 import { courseArt } from './course-art.mjs'
-import { studyFigure } from './study-figures.mjs'
+import { partFigures } from './study-figures.mjs'
 import { lessonLink } from './course.mjs'
 import { taskKey } from './bank.mjs'
 import { sections, sources, terms, textbookURL, bookOutline, sectionHeadings, bookExamples, searchBook } from './python-textbook-data.mjs'
@@ -182,7 +182,7 @@ export function createTextbook({ main, heading, escape, runner, course, bank, ca
         ${examplePanel(section.example, 'worked-example', 'Python example')}
         ${(section.adaptations ?? []).filter(entry => entry.material === 'code').map(attribution).join('')}
         <ol>${list(section.example.trace)}</ol>
-        ${section.id === 'running-state' ? studyFigure('crates') : ''}
+        ${partFigures(section.id)}
         <p><strong>Watch for.</strong> ${escape(section.boundary)}</p>
         <p><strong>When to use it.</strong> ${escape(section.use)}</p>
         <details class="study-disclosure"><summary>Predict what changes</summary>

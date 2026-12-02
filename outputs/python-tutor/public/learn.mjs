@@ -2,7 +2,7 @@ import { projectsForUnit, projectReturn, projectURL } from './python-projects.mj
 import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
 import { courseArt } from './course-art.mjs'
-import { studyFigure } from './study-figures.mjs'
+import { lessonFigures } from './study-figures.mjs'
 import { taskKey, tasksFor } from './bank.mjs'
 import { contentKey, lessonLink, quizLink } from './course.mjs'
 import { createLearnStore, initialAnswer, hasAnswer, evaluateItem, evaluateQuiz, objectiveEvidence } from './learn-model.mjs'
@@ -344,9 +344,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             ${mathematics ? mathUI.codeNote(block.id) : ''}
             <div class="actions spaced">${button('example', 'Run example', { primary: stage === 'example', disabled: Boolean(job) })}${job?.action === 'example' ? stopButton() : ''}</div>
             ${example ? output(example, 'Example output', 'example') : ''}` : block.example.text ? `<p>${escape(block.example.text)}</p>` : ''}
-          ${language === 'Python' && block.id === 'loops-total' ? studyFigure('crates') : ''}
-          ${mathematics && block.id === 'math-compose-order' ? studyFigure('orders') : ''}
-          ${mathematics && block.id === 'math-signed-accumulation' ? studyFigure('cart') : ''}
+          ${lessonFigures(block.id)}
           ${trace ? renderTrace(trace, block) : ''}
           ${language === 'Python' && block.id === searchInvestigation.lesson ? searchLab(block) : ''}
           ${teaching?.rows ? `<details class="study-disclosure"${mathematics ? ' data-math-table' : ''}${teaching.caption || openMathTables.has(block.id) ? ' open' : ''}><summary>${trace ? 'Read the full trace' : 'Trace what changes'}</summary><div class="table-scroll" role="region" aria-label="Example trace" tabindex="0"><table>

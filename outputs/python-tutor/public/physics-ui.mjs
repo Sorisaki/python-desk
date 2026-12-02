@@ -1,5 +1,5 @@
 import { courseArt } from './course-art.mjs'
-import { studyFigure } from './study-figures.mjs'
+import { partFigures } from './study-figures.mjs'
 import { labels, taskKey } from './bank.mjs'
 import { createMathTextbook } from './math-textbook.mjs'
 import { mathReadingURL, pythonLessonURL, strands } from './math-model.mjs'
@@ -129,7 +129,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     const origin = [surface, id, part.id].join(':') + (context && physicsSourceReturn(context, id, part.id) ? '!' + context : '')
     const physicalSetup = visuals.concept(part) ?? ((part.diagram ? diagram(part.diagram) : '') + (part.schematic ? schematic(part.schematic) : ''))
     const refreshers = Object.entries(physicsBridges).filter(([, entry]) => entry.chapter === id && entry.part === part.id)
-    return physicalSetup + (part.id === 'physics-samples' ? studyFigure('cart') : '') + (part.experiment ? balanceModel(part.experiment) : '') +
+    return physicalSetup + partFigures(part.id) + (part.experiment ? balanceModel(part.experiment) : '') +
       (part.investigation && !part.graph ? investigation(part) : '') +
       modelNote(part) + refresherList(refreshers, surface) + applications(part).map(task => '<p>' +
         link(practiceURL(task, origin),

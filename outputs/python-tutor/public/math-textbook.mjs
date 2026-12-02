@@ -1,4 +1,4 @@
-import { studyFigure } from './study-figures.mjs'
+import { partFigures } from './study-figures.mjs'
 import { mathBooks, mathBookURL, mathReadingURL, mathPracticeURL, strands } from './math-model.mjs'
 
 export function createMathTextbook({ main, escape, heading, breadcrumbs, findPractice, relatedLesson, run, publication, partConnections }) {
@@ -75,7 +75,7 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
       (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
       (publication?.partGraph?.(part) ?? ((part.graph ? (part.prediction ? '<details class="study-disclosure"><summary>Reveal the graph and trace</summary>' + graph(part.graph) + (part.table ? table(part.table) : '') + '</details>' : graph(part.graph)) : '') +
       (part.table && !(part.graph && part.prediction) ? table(part.table) : ''))) +
-      (part.id === 'trace-the-orders' ? studyFigure('orders') : part.id === 'choose-an-interpolation' ? studyFigure('cart') : '') +
+      partFigures(part.id) +
       (part.worked ? '<p class="study-prediction"><strong>Predict first.</strong> ' + escape(part.worked[0]) + '</p>' +
         question(['Show worked reasoning', part.worked[1]]) : '') +
       (part.check ? checkpoint(part.check, part.id) : '') +

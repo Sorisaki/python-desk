@@ -75,6 +75,46 @@
 .study-dot, .study-new { fill: var(--accent); }
 .study-carried, .study-area { fill: var(--accent-soft); stroke: var(--accent); }
 .study-readout { font-weight: 600; }
+/* Shared figure kit (figure-kit.mjs, math-figures.mjs). Colours reuse the wayfinding roles so both themes follow. */
+.study-group { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; padding: .45rem .75rem .65rem; border: 1px solid var(--line); border-radius: .4rem; min-width: 0; }
+.study-group legend { padding-inline: .3rem; font-weight: 650; color: var(--muted); }
+.study-controls .study-group input[type=range] { width: 8rem; }
+.study-predict { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 0 0 1rem; }
+.study-predict label { display: block; font-weight: 600; }
+.study-predict input { display: block; width: 6rem; min-height: 2.6rem; }
+.study-figure svg .study-tick { font-size: 11px; fill: var(--muted); }
+.study-figure svg .study-big { font-size: 15px; }
+[data-study-figure="moves"] svg { max-width: 22rem; }
+.study-mesh { stroke: var(--control); stroke-width: 1; }
+.study-gridpoint { fill: var(--control); }
+.study-arrow, .study-curve, .study-leg, .study-tangent, .study-edge { fill: none; }
+.study-arrow { stroke-width: 2.5; stroke-linecap: round; }
+.study-head { stroke: none; }
+.study-zero { fill: none; stroke-width: 2.5; }
+.study-first { stroke: var(--role-family-models); } .study-head.study-first { fill: var(--role-family-models); }
+.study-second { stroke: var(--role-family-theory); stroke-dasharray: 6 4; } .study-head.study-second { fill: var(--role-family-theory); stroke-dasharray: none; }
+.study-vector { stroke: var(--accent); stroke-width: 4; } .study-head.study-vector { fill: var(--accent); }
+.study-scaled { stroke: var(--role-family-systems); stroke-dasharray: 2 4; } .study-head.study-scaled { fill: var(--role-family-systems); stroke-dasharray: none; }
+.study-curve { stroke: var(--ink); stroke-width: 2; }
+.study-leg { stroke: var(--muted); stroke-dasharray: 2 3; }
+.study-tangent { stroke: var(--role-family-models); stroke-width: 2; stroke-dasharray: 6 4; }
+.study-region { fill: var(--accent-soft); }
+.study-set, .study-frame { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.study-below { fill: var(--accent-soft); stroke: var(--accent); }
+.study-above { fill: var(--surface-alt); stroke: var(--role-family-theory); stroke-dasharray: 4 3; }
+.study-open { fill: var(--surface); stroke: var(--line); }
+.study-probe { stroke: var(--ink); stroke-width: 3; stroke-dasharray: none; }
+.study-state { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.study-state.study-current { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.study-state-ring { fill: none; stroke: var(--ink); }
+.study-edge { stroke: var(--muted); stroke-width: 1.5; }
+.study-head:not(.study-first, .study-second, .study-vector, .study-scaled) { fill: var(--muted); }
+.study-edge.study-used { stroke: var(--accent); stroke-width: 3.5; } .study-head.study-used { fill: var(--accent); }
+.study-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
+.study-swatch { display: inline-block; width: 1.6rem; height: 0; margin-right: .4rem; vertical-align: middle; border-top: 3px solid; }
+.study-swatch.study-first { border-color: var(--role-family-models); } .study-swatch.study-second { border-color: var(--role-family-theory); border-top-style: dashed; }
+.study-swatch.study-vector { border-color: var(--accent); border-top-width: 4px; } .study-swatch.study-scaled { border-color: var(--role-family-systems); border-top-style: dotted; }
+.study-mismatch th, .study-mismatch td { background: var(--error-soft); font-weight: 650; }
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
