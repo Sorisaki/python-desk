@@ -24,6 +24,19 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
+### Lesson sky · 2026-12-02
+
+Lesson, Practice, worked-example, quiz, field-study and textbook pages now share the constellation's night sky, so arriving from the map no longer drops the learner onto a plain brown page. The change is CSS only: one self-contained **Lesson sky** block at the end of [style.css](public/style.css). No markup, routes, storage or tests changed.
+
+- **Sky masthead.** Any page head with a study trail or location control (and the Python textbook head) becomes a band of the map's sky: the same navy gradient as `.atlas-chart`, a fixed scatter of specks and a dashed pair of orbits. The title is in starlight ink, links in the map's gold, and the subtitle has a small gold star. It is dark in both themes, as the map is. The specks fade out behind the title so the text keeps full contrast.
+- **Chapter route.** **In this chapter** is drawn as a sky panel. Each block is a mark on a dashed orbit, and the current block is lit in its family colour with a gold ring, like a located planet.
+- **Paper stays paper.** Reading and answering surfaces keep the paper palette. The lesson sheet gets a faint family-coloured constellation in its corner and a star on its kicker. All code, editors and output (`--code-bg`) now sit on the sky navy, and the worked-example caption is gold.
+- **Accessibility.** The measured contrast on the sky is 7.6:1 or higher for text and 4.5:1 or higher for decorative rules. The theme adds no motion. In forced colours the decoration is dropped, the borders use CanvasText and the current block uses Highlight. At 320 px no page overflows. Keyboard focus on the sky uses the map's `#ffdda7` ring.
+
+**Remove the enhancement.** Delete the "Lesson sky" block at the end of `style.css`.
+
+[Desktop light](../design-review/lesson-sky-desktop-light.jpg) · [Desktop dark](../design-review/lesson-sky-desktop-dark.jpg) · [Maths lesson](../design-review/lesson-sky-maths-desktop-light.jpg) · [Practice](../design-review/lesson-sky-practice-desktop-dark.jpg) · [390 px lesson](../design-review/lesson-sky-narrow-light.jpg) · [390 px Practice](../design-review/lesson-sky-practice-narrow-dark.jpg). These are before/after pairs captured with headless Chromium in the cloud. Windows Edge, native zoom, speech and a learner's reaction remain unobserved.
+
 ### Lesson links for older Practice and more Physics problems · 2026-12-02
 
 - **Practice → lesson.** 88 Practice tasks (28 Python and 48 C++ core tasks, plus 12 `-example` worked examples) had no `objective`, so the location control, worked-example fallback and grade summary sent them to the course star. [practice-objectives.mjs](public/practice-objectives.mjs) maps each core task to a lesson block in its own chapter, and the `worked(...)` helpers in `python-cs-defs.mjs`, `python-practical.mjs`, `python-combine.mjs` and `cpp-practical.mjs` now pass `lesson.id`. Task IDs and versions are unchanged, so saved history is kept. Only `py-capstone-registration-predict` stays course-level because the capstone has no lesson block.
