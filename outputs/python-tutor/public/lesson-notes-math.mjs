@@ -123,5 +123,10 @@ export const mathNotes = {
     key: 'A topological order lists tasks so that every edge u → v points forward. It exists **exactly when** the dependency graph has no directed cycle.',
     terms: [['partial order', 'a "comes before" relation that is irreflexive and transitive, with some pairs unordered'], ['directed cycle', 'a path of edges that returns to its start'], ['in-degree', 'how many prerequisites a task still waits on']],
     pitfall: 'Expecting a single correct order. Tasks with no rule between them can go either way, so there are often several valid orders, and none at all when there is a cycle.'
+  },
+  'math-binary-representation': {
+    key: 'n bits hold 2ⁿ patterns, so fixed-width arithmetic is arithmetic **modulo 2ⁿ**. Two’s complement reads a pattern with leading bit 1 as its unsigned value minus 2ⁿ.',
+    terms: [['bit', 'a binary digit, 0 or 1'], ['byte', '8 bits, holding 0 to 255 unsigned or −128 to 127 signed'], ['two’s complement', 'the signed reading in which −x is stored as the pattern of 2ⁿ − x'], ['overflow', 'a result outside the range, which keeps only its low n bits']],
+    pitfall: 'Expecting the machine to stop or report an error at the top of the range. Fixed-width values wrap around silently, and Python hides this because its own integers never overflow.'
   }
 }

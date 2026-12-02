@@ -8,7 +8,8 @@ const lessons = {
   clock: ['math-modular', 'Step around a clock of remainders'],
   recurrence: ['math-recurrence', 'Grow three recurrences side by side'],
   bfs: ['math-graphs', 'Search a graph breadth first'],
-  topo: ['math-topological-order', 'Take build tasks from the queue']
+  topo: ['math-topological-order', 'Take build tasks from the queue'],
+  bits: ['math-binary-representation', 'Wrap around a circle of bit patterns']
 }
 const routes = lesson => [`/math#learn/math-discrete@1/${lesson}`, `/math#math-reading/discrete/${lesson}`]
 
@@ -118,5 +119,15 @@ for (const route of [`/math#learn/math-discrete@1/${lessons.topo[0]}`, `/math#ma
     await expect(figure.locator('.study-readout')).toContainText('Order so far: fetch, compile, docs, test, package, release.')
     await choose(figure, 'Dependencies', 'Add test → fetch')
     await expect(figure.locator('.study-readout')).toContainText('Still waiting: fetch, compile, docs, test, package, release.')
+  })
+}
+
+for (const route of [`/math#learn/math-discrete@1/${lessons.bits[0]}`, `/math#math-reading/discrete/${lessons.bits[0]}`]) {
+  test(`bit-pattern figure at ${route}: 3 + 2 in three bits breaks the signed reading only`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.bits[1])
+    await expect(figure.locator('.study-readout')).toContainText('Unsigned: 3 + 2 = 5, correct.')
+    await expect(figure.locator('.study-readout')).toContainText('101 reads −3: it crossed the signed break.')
+    await slide(figure, 'Add', 5)
+    await expect(figure.locator('.study-readout')).toContainText('000 reads 0: it wrapped past 0.')
   })
 }

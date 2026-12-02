@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 32)
+  assert.equal(runs, 34)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
@@ -488,4 +488,72 @@ test('eigenvector, least-squares, accumulation and Newton exercises reject a pla
     assert.ok(run(wrong(entry.solution), entry.tests).results?.some(row => !row.ok), id + ' wrong')
     assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), id + ' starter')
   }
+})
+
+// Independent readings: build the low bits one at a time, and weight the leading bit −2ʷ⁻¹.
+const lowBits = (x, width) => Array.from({ length: width }, (_, i) => Math.floor(x / 2 ** (width - 1 - i)) & 1)
+const unsignedOf = bits => bits.reduce((total, bit) => total * 2 + bit, 0)
+const signedOf = bits => bits.reduce((total, bit, i) => total + bit * (i === 0 ? -(2 ** (bits.length - 1)) : 2 ** (bits.length - 1 - i)), 0)
+
+test('the binary chapter agrees with independent bit readings', () => {
+  const chapter = mathBooks.discrete.chapters.find(entry => entry.id === 'math-binary-representation')
+  assert.deepEqual(chapter.parts.map(part => part.id), ['place-value', 'fixed-width', 'twos-complement', 'overflow'])
+  const discreteChapters = mathBooks.discrete.chapters.map(entry => entry.id)
+  assert.equal(discreteChapters.at(-1), 'math-halving-probes', 'the supplement stays last')
+  const table = chapter.parts.find(part => part.id === 'twos-complement').table
+  for (const [pattern, unsigned, signed] of table.rows) {
+    const bits = [...pattern].map(Number)
+    assert.equal(String(unsignedOf(bits)), unsigned)
+    assert.equal(String(signedOf(bits)).replace('-', '−'), signed)
+  }
+  const widths = chapter.parts.find(part => part.id === 'fixed-width').table.rows
+  for (const [width, , range, signedRange] of widths.slice(0, 3)) {
+    const n = Number(width)
+    assert.equal(range, '0 to ' + (2 ** n - 1).toLocaleString('en-US'))
+    assert.equal(signedRange, '−' + (2 ** (n - 1)).toLocaleString('en-US') + ' to ' + (2 ** (n - 1) - 1).toLocaleString('en-US'))
+  }
+  // 2³² ms is about 49.7 days.
+  assert.equal(Math.round(2 ** 32 / 1000 / 86400 * 10) / 10, 49.7)
+  const block = strands[2].blocks.find(entry => entry.id === 'math-binary-representation')
+  for (const [x, mod256, pattern, unsigned, signed] of block.teaching.rows) {
+    const value = Number(x.replace('−', '-'))
+    const bits = lowBits(((value % 256) + 256) % 256, 8)
+    assert.equal(pattern, bits.slice(0, 4).join('') + ' ' + bits.slice(4).join(''))
+    assert.equal(String(unsignedOf(bits)), unsigned)
+    assert.equal(String(unsignedOf(bits)), mod256)
+    assert.equal(String(signedOf(bits)).replace('-', '−'), signed)
+  }
+})
+
+test('the fixed-width exercise accepts an alternative and rejects plausible mistakes', async () => {
+  const run = await runPython
+  const entry = tracks.math.bank.find(task => task.id === 'math-book-discrete-fixed-width')
+  assert.ok(entry?.optional && entry.kind === 'independent')
+  assert.equal(entry.objective, 'math-binary-representation')
+  assert.equal(mathBooks.discrete.chapters.find(c => c.id === 'math-binary-representation').practice, entry.id)
+  for (const { args: [x, width], want, label } of entry.tests) {
+    const bits = lowBits(((x % 2 ** width) + 2 ** width) % 2 ** width, width)
+    assert.deepEqual(want, [unsignedOf(bits), signedOf(bits)], label)
+  }
+  const alternative = [
+    'def store(x, width):',
+    '    bits = []',
+    '    u = x % (1 << width)',
+    '    for _ in range(width):',
+    '        bits.append(u % 2)',
+    '        u //= 2',
+    '    bits.reverse()',
+    '    unsigned = 0',
+    '    for b in bits:',
+    '        unsigned = unsigned * 2 + b',
+    '    return [unsigned, unsigned - bits[0] * 2 ** width]',
+  ].join('\n')
+  const mistakes = {
+    'sign taken from x, not the stored pattern': 'def store(x, width):\n    u = x % 2 ** width\n    return [u, u - 2 ** width if x < 0 else u]',
+    'leading bit tested with > instead of >=': 'def store(x, width):\n    u = x % 2 ** width\n    return [u, u - 2 ** width if u > 2 ** (width - 1) else u]',
+    'no wrap for large x': 'def store(x, width):\n    u = x if x >= 0 else x % 2 ** width\n    return [u, u - 2 ** width if u >= 2 ** (width - 1) else u]',
+  }
+  for (const answer of [entry.solution, alternative]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), 'accepted')
+  for (const [name, answer] of Object.entries(mistakes)) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), 'rejects: ' + name)
+  assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), 'starter')
 })

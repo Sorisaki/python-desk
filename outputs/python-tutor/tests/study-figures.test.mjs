@@ -344,3 +344,39 @@ test('eigenvector, best-fit, running-total and root-finding figures agree with i
   assert.match(mathFigures.newton.draw({ method: 1, start: 1, steps: 3 }).result, /not a bracket/)
   assert.match(mathFigures.accumulate.draw({ preset: 1, t: 3 }).result, /rate is zero/)
 })
+
+test('the bit-pattern figure agrees with a counter that steps and wraps one at a time', async () => {
+  const { bitsTrace, mathFigures: catalog } = await import('../public/math-figures.mjs')
+  for (let width = 2; width <= 4; width++) {
+    const m = 2 ** width
+    const signedOf = u => u - (u >= m / 2 ? m : 0)
+    for (let x = -8; x <= 15; x++) {
+      // Store by stepping up from 0 or down from 0, one pattern at a time.
+      let start = 0
+      for (let i = 0; i < Math.abs(x); i++) start = x > 0 ? (start === m - 1 ? 0 : start + 1) : (start === 0 ? m - 1 : start - 1)
+      for (let add = 0; add <= 15; add++) {
+        let end = start, wrappedU = false, wrappedS = false
+        for (let i = 0; i < add; i++) {
+          if (end === m - 1) wrappedU = true
+          if (end === m / 2 - 1) wrappedS = true
+          end = end === m - 1 ? 0 : end + 1
+        }
+        const t = bitsTrace(width, x, add)
+        assert.equal(t.start, start)
+        assert.equal(t.end, end)
+        assert.equal(t.startBits.length, width)
+        assert.equal(parseInt(t.endBits, 2), end)
+        assert.equal(t.signedEnd, signedOf(end))
+        assert.equal(t.unsignedWrap, wrappedU, width + ' ' + x + ' ' + add)
+        assert.equal(t.signedWrap, wrappedS, width + ' ' + x + ' ' + add)
+        assert.equal(t.fits, x >= -m / 2 && x < m)
+      }
+    }
+  }
+  const figure = catalog.bits
+  assert.deepEqual(figure.places, { lesson: ['math-binary-representation'], parts: ['overflow'] })
+  assert.deepEqual(controlList(figure).map(c => c.key), ['width', 'x', 'add'])
+  assert.match(figure.draw({ width: 3, x: 3, add: 2 }).result, /101 reads −3: it crossed the signed break/)
+  assert.match(figure.draw({ width: 2, x: 9, add: 0 }).result, /9 does not fit in 2 bits/)
+  assert.match(lessonFigures('math-binary-representation'), /data-study-figure="bits"/)
+})

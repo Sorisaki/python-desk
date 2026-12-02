@@ -436,6 +436,29 @@ export const topoPractice = { ...codingTask('math-book-discrete-topo-order', ski
   ['Count incoming edges for every vertex, including names that only occur in successor lists.', 'Keep a collection of zero in-degree vertices and take its smallest name at each step. Compare the final order length with the number of vertices.'],
   'The lesson queue takes the oldest ready task. This exercise asks you to compare all currently ready names before each choice.'), optional: true }
 
+export const fixedWidthPractice = { ...codingTask('math-book-discrete-fixed-width', skill, 'math-binary-representation', 'independent',
+  'Store a number in a fixed number of bits',
+  'A machine stores whole numbers in width bits and drops any higher bits. Implement store(x, width) for a whole number x, possibly negative, and width ≥ 1. Return a list [u, s]: u is the unsigned reading of the stored pattern, and s is the same pattern read in two’s complement.',
+  'def store(x, width):\n    pass',
+  [
+    'def store(x, width):',
+    '    u = x % 2 ** width',
+    '    s = u - 2 ** width if u >= 2 ** (width - 1) else u',
+    '    return [u, s]',
+  ].join('\n'),
+  [
+    ['store', [5, 8], [5, 5], 'A small number in a byte', 'The leading bit is 0, so both readings agree.'],
+    ['store', [-1, 8], [255, -1], 'Minus one in a byte', 'All eight bits are 1. Unsigned that is 255; signed it is 255 − 256.'],
+    ['store', [128, 8], [128, -128], 'One past the signed maximum', '128 fits unsigned, but its leading bit is 1, so the signed reading is 128 − 256.'],
+    ['store', [260, 8], [4, 4], 'Unsigned wrap-around', 'Only 260 mod 256 = 4 is kept.'],
+    ['store', [-129, 8], [127, 127], 'Below the signed minimum', '−129 mod 256 is 127, whose leading bit is 0.'],
+    ['store', [7, 3], [7, -1], 'Three bits, all ones', '7 is 111. Signed, it is 7 − 8.'],
+    ['store', [1, 1], [1, -1], 'A single bit', 'With one bit the leading bit is the only bit, so 1 reads as 1 − 2.'],
+    ['store', [65535, 16], [65535, -1], 'Sixteen ones', 'The same rule works at any width.'],
+  ],
+  ['Keep only the low bits first: x % 2 ** width is the unsigned reading, already between 0 and 2ʷ − 1.', 'The leading bit is 1 exactly when u ≥ 2ʷ⁻¹. Then subtract 2ʷ for the signed reading.'],
+  'Testing x < 0 instead of the stored pattern gives 128 a signed reading of 128 in 8 bits. The sign comes from the leading bit of the stored pattern, not from x.'), optional: true }
+
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
   intro: 'Use induction to prove how many probes a halving search can need, and compare that growth with a scan.',
@@ -812,9 +835,82 @@ const topoChapter = {
   practice: 'math-book-discrete-topo-order',
 }
 
+const dis = (title, page) => ['Dive into Systems · ' + title, 'https://diveintosystems.org/book/C4-Binary/' + page + '.html']
+
+const binaryChapter = {
+  id: 'math-binary-representation', title: 'Write numbers in binary and in a fixed number of bits', lesson: 'math-binary-representation',
+  intro: 'Read and write numbers in binary and hexadecimal, see why a fixed number of bits makes arithmetic wrap around, and store negative numbers in two’s complement.',
+  before: 'Read Calculate with remainders first. Fixed-width arithmetic is arithmetic modulo 2ⁿ, and Python’s % gives the remainders used here.',
+  parts: [
+    {
+      id: 'place-value', title: 'Read and write place value in base 2 and 16',
+      prose: [
+        'In base 2 the places are worth 1, 2, 4, 8, 16, …, and each digit is 0 or 1. To write a number in binary, divide by 2 and keep the remainder: that is the last bit. Divide the quotient by 2 again for the next bit, and stop at 0. The remainders come out from the right-hand end, so the function below puts each new one in front.',
+        'Hexadecimal, base 16, is shorthand for bits. Since 16 = 2⁴, each hex digit stands for exactly four bits: 0 is 0000, 9 is 1001, a is 1010 and f is 1111. So 0x2a is 0010 1010, which is 2 × 16 + 10 = 42. Programmers write bytes as two hex digits because it is shorter than eight bits and converts digit by digit.',
+      ],
+      example: {
+        code: ['def to_binary(n):', "    digits = ''", '    while n > 0:', '        n, r = divmod(n, 2)', '        digits = str(r) + digits', "    return digits or '0'", '', 'for n in [13, 42, 255, 0]:', '    print(n, to_binary(n), to_binary(n) == bin(n)[2:])'].join('\n'),
+        observed: '13 1101 True\n42 101010 True\n255 11111111 True\n0 0 True',
+        label: 'Write numbers in binary by repeated division',
+      },
+      check: { prompt: 'What is 0x2a in decimal?', choices: ['42', '24', '210'], correct: 0,
+        explain: 'The 2 is in the sixteens place and a means 10, so 2 × 16 + 10 = 42.' },
+      questions: [['Why does the loop stop when n reaches 0, and why does it return "0" for an input of 0?', 'Once the quotient is 0 every further bit would be a leading 0, which changes nothing. An input of 0 never enters the loop, so the empty string needs a special case: 0 is written with one digit.']],
+      source: dis('Converting between bases', 'conversion')
+    },
+    {
+      id: 'fixed-width', title: 'Count what a fixed number of bits can hold',
+      prose: [
+        'n bits have 2ⁿ patterns, so an unsigned n-bit value runs from 0 to 2ⁿ − 1. Hardware and languages such as C use a few standard widths. When a result is too large, only the low n bits are kept, so the stored value is the result mod 2ⁿ.',
+        'The wrap is silent. A 32-bit counter of milliseconds since a machine started holds at most 2³² − 1, about 4.29 billion, so it returns to 0 after about 49.7 days. Systems with that bug have stopped after running for seven weeks.',
+      ],
+      table: { caption: 'Common widths and their ranges', columns: ['Bits', 'Patterns', 'Unsigned range', 'Two’s complement range'],
+        rows: [['8', '256', '0 to 255', '−128 to 127'], ['16', '65,536', '0 to 65,535', '−32,768 to 32,767'], ['32', '4,294,967,296', '0 to 4,294,967,295', '−2,147,483,648 to 2,147,483,647'], ['64', 'about 1.8 × 10¹⁹', '0 to 2⁶⁴ − 1', '−2⁶³ to 2⁶³ − 1']] },
+      check: { prompt: 'A 16-bit unsigned value holds 65,535 and 1 is added. What does it hold?', choices: ['0', '65,536', '−1'], correct: 0,
+        explain: '65,536 = 2¹⁶ needs a seventeenth bit. Only the low 16 bits are kept, and they are all 0.' },
+      questions: [['Why does every extra bit double the range rather than add to it?', 'Each existing pattern can be extended with a 0 or a 1 in the new place, so the number of patterns doubles. This is the product rule: n independent two-way choices give 2ⁿ patterns.']],
+      source: dis('Number bases and unsigned integers', 'bases')
+    },
+    {
+      id: 'twos-complement', title: 'Store negative numbers in two’s complement',
+      prose: [
+        'Two’s complement keeps the patterns of 0 and the small positive numbers, and gives the patterns with a leading 1 to the negatives. A pattern with leading bit 1 means its unsigned value minus 2ⁿ. In 3 bits that gives the table below: 011 is 3, the largest, and 100 is −4, the smallest.',
+        'The pattern for −x is the pattern for 2ⁿ − x. A quick way to find it by hand is to flip every bit of x and add 1, because flipping gives 2ⁿ − 1 − x. The program checks the shortcut against Python’s −x % 256 for four values. For 128 the shortcut returns 128’s own pattern: −128 has no positive partner in 8 bits.',
+      ],
+      table: { caption: 'Every 3-bit pattern read both ways', columns: ['Pattern', 'Unsigned', 'Two’s complement'],
+        rows: [['000', '0', '0'], ['001', '1', '1'], ['010', '2', '2'], ['011', '3', '3'], ['100', '4', '−4'], ['101', '5', '−3'], ['110', '6', '−2'], ['111', '7', '−1']] },
+      example: {
+        code: ['def flip_add_one(bits):', "    flipped = ''.join('1' if b == '0' else '0' for b in bits)", "    return format((int(flipped, 2) + 1) % 2 ** len(bits), '0' + str(len(bits)) + 'b')", '', 'for x in [1, 5, 100, 128]:', "    bits = format(x, '08b')", "    print(x, bits, flip_add_one(bits), format(-x % 256, '08b'))"].join('\n'),
+        observed: '1 00000001 11111111 11111111\n5 00000101 11111011 11111011\n100 01100100 10011100 10011100\n128 10000000 10000000 10000000',
+        label: 'Negate by flipping the bits and adding one',
+      },
+      check: { prompt: 'In 8-bit two’s complement, what number does 1000 0001 stand for?', choices: ['−127', '−1', '129'], correct: 0,
+        explain: 'Its unsigned value is 129 and its leading bit is 1, so it means 129 − 256 = −127. −1 is 1111 1111.' },
+      questions: [['Why is there one more negative number than positive in two’s complement?', 'Half the 2ⁿ patterns have a leading 1, and all of them are negative. The other half have a leading 0 and include 0 itself, which leaves only 2ⁿ⁻¹ − 1 positive values.']],
+      source: dis('Signed binary integers', 'signed')
+    },
+    {
+      id: 'overflow', title: 'See where each reading wraps',
+      prose: [
+        'Picture the 2ⁿ patterns around a clock, as remainders modulo 2ⁿ. Adding moves clockwise, and the adder does not care which reading you use. Unsigned values have their break between 2ⁿ − 1 and 0. Signed values have it on the opposite side, between the largest positive and the most negative value. An answer is wrong only when the move crosses the break of the reading you are using.',
+        'Languages handle the break differently. Python integers never overflow. C defines unsigned arithmetic as wrapping modulo 2ⁿ, but overflow of a signed integer is undefined behaviour: the compiler may assume it never happens, so a check written after the overflow can be removed. Test the values on each side of a break before trusting fixed-width code.',
+      ],
+      margin: {
+        title: 'Unsigned wraps, signed overflow is undefined in C',
+        text: 'The C standard says unsigned arithmetic is reduced modulo 2ⁿ and cannot overflow, while a signed result outside the type’s range is undefined behaviour. Dive into Systems describes both readings as positions on one circle, with the signed break at the other end of the number space from the unsigned one.',
+        source: dis('Overflow', 'overflow')
+      },
+      check: { prompt: 'In 8 bits, 100 + 100 is computed. Which reading gives a wrong answer?', choices: ['Only the signed reading', 'Only the unsigned reading', 'Both readings'], correct: 0,
+        explain: '200 fits the unsigned range 0 to 255, so unsigned is right. Its pattern 1100 1000 has leading bit 1, so the signed reading is 200 − 256 = −56, which crosses the break between 127 and −128.' },
+      questions: [['A program computes the midpoint of two 8-bit unsigned indexes, lo = 200 and hi = 250, as (lo + hi) // 2. What does it get, and how can it be rewritten?', 'lo + hi = 450 wraps to 194, so the midpoint comes out as 97, outside the range. lo + (hi − lo) // 2 = 200 + 25 = 225 never exceeds hi, so it cannot wrap.']]
+    },
+  ],
+  practice: fixedWidthPractice.id,
+}
+
 export const discreteBook = {
   title: 'Discrete Mathematics',
-  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs and orderings.',
+  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs, orderings and binary numbers.',
   start: 'Start with statements that are true or false. Every question can be worked on paper, and the Python examples are optional.',
-  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, growth]
+  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, binaryChapter, growth]
 }
