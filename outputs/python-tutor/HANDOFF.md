@@ -35,9 +35,25 @@ The C++ bridge unit (`cpp-bridge-unit`) grew from one chapter to two ([issue #24
 | `records-tally` | `totals[label] += minutes` and picking a leader with an alphabetical tie-break | delayed `cpp-tallies-totals`, transfer `cpp-tallies-busiest` |
 
 - **Identity.** The first bridge chapter, its tasks and quiz are unchanged. The unit keeps version 1 and gains the new skill as a second member, so a learner who finished the bridge now sees one unfinished chapter. Every new task has an `objective` that resolves to its block; the chapter quiz has five items, one of them coding (`q-tallies-sum`), and covers all three blocks.
-- **Wiring.** [bridges.mjs](public/bridges.mjs) adds the member, [tracks.mjs](public/tracks.mjs) passes the bridge as a list of chapters and adds the bank and skill, and [start.mjs](start.mjs) serves the new module. The Roadmap locator count went from 316 to 324 Practice entries.
+- **Wiring.** [bridges.mjs](public/bridges.mjs) adds the member, [tracks.mjs](public/tracks.mjs) passes the bridge as a list of chapters and adds the bank and skill, and [start.mjs](start.mjs) serves the new module. The eight tasks raise the Roadmap locator count by 8 (320 to 328 after the Discrete Mathematics merge).
 
 Checks run in a Linux cloud container with Node 22 against the bundled Clang/WASI engine: [cpp-bridge-tallies.test.mjs](tests/cpp-bridge-tallies.test.mjs) runs every example and checkpoint, the quiz, and each coding task's reference, a different correct solution, its starter and a plausible mistake, and confirms that `counts[label]` on the const map is a compile error. Not yet done: the chapter in a real browser on the owner's PC.
+
+### Discrete Mathematics lessons 6 to 9 · 2026-12-02
+
+Discrete Mathematics grew from five to nine lesson blocks (issue #16, built on the Maths 4 and 5 work). Each new block has prose, a runnable example with observed output, a checkpoint with feedback for both wrong choices, a predict/trace table and reflection, a companion textbook chapter with an investigation, an interactive figure registered through `places`, and one optional independent textbook task with an `objective`. Its textbook now has ten chapters, with the halving-probes supplement still last.
+
+| Block | Idea | Figure | Practice |
+| --- | --- | --- | --- |
+| `math-combinations` | C(n, k) by dividing out orderings, symmetry, Pascal's rule, row sums 2ⁿ | **Build Pascal's triangle from two parents** | `math-book-discrete-choose` |
+| `math-modular` | Quotient and remainder, Python versus C++ `%` on negatives, reducing early, ISBN-10 check digits, pigeonhole | **Step around a clock of remainders** (visits m / gcd(m, step) positions) | `math-book-discrete-check-digit` |
+| `math-recurrence` | Tower of Hanoi 2ⁿ − 1 and all-pairs n(n − 1)/2, unrolling, proof by induction, logarithmic, quadratic and exponential growth | **Grow three recurrences side by side** | `math-book-discrete-unroll` |
+| `math-graphs` | Adjacency lists, degree, handshake lemma, breadth-first search and why a stack gives wrong distances | **Search a graph breadth first** | `math-book-discrete-layers` |
+
+- **Order and evidence.** Blocks were appended, so existing IDs, positions, quiz forms and readiness objectives are unchanged. A learner who finished five blocks now sees four unfinished ones. The Roadmap locator count went from 316 to 320 Practice entries.
+- **Sources.** Levin's *Discrete Mathematics: An Open Introduction* sections on binomial coefficients, number theory, recurrence relations and graph definitions (page names read from the book's contents), and the Python language reference on `%`. The cloud proxy refused direct fetches of the Levin pages, so the section pages themselves were not opened.
+- **Checks** (Linux cloud container, Node 22): `node tools/check-content.mjs` passes; full suite `node --test --test-concurrency=1 tests/*.test.mjs` 233/233; `node agent-forum/forum.mjs --check` passes. New tests check the book tables (ordered and unordered counts, subsets by size, the ISBN weighted total and the swapped-digit remainder, recurrence closed forms, adjacency symmetry and degree total), each new practice task against its reference, an alternative, a plausible mistake and its starter, and the four figure models against independent oracles (factorial binomials, a set of multiples for the clock, closed forms, unit-weight Bellman–Ford distances). Headless Chromium on a loopback copy showed all four figures in lessons and textbook chapters, in both themes and at 390 px, with no horizontal overflow and no console errors; the graph example ran in the browser runner. Captures: [light](../design-review/discrete-tranche/discrete-new-figures-light.jpg), [dark](../design-review/discrete-tranche/discrete-new-figures-dark.jpg).
+- **Not yet done:** Windows/Edge, keyboard-only and screen-reader passes on the new figures, and a learner trying the new blocks.
 
 ### Roadmap progress at a glance · 2026-12-02
 

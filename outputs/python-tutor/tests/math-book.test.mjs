@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 22)
+  assert.equal(runs, 27)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
@@ -220,6 +220,74 @@ test('new book exercises reject a plausible mistake and accept an alternative', 
   ]) {
     const entry = task(id)
     assert.ok(entry?.optional && entry.kind === 'independent', id)
+    for (const answer of [entry.solution, alt]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), id)
+    assert.notEqual(wrong(entry.solution), entry.solution, id)
+    assert.ok(run(wrong(entry.solution), entry.tests).results?.some(row => !row.ok), id + ' wrong')
+    assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), id + ' starter')
+  }
+})
+
+test('discrete tranche chapters agree with independent calculations', () => {
+  const chapter = id => mathBooks.discrete.chapters.find(entry => entry.id === id)
+  const fact = n => n <= 1 ? 1 : n * fact(n - 1)
+  const comb = (n, k) => k < 0 || k > n ? 0 : fact(n) / (fact(k) * fact(n - k))
+  const num = text => Number(text.replaceAll(',', '').replace('−', '-'))
+  for (const [k, ordered, orders, groups] of chapter('math-combinations').parts[0].table.rows) {
+    assert.equal(num(ordered), fact(5) / fact(5 - k), 'ordered ' + k)
+    assert.equal(num(orders), fact(Number(k)))
+    assert.equal(num(groups), comb(5, Number(k)))
+    assert.equal(num(ordered) / num(orders), num(groups))
+  }
+  const sizes = chapter('math-combinations').parts.find(part => part.id === 'subsets-by-size').table.rows
+  for (const [size, subsets, count] of sizes) {
+    assert.equal(num(count), comb(4, Number(size)))
+    if (size !== '0') assert.equal(subsets.split(', ').length, num(count))
+  }
+  const isbn = chapter('math-modular').parts.find(part => part.id === 'check-digits').table.rows
+  let total = 0
+  for (const [digit, weight, product] of isbn.slice(0, -1)) { assert.equal(num(product), num(digit) * num(weight)); total += num(product) }
+  assert.deepEqual(isbn.slice(0, -1).map(row => row[0]).join(''), '0306406152')
+  assert.deepEqual(isbn.slice(0, -1).map(row => num(row[1])), [10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+  assert.equal(isbn.at(-1)[2], total + ' = ' + total / 11 + ' × 11')
+  const swapped = [0, 0, 3, 6, 4, 0, 6, 1, 5, 2].reduce((sum, d, i) => sum + (10 - i) * d, 0)
+  assert.equal(swapped, 129); assert.equal(swapped % 11, 8)
+  const closed = { '5 + 4n': n => 5 + 4 * n, '2 × 3ⁿ': n => 2 * 3 ** n, '2ⁿ − 1': n => 2 ** n - 1, 'n(n − 1)/2': n => n * (n - 1) / 2 }
+  for (const [rule, terms, form] of chapter('math-recurrence').parts[0].table.rows) {
+    const offset = rule.startsWith('a₀') ? 0 : 1
+    assert.deepEqual(terms.split(', ').map(Number), [0, 1, 2, 3, 4].map(i => closed[form](i + offset)), rule)
+  }
+  for (const [n, probes, pairs, moves] of chapter('math-recurrence').parts.find(part => part.id === 'compare-recurrences').table.rows) {
+    const size = num(n)
+    assert.equal(num(probes), size.toString(2).length)
+    assert.equal(num(pairs), size * (size - 1) / 2)
+    assert.equal(num(moves), 2 ** size - 1)
+  }
+  const graph = chapter('math-graphs').parts[0].table.rows
+  const edges = new Set()
+  for (const [vertex, neighbours, degree] of graph) {
+    const list = neighbours.split(', ')
+    assert.equal(list.length, num(degree))
+    for (const w of list) {
+      assert.ok(graph.find(row => row[0] === w)[1].split(', ').includes(vertex), vertex + '–' + w + ' is listed both ways')
+      edges.add([vertex, w].sort().join(''))
+    }
+  }
+  assert.equal(edges.size, 6)
+  assert.equal(graph.reduce((sum, row) => sum + num(row[2]), 0), 2 * edges.size)
+  assert.equal(graph.filter(row => num(row[2]) % 2).map(row => row[0]).join(''), 'DEFG')
+})
+
+test('discrete tranche exercises reject a plausible mistake and accept an alternative', async () => {
+  const run = await runPython
+  const task = id => tracks.math.bank.find(entry => entry.id === id)
+  for (const [id, alt, wrong] of [
+    ['math-book-discrete-choose', 'def choose(n, k):\n    if not 0 <= k <= n:\n        return 0\n    row = [1]\n    for _ in range(n):\n        row = [1] + [row[i] + row[i + 1] for i in range(len(row) - 1)] + [1]\n    return row[k]', s => s.replace(' // i', '')],
+    ['math-book-discrete-check-digit', 'def check_digit(first9):\n    total = sum((i + 1) * int(d) for i, d in enumerate(first9))\n    value = total % 11\n    return "X" if value == 10 else str(value)', s => s.replace('(-total) % 11', 'total % 11')],
+    ['math-book-discrete-unroll', 'def unroll(a0, r, d, n):\n    if n == 0:\n        return [a0]\n    before = unroll(a0, r, d, n - 1)\n    return before + [r * before[-1] + d]', s => s.replace('range(n)', 'range(n - 1)')],
+    ['math-book-discrete-layers', 'def layers(adj, start):\n    out, seen, frontier = [], {start}, [start]\n    while frontier:\n        out.append(sorted(frontier))\n        nxt = []\n        for v in frontier:\n            for w in adj.get(v, []):\n                if w not in seen:\n                    seen.add(w)\n                    nxt.append(w)\n        frontier = nxt\n    return out', s => s.replace('queue.pop(0)', 'queue.pop()')],
+  ]) {
+    const entry = task(id)
+    assert.ok(entry?.optional && entry.kind === 'independent' && entry.objective, id)
     for (const answer of [entry.solution, alt]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), id)
     assert.notEqual(wrong(entry.solution), entry.solution, id)
     assert.ok(run(wrong(entry.solution), entry.tests).results?.some(row => !row.ok), id + ' wrong')
