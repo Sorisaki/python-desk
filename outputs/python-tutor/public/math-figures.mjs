@@ -292,8 +292,8 @@ function fitLine(c, m) {
 }
 function fitFigure(s) {
   const points = fitSets[s.set][1], t = fitTrace(points, s.c, s.m), best = bestFit(points), least = fitTrace(points, best.c, best.m).squares
-  const frame = line(46, 18, 46, 196, 'study-axis') + line(46, fy(0), 306, fy(0), 'study-axis') +
-    [0, 1, 2, 3, 4].map(x => line(fx(x), fy(0), fx(x), fy(0) + 5, 'study-axis') + label(fx(x), fy(0) + 17, x)).join('') +
+  const frame = line(46, 18, 46, 196, 'study-axis') + line(46, 196, 306, 196, 'study-axis') + line(46, fy(0), 306, fy(0), 'study-grid') +
+    [0, 1, 2, 3, 4].map(x => line(fx(x), 196, fx(x), 201, 'study-axis') + label(fx(x), 213, x)).join('') +
     [0, 2, 4, 6, 8].map(y => line(41, fy(y), 46, fy(y), 'study-axis') + label(37, fy(y) + 4, y, 'end')).join('') + label(306, 226, 'x', 'end') + label(8, 12, 'y', 'start')
   const legs = points.map(([x, y]) => line(fx(x), fy(keepIn(y)), fx(x), fy(keepIn(s.c + s.m * x)), 'study-leg')).join('')
   const plot = svg(320, 230, 'Readings ' + points.map(pair).join(', ') + ' with the line ' + lineName(s.c, s.m) + ' and its residuals', frame + fitLine(s.c, s.m) + legs + points.map(([x, y]) => dot(fx(x), fy(y))).join(''))
@@ -324,12 +324,12 @@ function accumulateFigure(s) {
   const half = Math.min(0.5, (total.high - total.low) / 4 / Math.max(Math.abs(r.v), 1e-9))
   const frame = [rate, total].map(p => line(46, p.y(p.high), 46, p.y(p.low), 'study-axis') + line(46, p.y(0), 294, p.y(0), 'study-axis')).join('') +
     [0, 1, 2, 3, 4].map(t => line(ax(t), 272, ax(t), 277, 'study-axis') + label(ax(t), 290, t)).join('') +
-    label(8, 14, 'Rate v (m/s)', 'start') + label(8, 160, 'Running total A (m)', 'start') + label(312, 296, 'Time t (s)', 'end') +
+    label(8, 14, 'Rate v (m/s)', 'start') + label(8, 160, 'Running total A (m)', 'start') + label(312, 310, 'Time t (s)', 'end') +
     [rate, total].map(p => label(40, p.y(p.high) + 4, number(p.high), 'end', 'study-tick') + label(40, p.y(p.low) + 4, number(p.low), 'end', 'study-tick')).join('')
   const body = frame + shade + graph(rate, v) + graph(total, A) + line(ax(s.t), rate.y(v(s.t)), ax(s.t), total.y(A(s.t)), 'study-grid') +
     line(ax(s.t - half), total.y(r.A - r.v * half), ax(s.t + half), total.y(r.A + r.v * half), 'study-tangent') + dot(ax(s.t), rate.y(r.v)) + dot(ax(s.t), total.y(r.A), 'study-new')
   const trend = r.v > 0 ? 'rising at ' + number(r.v) + ' m/s' : r.v < 0 ? 'falling at ' + number(-r.v) + ' m/s' : 'level for a moment: the rate is zero, so the total is at a peak, a dip or a pause'
-  return { plot: svg(320, 300, name + ': shaded area up to t = ' + number(s.t) + ' is ' + number(r.A) + ' m; the running total is ' + trend, body),
+  return { plot: svg(320, 316, name + ': shaded area up to t = ' + number(s.t) + ' is ' + number(r.A) + ' m; the running total is ' + trend, body),
     result: 'Up to t = ' + number(s.t) + ' s the signed area under ' + name + ' is A(' + number(s.t) + ') = ' + number(r.A) + ' m. The running total is ' + trend + (r.v ? ', the height of the rate graph at that moment.' : '.'),
     detail: '<p class="small">Area above the time axis adds to the total and area below it subtracts. The dashed segment on the lower graph has slope v(t).</p>' }
 }
@@ -350,8 +350,8 @@ export function bisectTrace(lo, hi, n) {
 const small = n => n >= 0.001 ? String(Number(n.toPrecision(3))) : n === 0 ? '0' : n.toExponential(1).replace('-', '−')
 const nx = t => 46 + 62 * t, ny = y => 196 - (y + 3) * 178 / 17
 function newtonFigure(s) {
-  const frame = line(46, 18, 46, 196, 'study-axis') + line(46, ny(0), 306, ny(0), 'study-axis') +
-    [0, 1, 2, 3, 4].map(t => line(nx(t), ny(0), nx(t), ny(0) + 5, 'study-axis') + label(nx(t), ny(0) + 17, t)).join('') +
+  const frame = line(46, 18, 46, 196, 'study-axis') + line(46, 196, 306, 196, 'study-axis') + line(46, ny(0), 306, ny(0), 'study-axis') +
+    [0, 1, 2, 3, 4].map(t => line(nx(t), 196, nx(t), 201, 'study-axis') + label(nx(t), 213, t)).join('') +
     [-2, 0, 4, 8, 12].map(y => line(41, ny(y), 46, ny(y), 'study-axis') + label(37, ny(y) + 4, number(y), 'end')).join('') +
     label(306, 226, 't', 'end') + label(8, 12, 'f(t) = t² − 2', 'start') + path(Array.from({ length: 41 }, (_, i) => [nx(i / 10), ny(rootF(i / 10))]), 'study-curve')
   const root = Math.SQRT2
@@ -658,7 +658,7 @@ export const mathFigures = {
     places: { lesson: ['math-euler-steps'], parts: ['euler-by-hand'] } },
   eigen: { title: 'Find the arrows a matrix only stretches', prompt: 'Pick a rule and an input. Predict whether Av stays on the line through v before looking, then hunt for every input that does. Which rule has no such input at all?',
     controls: [choice('preset', 'Rule A', eigenPresets.map(([n]) => n)), group('Input v', [slider('x', 'x', -2, 2, 1), slider('y', 'y', -2, 2, 0)])],
-    draw: eigenFigure, key: 'Thin arrow: input v. Heavy arrow: output Av. Dashed lines: the directions A keeps, one for each real eigenvalue. Both axes use the same scale.',
+    draw: eigenFigure, key: 'Thin arrow: input v. Heavy arrow: output Av. Dotted lines: the directions A keeps, one for each real eigenvalue. Both axes use the same scale.',
     places: { lesson: ['math-eigen-directions'], parts: ['stretch-not-turn'] } },
   fit: { title: 'Find the line that misses the readings least', prompt: 'Start from the flat line. Predict which way to tilt it, then move c and m to make the sum of squared residuals as small as you can. What do the residuals add to when you get there?',
     controls: [choice('set', 'Readings', fitSets.map(([n]) => n)), slider('c', 'Intercept c', -1, 2, 2, 0.25), slider('m', 'Slope m', -1, 3, 0, 0.25)],
@@ -669,7 +669,7 @@ export const mathFigures = {
     draw: accumulateFigure, key: 'Upper graph: the rate, with the area so far shaded. Lower graph: the running total of that area. The dashed segment touching the lower graph has slope equal to the rate at t.',
     places: { lesson: ['math-accumulation-rate'], parts: ['running-total'] } },
   newton: { title: 'Halve a bracket or follow tangent lines', prompt: 'Choose a method and a start. Predict the next guess or bracket before adding a step. How many steps does each method need to look settled at this scale?',
-    controls: [choice('method', 'Method', ['Newton from the start', 'Bisection on [0, start]']), slider('start', 'Start (s)', 0.5, 4, 4, 0.5), slider('steps', 'Steps', 0, 5, 1)],
+    controls: [choice('method', 'Method', ['Newton from the start', 'Bisection on [0, start]']), slider('start', 'Start t₀', 0.5, 4, 4, 0.5), slider('steps', 'Steps', 0, 5, 1)],
     draw: newtonFigure, key: 'Solid curve: f(t) = t² − 2, which crosses zero at √2. Newton: dashed tangent lines lead from each guess to the next. Bisection: the heavy segment is the bracket that still contains the root.',
     places: { lesson: ['math-newton-roots'], parts: ['tangent-step'] } },
   tree: { title: 'Count the leaves of a choice tree', prompt: 'Predict the number of leaves before changing a stage. What happens to the count when one stage has a single choice?',

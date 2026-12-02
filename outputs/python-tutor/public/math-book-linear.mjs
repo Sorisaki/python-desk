@@ -499,7 +499,7 @@ const fitChapter = {
         'xs = [0, 1, 2]', 'ys = [0, 3, 3]', 'm = dot(xs, ys) / dot(xs, xs)', 'residual = [y - m * x for x, y in zip(xs, ys)]',
         'print(m, [round(r, 6) for r in residual], round(dot(xs, residual), 9) == 0)', 'for other in [1.5, 2, m]:',
         '    miss = [y - other * x for x, y in zip(xs, ys)]', '    print(other, round(dot(miss, miss), 6))'].join('\n'),
-        observed: '1.8 [0.0, 1.2, -0.6] True\n1.5 2.25\n2 2.0\n1.8 1.8', label: 'Project and compare three slopes' },
+        observed: '1.8 [0.0, 1.2, -0.6] True\n1.5 2.25\n2 2\n1.8 1.8', label: 'Project and compare three slopes' },
       questions: [
         ['The slope through the origin is 1.8, but the full fit has slope 1.5. Why do they differ?', 'The full fit also has an intercept column. Its residual must be perpendicular to both columns, and allowing c = 0.5 lets the line drop at x = 0 and so tilt less.'],
         ['What is the projection of y onto x if y is already a multiple of x, say y = 2x?', 'm = (x · 2x) ÷ (x · x) = 2, and the residual is zero. Projection leaves anything already reachable where it is.']
