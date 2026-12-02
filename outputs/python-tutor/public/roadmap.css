@@ -415,3 +415,43 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
   .atlas-beacon { stroke: Highlight; animation: none; }
   .atlas-rail li { border-color: CanvasText; }
 }
+
+/* Walnut desk (see the Walnut desk block in style.css) ------------------------------------------------------
+   The constellation is a star chart framed in walnut, and the current course, view, unit and lesson share the
+   rail's walnut backing. The rest of this block is chart polish: labels lose the link underline that SVG
+   inherited from page links, taught stars glow faintly so "taught" and "planned" separate at Fit, and the
+   chart's edge darkens slightly so the frame reads as depth rather than a border. */
+.atlas-shell {
+  border: .4rem solid transparent; border-radius: .95rem;
+  background-image: linear-gradient(var(--atlas-base), var(--atlas-base)), var(--walnut-grain-h);
+  background-origin: border-box; background-clip: padding-box, border-box, border-box, border-box;
+  box-shadow: 0 0 0 1px var(--walnut-deep), 0 18px 46px #17191b33;
+}
+.atlas-toolbar { border-radius: .55rem .55rem 0 0; }
+.atlas-inspector { border-radius: 0 0 .55rem 0; }
+.atlas-lesson-map { border-radius: 0 0 .55rem .55rem; }
+.atlas-toolbar nav a[aria-current],
+.atlas-rail li:has(.atlas-rail-name[aria-current]) { background: var(--walnut-here); border-color: var(--walnut-light); }
+.atlas-rail li:has(.atlas-rail-name[aria-current]) { border-inline-start-color: var(--atlas-node); }
+.atlas-index a[aria-current],
+.atlas-shell .atlas-lesson-blocks a:is([aria-current], [data-located]) { background: var(--walnut-here); }
+.atlas-shell .atlas-lesson-blocks a[aria-current] .atlas-lesson-marker,
+.atlas-shell .atlas-lesson-blocks a[data-located] .atlas-lesson-marker { background: var(--walnut-here); }
+
+.atlas-svg a { text-decoration: none; }
+.atlas-star:not([data-type="planned"]) .atlas-core { filter: drop-shadow(0 0 3.5px color-mix(in srgb, currentColor 70%, transparent)); }
+.atlas-star[data-orrery] .atlas-core { filter: drop-shadow(0 0 4px #ffe2a8); }
+.atlas-star[aria-current] .atlas-core { filter: drop-shadow(0 0 6px currentColor); }
+.atlas-chart::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  box-shadow: inset 0 0 3.5rem .4rem #050b1270;
+}
+@media (max-width: 33rem) {
+  .atlas-shell { border-width: .28rem; border-radius: .8rem; }
+  .atlas-toolbar { border-radius: .52rem .52rem 0 0; }
+}
+@media (forced-colors: active) {
+  .atlas-shell { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
+  .atlas-chart::after { display: none; }
+  .atlas-star .atlas-core { filter: none; }
+}

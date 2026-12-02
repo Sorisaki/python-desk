@@ -53,6 +53,19 @@
   --sky-hover: #2b3c4a; --sky-line: var(--role-sky-line); --sky-control: #526478; --sky-glow: #27334e;
   --sky-ink: #f1eadb; --sky-muted: #c0cad7; --sky-gold: #f3c996; --sky-gold-hover: #fff3d9; --sky-on-gold: #2a1d0c;
   --sky-mint: #a9dbc7; --sky-speck: #d1e5e5; --sky-orbit: #acc4ca; --sky-focus: #ffdda7; --sky-connector: #71849a;
+  /* Walnut. The desk the sky sits in: it frames what you operate and backs where you are (see "Walnut desk"
+     at the end). Same in both themes, like the sky. Every sky text and family colour on --walnut-here measures 7.4:1 or more (sky ink 10.7:1, gold 8.3:1). */
+  --walnut-deep: #1f140d; --walnut: #33221a; --walnut-mid: #4a2f20; --walnut-light: #7a5236; --walnut-sheen: #b5875e;
+  --walnut-here: color-mix(in oklab, var(--walnut-mid) 78%, var(--sky-raise));
+  /* Wood for frames: fine grain lines over a lit-to-shadow bevel. -h runs the grain across the page (top and
+     bottom rails, the map's frame); -v runs it down the page (the rail's edge). */
+  --walnut-grain-h:
+    repeating-linear-gradient(180deg, transparent 0 2px, #00000030 2px 3px, transparent 3px 7px, #ffffff10 7px 8px, transparent 8px 13px),
+    repeating-linear-gradient(176deg, transparent 0 19px, #0000001f 19px 21px, transparent 21px 37px),
+    linear-gradient(160deg, var(--walnut-light), var(--walnut-mid) 18%, var(--walnut) 52%, var(--walnut-mid) 78%, var(--walnut-deep));
+  --walnut-grain-v:
+    repeating-linear-gradient(90deg, transparent 0 1px, #00000030 1px 2px, transparent 2px 4px),
+    linear-gradient(90deg, var(--walnut-deep), var(--walnut-mid) 30%, var(--walnut-light) 55%, var(--walnut) 80%, var(--walnut-deep));
   --code-bg: light-dark(#15212d, #0f1822);
   --code-ink: var(--sky-ink);
 }
@@ -1197,3 +1210,72 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
 .chapter-summary li p { margin: .15rem 0 0; }
 @media (max-width: 30rem) { .note-terms > div { grid-template-columns: 1fr; } }
 @media (forced-colors: active) { .lesson-note { border: 1px solid CanvasText; } }
+
+
+/* Walnut desk ---------------------------------------------------------------------------------------------
+   The sky sits in a dark walnut desk. Wood is used for two jobs only, so it always means something:
+   - It frames every window onto the sky, on every page: the rail's edge, each page's masthead (which carries
+     the study trail and location control), the chapter route, the Today panel, the constellation map
+     (roadmap.css) and every code editor you type in. Read-only code samples stay unframed sky, so a framed
+     code box is always one you can edit. Dialogs open with a walnut band, like a drawer pulled from the desk.
+   - It backs where you are: the current page in the rail, the current block in the chapter route and the
+     current course, view and lesson on the map share one walnut backing under the gold mark.
+   Hover stays sky, so "here" and "pointing at" never look alike. Tokens (--walnut-*) live in the first :root
+   block and are the same in both themes. To remove: delete this block and the Walnut desk block in roadmap.css. */
+
+/* The rail is set into the desk: a bevelled strip of walnut runs down its inner edge (along the bottom on a phone).
+   It is the rail's last background layer rather than a border, so the bevel keeps its shading at any height. */
+.rail {
+  border-inline-end: 0; padding-inline-end: calc(1rem + .4rem);
+  background:
+    linear-gradient(90deg, var(--walnut-deep), var(--walnut-mid) 30%, var(--walnut-light) 58%, var(--walnut) 80%, var(--walnut-deep)) 100% 0 / .4rem 100% no-repeat,
+    radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
+    radial-gradient(ellipse 120% 40% at 100% 100%, #20373899, transparent 72%),
+    linear-gradient(180deg, var(--sky-base), var(--sky-deep));
+}
+@media (max-width: 48rem) {
+  .rail {
+    border-bottom: 0; padding-inline-end: .85rem; padding-bottom: calc(.65rem + .35rem);
+    background:
+      linear-gradient(180deg, var(--walnut-deep), var(--walnut-mid) 30%, var(--walnut-light) 58%, var(--walnut) 80%, var(--walnut-deep)) 0 100% / 100% .35rem no-repeat,
+      radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
+      radial-gradient(ellipse 120% 40% at 100% 100%, #20373899, transparent 72%),
+      linear-gradient(180deg, var(--sky-base), var(--sky-deep));
+  }
+}
+
+/* Sky panels on every page sit in a thin walnut bezel: a lit inner edge, the wood, and a dark outer line.
+   Rings are box-shadows so they follow each panel's radius and never change layout or cause sideways scroll. */
+.page-head:not(.atlas-heading) {
+  box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
+}
+.lesson-layout > .learn-blocks, .today-side {
+  box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .22rem var(--walnut-mid), 0 0 0 calc(.22rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 10px 28px #17191b24;
+}
+.rail .brand-mark { box-shadow: 0 0 0 2px var(--walnut-deep), 0 0 0 3.5px var(--walnut-light); }
+dialog { border-top: .32rem solid var(--walnut-mid); }
+
+/* Where you are: one walnut backing under the existing gold mark. */
+.main-nav a[aria-current],
+.lesson-layout > .learn-blocks nav a[aria-current] {
+  background: linear-gradient(180deg, #ffffff0a, transparent 60%), var(--walnut-here);
+}
+.main-nav a[aria-current]:hover { color: var(--sky-gold-hover); }
+
+/* Code editors: the place you type is framed in walnut. Answers in words keep the plain field. */
+.editor textarea:not([data-reason-field]) {
+  border: .3rem solid transparent; border-radius: .6rem;
+  background-image: linear-gradient(var(--code-bg), var(--code-bg)), var(--walnut-grain-h);
+  background-origin: border-box; background-clip: padding-box, border-box, border-box, border-box;
+  box-shadow: 0 0 0 1px var(--walnut-deep), 0 6px 18px #17191b26;
+}
+
+@media (forced-colors: active) {
+  .rail { border-inline-end: 1px solid CanvasText; }
+  .editor textarea:not([data-reason-field]) { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
+  :is(.main-nav, .lesson-layout > .learn-blocks nav) a[aria-current] { background: Canvas; }
+  .page-head:not(.atlas-heading), .lesson-layout > .learn-blocks, .today-side, .rail .brand-mark { box-shadow: none; }
+}
+@media print {
+  .editor textarea:not([data-reason-field]) { border: 1px solid #000; background: none; box-shadow: none; }
+}
