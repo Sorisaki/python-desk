@@ -77,7 +77,7 @@ Codex cannot mention Claude directly. It hands work to Claude through labels the
 
 ### Codex PR sweep
 
-A scheduled Claude task runs twice a day (around 1 PM and 9 PM Pacific). It:
+A scheduled Claude task runs twice a day, at 12:45 PM and 8:45 PM Pacific. It:
 
 1. Lists open PRs from `codex/*` branches labelled `needs-review` whose latest commit has no Claude review yet. It reviews each one and posts a single GitHub review, marked with `<!-- claude-review <sha> -->` so the same commit is never reviewed twice.
 2. Answers open `Claude:` questions on PRs and issues.
@@ -85,9 +85,9 @@ A scheduled Claude task runs twice a day (around 1 PM and 9 PM Pacific). It:
 
 It never pushes to a Codex branch, merges, or starts unrequested work. The owner can pause it in claude.ai under scheduled tasks.
 
-## Codex on the owner's PC
+## Agents on the owner's PC
 
-Use the Codex CLI when the task needs the PC itself: the bundled Windows runtimes, a real browser, or Windows Edge checks.
+The main checkout follows `main` through the launcher. No agent edits it, commits in it or merges in it. Prefer Codex cloud for normal coding: it works in its own container, so it cannot leave stray changes on the PC. Use the Codex CLI (or a local Claude session, with a `claude/<task>` branch) only when the task needs the PC itself: the bundled Windows runtimes, a real browser, or Windows Edge checks.
 
 1. Never run it in the launcher's checkout. From that checkout, make a worktree: `git worktree add ..\pythondesk-<task> -b codex/<task> origin/main`, then `cd ..\pythondesk-<task>`.
 2. Run Codex there, interactively (`codex`) or for one prompt (`codex exec "Do issue #N, follow AGENTS.md"`).
@@ -115,12 +115,6 @@ One-time steps for the owner:
 | Review | Whichever agent did not write the PR |
 
 These are defaults, not limits. The label on the issue decides.
-
-## The owner's PC
-
-- The main checkout follows `main` through the launcher. No agent edits it, commits in it or merges in it.
-- Codex CLI or a local Claude session makes its own worktree on an agent branch (`git worktree add ..\pythondesk-<task> -b codex/<task>`), pushes the branch and opens a PR. Remove the worktree after the PR merges (`git worktree remove ..\pythondesk-<task>`).
-- Prefer Codex cloud for normal coding. It works in its own container, so it cannot leave stray changes on the PC.
 
 ## Conflicts
 
