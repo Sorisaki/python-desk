@@ -118,6 +118,22 @@ export async function buildLauncher(dir, app) {
   return true
 }
 
+const launcherFingerprint = files => ['launcher/PythonDesk.cs', 'launcher/python-desk.ico'].map(file => files[file]?.sha ?? '').join(':')
+
+// Rebuilds the launcher when its source differs from the last successful build;
+// a failed build is retried on the next launch even if the release is unchanged.
+async function refreshLauncher(dir, app, files, built, build = buildLauncher) {
+  const wantedBuild = launcherFingerprint(files)
+  if (wantedBuild === built || !files['launcher/PythonDesk.cs']) return built
+  say('Rebuilding the launcher')
+  return await build(dir, app) ? wantedBuild : built
+}
+
+async function writeManifest(file, manifest) {
+  await writeFile(file + '.tmp', JSON.stringify(manifest, null, 1))
+  await rename(file + '.tmp', file)
+}
+
 async function download(url, file, entry) {
   const response = await request(url, { timeout: 600000 })
   if (!response.ok) throw Error('HTTP ' + response.status + ' for ' + url)
@@ -167,7 +183,11 @@ export async function update(dir, options = {}) {
   } catch {
     return { result: 'offline', usable }
   }
-  if (usable && commit === manifest.commit) return { result: 'current', usable, commit, version }
+  if (usable && commit === manifest.commit) {
+    const launcher = await refreshLauncher(dir, app, manifest.files, manifest.launcher, options.buildLauncher)
+    if (launcher !== manifest.launcher) await writeManifest(manifestFile, { ...manifest, launcher })
+    return { result: 'current', usable, commit, version }
+  }
 
   const listing = await request(`${api}/repos/${repo}/git/trees/${commit}:${subdir}?recursive=1`,
     { headers: { Accept: 'application/vnd.github+json', ...auth } })
@@ -213,15 +233,8 @@ export async function update(dir, options = {}) {
   for (const file of removed) await rm(path.join(app, file), { force: true })
   await rm(staging, { recursive: true, force: true })
 
-  const launcherSource = ['launcher/PythonDesk.cs', 'launcher/python-desk.ico'].map(file => files[file]?.sha ?? '').join(':')
-  let launcher = manifest.launcher
-  if (launcherSource !== launcher && files['launcher/PythonDesk.cs']) {
-    say('Rebuilding the launcher')
-    if (await buildLauncher(dir, app)) launcher = launcherSource
-  }
-  const next = { version, commit, etag, launcher, files }
-  await writeFile(manifestFile + '.tmp', JSON.stringify(next, null, 1))
-  await rename(manifestFile + '.tmp', manifestFile)
+  const launcher = await refreshLauncher(dir, app, files, manifest.launcher, options.buildLauncher)
+  await writeManifest(manifestFile, { version, commit, etag, launcher, files })
   return { result: 'updated', usable: true, version, commit, changed: changed.length, removed: removed.length }
 }
 

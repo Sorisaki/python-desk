@@ -162,6 +162,23 @@ test('before any release the branch is installed, and nothing to start is report
   assert.equal(result.version, 'main')
 })
 
+test('a failed launcher build is retried on the next launch of the same release', async t => {
+  const github = await fakeGitHub(t)
+  const dir = await installDir(t)
+  github.publish({ ...v1, 'launcher/PythonDesk.cs': '// launcher\n' }, 'v0.1.1')
+  const manifestFile = path.join(dir, 'manifest.json')
+  let builds = 0
+  await update(dir, { ...github.options, buildLauncher: async () => (++builds, false) })
+  assert.equal(builds, 1)
+  assert.equal(JSON.parse(await readFile(manifestFile, 'utf8')).launcher, undefined)
+  const again = await update(dir, { ...github.options, buildLauncher: async () => (++builds, true) })
+  assert.equal(again.result, 'current')
+  assert.equal(builds, 2)
+  assert.match(JSON.parse(await readFile(manifestFile, 'utf8')).launcher, /^[0-9a-f]{40}:$/)
+  await update(dir, { ...github.options, buildLauncher: async () => (++builds, true) })
+  assert.equal(builds, 2)
+})
+
 test('files already on disk from a bootstrap are kept when they match', async t => {
   const github = await fakeGitHub(t)
   const dir = await installDir(t)
