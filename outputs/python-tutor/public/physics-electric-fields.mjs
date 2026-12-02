@@ -18,7 +18,11 @@ export const electricFieldsUnit = {
   parts: [
     {
       id: charge, title: 'Predict attraction, repulsion, and distance effects',
-      lesson: ['Like signs repel; unlike signs attract. The force is along the line joining the two charges. Use the distance to compute the magnitude and the signs to decide direction.'],
+      lesson: [
+        'Like signs repel; unlike signs attract. The force is along the line joining the two charges. Use the distance to compute the magnitude and the signs to decide direction.',
+        'Predict before reading on. A +1 μC charge and a +4 μC charge are fixed 0.30 m apart. Which one feels the larger force from the other? Where between them could a small third charge sit with zero net electric force on it?',
+        'The two forces form a third-law pair, so they have equal magnitude: (9 × 10⁹)(1 × 10⁻⁶)(4 × 10⁻⁶)/0.30² = 0.40 N on each, pushing them apart. The larger charge does not push harder. For the third charge, the two pushes balance where 1/x² = 4/(0.30 − x)², with x measured from the smaller charge. Taking square roots gives 0.30 − x = 2x, so x = 0.10 m. The balance point sits closer to the smaller charge, because the stronger source must be farther away to be matched. The answer does not depend on the third charge’s sign or size, since both forces on it scale together.'
+      ],
       prose: [
         'Charge is measured in coulombs (C). Ordinary objects can gain or lose electrons, but the net charge of an isolated system stays constant. In a conductor some charges can rearrange over macroscopic distances. Charge in an insulator is comparatively limited in how far it can move. Even a neutral object can be attracted to a charged object after its charge distribution shifts.',
         'For two point charges at rest in vacuum or approximately in air, Coulomb’s law has the same inverse-square distance pattern as gravitation. Use k ≈ 9.0 × 10⁹ N·m²/C². A microcoulomb is 10⁻⁶ C. The pair of forces has equal magnitude and opposite direction, acting on different charges. Fix one charge in place and compare the force after doubling the separation: the magnitude is one-quarter as large.'
@@ -31,7 +35,11 @@ export const electricFieldsUnit = {
     },
     {
       id: field, title: 'Add field vectors before applying a test charge',
-      lesson: ['The electric field points in the direction a tiny positive test charge would be pushed. Add the contributions from the sources first. For a negative test charge, the force reverses.'],
+      lesson: [
+        'The electric field points in the direction a tiny positive test charge would be pushed. Add the contributions from the sources first. For a negative test charge, the force reverses.',
+        'Predict before reading on. A +2 μC charge is fixed in place. At a point 0.30 m to its right you place a +1 nC test charge, then replace it with a −3 nC test charge. Does the electric field at that point change when you swap?',
+        'The field comes from the source, not the test charge: E = (9 × 10⁹)(2 × 10⁻⁶)/0.30² = 2.0 × 10⁵ N/C, pointing right, away from the positive source. That value stays the same when you swap. The force does change. F = qE gives 2.0 × 10⁻⁴ N to the right on the +1 nC charge and 6.0 × 10⁻⁴ N to the left on the −3 nC charge. Test charges are kept small so they do not disturb the source charges being measured. With several sources, find the field from each, add the arrows at the point, and only then multiply by the test charge.'
+      ],
       prose: [
         'The field E gives force per unit charge in N/C. It points away from a positive point source and toward a negative point source. Its magnitude is k|q_source|/r². For several fixed sources add the vectors at exactly the same observation point. Field arrows are a map for a possible force, even before you put a test charge there.',
         'Consider the origin with a +1 μC source at (−1, 0) m and a −1 μC source at (0, +1) m. At the origin the first field points right and the second points up. The two equal contributions are (+9000, 0) and (0, +9000) N/C. The total is (+9000, +9000) N/C, with magnitude 9000√2. A −1 μC test charge there feels (−9, −9) mN.'
@@ -47,7 +55,11 @@ export const electricFieldsUnit = {
     },
     {
       id: potential, title: 'Separate field arrows from voltage readings',
-      lesson: ['Electric potential is energy per unit charge relative to a reference. Add its signed values as numbers. Electric field is a vector with different units.'],
+      lesson: [
+        'Electric potential is energy per unit charge relative to a reference. Add its signed values as numbers. Electric field is a vector with different units.',
+        'Predict before reading on. Two parallel plates 2.0 cm apart are held at 0 V and 100 V. An electron starts at rest at the 0 V plate. Which way does it move, and how much kinetic energy does it have when it reaches the other plate?',
+        'Between ideal plates the field is uniform: E = 100 V ÷ 0.020 m = 5000 V/m, pointing from the 100 V plate toward the 0 V plate. The electron is negative, so it is pushed opposite the field, toward the 100 V plate. Its potential energy changes by qΔV = (−1.6 × 10⁻¹⁹ C)(+100 V) = −1.6 × 10⁻¹⁷ J. With no other forces doing work, its kinetic energy rises by the same amount. A proton released at the 100 V plate would gain the same energy moving the other way. Voltage gives the energy per charge, and the sign of the charge decides which way is downhill.'
+      ],
       prose: [
         'A volt is a joule per coulomb. For a charge q moved from A to B, the change in electric potential energy is q(V_B − V_A). The work by a static electric field is the negative of that change. A positive charge lowers its potential energy by moving to lower potential. A negative charge lowers it by moving to higher potential.',
         'With zero potential at infinity, one point source contributes V = kq/r. At the midpoint of equal positive charges, the field vectors cancel while their voltages add. At the midpoint of equal opposite charges, the voltages cancel while the electric fields add. A value of zero and a rate of change of zero answer different questions, as on a position graph.'
@@ -59,7 +71,11 @@ export const electricFieldsUnit = {
     },
     {
       id: cap, title: 'Explain what a capacitor stores',
-      lesson: ['A capacitor holds separated charges on two conductors. Its capacitance tells how much charge magnitude builds up per volt.'],
+      lesson: [
+        'A capacitor holds separated charges on two conductors. Its capacitance tells how much charge magnitude builds up per volt.',
+        'Predict before reading on. A 10 μF capacitor is charged from a 6 V battery through a resistor. How much energy does it store when full, and how much energy did the battery supply to charge it?',
+        'The full capacitor holds Q = CΔV = 60 μC and stores ½C(ΔV)² = ½(10 μF)(6 V)² = 180 μJ. The battery moved all 60 μC across its full 6 V, so it supplied QΔV = 360 μJ, twice the stored amount. The other 180 μJ became thermal energy in the resistor while current flowed. In this ideal circuit that half-and-half split holds for any resistance. Charging to only 3 V stores 45 μJ, a quarter as much, because both the charge and the average voltage halve. Stored energy grows with the square of the voltage.'
+      ],
       prose: [
         'A charged two-plate capacitor has +Q on one plate and −Q on the other. Its net charge can be zero while its field stores energy. Capacitance C = Q/ΔV uses the magnitude of the potential difference; the farad is a coulomb per volt. For ideal parallel plates, closer spacing or greater facing area gives greater capacitance when the insulating material is the same.',
         'A 2 μF capacitor at 6 V holds 12 μC on the positive plate and stores ½C(ΔV)² = 36 μJ. The factor of one-half reflects the rise in voltage from zero to the final value as charge is moved onto the plates. If the charged capacitor is disconnected and leakage is negligible, Q stays fixed. Changing the capacitance can then change the voltage.'

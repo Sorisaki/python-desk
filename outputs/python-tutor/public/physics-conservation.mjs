@@ -16,7 +16,11 @@ export const conservationUnit = {
   parts: [
     {
       id: 'physics-work', title: 'Use work to track a change in speed',
-      lesson: ['A force can change kinetic energy as its point of application moves. For a constant force on a particle, multiply its component along the displacement by the displacement magnitude.'],
+      lesson: [
+        'A force can change kinetic energy as its point of application moves. For a constant force on a particle, multiply its component along the displacement by the displacement magnitude.',
+        'Predict before reading on. You pull a sled 4 m across level snow with a steady 10 N tension in a rope tilted 60° above the horizontal. How much work does the rope do? Would a harder pull at a steeper angle always do more work?',
+        'Only the component along the displacement counts. That component is 10 cos 60° = 5 N, so the rope does 5 × 4 = 20 J. The vertical component of about 8.7 N is perpendicular to the motion and does no work, though it does reduce the normal force. A 20 N pull at 80° has a forward component of only about 3.5 N, giving about 14 J: more force but less work. Work is not a measure of effort. A hand that holds a heavy bag still does no work on it. A hand that lowers a box at constant speed pushes against the motion and does negative work.'
+      ],
       prose: [
         'Work is a scalar with unit joule (J), equal to N·m. If a constant force makes angle θ with the displacement, its work is Fd cos θ. This is the dot product of force and displacement. A perpendicular force does zero work in this situation. Friction on a block sliding over a stationary floor points against its displacement and does negative work on the block.',
         'For the particle model the work–kinetic energy theorem says the sum of the work by forces is the change in ½mv². A 2 kg sled moving at 2 m/s travels 3 m right under a constant 5 N pull and 1 N opposing friction. The vertical forces are perpendicular to the motion. Net work is +12 J; its kinetic energy rises from 4 to 16 J, so its speed becomes 4 m/s. The square gives speed, and the direction comes from the motion model.'
@@ -30,7 +34,11 @@ export const conservationUnit = {
     },
     {
       id: 'physics-energy', title: 'Decide when mechanical energy is conserved',
-      lesson: ['With negligible air resistance, a falling object trades gravitational potential energy for kinetic energy. Define the system and account for dissipative interactions before using the same rule elsewhere.'],
+      lesson: [
+        'With negligible air resistance, a falling object trades gravitational potential energy for kinetic energy. Define the system and account for dissipative interactions before using the same rule elsewhere.',
+        'Predict before reading on. Two frictionless slides each drop 5 m from top to bottom. One is a short, steep chute and the other a long, gentle curve. A child starts from rest at the top of each. Use g = 10 m/s². Which child is faster at the bottom?',
+        'Gravity is the only force doing work, because the normal force from an ideal slide is perpendicular to the motion. Each child loses mgh of potential energy and gains the same amount of kinetic energy, so ½v² = gh and v = √(2 × 10 × 5) = 10 m/s at the bottom of both. The steep chute gets there sooner, but the final speed is the same. Only the height change enters, so the energy method can skip the details of the path. That shortcut fails when a real slide’s friction matters. If a 30 kg child arrives at 8 m/s, then 1500 − 960 = 540 J has gone into internal energy of the child, slide and air. Total energy is still conserved, but mechanical energy is not.'
+      ],
       prose: [
         'For a small height range near Earth use gravitational potential energy U_g = mgh for the object–Earth system and choose a convenient zero height. Lowering h decreases U_g. If gravity is the only force that does work on the object, kinetic energy rises by that amount. Changing the chosen zero shifts both U values by the same constant and leaves the calculation unchanged.',
         'Drop a 1 kg ball from rest through 1.8 m with g ≈ 10 m/s². Its gravitational potential energy decreases by 18 J. With negligible air drag it gains 18 J of kinetic energy and reaches a speed of 6 m/s, just before contact. Energy gives that speed without calculating the flight time.',
@@ -44,7 +52,11 @@ export const conservationUnit = {
     },
     {
       id: 'physics-impulse', title: 'Use impulse and momentum to reason about a collision',
-      lesson: ['Momentum carries direction. The total momentum of a chosen system changes by the net external impulse. In a short collision that impulse can be negligible even when the internal contact forces are large.'],
+      lesson: [
+        'Momentum carries direction. The total momentum of a chosen system changes by the net external impulse. In a short collision that impulse can be negligible even when the internal contact forces are large.',
+        'Predict before reading on. A 0.5 kg ball hits a wall at 6 m/s. In one test it stops dead. In a second it bounces straight back at 6 m/s. Take the direction toward the wall as positive. Which test needs the larger impulse from the wall?',
+        'In the first test the momentum changes from +3 kg·m/s to 0, so the wall’s impulse is −3 N·s. In the bounce it changes from +3 to −3 kg·m/s, an impulse of −6 N·s. That is twice as much, even though the ball ends with the same speed it started with. Direction matters. Duration matters too. If the bounce lasts 0.01 s, the average force is 600 N. If padding stretches it to 0.05 s, the average falls to 120 N for the same impulse. Padding and bent knees reduce the force without changing the change in momentum.'
+      ],
       prose: [
         'Momentum is mass times velocity, with units kg·m/s. Impulse is the signed area under a force–time graph, in N·s. For a constant force, it is force times duration. If a 3 N force acts left for 2 s, it adds −6 N·s of impulse and changes the momentum by −6 kg·m/s.',
         'Consider two low-friction carts during contact. One is 2 kg and goes +3 m/s; the other is 1 kg and goes −3 m/s. Their total momentum is +3 kg·m/s. Neglect horizontal impulse from outside the two-cart system. If the carts latch, the combined 3 kg moves at +1 m/s. The initial total kinetic energy was 13.5 J; the final total is 1.5 J. The ability to compute one conserved total does not imply that another total is conserved.'

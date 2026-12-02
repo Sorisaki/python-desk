@@ -37,7 +37,11 @@ export const waveMotionUnit = {
   parts: [
     {
       id: period, title: 'Measure a full cycle at one location',
-      lesson: ['Choose an equilibrium position. Amplitude is the greatest distance from it. A full cycle returns to the same state, including which way the object is moving.'],
+      lesson: [
+        'Choose an equilibrium position. Amplitude is the greatest distance from it. A full cycle returns to the same state, including which way the object is moving.',
+        'Predict before reading on. You time a swinging pendulum with a stopwatch. Your reaction time can add about 0.2 s of error each time you start or stop the watch. Should you time one swing or twenty, and how should you count them?',
+        'One swing lasts about 1.5 s. An error of a few tenths of a second makes that period uncertain by more than 10%. Timing twenty swings, about 30 s, spreads the same error over twenty cycles, so the period is uncertain by roughly 0.02 s. Count intervals, not passes. Start the watch as the bob passes the lowest point moving right and call that zero. Stop it on the twentieth return to the same point moving the same way. Counting the starting pass as “one” is a frequent off-by-one error. With 20 full cycles in 30.0 s, T = 1.50 s and f = 1/1.50 ≈ 0.67 Hz.'
+      ],
       prose: [
         'Take a sensor fixed over a spring-mounted cart. It records displacement x in centimetres at clock time t in seconds. The height above the zero line tells you the cart’s current position relative to equilibrium. The highest displacement magnitude is the amplitude A. On a symmetric sinusoidal trace, the peak-to-peak height is 2A.',
         'The period T is seconds per cycle. Frequency f is cycles per second, measured in hertz. Count intervals between equivalent states, rather than the number of marked peaks. For peaks at 1, 5, and 9 seconds there are two full intervals in 8 seconds. Each lasts 4 seconds, so the frequency is 0.25 Hz. At a crossing of equilibrium, include the direction to distinguish the two crossings per cycle.'
@@ -53,7 +57,11 @@ export const waveMotionUnit = {
     },
     {
       id: spring, title: 'Explain why an ideal spring oscillates',
-      lesson: ['Draw the spring force when the cart is on each side of equilibrium. A spring that follows Hooke’s law pulls it back with a force proportional to displacement.'],
+      lesson: [
+        'Draw the spring force when the cart is on each side of equilibrium. A spring that follows Hooke’s law pulls it back with a force proportional to displacement.',
+        'Predict before reading on. A 0.50 kg cart on a 50 N/m spring is pulled 4 cm from equilibrium and released. In a second trial it is pulled 8 cm. Does the larger pull make each cycle take longer?',
+        'Doubling the displacement doubles the restoring force and the acceleration at every matching point, so the cart covers twice the distance in the same time. The period is unchanged: T = 2π√(0.50/50) = 2π × 0.10 ≈ 0.63 s in both trials. What changes is the energy. The energy stored at release is ½kx², which is 0.04 J for 4 cm and 0.16 J for 8 cm, four times as much. When the spring is relaxed, all of it is kinetic, so the top speed doubles from 0.4 m/s to 0.8 m/s. The period stays independent of amplitude only while the spring obeys Hooke’s law. Stretch it too far and the period can change.'
+      ],
       prose: [
         'For an ideal horizontal spring, take x = 0 at the unstretched equilibrium and positive x to the right. Hooke’s law F = −kx uses k in N/m and x in m. The minus sign points the force back toward equilibrium. With negligible friction, Newton’s law gives a = −(k/m)x. This proportional restoring acceleration defines simple harmonic motion.',
         'Release the cart from its rightmost point. It starts with zero speed and maximum leftward acceleration. At equilibrium, the spring force and acceleration vanish at that instant. The cart has its greatest speed there because the spring has transferred its energy to the cart’s motion. The cart then compresses the spring and slows to zero. For this ideal model T = 2π√(m/k), so quadrupling the mass doubles the period.',
@@ -66,7 +74,11 @@ export const waveMotionUnit = {
     },
     {
       id: wave, title: 'Follow a travelling pattern past a fixed marker',
-      lesson: ['A snapshot plots displacement against position. A sensor record plots displacement against time at one fixed position. Look at the horizontal units before using the graph.'],
+      lesson: [
+        'A snapshot plots displacement against position. A sensor record plots displacement against time at one fixed position. Look at the horizontal units before using the graph.',
+        'Predict before reading on. A light string is tied to a heavier string under the same tension. You shake the free end of the light string at 5 Hz. Waves travel at 20 m/s on the light string and 10 m/s on the heavy one. As the wave crosses the knot, which of frequency, speed and wavelength change?',
+        'The knot belongs to both strings, so crests leave it at the same rate they arrive. The frequency stays 5 Hz on both sides. Each string sets its own speed through √(S/μ), so the speed drops from 20 to 10 m/s. The wavelength must adjust: λ = v/f gives 4 m on the light string and 2 m on the heavy one, so crests bunch up as they enter the slower string. Learners often expect the frequency to change because the wave slows down. The source sets the frequency, the medium sets the speed, and the wavelength follows from both. A fixed marker on either string still only moves up and down.'
+      ],
       prose: [
         'On an ideal taut string a transverse pulse travels along x while the displacement of each material point is perpendicular to x. Paint a small marker on the string. It moves up and down around its location as the pulse passes. The crest is a feature of the pattern and can pass many such markers. An air pressure wave is longitudinal: particle motion is along the direction the pattern travels.',
         'A periodic wave has a wavelength λ, the distance between neighboring crests in a snapshot, and a period T measured at a fixed sensor. In one period a crest moves one wavelength, so wave speed is λ/T = fλ. For a uniform ideal string under tension S with mass per unit length μ, the speed is √(S/μ). Shaking its end more often shortens the wavelength if the speed stays fixed.',
