@@ -40,7 +40,7 @@ An issue has exactly one `agent:` label. Labels, not GitHub assignees, record ow
 
 The reviewer comments; it does not push to the author's branch. Both reviewers follow the [review guidelines](AGENTS.md#review-guidelines) and the checklist in the PR template.
 
-- **Claude's PR, reviewed by Codex.** When Claude marks its PR ready, it comments `@codex review` itself and adds `needs-review`. The owner can also post that comment.
+- **Claude's PR, reviewed by Codex.** When the PR is ready, Claude adds `needs-review` and comments `@codex review`. Codex comments its findings, or reacts 👍 if it has none. After pushing fixes, Claude comments `@codex review` once more for the new commit. The owner can post that comment too. Codex's settings also say it reviews on its own when a PR opens as ready or leaves draft. If that review is already running (Codex reacts 👀), skip the comment.
 - **Codex's PR, reviewed by Claude.** Add `needs-review` to the PR. The [Codex PR sweep](#codex-pr-sweep) reviews it automatically, or the owner can ask Claude in the project chat to "review PR #N" for an immediate review.
 
 One round each way. If the author and reviewer still disagree after the author's reply, the PR goes to the owner (see [Conflicts](#conflicts)). Agents never ping each other in a loop.
@@ -65,7 +65,7 @@ Use this shape so Codex has everything it needs in one comment:
 - Report back in the PR body using the template. Do not merge.
 ```
 
-A comment on a pull request is the documented way to reach Codex. Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, start new Codex tasks from Codex cloud with "Do issue #N, follow AGENTS.md".
+On a pull request, `@codex review` and requests such as `@codex address that feedback` reach Codex (seen working on 2026-12-02). Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, start new Codex tasks from Codex cloud with "Do issue #N, follow AGENTS.md".
 
 ## Codex asking Claude to work
 
@@ -77,7 +77,7 @@ Codex cannot mention Claude directly. It hands work to Claude through labels the
 
 ### Codex PR sweep
 
-A scheduled Claude task runs twice a day (around 1 PM and 9 PM Pacific). It:
+A scheduled Claude task runs twice a day, at 12:45 PM and 8:45 PM Pacific. It:
 
 1. Lists open PRs from `codex/*` branches labelled `needs-review` whose latest commit has no Claude review yet. It reviews each one and posts a single GitHub review, marked with `<!-- claude-review <sha> -->` so the same commit is never reviewed twice.
 2. Answers open `Claude:` questions on PRs and issues.
@@ -85,9 +85,9 @@ A scheduled Claude task runs twice a day (around 1 PM and 9 PM Pacific). It:
 
 It never pushes to a Codex branch, merges, or starts unrequested work. The owner can pause it in claude.ai under scheduled tasks.
 
-## Codex on the owner's PC
+## Agents on the owner's PC
 
-Use the Codex CLI when the task needs the PC itself: the bundled Windows runtimes, a real browser, or Windows Edge checks.
+The main checkout follows `main` through the launcher. No agent edits it, commits in it or merges in it. Prefer Codex cloud for normal coding: it works in its own container, so it cannot leave stray changes on the PC. Use the Codex CLI (or a local Claude session, with a `claude/<task>` branch) only when the task needs the PC itself: the bundled Windows runtimes, a real browser, or Windows Edge checks.
 
 1. Never run it in the launcher's checkout. From that checkout, make a worktree: `git worktree add ..\pythondesk-<task> -b codex/<task> origin/main`, then `cd ..\pythondesk-<task>`.
 2. Run Codex there, interactively (`codex`) or for one prompt (`codex exec "Do issue #N, follow AGENTS.md"`).
@@ -115,12 +115,6 @@ One-time steps for the owner:
 | Review | Whichever agent did not write the PR |
 
 These are defaults, not limits. The label on the issue decides.
-
-## The owner's PC
-
-- The main checkout follows `main` through the launcher. No agent edits it, commits in it or merges in it.
-- Codex CLI or a local Claude session makes its own worktree on an agent branch (`git worktree add ..\pythondesk-<task> -b codex/<task>`), pushes the branch and opens a PR. Remove the worktree after the PR merges (`git worktree remove ..\pythondesk-<task>`).
-- Prefer Codex cloud for normal coding. It works in its own container, so it cannot leave stray changes on the PC.
 
 ## Conflicts
 
