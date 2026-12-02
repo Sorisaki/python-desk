@@ -511,13 +511,13 @@ function topoFigure(s) {
     const [x, y] = buildAt[v]
     const cls = order.includes(v) ? 'study-below' : queue.includes(v) ? 'study-state study-current' : 'study-state'
     body += dot(x, y, cls, radius) + label(x, y - 1, v) +
-      label(x, y + 14, 'd = ' + indeg[v], 'middle', 'study-tick')
+      label(x, y + 14, 'in ' + indeg[v], 'middle', 'study-tick')
   }
   const remaining = names.filter(v => !order.includes(v))
   let result = (taken === null ? 'Starting state.' : 'Took ' + taken + ' from the front of the queue.') +
     ' Queue: ' + (queue.join(', ') || 'empty') + '. Order so far: ' + (order.join(', ') || 'empty') + '.'
   if (!queue.length) result += remaining.length
-    ? ' Tasks stuck on a cycle: ' + remaining.join(', ') + '.'
+    ? ' No task is ready, so the order stops short. Still waiting: ' + remaining.join(', ') + '. A cycle among them blocks the rest.'
     : ' Every task was taken.'
   const degrees = names.map(v => v + ' = ' + indeg[v]).join(', ')
   return {
@@ -601,6 +601,6 @@ export const mathFigures = {
     places: { lesson: ['math-graphs'], parts: ['adjacency-list'] } },
   topo: { title: 'Take build tasks from the queue', prompt: 'Before moving the slider, predict which task leaves the front of the queue and which in-degrees fall to zero. Then add test → fetch and predict which tasks can start.',
     controls: [choice('preset', 'Dependencies', topoPresets.map(([name]) => name)), slider('taken', 'Tasks taken from the queue', 0, 6, 0)],
-    draw: topoFigure, key: 'Shaded circles with thin outlines have been taken. Heavy outlines mark tasks in the queue. Plain circles are still waiting for prerequisites. Each arrow points from a prerequisite to the task that needs it. d is the remaining in-degree.',
+    draw: topoFigure, key: 'Shaded circles with thin outlines have been taken. Heavy outlines mark tasks in the queue. Plain circles are still waiting for prerequisites. Each arrow points from a prerequisite to the task that needs it. “in” is the number of prerequisites a task is still waiting for, its remaining in-degree.',
     places: { lesson: ['math-topological-order'], parts: ['kahn'] } }
 }

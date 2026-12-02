@@ -351,12 +351,12 @@ test('the topological order exercise accepts any correct method and rejects plau
   assert.equal(entry.objective, 'math-topological-order')
   assert.equal(mathBooks.discrete.chapters.find(c => c.id === 'math-topological-order').practice, entry.id)
   assert.ok(entry.tests.length >= 6, 'at least six cases')
-  assert.ok(entry.tests.every(([fn]) => fn === 'topo_order'))
+  assert.ok(entry.tests.every(({ fn }) => fn === 'topo_order'))
   // Every expected answer is the independent smallest-first order, or None for a cycle.
-  for (const [, [adj], want, label] of entry.tests) assert.deepEqual(want, smallestFirstOrder(adj), label)
-  assert.ok(entry.tests.some(([, , want]) => want === null), 'a cycle case')
-  assert.ok(entry.tests.some(([, [adj]]) => Object.values(adj).flat().some(w => !(w in adj))), 'a vertex that appears only as a successor')
-  assert.ok(entry.tests.some(([, [adj]]) => Object.keys(adj).length === 0), 'an empty graph')
+  for (const { args: [adj], want, label } of entry.tests) assert.deepEqual(want, smallestFirstOrder(adj), label)
+  assert.ok(entry.tests.some(({ want }) => want === null), 'a cycle case')
+  assert.ok(entry.tests.some(({ args: [adj] }) => Object.values(adj).flat().some(w => !(w in adj))), 'a vertex that appears only as a successor')
+  assert.ok(entry.tests.some(({ args: [adj] }) => Object.keys(adj).length === 0), 'an empty graph')
   const alternative = [
     'def topo_order(adj):',
     '    vertices = set(adj)',

@@ -1,5 +1,4 @@
 import { codingTask } from './math-linear.mjs'
-import { buildAdj } from './math-figures.mjs'
 
 const skill = 'math-discrete'
 const levin = (section, page) => ['Oscar Levin, Discrete Mathematics: An Open Introduction · ' + section, 'https://discrete.openmathbooks.org/dmoi3/' + page + '.html']
@@ -427,7 +426,7 @@ export const topoPractice = { ...codingTask('math-book-discrete-topo-order', ski
     '    return order if len(order) == len(indeg) else None',
   ].join('\n'),
   [
-    ['topo_order', [buildAdj], ['fetch', 'compile', 'docs', 'package', 'test', 'release'], 'The lesson build tasks', 'After docs, package and test are both ready. Choose package first.'],
+    ['topo_order', [{ fetch: ['compile', 'docs'], compile: ['test', 'package'], docs: ['release'], test: ['release'], package: ['release'], release: [] }], ['fetch', 'compile', 'docs', 'package', 'test', 'release'], 'The lesson build tasks', 'After docs, package and test are both ready. Choose package first.'],
     ['topo_order', [{ start: ['a'], a: ['b'], b: ['a'] }], null, 'A cycle after a ready task', 'After start, a and b still wait for each other. Return None.'],
     ['topo_order', [{ compile: ['ship'] }], ['compile', 'ship'], 'A vertex listed only as a successor', 'Count ship as a vertex with no outgoing edges.'],
     ['topo_order', [{}], [], 'An empty graph', 'An empty list already includes every vertex.'],
@@ -436,19 +435,6 @@ export const topoPractice = { ...codingTask('math-book-discrete-topo-order', ski
   ],
   ['Count incoming edges for every vertex, including names that only occur in successor lists.', 'Keep a collection of zero in-degree vertices and take its smallest name at each step. Compare the final order length with the number of vertices.'],
   'The lesson queue takes the oldest ready task. This exercise asks you to compare all currently ready names before each choice.'), optional: true }
-
-// Expose the authored tuple order while keeping the named fields used by the grader's JSON payload.
-topoPractice.tests.forEach((testCase, index) => {
-  Object.defineProperty(testCase, Symbol.iterator, {
-    value: function* () {
-      yield this.fn
-      yield this.args
-      yield this.want
-      yield this.label
-      yield topoPractice.study.feedback[index]
-    }
-  })
-})
 
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
