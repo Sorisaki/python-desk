@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 28)
+  assert.equal(runs, 32)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
@@ -401,4 +401,91 @@ test('the topological order exercise accepts any correct method and rejects plau
   for (const [name, answer] of Object.entries(mistakes))
     assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), 'rejects: ' + name)
   assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), 'starter')
+})
+
+test('eigenvector, least-squares, accumulation and Newton lessons agree with independent calculations', async () => {
+  const run = await runPython
+  const num = text => Number(String(text).replaceAll('−', '-'))
+  const block = (strand, id) => strand.blocks.find(entry => entry.id === id)
+  const chapter = (strand, id) => mathBooks[strand.id].chapters.find(entry => entry.id === id)
+  for (const [strand, id] of [[linear, 'math-eigen-directions'], [linear, 'math-least-squares'], [calculus, 'math-accumulation-rate'], [calculus, 'math-newton-roots']]) {
+    const { example } = block(strand, id)
+    const result = run(example.code)
+    assert.equal(result.error, undefined, id)
+    assert.equal(result.output.trim(), example.observed, id)
+    assert.equal(chapter(strand, id).title, strand.reading[id].heading)
+  }
+  // Eigenvalues: roots of λ² − (a + d)λ + (ad − bc), checked by Av = λv on an eigenvector found by search.
+  const parse = text => JSON.parse(text.replaceAll('−', '-'))
+  for (const [matrix, trace, det, , values] of chapter(linear, 'math-eigen-directions').parts[1].table.rows) {
+    const [[a, b], [c, d]] = parse(matrix)
+    assert.equal(num(trace), a + d); assert.equal(num(det), a * d - b * c)
+    const found = []
+    for (let l = -10; l <= 10; l++) if ((a - l) * (d - l) - b * c === 0) found.push(l)
+    const listed = values.startsWith('No') ? [] : values.replace(' only', '').split(' and ').map(Number)
+    assert.deepEqual([...listed].sort((p, q) => p - q), found, matrix)
+    for (const l of found) {
+      let hit = false
+      for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++)
+        if ((x || y) && a * x + b * y === l * x && c * x + d * y === l * y) hit = true
+      assert.ok(hit, matrix + ' has an eigenvector for ' + l)
+    }
+  }
+  // Least squares: brute-force the smallest sum of squares on a 0.25 grid and compare with the table and the lesson.
+  const points = [[0, 0], [1, 3], [2, 3]]
+  let best = null
+  for (let c = -2; c <= 2; c += 0.25) for (let m = -1; m <= 3; m += 0.25) {
+    const squares = points.reduce((sum, [x, y]) => sum + (y - c - m * x) ** 2, 0)
+    if (!best || squares < best.squares) best = { c, m, squares }
+  }
+  assert.deepEqual(best, { c: 0.5, m: 1.5, squares: 1.5 })
+  const rows = block(linear, 'math-least-squares').teaching.rows
+  rows.slice(0, 3).forEach(([x, y, fit, residual, weighted]) => {
+    assert.equal(num(fit), 0.5 + 1.5 * num(x)); assert.equal(num(residual), num(y) - num(fit)); assert.ok(num(weighted) === num(x) * num(residual), 'x × residual ' + x)
+  })
+  const sums = chapter(linear, 'math-least-squares').parts[2].table.rows.at(-1).map(cell => num(cell.split('= ')[1]))
+  assert.deepEqual(sums, [3, 6, 5, 9])
+  // Running totals of v(t) = 2t are t², and each strip is a trapezoid.
+  for (const [t, v, strip, total] of chapter(calculus, 'math-accumulation-rate').parts[0].table.rows) {
+    assert.equal(num(v), 2 * num(t)); assert.equal(num(total), num(t) ** 2)
+    if (strip) assert.equal(num(strip), 0.5 * (2 * (num(t) - 0.5) + 2 * num(t)) / 2)
+  }
+  for (const [h, total, strip, slope] of block(calculus, 'math-accumulation-rate').teaching.rows) {
+    const width = num(h)
+    assert.equal(num(total), 1 / 3 + width * width / 6, 'trapezoid error for t² is h²/6 on [0, 1]')
+    assert.equal(num(slope), num(strip) / width)
+    assert.equal(num(slope), (1 + (1 + width) ** 2) / 2)
+  }
+  // Bisection and Newton tables against direct calculation.
+  const f = t => t * t - 2
+  let lo = 1, hi = 2
+  for (const [, bracket, mid, value, keep] of chapter(calculus, 'math-newton-roots').parts[0].table.rows) {
+    assert.deepEqual(JSON.parse(bracket), [lo, hi]); assert.equal(num(mid), (lo + hi) / 2); assert.equal(num(value), f(num(mid)))
+    if (f(num(mid)) < 0) lo = num(mid); else hi = num(mid)
+    assert.deepEqual(JSON.parse(keep), [lo, hi])
+  }
+  let t = 2
+  for (const [step, guess, , error] of block(calculus, 'math-newton-roots').teaching.rows) {
+    if (num(step) > 0) t -= f(t) / (2 * t)
+    assert.ok(Math.abs(num(guess) - t) < 1e-9, 'guess ' + step)
+    if (!error.startsWith('about')) assert.equal(num(error), Number(Math.abs(t - Math.SQRT2).toPrecision(2)), 'error ' + step)
+  }
+})
+
+test('eigenvector, least-squares, accumulation and Newton exercises reject a plausible mistake and accept an alternative', async () => {
+  const run = await runPython
+  const task = id => tracks.math.bank.find(entry => entry.id === id)
+  for (const [id, alt, wrong] of [
+    ['math-book-linear-eigen', 'def eigen_check(matrix, v):\n    if v == [0, 0]:\n        return None\n    out = [sum(matrix[r][c] * v[c] for c in range(2)) for r in range(2)]\n    i = 0 if v[0] != 0 else 1\n    lam = out[i] / v[i]\n    if [lam * n for n in v] != out:\n        return None\n    return lam', s => s.replace('p / x if x != 0 else q / y', 'p / x')],
+    ['math-book-linear-fit', 'def fit_line(points):\n    n = len(points)\n    mx = sum(x for x, y in points) / n\n    my = sum(y for x, y in points) / n\n    sxx = sum((x - mx) ** 2 for x, y in points)\n    if sxx == 0:\n        return None\n    m = sum((x - mx) * (y - my) for x, y in points) / sxx\n    return [round(my - m * mx, 9), round(m, 9)]', s => s.replace('(n * sxy - sx * sy)', '(sxy - sx * sy)')],
+    ['math-book-calc-rates-from-totals', 'def rates_from_totals(times, totals):\n    pairs = list(zip(times, totals))\n    return [[round((a + c) / 2, 9), round((d - b) / (c - a), 9)] for (a, b), (c, d) in zip(pairs, pairs[1:])]', s => s.replace('width = times[i] - times[i - 1]', 'width = times[1] - times[0]')],
+    ['math-book-calc-newton', 'def newton_sqrt(a, start, steps):\n    if start == 0:\n        return None\n    out, t = [start], start\n    for _ in range(steps):\n        t = (t + a / t) / 2\n        out.append(round(t, 9))\n    return out', s => s.replace('/ (2 * t)', '/ 2')],
+  ]) {
+    const entry = task(id)
+    assert.ok(entry?.optional && entry.kind === 'independent' && entry.objective, id)
+    for (const answer of [entry.solution, alt]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), id)
+    assert.notEqual(wrong(entry.solution), entry.solution, id)
+    assert.ok(run(wrong(entry.solution), entry.tests).results?.some(row => !row.ok), id + ' wrong')
+    assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), id + ' starter')
+  }
 })
