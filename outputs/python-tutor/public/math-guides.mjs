@@ -70,6 +70,59 @@ export const mathGuides = {
         rows: [['[1, 4] and [3, −1]', '2 s', '+8 m', '8 m'], ['[3, −1] and [6, 2]', '3 s', '−3 m', '5 m']] },
       practice: 'math-calc-rectangle-lab'
     }
+  },
+  discrete: {
+    'python-conditions': {
+      heading: 'Evaluate a condition in Python',
+      label: 'See how Python evaluates and, or, and not',
+      lesson: 'conditionals-logic',
+      objective: 'math-logic-truth-tables',
+      goal: 'Connect one row of a truth table with the value Python computes for a condition.',
+      prose: [
+        'Python’s True and False are the two truth values. The words and, or, and not combine them as a truth table does, and parentheses group a condition the way they group arithmetic.',
+        'The function below returns the value of one compound condition. Each call with a pair of arguments evaluates one row of its table. The exercise Evaluate an if–then promise asks for a different condition built from the same three words.'
+      ],
+      example: { code: 'def neither(p, q):\n    return not (p or q)\n\nprint(neither(False, False), neither(True, False))', observed: 'True False' },
+      prompt: 'Predict both printed values. Which rows of the truth table do the two calls evaluate?',
+      answer: 'With both false, p or q is false, and not makes it True. With p true, p or q is true, and not makes it False. Each call evaluates one row of the table for not (p or q).',
+      trace: { columns: ['Call', 'p or q', 'not (p or q)'],
+        rows: [['neither(False, False)', 'False', 'True'], ['neither(True, False)', 'True', 'False']] },
+      practice: 'math-discrete-implies-opening'
+    },
+    'python-search-window': {
+      heading: 'Check every item in a slice',
+      label: 'See how Python checks an invariant with all()',
+      lesson: 'py-search-half',
+      objective: 'math-loop-invariant',
+      goal: 'Use slices and all() to test a statement about every item before lo or from hi onward.',
+      prose: [
+        'items[:lo] is the slice of positions before lo, and items[hi:] is the slice from hi to the end. Either slice can be empty.',
+        'all() returns True when every value it receives is true. Given nothing, it returns True, matching the vacuous truth of a statement about an empty region. That lets a program check a search invariant at any moment, including before the first pass.'
+      ],
+      example: { code: 'items = [3, 8, 12, 15, 21, 30, 42]\nlo, hi = 4, 5\nprint(items[:lo], all(x < 21 for x in items[:lo]))\nprint(items[hi:], all(x >= 21 for x in items[hi:]))\nprint(all(x < 21 for x in items[:0]))', observed: '[3, 8, 12, 15] True\n[30, 42] True\nTrue' },
+      prompt: 'Predict the three lines. Which slice is empty in the last line, and why is the result still True?',
+      answer: 'Positions 0–3 hold 3, 8, 12 and 15, all smaller than 21. Positions 5 and 6 hold 30 and 42, both at least 21. items[:0] is empty, so no item can break the condition and all() returns True.',
+      trace: { columns: ['Expression', 'Slice', 'Result'],
+        rows: [['items[:lo]', '[3, 8, 12, 15]', 'all < 21: True'], ['items[hi:]', '[30, 42]', 'all ≥ 21: True'], ['items[:0]', '[]', 'True, vacuously']] },
+      practice: 'math-book-discrete-window'
+    },
+    'python-transitions': {
+      heading: 'Follow a table of next states in Python',
+      label: 'Learn to look up a next state in Python',
+      lesson: 'text-dict',
+      objective: 'math-state-machine',
+      goal: 'Read step[state][symbol] as two lookups and carry the state through a loop.',
+      prose: [
+        'step["even"] selects the inner dictionary for the even state. step["even"]["1"] then selects the next state for the symbol 1. The first pair of brackets picks a row of the table and the second picks a column.',
+        'The loop replaces state on every symbol, so each lookup uses the state the previous lookup produced. Printing state inside the loop shows the whole path.'
+      ],
+      example: { code: 'step = {"even": {"0": "even", "1": "odd"}, "odd": {"0": "odd", "1": "even"}}\nstate = "even"\nfor symbol in "110":\n    state = step[state][symbol]\n    print(symbol, state)', observed: '1 odd\n1 even\n0 even' },
+      prompt: 'Predict the state after each symbol. Which row of the table does the second 1 use?',
+      answer: 'The first 1 moves even to odd. The second 1 is looked up in the odd row, the current state, and moves back to even. The 0 leaves even alone.',
+      trace: { columns: ['Symbol', 'Lookup', 'New state'],
+        rows: [['1', 'step["even"]["1"]', 'odd'], ['1', 'step["odd"]["1"]', 'even'], ['0', 'step["even"]["0"]', 'even']], selected: [1, 1] },
+      practice: 'math-discrete-keypad-lab'
+    }
   }
 }
 
@@ -99,10 +152,24 @@ export const mathNavigation = {
       ['Be able to divide a position change by elapsed time. Here you will shrink the interval and compare the resulting rates.', 'python-readings'],
       ['Read time in seconds and signed velocity in metres per second. This lesson gets a displacement in metres from each neighboring pair.', 'python-intervals']
     ]
+  },
+  discrete: {
+    applicationName: 'the door-controller application',
+    applicationGoal: 'Decide whether a door controller’s event log is accepted, including logs that reach a missing transition.',
+    explanationLabel: 'See how a machine accepts or rejects input',
+    checkLabel: 'Check a state-machine trace',
+    diagnosticLabel: 'Check nested dictionary lookups',
+    readinessGuide: 'python-transitions',
+    starts: [
+      ['Start with statements that are true or false. The lesson introduces truth tables and Python’s and, or, and not. No Python experience required.', 'python-conditions'],
+      ['Be able to evaluate a compound condition. An invariant is a condition on a loop’s variables that stays true after every pass.', 'python-search-window'],
+      ['Know how a loop updates a variable from its previous value. Here each update looks up the next state in a table.', 'python-transitions']
+    ]
   }
 }
 
 const indexing = ['lists-index', 'Read how Python counts list positions']
+const dictionaries = ['text-dict', 'Read how Python looks up a dictionary entry']
 const accumulation = ['loops-total', 'Read how a loop keeps a running total']
 
 const intervalUpdate = [
@@ -210,5 +277,41 @@ export const mathCodeNotes = {
     explanation: 'This lab holds the left velocity constant for each interval. The final reading of 6 m/s ends the second interval. There is no later endpoint to pair with it. A trapezoid instead uses both endpoint velocities to approximate the motion between readings.',
     python: accumulation,
     reading: ['math-signed-accumulation', 'See why a trapezoid fits straight-line velocity']
+  },
+  'math-state-machine': {
+    cue: ['state = step[state][symbol]', 'Pick the row for the current state, then the entry for this symbol, and replace state with it.'],
+    highlight: 'state = step[state][symbol]',
+    label: 'Trace one lookup into the next',
+    prompt: 'For the input 1011, write the state before each symbol. Which row of step does the third symbol use?',
+    trace: {
+      columns: ['Symbol', 'Row used', 'Entry', 'New state'],
+      rows: [['1', 'step["even"]', '"1"', 'odd'], ['0', 'step["odd"]', '"0"', 'odd'], ['1', 'step["odd"]', '"1"', 'even'], ['1', 'step["even"]', '"1"', 'odd']]
+    },
+    explanation: 'The right-hand side is evaluated first, using the old state. The assignment then replaces state, so the next symbol is looked up in the new row. The third symbol reads the odd row because the 0 before it left the machine in odd.',
+    python: dictionaries,
+    reading: ['math-state-machine', 'See what a state must remember']
+  },
+  'math-discrete-keypad-lab': {
+    cue: ['visited.append(step[start][key])', 'This looks up every key in the start row. The lock’s next row depends on the state the last key produced.'],
+    label: 'See why each key needs the current state',
+    prompt: 'Predict both lists for keys A, B from idle: one that looks up every key in the idle row, and one that carries the state forward.',
+    run: {
+      label: 'Run the two lookups',
+      code: [
+        'step = {"idle": {"A": "armed", "B": "idle"}, "armed": {"A": "armed", "B": "open"}, "open": {"A": "open", "B": "open"}}',
+        'print("Start row every time:", [step["idle"][key] for key in ["A", "B"]])',
+        'state = "idle"',
+        'path = []',
+        'for key in ["A", "B"]:',
+        '    state = step[state][key]',
+        '    path.append(state)',
+        'print("Carry the state:", path)',
+      ].join('\n'),
+      observed: "Start row every time: ['armed', 'idle']\nCarry the state: ['armed', 'open']",
+      caption: 'This example runs separately from your editor.',
+      explanation: 'Both versions agree on the first key. For B, the idle row says idle, but the lock is already armed, and the armed row says open. Only the carried state reaches open.'
+    },
+    python: dictionaries,
+    reading: ['math-state-machine', 'See what a state must remember']
   }
 }

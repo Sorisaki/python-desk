@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 9)
+  assert.equal(runs, 16)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
@@ -123,6 +123,52 @@ test('fresh book exercises accept independent implementations without unlocking 
     const mathResult = { quiz: check.id, version: check.version, kind: 'first',
       items: [{ id: item.id, version: item.version, objective: item.objective, ok: true }] }
     assert.equal(applicationReadiness(strand, [mathResult], log, []).ready, false)
+  }
+})
+
+test('discrete tables and bounds agree with independent calculations', () => {
+  const [logic, invariant, , growth] = mathBooks.discrete.chapters
+  const bool = text => text === 'True'
+  const table = (chapter, id) => chapter.parts.find(part => part.id === id).table.rows
+  for (const [p, q, not, and, or] of table(logic, 'propositions').map(row => row.map(bool)))
+    assert.deepEqual([not, and, or], [!p, p && q, p || q])
+  for (const [p, q, forward, converse] of table(logic, 'implication').map(row => row.map(bool)))
+    assert.deepEqual([forward, converse], [!p || q, !q || p])
+  const items = [4, -1, 6]
+  for (const [, i, total, prefix] of table(invariant, 'three-checks').slice(1))
+    assert.equal(Number(total), items.slice(0, Number(i)).reduce((a, b) => a + b, 0), prefix)
+  const probes = n => n > 0 ? 1 + probes(Math.floor(n / 2)) : 0
+  for (const [n, scan, halving] of table(growth, 'count-probes').map(row => row.map(cell => Number(cell.replaceAll(',', ''))))) {
+    assert.equal(scan, n)
+    assert.equal(halving, probes(n))
+    assert.ok(n <= 2 ** halving - 1 && n > 2 ** (halving - 1) - 1, 'the induction bound is tight at ' + n)
+  }
+  assert.equal(probes(100), 7)
+})
+
+test('discrete book exercises accept alternatives and catch boundary mistakes without readiness', async () => {
+  const run = await runPython
+  const discrete = strands.find(strand => strand.id === 'discrete')
+  const windowTask = tracks.math.bank.find(task => task.id === mathBooks.discrete.chapters[1].practice)
+  const probesTask = tracks.math.bank.find(task => task.id === mathBooks.discrete.chapters[3].practice)
+  const adjacent = [
+    'def check_window(items, target, lo, hi):',
+    '    if lo < 0 or hi > len(items) or lo > hi:',
+    '        return False',
+    '    return (lo == 0 or items[lo - 1] < target) and (hi == len(items) or items[hi] >= target)',
+  ].join('\n')
+  for (const [task, alt, wrong, fixture] of [
+    [windowTask, adjacent, windowTask.solution.replace('item < target', 'item <= target'), 'An equal item before lo'],
+    [windowTask, adjacent, windowTask.solution.replace('    if not 0 <= lo <= hi <= len(items):\n        return False\n', ''), 'hi past the end'],
+    [probesTask, 'def probe_table(sizes):\n    return [[n, n, n.bit_length()] for n in sizes]', probesTask.solution.replace('remaining > 0', 'remaining > 1'), 'Around a power of two'],
+  ]) {
+    assert.ok(task.optional && task.kind === 'independent', task.id)
+    for (const answer of [task.solution, alt]) assert.ok(run(answer, task.tests).results?.every(row => row.ok), task.id)
+    assert.ok(run(wrong, task.tests).results?.some(row => row.label === fixture && !row.ok), task.id + ' ' + fixture)
+    const log = recordGrade([], task, 'book', 'book-grade', run(alt, task.tests))
+    assert.equal(log[0].evidence, 'independent')
+    assert.equal(schedule(log, discrete.skill, Date.now(), undefined, tracks.math.bank), null)
+    assert.equal(applicationReadiness(discrete, [], log, []).ready, false)
   }
 })
 

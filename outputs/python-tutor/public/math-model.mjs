@@ -5,19 +5,21 @@ import { isFresh, keyOfEvent } from './model.mjs'
 import { unit, versioned } from './studio-defs.mjs'
 import { linear } from './math-linear.mjs'
 import { calculus } from './math-calculus.mjs'
+import { discrete } from './math-discrete.mjs'
 import { mathCodeNotes } from './math-guides.mjs'
 import { linearBook, systemsPractice } from './math-book-linear.mjs'
 import { calculusBook, approximationPractice } from './math-book-calculus.mjs'
+import { discreteBook, windowPractice, probesPractice } from './math-book-discrete.mjs'
 
-export const strands = [linear, calculus]
-export const mathBooks = { linear: linearBook, calculus: calculusBook }
+export const strands = [linear, calculus, discrete]
+export const mathBooks = { linear: linearBook, calculus: calculusBook, discrete: discreteBook }
 export const PYTHON_PREFIX = 'python-desk.v1.'
 export const MATH_PREFIX = 'python-desk.math.v1.'
 
 export const mathTrack = {
   language: 'Mathematics',
   bank: [...strands.flatMap(strand => [strand.openingLab, strand.lab, ...strand.diagnostics, strand.application]),
-    systemsPractice, approximationPractice],
+    systemsPractice, approximationPractice, windowPractice, probesPractice],
   skills: strands.map(({ skill, title, summary }) => ({ id: skill, title, summary, requires: [] })),
   course: makeCourse(strands.map(strand => versioned(strand.skill, {
     title: strand.title + ' foundations', blocks: strand.blocks, quiz: strand.checks[0]

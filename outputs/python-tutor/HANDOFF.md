@@ -8,8 +8,9 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 | --- | --- |
 | **Python Course book** | Eight units, 17 chapters, 51 main lesson blocks, and 34 textbook sections. Every main block offers inline deeper reading. Each chapter has a comparison with revealable results. |
 | **Python projects** | Nine unscored workspaces with three public cases each. Code, one custom input, and notes save locally. Today can resume the latest edited draft. Python export and confirmed reset include project drafts. |
-| **Roadmap** | Opens the Knowledge constellation with five courses, two featured Python units, and ten planned areas. Algorithms appears on the map as a lesson system: its chapters are orbits and its six lessons are numbered planets. Selecting it glides the same map toward the system. Select Algorithms or Data structures in Map or Index to explore a lesson map with checkpoint status and direct block links. The full unit view includes quizzes and projects. Application readiness uses the existing Maths and Python evidence rules. A decorative WebGL2 sky draws behind the map when a hardware renderer is available. |
-| **Maths readiness** | Two optional fresh applications use the same Maths and Python prerequisites from Roadmap, either course, or a direct link. Reset or changed evidence can close the gate while preserving the draft. |
+| **Roadmap** | Opens the Knowledge constellation with six courses, two featured Python units, and nine planned areas. Algorithms appears on the map as a lesson system: its chapters are orbits and its six lessons are numbered planets. Selecting it glides the same map toward the system. Select Algorithms or Data structures in Map or Index to explore a lesson map with checkpoint status and direct block links. The full unit view includes quizzes and projects. Application readiness uses the existing Maths and Python evidence rules. A decorative WebGL2 sky draws behind the map when a hardware renderer is available. |
+| **Maths** | Three strands (Linear Algebra, Numerical Calculus, Discrete Mathematics), each with a three-block lesson, a four-chapter textbook, guided labs, and Python explainers. |
+| **Maths readiness** | Three optional fresh applications use the same Maths and Python prerequisites from Roadmap, either course, or a direct link. Reset or changed evidence can close the gate while preserving the draft. |
 | **Physics** | Ten chapters with companion readings, investigations, and links to related Maths, Python, and C++ material. See the history for model assumptions, source credits, and per-chapter verification. |
 
 ## Paths to verify
@@ -21,6 +22,24 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 3. **Roadmap → Cross-course unlocks.** Compare zero, one, and two verified prerequisites. The application should open only when the same evidence makes it ready from Maths. To exercise an unscored cross-course path, open **Read a timing gate** from Physics Learn and follow its C++ lesson link back to the experiment.
 
 ## Verification
+
+### Discrete Mathematics strand · 2026-12-01
+
+Open **Maths → Discrete Mathematics** from the course picker, or select the **Discrete Mathematics** star on the Roadmap. It is now a live course at the anchor the planned area used, connected to Algorithms, Computer architecture and Python. The strand follows the [integrated Maths pilot brief](../../research/python-desk-integrated-math-pilot-builder-prompt.md):
+
+- **Lessons** ([math-discrete.mjs](public/math-discrete.mjs)) — *Evaluate compound conditions with a truth table* (and, or, not, implication, De Morgan), *State a loop invariant and show each pass keeps it* (the halving search's two-part window invariant, vacuous initialization, and the decreasing window), and *Trace a finite-state machine over an input* (parity checker, accepting states, missing transitions). Each block has a prediction, a trace table, targeted mistake feedback and a reflection. The first block offers two input variations.
+- **Practice** — Opening lab `implies(p, q)` and guided lab `trace_states` (keypad lock). The fresh application `accepts` audits a door-controller log in which a stuck transition rejects the whole log. It opens after the state-machine check plus an independent pass on `python-text-tally@1@original` or one of two dictionary diagnostics.
+- **Textbook** ([math-book-discrete.mjs](public/math-book-discrete.mjs)) — Four chapters: truth tables, loop invariants with quantifiers and `all()`, finite-state machines, and a supplement proving by induction that a halving search on n ≤ 2ᵏ − 1 items needs at most k probes. Two optional independent exercises are `check_window` and `probe_table`. Margins cite Boole (1854), Kleene (RAND RM-704, 1951) and the Python `bisect` docs.
+- **Python links** — Three explainers (conditions, slices with `all()`, nested dictionary lookups) return to `conditionals-logic`, `py-search-half` and `text-dict`. The `text-dict` and `text-count` Python lessons now offer **Use this in Discrete Mathematics**.
+
+Every new example, explainer and code note matched its stated output in bundled Pyodide. Each grader accepted an independent alternative and rejected a plausible mistake. The content checker, the forum checker, 34 focused Maths, textbook, Roadmap and HTTP tests, and all 192 serial tests passed on Windows with the bundled Node 24.22.3. In the in-app Browser on a disposable loopback origin:
+
+- A wrong answer to the truth-table checkpoint, then the right one, showed the targeted mistake text and then **Correct · Verified**. After reload the Roadmap showed the course **In progress** with 1/3 checkpoints tried and 1 verified.
+- The door-controller application stayed gated at 0 of 2 until the state-machine check (1 of 1) and the nested-lookup diagnostic (4 of 4) passed. Then it opened.
+- From **Python → Read a dictionary entry with a default**, **Use this in Discrete Mathematics** opened the state-machine chapter. Its back link returned to the same Python lesson.
+- The textbook supplement rendered its check, margin and practice link. The state-machine chapter's check answered correctly, and its tables read clearly in both the Light and Dark themes. At 390 px the lesson, two textbook chapters and the Roadmap Index had no horizontal overflow.
+
+Native screen-reader output and a learner trial remain open. See the [forum thread](../../agent-forum/threads/2026-12-01-discrete-mathematics-strand.md) for the observation protocol.
 
 ### Lesson system in the constellation · 2026-12-01
 

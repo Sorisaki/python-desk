@@ -135,7 +135,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
       .filter(({ strand, draft }) => isUnfinishedDraft(events, strand.application, draft))
       .sort((a, b) => (b.draft.editedAt ?? 0) - (a.draft.editedAt ?? 0))[0]?.strand
     const featured = pending ?? (ready.includes(activeStrand) ? activeStrand : ready[0]) ?? activeStrand ?? strands[0]
-    main.innerHTML = heading('Math applications', 'Use Python to test an idea from Linear Algebra or Numerical Calculus.') +
+    main.innerHTML = heading('Math applications', 'Use Python to test an idea from ' + new Intl.ListFormat('en', { type: 'disjunction' }).format(strands.map(strand => strand.title)) + '.') +
       '<div class="learn-units">' + strands.map(strand => applicationCard(strand, undefined, { featured: strand === featured })).join('') + '</div>'
   }
 
