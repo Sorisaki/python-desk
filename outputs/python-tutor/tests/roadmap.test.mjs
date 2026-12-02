@@ -7,7 +7,7 @@ import { captionBox, systemBoundary, systemFrame, systemLayout, systemPlanets, s
 import { createSky, fragmentShader, skyAvailable, skyScene, softwareRenderer, uniformNames } from '../public/roadmap-sky.mjs'
 import { nextRoadmapStep, roadmapEvidence } from '../public/roadmap.mjs'
 import { comparisons, projects } from '../public/python-course-book.mjs'
-import { atlasGraph, atlasProgress, atlasSearch, pathways, roadmapCourses, unitProgress } from '../public/roadmap-graph.mjs'
+import { atlasGraph, atlasProgress, atlasSearch, editorialDeclarations, graphDiagnostics, pathways, roadmapCourses, unitProgress } from '../public/roadmap-graph.mjs'
 
 test('roadmap counts distinct current checkpoint responses and retains first quiz evidence', () => {
   const course = tracks.python.course
@@ -313,4 +313,54 @@ test('the decorative sky follows the map selection and filters and steps aside w
   assert.equal(createSky({ ownerDocument: { defaultView: view }, getContext: () => gl }), null)
   assert.equal(released, true)
   assert.ok(softwareRenderer.test('Microsoft Basic Render Driver') && !softwareRenderer.test('ANGLE (AMD, Radeon RX 7800 XT Direct3D11)'))
+})
+
+test('shipped editorial declarations resolve against the live registry with zero diagnostics', () => {
+  assert.deepEqual(graphDiagnostics(), [])
+  assert.deepEqual(graphDiagnostics(roadmapCourses(), editorialDeclarations()), [])
+})
+
+test('each broken editorial declaration is rejected by ID before the map filters it out', () => {
+  const courses = roadmapCourses()
+  const broken = (change, input = courses) => {
+    const declarations = editorialDeclarations()
+    change(declarations)
+    return graphDiagnostics(input, declarations)
+  }
+  const edge = (declarations, from, to) => declarations.connections.find(line => line[0] === from && line[1] === to)
+  const cases = [
+    ['edge typo', d => { edge(d, 'python', 'c')[1] = 'cee' }, ['roadmap: connection python -> cee references unknown topic cee']],
+    ['alias unit', d => { d.featuredUnits[0][2] = 'python-missing-unit' },
+      ['roadmap: featured unit algorithms references missing unit python-missing-unit in python']],
+    ['alias course', d => { d.featuredUnits[1][1] = 'ruby' }, ['roadmap: featured unit structures references missing course ruby']],
+    ['repeated planned ID', d => { d.planned.push([...d.planned.find(([id]) => id === 'os')]) }, ['roadmap: duplicate planned area ID os']],
+    ['repeated featured ID', d => { d.featuredUnits.push([...d.featuredUnits[0]]) }, ['roadmap: duplicate featured unit ID algorithms']],
+    ['alias collides with course', d => { d.featuredUnits.push(['cpp', ...d.featuredUnits[0].slice(1)]) },
+      ['roadmap: featured unit cpp collides with course cpp']],
+    ['alias collides with planned', d => { d.featuredUnits.push(['kernel', ...d.featuredUnits[0].slice(1)]) },
+      ['roadmap: featured unit kernel collides with planned area kernel']],
+    ['bad kind', d => { edge(d, 'os', 'kernel')[2] = 'requires' }, ['roadmap: connection os -> kernel has unsupported kind requires']],
+    ['blank rationale', d => { edge(d, 'linear', 'physics')[3] = '  ' }, ['roadmap: connection linear -> physics has no teaching rationale']],
+    ['missing path member', d => { d.pathways.kernel.nodes.push('compilers') }, ['roadmap: pathway kernel references unknown topic compilers']],
+    ['orphan', d => { d.planned.push(['compilers', 'Compilers', 'Translate a small language.']); d.anchors.compilers = [700, 80, 'n', 'systems'] },
+      ['roadmap: topic compilers has no connection']],
+    ['missing pose', d => { delete d.anchors.distributed }, ['roadmap: topic distributed has no map position']],
+    ['bad side', d => { d.anchors.shell[2] = 'nw' }, ['roadmap: topic shell has unsupported label side nw']],
+    ['bad family', d => { d.anchors.kernel[3] = 'hardware' }, ['roadmap: topic kernel has unsupported family hardware']],
+    ['non-finite pose', d => { d.anchors.concurrency[0] = NaN }, ['roadmap: topic concurrency has non-finite map coordinates']]
+  ]
+  for (const [name, change, expected] of cases) assert.deepEqual(broken(change), expected, name)
+  const cpp = courses.find(course => course.id === 'cpp')
+  assert.deepEqual(graphDiagnostics([...courses, { ...cpp }], editorialDeclarations()), ['roadmap: duplicate course ID cpp'])
+})
+
+test('a promoted planned area and a fallback-only course validate without a second star', () => {
+  const courses = roadmapCourses()
+  const python = courses.find(course => course.id === 'python')
+  const grown = [...courses, { ...python, id: 'c', title: 'C', path: '/c' }, { ...python, id: 'fallback-only', title: 'Fallback only', path: '/fallback-only' }]
+  assert.deepEqual(graphDiagnostics(grown), [])
+  const graph = atlasGraph(grown)
+  assert.deepEqual(graph.nodes.filter(node => node.id === 'c').map(node => [node.kind, node.x, node.y]), [['course', 575, 365]])
+  assert.equal(graph.nodes.filter(node => node.id === 'fallback-only').length, 1)
+  assert.ok(graph.byId.get('fallback-only').x > 1120)
 })

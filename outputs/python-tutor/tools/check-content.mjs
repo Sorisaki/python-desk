@@ -11,6 +11,7 @@ import { mathCodeNotes, mathGuides, mathNavigation } from '../public/math-guides
 import { physicsBook } from '../public/physics-course.mjs'
 import { physicsModelNotes } from '../public/physics-model-notes.mjs'
 import { physicsBridges } from '../public/physics-routes.mjs'
+import { graphDiagnostics } from '../public/roadmap-graph.mjs'
 
 const textbook = { chapters, sections, sources, terms, forwardReadings, deepening }
 
@@ -319,10 +320,38 @@ export function checkContent(subjects = tracks) {
         if (!skillIds.has(prerequisite)) fail(`${skill.id} references missing prerequisite ${prerequisite}`)
       }
     }
+    // A requirement cycle would keep its skills out of every recommendation. Missing
+    // prerequisites are reported above and skipped here.
+    const requires = new Map(skills.map(skill => [skill.id, skill.requires]))
+    const finished = new Set(), visiting = new Set(), stack = []
+    const visit = id => {
+      if (finished.has(id) || !requires.has(id)) return
+      if (visiting.has(id)) {
+        fail(`skill requirement cycle ${[...stack.slice(stack.indexOf(id)), id].join(' -> ')}`)
+        return
+      }
+      visiting.add(id)
+      stack.push(id)
+      for (const prerequisite of requires.get(id)) visit(prerequisite)
+      stack.pop()
+      visiting.delete(id)
+      finished.add(id)
+    }
+    for (const skill of skills) visit(skill.id)
+    const owners = new Map([...chapterIds].map(id => [id, []]))
     for (const unit of course.units) {
+      const listed = new Set()
       for (const member of unit.members) {
         if (!chapterIds.has(member)) fail(`${unit.id} references missing lesson chapter ${member}`)
+        else if (listed.has(member)) fail(`${unit.id} lists lesson chapter ${member} more than once`)
+        else owners.get(member).push(unit.id)
+        listed.add(member)
       }
+    }
+    // Every declared chapter belongs to exactly one unit, so search and the map can place it.
+    for (const [id, units] of owners) {
+      if (!units.length) fail(`lesson chapter ${id} belongs to no unit`)
+      else if (units.length > 1) fail(`lesson chapter ${id} belongs to several units: ${units.join(', ')}`)
     }
     for (const quiz of course.quizzes) {
       unique(quiz.items, item => item.id, `item in ${contentKey(quiz)}`)
@@ -442,7 +471,8 @@ export function checkContent(subjects = tracks) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const errors = checkContent()
+  // Roadmap declarations are checked against the full registry, so only the shipped CLI runs them.
+  const errors = [...checkContent(), ...graphDiagnostics()]
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1

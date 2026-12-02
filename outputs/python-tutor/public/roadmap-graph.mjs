@@ -173,3 +173,73 @@ export function atlasSearch(graph, courses, query, limit = 14) {
   }
   return { matches: results.slice(0, limit), count: results.length }
 }
+
+// Label placements drawn by roadmap-atlas.mjs (its `sides` table). Kept here so the
+// declaration check needs no rendering module.
+export const labelSides = ['n', 's', 'e', 'w', 'se']
+
+// Fresh copies of the editorial tables, for single-defect fixtures. Editing a copy never
+// changes the map.
+export const editorialDeclarations = () => structuredClone({ anchors, planned, featuredUnits, connections, pathways })
+
+// Checks the editorial declarations against the live course registry before atlasGraph
+// filters anything out. Returns one message per defect; an empty list means valid.
+// Fixtures may replace any declaration table with a copy. Production tables stay private.
+export function graphDiagnostics(courses = roadmapCourses(), declarations = {}) {
+  const {
+    anchors: poses = anchors, planned: placeholders = planned, featuredUnits: aliases = featuredUnits,
+    connections: lines = connections, pathways: routes = pathways
+  } = declarations
+  const errors = []
+  const fail = message => errors.push('roadmap: ' + message)
+  const repeated = (ids, namespace) => {
+    const seen = new Set()
+    for (const id of ids) {
+      if (seen.has(id)) fail('duplicate ' + namespace + ' ID ' + id)
+      seen.add(id)
+    }
+    return seen
+  }
+  const active = repeated(courses.map(course => course.id), 'course')
+  const aliasIds = repeated(aliases.map(([id]) => id), 'featured unit')
+  const placeholderIds = repeated(placeholders.map(([id]) => id), 'planned area')
+  // A live course may replace a planned area with the same ID; that is the promotion convention.
+  for (const id of aliasIds) {
+    if (active.has(id)) fail('featured unit ' + id + ' collides with course ' + id)
+    if (placeholderIds.has(id)) fail('featured unit ' + id + ' collides with planned area ' + id)
+  }
+  for (const [id, courseId, unitId, title, description] of aliases) {
+    const course = courses.find(entry => entry.id === courseId)
+    if (!course) fail('featured unit ' + id + ' references missing course ' + courseId)
+    else if (!course.units.some(unit => unit.id === unitId)) fail('featured unit ' + id + ' references missing unit ' + unitId + ' in ' + courseId)
+    if (!title?.trim() || !description?.trim()) fail('featured unit ' + id + ' has no title or description')
+  }
+  for (const [id, title, description] of placeholders)
+    if (!title?.trim() || !description?.trim()) fail('planned area ' + id + ' has no title or description')
+  const known = new Set([...active, ...aliasIds, ...placeholderIds])
+  const connected = new Set()
+  for (const [from, to, kind, explanation] of lines) {
+    const label = 'connection ' + from + ' -> ' + to
+    for (const end of [from, to]) if (!known.has(end)) fail(label + ' references unknown topic ' + end)
+    if (!Object.hasOwn(relationships, kind)) fail(label + ' has unsupported kind ' + kind)
+    if (typeof explanation !== 'string' || !explanation.trim()) fail(label + ' has no teaching rationale')
+    if (known.has(from) && known.has(to)) connected.add(from).add(to)
+  }
+  for (const [pathId, route] of Object.entries(routes))
+    for (const id of route.nodes) if (!known.has(id)) fail('pathway ' + pathId + ' references unknown topic ' + id)
+  // Featured and planned topics, and live courses placed by an editorial anchor, need a valid
+  // pose and at least one connection. A new course without an anchor uses the fallback column.
+  const editorial = [...aliasIds, ...placeholderIds, ...[...active].filter(id => Object.hasOwn(poses, id))]
+  for (const id of new Set(editorial)) {
+    const pose = poses[id]
+    if (!pose) fail('topic ' + id + ' has no map position')
+    else {
+      const [x, y, side, family] = pose
+      if (!Number.isFinite(x) || !Number.isFinite(y)) fail('topic ' + id + ' has non-finite map coordinates')
+      if (!labelSides.includes(side)) fail('topic ' + id + ' has unsupported label side ' + side)
+      if (!Object.hasOwn(families, family)) fail('topic ' + id + ' has unsupported family ' + family)
+    }
+    if (!connected.has(id)) fail('topic ' + id + ' has no connection')
+  }
+  return errors
+}
