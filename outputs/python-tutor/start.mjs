@@ -198,17 +198,22 @@ async function windowsListener(port) {
   return null
 }
 
-async function isNodeProcess(pid) {
+async function isNodeProcess(pid, legacy) {
   if (process.platform !== 'win32') return true
   const system = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32')
   const row = await run(path.join(system, 'tasklist.exe'), ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'])
-  return /^"node(\.exe)?",/i.test(row.trim())
+  if (!/^"node(\.exe)?",/i.test(row.trim())) return false
+  if (!legacy) return true
+  // A socket owner found without the PID header must also be running a Python Desk start.mjs.
+  const commandLine = await run(path.join(system, 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command',
+    `(Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}').CommandLine`])
+  return /(^|[\\/\s"])start\.mjs(["\s]|$)/.test(commandLine.trim())
 }
 
 // Stops a verified Python Desk process (both of its ports close with it).
 async function stopRunning(port, running) {
   const pid = running.pid ?? (process.platform === 'win32' ? await windowsListener(port) : null)
-  if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid || !await isNodeProcess(pid)) return false
+  if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid || !await isNodeProcess(pid, !running.pid)) return false
   try {
     process.kill(pid)
   } catch {
