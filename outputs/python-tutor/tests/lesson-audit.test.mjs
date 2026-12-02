@@ -9,7 +9,7 @@ test('every main lesson block meets the quality bar of its course', () => {
   assert.deepEqual(below, [], 'Run node tools/lesson-audit.mjs --lesson <id> for the checklist')
 })
 
-test('every course has a bar made of known features, and every block is audited once', () => {
+test('every course has a bar made of known features, and every block is audited once', async () => {
   for (const [scope, bar] of Object.entries(bars)) {
     assert.ok(bar.length >= 4, scope + ' bar is too thin to mean anything')
     for (const name of bar) assert.ok(features[name], scope + ' bar names unknown feature ' + name)
@@ -17,7 +17,9 @@ test('every course has a bar made of known features, and every block is audited 
   }
   const ids = report.lessons.map(lesson => lesson.scope + ':' + lesson.id)
   assert.equal(new Set(ids).size, ids.length)
-  assert.equal(report.lessons.length, 141)
+  const { tracks } = await import('../public/tracks.mjs')
+  const blocks = Object.values(tracks).flatMap(track => track.course.chapters.flatMap(chapter => chapter.blocks))
+  assert.equal(report.lessons.length, blocks.length)
 })
 
 test('the audit notices a block that falls below its bar', async () => {

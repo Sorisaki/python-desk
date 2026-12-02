@@ -32,9 +32,11 @@ test('the coverage check catches a broken ID, a filled gap, a live course with g
   const missing = new Set(blocks)
   missing.delete('cpp-values-divide')
   assert.ok(prerequisiteCoverage(missing).problems.some(problem => problem.includes('cpp-values-divide does not exist')))
-  const filled = new Set([...blocks, 'math-binary-representation'])
+  const [gap] = Object.keys(plannedBlocks).filter(id => !blocks.has(id))
+  const filled = new Set([...blocks, gap])
   assert.ok(prerequisiteCoverage(filled).problems.some(problem => problem.includes('Move it from gap to lessons')))
-  assert.ok(prerequisiteCoverage(blocks, ['c']).problems.some(problem => problem.startsWith('c is live but still has gaps')))
+  const gapped = prerequisiteCoverage(blocks).areas.find(area => area.gaps.length)
+  assert.ok(prerequisiteCoverage(blocks, [gapped.id]).problems.some(problem => problem.startsWith(gapped.id + ' is live but still has gaps')))
   const c = areaPrerequisites.findIndex(area => area.id === 'c')
   const [moved] = areaPrerequisites.splice(c, 1)
   try {
