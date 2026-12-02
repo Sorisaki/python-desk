@@ -57,7 +57,7 @@ Claude can hand work to Codex without the owner relaying it, by mentioning `@cod
 
 Use the [handoff comment](#handoff-comment) so Codex has everything it needs in one comment.
 
-On a pull request, `@codex review` and requests such as `@codex address that feedback` reach Codex (seen working on 2026-12-02). Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, start new Codex tasks from Codex cloud with "Do issue #N, follow AGENTS.md".
+On a pull request, `@codex review` works (seen on 2026-12-02). Task requests such as `@codex address that feedback` or a handoff also need a Codex cloud environment for this repo in the same ChatGPT workspace as the Codex GitHub connector. On 2026-12-02 Codex answered a handoff with "create an environment for this repo" even though reviews worked. Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, start new Codex tasks from Codex cloud with "Do issue #N, follow AGENTS.md".
 
 ## Codex asking Claude to work
 
