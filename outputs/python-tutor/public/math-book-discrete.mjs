@@ -459,6 +459,26 @@ export const fixedWidthPractice = { ...codingTask('math-book-discrete-fixed-widt
   ['Keep only the low bits first: x % 2 ** width is the unsigned reading, already between 0 and 2ʷ − 1.', 'The leading bit is 1 exactly when u ≥ 2ʷ⁻¹. Then subtract 2ʷ for the signed reading.'],
   'Testing x < 0 instead of the stored pattern gives 128 a signed reading of 128 in 8 bits. The sign comes from the leading bit of the stored pattern, not from x.'), optional: true }
 
+export const bitFieldPractice = { ...codingTask('math-book-discrete-bit-field', skill, 'math-bitwise', 'independent',
+  'Read a field of bits out of a number',
+  'A number packs several small fields side by side. Implement field(word, low, width): return the whole number held in the width bits of word that start at bit low, where bit 0 is worth 1. word, low and width are whole numbers with word ≥ 0, low ≥ 0 and width ≥ 1.',
+  'def field(word, low, width):\n    pass',
+  'def field(word, low, width):\n    return (word >> low) & ((1 << width) - 1)',
+  [
+    ['field', [0b110110, 1, 3], 3, 'Three bits from the middle', '110110 shifted right by 1 is 11011, and its low three bits are 011.'],
+    ['field', [0x3366cc, 16, 8], 51, 'The red byte of a colour', 'Shift away the green and blue bytes, then keep eight bits: 0x33.'],
+    ['field', [0x3366cc, 8, 8], 102, 'The green byte', 'After shifting by 8 the red byte is still there, so the mask matters: 0x66.'],
+    ['field', [0x3366cc, 0, 8], 204, 'The blue byte', 'No shift is needed for the lowest field: 0xcc.'],
+    ['field', [0o754, 6, 3], 7, 'Owner permissions', 'The top octal digit, 7, is 111.'],
+    ['field', [0o754, 3, 3], 5, 'Group permissions', 'The middle octal digit, 5, is 101.'],
+    ['field', [0b1011, 2, 1], 0, 'One bit that is off', 'A field one bit wide is a single flag.'],
+    ['field', [0b1011, 3, 1], 1, 'One bit that is on', 'Bit 3 is worth 8, and 1011 includes 8.'],
+    ['field', [255, 4, 8], 15, 'A field that runs past the top', 'Only four 1s remain above bit 4. The higher bits of a number are 0.'],
+    ['field', [5, 10, 4], 0, 'A field above every set bit', 'Shifting 5 right by 10 leaves 0.'],
+  ],
+  ['Move the field down to bit 0 first with >> low.', 'A mask of width 1s is (1 << width) − 1, for example 0b111 for width 3. And it with the shifted number.'],
+  'Masking with 1 << width keeps a single bit, the one just above the field. The mask needs width 1s, which is one less than that power of 2.'), optional: true }
+
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
   intro: 'Use induction to prove how many probes a halving search can need, and compare that growth with a scan.',
@@ -908,9 +928,72 @@ const binaryChapter = {
   practice: fixedWidthPractice.id,
 }
 
+const bitwiseChapter = {
+  id: 'math-bitwise', title: 'Test and set bits with masks and shifts', lesson: 'math-bitwise',
+  intro: 'Combine numbers bit by bit with and, or and xor, slide bits with shifts, and use masks to test, set, clear and flip single bits and whole fields.',
+  before: 'Read Write numbers in binary and in a fixed number of bits first, and be able to fill in a truth table. Every operator here is a truth table applied to each bit.',
+  parts: [
+    {
+      id: 'bit-truth-tables', title: 'Apply a truth table to every bit',
+      prose: [
+        'Write two numbers in binary, one above the other, with their places lined up. A bitwise operator works on each column separately, using the truth table of and, or or exclusive or with 1 for true and 0 for false. No column carries into the next, unlike addition.',
+        'Exclusive or, written ^, is 1 when exactly one of the two bits is 1. It is the “not equal” of bits. So a ^ b marks the places where a and b differ, a ^ a is always 0, and applying ^ b twice gives back a. The program prints the three truth tables, then applies them to 1100 and 1010.',
+      ],
+      example: { code: 'for a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, a & b, a | b, a ^ b)\nx, y = 0b1100, 0b1010\nfor name, value in [(\'and\', x & y), (\'or\', x | y), (\'xor\', x ^ y)]:\n    print(name, format(value, \'04b\'), value)', observed: '0 0 0 0 0\n0 1 0 1 1\n1 0 0 1 1\n1 1 1 1 0\nand 1000 8\nor 1110 14\nxor 0110 6', label: 'Apply and, or and xor to single bits and to four bits at once' },
+      check: { prompt: 'What is 0b0110 ^ 0b0011?', choices: ['0101, which is 5', '0111, which is 7', '0010, which is 2'], correct: 0,
+        explain: 'The columns differ in the places worth 4 and 1, so the result is 0101 = 5. 0111 is the or, and 0010 is the and.' },
+      questions: [['Why is a ^ a equal to 0 for every a, and a ^ 0 equal to a?', 'Xor is 1 only where two bits differ. Every column of a and a agrees, so every result bit is 0. Against 0, a bit of a differs exactly when it is 1, so the result is a itself.']],
+      source: dis('Bitwise operators', 'bitwise')
+    },
+    {
+      id: 'shifts', title: 'Shift bits to multiply, divide and build masks',
+      prose: [
+        'x << k moves every bit k places to the left and puts 0s in the empty places on the right. Each place is worth twice the one before, so the value is multiplied by 2ᵏ. x >> k moves the bits right and throws away the lowest k bits, which is the whole-number division x // 2ᵏ for x ≥ 0.',
+        'In a fixed width the bits pushed past the top are lost, so a left shift multiplies modulo 2ⁿ. Python never drops them, so a program that imitates a byte masks with & 0xff. Python’s ~x is −x − 1, because it flips all the infinitely many leading 0s of x as well; ~x & 0xff, or x ^ 0xff, gives the flipped byte.',
+      ],
+      example: { code: 'x = 13\nfor k in range(4):\n    print(k, x << k, x * 2 ** k, x >> k, x // 2 ** k)\nbyte = 0b11000001\nprint(format(byte << 1, \'b\'), format((byte << 1) & 0xff, \'08b\'))\nprint(~5, ~5 & 0xff, 5 ^ 0xff)', observed: '0 13 13 13 13\n1 26 26 6 6\n2 52 52 3 3\n3 104 104 1 1\n110000010 10000010\n-6 250 250', label: 'Compare shifts with multiplying and dividing by powers of 2' },
+      check: { prompt: 'In 8 bits, what does 1100 0001 << 1 store?', choices: ['1000 0010, which is 130', '1 1000 0010, which is 386', '0110 0000, which is 96'], correct: 0,
+        explain: 'Every bit moves one place left and a 0 enters on the right. The leading 1 leaves the byte, so 386 mod 256 = 130 is kept. 0110 0000 is the right shift.' },
+      questions: [['Why does 13 >> 1 give 6 rather than 7?', 'Shifting right drops the lowest bit, worth 1 here. Dropping part of a number can only make it smaller, so the result is the floor of 13 / 2, exactly Python’s 13 // 2.']],
+      source: dis('Bitwise operators', 'bitwise')
+    },
+    {
+      id: 'masks', title: 'Test, set, clear and flip with a mask',
+      prose: [
+        'A mask is a number whose 1s mark the places you care about. 1 << k marks bit k alone, and (1 << w) − 1 is a run of w ones at the bottom. Each operator below changes only the marked places, which is why one number can hold many independent flags.',
+        'Unix file permissions are nine flags in three groups of three: read, write and execute for the owner, the group and everyone else. Written in octal, one digit per group, 0o754 is 111 101 100. The program shifts each group down to the bottom and masks it with 0b111, then tests each flag with & 4, & 2 and & 1.',
+      ],
+      table: { caption: 'Four uses of the mask 0110 on flags = 1010', columns: ['Goal', 'Expression', 'Result'],
+        rows: [['Test the marked bits', 'flags & mask', '0010: not zero, so at least one is set'], ['Set them', 'flags | mask', '1110'], ['Clear them', 'flags & ~mask', '1000'], ['Flip them', 'flags ^ mask', '1100']] },
+      example: { code: 'mode = 0o754\nfor who, low in [(\'owner\', 6), (\'group\', 3), (\'others\', 0)]:\n    bits = (mode >> low) & 0b111\n    print(who, format(bits, \'03b\'), \'r\' if bits & 4 else \'-\', \'w\' if bits & 2 else \'-\', \'x\' if bits & 1 else \'-\')', observed: 'owner 111 r w x\ngroup 101 r - x\nothers 100 r - -', label: 'Read three permission groups out of one number' },
+      check: { prompt: 'flags is 1011. Which expression shows whether the bit worth 4 is set?', choices: ['flags & 4', 'flags | 4', 'flags ^ 4'], correct: 0,
+        explain: 'flags & 4 keeps only that bit: 1011 & 0100 = 0000, so it is not set. | and ^ change the bit instead of reading it.' },
+      questions: [['A program checks whether the owner may write with mode & 0o200. Why 0o200?', 'Owner bits are the top group, places 8, 7 and 6, and write is the middle bit of each group, place 7. 1 << 7 is 128, which is 0o200: the octal digit 2 in the owner position.']],
+      source: dis('Bitwise operators', 'bitwise')
+    },
+    {
+      id: 'fields', title: 'Pack and unpack fields in one number',
+      prose: [
+        'A field is a run of neighbouring bits that holds a small number. A colour such as 0x3366cc packs three 8-bit fields: red in bits 16 to 23, green in bits 8 to 15 and blue in bits 0 to 7. To pack, shift each part to its place and combine with |. To unpack, shift the field down to bit 0 and mask away everything above it.',
+        'The same two moves read the fields of a network packet header, an instruction in machine code or a date squeezed into 16 bits. The order matters: shift first, then mask with width ones. Masking first would need the mask moved up to the field’s place.',
+      ],
+      example: { code: 'def pack(r, g, b):\n    return (r << 16) | (g << 8) | b\n\ndef unpack(colour):\n    return [(colour >> 16) & 0xff, (colour >> 8) & 0xff, colour & 0xff]\n\ncolour = pack(51, 102, 204)\nprint(hex(colour), unpack(colour))\nprint(hex(colour & ~0xff00), unpack(colour & ~0xff00))', observed: '0x3366cc [51, 102, 204]\n0x3300cc [51, 0, 204]', label: 'Pack three bytes into a colour and read them back' },
+      margin: {
+        title: 'Shift widths have limits in C',
+        text: 'In C, shifting by a negative amount, or by at least the number of bits in the type, is undefined behaviour, and so is a left shift of a signed value whose result does not fit. Keep bit patterns in unsigned types and shift by less than their width.',
+        source: ['cppreference · C arithmetic operators, shift operators', 'https://en.cppreference.com/w/c/language/operator_arithmetic']
+      },
+      check: { prompt: 'What is (0x3366cc >> 8) & 0xff?', choices: ['102', '51', '204'], correct: 0,
+        explain: 'Shifting right by 8 drops the blue byte, cc, and leaves 0x3366. The mask keeps the low byte, 0x66 = 6 × 16 + 6 = 102. 51 is the red byte and 204 the blue one.' },
+      questions: [['pack(0, 300, 0) gives the same number as pack(1, 44, 0). Why, and how could pack prevent it?', '300 needs nine bits. Shifted left by 8, its ninth bit lands on bit 16, the lowest bit of the red field. Masking each part with & 0xff before shifting, or refusing values over 255, keeps every field inside its own eight bits.']]
+    },
+  ],
+  practice: bitFieldPractice.id,
+}
+
 export const discreteBook = {
   title: 'Discrete Mathematics',
-  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs, orderings and binary numbers.',
+  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs, orderings, binary numbers and bitwise operations.',
   start: 'Start with statements that are true or false. Every question can be worked on paper, and the Python examples are optional.',
-  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, binaryChapter, growth]
+  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, binaryChapter, bitwiseChapter, growth]
 }

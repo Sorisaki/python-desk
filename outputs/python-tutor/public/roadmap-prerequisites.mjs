@@ -15,7 +15,7 @@
 export const plannedBlocks = {
   'math-binary-representation': { course: 'math', chapter: 'math-discrete', title: 'Write numbers in binary and in a fixed number of bits',
     teaches: 'Place value in base 2 and 16, bytes, unsigned range 0 to 2ⁿ − 1, two’s complement as arithmetic modulo 2ⁿ, and overflow that wraps.' },
-  'math-bitwise': { course: 'math', chapter: 'math-discrete', title: 'Combine bits with masks and shifts',
+  'math-bitwise': { course: 'math', chapter: 'math-discrete', title: 'Test and set bits with masks and shifts',
     teaches: 'Bitwise and, or, xor and not as a truth table applied to each bit, masks that test and set flags, and shifts as multiplying or dividing by 2.' },
   'math-measurement-spread': { course: 'math', chapter: 'math-discrete', title: 'Summarise repeated measurements',
     teaches: 'Median, spread and outliers of repeated timings, and why one run cannot support a claim that one version is faster.' }
@@ -45,7 +45,7 @@ export const areaPrerequisites = [
       { need: 'Run a finite-state machine from a transition table', lessons: ['math-state-machine'] },
       { need: 'Do arithmetic modulo m', lessons: ['math-modular'] },
       { need: 'Write an integer in binary and predict where a fixed-width integer wraps', lessons: ['math-binary-representation'] },
-      { need: 'Test and set bits with masks and shifts', gap: 'math-bitwise' },
+      { need: 'Test and set bits with masks and shifts', lessons: ['math-bitwise'] },
       { need: 'Read a C function with arrays and a call', area: 'c' }
     ] },
   { id: 'systems', runtime: 'Needs processes and file descriptors, which WASI only partly provides. Start from recorded traces.',

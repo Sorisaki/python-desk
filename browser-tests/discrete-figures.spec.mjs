@@ -9,7 +9,8 @@ const lessons = {
   recurrence: ['math-recurrence', 'Grow three recurrences side by side'],
   bfs: ['math-graphs', 'Search a graph breadth first'],
   topo: ['math-topological-order', 'Take build tasks from the queue'],
-  bits: ['math-binary-representation', 'Wrap around a circle of bit patterns']
+  bits: ['math-binary-representation', 'Wrap around a circle of bit patterns'],
+  bitwise: ['math-bitwise', 'Combine two numbers bit by bit']
 }
 const routes = lesson => [`/math#learn/math-discrete@1/${lesson}`, `/math#math-reading/discrete/${lesson}`]
 
@@ -129,5 +130,16 @@ for (const route of [`/math#learn/math-discrete@1/${lessons.bits[0]}`, `/math#ma
     await expect(figure.locator('.study-readout')).toContainText('101 reads −3: it crossed the signed break.')
     await slide(figure, 'Add', 5)
     await expect(figure.locator('.study-readout')).toContainText('000 reads 0: it wrapped past 0.')
+  })
+}
+
+for (const route of [`/math#learn/math-discrete@1/${lessons.bitwise[0]}`, `/math#math-reading/discrete/${lessons.bitwise[0]}`]) {
+  test(`bitwise figure at ${route}: and keeps shared bits, a left shift drops the top bit`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.bitwise[1])
+    await expect(figure.locator('.study-readout')).toContainText('1100 & 1010 = 1000 = 8.')
+    await choose(figure, 'Operator', 'shift left')
+    await slide(figure, 'b, or the shift amount', 1)
+    await expect(figure.locator('.study-readout')).toContainText('1100 << 1 = 1000 = 8.')
+    await expect(figure.locator('.study-readout')).toContainText('fell off the top')
   })
 }
