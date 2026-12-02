@@ -369,3 +369,49 @@ test('original evidence rules distinguish a Physics lab from independent Practic
   assert.equal(schedule(log, independent.skill, now, undefined, physicsTrack.bank), null)
 })
 
+
+test('added Physics problems recompute from their prompts and reject a plausible slip', () => {
+  const g = 10, k = 9e9
+  const springV = Math.sqrt(100 * 0.2 ** 2 / 4)
+  const junction = (12 / 2 + 3 / 3) / (1 / 2 + 1 / 3 + 1 / 3)
+  const fixtures = [
+    // [id, values computed from the prompt, a plausible mistake]
+    ['rail-round-trip', [9 + 4, -1 - 4, -1 + 3], [5, -5, -4]],
+    ['ramp-turnaround', [12 - 3 * 6, (12 + (12 - 3 * 6)) / 2 * 6, 12 / 3], [-6, 30, 4]],
+    ['push-two-carts', [18 / 6, 4 * 18 / 6, -4 * 18 / 6], [3, 18, -18]],
+    ['crate-push-test', [-20, -0.3 * 5 * g, (30 - 0.3 * 5 * g) / 5], [-25, -15, 3]],
+    ['puck-string-radius', [2 ** 2 / 0.25, 0.5 * 2 ** 2 / 0.25, 0.5 * 2 ** 2 / 0.125], [16, 8, 4]],
+    ['box-work-ledger', [15 * 4, -9 * 4, 0, Math.sqrt(2 * (15 * 4 - 9 * 4) / 3)], [60, 36, 0, 4]],
+    ['drop-with-drag', [2 * g * 5, Math.sqrt(2 * g * 5), 2 * g * 5 - 0.5 * 2 * 8 ** 2], [100, 10, 92]],
+    ['couple-check', [10 - 10, 2 * 10 + -1 * -10, 0 * 10 + -3 * -10, 1], [0, 10, 10, 1]],
+    ['sensor-cycle', [6, (700 - 100) / 3, 1000 / ((700 - 100) / 3), 12], [12, 150, 7, 24]],
+    ['spring-release', [-100 * 0.2, -100 * 0.2 / 4, springV, Math.sqrt(16 / 4)], [20, 5, 1, 4]],
+    ['pulse-overlap', [1 - 3, 3 - 3, 4 + 1, 4], [4, 6, 5, 0]],
+    ['tuning-beats', [512 - 4, 512 - 2, 515 - 512], [516, 514, 3]],
+    ['coulomb-pair', [1000 * k * 2e-6 * 5e-6 / 0.3 ** 2, -1000 * k * 2e-6 * 5e-6 / 0.3 ** 2, 1000 * k * 2e-6 * 5e-6 / 0.6 ** 2], [1000, 1000, 500]],
+    ['midpoint-potential', [2 * k * 4e-6 / 2, 0, 1000 * 2e-6 * 2 * k * 4e-6 / 2], [36000, 18000, 72]],
+    ['isolated-capacitor', [3 * 4, 0.5 * 3 * 4 ** 2, 12 / 1.5, 0.5 * 1.5 * (12 / 1.5) ** 2], [12, 48, 2, 6]],
+    ['lamp-budget', [9 / 3, 9 * 9 / 3, 60 * 9 / 3], [3, 9, 180]],
+    ['junction-check', [junction, (12 - junction) / 2, (3 - junction) / 3, junction / 3], [6, 3, 1, 4]],
+    ['rc-switch-on', [1000 * 4000 * 250e-6, 1000 * 12 / 4000, 12], [1000, 0, 12]],
+    ['wire-field-compass', [90, 180, 270, 270], [270, 0, 90, 90]],
+    ['charge-in-field', [1e6 * 4e-6 * 50 * 0.2, 1, -1, 1e6 * 4e-6 * 50 * 0.2 * 0.5], [40, 1, -1, 35]],
+    ['tilted-loop-flux', [0, 60, 90, 180].map(angle => 1000 * 0.4 * 0.05 * Math.cos(angle * Math.PI / 180)), [0, 17, 20, 0]],
+    ['step-down-transformer', [240 * 50 / 600, 3 * 240 * 50 / 600, 1000 * 3 * 240 * 50 / 600 / 240, 0], [20, 60, 3000, 20]]
+  ]
+  for (const [id, values, wrong] of fixtures) {
+    const problem = task(id)
+    assert.equal(problem.kind, 'transfer', id)
+    assert.equal(physicsTrack.course.objectiveFor(problem.objective)?.chapter.id, problem.skill, id)
+    const rounded = values.map(value => Math.round(value))
+    values.forEach((value, i) => assert.ok(Math.abs(value - rounded[i]) < 1e-9, id + ' answer ' + i + ' is not whole: ' + value))
+    assert.equal(gradeAnswer(problem, JSON.stringify(rounded)).results[0].ok, true, id)
+    assert.equal(gradeAnswer(problem, rounded.join(', ').replace(/^/, '[').concat(']')).results[0].ok, true, id)
+    assert.equal(gradeAnswer(problem, JSON.stringify(wrong)).results[0].ok, false, id)
+  }
+  // Every chapter now offers at least three written problems besides its optional Python labs.
+  for (const chapter of physicsBook.chapters) {
+    const written = physicsTrack.bank.filter(entry => entry.skill === chapter.id && entry.physicsWritten)
+    assert.ok(written.length >= 3, chapter.id + ' has ' + written.length + ' written problems')
+  }
+})

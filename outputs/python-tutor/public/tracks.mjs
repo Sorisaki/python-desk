@@ -19,6 +19,7 @@ import { foundationsPractice } from './python-practice-foundations.mjs'
 import { recordsPractice } from './python-practice-records.mjs'
 import { algorithmPractice } from './python-practice-algorithms.mjs'
 import { objectiveHints, taskStudy } from './python-study.mjs'
+import { pythonTaskObjectives, cppTaskObjectives, withObjective } from './practice-objectives.mjs'
 import { mathTrack } from './math-model.mjs'
 import { physicsTrack } from './physics-course.mjs'
 
@@ -32,7 +33,7 @@ export const tracks = {
   python: {
     language: 'Python', notes: pythonNotes, capstone: pythonCapstone,
     bank: [...pythonBank, ...pythonBridgeBank, ...pythonPractical.bank, ...pythonCombine.bank,
-      ...pythonAlgorithms.bank, ...pythonStructures.bank, ...pythonStreams.bank, ...listStateBank, ...pythonCapstone.bank].map(task => {
+      ...pythonAlgorithms.bank, ...pythonStructures.bank, ...pythonStreams.bank, ...listStateBank, ...pythonCapstone.bank].map(withObjective(pythonTaskObjectives)).map(task => {
       const study = taskStudy[task.id]
       const hints = study?.hints ?? (task.hints.length === 1 ? objectiveHints[task.objective] ?? task.hints : task.hints)
       return study ? { ...task, objective: study.objective ?? task.objective, hints, study } :
@@ -45,7 +46,7 @@ export const tracks = {
   },
   cpp: {
     language: 'C++', notes: cppNotes,
-    bank: [...cppBank, ...cppBridgeBank, ...cppPractical.bank],
+    bank: [...cppBank, ...cppBridgeBank, ...cppPractical.bank].map(withObjective(cppTaskObjectives)),
     skills: [...cppSkills, cppBridgeSkill, ...cppPractical.skills],
     course: programmingCourse(cppCourse, { chapter: cppBridge, unit: cppBridgeUnit }, cppPractical)
   },

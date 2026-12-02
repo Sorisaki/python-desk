@@ -19,7 +19,7 @@ function coding(id, objective, prompt, name, body, cases, explanation, starter =
 }
 const task = (skill, kind, title, item) => practice(item.id, skill.id, kind, title, { ...item, kind, hints: [item.explanation] })
 const worked = (skill, lesson, why, reasoning) => practice(skill.id + '-example', skill.id, 'worked', lesson.objective, {
-  difficulty: 'intro', prompt: lesson.prose[0], example: { code: lesson.example.code, why, reasoning }
+  objective: lesson.id, difficulty: 'intro', prompt: lesson.prose[0], example: { code: lesson.example.code, why, reasoning }
 })
 
 const pairs = block('py-combine-trace', 'Trace every matching pair', [

@@ -16,7 +16,7 @@ export const activity = (skill, kind, title, item, hints = [item.explanation]) =
 
 export const worked = (skill, lesson, why, reasoning) =>
   practice(skill.id + '-example', skill.id, 'worked', lesson.objective, {
-    difficulty: 'intro', prompt: lesson.teaching.predict, example: { code: lesson.example.code, why, reasoning }
+    objective: lesson.id, difficulty: 'intro', prompt: lesson.teaching.predict, example: { code: lesson.example.code, why, reasoning }
   })
 
 export const assessedUnit = (id, title, chapters, items) => ({

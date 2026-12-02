@@ -37,9 +37,9 @@ test('the insertion-sort lesson and its extra Practice locate planet 04 in Algor
 })
 
 test('an unmapped activity keeps its course-level destination', () => {
-  const dinner = tracks.python.bank.find(task => task.id === 'expressions-dinner')
-  assert.equal(dinner.objective, undefined)
-  assert.deepEqual(practicePlace({ course: python, task: dinner, storage: readOnly() }),
+  const capstone = tracks.python.bank.find(task => task.id === 'py-capstone-registration-predict')
+  assert.equal(capstone.objective, undefined)
+  assert.deepEqual(practicePlace({ course: python, task: capstone, storage: readOnly() }),
     { kind: 'course', title: 'Python', family: 'code', href: '/#roadmap/map/python' })
 })
 
@@ -85,8 +85,9 @@ test('every lesson block and Practice entry resolves to exactly the unit the inv
       }
     }
   }
-  assert.equal(mapped + unmapped, 288)
-  assert.equal(unmapped, 89)
+  assert.equal(mapped + unmapped, 310)
+  // Only the capstone prediction has no lesson block; practice-objectives.mjs links the older core tasks.
+  assert.equal(unmapped, 1)
 })
 
 test('each Maths strand locates its own unit, and an ambiguous chapter falls back to nothing', () => {
@@ -138,7 +139,7 @@ test('the location control is one ordinary link with a text name, and absent wit
   const trail = '<nav class="breadcrumbs"></nav>'
   assert.equal(studyPlace(trail, undefined, escape), trail)
   assert.match(studyPlace(trail, place, escape), /^<div class="study-place"><nav class="breadcrumbs"><\/nav><span class="study-place-line" aria-hidden="true"><\/span><a class="study-locator"/)
-  const course = placeLink(practicePlace({ course: python, task: tracks.python.bank.find(task => task.id === 'expressions-dinner'), storage: readOnly() }), escape)
+  const course = placeLink(practicePlace({ course: python, task: tracks.python.bank.find(task => task.id === 'py-capstone-registration-predict'), storage: readOnly() }), escape)
   assert.match(course, /<svg class="place-glyph"/)
   assert.match(course, /aria-label="Locate in Python"/)
   assert.equal(course.replace(/<svg[\s\S]*<\/svg>/, '').replace(/<[^>]+>/g, ''), 'Python')
