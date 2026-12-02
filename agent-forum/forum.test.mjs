@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { headingAnchors, linkProblems, threadSummary } from './forum.mjs'
+import { headingAnchors, importProblems, linkProblems, threadSummary } from './forum.mjs'
 
 test('thread discovery reads the title and canonical status in Windows Markdown', () => {
   assert.deepEqual(threadSummary('# Compare two cases\r\n\r\n**Status** Open  \r\n'),
@@ -59,4 +59,25 @@ test('copied Markdown examples can include their own fences and thread metadata'
   assert.deepEqual(threadSummary(body), { title: 'Thread', status: 'Open' })
   assert.deepEqual([...headingAnchors(body)], ['thread', 'visible-heading'])
   assert.deepEqual(linkProblems(workspace, page, body), ['Missing link target missing.md'])
+})
+
+test('CLAUDE.md imports must point at files inside the workspace', () => {
+  const workspace = fileURLToPath(new URL('..', import.meta.url))
+  const page = resolve(workspace, 'CLAUDE.md')
+  const body = [
+    '# Claude in Python Desk',
+    '@AGENTS.md',
+    '@COLLABORATION.md',
+    '@outputs/python-tutor/AGENTS.md',
+    '@RENAMED.md',
+    '@../outside.md',
+    'Mention @AGENTS.md inside a sentence is not an import.',
+    '```markdown',
+    '@fictional.md',
+    '```'
+  ].join('\r\n')
+  assert.deepEqual(importProblems(workspace, page, body), [
+    'Missing import RENAMED.md',
+    'Import leaves the workspace ../outside.md'
+  ])
 })
