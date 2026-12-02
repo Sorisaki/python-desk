@@ -4,6 +4,10 @@ Python Desk is an offline study app for Python, C++, Linear Algebra, Numerical C
 
 ## Start on Windows
 
+**Install once with PythonDesk.exe.** Download `PythonDesk.exe` from the [latest release](https://github.com/Sorisaki/python-desk/releases/latest) and run it. Windows may say it protected your PC because the file is not code-signed: choose **More info → Run anyway** this once. It installs itself in `%LOCALAPPDATA%\PythonDesk`, adds **Python Desk** to the Start menu and desktop, and opens the app. From then on, use that shortcut. Each launch updates to the newest release (one is published automatically after every merge to `main`), downloading only changed files and checking each against GitHub. Offline, it opens the copy you already have. Python Desk stays in the tray while it runs: **Open** reopens the browser and **Quit** stops it. The address stays [http://127.0.0.1:4317](http://127.0.0.1:4317), so saved progress carries over. Its log is `%LOCALAPPDATA%\PythonDesk\launcher.log`.
+
+**From a Git checkout or ZIP, use the script.**
+
 1. In the app folder, double-click **Start Python Desk.cmd**. In a Git checkout it first brings a clean `main` up to date with GitHub and replaces any older Python Desk still running. A ZIP copy, local edits, another branch, or no network skip the update with a one-line reason. If you received a ZIP, extract the entire archive first. Keep the launcher window open during study.
 2. Choose a subject in the **Course** picker and select **Open**. Python opens **Course book**. The other subjects use **Learn** for lessons.
 3. For a first Python session, open **Course book → Python fundamentals → Expressions & variables**. Run the worked example, answer the checkpoint, and then open **Roadmap** to see what comes next.
