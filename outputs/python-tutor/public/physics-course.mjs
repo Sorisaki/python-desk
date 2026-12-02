@@ -10,6 +10,7 @@ import { electricFieldsUnit, fieldTask } from './physics-electric-fields.mjs'
 import { circuitsUnit, circuitTask, circuitLab } from './physics-circuits.mjs'
 import { magneticFieldsUnit, magneticTask } from './physics-magnetic-fields.mjs'
 import { inductionUnit, inductionTask, inductionLab, lightTask } from './physics-induction.mjs'
+import { physicsProblems } from './physics-problems.mjs'
 
 export const physicsTopics = [
   { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit] },
@@ -33,7 +34,7 @@ export const physicsBook = {
 export const physicsTrack = {
   language: 'Physics',
   bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, crestTask, waveArrivalLab, harmonicTask, waveOverlapLab,
-    fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask],
+    fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, ...physicsProblems],
   skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({
     id, title, summary: intro, requires: requires ?? (i ? [physicsUnits[i - 1].id] : [])
   })),

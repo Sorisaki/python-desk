@@ -18,7 +18,7 @@ function functionTask(id, objective, prompt, signature, body, cases, explanation
 const task = (skill, kind, title, item) => practice(item.id, skill.id, kind, title, { ...item, kind, hints: [item.explanation] })
 const example = (code, observed) => ({ code, observed })
 const worked = (skill, lesson, why, reasoning) => practice(skill.id + '-example', skill.id, 'worked', lesson.objective, {
-  difficulty: 'intro', prompt: lesson.prose[0], example: { code: lesson.example.code, why, reasoning }
+  objective: lesson.id, difficulty: 'intro', prompt: lesson.prose[0], example: { code: lesson.example.code, why, reasoning }
 })
 
 const projection = block('py-record-project', 'Filter rows and build a new result', [

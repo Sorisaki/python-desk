@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
+import { readdir, readFile } from 'node:fs/promises'
 
 test('loopback app and runner serve separate CSPs and only authorized read-only routes', async () => {
   const port = 45318
@@ -58,10 +59,17 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     }
     assert.equal((await fetch(app + '/physics')).status, 200)
     for (const module of ['course', 'motion', 'forces', 'conservation', 'equilibrium', 'routes', 'ui', 'study',
-      'wave-motion', 'wave-interference', 'electric-fields', 'circuits', 'magnetic-fields', 'induction', 'model-notes', 'visuals', 'visual-ui']) {
+      'wave-motion', 'wave-interference', 'electric-fields', 'circuits', 'magnetic-fields', 'induction', 'model-notes', 'visuals', 'visual-ui', 'problems']) {
       assert.equal((await fetch(app + '/physics-' + module + '.mjs', { method: 'HEAD' })).status, 200)
     }
     assert.equal((await fetch(sandbox + '/physics-course.mjs')).status, 404)
+    // A module that another browser module imports must be served, or that page fails to load.
+    const publicDir = new URL('../public/', import.meta.url)
+    const imported = new Set((await Promise.all((await readdir(publicDir)).filter(name => name.endsWith('.mjs'))
+      .map(name => readFile(new URL(name, publicDir), 'utf8'))))
+      .flatMap(text => [...text.matchAll(/from '\.\/([\w-]+\.mjs)'/g)].map(match => match[1])))
+    assert.ok(imported.has('practice-objectives.mjs') && imported.has('physics-problems.mjs'))
+    for (const module of imported) assert.equal((await fetch(app + '/' + module, { method: 'HEAD' })).status, 200, module)
     for (const route of ['/sql', '/reasoning']) {
       const retired = await fetch(app + route, { redirect: 'manual' })
       assert.equal(retired.status, 302)
