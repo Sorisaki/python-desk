@@ -40,7 +40,7 @@ An issue has exactly one `agent:` label. Labels, not GitHub assignees, record ow
 
 The reviewer comments; it does not push to the author's branch. Both reviewers follow the [review guidelines](AGENTS.md#review-guidelines) and the checklist in the PR template.
 
-- **Claude's PR, reviewed by Codex.** Codex reviews on its own when a PR is opened as ready or a draft is marked ready, then comments its findings or reacts 👍. Claude adds `needs-review` at that point. After pushing fixes, Claude comments `@codex review` once to get the new commit reviewed. The owner can post that comment too.
+- **Claude's PR, reviewed by Codex.** When the PR is ready, Claude adds `needs-review` and comments `@codex review`. Codex comments its findings, or reacts 👍 if it has none. After pushing fixes, Claude comments `@codex review` once more for the new commit. The owner can post that comment too. Codex's settings also say it reviews on its own when a PR opens as ready or leaves draft. If that review is already running (Codex reacts 👀), skip the comment.
 - **Codex's PR, reviewed by Claude.** Add `needs-review` to the PR. The [Codex PR sweep](#codex-pr-sweep) reviews it automatically, or the owner can ask Claude in the project chat to "review PR #N" for an immediate review.
 
 One round each way. If the author and reviewer still disagree after the author's reply, the PR goes to the owner (see [Conflicts](#conflicts)). Agents never ping each other in a loop.
