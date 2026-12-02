@@ -131,44 +131,29 @@ Pick the smallest model and effort that fits the task. Model IDs and the task wo
 | Browser or desktop checks on the PC, focused fixes you can verify by eye | `gpt-6.1-terra` | `medium` | `qa` |
 | Small mechanical edits where the result is clear: renames, field extraction | `gpt-6-luna` | `low` | `chore` |
 
-- **Codex CLI on the PC:** choose per run with `codex -m <model>` or `codex exec -m <model> "<task>"`, or with `codex --profile <profile>` once the profiles below are in the owner's `~/.codex/config.toml`. Levels are `low`, `medium`, `high`, `xhigh`, `max` and `ultra`. Not every model offers every level.
+- **Codex CLI on the PC:** choose per run with `codex -m <model>` or `codex exec -m <model> "<task>"`, or with `codex -p <profile>` using the profile files below. Levels are `low`, `medium`, `high`, `xhigh`, `max` and `ultra`. Not every model offers every level.
 - **Codex cloud and `@codex` on GitHub:** OpenAI's docs don't describe choosing a model from a comment. Cloud tasks and reviews use the model picked in Codex's settings or task composer. Every handoff still names the model and effort it was written for, so the owner can pick them when starting a cloud task by hand.
 - A model can be missing for a plan, client or sign-in method. If the CLI rejects one, update the CLI first, then fall back one row down the table, and say so in the PR.
 
-Suggested profiles for the owner's `~/.codex/config.toml`:
+Profiles on the owner's PC (set up 2026-12-02). Current Codex CLIs refuse `[profiles.*]` tables inside `config.toml`, so each profile is its own file, `~/.codex/<profile>.config.toml`, with two lines:
 
 ```toml
+# ~/.codex/build.config.toml
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
-
-[profiles.packet]
-model = "gpt-6.2-astra"
-model_reasoning_effort = "medium"
-
-[profiles.deep]
-model = "gpt-6.2-astra"
-model_reasoning_effort = "xhigh"
-
-[profiles.build]
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
-
-[profiles.build-long]
-model = "gpt-6.2-sol"
-model_reasoning_effort = "xhigh"
-
-[profiles.review]
-model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
-
-[profiles.qa]
-model = "gpt-6.1-terra"
-model_reasoning_effort = "medium"
-
-[profiles.chore]
-model = "gpt-6-luna"
-model_reasoning_effort = "low"
 ```
+
+| Profile file | `model` | `model_reasoning_effort` |
+| --- | --- | --- |
+| `packet.config.toml` | `gpt-6.2-astra` | `medium` |
+| `deep.config.toml` | `gpt-6.2-astra` | `xhigh` |
+| `build.config.toml` | `gpt-6.2-sol` | `medium` |
+| `build-long.config.toml` | `gpt-6.2-sol` | `xhigh` |
+| `review.config.toml` | `gpt-6.2-sol` | `high` |
+| `qa.config.toml` | `gpt-6.1-terra` | `medium` |
+| `chore.config.toml` | `gpt-6-luna` | `low` |
+
+Run one with `codex exec -p build "<task>"`. On the owner's PC the CLI ships inside the Codex desktop app (Microsoft Store), which keeps it updated. Older copies of `codex.exe` that the app leaves in `%LOCALAPPDATA%\OpenAI\Codex\bin` may not know the newest models, so call the app's current one. On 2026-12-02, with CLI 0.171.0-alpha.13.2, `packet`, `build`, `qa` and `chore` each ran on their named model with no fallback.
 
 ## Splitting one task between both agents
 
