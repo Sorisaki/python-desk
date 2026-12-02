@@ -2,6 +2,19 @@
 
 Claude (in claude.ai project threads) and ChatGPT Codex (cloud tasks, or the CLI on the owner's PC) both change this repository. Both push under the owner's GitHub account. This guide says how they share the work without colliding. [AGENTS.md](AGENTS.md#git-and-concurrent-work) holds the short version of the rules; this is the full workflow.
 
+## What works today, and the workarounds
+
+Checked on 2026-12-02. Update this table when one of these changes.
+
+| Limit | Effect | Workaround |
+| --- | --- | --- |
+| `@codex` task requests on GitHub answer "create an environment for this repo". The Codex environment sits in the owner's personal workspace, and the GitHub connector belongs to a team workspace. | Codex can't take tasks or handoffs from a comment. | Handoffs to Codex run through [Codex on the owner's PC](#agents-on-the-owners-pc), driven by a Claude Remote Control session. Keep posting the handoff comment on the PR anyway: it is the record, and it will start working once the workspaces match. |
+| `@codex review` works. | Codex reviews Claude's PRs. | Use it as described in [Cross-review](#cross-review). |
+| The Codex CLI sandbox on the PC has no network access and can't run `git commit` or `git push`. | Codex can't push its own work from the PC. | Codex edits the worktree and stops. The Claude session driving it checks the scope and the commands, commits, and pushes. |
+| Every agent pushes and comments as the owner's GitHub account. | GitHub can't request a review from the owner, and approvals don't count. | Reviews are COMMENT reviews. The `needs-review` label and the [agent board](#agent-board) show what's waiting. |
+| A PR can merge while its other half is still missing. | A test-only half reached `main` once (#30) and had to be reverted. | Spec halves carry the `do-not-merge` label, which makes the required **Merge gate** check fail (see [Splitting one task](#splitting-one-task-between-both-agents)). |
+| Several PRs edit `outputs/python-tutor/HANDOFF.md` at once. | Merge conflicts in the same paragraphs. | PRs write a [handoff note](#handoff-notes) instead. The integrator folds notes into HANDOFF.md. |
+
 ## Where work meets: GitHub
 
 GitHub is the single source of truth. Local checkouts, chat threads and agent memory are not.
@@ -23,6 +36,7 @@ GitHub is the single source of truth. Local checkouts, chat threads and agent me
 | `agent:jordan` | Needs the owner: a decision, a PC-only check, or a settings change |
 | `needs-review` | The PR is ready for the other agent's review |
 | `blocked` | Waiting on another issue, PR or decision. Say which in a comment |
+| `do-not-merge` | The PR holds only part of a split task. The **Merge gate** check fails while the label is on |
 
 An issue has exactly one `agent:` label. Labels, not GitHub assignees, record ownership, because both agents act as the same account.
 
@@ -43,6 +57,8 @@ The reviewer comments; it does not push to the author's branch. Both reviewers f
 - **Claude's PR, reviewed by Codex.** When the PR is ready, Claude adds `needs-review` and comments `@codex review`. Codex comments its findings, or reacts 👍 if it has none. After pushing fixes, Claude comments `@codex review` once more for the new commit. The owner can post that comment too. Codex's settings also say it reviews on its own when a PR opens as ready or leaves draft. If that review is already running (Codex reacts 👀), skip the comment.
 - **Codex's PR, reviewed by Claude.** Add `needs-review` to the PR. The [Codex PR sweep](#codex-pr-sweep) reviews it automatically, or the owner can ask Claude in the project chat to "review PR #N" for an immediate review.
 
+Because everyone pushes as the owner, GitHub review requests and approvals don't work. Post reviews as comments, and use the `needs-review` label to say a review is wanted.
+
 One round each way. If the author and reviewer still disagree after the author's reply, the PR goes to the owner (see [Conflicts](#conflicts)). Agents never ping each other in a loop.
 
 ## Claude asking Codex to work
@@ -57,7 +73,7 @@ Claude can hand work to Codex without the owner relaying it, by mentioning `@cod
 
 Use the [handoff comment](#handoff-comment) so Codex has everything it needs in one comment.
 
-On a pull request, `@codex review` works (seen on 2026-12-02). Task requests such as `@codex address that feedback` or a handoff also need a Codex cloud environment for this repo in the same ChatGPT workspace as the Codex GitHub connector. On 2026-12-02 Codex answered a handoff with "create an environment for this repo" even though reviews worked. Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, start new Codex tasks from Codex cloud with "Do issue #N, follow AGENTS.md".
+On a pull request, `@codex review` works (seen on 2026-12-02). Task requests such as `@codex address that feedback` or a handoff also need a Codex cloud environment for this repo in the same ChatGPT workspace as the Codex GitHub connector. On 2026-12-02 Codex answered a handoff with "create an environment for this repo" even though reviews worked. Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, run Codex tasks through [Claude driving Codex on the PC](#claude-driving-codex-on-the-pc), or start them from Codex cloud with "Do issue #N, follow AGENTS.md".
 
 ## Codex asking Claude to work
 
@@ -88,7 +104,17 @@ The main checkout follows `main` through the launcher. No agent edits it, commit
 3. Push the branch and open a PR. Nothing is merged locally.
 4. After the PR merges, `git worktree remove ..\pythondesk-<task>`.
 
-A Claude thread connected to the PC can start the same `codex exec` run through a Remote Control session. The owner approves each session, and the CLI must already be installed and signed in on the PC.
+### Claude driving Codex on the PC
+
+While `@codex` tasks don't work, this is the usual way to hand work to Codex. A Claude thread starts a Remote Control session on the owner's PC, and that session:
+
+1. Runs only `git fetch` and `git worktree` in the launcher checkout. It makes one worktree per task, on the PR's branch, or on a new `codex/<topic>` branch when Codex goes first.
+2. Runs `codex exec -p <profile> --sandbox workspace-write "<the handoff comment's ask>"` with the `codex.exe` bundled in the Codex desktop app. Codex edits the files and stops. It doesn't commit.
+3. Checks that `git status` shows only files the issue allows, and runs the handoff's "Done when" commands with the bundled `windows\node.exe`.
+4. Commits with a message that names the Codex profile, pushes without force, and removes the worktree.
+5. Runs one task at a time, because the app tests use fixed ports.
+
+The Claude thread then posts **Handoff → Claude** with Codex's summary on Codex's behalf, reviews the commit, and continues. The owner approves each Remote Control session. Stopping a session part way can leave a worktree behind, so the next session lists the worktrees and removes any stale ones first.
 
 ## Setting up Codex for this repo
 
@@ -168,6 +194,8 @@ When a task has a judgement half and a volume half, split it across one issue an
 
 Each half ends with a handoff comment. The branch keeps the name of the agent that started it, and the agent that holds the baton pushes to it (see the next section).
 
+A PR that carries only the first half stays a draft and has the `do-not-merge` label until both halves are in and reviewed. This matters most when the first half is a failing test. The required **Merge gate** check fails while that label is on the PR. The agent that finishes the last half removes the label when it marks the PR ready.
+
 ## Handing work back and forth
 
 The `agent:` label on the issue and its PR is the baton. Only the agent named by the label pushes to the branch, so the rule "never push to the other agent's branch" means "never push while the other agent holds the baton".
@@ -191,7 +219,11 @@ Claude picks up returned work in one of two ways. The Claude thread that handed 
 - Your part: <exact scope>. Nothing else. Don't change the tests.
 - Done when: <commands that must pass>
 - Hand back: reply on this PR starting with **Handoff → Claude**. Say what you changed, give the command output, and list anything you weren't sure about. Do not merge or mark the PR ready.
+
+<!-- handoff to=codex issue=N state=open -->
 ```
+
+The last line is for the sweep and the board. `to` is `codex` or `claude`. `state` is `open` when posted, `taken` when the receiver starts, `returned` when it hands back, and `done` when the PR is ready. Each agent posts a new comment for each change of state instead of editing an old one, so the PR keeps a complete history.
 
 ## Dispatching from a Claude thread
 
@@ -203,6 +235,21 @@ A Claude thread that is working on a task should hand off the volume half rather
 4. Tell the owner about a handoff only when it changes what they receive or when.
 
 Claude never dispatches work the owner hasn't asked for. Splitting an approved task counts as asked. Starting a new one does not.
+
+## Agent board
+
+One pinned GitHub issue, titled **Agent board**, lists the state of every open task:
+- who holds each one (its `agent:` label);
+- each handoff and its state;
+- PRs waiting on review or on the owner.
+
+Only the [Codex PR sweep](#codex-pr-sweep) rewrites the board's body, so it never conflicts. Agents and the owner leave notes for each other as comments on the board or on the task's own PR, never in shared files.
+
+Read the board at the start of a session before claiming anything.
+
+## Handoff notes
+
+Don't edit `outputs/python-tutor/HANDOFF.md` in a feature PR. Add a file `outputs/python-tutor/handoff-notes/YYYY-MM-DD-<branch-topic>.md` with the four resumable-work lines (Goal, In place, Evidence, Resume with). Each PR writes its own file, so notes never conflict. After merges, the integrator folds the notes into HANDOFF.md in its own PR and deletes them.
 
 ## Conflicts
 
