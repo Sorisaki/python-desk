@@ -8,6 +8,7 @@ import { pythonBridge, pythonBridgeSkill, pythonBridgeBank, pythonBridgeUnit,
   cppBridge, cppBridgeSkill, cppBridgeBank, cppBridgeUnit } from './bridges.mjs'
 import { pythonPractical } from './python-practical.mjs'
 import { cppPractical } from './cpp-practical.mjs'
+import { cppTallyChapter, cppTallySkill, cppTallyBank } from './cpp-bridge-tallies.mjs'
 import { pythonCombine } from './python-combine.mjs'
 import { pythonAlgorithms } from './python-algorithms.mjs'
 import { pythonStructures } from './python-structures.mjs'
@@ -25,7 +26,7 @@ import { physicsTrack } from './physics-course.mjs'
 
 function programmingCourse(base, bridge, ...additions) {
   const core = base.chapters.map(chapter => ({ ...chapter, extension: extensions[chapter.id], study: debuggingStudies[chapter.id] }))
-  return makeCourse([...core, bridge.chapter, ...additions.flatMap(unit => unit.chapters)],
+  return makeCourse([...core, ...bridge.chapters, ...additions.flatMap(unit => unit.chapters)],
     [...base.units, bridge.unit, ...additions.map(unit => unit.unit)])
 }
 
@@ -41,14 +42,14 @@ export const tracks = {
     }).concat(foundationsPractice, recordsPractice, smallFunctionPractice, algorithmPractice),
     skills: [...pythonSkills, listStateSkill, pythonBridgeSkill, ...pythonPractical.skills, ...pythonCombine.skills,
       ...pythonAlgorithms.skills, ...pythonStructures.skills, ...pythonStreams.skills, pythonCapstone.skill],
-    course: programmingCourse(pythonCourse, { chapter: pythonBridge, unit: pythonBridgeUnit },
+    course: programmingCourse(pythonCourse, { chapters: [pythonBridge], unit: pythonBridgeUnit },
       pythonPractical, pythonCombine, pythonAlgorithms, pythonStructures, pythonStreams)
   },
   cpp: {
     language: 'C++', notes: cppNotes,
-    bank: [...cppBank, ...cppBridgeBank, ...cppPractical.bank].map(withObjective(cppTaskObjectives)),
-    skills: [...cppSkills, cppBridgeSkill, ...cppPractical.skills],
-    course: programmingCourse(cppCourse, { chapter: cppBridge, unit: cppBridgeUnit }, cppPractical)
+    bank: [...cppBank, ...cppBridgeBank, ...cppTallyBank, ...cppPractical.bank].map(withObjective(cppTaskObjectives)),
+    skills: [...cppSkills, cppBridgeSkill, cppTallySkill, ...cppPractical.skills],
+    course: programmingCourse(cppCourse, { chapters: [cppBridge, cppTallyChapter], unit: cppBridgeUnit }, cppPractical)
   },
   math: mathTrack,
   physics: physicsTrack

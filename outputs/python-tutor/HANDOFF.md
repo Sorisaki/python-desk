@@ -24,6 +24,21 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
+### C++ bridge: split and tally text records · 2026-12-02
+
+The C++ bridge unit (`cpp-bridge-unit`) grew from one chapter to two ([issue #24](https://github.com/Sorisaki/python-desk/issues/24)). The new chapter `cpp-record-tallies`, **Split and tally text records**, lives in [cpp-bridge-tallies.mjs](public/cpp-bridge-tallies.mjs) and follows the first bridge chapter. It is the C++ counterpart of the Python bridge's dictionary counts.
+
+| Block | Teaches | Practice |
+| --- | --- | --- |
+| `records-split` | `find(',')`, `substr` before and after the comma, `std::stoi`, and why `npos + 1` silently copies the whole line | worked `cpp-tallies-example`, guided `cpp-tallies-minutes`, independent `cpp-tallies-label` |
+| `records-map` | `std::map<std::string, int>`, `++counts[label]`, `[]` inserting versus `count`/`find`, key-ordered range loops | independent `cpp-tallies-count`, delayed `cpp-tallies-lookup` (const map), delayed `cpp-tallies-repeated` |
+| `records-tally` | `totals[label] += minutes` and picking a leader with an alphabetical tie-break | delayed `cpp-tallies-totals`, transfer `cpp-tallies-busiest` |
+
+- **Identity.** The first bridge chapter, its tasks and quiz are unchanged. The unit keeps version 1 and gains the new skill as a second member, so a learner who finished the bridge now sees one unfinished chapter. Every new task has an `objective` that resolves to its block; the chapter quiz has five items, one of them coding (`q-tallies-sum`), and covers all three blocks.
+- **Wiring.** [bridges.mjs](public/bridges.mjs) adds the member, [tracks.mjs](public/tracks.mjs) passes the bridge as a list of chapters and adds the bank and skill, and [start.mjs](start.mjs) serves the new module. The Roadmap locator count went from 316 to 324 Practice entries.
+
+Checks run in a Linux cloud container with Node 22 against the bundled Clang/WASI engine: [cpp-bridge-tallies.test.mjs](tests/cpp-bridge-tallies.test.mjs) runs every example and checkpoint, the quiz, and each coding task's reference, a different correct solution, its starter and a plausible mistake, and confirms that `counts[label]` on the const map is a compile error. Not yet done: the chapter in a real browser on the owner's PC.
+
 ### Maths lessons 4 and 5 in every strand · 2026-12-02
 
 Each Maths strand grew from three to five lesson blocks. Every new block follows the existing pattern: prose, a runnable example with its observed output, a checkpoint with feedback for both wrong choices, a predict/trace table and reflection, a companion textbook chapter with an investigation, an interactive figure registered through `places`, and one optional textbook practice task with an `objective`.
