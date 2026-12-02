@@ -62,7 +62,11 @@ export const inductionUnit = {
   parts: [
     {
       id: flux, title: 'Project a magnetic field through an oriented area',
-      lesson: ['Choose a normal arrow perpendicular to the loop. Flux measures the part of the field aligned with that arrow, times the area.'],
+      lesson: [
+        'Choose a normal arrow perpendicular to the loop. Flux measures the part of the field aligned with that arrow, times the area.',
+        'Predict before reading on. A 0.040 m² loop sits in a uniform 0.50 T field. The loop is tilted so that the field makes 30° with the plane of the loop. What is the flux through it?',
+        'The formula needs the angle from the normal, not from the plane. The normal is perpendicular to the plane, so a field 30° from the plane is 60° from the normal. The flux is BA cos 60° = 0.50 × 0.040 × 0.5 = 0.010 Wb. Using 30° by mistake would give about 0.017 Wb. A quick check catches the error. When the field lies almost along the plane, few field lines pass through the loop, so a field tilted only slightly out of the plane should give a small flux. Flux also needs a chosen normal. Reversing the normal reverses the sign, so state your choice before comparing readings.'
+      ],
       prose: [
         'For a flat loop in a uniform magnetic field, Φ = BA cos θ, where θ is measured from the chosen normal, not from the plane. Flux is signed. If B points along the normal, Φ = +BA. If B points opposite to it, Φ = −BA. If B runs along the plane, Φ = 0. The weber (Wb) is a tesla times a square metre.',
         'Imagine a 0.020 m² loop with a uniform 0.30 T field. Start with B aligned with your normal, giving +0.006 Wb. Rotate the loop until B lies in its plane and the flux falls to zero. The field strength can stay fixed while the flux changes. A nonuniform field instead requires adding the normal contributions over the area.'
@@ -75,7 +79,11 @@ export const inductionUnit = {
     },
     {
       id: change, title: 'Predict when induced emf reverses or vanishes',
-      lesson: ['Keep one orientation for all readings. Compare flux at the two ends of each interval. A change in flux induces an emf whose sign opposes the change.'],
+      lesson: [
+        'Keep one orientation for all readings. Compare flux at the two ends of each interval. A change in flux induces an emf whose sign opposes the change.',
+        'Predict before reading on. You push the north pole of a bar magnet into a 50-turn coil, raising the flux through each turn from 0 to 2.0 mWb in 0.10 s. Then you pull it out in 0.20 s. Compare the two emfs in size and sign.',
+        'Going in, the flux per turn changes at +0.020 Wb/s, so the average emf has magnitude 50 × 0.020 = 1.0 V. Coming out, the flux falls by the same amount in twice the time, so the magnitude halves to 0.50 V and the sign reverses. Lenz’s rule gives the direction. Going in, the induced current makes a field that opposes the rising flux, so the coil’s near face acts like a north pole and pushes back on the magnet. Coming out, it acts like a south pole and pulls back. Either way you do work against the coil, and that work supplies the energy the current carries. Moving faster gives a larger emf, not a larger total change in flux.'
+      ],
       prose: [
         'The average induced electromotive force (emf) around an N-turn loop is −NΔΦ/Δt when each turn links the same flux. Current direction depends on the circuit. In a closed resistive coil the induced current produces a field opposing the change in flux; in an open coil a changing flux can induce a voltage without a sustained loop current.',
         'Choose the outward normal so the positive sense around the loop is counterclockwise as seen from the front. Increasing outward flux drives a clockwise current in a simple closed resistive loop. Decreasing outward flux drives counterclockwise current, reinforcing the outward field as it falls. A large but steady flux produces no emf.',
@@ -100,7 +108,11 @@ export const inductionUnit = {
     },
     {
       id: generation, title: 'Follow energy through a generator or transformer',
-      lesson: ['A generator changes flux with motion. A transformer changes flux using a time-varying current. Identify what supplies the energy in each case.'],
+      lesson: [
+        'A generator changes flux with motion. A transformer changes flux using a time-varying current. Identify what supplies the energy in each case.',
+        'Predict before reading on. A generator delivers 10 kW along a line whose wires have a total resistance of 5 Ω. Compare sending the power at 1000 V with sending it at 10 000 V after an ideal step-up transformer. How much power heats the line in each case?',
+        'Ignoring the small voltage lost along the line, the current is I = P/V: 10 A at 1000 V and 1 A at 10 000 V. The heating in the wires is I²R, which is 10² × 5 = 500 W in the first case and 1² × 5 = 5 W in the second. Raising the voltage tenfold cuts the loss a hundredfold. The transformer does not create energy. In the ideal case its higher secondary voltage comes with a proportionally lower current, so power in equals power out. This works only with alternating current, because a transformer needs a changing flux in its core.'
+      ],
       prose: [
         'In a simple generator a coil rotates in a magnetic field. The flux depends on the angle of the normal, so continuous rotation makes the flux change sign each half turn and gives an alternating emf. When the absolute flux is at a maximum, the instantaneous flux slope is zero. The largest emf occurs when the sinusoidal flux crosses zero, where its slope magnitude is greatest.',
         'In an ideal transformer both coils link the same changing core flux per turn. The ratio of secondary to primary voltage magnitudes equals the ratio of turn counts under ideal AC operation. In a loaded lossless transformer the input and output powers balance, so stepping up voltage steps down current. With a steady DC input there is no sustained change of flux and no sustained induced secondary voltage.'
@@ -112,7 +124,11 @@ export const inductionUnit = {
     },
     {
       id: light, title: 'Connect field waves to light and radio',
-      lesson: ['In a vacuum electromagnetic wave, electric and magnetic fields oscillate perpendicular to the direction of travel. A vacuum wave needs no string or air to carry it.'],
+      lesson: [
+        'In a vacuum electromagnetic wave, electric and magnetic fields oscillate perpendicular to the direction of travel. A vacuum wave needs no string or air to carry it.',
+        'Predict before reading on. A microwave oven runs at 2.45 GHz, and green light has a wavelength of about 550 nm. Which oscillates faster? If a radio wave’s electric field peaks at 3.0 V/m, how large is its magnetic field peak?',
+        'For the microwave, λ = c/f = (3.00 × 10⁸)/(2.45 × 10⁹) ≈ 0.122 m, about 12 cm. For green light, f = c/λ = (3.00 × 10⁸)/(5.5 × 10⁻⁷) ≈ 5.5 × 10¹⁴ Hz, more than 200 000 times the microwave frequency. Both are the same kind of wave and travel at the same speed in vacuum; they differ in frequency. In a plane wave the field amplitudes are linked by |E| = c|B|, so a 3.0 V/m peak comes with B = 3.0/(3.00 × 10⁸) = 1.0 × 10⁻⁸ T. The magnetic field is tiny in teslas, yet in an ideal plane wave the two fields carry equal shares of the energy.'
+      ],
       prose: [
         'In a linearly polarized plane wave in vacuum the E and B vectors are perpendicular to each other and to the direction of propagation. Their sinusoidal components reach their maxima and zeros together. If E points up and B out of the page at one instant, their right-hand cross product points right, the direction in which energy travels.',
         'Maxwell’s equations relate time-varying fields and their spatial changes. In empty space they allow travelling waves at c ≈ 3.00 × 10⁸ m/s. Like a string wave, a sinusoidal electromagnetic wave has v = fλ. It differs in what oscillates: the field values rather than the displacement of matter. Frequency distinguishes radio waves, infrared, visible light, and other regions of the spectrum; in vacuum they share the same speed.'

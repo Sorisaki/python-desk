@@ -79,7 +79,11 @@ export const equilibriumUnit = {
   parts: [
     {
       id: 'physics-moments', title: 'Find a perpendicular arm and sign the torque',
-      lesson: ['Choose a pivot. Extend the force arrow into a line. Its perpendicular distance from the pivot sets how strong the turning effect is. Take counterclockwise as positive throughout.'],
+      lesson: [
+        'Choose a pivot. Extend the force arrow into a line. Its perpendicular distance from the pivot sets how strong the turning effect is. Take counterclockwise as positive throughout.',
+        'Predict before reading on. You push on the end of a 0.25 m wrench with 40 N. Compare three directions: perpendicular to the handle, at 30° to the handle, and straight along the handle toward the bolt. Rank their turning effects.',
+        'Perpendicular to the handle, the line of action is 0.25 m from the bolt, giving 40 × 0.25 = 10 N·m. At 30° to the handle, the perpendicular distance from the bolt to the line of action is 0.25 sin 30° = 0.125 m, so the torque is 5 N·m. Pushing along the handle sends the line of action straight through the bolt. The arm is zero and so is the torque, however hard you push. The point of application is the same in all three cases; only the line of action moved. Each torque is positive if it would turn the wrench counterclockwise, the convention used throughout this unit.'
+      ],
       prose: [
         'For planar rotation, orientation can be specified by an angle θ. A right angle is π/2 radians and a full turn is 2π. The average angular velocity is Δθ/Δt in rad/s. It describes rotation rate. Torque (a moment of a force) describes a turning effect. A body can already be rotating while the net torque about its fixed axis is zero.',
         'From the pivot to a force point draw the vector r. Extend the force arrow along its line of action. The perpendicular moment arm d_⊥ is the shortest distance to that line. The torque magnitude is Fd_⊥. If the arrow lies along the radius, its line goes through the pivot and the torque is zero even if the point of application is far away.',
@@ -100,7 +104,11 @@ export const equilibriumUnit = {
     },
     {
       id: 'physics-couple', title: 'Check force balance and moment balance separately',
-      lesson: ['A rigid body at static equilibrium is at rest and stays at rest. Both the net force and the net torque must vanish. Check them separately.'],
+      lesson: [
+        'A rigid body at static equilibrium is at rest and stays at rest. Both the net force and the net torque must vanish. Check them separately.',
+        'Predict before reading on. Seen from above, a 1 m stick lies on frictionless ice. Compare three ways of pushing it with horizontal forces: (a) 3 N north at each end; (b) 3 N north at the west end and 3 N south at the east end; (c) a single 6 N north at the middle. Which pushes make the centre accelerate, and which start the stick spinning?',
+        'Sum the forces first. Cases (a) and (c) both give 6 N north, so the centre accelerates north in each. Case (b) sums to zero, so the centre stays put. Now take torques about the centre. In (a) the two forces point the same way on opposite sides, 0.5 m out, so their torques cancel and the stick slides without turning. In (c) the line of action passes through the centre and the torque is zero. In (b) both forces turn the stick clockwise as seen from above, for a total of 2 × 3 × 0.5 = 3 N·m. It spins with its centre at rest. Each condition detects a different kind of motion, so neither can replace the other.'
+      ],
       prose: [
         'Imagine a bar with an 8 N up force 1 m to the right of the centre and an 8 N down force 1 m to its left. Their sum is zero. Their turning tendencies both point counterclockwise. Each contributes +8 N·m, so if these are the only forces the bar has a net torque of +16 N·m. This pair is called a couple.',
         'The converse can also fail. A single push through the centre of mass has zero torque about that centre but accelerates it. An object at rest remains in static equilibrium only if the net force is zero and there is no net torque. Zero net force and torque by themselves do not establish that the object started at rest.',
@@ -113,7 +121,11 @@ export const equilibriumUnit = {
     },
     {
       id: 'physics-supports', title: 'Solve for two reactions and check another pivot',
-      lesson: ['A 4 m beam lies horizontally on two vertical supports, one at each end. Its own weight is 20 N at the centre. A 40 N load hangs 3 m from the left support.'],
+      lesson: [
+        'A 4 m beam lies horizontally on two vertical supports, one at each end. Its own weight is 20 N at the centre. A 40 N load hangs 3 m from the left support.',
+        'Predict before writing equations. The load hangs closer to the right end, so the right support should carry more of it. A weight at the centre is shared equally between two end supports. More generally, a weight placed a fraction f of the way from the left support sends f of itself to the right support and the rest to the left. The 20 N beam sends 10 N to each end. The load at 3/4 of the way sends 3/4 of its 40 N, or 30 N, to the right. That estimate predicts R = 40 N and L = 20 N.',
+        'Now confirm the estimate with the two equilibrium conditions. The force equation alone cannot split 60 N between two unknowns. A moment equation about the left support removes L because its arm is zero, leaving one unknown. Finish by checking moments about a different point, such as the right support or the centre. A fresh pivot usually exposes an arithmetic slip. If a support force came out negative, the beam would have to be held down there, which a simple resting support cannot do.'
+      ],
       prose: [
         'Draw four forces: upward L and R from the supports and the two weights down. A support reaction is the force the support exerts on the beam. Take right as positive x. The vertical force equation is L + R = 60 N. With only that equation, many pairs would work.',
         'Take moments about the left support to eliminate L. The other arm lengths are 4, 2 and 3 m. Counterclockwise is positive, so 4R − 2(20) − 3(40) = 0. This is a second linear equation in L and R. The support at the right must supply 40 N and the left supplies the remaining 20 N.',
@@ -129,7 +141,11 @@ export const equilibriumUnit = {
     },
     {
       id: 'physics-balance', title: 'Predict a turn before balancing the beam',
-      lesson: ['Draw the forces and predict the sign of the net moment before adding a balancing load. Once the moment is zero, also check the pivot’s support force.'],
+      lesson: [
+        'Draw the forces and predict the sign of the net moment before adding a balancing load. Once the moment is zero, also check the pivot’s support force.',
+        'Predict before reading on. A seesaw is pivoted at its centre, so its own weight acts through the pivot. A 30 kg child sits 2.0 m left of the pivot. Where must a 40 kg child sit on the right to balance it? Apart from supporting the board’s weight, how hard must the pivot then push up? Use g = 10 m/s².',
+        'The left child gives 300 N × 2.0 m = +600 N·m. The right child must give −600 N·m, so 400 N × d = 600 N·m and d = 1.5 m. The heavier child sits closer, because the product of force and arm matters, not either one alone. Balancing torques says nothing about the pivot, so check the forces separately. The pivot pushes up 300 + 400 = 700 N, plus the board’s weight. If the heavier child slides out to 2.0 m, the net torque becomes −200 N·m and the board starts to turn clockwise, right side down.'
+      ],
       prose: [
         'Keep one side fixed and change the distance of the load on the other. Increasing the moment arm can reverse the net turning effect without changing the force sum. Start with the pictured horizontal configuration. Each result predicts initial turning before the geometry changes.',
         'When solving for an unknown weight, first find the moment needed to cancel the existing moments about the pivot. Use its proposed side and arm to determine the required force. If a calculation gives a negative weight under your assumed downward sign, rethink which side the load belongs on.'

@@ -18,7 +18,11 @@ export const magneticFieldsUnit = {
   parts: [
     {
       id: sources, title: 'Read a magnetic field around a current',
-      lesson: ['A current creates a magnetic field around it. For a long straight wire, point your right thumb along conventional current. Your fingers curl in the direction of the field.'],
+      lesson: [
+        'A current creates a magnetic field around it. For a long straight wire, point your right thumb along conventional current. Your fingers curl in the direction of the field.',
+        'Predict before reading on. A long wire runs north–south just above a compass on a table, and the needle points north. You switch on a large steady current flowing north in the wire. Which way does the needle swing?',
+        'Grip the wire with your right thumb pointing north. Your fingers curl east over the top of the wire, down its east side and back west underneath it. Below the wire, where the compass is, the wire’s field points west. The needle aligns with the total field, the sum of the wire’s westward field and Earth’s northward one, so it swings toward the west. A wire 2 cm away carrying 10 A makes about 100 μT, more than the horizontal part of Earth’s field in most places, so the swing is large. Reverse the current and the needle swings east. Put the compass above the wire and it also swings east.'
+      ],
       prose: [
         'The magnetic field B is a vector measured in teslas (T). A small compass points approximately along the local field, including contributions from other sources. Around a long straight wire, ideal field lines are circles centred on the wire. At a given point, the field is tangent to the circle. It grows with current and weakens as you move farther from the wire.',
         'For a loop, curl your fingers along the conventional current; your thumb gives the field direction through its centre. Putting many turns together makes a coil. A long closely wound coil has an approximately uniform interior field away from its ends. Magnetic field lines form closed paths; a north end of a bar magnet is paired with a south end.'
@@ -30,7 +34,11 @@ export const magneticFieldsUnit = {
     },
     {
       id: force, title: 'Use the charge sign and the perpendicular component',
-      lesson: ['The magnetic part of the force is q(v × B). First find the right-hand direction for a positive charge, then reverse it for a negative one.'],
+      lesson: [
+        'The magnetic part of the force is q(v × B). First find the right-hand direction for a positive charge, then reverse it for a negative one.',
+        'Predict before reading on. A proton moves right at 2.0 × 10⁵ m/s through a 0.50 T field pointing out of the page. Which way is the magnetic force, and how large is it? What changes if the velocity is tilted to make 30° with the field?',
+        'Curl your right-hand fingers from right toward out of the page. Your thumb points down the page, so the force on the positive proton points down. Its size is qvB = (1.6 × 10⁻¹⁹)(2.0 × 10⁵)(0.50) = 1.6 × 10⁻¹⁴ N. At 30° from the field, only the perpendicular part of the velocity counts, v sin 30°, which is half. The force halves to 8.0 × 10⁻¹⁵ N. The force is always perpendicular to both v and B, so it bends the path without changing the proton’s speed. An electron with the same velocity would feel a force of the same size pointing up.'
+      ],
       prose: [
         'The force magnitude is |q|vB sin θ, where θ is the angle between velocity and field. Curl the fingers of your right hand from the velocity toward the magnetic field through the smaller angle. The thumb gives the force direction for a positive charge. In a right-handed frame, right crossed with up is out of the page; right crossed with into the page is up.',
         'For a charge at rest or moving parallel to the field, the magnetic force is zero. For a perpendicular velocity it is largest at the given speed and field. A magnetic force on a point charge is perpendicular to its instantaneous velocity so it does no work. The electric part of the Lorentz force qE can change speed when it has a component along the velocity.'
@@ -46,7 +54,11 @@ export const magneticFieldsUnit = {
     },
     {
       id: paths, title: 'Connect bending and motor torque to mechanics',
-      lesson: ['With uniform B and a perpendicular velocity, magnetic force supplies the inward force for circular motion. Force can also turn a current loop.'],
+      lesson: [
+        'With uniform B and a perpendicular velocity, magnetic force supplies the inward force for circular motion. Force can also turn a current loop.',
+        'Predict before reading on. A proton and an electron enter the same 0.10 T field at 1.0 × 10⁶ m/s, both moving perpendicular to it. Which makes the larger circle, and do they circle the same way?',
+        'Use r = mv/(|q|B). Both have the same charge magnitude and speed, so the radius is proportional to mass. The proton’s radius is (1.67 × 10⁻²⁷)(1.0 × 10⁶)/((1.6 × 10⁻¹⁹)(0.10)) ≈ 0.10 m. The electron’s mass is about 1836 times smaller, so its radius is only about 0.06 mm. Opposite charges feel opposite forces at the same velocity, so the two circle in opposite senses. The magnetic force never speeds either particle up; it only turns it. A mass spectrometer uses the same rule: ions with equal charge and speed land at radii proportional to their masses.'
+      ],
       prose: [
         'With no other forces, a point charge moving perpendicular to a uniform magnetic field feels a force of constant magnitude that stays perpendicular to its motion. Apply the circular-motion rule from Mechanics: |q|vB = mv²/r, so r = mv/(|q|B). A velocity component parallel to B goes unchanged, yielding a helix if a perpendicular component is present.',
         'A straight wire segment of length L in uniform B feels a force of magnitude ILB sin θ. Conventional current sets the direction of the length vector. On two opposite sides of a current loop the forces are opposite. A loop in a uniform field has zero net force, yet the separated forces can turn it like the couple in the torque chapter. With the loop normal parallel to the field its torque is zero.'

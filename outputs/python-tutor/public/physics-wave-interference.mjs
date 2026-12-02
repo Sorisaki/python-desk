@@ -43,7 +43,11 @@ export const waveInterferenceUnit = {
   parts: [
     {
       id: overlap, title: 'Add the displacements at the same position',
-      lesson: ['Mark one position at one instant. Add the two signed displacements there. Repeat at every position in a linear medium.'],
+      lesson: [
+        'Mark one position at one instant. Add the two signed displacements there. Repeat at every position in a linear medium.',
+        'Predict before reading on. An upright pulse 3 mm high travels right along a string. An inverted pulse of the same shape, 3 mm deep, travels left. At the instant they exactly overlap, the string looks flat. Is the string at rest at that instant?',
+        'Adding displacements point by point gives +3 − 3 = 0 mm everywhere, so the string is flat. The motions of the string add too. On one half of the overlap both pulses are moving the string downward, and on the other half both are moving it upward. The flat string is moving fastest at that instant. Its energy has not vanished; for that moment it is all kinetic. A moment later the pulses separate and continue with their original shapes. Two upright pulses of 2 mm and 3 mm would add to 5 mm at full overlap and then pass through each other in the same way.'
+      ],
       prose: [
         'Superposition means that two small waves in the same linear medium have a total displacement equal to the sum of their separate displacements. First draw a vertical line at the point you care about. Read where that line meets each wave and add the two values. The crests can be at different coordinates and still overlap elsewhere.',
         'At one location +2 mm and −2 mm give zero. At another +3 mm and 0 give +3 mm. Cancellation at one instant and point does not erase either travelling pulse. In the ideal model the two patterns pass through each other and continue. For steady sinusoidal waves at the same frequency, phase describes how far through a cycle each is; equal waves half a cycle apart cancel locally.'
@@ -61,7 +65,11 @@ export const waveInterferenceUnit = {
     },
     {
       id: nodes, title: 'Fit whole half-waves between fixed ends',
-      lesson: ['A fixed end must have zero displacement at all times. Fit an integer number of half-wavelengths between the two fixed ends.'],
+      lesson: [
+        'A fixed end must have zero displacement at all times. Fit an integer number of half-wavelengths between the two fixed ends.',
+        'Predict before reading on. A guitar string 0.65 m long, fixed at both ends, sounds its first mode at 110 Hz. What is the wave speed on the string? If you touch the string lightly at its exact middle, which modes can still ring?',
+        'The first mode fits half a wavelength, so λ₁ = 1.30 m and v = fλ = 110 × 1.30 = 143 m/s. A light touch at the middle forces a node there. The first mode needs an antinode at the middle, so it dies away. The second mode already has a node at the middle and keeps ringing at 2 × 110 = 220 Hz, as do the higher even modes. Pressing the string firmly onto a fret at the middle is different. It shortens the vibrating length to 0.325 m, and that shorter string’s first mode is also 220 Hz. The same frequency can arise from different conditions on the string.'
+      ],
       prose: [
         'A wave reflects from a fixed end with reversed displacement. Matching oppositely travelling sinusoids can make a standing pattern. A node stays at zero while an antinode has the largest possible oscillation. A point that happens to cross zero in a snapshot need not be a node; watch what it does at other times.',
         'For a string of length L fixed at both ends, the simplest mode fits one half-wavelength, giving λ₁ = 2L. Two halves fit the second harmonic. At fixed wave speed v the frequencies are n times the first. These results use the stated end conditions. A string free at one end can have a displacement antinode there, and the allowed modes differ.'
@@ -78,7 +86,11 @@ export const waveInterferenceUnit = {
     },
     {
       id: sound, title: 'Interpret sound, beats, and a Doppler shift',
-      lesson: ['Sound in air is a travelling pattern of pressure and particle displacement. Distinguish frequency, amplitude, and the speed of the pattern.'],
+      lesson: [
+        'Sound in air is a travelling pattern of pressure and particle displacement. Distinguish frequency, amplitude, and the speed of the pattern.',
+        'Predict before reading on. A speaker plays a 686 Hz tone in air where sound travels at 343 m/s. You turn the volume up. Does the wavelength change? What if the same tone is sent into water, where sound travels at about 1480 m/s?',
+        'The wavelength in air is v/f = 343/686 = 0.50 m. Turning up the volume increases the pressure amplitude, so the tone is louder. The frequency and speed are unchanged, and so is the wavelength. Loudness and pitch are separate properties. In water the source still sets 686 Hz, but the medium sets a faster speed, so the wavelength stretches to about 1480/686 ≈ 2.2 m. The frequency is unchanged, so a listener underwater hears the same note. Wave speed depends on the medium, not on how strongly the source is driven.'
+      ],
       prose: [
         'An air parcel oscillates longitudinally as a sound wave passes. The air alternately compresses and rarefies. A louder tone typically has a greater pressure amplitude at a listener; a higher-pitched pure tone has a higher frequency. Sound needs a material medium. Use a specified sound speed for the conditions of a problem.',
         'Two nearby tone frequencies drive a listener’s pressure up and down in an amplitude envelope. At a steady listener with stable sources, maxima of loudness follow at the difference frequency: 258 Hz and 262 Hz give 4 beats per second. For a source approaching a stationary observer in still air, later crests start closer to the observer; the observed wavelength in front is shorter and the observed frequency is higher. The sound speed in the air has not increased.'
