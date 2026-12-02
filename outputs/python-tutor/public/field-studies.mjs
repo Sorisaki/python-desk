@@ -50,10 +50,13 @@ export function studyReturn(token, block) {
   if (!study || (match[3] && !lessonOrigin(study, match[3]))) return ''
   return address
 }
+export const fieldStudyURL = (id, origin = '', path = '') =>
+  path + '#field-study/' + id + (origin ? '/' + encodeURIComponent(origin) : '')
+
 export function studyShelf(items, origin = '', path = '') {
   if (!items.length) return ''
   return '<section class="field-shelf" aria-label="Visual field studies"><h2>Visual field studies</h2><div>' +
-    items.map(s => '<a href="' + path + '#field-study/' + s.id + (origin ? '/' + encodeURIComponent(origin) : '') + '">' +
+    items.map(s => '<a href="' + fieldStudyURL(s.id, origin, path) + '">' +
       courseArt(s.cover) + '<span><strong>' + s.title + '</strong><small>' + s.subjects + '</small></span><b aria-hidden="true">→</b></a>').join('') + '</div></section>'
 }
 export function fieldModel(id, x, option) {

@@ -54,6 +54,8 @@ These are proposals to evaluate, not approved dependencies or claims that the to
 
 ## Extend the Knowledge constellation
 
+- For a lesson expansion, use the [objective inventory and worked growth fixture](../../AGENT-WORKFLOWS.md#expand-a-lesson-and-find-its-roadmap-destinations). For shared wayfinding or motion, start with the [course integration contract](../../research/roadmap-plan/course-hub.md) and [Opus visual handoff](../../research/roadmap-plan/opus-visual-handoff.md).
+
 - [roadmap-graph.mjs](public/roadmap-graph.mjs) reads the assembled tracks and Maths strands. Units and lesson search follow existing identifiers and versioned routes. The two featured Python units are aliases for real units. New lessons appear in course details and search automatically. A newly registered course receives a fallback anchor until it merits an editorial position.
 - Keep positions stable. Use the editorial anchors to group models, programming, algorithms, and systems. The SVG shows courses, a few featured units, and planned areas at a glance. Course and unit views carry the detailed lesson sequence. Maintain the same destinations and status text in the Index.
 - Use `contains` for course membership, `related` for shared ideas, `preparation` for helpful background, and `specialization` for optional branches. Give every added connection a concrete teaching rationale. Cite the [systems curriculum plan](../../research/python-desk-systems-knowledge-map.md) for planned areas and use live unit or lesson IDs for shipped material. Strict application eligibility comes from `applicationReadiness` in [math-model.mjs](public/math-model.mjs).
@@ -70,6 +72,7 @@ Run the content checker, the focused tests for the changed area, and the full su
 | --- | --- |
 | Lesson or quiz grading, saved drafts, or Today resume | `tests/learn.test.mjs tests/continuity.test.mjs` |
 | Python project cases, lesson returns, or Roadmap counts | `tests/projects.test.mjs tests/roadmap.test.mjs` |
+| Roadmap unit lookup, authoring inventory, or a new lesson's destinations | `tests/roadmap-expansion.test.mjs tests/roadmap.test.mjs` |
 | Python textbook, study aids, or CS chapters | `tests/textbook.test.mjs tests/study-figures.test.mjs tests/python-cs.test.mjs` |
 | Immediate objective-linked Practice, feedback cases, independent eligibility, or review timing | `tests/extra-practice.test.mjs tests/study.test.mjs tests/model.test.mjs tests/reviews.test.mjs` |
 | Capstone and Search | `tests/capstone.test.mjs tests/search-investigation.test.mjs` |

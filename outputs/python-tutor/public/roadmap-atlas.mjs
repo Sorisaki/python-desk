@@ -92,6 +92,7 @@ function bindCamera(svg, graph, camera, zoomButtons, changed) {
   const viewport = svg.ownerDocument.defaultView
   let view = camera.view ?? initial
   let motion = 0
+  let glideTarget
   const ratio = compact ? .82 : graph.height / graph.width
   const height = width => Math.min(graph.height, width * ratio)
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
@@ -115,6 +116,7 @@ function bindCamera(svg, graph, camera, zoomButtons, changed) {
     if (motion) viewport.cancelAnimationFrame(motion)
     motion = 0
     if (!motionAllowed(viewport)) return set(target)
+    glideTarget = target
     const from = { ...view }, started = viewport.performance.now()
     const frame = now => {
       const t = Math.min(1, (now - started) / 560)
@@ -195,7 +197,14 @@ function bindCamera(svg, graph, camera, zoomButtons, changed) {
     if (dragged && event.detail) event.preventDefault()
     dragged = false
   }, true)
-  return { reveal, glide, compact, ratio, view: () => view }
+  function dispose() {
+    if (!motion) return
+    viewport.cancelAnimationFrame(motion)
+    motion = 0
+    // Restore the intended framing on remount without drawing to a retired map.
+    camera.view = glideTarget
+  }
+  return { reveal, glide, compact, ratio, view: () => view, dispose }
 }
 
 export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape, system) {
@@ -229,6 +238,7 @@ export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape,
 export function createAtlas({ main, escape }) {
   const camera = {}
   let backdrop = null
+  let lens = null
   let availability = 'all', pathway = ''
   let previous = new Map()
   const heading = '<header class="page-head atlas-heading"><div><p class="atlas-kicker">Curriculum roadmap</p>' +
@@ -239,9 +249,16 @@ export function createAtlas({ main, escape }) {
     '<li title="' + escape(type.explanation) + '"><i data-kind="' + kind + '" aria-hidden="true"></i><span>' + type.name +
     '</span><span class="visually-hidden">. ' + escape(type.explanation) + '</span></li>').join('') + '</ul>'
 
-  function render({ mode: requested, key, fallback, courses, courseView, readiness }) {
+  function dispose() {
+    lens?.dispose()
+    lens = null
     backdrop?.dispose()
     backdrop = null
+  }
+
+  function render({ mode: requested, key, fallback, courses, courseView, readiness }) {
+    // The router normally retires the previous view first; releasing it here as well keeps a direct re-render safe.
+    dispose()
     // The former standalone lesson-system address now opens the same system on the map.
     const mode = requested === 'index' ? 'index' : 'map'
     const graph = atlasGraph(courses)
@@ -409,7 +426,7 @@ export function createAtlas({ main, escape }) {
         updateFilters()
       }
       const buttons = Object.fromEntries([...main.querySelectorAll('[data-camera]')].map(button => [button.dataset.camera, button]))
-      const lens = bindCamera(svg, graph, camera, buttons, () => backdrop?.draw())
+      lens = bindCamera(svg, graph, camera, buttons, () => backdrop?.draw())
       // Selecting a lesson system glides the same map toward it; choosing another topic returns to the earlier view.
       if (explicit && selectedSystem) {
         if (camera.focus?.id !== selected.id) {
@@ -461,5 +478,5 @@ export function createAtlas({ main, escape }) {
     })
     results.addEventListener('click', () => { results.hidden = true })
   }
-  return { render }
+  return { render, dispose }
 }
