@@ -101,6 +101,49 @@ function gridChange(key, values) {
   return next
 }
 
+// ---------- Linear algebra: determinant as signed area ----------------------------------------
+export function areaTrace(a, b, c, d) {
+  const det = clean(a * d - b * c)
+  return { first: [a, c], second: [b, d], corner: [a + b, c + d], det, factor: Math.abs(det), effect: det > 0 ? 'kept' : det < 0 ? 'flipped' : 'collapsed' }
+}
+function area(s) {
+  const t = areaTrace(s.a, s.b, s.c, s.d)
+  const { to, body } = plane(4, 280)
+  const o = to([0, 0]), poly = pts => '<polygon class="study-area" points="' + pts.map(p => to(p).map(v => Number(v.toFixed(2))).join(',')).join(' ') + '"/>'
+  const square = '<polygon class="study-leg" fill="none" points="' + [[0, 0], [1, 0], [1, 1], [0, 1]].map(p => to(p).join(',')).join(' ') + '"/>'
+  const plot = svg(280, 280, 'Unit square and its image, the parallelogram with edges ' + pair(t.first) + ' and ' + pair(t.second) + ', signed area ' + number(t.det),
+    body + square + poly([[0, 0], t.first, t.corner, t.second]) + arrow(o, to(t.first), 'study-first') + arrow(o, to(t.second), 'study-second'))
+  const meaning = t.det === 0 ? 'The columns lie on one line, so the square is flattened and has no area.' :
+    'Every area is multiplied by ' + number(t.factor) + (t.det > 0 ? ' and the orientation is kept.' : ', and the square is turned over.')
+  return { plot, result: 'det = ad − bc = ' + number(s.a) + ' × ' + number(s.d) + ' − ' + number(s.b) + ' × ' + number(s.c) + ' = ' + number(t.det) + '. ' + meaning,
+    detail: '<ul class="study-legend"><li><span class="study-swatch study-first"></span>Column 1 = image of e₁ = ' + pair(t.first) + '</li><li><span class="study-swatch study-second"></span>Column 2 = image of e₂ = ' + pair(t.second) + '</li><li>Fourth corner ' + pair(t.corner) + '</li></ul>' }
+}
+
+// ---------- Linear algebra: undoing a rule -------------------------------------------------------
+export const undoPresets = [['Shear: add y to x', [1, 1, 0, 1]], ['Double x', [2, 0, 0, 1]], ['Quarter turn', [0, -1, 1, 0]], ['Reflect in the x-axis', [1, 0, 0, -1]], ['Collapse: [[1, 1], [1, 1]]', [1, 1, 1, 1]]]
+const fraction = (n, d) => { if (d < 0) { n = -n; d = -d } if (n === 0) return '0'; const g = (x, y) => y ? g(y, x % y) : Math.abs(x), k = g(n, d); return number(n / k) + (d / k === 1 ? '' : '/' + d / k) }
+export function undoTrace(preset, v) {
+  const [a, b, c, d] = undoPresets[preset][1], det = a * d - b * c
+  const output = [clean(a * v[0] + b * v[1]), clean(c * v[0] + d * v[1])]
+  if (!det) return { det, output, inverse: null, back: null, twin: [v[0] + 1, v[1] - 1] }
+  const inverse = [[d, -b], [-c, a]].map(row => row.map(n => fraction(n, det)))
+  const back = [clean((d * output[0] - b * output[1]) / det), clean((-c * output[0] + a * output[1]) / det)]
+  return { det, output, inverse, back, twin: null }
+}
+function undoFigure(s) {
+  const v = [s.x, s.y], t = undoTrace(s.preset, v)
+  const { to, body } = plane(4, 280), o = to([0, 0])
+  let marks = arrow(o, to(v), 'study-first') + arrow(o, to(t.output), 'study-vector')
+  if (t.twin) marks += arrow(o, to(t.twin), 'study-second')
+  else marks += arrow(to(t.output), to(v), 'study-scaled')
+  const name = undoPresets[s.preset][0]
+  const plot = svg(280, 280, name + ': input ' + pair(v) + ' goes to ' + pair(t.output) + (t.twin ? ', and so does ' + pair(t.twin) : ', and the inverse returns it to ' + pair(t.back)), body + marks)
+  const result = t.twin ? 'det = 0, so there is no inverse. Both ' + pair(v) + ' and ' + pair(t.twin) + ' land on ' + pair(t.output) + ', so nothing can tell which input to give back.' :
+    'A sends ' + pair(v) + ' to ' + pair(t.output) + '. det = ' + number(t.det) + ', so A⁻¹ = [[' + t.inverse[0].join(', ') + '], [' + t.inverse[1].join(', ') + ']] and A⁻¹' + pair(t.output) + ' = ' + pair(t.back) + '.'
+  return { plot, result, detail: '<ul class="study-legend"><li><span class="study-swatch study-first"></span>Input v</li><li><span class="study-swatch study-vector"></span>Output Av</li><li>' +
+    (t.twin ? '<span class="study-swatch study-second"></span>A second input with the same output' : '<span class="study-swatch study-scaled"></span>The inverse carries Av back to v') + '</li></ul>' }
+}
+
 // ---------- Calculus: chords and secants on s(t) = t² -----------------------------------------
 export const position = t => t * t
 export function chordTrace(start, end) {
@@ -147,6 +190,42 @@ function secant(s) {
     result: 'Second point at t = ' + number(r.t) + ' s. Secant slope = (' + number(q[1]) + ' − 4) ÷ (' + number(r.t) + ' − 2) = ' + number(r.slope) + ' m/s, which is ' + number(Math.abs(r.error)) + (r.error > 0 ? ' m/s above' : ' m/s below') + ' the limiting rate 4 m/s.' }
 }
 
+// ---------- Calculus: tangent-line prediction on s(t) = t² ------------------------------------
+export function tangentTrace(t0, h) {
+  const prediction = position(t0) + 2 * t0 * h, actual = position(t0 + h)
+  return { t0, h, slope: 2 * t0, prediction, actual, gap: actual - prediction }
+}
+function tangentFigure(s) {
+  const r = tangentTrace(s.t0, s.h), t = s.t0 + s.h
+  const body = axes() + curve() + slopeLine(s.t0, position(s.t0), r.slope, 'study-tangent') +
+    (s.h ? line(tx(t), sy(r.prediction), tx(t), sy(r.actual), 'study-leg') + dot(tx(t), sy(r.prediction), 'study-new', 3.5) : '') + dot(tx(s.t0), sy(position(s.t0))) + dot(tx(t), sy(r.actual))
+  return { plot: svg(320, 230, 'Tangent line at t = ' + number(s.t0) + ' with slope ' + number(r.slope) + '; prediction ' + number(r.prediction) + ' m and model ' + number(r.actual) + ' m at t = ' + number(t), body),
+    result: 'At ' + number(s.t0) + ' s the cart is at ' + number(position(s.t0)) + ' m moving at ' + number(r.slope) + ' m/s. Prediction for ' + number(t) + ' s: ' + number(position(s.t0)) + ' + ' + number(r.slope) + ' × ' + (s.h < 0 ? '(' + number(s.h) + ')' : number(s.h)) + ' = ' + number(r.prediction) + ' m. The model gives ' + number(r.actual) + ' m, a gap of ' + number(r.gap) + ' m = h².',
+    detail: '<p class="small">Values rounded to two decimal places. The gap is h² for every starting time, because the curve bends upward.</p>' }
+}
+
+// ---------- Calculus: Euler steps for growth at a rate equal to the amount --------------------
+export const eulerCounts = [1, 2, 4, 8, 16]
+export function eulerTrace(n) {
+  const h = 1 / n, points = [[0, 1]]
+  for (let i = 1; i <= n; i++) { const [, y] = points.at(-1); points.push([i * h, y + h * y]) }
+  const value = points.at(-1)[1]
+  return { h, points, value, error: value - Math.E }
+}
+const ex = t => 46 + 250 * t, ey = y => 196 - 58 * y
+function eulerFigure(s) {
+  const n = eulerCounts[s.steps], r = eulerTrace(n)
+  const frame = line(46, 18, 46, 196, 'study-axis') + line(46, 196, 306, 196, 'study-axis') +
+    [0, 0.25, 0.5, 0.75, 1].map(t => line(ex(t), 196, ex(t), 201, 'study-axis') + label(ex(t), 213, number(t))).join('') +
+    [0, 1, 2, 3].map(y => line(41, ey(y), 46, ey(y), 'study-axis') + label(37, ey(y) + 4, y, 'end')).join('') +
+    label(306, 226, 'Time t', 'end') + label(8, 12, 'Amount y', 'start')
+  const exact = path(Array.from({ length: 41 }, (_, i) => [ex(i / 40), ey(Math.exp(i / 40))]), 'study-curve')
+  const steps = path(r.points.map(([t, y]) => [ex(t), ey(y)]), 'study-rule') + r.points.map(([t, y]) => dot(ex(t), ey(y), 'study-dot', 3)).join('')
+  return { plot: svg(320, 230, 'Exact growth curve and ' + n + ' Euler steps reaching ' + number(r.value) + ' at t = 1', frame + exact + steps + dot(ex(1), ey(Math.E), 'study-new', 4)),
+    result: n + (n > 1 ? ' steps of h = ' + number(r.h) + ' reach ' : ' step of h = 1 reaches ') + r.value.toFixed(4) + ' at t = 1. The exact value is e ≈ 2.7183, so the error is ' + r.error.toFixed(4).replace('-', '−') + '.',
+    detail: '<p class="small">Values along the path: ' + r.points.map(([t, y]) => 'y(' + number(t) + ') = ' + y.toFixed(3)).join(', ') + '. Each segment uses the slope at its left end, so the path falls below the curve.</p>' }
+}
+
 // ---------- Discrete: truth tables as regions --------------------------------------------------
 export const expressions = [
   ['p and q', (p, q) => p && q], ['p or q', (p, q) => p || q], ['not (p and q)', (p, q) => !(p && q)], ['(not p) or (not q)', (p, q) => !p || !q],
@@ -177,6 +256,44 @@ function logic(s) {
   return { plot: '<div class="study-pair">' + panel(s.left, 'left') + panel(s.right, 'right') + '</div>',
     result: differ.length ? 'Not equivalent. They disagree when ' + differ.map(r => 'p is ' + tf(r.p).toLowerCase() + ' and q is ' + tf(r.q).toLowerCase()).join(', and when ') + '.' : 'Equivalent. The shaded regions match, so the columns agree on all four rows.',
     detail: table }
+}
+
+// ---------- Discrete: product rule as a tree ---------------------------------------------------
+export function treeCount(choices) {
+  return { product: choices.reduce((p, k) => p * k, 1), sum: choices.reduce((p, k) => p + k, 0) }
+}
+function treeFigure(s) {
+  const choices = [s.first, s.second, s.third], { product, sum } = treeCount(choices)
+  const levels = [[{ x: 195 }]]
+  choices.forEach((k, i) => {
+    const count = levels[i].length * k, gap = 265 / count
+    levels.push(Array.from({ length: count }, (_, j) => ({ x: 62 + gap * (j + 0.5), parent: Math.floor(j / k) })))
+  })
+  const y = i => 18 + i * 44
+  let body = ''
+  levels.forEach((row, i) => { if (i) row.forEach(n => { body += line(levels[i - 1][n.parent].x, y(i - 1), n.x, y(i), 'study-edge') }) })
+  levels.forEach((row, i) => row.forEach(n => { body += dot(n.x, y(i), i === 3 ? 'study-new' : 'study-gridpoint', i === 3 ? 3.5 : 3) }))
+  body += [1, 2, 3].map(i => label(4, y(i) + 4, 'Stage ' + i, 'start', 'study-tick')).join('')
+  return { plot: svg(330, 160, 'Choice tree with ' + choices.join(', ') + ' choices at the three stages and ' + product + ' leaves', body),
+    result: 'Each path from the top to a leaf is one outcome. ' + choices.join(' × ') + ' = ' + product + ' outcomes. Adding the choices would give ' + choices.join(' + ') + ' = ' + sum + (product === sum ? ', which happens to agree here.' : ', which counts branches at single stages, not whole paths.'),
+    detail: '<p class="small">Nodes per level: ' + levels.map(row => row.length).join(', ') + '.</p>' }
+}
+
+// ---------- Discrete: odd numbers build squares -----------------------------------------------
+export function oddLayers(n) {
+  const layers = Array.from({ length: n }, (_, i) => 2 * i + 1)
+  return { layers, total: layers.reduce((a, b) => a + b, 0) }
+}
+function oddsFigure(s) {
+  const n = s.n, { layers, total } = oddLayers(n), size = 24, left = (240 - n * size) / 2, top = (220 - n * size) / 2
+  let body = ''
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const layer = Math.max(r, c), newest = layer === n - 1
+    body += dot(left + c * size + size / 2, top + (n - 1 - r) * size + size / 2, newest ? 'study-new' : 'study-gridpoint', newest ? 6 : 5)
+  }
+  return { plot: svg(240, 220, n + ' by ' + n + ' square of ' + total + ' dots; the newest L-shaped layer has ' + layers.at(-1) + ' dots', body),
+    result: 'Layers ' + layers.join(' + ') + ' = ' + total + ' = ' + n + '². The newest layer has 2 × ' + n + ' − 1 = ' + layers.at(-1) + ' dots: ' + (n - 1) + ' along the top, ' + (n - 1) + ' up the side and 1 in the corner.',
+    detail: n > 1 ? '<p class="small">Inductive step from k = ' + (n - 1) + ': ' + (n - 1) + '² + ' + layers.at(-1) + ' = ' + total + ' = ' + n + '².</p>' : '<p class="small">Base case: one dot, 1 = 1².</p>' }
 }
 
 // ---------- Discrete: halving search window ----------------------------------------------------
@@ -266,5 +383,29 @@ export const mathFigures = {
   parity: { title: 'Run the parity machine one symbol at a time', prompt: 'Predict the state after each symbol before advancing. Which inputs end in the accepting state?',
     controls: [choice('input', 'Input', parityInputs), slider('read', 'Symbols read', 0, 4, 0)],
     draw: machine, key: 'The highlighted circle is the current state. The double circle marks the accepting state. The last transition used is drawn heavier.',
-    places: { lesson: ['math-state-machine'], parts: ['run-the-machine'] } }
+    places: { lesson: ['math-state-machine'], parts: ['run-the-machine'] } },
+  area: { title: 'Watch the unit square change area', prompt: 'The dashed square has area 1. Predict ad − bc before changing a slider, then find a matrix with no zero entries that flattens the square, and one that turns it over.',
+    controls: [group('Matrix rows', [slider('a', 'Row 1, column 1', -2, 2, 2), slider('b', 'Row 1, column 2', -2, 2, 1), slider('c', 'Row 2, column 1', -2, 2, 0), slider('d', 'Row 2, column 2', -2, 2, 1)])],
+    draw: area, key: 'Dashed outline: the unit square. Shaded: its image. Solid arrow: column 1. Dashed arrow: column 2. Both axes use the same scale.',
+    places: { lesson: ['math-determinant-area'], parts: ['square-to-parallelogram'] } },
+  undo: { title: 'Send an input out and bring it back', prompt: 'Predict where v lands and what the inverse matrix will be. Then choose the collapsing rule and find a second input with the same output.',
+    controls: [choice('preset', 'Rule A', undoPresets.map(([n]) => n)), group('Input v', [slider('x', 'x', -2, 2, 1), slider('y', 'y', -2, 2, 1)])],
+    draw: undoFigure, key: 'Solid arrow: input v. Heavy arrow: output Av. Dotted arrow: the inverse carrying Av back to v. For the collapsing rule a dashed arrow shows another input with the same output.',
+    places: { lesson: ['math-inverse-undo'], parts: ['undo-simple-rules'] } },
+  tangent: { title: 'Predict along the tangent line', prompt: 'Choose a starting time and a step. Predict the tangent-line value and the gap to the curve before moving the step. Does the gap depend on the starting time?',
+    controls: [slider('t0', 'Starting time (s)', 1, 3, 2, 0.5), slider('h', 'Step h (s)', -1, 1, 0.5, 0.25)],
+    draw: tangentFigure, key: 'Solid curve: s = t². Dashed line: the tangent at the starting time. Dotted segment: the gap between the prediction (small dot) and the model.',
+    places: { lesson: ['math-tangent-line'], parts: ['tangent-prediction'] } },
+  euler: { title: 'Follow Euler’s steps under the curve', prompt: 'Predict whether the steps end above or below the curve, and roughly how much the error shrinks when you double the number of steps.',
+    controls: [choice('steps', 'Number of steps', eulerCounts.map(n => n + (n === 1 ? ' step' : ' steps')), 1)],
+    draw: eulerFigure, key: 'Solid curve: the exact amount. Straight segments: Euler steps, each using the slope at its left end. The highlighted dot marks e at t = 1.',
+    places: { lesson: ['math-euler-steps'], parts: ['euler-by-hand'] } },
+  tree: { title: 'Count the leaves of a choice tree', prompt: 'Predict the number of leaves before changing a stage. What happens to the count when one stage has a single choice?',
+    controls: [slider('first', 'Choices at stage 1', 1, 3, 2), slider('second', 'Choices at stage 2', 1, 3, 3), slider('third', 'Choices at stage 3', 1, 3, 2)],
+    draw: treeFigure, key: 'Each level is one stage. Every node splits into the same number of branches, so the leaves (highlighted) number the product of the stage sizes.',
+    places: { lesson: ['math-product-rule'], parts: ['stages-and-choices'] } },
+  odds: { title: 'Grow a square one odd layer at a time', prompt: 'Predict how many dots the next L-shaped layer adds, and the total, before moving the slider.',
+    controls: [slider('n', 'Layers n', 1, 8, 4)],
+    draw: oddsFigure, key: 'Each L-shaped layer is the next odd number of dots. The highlighted layer is the newest; together the layers fill an n by n square.',
+    places: { lesson: ['math-induction'], parts: ['odd-squares'] } }
 }

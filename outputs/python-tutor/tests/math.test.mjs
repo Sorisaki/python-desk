@@ -144,7 +144,7 @@ test('inline code explanations match the runnable coordinates, matrix and signed
   assert.equal(run(matrix.loop.code).output.trim(), run(compact.code).output.trim())
   assert.equal(matrix.trace.rows[1][2], '−1, selected entry')
   assert.equal(run(linear.lab.solution + '\nprint(map_move([[2, 3], [-1, 2]], [4, 1]))').output.trim(), '[11, -2]')
-  assert.deepEqual(run(linear.blocks.at(-1).example.code).output.trim().split('\n').slice(0, 2), ['[5, 3]', '[8, 3]'])
+  assert.deepEqual(run(linear.blocks.find(block => block.id === 'math-compose-order').example.code).output.trim().split('\n').slice(0, 2), ['[5, 3]', '[8, 3]'])
 
   const sampled = mathCodeNotes[calculus.mathObjective]
   const output = run(sampled.run.code).output.trim()
@@ -269,8 +269,9 @@ test('discrete grading isolates stuck transitions, carried state and nested defa
   const keypad = mathCodeNotes[discrete.lab.id].run
   assert.equal(run(keypad.code).output.trim(), keypad.observed)
   const note = mathCodeNotes[discrete.mathObjective]
-  assert.ok(discrete.blocks.at(-1).example.code.includes(note.highlight))
-  assert.deepEqual(note.trace.rows.map(row => row.at(-1)), discrete.blocks.at(-1).teaching.rows.map(row => row.at(-1)))
+  const machineBlock = discrete.blocks.find(block => block.id === 'math-state-machine')
+  assert.ok(machineBlock.example.code.includes(note.highlight))
+  assert.deepEqual(note.trace.rows.map(row => row.at(-1)), machineBlock.teaching.rows.map(row => row.at(-1)))
   assert.equal(run(discrete.lab.starter + '\nprint(trace_states({"idle": {"A": "armed", "B": "idle"}, "armed": {"A": "armed", "B": "open"}}, "idle", ["A", "B"]))').output.trim(),
     "['idle', 'armed', 'idle']")
 })

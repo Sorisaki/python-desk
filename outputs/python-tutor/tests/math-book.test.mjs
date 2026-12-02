@@ -10,8 +10,8 @@ import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
 
 const [linear, calculus] = strands
-const systems = mathBooks.linear.chapters.at(-1)
-const approximations = mathBooks.calculus.chapters.at(-1)
+const systems = mathBooks.linear.chapters.find(chapter => chapter.id === 'math-linear-systems')
+const approximations = mathBooks.calculus.chapters.find(chapter => chapter.id === 'math-calc-approximation')
 const systemsTask = tracks.math.bank.find(task => task.id === systems.practice)
 const rateTask = tracks.math.bank.find(task => task.id === approximations.practice)
 const runPython = loadPyodide().then(python => {
@@ -24,7 +24,7 @@ test('the two contents keep companion links, lesson destinations, and section an
   assert.deepEqual(checkMathBooks(), [])
   for (const strand of strands) {
     const chapters = mathBooks[strand.id].chapters
-    assert.equal(chapters.length, 4)
+    assert.equal(chapters.length, strand.blocks.length + 1)
     for (const block of strand.blocks) {
       assert.equal(bookChapter(strand, block.id).title, strand.reading[block.id].heading)
       assert.deepEqual(mathReturn(strand, block.id, tracks.python.course)[0],
@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 16)
+  assert.equal(runs, 22)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
@@ -127,7 +127,8 @@ test('fresh book exercises accept independent implementations without unlocking 
 })
 
 test('discrete tables and bounds agree with independent calculations', () => {
-  const [logic, invariant, , growth] = mathBooks.discrete.chapters
+  const [logic, invariant] = mathBooks.discrete.chapters
+  const growth = mathBooks.discrete.chapters.find(chapter => chapter.id === 'math-halving-probes')
   const bool = text => text === 'True'
   const table = (chapter, id) => chapter.parts.find(part => part.id === id).table.rows
   for (const [p, q, not, and, or] of table(logic, 'propositions').map(row => row.map(bool)))
@@ -150,7 +151,7 @@ test('discrete book exercises accept alternatives and catch boundary mistakes wi
   const run = await runPython
   const discrete = strands.find(strand => strand.id === 'discrete')
   const windowTask = tracks.math.bank.find(task => task.id === mathBooks.discrete.chapters[1].practice)
-  const probesTask = tracks.math.bank.find(task => task.id === mathBooks.discrete.chapters[3].practice)
+  const probesTask = tracks.math.bank.find(task => task.id === mathBooks.discrete.chapters.find(chapter => chapter.id === 'math-halving-probes').practice)
   const adjacent = [
     'def check_window(items, target, lo, hi):',
     '    if lo < 0 or hi > len(items) or lo > hi:',
@@ -179,4 +180,49 @@ test('the rate grader distinguishes small errors and tolerates decimal drift', a
   assert.equal(run(answer([0.0000080005, 0.000004, 0.000002, -0.000002]), [near]).results[0].ok, true)
   assert.equal(run(answer([0.000008003, 0.000004, 0.000002, -0.000002]), [near]).results[0].ok, false)
   assert.equal(run(answer([1, 1, 0, 5e-10]), [zero]).results[0].ok, false)
+})
+
+test('new book chapters agree with independent calculations', () => {
+  const chapter = (book, id) => mathBooks[book].chapters.find(entry => entry.id === id)
+  const det = ([[a, b], [c, d]]) => a * d - b * c
+  const parse = text => JSON.parse(text.replaceAll('−', '-'))
+  for (const [matrix, value, factor] of chapter('linear', 'math-determinant-area').parts.find(part => part.table).table.rows) {
+    assert.equal(det(parse(matrix)), Number(value.replace('−', '-')), matrix)
+    assert.equal(Math.abs(det(parse(matrix))), Number(factor), matrix)
+  }
+  for (const [, matrix, , inverse] of chapter('linear', 'math-inverse-undo').parts.find(part => part.table).table.rows) {
+    const [m, inv] = [parse(matrix), JSON.parse(inverse.replaceAll('−', '-').replaceAll('1/2', '0.5'))]
+    const product = [0, 1].map(r => [0, 1].map(c => inv[r][0] * m[0][c] + inv[r][1] * m[1][c]))
+    assert.deepEqual(product, [[1, 0], [0, 1]], matrix)
+  }
+  let y = 1
+  for (const [time, value, rate, change] of chapter('calculus', 'math-euler-steps').parts[0].table.rows) {
+    assert.equal(Number(value), y, 'value at ' + time)
+    if (rate) { assert.equal(Number(rate), y); assert.equal(Number(change), 0.25 * y); y += 0.25 * y }
+  }
+  for (const [, principle, count] of chapter('discrete', 'math-product-rule').parts[0].table.rows) {
+    const [expression, result] = count.split(' = ')
+    const factors = expression === '5!' ? [5, 4, 3, 2, 1] : expression.split(principle === 'Add' ? ' + ' : ' × ').map(Number)
+    assert.equal(factors.reduce((a, b) => principle === 'Add' ? a + b : a * b), Number(result), expression)
+  }
+})
+
+test('new book exercises reject a plausible mistake and accept an alternative', async () => {
+  const run = await runPython
+  const task = id => tracks.math.bank.find(entry => entry.id === id)
+  for (const [id, alt, wrong] of [
+    ['math-book-linear-area', 'def area_report(m):\n    d = m[0][0]*m[1][1] - m[1][0]*m[0][1]\n    return [d, abs(d), ["collapsed", "kept", "flipped"][(d > 0) - (d < 0)]]', s => s.replace('a * d - b * c', 'a * d + b * c')],
+    ['math-book-linear-undo', 'def undo(m, out):\n    (a, b), (c, d) = m\n    det = a*d - b*c\n    if not det:\n        return None\n    adj = [[d, -b], [-c, a]]\n    return [sum(w * o for w, o in zip(row, out)) / det for row in adj]', s => s.replace('(d * p - b * q)', '(d * p + b * q)')],
+    ['math-book-calc-tangent', 'def tangent_gaps(t0, s0, v0, readings):\n    return [[round(s0 + v0*(t - t0), 9), round(p - s0 - v0*(t - t0), 9)] for t, p in readings]', s => s.replace('(time - t0)', 'time')],
+    ['math-book-calc-euler', 'def cool(start, room, k, h, steps):\n    out = [start]\n    t = start\n    for _ in range(steps):\n        t -= h * k * (t - room)\n        out.append(round(t, 9))\n    return out', s => s.replace('rate = -k * (temperature - room)', 'rate = -k * (start - room)')],
+    ['math-book-discrete-codes', 'import math\ndef count_codes(n, k, repeats):\n    return n ** k if repeats else math.perm(n, k)', s => s.replace('total *= n if repeats else n - position', 'total += n if repeats else n - position')],
+    ['math-book-discrete-partial-sums', 'def first_mismatch(terms, claimed):\n    for k in range(1, len(terms) + 1):\n        if sum(terms[:k]) != claimed[k - 1]:\n            return k', s => s.replace('start=1', 'start=0')],
+  ]) {
+    const entry = task(id)
+    assert.ok(entry?.optional && entry.kind === 'independent', id)
+    for (const answer of [entry.solution, alt]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), id)
+    assert.notEqual(wrong(entry.solution), entry.solution, id)
+    assert.ok(run(wrong(entry.solution), entry.tests).results?.some(row => !row.ok), id + ' wrong')
+    assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), id + ' starter')
+  }
 })
