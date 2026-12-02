@@ -24,9 +24,20 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
-### Windows launcher and automatic releases · 2026-12-02
+### C++ bridge: split and tally text records · 2026-12-02
 
-No issue; requested by the owner in the project thread. `PythonDesk.exe` ([launcher/PythonDesk.cs](launcher/PythonDesk.cs)) installs to `%LOCALAPPDATA%\PythonDesk`, adds Start menu and desktop shortcuts, and runs from the tray. [tools/desk-update.mjs](tools/desk-update.mjs) updates `app/` to the latest GitHub release by Git blob hash, downloading only changed files, and rebuilds the launcher locally with Windows' own `csc.exe` when its source changes. `release.yml` now tags the next patch version and publishes the ZIP and exe after every green Checks run on `main`. Tests: `tests/desk-update.test.mjs` (fake GitHub; the two Windows-only cases run in the Windows CI job). Not verified: the tray launcher on the owner's PC.
+The C++ bridge unit (`cpp-bridge-unit`) grew from one chapter to two ([issue #24](https://github.com/Sorisaki/python-desk/issues/24)). The new chapter `cpp-record-tallies`, **Split and tally text records**, lives in [cpp-bridge-tallies.mjs](public/cpp-bridge-tallies.mjs) and follows the first bridge chapter. It is the C++ counterpart of the Python bridge's dictionary counts.
+
+| Block | Teaches | Practice |
+| --- | --- | --- |
+| `records-split` | `find(',')`, `substr` before and after the comma, `std::stoi`, and why `npos + 1` silently copies the whole line | worked `cpp-tallies-example`, guided `cpp-tallies-minutes`, independent `cpp-tallies-label` |
+| `records-map` | `std::map<std::string, int>`, `++counts[label]`, `[]` inserting versus `count`/`find`, key-ordered range loops | independent `cpp-tallies-count`, delayed `cpp-tallies-lookup` (const map), delayed `cpp-tallies-repeated` |
+| `records-tally` | `totals[label] += minutes` and picking a leader with an alphabetical tie-break | delayed `cpp-tallies-totals`, transfer `cpp-tallies-busiest` |
+
+- **Identity.** The first bridge chapter, its tasks and quiz are unchanged. The unit keeps version 1 and gains the new skill as a second member, so a learner who finished the bridge now sees one unfinished chapter. Every new task has an `objective` that resolves to its block; the chapter quiz has five items, one of them coding (`q-tallies-sum`), and covers all three blocks.
+- **Wiring.** [bridges.mjs](public/bridges.mjs) adds the member, [tracks.mjs](public/tracks.mjs) passes the bridge as a list of chapters and adds the bank and skill, and [start.mjs](start.mjs) serves the new module. The eight tasks raise the Roadmap locator count by 8 (320 to 328 after the Discrete Mathematics merge).
+
+Checks run in a Linux cloud container with Node 22 against the bundled Clang/WASI engine: [cpp-bridge-tallies.test.mjs](tests/cpp-bridge-tallies.test.mjs) runs every example and checkpoint, the quiz, and each coding task's reference, a different correct solution, its starter and a plausible mistake, and confirms that `counts[label]` on the const map is a compile error. Not yet done: the chapter in a real browser on the owner's PC.
 
 ### Physics lesson blocks predict, then reason · 2026-12-02
 

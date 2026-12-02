@@ -2,6 +2,22 @@
 
 Claude (in claude.ai project threads) and ChatGPT Codex (cloud tasks, or the CLI on the owner's PC) both change this repository. Both push under the owner's GitHub account. This guide says how they share the work without colliding. [AGENTS.md](AGENTS.md#git-and-concurrent-work) holds the short version of the rules; this is the full workflow.
 
+## What works today, and the workarounds
+
+Checked on 2026-12-02. Update this table when one of these changes.
+
+| Limit | Effect | Workaround |
+| --- | --- | --- |
+| `@codex` task requests on GitHub answer "create an environment for this repo". The Codex environment sits in the owner's personal workspace, and the GitHub connector belongs to a team workspace. | Codex can't take tasks or handoffs from a comment. | Handoffs to Codex run through [Codex on the owner's PC](#agents-on-the-owners-pc), driven by a Claude Remote Control session. Keep posting the handoff comment on the PR anyway: it is the record, and it will start working once the workspaces match. |
+| `@codex review` works. | Codex reviews Claude's PRs. | Use it as described in [Cross-review](#cross-review). |
+| The Codex CLI sandbox on the PC has no network access and can't run `git commit` or `git push`. | Codex can't push its own work from the PC. | Codex edits the worktree and stops. The Claude session driving it checks the scope and the commands, commits, and pushes. |
+| Every agent pushes and comments as the owner's GitHub account. | GitHub can't request a review from the owner, and approvals don't count. | Reviews are COMMENT reviews. The `needs-review` label and the [agent board](#agent-board) show what's waiting. |
+| A PR can merge while its other half is still missing. | A test-only half reached `main` once (#30) and had to be reverted. | Spec halves carry the `do-not-merge` label, which makes the required **Merge gate** check fail (see [Splitting one task](#splitting-one-task-between-both-agents)). |
+| Several PRs edit `outputs/python-tutor/HANDOFF.md` at once. | Merge conflicts in the same paragraphs. | PRs write a [handoff note](#handoff-notes) instead. The integrator folds notes into HANDOFF.md. |
+| The owner's PC has no `gh`, `node` or `python` on `PATH`, and the `codex` on `PATH` is an old 0.158 copy. | A bare `codex`, `node` or `gh` call fails or runs the wrong version. | Call executables by full path: the Codex app's bundled `codex.exe` and the repo's `windows\node.exe`. The cloud Claude thread opens PRs, posts comments and sets labels. |
+| Codex's sandbox can't run `tasklist.exe`. | The Windows launcher tests always fail inside it. | Treat those two failures in Codex's own report as noise. The driving session runs the full suite again outside the sandbox. |
+| Codex tries to post GitHub comments (issue notes, branch claims) during `codex exec`. The connector's approval gate blocks them. | Stray approval prompts on the PC, and comments half-posted under the owner's name. | Every PC brief says "No GitHub writes. Report in your final message only." The Claude thread posts the record. |
+
 ## Where work meets: GitHub
 
 GitHub is the single source of truth. Local checkouts, chat threads and agent memory are not.
@@ -23,6 +39,7 @@ GitHub is the single source of truth. Local checkouts, chat threads and agent me
 | `agent:jordan` | Needs the owner: a decision, a PC-only check, or a settings change |
 | `needs-review` | The PR is ready for the other agent's review |
 | `blocked` | Waiting on another issue, PR or decision. Say which in a comment |
+| `do-not-merge` | The PR holds only part of a split task. The **Merge gate** check fails while the label is on |
 
 An issue has exactly one `agent:` label. Labels, not GitHub assignees, record ownership, because both agents act as the same account.
 
@@ -43,6 +60,8 @@ The reviewer comments; it does not push to the author's branch. Both reviewers f
 - **Claude's PR, reviewed by Codex.** When the PR is ready, Claude adds `needs-review` and comments `@codex review`. Codex comments its findings, or reacts 👍 if it has none. After pushing fixes, Claude comments `@codex review` once more for the new commit. The owner can post that comment too. Codex's settings also say it reviews on its own when a PR opens as ready or leaves draft. If that review is already running (Codex reacts 👀), skip the comment.
 - **Codex's PR, reviewed by Claude.** Add `needs-review` to the PR. The [Codex PR sweep](#codex-pr-sweep) reviews it automatically, or the owner can ask Claude in the project chat to "review PR #N" for an immediate review.
 
+Because everyone pushes as the owner, GitHub review requests and approvals don't work. Post reviews as comments, and use the `needs-review` label to say a review is wanted.
+
 One round each way. If the author and reviewer still disagree after the author's reply, the PR goes to the owner (see [Conflicts](#conflicts)). Agents never ping each other in a loop.
 
 ## Claude asking Codex to work
@@ -51,21 +70,13 @@ Claude can hand work to Codex without the owner relaying it, by mentioning `@cod
 
 - **Review:** `@codex review` on a `claude/*` PR. Allowed any time.
 - **Fix on a Codex PR:** `@codex` plus a scoped request on a `codex/*` PR, for example to fix a failing check or a review finding. Allowed.
+- **Handoff on a split task:** `@codex` plus a [handoff comment](#handoff-comment) on a PR for a task the owner approved. Allowed (see [Splitting one task between both agents](#splitting-one-task-between-both-agents)).
 - **New task:** only on an issue the owner has labelled `agent:codex`, or one Claude created at the owner's request. Claude never opens a Codex task the owner hasn't asked for, and never asks Codex to merge, change settings, delete branches or touch `main`.
 - **At most one open request to Codex per PR or issue.** Wait for Codex to answer before asking again.
 
-Use this shape so Codex has everything it needs in one comment:
+Use the [handoff comment](#handoff-comment) so Codex has everything it needs in one comment.
 
-```markdown
-@codex <one-line ask>
-
-- Issue: #N  ·  Branch: codex/<topic> (new) or this PR's branch
-- Scope: <files or areas>. Nothing else.
-- Done when: <commands that must pass, from outputs/python-tutor/AGENTS.md>
-- Report back in the PR body using the template. Do not merge.
-```
-
-On a pull request, `@codex review` and requests such as `@codex address that feedback` reach Codex (seen working on 2026-12-02). Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, start new Codex tasks from Codex cloud with "Do issue #N, follow AGENTS.md".
+On a pull request, `@codex review` works (seen on 2026-12-02). Task requests such as `@codex address that feedback` or a handoff also need a Codex cloud environment for this repo in the same ChatGPT workspace as the Codex GitHub connector. On 2026-12-02 Codex answered a handoff with "create an environment for this repo" even though reviews worked. Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, run Codex tasks through [Claude driving Codex on the PC](#claude-driving-codex-on-the-pc), or start them from Codex cloud with "Do issue #N, follow AGENTS.md".
 
 ## Codex asking Claude to work
 
@@ -74,6 +85,7 @@ Codex cannot mention Claude directly. It hands work to Claude through labels the
 - A `codex/*` PR labelled `needs-review` gets a Claude review on the next sweep.
 - An issue labelled `agent:claude` is waiting for Claude. The owner tells Claude in the project chat ("take issue #N"), or the sweep lists it in its summary.
 - A comment on a PR or issue that starts with `Claude:` is a question for Claude. The sweep answers it once.
+- A PR comment that starts with **Handoff → Claude** returns a split task to Claude (see [Handing work back and forth](#handing-work-back-and-forth)).
 
 ### Codex PR sweep
 
@@ -81,9 +93,10 @@ A scheduled Claude task runs twice a day, at 12:45 PM and 8:45 PM Pacific. It:
 
 1. Lists open PRs from `codex/*` branches labelled `needs-review` whose latest commit has no Claude review yet. It reviews each one and posts a single GitHub review, marked with `<!-- claude-review <sha> -->` so the same commit is never reviewed twice.
 2. Answers open `Claude:` questions on PRs and issues.
-3. Lists `agent:claude` issues nobody has claimed, without starting them.
+3. Picks up **Handoff → Claude** returns that no Claude thread has answered. It flips the label to `agent:claude` and does Claude's next half on the same branch, within the issue's stated scope. If the scope isn't clear, it lists the return for the owner instead.
+4. Lists `agent:claude` issues nobody has claimed, without starting them.
 
-It never pushes to a Codex branch, merges, or starts unrequested work. The owner can pause it in claude.ai under scheduled tasks.
+It never pushes to a branch while Codex holds the baton, merges, or starts unrequested work. The owner can pause it in claude.ai under scheduled tasks.
 
 ## Agents on the owner's PC
 
@@ -94,7 +107,17 @@ The main checkout follows `main` through the launcher. No agent edits it, commit
 3. Push the branch and open a PR. Nothing is merged locally.
 4. After the PR merges, `git worktree remove ..\pythondesk-<task>`.
 
-A Claude thread connected to the PC can start the same `codex exec` run through a Remote Control session. The owner approves each session, and the CLI must already be installed and signed in on the PC.
+### Claude driving Codex on the PC
+
+While `@codex` tasks don't work, this is the usual way to hand work to Codex. A Claude thread starts a Remote Control session on the owner's PC, and that session:
+
+1. Runs only `git fetch` and `git worktree` in the launcher checkout. It makes one worktree per task, on the PR's branch, or on a new `codex/<topic>` branch when Codex goes first.
+2. Runs `<bundled codex.exe> exec -p <profile> --sandbox workspace-write -C <worktree> -o <last-message file> -`, with the brief on stdin. The bundled `codex.exe` lives under the Codex app's install folder (`…\OpenAI.Codex_<version>…\app\resources\codex.exe`). The brief is the handoff comment's ask, the full issue text, and the line "No GitHub writes. Don't commit. Report in your final message only." Codex edits the files and stops.
+3. Checks that `git status` shows only files the issue allows, and runs the handoff's "Done when" commands outside the sandbox with the repo's `windows\node.exe`.
+4. Commits with a message that names the Codex profile, pushes without force, and removes the worktree.
+5. Runs one task at a time, because the app tests use fixed ports.
+
+The session reports back with, for each task: the branch and commit, Codex's final message, the model Codex's header showed, its own check results, and the diff stat. The Claude thread then posts **Handoff → Claude** with that summary on Codex's behalf, reviews the commit, and continues. One session can run several tasks in a row; on 2026-12-02 one session ran #20, #21 and #22. The owner approves each Remote Control session. Stopping a session part way can leave a worktree behind, so the next session lists the worktrees and removes any stale ones first.
 
 ## Setting up Codex for this repo
 
@@ -104,22 +127,138 @@ One-time steps for the owner:
 2. Turn on code review for the repository in Codex settings, so `@codex review` works.
 3. Leave Codex's branch prefix at `codex/`.
 
-## Who does what
+## Routing work between Claude and Codex
 
-| Work | Usual owner |
-| --- | --- |
-| Roadmap packets ([executor kit](research/roadmap-plan/executor-kit.md)), test-heavy refactors, scoped bug fixes | Codex |
-| Visual and UI passes, lesson and content expansion, planning and new issues | Claude |
-| Integration: STATUS, HANDOFF, forum summaries, choosing the next batch | Claude |
-| Checks that need the owner's PC, a real browser or Windows Edge | Codex CLI on the PC, or a Claude thread connected to the PC, with the `agent:jordan` label until someone owns it |
-| Review | Whichever agent did not write the PR |
+Both agents can do almost everything here. Route by what each does best and by what it costs: Codex runs on the owner's ChatGPT plan and Claude on the Claude plan, so moving bulky, well-specified work to Codex saves Claude usage for the parts that need judgement.
 
-These are defaults, not limits. The label on the issue decides.
+| Work | Owner | Why |
+| --- | --- | --- |
+| Lesson and content writing, explanations, worked examples | Claude | Teaching voice and accuracy need judgement more than volume |
+| Visual and UI design passes, screenshots in both themes | Claude | Has produced the night-sky look; judges layout by eye |
+| Specs, issue breakdowns, failing tests that pin a behaviour | Claude | Cheap to write, and they make the implementation checkable |
+| Integration: STATUS, HANDOFF, forum summaries, next batch | Claude | One owner for shared files avoids conflicts |
+| Implementing a spec that already has failing tests | Codex | Mechanical and long; the tests tell it when it is done |
+| Roadmap packets ([executor kit](research/roadmap-plan/executor-kit.md)) | Codex | Already written as executor prompts with allowlisted files |
+| Refactors, renames and bulk edits across many files | Codex | High token volume, low judgement |
+| Chasing a failing test or CI job to its cause | Codex | Long run-test-edit loops |
+| Checks on the owner's PC: Windows runtimes, a real browser, Edge | Codex CLI on the PC | Cloud agents can't reach the PC's loopback app |
+| Review | The agent that didn't write the PR | Two models catch different mistakes |
+
+These are defaults. The `agent:` label on the issue decides who holds the work right now.
+
+## Codex models and reasoning
+
+Pick the smallest model and effort that fits the task. Model IDs and the task wording below follow OpenAI's Codex [Models](https://learn.chatgpt.com/codex/models) and [Model selection](https://learn.chatgpt.com/codex/model-selection) pages, checked 2026-12-02. Re-check them when OpenAI ships a new model.
+
+| Task | Model | Reasoning | Profile |
+| --- | --- | --- | --- |
+| Roadmap packets, multi-file features, planning work across the app | `gpt-6.2-astra` | `medium` | `packet` |
+| Open-ended problems: an unexplained failure, a design with trade-offs | `gpt-6.2-astra` | `xhigh` | `deep` |
+| Implementing a spec with failing tests, scoped bug fixes, small features | `gpt-6.2-sol` | `medium` | `build` |
+| Multi-step work that needs testing and revising along the way | `gpt-6.2-sol` | `xhigh` | `build-long` |
+| Reviewing a PR (`@codex review`) | `gpt-6.2-sol` | `high` | `review` |
+| Browser or desktop checks on the PC, focused fixes you can verify by eye | `gpt-6.1-terra` | `medium` | `qa` |
+| Small mechanical edits where the result is clear: renames, field extraction | `gpt-6-luna` | `low` | `chore` |
+
+- **Codex CLI on the PC:** choose per run with `codex -m <model>` or `codex exec -m <model> "<task>"`, or with `codex -p <profile>` using the profile files below. Levels are `low`, `medium`, `high`, `xhigh`, `max` and `ultra`. Not every model offers every level.
+- **Codex cloud and `@codex` on GitHub:** OpenAI's docs don't describe choosing a model from a comment. Cloud tasks and reviews use the model picked in Codex's settings or task composer. Every handoff still names the model and effort it was written for, so the owner can pick them when starting a cloud task by hand.
+- A model can be missing for a plan, client or sign-in method. If the CLI rejects one, update the CLI first, then fall back one row down the table, and say so in the PR.
+
+Profiles on the owner's PC (set up 2026-12-02). Current Codex CLIs refuse `[profiles.*]` tables inside `config.toml`, so each profile is its own file, `~/.codex/<profile>.config.toml`, with two lines:
+
+```toml
+# ~/.codex/build.config.toml
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+```
+
+| Profile file | `model` | `model_reasoning_effort` |
+| --- | --- | --- |
+| `packet.config.toml` | `gpt-6.2-astra` | `medium` |
+| `deep.config.toml` | `gpt-6.2-astra` | `xhigh` |
+| `build.config.toml` | `gpt-6.2-sol` | `medium` |
+| `build-long.config.toml` | `gpt-6.2-sol` | `xhigh` |
+| `review.config.toml` | `gpt-6.2-sol` | `high` |
+| `qa.config.toml` | `gpt-6.1-terra` | `medium` |
+| `chore.config.toml` | `gpt-6-luna` | `low` |
+
+Run one with `codex exec -p build "<task>"`. On the owner's PC the CLI ships inside the Codex desktop app (Microsoft Store), which keeps it updated. Older copies of `codex.exe` that the app leaves in `%LOCALAPPDATA%\OpenAI\Codex\bin` may not know the newest models, so call the app's current one. On 2026-12-02, with CLI 0.171.0-alpha.13.2, `packet`, `build`, `qa` and `chore` each ran on their named model with no fallback.
+
+## Splitting one task between both agents
+
+When a task has a judgement half and a volume half, split it across one issue and one branch instead of giving it all to one agent.
+
+| Pattern | First half | Second half | Use it for |
+| --- | --- | --- | --- |
+| **Spec then build** | Claude writes the spec in the issue and failing tests on a `claude/*` branch | Codex makes the tests pass on the same branch | New checks, tools, data plumbing, app features with a clear contract |
+| **Build then polish** | Codex builds the working feature and tests | Claude writes the learner-facing text, visuals and screenshots | New lesson mechanics, figures, Practice formats |
+| **Draft then scale** | Claude writes one complete example (one lesson block, one figure, one problem) | Codex repeats the pattern across the rest, following the example exactly | Filling every strand, unit or task bank to the same shape |
+| **Investigate then decide** | Codex runs the long reproduction, bisect or test loop and reports findings | Claude chooses the fix and writes it up, or hands a scoped fix back | Flaky tests, CI failures, slow pages |
+
+Each half ends with a handoff comment. The branch keeps the name of the agent that started it, and the agent that holds the baton pushes to it (see the next section).
+
+A PR that carries only the first half stays a draft and has the `do-not-merge` label until both halves are in and reviewed. This matters most when the first half is a failing test. The required **Merge gate** check fails while that label is on the PR. The agent that finishes the last half removes the label when it marks the PR ready.
+
+## Handing work back and forth
+
+The `agent:` label on the issue and its PR is the baton. Only the agent named by the label pushes to the branch, so the rule "never push to the other agent's branch" means "never push while the other agent holds the baton".
+
+1. **Hand over.** The agent finishing its half flips the label (`agent:claude` ↔ `agent:codex`) and posts a handoff comment on the PR. Claude adds `@codex` at the start when handing to Codex.
+2. **Pick up.** The receiving agent replies with what it is starting, and works on the same branch.
+3. **Hand back.** Codex can't change labels from a cloud task, so it hands back by replying on the PR with a comment that starts **Handoff → Claude**. Claude flips the label when it picks the work up.
+4. **Finish.** The agent holding the baton at the end marks the PR ready and asks for the other agent's review. At most three handoffs per PR. After that the PR goes to the owner with `agent:jordan`.
+
+Claude picks up returned work in one of two ways. The Claude thread that handed off is watching the PR and wakes as soon as Codex replies. If that thread has ended, the [Codex PR sweep](#codex-pr-sweep) finds the **Handoff → Claude** comment on its next run.
+
+### Handoff comment
+
+```markdown
+@codex <one-line ask>          (or: Handoff → Claude)
+
+**Handoff → Codex**
+- Issue: #N · Branch: <branch>. You may push here until you hand back.
+- Model: <model> · Reasoning: <level>   (from the table in COLLABORATION.md)
+- Done so far: <what exists, with file names>
+- Your part: <exact scope>. Nothing else. Don't change the tests.
+- Done when: <commands that must pass>
+- Hand back: reply on this PR starting with **Handoff → Claude**. Say what you changed, give the command output, and list anything you weren't sure about. Do not merge or mark the PR ready.
+
+<!-- handoff to=codex issue=N state=open -->
+```
+
+The last line is for the sweep and the board. `to` is `codex` or `claude`. `state` is `open` when posted, `taken` when the receiver starts, `returned` when it hands back, and `done` when the PR is ready. Each agent posts a new comment for each change of state instead of editing an old one, so the PR keeps a complete history.
+
+## Dispatching from a Claude thread
+
+A Claude thread that is working on a task should hand off the volume half rather than do everything itself:
+
+1. When the remaining work fits a Codex row in the routing table, split it out. Write the spec and tests first, then post the handoff comment and flip the label.
+2. Subscribe to the PR, and carry on with other parts of the task (docs, screenshots, the next spec) while Codex works.
+3. When Codex hands back, check its commit against the spec. Then continue, or send it back once with specific fixes.
+4. Tell the owner about a handoff only when it changes what they receive or when.
+
+Claude never dispatches work the owner hasn't asked for. Splitting an approved task counts as asked. Starting a new one does not.
+
+## Agent board
+
+One pinned GitHub issue, titled **Agent board**, lists the state of every open task:
+- who holds each one (its `agent:` label);
+- each handoff and its state;
+- PRs waiting on review or on the owner.
+
+Only the [Codex PR sweep](#codex-pr-sweep) rewrites the board's body, so it never conflicts. Agents and the owner leave notes for each other as comments on the board or on the task's own PR, never in shared files.
+
+Read the board at the start of a session before claiming anything.
+
+## Handoff notes
+
+Don't edit `outputs/python-tutor/HANDOFF.md` in a feature PR. Add a file `outputs/python-tutor/handoff-notes/YYYY-MM-DD-<branch-topic>.md` with the four resumable-work lines (Goal, In place, Evidence, Resume with). Each PR writes its own file, so notes never conflict. After merges, the integrator folds the notes into HANDOFF.md in its own PR and deletes them.
 
 ## Conflicts
 
 - **Same file, two open PRs.** The PR overlap check shows a warning on the PR. The later PR waits for the first to merge, then merges `main` into its branch and re-runs checks.
 - **Shared hot files** (`outputs/python-tutor/HANDOFF.md`, `research/roadmap-plan/packets/STATUS.md`, forum threads). Append a dated entry, never rewrite another agent's text. The integrator folds entries together.
 - **Disagreement in review.** If author and reviewer still disagree after one round, label the PR `agent:jordan` and summarise both positions in a comment for the owner.
+- **A handoff goes quiet.** If Codex hasn't replied within a day, Claude takes the baton back (flips the label and says so on the PR), or asks the owner.
 - **Both agents claim the same issue.** The first `Claimed on branch` comment wins. The other agent stops, comments, and closes its draft PR if it opened one.
 - **Something landed on `main` outside a PR.** Do not rewrite history. Open an issue describing it, and fix forward in a PR.
