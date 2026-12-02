@@ -3,6 +3,7 @@ import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
 import { courseArt } from './course-art.mjs'
 import { lessonFigures } from './study-figures.mjs'
+import { lessonProse, noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
 import { taskKey, tasksFor } from './bank.mjs'
 import { contentKey, lessonLink, quizLink } from './course.mjs'
 import { createLearnStore, initialAnswer, hasAnswer, evaluateItem, evaluateQuiz, objectiveEvidence } from './learn-model.mjs'
@@ -337,7 +338,8 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${savedWork ? `<p class="saved-work">${anchor('#practice/' + taskKey(savedWork), 'Resume ' + savedWork.title, 'button primary')}</p>` : ''}
           ${mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
             '<p class="study-start">Start here. No programming experience required.</p>' : ''}
-          ${block.prose.map(text => `<p>${escape(text)}</p>`).join('')}
+          ${lessonProse(block.prose)}
+          ${noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
           ${teaching?.predict ? `<p class="study-prediction">${escape(teaching.predict)}</p>` : ''}
           ${block.example.code ? `<figure class="worked-example"><figcaption>Worked example</figcaption>${mathematics ? mathUI.workedCode(block, block.example.code) : code(block.example.code)}</figure>${sample(block.example.execution)}
@@ -372,6 +374,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             <p>${anchor(textbookURL(deeper?.section ?? reading.id, block.id, deeper?.id), 'Open the full reading and examples')}</p>
             </div></details>` : ''}
           ${forward ? `<p class="spaced">${anchor(textbookURL(forward.id, block.id), 'Build on this idea · ' + forward.title)}</p>` : ''}
+          ${!extension && position === chapter.blocks.length - 1 ? chapterSummary(chapter, entry => lessonLink(chapter, entry)) : ''}
         </section>
         <section class="lesson-checkpoint answer-sheet" aria-labelledby="checkpoint-title">
           <h2 id="checkpoint-title" tabindex="-1">Checkpoint</h2><p class="task-copy">${escape(item.prompt)}</p>
@@ -387,6 +390,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${last?.action === 'skip' ? '<p class="muted spaced">Checkpoint skipped. You can come back to it anytime.</p>' : renderedFeedback}
           ${announcement()}
         </section>
+        ${notePitfall(block.id, Boolean(last))}
         ${studyPath?.every(Boolean) ? `<section class="lesson-checkpoint" aria-label="Study sequence">
           <h2>Practice this idea</h2><div class="actions spaced">
             ${anchor('#practice/' + taskKey(studyPath[0]), 'Guided · ' + studyPath[0].title, 'button')}
