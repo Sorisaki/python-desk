@@ -403,6 +403,39 @@ export const layersPractice = { ...codingTask('math-book-discrete-layers', skill
   ['Keep a distance for every vertex you have seen, and a queue of vertices still to take.', 'Take from the front with pop(0), mark a neighbour seen when it joins the queue, then group by distance.'],
   'A stack, pop() instead of pop(0), can reach a vertex first along a longer path and record the wrong distance.'), optional: true }
 
+export const topoPractice = { ...codingTask('math-book-discrete-topo-order', skill, 'math-topological-order', 'independent',
+  'Order tasks with an alphabetical tie-break',
+  'Implement topo_order(adj). The dictionary adj maps each vertex name to a list of vertices that must come after it. A vertex that appears only in a list has no outgoing edges. Return a list containing every vertex once. At each step, take the alphabetically smallest vertex whose prerequisites are all in the order. Return None if a cycle prevents a complete order.',
+  'def topo_order(adj):\n    pass',
+  [
+    'def topo_order(adj):',
+    '    indeg = {v: 0 for v in adj}',
+    '    for successors in adj.values():',
+    '        for w in successors:',
+    '            indeg[w] = indeg.get(w, 0) + 1',
+    '    ready = {v for v in indeg if indeg[v] == 0}',
+    '    order = []',
+    '    while ready:',
+    '        v = min(ready)',
+    '        ready.remove(v)',
+    '        order.append(v)',
+    '        for w in adj.get(v, []):',
+    '            indeg[w] -= 1',
+    '            if indeg[w] == 0:',
+    '                ready.add(w)',
+    '    return order if len(order) == len(indeg) else None',
+  ].join('\n'),
+  [
+    ['topo_order', [{ fetch: ['compile', 'docs'], compile: ['test', 'package'], docs: ['release'], test: ['release'], package: ['release'], release: [] }], ['fetch', 'compile', 'docs', 'package', 'test', 'release'], 'The lesson build tasks', 'After docs, package and test are both ready. Choose package first.'],
+    ['topo_order', [{ start: ['a'], a: ['b'], b: ['a'] }], null, 'A cycle after a ready task', 'After start, a and b still wait for each other. Return None.'],
+    ['topo_order', [{ compile: ['ship'] }], ['compile', 'ship'], 'A vertex listed only as a successor', 'Count ship as a vertex with no outgoing edges.'],
+    ['topo_order', [{}], [], 'An empty graph', 'An empty list already includes every vertex.'],
+    ['topo_order', [{ z: [], b: ['a'], a: [] }], ['b', 'a', 'z'], 'A newly ready vertex takes priority', 'After b, compare the newly ready a with the already ready z.'],
+    ['topo_order', [{ a: ['a'] }], null, 'A task depends on itself', 'The self-loop keeps the only vertex from becoming ready.'],
+  ],
+  ['Count incoming edges for every vertex, including names that only occur in successor lists.', 'Keep a collection of zero in-degree vertices and take its smallest name at each step. Compare the final order length with the number of vertices.'],
+  'The lesson queue takes the oldest ready task. This exercise asks you to compare all currently ready names before each choice.'), optional: true }
+
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
   intro: 'Use induction to prove how many probes a halving search can need, and compare that growth with a scan.',
@@ -724,9 +757,64 @@ const graphChapter = {
   practice: layersPractice.id,
 }
 
+const mitMath = section => ['MIT OpenCourseWare · 6.042J Mathematics for Computer Science · ' + section, 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/']
+const kahn = ['Arthur B. Kahn · Topological sorting of large networks · Communications of the ACM 5(11), 1962', 'https://doi.org/10.1145/368996.369025']
+
+const topoChapter = {
+  id: 'math-topological-order', title: 'Order tasks that depend on each other', lesson: 'math-topological-order',
+  intro: 'Read “must come before” as a partial order, build an order that keeps every rule, detect a cycle, and see which tasks can run at the same time.',
+  before: 'Read Find what a graph connects first. You need directed edges, adjacency lists and the breadth-first queue.',
+  parts: [
+    {
+      id: 'before-relation', title: 'Read “must come before” as a partial order',
+      prose: [
+        'Six build tasks have seven rules: fetch → compile, fetch → docs, compile → test, compile → package, docs → release, test → release and package → release. An arrow u → v means u must finish before v starts.',
+        'The rules chain together. fetch comes before compile and compile before test, so fetch comes before test even though no single rule says so. Following every chain gives the full relation “must come before”. No task comes before itself, and every chain of rules carries forward. A relation with those two properties is a strict partial order.',
+        'Some pairs are not ordered either way. compile and docs, docs and test, docs and package, and test and package can happen in either order. Of the 15 pairs of tasks, 11 are ordered and these 4 are not. That is what partial means.',
+      ],
+      table: { caption: 'What each build task must wait for', columns: ['Task', 'Direct prerequisites', 'Everything that must come first'],
+        rows: [['fetch', 'none', 'none'], ['compile', 'fetch', 'fetch'], ['docs', 'fetch', 'fetch'], ['test', 'compile', 'fetch, compile'], ['package', 'compile', 'fetch, compile'], ['release', 'docs, test, package', 'fetch, compile, docs, test, package']] },
+      check: { prompt: 'In a strict partial order, a comes before b. Can b also come before a?', choices: ['No, chaining the two would put a before itself', 'Yes, if there is no direct rule from b to a', 'Only when a and b are the same task'], correct: 0,
+        explain: 'Chaining a before b with b before a gives a before a, and nothing comes before itself. So the two can never both hold.' },
+      source: mitMath('Directed graphs and partial orders')
+    },
+    {
+      id: 'kahn', title: 'Peel off the tasks that wait for nothing',
+      prose: [
+        'Kahn’s algorithm counts each vertex’s in-degree, the number of rules still pointing into it. Vertices with in-degree 0 are ready. Taking a ready vertex satisfies the rules leaving it, which may make other vertices ready.',
+        'Every graph with no directed cycle has a ready vertex: walk backwards along incoming edges and the walk must stop, because it cannot revisit a vertex. Removing that vertex leaves a smaller graph with no cycle, so the algorithm can always continue. When a cycle is present, its vertices never become ready, so the order comes out short. The function below returns None in that case.',
+      ],
+      math: ['a topological order exists ⇔ the directed graph has no directed cycle'],
+      example: {
+        code: ["def topo(adj):", "    indeg = {v: 0 for v in adj}", "    for v in adj:", "        for w in adj[v]:", "            indeg[w] += 1", "    queue = [v for v in adj if indeg[v] == 0]", "    order = []", "    while queue:", "        v = queue.pop(0)", "        order.append(v)", "        for w in adj[v]:", "            indeg[w] -= 1", "            if indeg[w] == 0:", "                queue.append(w)", "    return order if len(order) == len(adj) else None", "", "print(topo({\"a\": [\"b\", \"c\"], \"b\": [\"d\"], \"c\": [\"d\"], \"d\": []}))", "print(topo({\"a\": [\"b\"], \"b\": [\"c\"], \"c\": [\"a\", \"d\"], \"d\": []}))"].join('\n'),
+        observed: "['a', 'b', 'c', 'd']\nNone",
+        label: 'Order a graph or report a cycle',
+      },
+      check: { prompt: 'Rules a → b, b → c, c → a and c → d. What does Kahn’s algorithm return?', choices: ['No order: every task waits for something, including d', 'a, b, c, d', 'd alone'], correct: 0,
+        explain: 'Each of a, b, c and d has in-degree 1, so no task is ready and the queue starts empty. d is not in the cycle, but it waits for c, which never becomes ready.' },
+      questions: [['Why does a shorter order prove that a cycle exists?', 'Every vertex left over still has a rule pointing into it from another leftover vertex. Walking backwards along those rules stays among the leftovers forever, and with finitely many vertices the walk must revisit one. The part of the walk between the two visits is a cycle.']],
+      source: kahn
+    },
+    {
+      id: 'parallel-rounds', title: 'Run independent tasks at the same time',
+      prose: [
+        'Instead of taking one ready task at a time, take every ready task at once in a round. With enough workers, each round is one unit of time. The build finishes in four rounds, although it has six tasks.',
+        'The number of rounds equals the number of tasks in the longest chain of rules, here fetch → compile → test → release. No number of workers can beat it, because each task in a chain must wait for the one before. To make the build faster, shorten the longest chain.',
+      ],
+      table: { caption: 'The build in rounds, with any number of workers', columns: ['Round', 'Tasks run together', 'Tasks still waiting'],
+        rows: [['1', 'fetch', '5'], ['2', 'compile, docs', '3'], ['3', 'test, package', '1'], ['4', 'release', '0']] },
+      questions: [
+        ['How many rounds does the build take with one worker, and with two?', 'One worker runs one task per round, so 6 rounds. Two workers are enough for the plan above, which never runs more than two tasks at once, so 4 rounds.'],
+        ['A new rule says docs must come before compile. How many rounds does the build take now?', 'The longest chain becomes fetch → docs → compile → test → release, five tasks, so 5 rounds.'],
+      ]
+    },
+  ],
+  practice: 'math-book-discrete-topo-order',
+}
+
 export const discreteBook = {
   title: 'Discrete Mathematics',
-  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences and graphs.',
+  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs and orderings.',
   start: 'Start with statements that are true or false. Every question can be worked on paper, and the Python examples are optional.',
-  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, growth]
+  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, growth]
 }
