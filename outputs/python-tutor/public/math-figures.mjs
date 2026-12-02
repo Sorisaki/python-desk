@@ -226,6 +226,159 @@ function eulerFigure(s) {
     detail: '<p class="small">Values along the path: ' + r.points.map(([t, y]) => 'y(' + number(t) + ') = ' + y.toFixed(3)).join(', ') + '. Each segment uses the slope at its left end, so the path falls below the curve.</p>' }
 }
 
+// ---------- Linear algebra: eigenvector directions ----------------------------------------------
+export const eigenPresets = [['Symmetric stretch [[2, 1], [1, 2]]', [2, 1, 1, 2]], ['[[4, 1], [2, 3]]', [4, 1, 2, 3]], ['Shear [[1, 1], [0, 1]]', [1, 1, 0, 1]],
+  ['Quarter turn [[0, −1], [1, 0]]', [0, -1, 1, 0]], ['Flatten [[1, 2], [2, 4]]', [1, 2, 2, 4]]]
+export function eigenvalues(a, b, c, d) {
+  const trace = a + d, det = a * d - b * c, disc = trace * trace - 4 * det
+  if (disc < 0) return []
+  if (disc === 0) return [trace / 2]
+  const r = Math.sqrt(disc)
+  return [(trace + r) / 2, (trace - r) / 2]
+}
+// A nonzero solution of (A − λI)v = 0, read from a row of A − λI.
+export const eigenDirection = (a, b, c, d, l) => b !== 0 ? [b, l - a] : c !== 0 ? [l - d, c] : l === a ? [1, 0] : [0, 1]
+export function eigenTrace(preset, v) {
+  const [a, b, c, d] = eigenPresets[preset][1], [x, y] = v
+  const output = [clean(a * x + b * y), clean(c * x + d * y)]
+  const zero = x === 0 && y === 0, kept = !zero && output[0] * y - output[1] * x === 0
+  const values = eigenvalues(a, b, c, d)
+  return { output, zero, lambda: kept ? clean(x !== 0 ? output[0] / x : output[1] / y) : null, trace: a + d, det: a * d - b * c,
+    values, directions: values.map(l => eigenDirection(a, b, c, d, l)) }
+}
+const signed = (n, unit = '') => (n < 0 ? ' − ' : ' + ') + (Math.abs(n) === 1 && unit ? '' : number(Math.abs(n))) + unit
+function eigenFigure(s) {
+  const v = [s.x, s.y], t = eigenTrace(s.preset, v)
+  const reach = Math.max(4, ...v.map(Math.abs), ...t.output.map(Math.abs))
+  const extent = reach > 6 ? 2 * Math.ceil(reach / 2) : reach + (reach % 2)
+  const { to, body } = plane(extent, 280, extent > 6 ? 2 : 1), o = to([0, 0])
+  let lines = ''
+  for (const [dx, dy] of t.directions) {
+    const k = extent / Math.hypot(dx, dy)
+    lines += line(...to([-k * dx, -k * dy]), ...to([k * dx, k * dy]), 'study-leg')
+  }
+  const plot = svg(280, 280, eigenPresets[s.preset][0] + ': input ' + pair(v) + ' goes to ' + pair(t.output) +
+    (t.directions.length ? '; dashed lines mark the directions the matrix keeps' : '; no direction is kept'),
+    body + lines + arrow(o, to(t.output), 'study-vector') + arrow(o, to(v), 'study-first'))
+  const result = t.zero ? 'v = (0, 0) has no direction, so it cannot be an eigenvector. Choose a nonzero input.' :
+    t.lambda === null ? 'A sends ' + pair(v) + ' to ' + pair(t.output) + ', which lies on a different line through the origin. This input is not an eigenvector.' :
+    'A sends ' + pair(v) + ' to ' + pair(t.output) + ' = ' + number(t.lambda) + ' × ' + pair(v) + '. The input keeps its line, so it is an eigenvector with eigenvalue ' + number(t.lambda) +
+      (t.lambda === 0 ? ': this direction is flattened onto the origin.' : t.lambda < 0 ? ', and the arrow is reversed.' : '.')
+  const equation = 'λ²' + (t.trace ? signed(-t.trace, 'λ') : '') + (t.det ? signed(t.det) : '') + ' = 0'
+  const values = !t.values.length ? equation + ' has no real solution, so every arrow turns.' :
+    equation + ' gives ' + (t.values.length === 1 ? 'only λ = ' + number(t.values[0]) + ', so one direction is kept.' : 'λ = ' + t.values.map(number).join(' and λ = ') + '.')
+  return { plot, result, detail: '<p class="small">Trace ' + number(t.trace) + ', determinant ' + number(t.det) + '. ' + values + '</p><ul class="study-legend"><li><span class="study-swatch study-first"></span>Input v</li><li><span class="study-swatch study-vector"></span>Output Av</li></ul>' }
+}
+
+// ---------- Linear algebra: least-squares line ---------------------------------------------------
+export const fitSets = [['Lesson readings (0, 0), (1, 3), (2, 3)', [[0, 0], [1, 3], [2, 3]]], ['Readings (0, 1), (2, 3), (4, 8)', [[0, 1], [2, 3], [4, 8]]]]
+export function fitTrace(points, c, m) {
+  const residuals = points.map(([x, y]) => clean(y - (c + m * x)))
+  return { residuals, total: residuals.reduce((a, r) => a + r, 0), squares: residuals.reduce((a, r) => a + r * r, 0) }
+}
+export function bestFit(points) {
+  const n = points.length, sx = points.reduce((a, [x]) => a + x, 0), sy = points.reduce((a, [, y]) => a + y, 0)
+  const sxx = points.reduce((a, [x]) => a + x * x, 0), sxy = points.reduce((a, [x, y]) => a + x * y, 0), det = n * sxx - sx * sx
+  return det ? { c: (sxx * sy - sx * sxy) / det, m: (n * sxy - sx * sy) / det } : null
+}
+const fx = x => 46 + 62 * x, fy = y => 196 - 17.8 * (y + 1)
+const lineName = (c, m) => 'y = ' + (m ? (c ? number(c) + signed(m, 'x') : (m < 0 ? '−' : '') + (Math.abs(m) === 1 ? '' : number(Math.abs(m))) + 'x') : number(c))
+const keepIn = y => Math.max(-1, Math.min(9, y))
+function fitLine(c, m) {
+  const ts = [0, 4]
+  if (m) ts.push((-1 - c) / m, (9 - c) / m)
+  const inside = ts.filter(x => x >= 0 && x <= 4 && c + m * x >= -1.0001 && c + m * x <= 9.0001).sort((p, q) => p - q)
+  return inside.length ? line(fx(inside[0]), fy(c + m * inside[0]), fx(inside.at(-1)), fy(c + m * inside.at(-1)), 'study-rule') : ''
+}
+function fitFigure(s) {
+  const points = fitSets[s.set][1], t = fitTrace(points, s.c, s.m), best = bestFit(points), least = fitTrace(points, best.c, best.m).squares
+  const frame = line(46, 18, 46, 196, 'study-axis') + line(46, 196, 306, 196, 'study-axis') + line(46, fy(0), 306, fy(0), 'study-grid') +
+    [0, 1, 2, 3, 4].map(x => line(fx(x), 196, fx(x), 201, 'study-axis') + label(fx(x), 213, x)).join('') +
+    [0, 2, 4, 6, 8].map(y => line(41, fy(y), 46, fy(y), 'study-axis') + label(37, fy(y) + 4, y, 'end')).join('') + label(306, 226, 'x', 'end') + label(8, 12, 'y', 'start')
+  const legs = points.map(([x, y]) => line(fx(x), fy(keepIn(y)), fx(x), fy(keepIn(s.c + s.m * x)), 'study-leg')).join('')
+  const plot = svg(320, 230, 'Readings ' + points.map(pair).join(', ') + ' with the line ' + lineName(s.c, s.m) + ' and its residuals', frame + fitLine(s.c, s.m) + legs + points.map(([x, y]) => dot(fx(x), fy(y))).join(''))
+  const atBest = Math.abs(t.squares - least) < 1e-9
+  return { plot, result: 'Line ' + lineName(s.c, s.m) + '. Residuals ' + t.residuals.map(number).join(', ') + ', adding to ' + number(t.total) +
+      '. Sum of squares ' + number(t.squares) + (atBest ? '. This is the least-squares line.' : ', against ' + number(least) + ' for the best line.'),
+    detail: '<p class="small">' + (atBest ? 'The residuals add to zero and x × residual adds to zero: the miss is perpendicular to both columns.' :
+      'Not yet the best line. Its intercept and slope are both multiples of 0.25, so the sliders can reach it exactly. Try changing one slider at a time.') + '</p>' }
+}
+
+// ---------- Calculus: a running total and its rate -----------------------------------------------
+export const accumulationPresets = [['v(t) = 2t', t => 2 * t, t => t * t], ['v(t) = 3 − t', t => 3 - t, t => 3 * t - t * t / 2], ['v(t) = t² ÷ 4', t => t * t / 4, t => t ** 3 / 12]]
+export function accumulationTrace(preset, t) {
+  const [, v, A] = accumulationPresets[preset]
+  return { v: clean(v(t)), A: clean(A(t)) }
+}
+function accumulateFigure(s) {
+  const [name, v, A] = accumulationPresets[s.preset], r = accumulationTrace(s.preset, s.t), ts = Array.from({ length: 41 }, (_, i) => i / 10)
+  const ax = t => 46 + 62 * t
+  const panel = (f, top, bottom) => {
+    const values = ts.map(f), low = Math.min(0, ...values), high = Math.max(0, ...values)
+    return { low, high, y: value => bottom - (value - low) * (bottom - top) / (high - low) }
+  }
+  const rate = panel(v, 22, 126), total = panel(A, 168, 272)
+  const shade = '<polygon class="study-area" points="' + [[0, 0], ...ts.filter(t => t <= s.t).map(t => [t, v(t)]), [s.t, v(s.t)], [s.t, 0]]
+    .map(([t, y]) => Number(ax(t).toFixed(2)) + ',' + Number(rate.y(y).toFixed(2))).join(' ') + '"/>'
+  const graph = (p, f) => path(ts.map(t => [ax(t), p.y(f(t))]), 'study-curve')
+  const half = Math.min(0.5, (total.high - total.low) / 4 / Math.max(Math.abs(r.v), 1e-9))
+  const frame = [rate, total].map(p => line(46, p.y(p.high), 46, p.y(p.low), 'study-axis') + line(46, p.y(0), 294, p.y(0), 'study-axis')).join('') +
+    [0, 1, 2, 3, 4].map(t => line(ax(t), 272, ax(t), 277, 'study-axis') + label(ax(t), 290, t)).join('') +
+    label(8, 14, 'Rate v (m/s)', 'start') + label(8, 160, 'Running total A (m)', 'start') + label(312, 310, 'Time t (s)', 'end') +
+    [rate, total].map(p => label(40, p.y(p.high) + 4, number(p.high), 'end', 'study-tick') + label(40, p.y(p.low) + 4, number(p.low), 'end', 'study-tick')).join('')
+  const body = frame + shade + graph(rate, v) + graph(total, A) + line(ax(s.t), rate.y(v(s.t)), ax(s.t), total.y(A(s.t)), 'study-grid') +
+    line(ax(s.t - half), total.y(r.A - r.v * half), ax(s.t + half), total.y(r.A + r.v * half), 'study-tangent') + dot(ax(s.t), rate.y(r.v)) + dot(ax(s.t), total.y(r.A), 'study-new')
+  const trend = r.v > 0 ? 'rising at ' + number(r.v) + ' m/s' : r.v < 0 ? 'falling at ' + number(-r.v) + ' m/s' : 'level for a moment: the rate is zero, so the total is at a peak, a dip or a pause'
+  return { plot: svg(320, 316, name + ': shaded area up to t = ' + number(s.t) + ' is ' + number(r.A) + ' m; the running total is ' + trend, body),
+    result: 'Up to t = ' + number(s.t) + ' s the signed area under ' + name + ' is A(' + number(s.t) + ') = ' + number(r.A) + ' m. The running total is ' + trend + (r.v ? ', the height of the rate graph at that moment.' : '.'),
+    detail: '<p class="small">Area above the time axis adds to the total and area below it subtracts. The dashed segment on the lower graph has slope v(t).</p>' }
+}
+
+// ---------- Calculus: bisection and Newton's method on t² − 2 ------------------------------------
+export const rootF = t => t * t - 2
+export function newtonTrace(t0, n) {
+  const guesses = [t0]
+  for (let i = 0; i < n && guesses.at(-1) !== 0; i++) { const t = guesses.at(-1); guesses.push(t - rootF(t) / (2 * t)) }
+  return guesses
+}
+export function bisectTrace(lo, hi, n) {
+  if (rootF(lo) * rootF(hi) > 0) return null
+  const brackets = [[lo, hi]]
+  for (let i = 0; i < n; i++) { const [a, b] = brackets.at(-1), mid = (a + b) / 2; brackets.push(rootF(mid) < 0 ? [mid, b] : [a, mid]) }
+  return brackets
+}
+const small = n => n >= 0.001 ? String(Number(n.toPrecision(3))) : n === 0 ? '0' : n.toExponential(1).replace('-', '−')
+const nx = t => 46 + 62 * t, ny = y => 196 - (y + 3) * 178 / 17
+function newtonFigure(s) {
+  const frame = line(46, 18, 46, 196, 'study-axis') + line(46, 196, 306, 196, 'study-axis') + line(46, ny(0), 306, ny(0), 'study-axis') +
+    [0, 1, 2, 3, 4].map(t => line(nx(t), 196, nx(t), 201, 'study-axis') + label(nx(t), 213, t)).join('') +
+    [-2, 0, 4, 8, 12].map(y => line(41, ny(y), 46, ny(y), 'study-axis') + label(37, ny(y) + 4, number(y), 'end')).join('') +
+    label(306, 226, 't', 'end') + label(8, 12, 'f(t) = t² − 2', 'start') + path(Array.from({ length: 41 }, (_, i) => [nx(i / 10), ny(rootF(i / 10))]), 'study-curve')
+  const root = Math.SQRT2
+  if (s.method === 0) {
+    const guesses = newtonTrace(s.start, s.steps)
+    let marks = ''
+    guesses.slice(0, -1).forEach((t, i) => {
+      const next = guesses[i + 1], show = next >= 0 && next <= 4.2
+      if (show) marks += line(nx(t), ny(rootF(t)), nx(next), ny(0), 'study-tangent') + line(nx(next), ny(0), nx(next), ny(Math.min(14, rootF(next))), 'study-leg')
+      marks += dot(nx(t), ny(rootF(t)), 'study-dot', 3)
+    })
+    const last = guesses.at(-1), outside = last < 0 || last > 4.2
+    return { plot: svg(320, 230, 'Newton’s method on t² − 2 from ' + number(s.start) + ': guesses ' + guesses.map(g => g.toFixed(4)).join(', '), frame + marks + (outside ? '' : dot(nx(last), ny(rootF(last)), 'study-new', 4))),
+      result: (s.steps ? s.steps + (s.steps === 1 ? ' tangent step from ' + number(s.start) + ' reaches' : ' tangent steps from ' + number(s.start) + ' reach') + ' t = ' : 'The start is t = ') + last.toFixed(6) + '. The error |t − √2| is ' + small(Math.abs(last - root)) + '.',
+      detail: '<p class="small">Guesses: ' + guesses.map(g => g.toFixed(6)).join(' → ') + '. Each dashed tangent line runs from the curve to where it crosses zero, which is the next guess.</p>' }
+  }
+  const brackets = bisectTrace(0, s.start, s.steps)
+  if (!brackets) return { plot: svg(320, 230, 'f(0) and f(' + number(s.start) + ') are both negative, so there is no bracket', frame + dot(nx(0), ny(-2)) + dot(nx(s.start), ny(rootF(s.start)))),
+    result: 'f(0) = −2 and f(' + number(s.start) + ') = ' + number(rootF(s.start)) + ' are both negative, so [0, ' + number(s.start) + '] is not a bracket. Bisection cannot start until the two ends have opposite signs.', detail: '' }
+  const [lo, hi] = brackets.at(-1)
+  const marks = brackets.slice(1).map(([a, b], i) => { const [pa, pb] = brackets[i], mid = (pa + pb) / 2; return dot(nx(mid), ny(rootF(mid)), 'study-dot', 3) }).join('') +
+    line(nx(lo), ny(0), nx(hi), ny(0), 'study-rule') + line(nx(lo), ny(0), nx(lo), ny(rootF(lo)), 'study-leg') + line(nx(hi), ny(0), nx(hi), ny(rootF(hi)), 'study-leg')
+  return { plot: svg(320, 230, 'Bisection on [0, ' + number(s.start) + '] after ' + s.steps + ' halvings: bracket [' + lo.toFixed(4) + ', ' + hi.toFixed(4) + ']', frame + marks),
+    result: 'After ' + s.steps + (s.steps === 1 ? ' halving' : ' halvings') + ' the bracket is [' + lo.toFixed(6) + ', ' + hi.toFixed(6) + '], width ' + small(hi - lo) + '. The root √2 ≈ 1.414214 is still inside.',
+    detail: '<p class="small">Small dots are the midpoints tested. The heavy segment on the axis is the current bracket; its ends have opposite signs.</p>' }
+}
+
 // ---------- Discrete: truth tables as regions --------------------------------------------------
 export const expressions = [
   ['p and q', (p, q) => p && q], ['p or q', (p, q) => p || q], ['not (p and q)', (p, q) => !(p && q)], ['(not p) or (not q)', (p, q) => !p || !q],
@@ -575,6 +728,22 @@ export const mathFigures = {
     controls: [choice('steps', 'Number of steps', eulerCounts.map(n => n + (n === 1 ? ' step' : ' steps')), 1)],
     draw: eulerFigure, key: 'Solid curve: the exact amount. Straight segments: Euler steps, each using the slope at its left end. The highlighted dot marks e at t = 1.',
     places: { lesson: ['math-euler-steps'], parts: ['euler-by-hand'] } },
+  eigen: { title: 'Find the arrows a matrix only stretches', prompt: 'Pick a rule and an input. Predict whether Av stays on the line through v before looking, then hunt for every input that does. Which rule has no such input at all?',
+    controls: [choice('preset', 'Rule A', eigenPresets.map(([n]) => n)), group('Input v', [slider('x', 'x', -2, 2, 1), slider('y', 'y', -2, 2, 0)])],
+    draw: eigenFigure, key: 'Thin arrow: input v. Heavy arrow: output Av. Dotted lines: the directions A keeps, one for each real eigenvalue. Both axes use the same scale.',
+    places: { lesson: ['math-eigen-directions'], parts: ['stretch-not-turn'] } },
+  fit: { title: 'Find the line that misses the readings least', prompt: 'Start from the flat line. Predict which way to tilt it, then move c and m to make the sum of squared residuals as small as you can. What do the residuals add to when you get there?',
+    controls: [choice('set', 'Readings', fitSets.map(([n]) => n)), slider('c', 'Intercept c', -1, 2, 2, 0.25), slider('m', 'Slope m', -1, 3, 0, 0.25)],
+    draw: fitFigure, key: 'Dots: the readings. Solid line: y = c + mx. Dotted segments: the residuals, each reading’s distance above or below the line.',
+    places: { lesson: ['math-least-squares'], parts: ['no-exact-solution'] } },
+  accumulate: { title: 'Watch a running total grow at the rate', prompt: 'Predict the running total and whether it is rising or falling before moving t. For v(t) = 3 − t, where does the total stop rising?',
+    controls: [choice('preset', 'Rate', accumulationPresets.map(([n]) => n)), slider('t', 'Time t (s)', 0, 4, 2, 0.25)],
+    draw: accumulateFigure, key: 'Upper graph: the rate, with the area so far shaded. Lower graph: the running total of that area. The dashed segment touching the lower graph has slope equal to the rate at t.',
+    places: { lesson: ['math-accumulation-rate'], parts: ['running-total'] } },
+  newton: { title: 'Halve a bracket or follow tangent lines', prompt: 'Choose a method and a start. Predict the next guess or bracket before adding a step. How many steps does each method need to look settled at this scale?',
+    controls: [choice('method', 'Method', ['Newton from the start', 'Bisection on [0, start]']), slider('start', 'Start t₀', 0.5, 4, 4, 0.5), slider('steps', 'Steps', 0, 5, 1)],
+    draw: newtonFigure, key: 'Solid curve: f(t) = t² − 2, which crosses zero at √2. Newton: dashed tangent lines lead from each guess to the next. Bisection: the heavy segment is the bracket that still contains the root.',
+    places: { lesson: ['math-newton-roots'], parts: ['tangent-step'] } },
   tree: { title: 'Count the leaves of a choice tree', prompt: 'Predict the number of leaves before changing a stage. What happens to the count when one stage has a single choice?',
     controls: [slider('first', 'Choices at stage 1', 1, 3, 2), slider('second', 'Choices at stage 2', 1, 3, 3), slider('third', 'Choices at stage 3', 1, 3, 2)],
     draw: treeFigure, key: 'Each level is one stage. Every node splits into the same number of branches, so the leaves (highlighted) number the product of the stage sizes.',

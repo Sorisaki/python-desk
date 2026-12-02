@@ -32,7 +32,8 @@ import { figureCatalog, lessonFigures, partFigures, studyFigure } from '../publi
 import { controlList, initialValues } from '../public/figure-kit.mjs'
 import { transform, gridFrame, gridScreen, gridPresets, moveTrace, chordTrace, secantTrace, expressions, logicRows, searchItems, searchTrace, parityInputs, parityTrace,
   areaTrace, undoPresets, undoTrace, tangentTrace, eulerCounts, eulerTrace, treeCount, oddLayers,
-  pascalRows, clockWalk, gcd, recurrencePresets, recurrenceTerms, graphAdj, bfsTrace, mathFigures } from '../public/math-figures.mjs'
+  pascalRows, clockWalk, gcd, recurrencePresets, recurrenceTerms, graphAdj, bfsTrace, mathFigures,
+  eigenPresets, eigenTrace, fitSets, fitTrace, bestFit, accumulationPresets, accumulationTrace, rootF, newtonTrace, bisectTrace } from '../public/math-figures.mjs'
 import { strands, mathBooks } from '../public/math-model.mjs'
 
 const source = readdirSync(new URL('../public/', import.meta.url)).filter(f => f.endsWith('.mjs'))
@@ -274,4 +275,72 @@ test('topological order figure follows the lesson trace and reports a cycle', as
   assert.match(figure.draw({ preset: 0, taken: 6 }).result, /fetch, compile, docs, test, package, release/)
   assert.match(figure.draw({ preset: cyclic, taken: 6 }).result, /cycle/i)
   assert.match(lessonFigures('math-topological-order'), /data-study-figure="topo"/)
+})
+
+test('eigenvector, best-fit, running-total and root-finding figures agree with independent calculations', () => {
+  // Eigen: brute-force every input on the slider grid and compare with Av = λv directly.
+  eigenPresets.forEach(([name, [a, b, c, d]], preset) => {
+    const kept = new Set()
+    for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) {
+      const t = eigenTrace(preset, [x, y]), out = [a * x + b * y, c * x + d * y]
+      assert.deepEqual(t.output.map(n => n + 0), out.map(n => n + 0))
+      const parallel = (x || y) && out[0] * y === out[1] * x
+      assert.equal(t.lambda !== null, Boolean(parallel), name + ' ' + x + ',' + y)
+      if (parallel) { assert.ok(t.lambda * x === out[0] && t.lambda * y === out[1]); kept.add(t.lambda + 0) }
+    }
+    const t = eigenTrace(preset, [1, 0])
+    for (const l of t.values) assert.ok(Math.abs(l * l - t.trace * l + t.det) < 1e-9, name)
+    assert.deepEqual([...kept].sort(), [...t.values].sort(), name + ' eigenvalues seen on the grid')
+    t.directions.forEach(([dx, dy], i) => {
+      const l = t.values[i]
+      assert.ok(Math.abs(a * dx + b * dy - l * dx) < 1e-9 && Math.abs(c * dx + d * dy - l * dy) < 1e-9 && (dx || dy), name)
+    })
+  })
+  assert.deepEqual(eigenTrace(3, [1, 0]).values, [])
+  // Best fit: grid search over the slider values finds the same minimum as the normal equations.
+  for (const [, points] of fitSets) {
+    const best = bestFit(points)
+    let least = Infinity, at
+    for (let c = -1; c <= 2; c += 0.25) for (let m = -1; m <= 3; m += 0.25) {
+      const sq = fitTrace(points, c, m).squares
+      if (sq < least - 1e-12) { least = sq; at = [c, m] }
+    }
+    assert.deepEqual(at, [best.c, best.m])
+    const t = fitTrace(points, best.c, best.m)
+    assert.ok(Math.abs(t.total) < 1e-12 && Math.abs(points.reduce((sum, [x], i) => sum + x * t.residuals[i], 0)) < 1e-12)
+  }
+  assert.equal(bestFit([[2, 5], [2, 7]]), null)
+  // Running totals: closed forms agree with fine trapezoids, and the slope of the total is the rate.
+  accumulationPresets.forEach(([name, v], preset) => {
+    for (let t = 0; t <= 4; t += 0.5) {
+      const n = 4000, h = t / n
+      let area = 0
+      for (let i = 0; i < n; i++) area += h * (v(i * h) + v((i + 1) * h)) / 2
+      const r = accumulationTrace(preset, t)
+      assert.ok(Math.abs(r.A - area) < 1e-5, name + ' A(' + t + ')')
+      const e = 1e-4, slope = (accumulationTrace(preset, t + e).A - accumulationTrace(preset, t - e).A) / (2 * e)
+      assert.ok(Math.abs(slope - r.v) < 1e-6, name + ' rate at ' + t)
+    }
+  })
+  // Newton and bisection against direct iteration.
+  let t = 2
+  for (const g of newtonTrace(2, 4).slice(1)) { t = (t + 2 / t) / 2; assert.ok(Math.abs(g - t) < 1e-12) }
+  assert.ok(Math.abs(newtonTrace(2, 5).at(-1) - Math.SQRT2) < 1e-15)
+  assert.deepEqual(newtonTrace(0.5, 1), [0.5, 2.25])
+  const brackets = bisectTrace(1, 2, 5)
+  assert.deepEqual(brackets.at(-1), [1.40625, 1.4375])
+  for (const [lo, hi] of brackets) assert.ok(rootF(lo) <= 0 && rootF(hi) >= 0 && lo < Math.SQRT2 && Math.SQRT2 < hi)
+  assert.equal(bisectTrace(0, 1, 3), null)
+  for (const id of ['eigen', 'fit', 'accumulate', 'newton']) {
+    const figure = mathFigures[id]
+    const controls = figure.controls.flatMap(c => c.controls ?? [c])
+    const state = Object.fromEntries(controls.map(c => [c.key, c.value ?? 0]))
+    for (const control of controls) for (const value of control.type === 'select' ? control.options.map((_, i) => i) : [control.min, control.max]) {
+      const drawn = figure.draw({ ...state, [control.key]: value })
+      assert.ok(drawn.plot.startsWith('<svg') && drawn.result && !drawn.plot.includes('NaN') && !drawn.result.includes('NaN') && !drawn.result.includes('Infinity'), id + ' ' + control.key + '=' + value)
+    }
+  }
+  assert.match(mathFigures.fit.draw({ set: 0, c: 0.5, m: 1.5 }).result, /least-squares line/)
+  assert.match(mathFigures.newton.draw({ method: 1, start: 1, steps: 3 }).result, /not a bracket/)
+  assert.match(mathFigures.accumulate.draw({ preset: 1, t: 3 }).result, /rate is zero/)
 })

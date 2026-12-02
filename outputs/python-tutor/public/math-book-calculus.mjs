@@ -279,6 +279,55 @@ const approximations = {
   practice: approximationPractice.id,
 }
 
+export const accumulatePractice = { ...codingTask('math-book-calc-rates-from-totals', 'math-calculus', 'math-accumulation-rate', 'independent',
+  'Recover rates from a running total',
+  'A logger records a running total, such as litres delivered or metres travelled, at increasing times. Implement rates_from_totals(times, totals). For each neighbouring pair of readings, return [middle, rate], where middle is the time halfway between the two readings and rate is the change in the total divided by the time between them. Round both to nine decimal places. Readings can be unevenly spaced, and a total can fall. With fewer than two readings, return an empty list. The checker compares fractional entries with a tolerance of 1e-9.',
+  'def rates_from_totals(times, totals):\n    pass',
+  [
+    'def rates_from_totals(times, totals):',
+    '    rows = []',
+    '    for i in range(1, len(times)):',
+    '        width = times[i] - times[i - 1]',
+    '        middle = (times[i] + times[i - 1]) / 2',
+    '        rows.append([round(middle, 9), round((totals[i] - totals[i - 1]) / width, 9)])',
+    '    return rows',
+  ].join('\n'),
+  [
+    ['rates_from_totals', [[0, 0.5, 1, 1.5, 2], [0, 0.25, 1, 2.25, 4]], [[0.25, 0.5], [0.75, 1.5], [1.25, 2.5], [1.75, 3.5]], 'The lesson’s totals', 'Each strip of the running total t² gives the velocity 2t at its middle.'],
+    ['rates_from_totals', [[0, 1, 3], [10, 13, 7]], [[0.5, 3], [2, -3]], 'Uneven and falling', 'The second gap is 2 time units long, and the total fell by 6.'],
+    ['rates_from_totals', [[0, 4, 6], [5, 5, 9]], [[2, 0], [5, 2]], 'A flat stretch', 'A total that does not change means a rate of zero, however large the total is.'],
+    ['rates_from_totals', [[2, 2.5], [4, 6.25]], [[2.25, 4.5]], 'One strip of t²', '(6.25 − 4) ÷ 0.5 = 4.5, the rate 2t at t = 2.25.'],
+    ['rates_from_totals', [[5], [2]], [], 'One reading', 'There is no neighbouring pair, so there is no rate to report.'],
+  ],
+  ['Loop over neighbouring pairs, starting the index at 1.', 'Use each pair’s own time gap as the width. The middle time is the average of the two times.'],
+  'Dividing every change by the first gap works only for evenly spaced readings. The uneven case shows the second rate would come out twice too large.'), optional: true }
+
+export const newtonPractice = { ...codingTask('math-book-calc-newton', 'math-calculus', 'math-newton-roots', 'independent',
+  'Find a square root with Newton’s method',
+  'Implement newton_sqrt(a, start, steps). Apply Newton’s method to f(t) = t² − a, whose rate is f′(t) = 2t, starting from t = start. Return the list of guesses, beginning with start, so it has steps + 1 entries. Round each entry to nine decimal places when you store it, and keep stepping from the unrounded value. If start is 0 the tangent line is flat, so return None. The checker compares fractional entries with a tolerance of 1e-9.',
+  'def newton_sqrt(a, start, steps):\n    pass',
+  [
+    'def newton_sqrt(a, start, steps):',
+    '    if start == 0:',
+    '        return None',
+    '    t = start',
+    '    guesses = [start]',
+    '    for _ in range(steps):',
+    '        t = t - (t * t - a) / (2 * t)',
+    '        guesses.append(round(t, 9))',
+    '    return guesses',
+  ].join('\n'),
+  [
+    ['newton_sqrt', [2, 2, 3], [2, 1.5, 1.416666667, 1.414215686], 'The lesson’s root', 'From 2: 2 − 2 ÷ 4 = 1.5, then 1.5 − 0.25 ÷ 3.'],
+    ['newton_sqrt', [9, 4, 2], [4, 3.125, 3.0025], 'Above the root', 'f(4) = 7 and f′(4) = 8, so the first step is 4 − 0.875.'],
+    ['newton_sqrt', [9, 3, 2], [3, 3, 3], 'Already at the root', 'f(3) = 0, so every step stays put.'],
+    ['newton_sqrt', [16, 1, 2], [1, 8.5, 5.191176471], 'A far start', 'From 1 the tangent is shallow, so the first step overshoots to 8.5 before coming back.'],
+    ['newton_sqrt', [4, -1, 2], [-1, -2.5, -2.05], 'The negative root', 'Starting below zero, the steps head for −2, the other root of t² − 4.'],
+    ['newton_sqrt', [5, 0, 2], null, 'Flat tangent', 'f′(0) = 0, so the step would divide by zero.'],
+  ],
+  ['Write one step on paper: t − f(t) ÷ f′(t) with f(t) = t² − a and f′(t) = 2t.', 'Keep the unrounded t for the next step and append the rounded copy.'],
+  'Dividing by 2 instead of 2t treats the slope as fixed, which only works near t = 1. The far start and the negative root show the slope must be recomputed at every guess.'), optional: true }
+
 const tangent = {
   id: 'math-tangent-line', title: 'Use the rate to predict a nearby value', lesson: 'math-tangent-line',
   intro: 'Turn a rate at one moment into a prediction a short time later, and measure how the prediction drifts from the model.',
@@ -346,9 +395,99 @@ const eulerChapter = {
   practice: eulerPractice.id,
 }
 
+const accumulateChapter = {
+  id: 'math-accumulation-rate', title: 'Recover the rate from a running total', lesson: 'math-accumulation-rate',
+  intro: 'Keep a running total of a rate, then ask how fast the total grows. The answer is the rate you started with, and that turns total change into a subtraction.',
+  before: 'Be able to add trapezoid strips and to compute a secant slope.',
+  parts: [
+    {
+      id: 'running-total', title: 'Keep a running total of the strips',
+      prose: [
+        'Sample the velocity v(t) = 2t m/s every 0.5 s and add one trapezoid strip at a time. Each strip is width × mean height. Keep every total, not just the last one: the list of totals is the accumulation function A(t), sampled at the same times.',
+        'The totals 0, 0.25, 1, 2.25, 4 are the values of t². Because the velocity is a straight line, each trapezoid is exact, so A(t) = t² exactly. That is the position rule of the cart in the secant and tangent lessons: accumulating its velocity rebuilds its position.',
+      ],
+      table: { caption: 'Running total of v(t) = 2t in strips of 0.5 s', columns: ['Time t (s)', 'Velocity v (m/s)', 'Strip added (m)', 'Running total A(t) (m)'],
+        rows: [['0', '0', '', '0'], ['0.5', '1', '0.25', '0.25'], ['1', '2', '0.75', '1'], ['1.5', '3', '1.25', '2.25'], ['2', '4', '1.75', '4']] },
+      source: ['Matt Boelkins, Active Calculus · The second fundamental theorem of calculus', 'https://activecalculus.org/single/sec-5-2-FTC2.html']
+    },
+    {
+      id: 'difference-the-total', title: 'Difference the totals to get the rate back',
+      prose: [
+        'Undo the running total: subtract neighbouring totals to recover each strip, then divide by the width. That is the average rate over the strip, the same secant slope as in the first lessons, now taken on A instead of on a position reading.',
+        'For a straight-line rate each strip’s average equals the rate at the strip’s middle exactly. For a curved rate it is close, and it gets closer as the strips narrow. Either way, the rate of the accumulated total is the rate being accumulated.',
+      ],
+      example: { code: ['times = [0, 0.5, 1, 1.5, 2]', 'totals = [0, 0.25, 1, 2.25, 4]', 'for i in range(1, len(times)):',
+        '    width = times[i] - times[i - 1]', '    middle = (times[i] + times[i - 1]) / 2', '    print(middle, (totals[i] - totals[i - 1]) / width, 2 * middle)'].join('\n'),
+        observed: '0.25 0.5 0.5\n0.75 1.5 1.5\n1.25 2.5 2.5\n1.75 3.5 3.5', label: 'Difference the running total' },
+      questions: [
+        ['The velocity 3 − t m/s is positive before 3 s and negative after. What does its running total do at 3 s?', 'It reaches a peak. Up to 3 s each strip adds displacement, and after 3 s each strip takes some away, so the total stops rising exactly where the rate crosses zero.'],
+        ['If you added a constant to every running total, what would the differences give?', 'The same rates. A constant cancels when you subtract neighbouring totals, which is why the starting point of a running total does not affect its rate.']
+      ]
+    },
+    {
+      id: 'total-change', title: 'Use any function with the right rate',
+      prose: [
+        'Since A and the position rule s(t) = t² have the same rate and both start at 0, they agree everywhere. More generally, if F is any function whose rate is v, then the accumulated change from a to b equals F(b) − F(a). The strips in between telescope: each total cancels against the next.',
+        'This is the fundamental theorem of calculus. It changes a long sum into one subtraction when you can find F, and when you cannot, the numerical strips from earlier lessons still give the answer approximately.',
+      ],
+      math: ['A(t + h) − A(t) ≈ v(t) × h', 'accumulated change from a to b = F(b) − F(a) when F has rate v', '2t from 1 to 3:  3² − 1² = 8'],
+      check: { prompt: 'A pump delivers water at 6t L/min. The function 3t² has rate 6t. How much water arrives between t = 1 and t = 2 min?', choices: ['9 L', '12 L', '6 L'], correct: 0,
+        explain: '3 × 2² − 3 × 1² = 12 − 3 = 9 L. 12 L is the total from 0 to 2, which includes the first minute.' },
+      source: ['Matt Boelkins, Active Calculus · The fundamental theorem of calculus', 'https://activecalculus.org/single/sec-4-4-FTC.html']
+    }
+  ],
+  practice: accumulatePractice.id,
+}
+
+const newtonChapter = {
+  id: 'math-newton-roots', title: 'Find a root by halving and by tangent steps', lesson: 'math-newton-roots',
+  intro: 'Find when a model reaches a target value, first by halving a bracket and then by following tangent lines, and compare how fast each one gains accuracy.',
+  before: 'Know the tangent-line prediction and how a halving search window keeps its invariant.',
+  parts: [
+    {
+      id: 'bracket-and-halve', title: 'Bracket the root and halve',
+      prose: [
+        'To find when t² reaches 2, look for a zero of f(t) = t² − 2. Start with a bracket whose ends give opposite signs: f(1) = −1 and f(2) = 2. A continuous graph that starts below zero and ends above it must cross zero in between.',
+        'Test the midpoint and keep whichever half still has opposite signs at its ends. That keeps the invariant “a root lies in [lo, hi]” and halves the width every step, exactly like the search window in the Discrete and Python lessons.',
+      ],
+      table: { caption: 'Five bisection steps for f(t) = t² − 2 on [1, 2]', columns: ['Step', 'Bracket', 'Midpoint', 'f(midpoint)', 'Keep'],
+        rows: [['1', '[1, 2]', '1.5', '0.25', '[1, 1.5]'], ['2', '[1, 1.5]', '1.25', '−0.4375', '[1.25, 1.5]'], ['3', '[1.25, 1.5]', '1.375', '−0.109375', '[1.375, 1.5]'],
+          ['4', '[1.375, 1.5]', '1.4375', '0.06640625', '[1.375, 1.4375]'], ['5', '[1.375, 1.4375]', '1.40625', '−0.0224609375', '[1.40625, 1.4375]']] },
+      source: ['Driscoll & Braun, Fundamentals of Numerical Computation · The rootfinding problem', 'https://fncbook.com/rootproblem/']
+    },
+    {
+      id: 'tangent-step', title: 'Slide down the tangent line',
+      prose: [
+        'At a guess t, the tangent line is y = f(t) + f′(t)(x − t). Setting y = 0 gives the next guess x = t − f(t) ÷ f′(t). For f(t) = t² − 2 the rate is 2t, so the step simplifies to the average of t and 2 ÷ t, a recipe for square roots that is about two thousand years old.',
+        'From 2 the guesses are 1.5, 1.41667, 1.4142157 and 1.4142135624. The tangent-line lesson showed the gap between curve and tangent is about the square of the step. Near the root that makes each new error roughly a fixed multiple of the old error squared.',
+      ],
+      math: ['t_next = t − f(t) ÷ f′(t)', 'for t² − 2:  t_next = (t + 2 ÷ t) ÷ 2', '2 → 1.5 → 1.416667 → 1.414216'],
+      check: { prompt: 'Newton’s method for f(t) = t² − 2 is at t = 1.5. What is f(t) ÷ f′(t)?', choices: ['0.25 ÷ 3 ≈ 0.0833', '0.25 ÷ 1.5 ≈ 0.1667', '3 ÷ 0.25 = 12'], correct: 0,
+        explain: 'f(1.5) = 2.25 − 2 = 0.25 and f′(1.5) = 2 × 1.5 = 3. Subtracting 0.0833 gives 1.41667.' },
+      source: ['OpenStax, Calculus Volume 1 · Newton’s method', 'https://openstax.org/books/calculus-volume-1/pages/4-9-newtons-method']
+    },
+    {
+      id: 'compare-convergence', title: 'Race the two methods',
+      prose: [
+        'Run both methods side by side for five steps. Bisection’s bracket width halves every time, a steady gain of about 0.3 decimal digits per step. Newton’s error goes from 10⁻¹ to 10⁻³ to 10⁻⁶ to 10⁻¹², and by step five it reaches the nearest number the computer can store.',
+      ],
+      example: { code: ['import math', '', 'def f(t):', '    return t * t - 2', '', 'root = math.sqrt(2)', 'lo, hi, t = 1, 2, 2', 'for step in range(1, 6):',
+        '    mid = (lo + hi) / 2', '    if f(mid) < 0:', '        lo = mid', '    else:', '        hi = mid', '    t = t - f(t) / (2 * t)',
+        "    print(step, '%.1e' % (hi - lo), '%.1e' % abs(t - root))"].join('\n'),
+        observed: '1 5.0e-01 8.6e-02\n2 2.5e-01 2.5e-03\n3 1.2e-01 2.1e-06\n4 6.2e-02 1.6e-12\n5 3.1e-02 0.0e+00', label: 'Bisection width beside Newton error' },
+      questions: [
+        ['How many bisection steps would bring the bracket below 10⁻¹² from width 1?', 'About 40, because 2⁴⁰ is just over 10¹². Newton got there in four steps from a good start.'],
+        ['Newton from t = 0.5 jumps to 2.25 first. Why, and does it still find √2?', 'The tangent at 0.5 is shallow (slope 1), so it crosses zero far to the right. From 2.25 the steps come back down and settle on √2, but a start nearer a point with slope zero can throw the guess much further.']
+      ],
+      source: ['Driscoll & Braun, Fundamentals of Numerical Computation · Newton’s method', 'https://fncbook.com/newton/']
+    }
+  ],
+  practice: newtonPractice.id,
+}
+
 export const calculusBook = {
   title: 'Numerical Calculus',
-  introduction: 'Investigate rates, signed accumulation, the error in computed estimates, and models built step by step from a rate.',
+  introduction: 'Investigate rates, signed accumulation, the error in computed estimates, models built step by step from a rate, the link between a running total and its rate, and two ways to solve an equation numerically.',
   start: 'Start with signed arithmetic, graph coordinates, and simple powers.',
-  chapters: [average, secants, area, approximations, tangent, eulerChapter]
+  chapters: [average, secants, area, approximations, tangent, eulerChapter, accumulateChapter, newtonChapter]
 }
