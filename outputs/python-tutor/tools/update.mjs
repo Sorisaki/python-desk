@@ -37,7 +37,7 @@ export async function checkForUpdate({ cwd = here, branch = 'main', remote = 'or
     const count = dirty.out.split('\n').length
     return { action: 'skip', reason: `${count} tracked file${count === 1 ? ' has' : 's have'} local edits, so this copy was not updated. Commit them to GitHub or discard them to resume updates.` }
   }
-  const fetched = await git(['fetch', '--quiet', remote, branch], { cwd })
+  const fetched = await git(['-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=20', 'fetch', '--quiet', remote, branch], { cwd })
   if (!fetched.ok) return { action: 'skip', reason: 'GitHub could not be reached, so the copy on this computer starts as it is.' }
   const local = (await git(['rev-parse', 'HEAD'], { cwd })).out
   const target = (await git(['rev-parse', 'FETCH_HEAD'], { cwd })).out
