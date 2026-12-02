@@ -11,6 +11,7 @@ import { mathCodeNotes, mathGuides, mathNavigation } from '../public/math-guides
 import { physicsBook } from '../public/physics-course.mjs'
 import { physicsModelNotes } from '../public/physics-model-notes.mjs'
 import { physicsBridges } from '../public/physics-routes.mjs'
+import { graphDiagnostics } from '../public/roadmap-graph.mjs'
 
 const textbook = { chapters, sections, sources, terms, forwardReadings, deepening }
 
@@ -442,7 +443,8 @@ export function checkContent(subjects = tracks) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const errors = checkContent()
+  // Roadmap declarations are checked against the full registry, so only the shipped CLI runs them.
+  const errors = [...checkContent(), ...graphDiagnostics()]
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1
