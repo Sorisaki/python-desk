@@ -25,6 +25,7 @@ const appFiles = new Map([
   ['/app.mjs', 'public/app.mjs'], ['/style.css', 'public/style.css'], ['/theme.js', 'public/theme.js'],
   ['/roadmap.css', 'public/roadmap.css'], ['/roadmap-atlas.mjs', 'public/roadmap-atlas.mjs'], ['/roadmap-graph.mjs', 'public/roadmap-graph.mjs'],
   ['/roadmap-solar.mjs', 'public/roadmap-solar.mjs'], ['/roadmap-sky.mjs', 'public/roadmap-sky.mjs'],
+  ['/roadmap-locate.mjs', 'public/roadmap-locate.mjs'],
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
   ['/runner-client.mjs', 'public/runner-client.mjs'],
   ['/learn.mjs', 'public/learn.mjs'], ['/learn-model.mjs', 'public/learn-model.mjs'],

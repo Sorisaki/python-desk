@@ -209,8 +209,10 @@ test('the Algorithms lesson system shares versioned destinations, numbers and di
   assert.doesNotMatch(preview, /href=/)
   // The lesson map carries the same planet numbers on the same destinations.
   const map = atlasLessonMap(row, { ...descriptor, resumeHref: urls[2] }, escape, layout)
-  const entries = [...map.matchAll(/<a href="([^"]+)" data-checkpoint="[^"]+" data-planet="(\d)"/g)]
-  assert.deepEqual(entries.map(([, href, number]) => [href, Number(number)]), urls.map((href, i) => [href, i + 1]))
+  const entries = [...map.matchAll(/<a href="([^"]+)" data-checkpoint="[^"]+" data-block="([^"]+)" data-planet="(\d)"/g)]
+  assert.deepEqual(entries.map(([, href, , number]) => [href, Number(number)]), urls.map((href, i) => [href, i + 1]))
+  // Planets and entries name the block they open, so a return can focus the exact place.
+  assert.deepEqual(planets.map(tag => tag.match(/data-block="([^"]+)"/)[1]), entries.map(([, , block]) => block))
   assert.match(map, /Numbers match the planets in the map/)
   assert.doesNotMatch(atlasLessonMap(row, descriptor, escape), /data-planet|Numbers match/)
 })

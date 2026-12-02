@@ -20,6 +20,7 @@ import { createLearnStore } from './learn-model.mjs'
 import { MATH_PREFIX, PYTHON_PREFIX, strands, strandFor, validMathOrigin, mathBookURL, bookChapter } from './math-model.mjs'
 import { createMathUI } from './math-ui.mjs'
 import { createPhysicsUI } from './physics-ui.mjs'
+import { practicePlace, studyPlace } from './roadmap-locate.mjs'
 
 const subject = ({ '/cpp': 'cpp', '/math': 'math', '/physics': 'physics' })[location.pathname] ?? 'python'
 const cpp = subject === 'cpp'
@@ -191,7 +192,7 @@ function render() {
 
 function renderView(next) {
   if (page === 'project' && projectUI) return projectUI.render(next.key)
-  if (page === 'roadmap') return roadmap.render(next.key, mathematics ? mathStrand.id : subject, next.detail)
+  if (page === 'roadmap') return roadmap.render(next.key, mathematics ? mathStrand.id : subject, next.detail, next.subsection)
   if (page === 'field-study') return fieldUI.render(next.key, next.detail)
   if (page === 'applications' && (mathematics || subject === 'python')) return mathUI.renderApplications(mathStrand)
   if (page === 'math-book' && mathematics) return mathUI.bookContents(mathStrand)
@@ -343,7 +344,7 @@ function capstoneBrief(task) {
 function renderWorked(task, draft) {
   const show = draft.reasoning
   const trace = task.example.trace
-  main.innerHTML = heading(task.title, nameOf(task.skill) + ' · Worked example') + `
+  main.innerHTML = heading(task.title, nameOf(task.skill) + ' · Worked example', studyPlace('', practicePlace({ course, task, storage: localStorage }), escape)) + `
     <div class="stack">
       <section class="card">
         <p class="task-copy">${escape(task.prompt)}</p>
@@ -446,7 +447,7 @@ function renderPractice(task, events, attempt, mathOrigin) {
   const reading = origin && sectionForBlock(origin.chapter.id, origin.block.id)
   const deeper = reading && deepReadingForBlock(origin.block.id)
   const back = origin ? `<a href="${escape(lessonLink(origin.chapter, origin.block))}">Back to lesson</a>` : ''
-  main.innerHTML = heading(task.title, '', trail) + `
+  main.innerHTML = heading(task.title, '', studyPlace(trail, practicePlace({ course, task, storage: localStorage }), escape)) + `
     <section class="task-brief" aria-label="Task">
       <div class="task-meta"><span class="tag check">${escape(activity(task))}</span><span>${escape(checkCaption)}</span></div>
       <p class="task-copy">${escape(task.prompt)}</p>
@@ -1103,16 +1104,33 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 })
 function focusRoute(oldURL) {
   const { section, detail, subsection, focus } = route()
+  // Arriving from the map, the location control briefly takes up the mark the learner chose there.
+  if (oldURL && new URL(oldURL).hash.startsWith('#roadmap/')) main.querySelector('.study-locator')?.setAttribute('data-arrived', '')
   if (section === 'textbook' && (textbook?.focusDestination() || physicsUI?.focusBook(detail))) return
   if (section === 'math-reading' && mathematics && mathUI.focusBook(focus)) return
   if (mathematics && ((section === 'learn' && subsection === 'code-help') ||
       (section === 'practice' && focus === 'code-help')) && mathUI.focusCodeNote()) return
   if (section === 'roadmap') {
-    // Returning from a lesson opened from a lesson system restores focus to that lesson's entry.
+    // Back to the entry a lesson was opened from restores focus to the planet or lesson-map entry the learner
+    // activated. Otherwise a lesson named in the address (Locate) focuses its planet, or its entry, and a
+    // return with neither falls back to the entry for the previous lesson.
     const previous = oldURL && new URL(oldURL).href
-    const lesson = previous && [...main.querySelectorAll('.atlas-lesson-blocks a[data-planet]')].find(link => link.href === previous)
+    const shown = element => element && !element.closest('[hidden]') ? element : undefined
+    // SVG links expose href as an animated value, so compare resolved attributes. (This module's history() is the Practice log.)
+    const opens = link => new URL(link.getAttribute('href'), location.href).href === previous
+    const planets = [...main.querySelectorAll('a.orrery-planet')], entries = [...main.querySelectorAll('.atlas-lesson-blocks a[data-block]')]
+    const origin = previous && window.history.state?.atlasOrigin
+    const returned = origin && ((origin === 'planet' && shown(planets.find(opens))) || entries.find(opens))
+    const located = shown(planets.find(link => link.hasAttribute('data-located'))) || entries.find(link => link.hasAttribute('data-located'))
+    const lesson = returned || located || (previous && entries.find(opens))
     if (lesson) {
-      lesson.focus()
+      main.querySelector('a.orrery-planet[data-block="' + CSS.escape(lesson.dataset.block) + '"]')?.setAttribute('data-arrived', '')
+      // Leave the page where it is when the place is already in view; otherwise bring it to the middle. A planet
+      // may still be gliding, so its whole map is what must be in view.
+      const frame = lesson.closest('.atlas-chart') ?? lesson
+      const box = frame.getBoundingClientRect()
+      lesson.focus({ preventScroll: true })
+      if (box.top < 56 || box.bottom > innerHeight - 56) frame.scrollIntoView({ block: 'center' })
       return
     }
     if (!detail && oldURL && new URL(oldURL).hash === '#roadmap/system/algorithms') {

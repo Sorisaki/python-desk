@@ -43,7 +43,8 @@ function atlasStar(node, progress, position, selected, activated, escape, system
     ' aria-label="' + escape(title.join(' ') + (system ? ' · Lesson system with ' + system.planets.length + ' lessons' : '') +
       ' · ' + names[progress.status] + (here ? ' · Study position' : '')) +
     '" transform="translate(' + node.x + ' ' + node.y + ')">' + (system ? systemOrbits(system) + (selected ? '' : systemPreview(system)) : '') +
-    '<circle class="atlas-hit" r="23"/><circle class="atlas-outer" r="18"/><circle class="atlas-inner" r="13"/>' +
+    '<circle class="atlas-hit" r="23"/><circle class="atlas-reticle" r="25" pathLength="100"/>' +
+    '<circle class="atlas-outer" r="18"/><circle class="atlas-inner" r="13"/>' +
     (kind === 'unit' ? '<rect class="atlas-core" x="-5" y="-5" width="10" height="10" rx="1" transform="rotate(45)"/>' :
       '<polygon class="atlas-core" points="' + points + '"/>') +
     (progress.status === 'complete' ? '<path class="atlas-checkmark" d="M-4 0l3 3 5-6"/>' : '') +
@@ -112,10 +113,11 @@ function bindCamera(svg, graph, camera, zoomButtons, changed) {
     motion = 0
     if (camera.focus) camera.focus.manual = true
   }
-  function glide(target) {
+  function glide(target, start) {
     if (motion) viewport.cancelAnimationFrame(motion)
     motion = 0
     if (!motionAllowed(viewport)) return set(target)
+    if (start) set(start)
     glideTarget = target
     const from = { ...view }, started = viewport.performance.now()
     const frame = now => {
@@ -201,13 +203,35 @@ function bindCamera(svg, graph, camera, zoomButtons, changed) {
     if (!motion) return
     viewport.cancelAnimationFrame(motion)
     motion = 0
-    // Restore the intended framing on remount without drawing to a retired map.
+    // Restore the intended framing on remount without drawing to a retired map. A map that replaces
+    // this one in the same moment (a new selection) may instead continue from the frame on screen.
+    camera.live = { view: { ...view }, at: viewport.performance.now() }
     camera.view = glideTarget
   }
   return { reveal, glide, compact, ratio, view: () => view, dispose }
 }
 
-export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape, system) {
+// A pointer press shows the selection outline immediately; a drag or a cancelled press clears it.
+function bindPress(svg) {
+  let pressed
+  const release = () => { pressed?.removeAttribute('data-pressed'); pressed = undefined }
+  svg.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return
+    release()
+    pressed = event.target.closest?.('.atlas-star, a.orrery-planet')
+    pressed?.setAttribute('data-pressed', '')
+  })
+  svg.addEventListener('pointermove', () => { if (svg.hasAttribute('data-dragging')) release() })
+  svg.addEventListener('pointercancel', release)
+  // A completed click re-renders the map; a press that leads nowhere lets the outline go.
+  svg.addEventListener('pointerup', () => {
+    if (svg.hasAttribute('data-dragging')) return release()
+    const element = pressed
+    setTimeout(() => { if (element?.isConnected && element === pressed) release() }, 400)
+  })
+}
+
+export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape, system, located) {
   const numbers = system ? systemNumbers(system) : new Map()
   if (!chapters.length) return ''
   const sequence = chapters.map(({ chapter, blocks }) => {
@@ -219,9 +243,10 @@ export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape,
       const label = correct ? 'Verified correct' : tried ? 'Tried' : 'Not tried'
       const marker = correct ? '✦' : tried ? '◆' : '◇'
       const planet = numbers.get(href)
-      return '<li><a href="' + escape(href) + '" data-checkpoint="' + state + '"' + (planet ? ' data-planet="' + Number(planet) + '"' : '') +
+      return '<li><a href="' + escape(href) + '" data-checkpoint="' + state + '" data-block="' + escape(block.id) + '"' +
+        (planet ? ' data-planet="' + Number(planet) + '"' : '') + (block.id === located ? ' data-located' : '') +
         (current ? ' aria-current="location"' : '') + '><span class="atlas-lesson-marker" aria-hidden="true">' + marker + '</span>' +
-        (planet ? '<span class="atlas-lesson-number" aria-hidden="true">' + planet + '</span>' : '') +
+        (planet ? '<span class="atlas-lesson-number">' + planet + '</span>' : '') +
         '<span class="atlas-lesson-title">' + escape(block.objective) + '</span>' +
         '<span class="atlas-lesson-state">' + label + (current ? ' · Last visited' : '') + '</span></a></li>'
     }).join('')
@@ -256,9 +281,11 @@ export function createAtlas({ main, escape }) {
     backdrop = null
   }
 
-  function render({ mode: requested, key, fallback, courses, courseView, readiness }) {
+  function render({ mode: requested, key, fallback, located: requestedLesson, courses, courseView, readiness }) {
     // The router normally retires the previous view first; releasing it here as well keeps a direct re-render safe.
     dispose()
+    const live = camera.live
+    camera.live = null
     // The former standalone lesson-system address now opens the same system on the map.
     const mode = requested === 'index' ? 'index' : 'map'
     const graph = atlasGraph(courses)
@@ -291,7 +318,9 @@ export function createAtlas({ main, escape }) {
     const status = evidence.get(selected.id)
     const selectedCourse = courseView(selected.courseId ?? selected.id)
     const featured = selected.unitId && selectedCourse?.evidence.find(row => row.unit.id === selected.unitId)
-    const lessonMap = featured ? atlasLessonMap(featured, selectedCourse, escape, selectedSystem) : ''
+    // A lesson named in the address (from a lesson's location control or a bookmark) is marked in the map and list.
+    const located = featured && featured.chapters.some(({ blocks }) => blocks.some(({ block }) => block.id === requestedLesson)) ? requestedLesson : ''
+    const lessonMap = featured ? atlasLessonMap(featured, selectedCourse, escape, selectedSystem, located) : ''
     const lessonMapButton = lessonMap ? '<button type="button" class="atlas-primary" data-open-lesson-map ' +
       'aria-controls="atlas-lesson-map">Explore lesson map ↓</button>' : ''
     const action = selectedCourse ? link('#roadmap/' + selectedCourse.id + (selected.unitId ? '/' + selected.unitId : ''),
@@ -315,7 +344,7 @@ export function createAtlas({ main, escape }) {
       '<svg class="atlas-svg" viewBox="0 0 ' + graph.width + ' ' + graph.height + '" tabindex="0" role="group" aria-label="Interactive curriculum map" aria-describedby="atlas-map-help">' +
       sky(graph.width, graph.height, [...systems.values()]) + '<g aria-hidden="true">' + graph.edges.map(edge => atlasLine(edge, graph, systems)).join('') + '</g>' +
       graph.nodes.map(node => atlasStar(node, evidence.get(node.id), current.id, node.id === selected.id, earned.has(node.id), escape, systems.get(node.id)) +
-        (node.id === selected.id && selectedSystem ? systemPlanets(selectedSystem, escape) : '')).join('') +
+        (node.id === selected.id && selectedSystem ? systemPlanets(selectedSystem, escape, located) : '')).join('') +
       '</svg>' +
       '<div class="atlas-compass" aria-hidden="true">✦</div></div>' : '<div class="atlas-index">' + Object.entries(families).map(([family, title]) =>
       '<section data-family-section="' + family + '"><h3>' + title + '</h3><ul>' + graph.nodes.filter(node => node.family === family).map(node =>
@@ -327,8 +356,8 @@ export function createAtlas({ main, escape }) {
       '<span class="atlas-kicker">Your study position</span><strong>' + escape(current.title) + (positionLabel ? ' · ' + escape(positionLabel) : '') +
       '</strong><div class="atlas-position-links">' + resume + link(mapURL('map', current.id), 'Locate on map', 'atlas-locate') + '</div></div></div></header>' +
       '<div class="atlas-shell"><div class="atlas-toolbar"><nav aria-label="Curriculum roadmap view">' +
-      '<a href="' + mapURL('map', explicit && selected.id) + '"' + (!index ? ' aria-current="page"' : '') + '>Map</a>' +
-      '<a href="' + mapURL('index', explicit && selected.id) + '"' + (index ? ' aria-current="page"' : '') + '>Index</a></nav>' +
+      '<a href="' + mapURL('map', explicit && selected.id + (located ? '/' + located : '')) + '"' + (!index ? ' aria-current="page"' : '') + '>Map</a>' +
+      '<a href="' + mapURL('index', explicit && selected.id + (located ? '/' + located : '')) + '"' + (index ? ' aria-current="page"' : '') + '>Index</a></nav>' +
       '<div class="atlas-search" role="search" aria-label="Curriculum"><label class="visually-hidden" for="atlas-query">Find a topic or lesson</label>' +
       '<input type="search" id="atlas-query" placeholder="Search curriculum" autocomplete="off" aria-controls="atlas-results">' +
       '<div id="atlas-results" class="atlas-results" hidden></div><p class="visually-hidden" id="atlas-search-status" role="status"></p></div>' +
@@ -410,6 +439,13 @@ export function createAtlas({ main, escape }) {
     })
     updateFilters()
 
+    // Remember on this history entry whether a lesson was opened from its planet or its list entry, so Back returns there.
+    for (const [selector, origin] of [['a.orrery-planet', 'planet'], ['.atlas-lesson-blocks a', 'entry']]) {
+      main.querySelectorAll(selector).forEach(link => link.addEventListener('click', event => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        history.replaceState({ ...history.state, atlasOrigin: origin }, '')
+      }))
+    }
     main.querySelector('[data-open-lesson-map]')?.addEventListener('click', () => {
       const title = main.querySelector('#atlas-lesson-heading')
       title.focus({ preventScroll: true })
@@ -428,19 +464,22 @@ export function createAtlas({ main, escape }) {
       const buttons = Object.fromEntries([...main.querySelectorAll('[data-camera]')].map(button => [button.dataset.camera, button]))
       lens = bindCamera(svg, graph, camera, buttons, () => backdrop?.draw())
       // Selecting a lesson system glides the same map toward it; choosing another topic returns to the earlier view.
+      // An interrupted glide continues from the frame that was on screen rather than jumping to its old target.
+      const resume = live && svg.ownerDocument.defaultView.performance.now() - live.at < 250 ? live.view : undefined
       if (explicit && selectedSystem) {
         if (camera.focus?.id !== selected.id) {
           camera.focus = { id: selected.id, home: { ...lens.view() } }
           lens.glide(systemFrame(selectedSystem, lens.compact ?
-            { ratio: lens.ratio, minWidth: 380, maxWidth: 595 } : { ratio: lens.ratio, minWidth: 720, maxWidth: graph.width }))
+            { ratio: lens.ratio, minWidth: 380, maxWidth: 595 } : { ratio: lens.ratio, minWidth: 720, maxWidth: graph.width }), resume)
         }
       } else if (camera.focus) {
         const { home, manual } = camera.focus
         camera.focus = null
         if (manual || !home) lens.reveal(selected)
-        else lens.glide(home)
+        else lens.glide(home, resume)
       } else lens.reveal(selected)
       bindSystem(main)
+      bindPress(svg)
     }
     main.querySelector('.atlas-locate').addEventListener('click', event => {
       if (location.hash !== event.currentTarget.hash) return

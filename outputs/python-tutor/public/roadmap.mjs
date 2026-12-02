@@ -89,7 +89,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
         link(mathPracticeURL(strand.application), proof.ready ? 'Open fresh application' : 'See readiness and guided practice', proof.ready ? 'button primary' : 'button') + '</section>'
     }).join('')
   }
-  function render(key, fallback, detail) {
+  function render(key, fallback, detail, located) {
     const cached = new Map()
     function courseView(id) {
       if (cached.has(id)) return cached.get(id)
@@ -112,7 +112,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
     }
     const current = courseView(key)
     if (!current) return atlas.render({ mode: key === 'index' || (key === 'system' && detail === 'algorithms') ? key : 'map', key: detail,
-      fallback, courses, courseView, readiness: connections() })
+      fallback, located, courses, courseView, readiness: connections() })
     const { id, title, path, units, evidence, activeUnit, destination, next, nextHref, draftAtNext } = current
     const open = openUnits.get(id) ?? new Set()
     if (units.some(unit => unit.id === detail)) open.add(detail)

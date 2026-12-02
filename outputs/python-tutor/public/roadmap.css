@@ -17,14 +17,15 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
 .atlas-shell {
   color-scheme: dark; --atlas-base: #101b27; --atlas-deep: #0d1620; --atlas-panel: #172330;
   --atlas-control: #526478; --atlas-line: #344656; --atlas-ink: #f1eadb; --atlas-muted: #c0cad7;
-  --atlas-gold: #f3c996; --atlas-mint: #a9dbc7; --focus: #ffdda7;
+  --atlas-gold: var(--role-attempted); --atlas-mint: var(--role-verified); --focus: #ffdda7;
   color: var(--atlas-ink); background: var(--atlas-base); border: 1px solid var(--atlas-line);
   border-radius: .75rem; box-shadow: 0 14px 42px #17191b22;
 }
-.atlas-shell [data-family="models"] { --atlas-node: #9fdac8; }
-.atlas-shell [data-family="code"] { --atlas-node: #f2c698; }
-.atlas-shell [data-family="theory"] { --atlas-node: #cdc0f0; }
-.atlas-shell [data-family="systems"] { --atlas-node: #a8c9eb; }
+/* The map reads the shared wayfinding roles from style.css in their dark form. */
+.atlas-shell [data-family="models"] { --atlas-node: var(--role-family-models); }
+.atlas-shell [data-family="code"] { --atlas-node: var(--role-family-code); }
+.atlas-shell [data-family="theory"] { --atlas-node: var(--role-family-theory); }
+.atlas-shell [data-family="systems"] { --atlas-node: var(--role-family-systems); }
 .atlas-shell select, .atlas-shell input, .atlas-shell button, .atlas-toolbar a {
   color: var(--atlas-ink); background-color: #1a2937; border: 1px solid var(--atlas-control);
   border-radius: .36rem; min-width: 0; min-height: 2.55rem; font-size: .87rem;
@@ -101,6 +102,15 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
 .atlas-star[data-type="planned"] .atlas-node-label { fill: #d0d9e5; font-size: 17px; font-weight: 500; }
 .atlas-star[data-here] .atlas-node-label, .atlas-star[aria-current] .atlas-node-label { fill: currentColor; font-weight: 750; }
 .atlas-star[data-earned] .atlas-outer { transform-box: fill-box; transform-origin: center; animation: atlas-illuminate 850ms ease-out; }
+/* Selection outline: four short arcs close around the chosen star or planet. A press shows it at once;
+   the selected star and a located lesson keep it while the address names them. */
+.atlas-reticle {
+  fill: none; stroke: var(--role-selected); stroke-width: 1.35; stroke-linecap: round; stroke-dasharray: 13 12; stroke-dashoffset: -6;
+  opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center;
+}
+.atlas-star:is([aria-current], [data-pressed]) > .atlas-reticle,
+a.orrery-planet:is([data-located], [data-arrived], [data-pressed]) > .atlas-reticle { opacity: .92; }
+.atlas-star[data-pressed] .atlas-outer { opacity: 1; stroke: var(--role-selected); }
 @keyframes atlas-illuminate { 30% { opacity: 1; stroke-width: 3; transform: scale(1.3); } }
 .atlas-camera { position: absolute; z-index: 1; inset: .65rem .65rem auto auto; display: flex; gap: .22rem; }
 .atlas-camera button { min-width: 2.75rem; min-height: 2.75rem; padding: .2rem .48rem; background-color: #14212bbc; }
@@ -257,8 +267,9 @@ a.orrery-planet:focus-visible .orrery-hit { stroke: var(--focus); stroke-width: 
 .orrery-planet[data-state="correct"] .orrery-number { fill: var(--atlas-mint); }
 .orrery-caption { display: none; fill: #fff6df; stroke: #0b1520; stroke-width: 4; stroke-linejoin: round; paint-order: stroke; font: 650 10.5px var(--body, system-ui); }
 .orrery-caption-number { fill: var(--atlas-gold); font-family: var(--mono); font-weight: 500; }
-a.orrery-planet:is(:hover, :focus-visible, [data-active]) .orrery-caption { display: inline; }
-a.orrery-planet:is(:hover, :focus-visible, [data-active]) .orrery-number { visibility: hidden; }
+a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrery-caption { display: inline; }
+a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrery-number { visibility: hidden; }
+.atlas-shell .atlas-lesson-blocks a[data-located] { background: #293949; box-shadow: inset .2rem 0 var(--role-selected); }
 
 .atlas-lesson-blocks a:has(.atlas-lesson-number) { grid-template-columns: 1.65rem minmax(0, 1fr); column-gap: .15rem; }
 .atlas-lesson-number { grid-row: span 2; align-self: start; padding-top: .12rem; color: var(--atlas-gold); font: 500 .76rem/1.3 var(--mono); }
@@ -273,6 +284,10 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active]) .orrery-number { visib
   .orrery-planets .orrery-planet:nth-child(5) { animation-delay: 160ms; }
   .orrery-planets .orrery-planet:nth-child(6) { animation-delay: 200ms; }
   @keyframes orrery-arrive { from { opacity: 0; } }
+  .atlas-star[aria-current] > .atlas-reticle, a.orrery-planet:is([data-located], [data-arrived]) > .atlas-reticle {
+    animation: atlas-lock 220ms cubic-bezier(.2, .8, .2, 1) both;
+  }
+  @keyframes atlas-lock { from { opacity: 0; transform: scale(1.55) rotate(-40deg); } }
 }
 @media (forced-colors: active) {
   .atlas-sky-canvas, .orrery-sun, .orrery-orbit-halo { display: none; }
@@ -280,6 +295,8 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active]) .orrery-number { visib
   .orrery-body circle { forced-color-adjust: none; }
   :is(.orrery-caption, .orrery-number) { fill: LinkText; stroke: Canvas; }
   a.orrery-planet:focus-visible .orrery-status { stroke: Highlight; }
+  .atlas-reticle { stroke: Highlight; }
+  .atlas-shell .atlas-lesson-blocks a[data-located] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 .atlas-applications h2 { font: 500 clamp(1.55rem, 2.7vw, 2.2rem)/1.15 var(--heading); }
 .atlas-applications header > p:last-child { margin-top: .3rem; color: var(--muted); }

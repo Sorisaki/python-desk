@@ -19,7 +19,7 @@ On another platform, run `node start.mjs` from the app folder with Node.js 22 or
 | **Today** | Start the recommended activity, take a due review, or resume a saved task, quiz, lesson, or Python project. |
 | **Course book** | Read and run examples across Python’s 17 chapters and 51 main lesson blocks. Use **Read deeper** inside a lesson and **Search the book** for the index, glossary, and sources. The index also opens at `/textbook`. |
 | **Learn** and **Textbook** | Study C++ through nine chapters and read alongside the examples in Learn. Each Maths strand (Linear Algebra, Numerical Calculus, and Discrete Mathematics) has a three-block opening lesson and a four-chapter textbook. Physics has ten chapters across mechanics, waves, and electromagnetism. |
-| **Roadmap** | Explore the Knowledge constellation or its Index. Search for a topic or lesson, follow a connection, or open a course to see its units, next step, and saved results. |
+| **Roadmap** | Explore the Knowledge constellation or its Index. Search for a topic or lesson, follow a connection, or open a course to see its units, next step, and saved results. Lessons and Practice show their place beside the study trail, for example **Algorithms 04**. Select it to see that lesson on the map, then use Browser Back to return to your work. |
 | **Practice** | Choose **Run sample** for ordinary output and **Submit check** for a grade. When feedback offers **Edit and rerun this case**, compare your revision with one case before submitting again. |
 | **Progress** | Open dated results and evidence, change review settings, export JSON, or confirm a reset. |
 

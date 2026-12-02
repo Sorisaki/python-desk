@@ -116,8 +116,8 @@ export function systemFrame(layout, { ratio, minWidth, maxWidth, margin = 46 }) 
   return { x: cx - width / 2, y: cy - width * ratio / 2, width }
 }
 
-function surfaceDefs(planet) {
-  const id = 'orrery-' + planet.number
+function surfaceDefs(planet, prefix = 'orrery-') {
+  const id = prefix + planet.number
   const look = surfaces[planet.surface]
   const fill = look.bands ?
     '<linearGradient id="' + id + '-fill" gradientUnits="userSpaceOnUse" x1="0" y1="' + -planet.size + '" x2="0" y2="' + round(planet.size * .3) +
@@ -133,37 +133,42 @@ function surfaceDefs(planet) {
     '<stop offset=".78" stop-color="#070d1a" stop-opacity=".62"/><stop offset="1" stop-color="#050a14" stop-opacity=".9"/></radialGradient>'
 }
 
+const grain = id => '<filter id="' + id + '" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".45 1.6" numOctaves="3" seed="11"/>' +
+  '<feColorMatrix values="0 0 0 0 0  0 0 0 0 .02  0 0 0 0 .05  0 0 0 -1.15 .9"/><feComposite in2="SourceGraphic" operator="in"/></filter>'
+
 export function systemDefs(layout) {
   return '<radialGradient id="orrery-sun-glow"><stop offset="0" stop-color="#ffefb8" stop-opacity=".95"/>' +
     '<stop offset=".22" stop-color="#ffd38a" stop-opacity=".62"/><stop offset=".55" stop-color="#e98d55" stop-opacity=".16"/>' +
     '<stop offset="1" stop-color="#e98d55" stop-opacity="0"/></radialGradient>' +
-    '<filter id="orrery-grain" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".45 1.6" numOctaves="3" seed="11"/>' +
-    '<feColorMatrix values="0 0 0 0 0  0 0 0 0 .02  0 0 0 0 .05  0 0 0 -1.15 .9"/><feComposite in2="SourceGraphic" operator="in"/></filter>' +
-    layout.planets.map(surfaceDefs).join('')
+    grain('orrery-grain') + layout.planets.map(planet => surfaceDefs(planet)).join('')
 }
 
-function planetBody(planet) {
-  const id = 'orrery-' + planet.number
+function planetBody(planet, prefix = 'orrery-', [x, y] = [planet.x, planet.y]) {
+  const id = prefix + planet.number
   const look = surfaces[planet.surface]
   const r = planet.size
   const ring = look.ring ? (half, opacity) => '<path class="orrery-ring" d="M' + round(-r * 1.75) + ' 0a' + round(r * 1.75) + ' ' + round(r * .5) +
     ' 0 0 ' + half + ' ' + round(r * 3.5) + ' 0" transform="rotate(-22)" opacity="' + opacity + '"/>' : () => ''
-  return '<g class="orrery-body" transform="translate(' + planet.x + ' ' + planet.y + ')">' + ring(0, .45) +
+  return '<g class="orrery-body" transform="translate(' + x + ' ' + y + ')">' + ring(0, .45) +
     '<circle r="' + r + '" fill="url(#' + id + '-fill)"/>' +
     (look.spots ?? []).map(([x, y, size, color]) => '<circle cx="' + round(x * r) + '" cy="' + round(y * r) + '" r="' + round(size * r) + '" fill="' + color + '"/>').join('') +
-    '<circle r="' + r + '" fill="#fff" filter="url(#orrery-grain)" opacity=".5"/>' +
+    '<circle r="' + r + '" fill="#fff" filter="url(#' + prefix + 'grain)" opacity=".5"/>' +
     '<circle class="orrery-limb" r="' + r + '" fill="url(#' + id + '-shade)"/>' + ring(1, .95) + '</g>'
 }
 
 // The verified badge sits on the diagonal opposite the planet number.
 const badgeSide = { ne: [-1, 1], nw: [1, 1], sw: [1, -1], e: [-1, -1] }
 
-function statusRing(planet) {
+function badge(planet, [x, y] = [planet.x, planet.y]) {
+  if (planet.state !== 'correct') return ''
   const r = planet.size + 4
   const [sx, sy] = badgeSide[planet.tag]
-  return '<circle class="orrery-status" r="' + r + '" transform="translate(' + planet.x + ' ' + planet.y + ')"/>' +
-    (planet.state === 'correct' ? '<g class="orrery-badge" transform="translate(' + round(planet.x + sx * r * .72) + ' ' + round(planet.y + sy * r * .72) + ')">' +
-      '<circle r="4.2"/><path d="M-2 0l1.4 1.4 2.6-2.8"/></g>' : '')
+  return '<g class="orrery-badge" transform="translate(' + round(x + sx * r * .72) + ' ' + round(y + sy * r * .72) + ')">' +
+    '<circle r="4.2"/><path d="M-2 0l1.4 1.4 2.6-2.8"/></g>'
+}
+
+function statusRing(planet) {
+  return '<circle class="orrery-status" r="' + (planet.size + 4) + '" transform="translate(' + planet.x + ' ' + planet.y + ')"/>' + badge(planet)
 }
 
 // Decorative preview inside the unit star: every visitor sees the system and its progress at a glance.
@@ -180,19 +185,31 @@ export function systemPreview(layout) {
 }
 
 // Interactive planets follow the unit star in the DOM, so keyboard order moves from the sun to its lessons.
-export function systemPlanets(layout, escape) {
+export function systemPlanets(layout, escape, located) {
   return '<g class="orrery-planets" data-system="' + layout.id + '" transform="translate(' + layout.x + ' ' + layout.y + ')">' + layout.planets.map(planet => {
     const caption = captionPlacement(planet), tag = numberPlacement(planet)
     const status = states[planet.state] + (planet.current ? ' · Last visited' : '')
-    return '<a class="orrery-planet" href="' + escape(planet.href) + '" data-planet="' + planet.number + '" data-state="' + planet.state + '"' +
+    return '<a class="orrery-planet" href="' + escape(planet.href) + '" data-planet="' + planet.number + '" data-block="' + escape(planet.id) + '" data-state="' + planet.state + '"' +
+      (planet.id === located ? ' data-located' : '') +
       (planet.current ? ' aria-current="location"' : '') + ' aria-label="' +
       escape(number(planet) + ' ' + planet.caption + ' · ' + planet.objective + ' · ' + status) + '">' +
       '<circle class="orrery-hit" r="' + Math.max(16, planet.size + 8) + '" cx="' + planet.x + '" cy="' + planet.y + '"/>' + planetBody(planet) + statusRing(planet) +
+      '<circle class="atlas-reticle" r="' + round(planet.size + 10) + '" cx="' + planet.x + '" cy="' + planet.y + '" pathLength="100"/>' +
       (planet.current ? '<circle class="orrery-current" r="' + (planet.size + 7.5) + '" transform="translate(' + planet.x + ' ' + planet.y + ')"/>' : '') +
       '<text class="orrery-number" x="' + round(tag.x) + '" y="' + round(tag.y) + '" text-anchor="' + tag.anchor + '">' + number(planet) + '</text>' +
       '<text class="orrery-caption" x="' + round(caption.x) + '" y="' + round(caption.y) + '" text-anchor="' + caption.anchor + '">' +
       '<tspan class="orrery-caption-number">' + number(planet) + '</tspan> ' + escape(planet.caption) + '</text></a>'
   }).join('') + '</g>'
+}
+
+// The same planet, drawn small inside a round window of sky, marks a lesson's place on the lesson and Practice pages.
+// Gradient and filter ids take their own prefix so the mark never collides with a map on the same page.
+export function planetMark(planet, prefix = 'locator-') {
+  const extent = round(planet.size * 1.95 + 2)
+  return '<svg class="planet-mark" viewBox="' + [-extent, -extent, 2 * extent, 2 * extent].join(' ') + '" focusable="false" aria-hidden="true">' +
+    '<defs>' + grain(prefix + 'grain') + surfaceDefs(planet, prefix) + '</defs>' +
+    '<ellipse class="planet-mark-orbit" rx="' + round(extent - 1.5) + '" ry="' + round(extent * .36) + '" transform="rotate(-14)"/>' +
+    planetBody(planet, prefix, [0, 0]) + '<circle class="planet-mark-status" r="' + (planet.size + 4) + '"/>' + badge(planet, [0, 0]) + '</svg>'
 }
 
 // Lesson-map entries carry the same numbers as the planets, so the list doubles as the chart legend.

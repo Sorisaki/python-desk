@@ -34,7 +34,24 @@
   --measure: 70ch;
   --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   --heading: Georgia, "Times New Roman", serif;
+  /* Shared wayfinding roles. The constellation (roadmap.css) and the paper pages use the same names;
+     the dark values are the map's own, so a piece of sky reads the same on every page. */
+  --role-family-models: light-dark(#2c6b5d, #9fdac8);
+  --role-family-code: light-dark(#8a4b1f, #f2c698);
+  --role-family-theory: light-dark(#5a4795, #cdc0f0);
+  --role-family-systems: light-dark(#2d5b86, #a8c9eb);
+  --role-place: light-dark(#855610, #f3c996);
+  --role-attempted: light-dark(#855610, #f3c996);
+  --role-verified: light-dark(#2b6b55, #a9dbc7);
+  --role-selected: light-dark(#6f301f, #fff0cb);
+  --role-connector: light-dark(#a8937b, #7a6658);
+  --role-sky: #101b27;
+  --role-sky-line: #344656;
 }
+[data-family="models"] { --family: var(--role-family-models); }
+[data-family="code"] { --family: var(--role-family-code); }
+[data-family="theory"] { --family: var(--role-family-theory); }
+[data-family="systems"] { --family: var(--role-family-systems); }
 
 .study-figure { margin: 1.25rem 0; padding: clamp(.8rem, 3vw, 1.4rem); border: 1px solid var(--line); border-top: 3px solid var(--accent-line); border-radius: var(--radius); background: var(--paper); min-width: 0; }
 .study-figure h3 { font-family: var(--heading); font-size: 1.3rem; }
@@ -296,6 +313,77 @@ input[type="text"], input[type="number"], .why-answer { width: 100%; }
 .breadcrumbs { margin-bottom: .45rem; font-size: .9rem; }
 .breadcrumbs ol { display: flex; align-items: baseline; flex-wrap: wrap; gap: .17rem .65rem; list-style: none; padding: 0; margin: 0; }
 .breadcrumbs li + li::before { content: "/"; margin-right: .65rem; color: var(--muted); }
+
+/* Location control: the study trail, a fine connecting line, and the same mark the learner chose on the map,
+   shown inside a small window of sky. It links to that place in the Knowledge constellation. */
+.study-place { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-bottom: .55rem; }
+.study-place .breadcrumbs { min-width: 0; margin-bottom: 0; }
+.study-place-line {
+  flex: 1 1 2.5rem; min-width: 2.5rem; height: 3px;
+  background: radial-gradient(circle, var(--role-connector) .95px, transparent 1.25px) 0 50% / 7px 3px repeat-x;
+}
+.study-place > .study-place-line:first-child { display: none; }
+.study-locator {
+  --family: var(--role-family-code);
+  display: inline-flex; align-items: center; gap: .55rem; max-width: 100%; min-height: 2.6rem;
+  padding: .22rem .85rem .22rem .24rem; border: 1px solid var(--line); border-radius: 2rem;
+  background: var(--surface); color: var(--ink); font-size: .9rem; font-weight: 650; line-height: 1.2; text-decoration: none;
+}
+.study-locator:hover { color: var(--ink); border-color: var(--family); }
+.study-locator:hover .study-locator-name { text-decoration: underline; text-decoration-thickness: .075em; text-underline-offset: .2em; }
+.study-locator-mark {
+  /* The window is always night sky, so colours inside it use the map's dark values. */
+  color-scheme: dark; --atlas-gold: #f3c996; --atlas-mint: #a9dbc7;
+  flex: none; display: grid; width: 2.1rem; height: 2.1rem; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 34% 28%, #253a52, var(--role-sky) 72%);
+  box-shadow: inset 0 0 0 1px var(--role-sky-line);
+}
+.study-locator-mark svg { display: block; width: 100%; height: 100%; }
+.study-locator-text { min-width: 0; overflow-wrap: anywhere; }
+.study-locator-number { margin-inline-start: .1rem; color: var(--role-attempted); font: 600 .8rem/1 var(--mono); letter-spacing: .03em; }
+.study-locator[data-state="correct"] .study-locator-number { color: var(--role-verified); }
+.planet-mark-orbit { fill: none; stroke: #b9c7dc; stroke-width: .9; stroke-dasharray: 3 3; opacity: .5; }
+.planet-mark-status { fill: none; stroke: #8ea4bb; stroke-width: 1.1; stroke-dasharray: 1.4 2.6; }
+.study-locator[data-state="tried"] .planet-mark-status { stroke: var(--atlas-gold); stroke-dasharray: none; stroke-width: 1.3; }
+.study-locator[data-state="correct"] .planet-mark-status { stroke: var(--atlas-mint); stroke-dasharray: none; stroke-width: 1.8; }
+.place-glyph { color: var(--family); }
+.place-glyph .place-outer { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .35; }
+.place-glyph .place-inner { fill: #15232f; stroke: currentColor; stroke-width: 1.4; opacity: .75; }
+.place-glyph .place-core { fill: currentColor; }
+/* Pressing gives the selected state at once; it does not wait for the next page. */
+.study-locator:active { border-color: var(--role-selected); }
+.study-locator:active .study-locator-mark { box-shadow: inset 0 0 0 1px var(--role-sky-line), 0 0 0 2px var(--role-selected); }
+.lesson-sheet, main[data-view="practice"] .workbench { border-top: 2px solid color-mix(in srgb, var(--family, var(--line)) 55%, var(--line)); }
+main:has(.study-locator[data-family="models"]) { --family: var(--role-family-models); }
+main:has(.study-locator[data-family="code"]) { --family: var(--role-family-code); }
+main:has(.study-locator[data-family="theory"]) { --family: var(--role-family-theory); }
+main:has(.study-locator[data-family="systems"]) { --family: var(--role-family-systems); }
+@media (prefers-reduced-motion: no-preference) {
+  .study-locator { transition: border-color 160ms ease-out; }
+  .study-locator-mark { transition: box-shadow 160ms ease-out; }
+  .planet-mark-orbit { transition: stroke-dashoffset 600ms cubic-bezier(.2, .7, .2, 1); }
+  .study-locator:is(:hover, :focus-visible) .planet-mark-orbit { stroke-dashoffset: -12; }
+  .study-locator:is(:hover, :focus-visible) .study-locator-mark { box-shadow: inset 0 0 0 1px var(--role-sky-line), 0 0 0 3px color-mix(in srgb, var(--family) 40%, transparent); }
+  .study-locator:active, .study-locator:active .study-locator-mark { transition-duration: 0s; }
+  /* Arriving from the map: the chosen mark settles into this page's location control. */
+  .study-locator[data-arrived] .study-locator-mark { animation: locator-arrive 700ms ease-out; }
+  .study-locator[data-arrived] .study-locator-mark svg { animation: locator-settle 180ms ease-out; }
+  @keyframes locator-arrive { from { box-shadow: inset 0 0 0 1px var(--role-sky-line), 0 0 0 7px color-mix(in srgb, var(--family) 45%, transparent); } }
+  @keyframes locator-settle { from { transform: scale(1.45); opacity: .4; } }
+}
+@media (max-width: 40rem) {
+  .study-place-line { display: none; }
+}
+@media (pointer: coarse) {
+  .study-locator { min-height: 2.75rem; }
+}
+@media (forced-colors: active) {
+  .study-locator { border-color: LinkText; color: LinkText; }
+  .study-locator-number { color: LinkText; }
+  .study-locator-mark { box-shadow: inset 0 0 0 1px CanvasText; }
+  .study-locator:active .study-locator-mark { box-shadow: inset 0 0 0 2px Highlight; }
+  .study-place-line { background: none; border-top: 1px dotted GrayText; height: 0; }
+}
 .learn-resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; }
 .learn-resume h2 { margin-top: .2rem; }
 .learn-units, .learn-results-grid { display: grid; gap: .85rem; margin-top: .9rem; }
