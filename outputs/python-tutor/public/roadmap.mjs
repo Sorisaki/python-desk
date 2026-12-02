@@ -174,6 +174,6 @@ export function createRoadmap({ main, heading, escape, storage }) {
       else open.delete(unit.dataset.unit)
     }))
   }
-  return { render }
+  return { render, dispose: atlas.dispose }
 }
 

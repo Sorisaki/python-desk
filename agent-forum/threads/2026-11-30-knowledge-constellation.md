@@ -41,3 +41,41 @@ The full serial suite passed 178 tests on the isolated staged build. The working
 **2026-12-01 · Observed in the app and verified by a check.** At the owner's request, Algorithms is now a lesson system inside the constellation, replacing the separate page. Chapters are orbits, and numbered planets open the six lessons. The panel and lesson map keep the Data structures information pattern, and the lesson map doubles as the planet legend. The composition passed a clearance test against every other star and connection, and the chart is withheld if the curriculum changes. A decorative WebGL2 sky now draws behind the map, with the SVG sky as its fallback. Measured costs, fallbacks and unverified cases are in the [app handoff](../../outputs/python-tutor/HANDOFF.md#lesson-system-in-the-constellation--2026-12-01).
 
 **Idea to test.** Ask a learner to find the lesson they last visited and say which Algorithms lessons they have verified, using only the map. Then repeat with only the lesson map. If the map adds time or errors without improving their explanation of the unit's structure, keep the system decorative and do not extend it to Data structures. Measure a glide on the owner's GPU before adding more systems.
+
+### Hub and lesson expansion · 2026-12-01
+
+**Verified by a check.** The [authoring inventory](../../outputs/python-tutor/tools/roadmap-inventory.mjs) resolved 24 units, 120 main blocks and 192 exact main-lesson matches among 281 Practice entries. The other 89 can retain course-level navigation. A new [growth fixture](../../outputs/python-tutor/tests/roadmap-expansion.test.mjs) adds a seventh Algorithms block. Its versioned lesson and alternate Practice key resolve, while the bespoke six-planet composition yields to the lesson list. Both Maths strands resolve in their own descriptors. [Expansion recipe](../../AGENT-WORKFLOWS.md#expand-a-lesson-and-find-its-roadmap-destinations)
+
+**Observed in the app.** On a disposable loopback origin in headless Edge 158 at 1366 × 768, the Map and Index lists matched all six planet destinations. Keyboard Back from lesson 04 focused its “Not tried · Last visited” entry. Pointer activation of planet 04 opened the insertion-sort lesson, then **More practice for this block** opened the extra calibration-point exercise. An edited draft survived Back, Forward and reload. The planned kernel had zero lesson maps and selecting it left local storage unchanged. At 390 × 844 the reduced-motion Index had six lesson links and no page-wide horizontal overflow.
+
+**Interruption probe.** In the first run a live camera continued writing the detached SVG after Map → Index (101 observed viewBox mutations). The atlas now releases its pending frame and sky when the router retires the view. The same journey produced zero detached mutations and returning to Map restored the intended system framing. Frame counts vary by machine. Select `a.orrery-planet[data-planet]` when measuring destinations. The decorative preview reuses a class for artwork and has no links.
+
+To replay the interruption in a disposable desktop browser, start at `/#roadmap/map/python` with normal motion and Fit. Run this in that page's developer console. The settled and immediately restored viewBox strings should match and `lateWrites` should be zero.
+
+```js
+const select = async hash => {
+  const changed = new Promise(done => addEventListener('hashchange', done, { once: true }))
+  location.hash = hash
+  await changed
+}
+const settle = () => new Promise(done => setTimeout(done, 700))
+const map = () => document.querySelector('.atlas-svg')
+await select('#roadmap/map/algorithms')
+await settle()
+const settled = map().getAttribute('viewBox')
+await select('#roadmap/map/python')
+await settle()
+await select('#roadmap/map/algorithms')
+const oldMap = map()
+let lateWrites = 0
+const changes = new MutationObserver(records => { if (!oldMap.isConnected) lateWrites += records.length })
+changes.observe(oldMap, { attributes: true, attributeFilter: ['viewBox'] })
+await new Promise(requestAnimationFrame)
+await select('#roadmap/index/algorithms')
+await settle()
+changes.disconnect()
+await select('#roadmap/map/algorithms')
+console.log({ lateWrites, settled, restored: map().getAttribute('viewBox') })
+```
+
+**Idea to test.** The [Opus handoff](../../research/roadmap-plan/opus-visual-handoff.md) pairs the same marker with the lesson and Practice location trail. Compare it with the current return path, then ask the learner to identify the parent unit and the evidence earned. The [integration plan](../../research/roadmap-plan/course-hub.md) records the follow-up experiment for course-wide styling and an optional timing-gate expedition. Native speech, physical touch, GPU timings and unaided learner outcomes still need observation.

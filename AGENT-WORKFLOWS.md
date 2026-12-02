@@ -29,6 +29,39 @@ A discriminating case is `choose_force(0, 12)`. A reading of zero is valid, so t
 .\windows\node.exe --test tests/extra-practice.test.mjs
 ```
 
+## Expand a lesson and find its roadmap destinations
+
+From `outputs/python-tutor`, run the inventory once to see the assembled course and once for the objective you are changing. Use the bundled `.\windows\node.exe` on a normal Windows distribution or a local Node 22+.
+
+```powershell
+node tools/roadmap-inventory.mjs
+node tools/roadmap-inventory.mjs --lesson py-sort-prefix
+node --test tests/roadmap-expansion.test.mjs tests/roadmap.test.mjs
+```
+
+The second command identifies the exact lesson, checkpoint, parent unit, atlas topic and Practice variants. A delayed match is a catalog entry; its scheduler decides availability. `--json` emits schema version 1 with `topics`, `connections`, `units` and `practice` for other tools. Each unit includes ordered main lessons, chapter IDs, linked sequence quizzes and, for Python, its project workspaces. Each lesson lists its companion readings (Python textbook, Maths book or Physics reading) and the field studies that return to it. A Practice entry with `lesson: null` lacks a main-block mapping. The export contains public curriculum metadata. It reads no browser data and is regenerated from the checkout. To inspect it from a Python-only design script that can invoke the app's Node runtime, use:
+
+```python
+import json
+import subprocess
+
+catalog = json.loads(subprocess.check_output(["node", "tools/roadmap-inventory.mjs", "--json"]))
+for unit in catalog["units"]:
+    if unit["topic"] == "algorithms":
+        print(unit["title"], unit["presentation"], [lesson["id"] for lesson in unit["lessons"]])
+```
+
+| Expansion | Authoritative edit | What happens on its own | Editorial work, when justified |
+| --- | --- | --- | --- |
+| Supplemental example, reading or investigation | Extend the existing book/lesson owner, map an explicit `relatedObjective` or validated return where supported. | The original lesson identity and sequence denominator survive. | For a new bridge, give a precise reason, destination and return. Check the nested origin on reload. |
+| Main lesson in an existing chapter | Follow the adjacent block constructor. Supply a stable block ID, objective, runnable or worked example, and a versioned checkpoint. Update the subject's book/quiz/Practice coverage where its content contract calls for it. | Course order, lesson search, unit detail and exact-ID Practice lookup follow the assembled block. A changed featured unit still has its lesson list, even if its old planet composition no longer fits. | Recompose a featured system only after verifying clearance, numbering, lesson order and touch/Index parity. New art is optional. |
+| Chapter or unit | Attach a new chapter once in `unit.members`, assemble the unit through its track, and use the existing quiz/task constructors. Start with [a complete unit](outputs/python-tutor/public/python-combine.mjs). | Unit and block destinations appear in course detail and search. The inventory names missing, repeated or unplaced chapters. | A new overview star needs an anchor and a navigational purpose. A suggested connection needs the teacher's explanation. |
+| New course or strand | Register the track or strand, supply the actual entry route and picker option, confirm the storage/runner scope. Maths shares one course object and resolves each strand by unit identity. | `roadmapCourses` supplies descriptors and the graph has a fallback position for an unpositioned course. | Check the course picker, active label, themes, Index and saved route on a disposable origin before assigning a permanent anchor. |
+
+**Worked change.** The [growth fixture](outputs/python-tutor/tests/roadmap-expansion.test.mjs) adds a seventh Algorithms block to an in-memory course. A version-9 lesson URL appears in search, an alternate task resolves to it, an unmapped task keeps `null`, and the old six-planet composition gives way to the ordered list. An orphan and a repeated chapter fail the inventory. Copy the shape of the fixture for a new integration. Keep fixture IDs out of lesson source.
+
+**One handoff per expansion.** Record the course/unit/block and intended learner action, one plausible wrong answer or wrong turn, the exact entry/return address, which evidence owner is allowed to change, and the command/result. For generated material include the producer language, pinned toolchain, generated file and text equivalent. Node-only agents can verify one objective and the fixture. Browser-capable agents can run the round trip below. Learner observations go in the original Forum thread. The [hub architecture](research/roadmap-plan/course-hub.md) and [visual brief](research/roadmap-plan/opus-visual-handoff.md) cover shared presentation.
+
 ## Reproduce a browser report on disposable progress
 
 In a fresh PowerShell window, start in **outputs/python-tutor**. Choose a spare test port. A fresh browser profile or an unused origin keeps the learner's saved work separate. The explicit port also keeps this launch from changing the remembered study address.

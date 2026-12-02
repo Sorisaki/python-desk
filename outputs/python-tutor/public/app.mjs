@@ -159,6 +159,7 @@ function resumePractice(events, now, config, objective) {
 
 function render() {
   const next = route()
+  if (page === 'roadmap') roadmap.dispose()
   page = next.section
   main.dataset.view = page
   if (mathematics) {

@@ -1,5 +1,7 @@
 # Python Desk roadmap integration plan
 
+**Current design handoff · December 1, 2026.** For the integrated Algorithms system, use the [course hub architecture](course-hub.md), [Opus visual assignment](opus-visual-handoff.md) and [lesson expansion workflow](../../AGENT-WORKFLOWS.md#expand-a-lesson-and-find-its-roadmap-destinations). The earlier packet audit below is pinned to its recorded checkout. The new handoff identifies the implemented unit locator and the first outstanding visual slice.
+
 **Inferred recommendation.** Make the curriculum graph the common way to locate a learner’s work. Protect the graph before adding consumers. Keep Today’s one-click study loop, the saved lesson destination and the keyboard-accessible Index available throughout.
 
 **Verified audit base.** `b219963fe06314b9d5a6909e3353bf3d4fb7acb1` on `codex/knowledge-constellation`, authoritative repository `Sorisaki/python-desk`. Audit inputs included 22 modified tracked files and four pre-existing untracked files. All 26 SHA-256 values matched on resumption. No baseline drift. The index was empty. [Checkout fingerprint](evidence/checkout.md)

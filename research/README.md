@@ -12,6 +12,7 @@ The [scholarly library](../library/README.md) holds the acquired primary materia
 
 | Topic | Document |
 | --- | --- |
+| Global course navigation, motion and learning incentives | [Course hub architecture](roadmap-plan/course-hub.md) · [Primary evidence and toolkit](constellation-hub-evidence.md) · [Opus visual brief](roadmap-plan/opus-visual-handoff.md) |
 | Learning, transfer, and evidence | [Learning roadmap](python-desk-learning-roadmap.md) |
 | Attendance capstone and Search lab | [Transfer and theory brief](python-desk-transfer-and-theory-builder-prompt.md) |
 | Objective-linked coding exercises | [Math and Physics practice brief](python-desk-math-physics-practice-builder-prompt.md) |

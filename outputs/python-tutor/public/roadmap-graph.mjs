@@ -94,6 +94,21 @@ export function roadmapCourses() {
   })
 }
 
+// Maths shares one course object across two atlas descriptors. Resolve the unit within that scope.
+export function unitLocation(candidates, course, unitId) {
+  if (!unitId) return
+  let location
+  for (const descriptor of candidates) {
+    if (descriptor.course !== course) continue
+    for (const unit of descriptor.units) {
+      if (unit.id !== unitId) continue
+      if (location) return
+      location = { courseId: descriptor.id, unitId, href: '#roadmap/' + descriptor.id + '/' + unitId }
+    }
+  }
+  return location
+}
+
 export function atlasGraph(courses) {
   const active = courses.map(({ id, title }) => ({ id, title, kind: 'course', description: courseNotes[id] ?? 'Explore the units and lessons in this course.' }))
   const units = featuredUnits.flatMap(([id, courseId, unitId, title, description]) => courses
@@ -136,9 +151,13 @@ export function atlasSearch(graph, courses, query, limit = 14) {
   const results = graph.nodes.filter(node => matches(node.title)).map(node => ({
     title: node.title, context: node.kind === 'planned' ? 'Planned area' : node.kind === 'unit' ? 'Topic in Python' : 'Course', node: node.id
   }))
-  for (const { id, title, path, course, units } of courses) {
+  for (const descriptor of courses) {
+    const { title, path, course, units } = descriptor
     for (const unit of units) {
-      if (matches(unit.title, title)) results.push({ title: unit.title, context: title + ' · Unit', href: '#roadmap/' + id + '/' + unit.id })
+      if (matches(unit.title, title)) {
+        const location = unitLocation([descriptor], course, unit.id)
+        if (location) results.push({ title: unit.title, context: title + ' · Unit', href: location.href })
+      }
       for (const chapterId of unit.members) {
         const chapter = course.findChapter(chapterId)
         if (!chapter) continue
