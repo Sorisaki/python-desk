@@ -27,6 +27,6 @@ Architecture, systems, OS, concurrency, kernel and distributed systems wait on C
 `node tools/lesson-audit.mjs` prints these on every run.
 
 - **C++**: all 30 blocks have under 120 words of prose (median about 60), against 184 in Physics. Three bridge blocks have one paragraph, and two have no Practice task with their objective.
-- **Python**: 19 of 51 blocks have no runnable example, and only 18 have a predict prompt. One block has no quiz item.
+- **Python**: 19 of 51 blocks have no runnable example, 21 have no predict prompt, and one has no quiz item.
 - **Physics**: three blocks (`physics-measure`, `physics-components`, `physics-supports`) are not measured by any quiz item.
 - **Maths**: `math-matrix-rows` has 83 words of prose, the only Maths block under 120. Maths quizzes are single-objective application checks by design, so most blocks are measured only by their checkpoint and Practice.

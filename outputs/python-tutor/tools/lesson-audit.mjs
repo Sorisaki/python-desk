@@ -14,6 +14,7 @@ import { lessonNotes } from '../public/lesson-notes.mjs'
 import { roadmapInventory } from './roadmap-inventory.mjs'
 import { tracks } from '../public/tracks.mjs'
 import { figureCatalog } from '../public/study-figures.mjs'
+import { lessonStudy, lessonTraces } from '../public/python-study.mjs'
 
 export const features = {
   prose: 'At least two paragraphs of explanation',
@@ -43,7 +44,9 @@ export const bars = {
 const words = paragraphs => paragraphs.join(' ').split(/\s+/).filter(Boolean).length
 
 export function measure(block, context) {
-  const { prose = [], example = {}, checkpoint, teaching = {} } = block
+  // Resolve teaching the way learn.mjs does: Python keeps some of it in python-study.mjs.
+  const { prose = [], example = {}, checkpoint } = block
+  const teaching = block.teaching ?? lessonStudy[block.id] ?? {}
   const wrong = checkpoint?.kind === 'choice' ? checkpoint.options.map((_, index) => index).filter(index => index !== checkpoint.correct) : []
   const note = lessonNotes[block.id]
   return {
@@ -53,7 +56,7 @@ export function measure(block, context) {
     checkpoint: Boolean(checkpoint?.id && checkpoint.version),
     feedback: wrong.length > 0 && wrong.every(index => (checkpoint.mistakes ?? teaching.mistakes)?.[index]),
     predict: Boolean(teaching.predict),
-    trace: Boolean(teaching.rows?.length),
+    trace: Boolean(teaching.rows?.length || lessonTraces[block.id]),
     reflection: Boolean(teaching.reflection?.question && teaching.reflection.answer),
     note: Boolean(note?.key && note.pitfall),
     figure: context.figures.has(block.id),
