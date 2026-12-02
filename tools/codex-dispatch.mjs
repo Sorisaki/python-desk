@@ -112,6 +112,8 @@ function dropOwn(tree, sha) {
   if (ref) git(tree, 'stash', 'drop', ref)
 }
 
+const remoteTip = (repo, branch) => run('git', ['rev-parse', '--verify', '--quiet', 'origin/' + branch], { cwd: repo }).stdout?.trim() || ''
+
 const tail = (text, lines) => text.trimEnd().split('\n').slice(-lines).join('\n')
 
 export function main(argv) {
@@ -141,7 +143,9 @@ export function main(argv) {
     if (!existsSync(tree)) throw new Error('--resume: no kept worktree at ' + tree)
     // Bring the kept worktree up to the branch tip, in case it moved while the run was stopped.
     git(opts.repo, 'fetch', 'origin')
-    if (git(tree, 'rev-parse', 'HEAD') !== git(tree, 'rev-parse', 'origin/' + opts.branch)) {
+    // A branch that a stopped run created has no remote tip yet; then keep the local HEAD as it is.
+    const tip = remoteTip(opts.repo, opts.branch)
+    if (tip && git(tree, 'rev-parse', 'HEAD') !== tip) {
       const own = stashOwn(tree, 'codex-dispatch ' + topic + ' ' + started)
       git(tree, 'merge', '--ff-only', 'origin/' + opts.branch)
       git(tree, 'stash', 'apply', own)
@@ -156,9 +160,22 @@ export function main(argv) {
     // 1. Worktree on the branch. Remove a stale one from an interrupted run first.
     git(opts.repo, 'fetch', 'origin')
     git(opts.repo, 'worktree', 'prune')
-    if (existsSync(tree)) git(opts.repo, 'worktree', 'remove', '--force', tree)
-    const remote = run('git', ['rev-parse', '--verify', '--quiet', 'origin/' + opts.branch], { cwd: opts.repo }).status === 0
-    git(opts.repo, 'worktree', 'add', '-B', opts.branch, tree, remote ? 'origin/' + opts.branch : 'origin/main')
+    // Never discard work: a kept worktree with changes must be finished with --resume or cleared by hand.
+    if (existsSync(tree)) {
+      if (run('git', ['status', '--porcelain'], { cwd: tree }).stdout.trim())
+        throw new Error('worktree ' + tree + ' has uncommitted changes; finish it with --resume or clear it by hand')
+      git(opts.repo, 'worktree', 'remove', tree)
+    }
+    const tip = remoteTip(opts.repo, opts.branch)
+    const local = run('git', ['rev-parse', '--verify', '--quiet', 'refs/heads/' + opts.branch], { cwd: opts.repo }).status === 0
+    const remote = Boolean(tip)
+    if (local) {
+      // Reuse the local branch (it may hold an unpushed commit) and only fast-forward it; never reset it.
+      git(opts.repo, 'worktree', 'add', tree, opts.branch)
+      if (tip) git(tree, 'merge', '--ff-only', tip)
+    } else {
+      git(opts.repo, 'worktree', 'add', '-b', opts.branch, tree, remote ? 'origin/' + opts.branch : 'origin/main')
+    }
     base = git(tree, 'rev-parse', 'HEAD')
     report.push('- Base: `' + base.slice(0, 7) + '`' + (remote ? '' : ' (new branch from main)'), '- Profile: `' + opts.profile + '`')
 
