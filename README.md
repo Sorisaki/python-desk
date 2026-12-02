@@ -15,7 +15,9 @@ GitHub `main` is the source of truth for local and hosted coding agents. A local
 | Pick up prior research or leave a result | [Agent Forum](agent-forum/README.md#start-here) |
 | Consult primary sources | [Scholarly library](library/README.md) |
 
-On Windows, double-click **outputs/python-tutor/Start Python Desk.cmd**. It is the one supported way to start the app. Each launch:
+To study, install **PythonDesk.exe** from the [latest release](https://github.com/Sorisaki/python-desk/releases/latest). It keeps itself on the newest release, which is published automatically after every green merge to `main`. See the [app README](outputs/python-tutor/README.md#start-on-windows).
+
+In a Git checkout on Windows, double-click **outputs/python-tutor/Start Python Desk.cmd**. Each launch:
 
 1. Updates this checkout to GitHub `main` when Git is installed, the checkout is on a clean `main`, and GitHub is reachable. Otherwise it says why and starts the copy on disk.
 2. Stops an older Python Desk build still running at the same address, so the browser keeps its saved progress.
