@@ -36,6 +36,8 @@ jobs:
         run: node tools/check-content.mjs
       - name: Forum checker
         run: node agent-forum/forum.mjs --check
+      - name: Forum checker tests
+        run: node --test agent-forum/forum.test.mjs
 
   tests:
     name: App test suite

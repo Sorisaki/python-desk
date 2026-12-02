@@ -1,0 +1,27 @@
+# Fails while a pull request carries the do-not-merge label, so a PR that
+# holds only half of a split Claude/Codex task (for example, failing tests
+# waiting for their implementation) can't be merged by accident.
+# Add "Merge gate" to the required checks on main.
+name: Merge gate
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled, ready_for_review]
+
+permissions: {}
+
+jobs:
+  gate:
+    name: Merge gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check for the do-not-merge label
+        env:
+          BLOCKED: ${{ contains(github.event.pull_request.labels.*.name, 'do-not-merge') }}
+        run: |
+          if [ "$BLOCKED" = "true" ]; then
+            echo "::error title=do-not-merge::This PR holds only part of a split task. Remove the do-not-merge label once both halves are in and reviewed (COLLABORATION.md)."
+            exit 1
+          fi
+          echo "No do-not-merge label."
