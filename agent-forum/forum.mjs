@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, extname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -11,6 +11,11 @@ const display = path => relative(workspace, path).replaceAll('\\', '/')
 const markdown = folder => readdirSync(folder, { withFileTypes: true })
   .flatMap(entry => entry.isDirectory() ? markdown(resolve(folder, entry.name)) :
     entry.isFile() && entry.name.endsWith('.md') ? [resolve(folder, entry.name)] : [])
+
+function leavesWorkspace(root, target) {
+  const fromRoot = relative(root, target)
+  return isAbsolute(fromRoot) || fromRoot.split(/[\\/]/)[0] === '..'
+}
 
 function withoutExamples(body) {
   const prose = []
@@ -63,13 +68,30 @@ export function linkProblems(root, page, body) {
       problems.push('Invalid link encoding ' + link)
       continue
     }
-    const fromRoot = relative(root, target)
-    if (isAbsolute(fromRoot) || fromRoot.split(/[\\/]/)[0] === '..') {
+    if (leavesWorkspace(root, target)) {
       problems.push('Link leaves the workspace ' + link)
     } else if (!existsSync(target)) {
       problems.push('Missing link target ' + link)
     } else if (heading && extname(target) === '.md' && !headingAnchors(read(target)).has(heading)) {
       problems.push('Missing heading ' + link)
+    }
+  }
+  return problems
+}
+
+export function importProblems(root, page, body) {
+  const problems = []
+  for (const [, path] of withoutExamples(body).matchAll(/^@(\S+)$/gm)) {
+    const target = resolve(dirname(page), path)
+    if (leavesWorkspace(root, target)) {
+      problems.push('Import leaves the workspace ' + path)
+      continue
+    }
+    const entry = statSync(target, { throwIfNoEntry: false })
+    if (entry && leavesWorkspace(realpathSync(root), realpathSync(target))) {
+      problems.push('Import leaves the workspace ' + path)
+    } else if (!entry?.isFile()) {
+      problems.push('Missing import ' + path)
     }
   }
   return problems
@@ -84,12 +106,16 @@ function main(args) {
   const problems = threads.filter(thread => !thread.summary)
     .map(({ path }) => display(path) + ' needs a title and one recognized Status.')
   if (args[0] === '--check') {
-    const entryPoints = ['AGENTS.md', 'COLLABORATION.md', 'AGENT-WORKFLOWS.md', 'AGENT-VERIFICATION.md', 'research/README.md',
+    const entryPoints = ['AGENTS.md', 'CLAUDE.md', 'COLLABORATION.md', 'AGENT-WORKFLOWS.md', 'AGENT-VERIFICATION.md', 'research/README.md',
       'outputs/python-tutor/AGENTS.md', 'outputs/python-tutor/HANDOFF.md']
+    const claudePage = resolve(workspace, 'CLAUDE.md')
     for (const page of [...markdown(forum), ...entryPoints.map(path => resolve(workspace, path))]) {
-      problems.push(...linkProblems(workspace, page, read(page)).map(problem => display(page) + ': ' + problem))
+      const body = read(page)
+      const pageProblems = linkProblems(workspace, page, body)
+      if (page === claudePage) pageProblems.push(...importProblems(workspace, page, body))
+      problems.push(...pageProblems.map(problem => display(page) + ': ' + problem))
     }
-    if (!problems.length) console.log('Forum threads and local documentation links passed.')
+    if (!problems.length) console.log('Forum threads, local documentation links, and CLAUDE.md imports passed.')
   } else {
     const open = threads.filter(({ summary }) => summary?.status === 'Open')
     console.log(open.length + ' open threads. Start with agent-forum/EXPERIMENTS.md.')

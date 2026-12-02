@@ -5,7 +5,8 @@ import { contentKey, lessonLink } from '../public/course.mjs'
 import { atlasLessonMap, cameraStep, edgeCurve, motionAllowed } from '../public/roadmap-atlas.mjs'
 import { captionBox, systemBoundary, systemFrame, systemLayout, systemPlanets, systemPreview, systems } from '../public/roadmap-solar.mjs'
 import { createSky, fragmentShader, skyAvailable, skyScene, softwareRenderer, uniformNames } from '../public/roadmap-sky.mjs'
-import { nextRoadmapStep, roadmapEvidence } from '../public/roadmap.mjs'
+import { nextRoadmapStep, readCourseView, roadmapEvidence } from '../public/roadmap.mjs'
+import { createLearnStore } from '../public/learn-model.mjs'
 import { comparisons, projects } from '../public/python-course-book.mjs'
 import { atlasGraph, atlasProgress, atlasSearch, editorialDeclarations, graphDiagnostics, pathways, roadmapCourses, unitProgress } from '../public/roadmap-graph.mjs'
 
@@ -363,4 +364,73 @@ test('a promoted planned area and a fallback-only course validate without a seco
   assert.deepEqual(graph.nodes.filter(node => node.id === 'c').map(node => [node.kind, node.x, node.y]), [['course', 575, 365]])
   assert.equal(graph.nodes.filter(node => node.id === 'fallback-only').length, 1)
   assert.ok(graph.byId.get('fallback-only').x > 1120)
+})
+
+// G12 · readCourseView is the one place a course's nextHref and resumeHref are computed.
+function memoryStorage() {
+  const values = new Map()
+  return {
+    values,
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key)
+  }
+}
+const readOnly = storage => ({
+  getItem: key => storage.getItem(key),
+  setItem: () => { throw new Error('readCourseView wrote to storage') },
+  removeItem: () => { throw new Error('readCourseView removed from storage') }
+})
+
+test('G12: readCourseView gives the Python next step, its draft suffix and the saved position without writing', () => {
+  const descriptor = roadmapCourses().find(course => course.id === 'python')
+  const storage = memoryStorage()
+  const store = createLearnStore(storage, descriptor.prefix, { uuid: () => 'g12', now: () => new Date(0) })
+  const chapter = descriptor.course.findChapter(descriptor.units[0].members[0])
+  const [first] = chapter.blocks
+
+  const fresh = readCourseView(descriptor, readOnly(storage))
+  assert.equal(fresh.nextHref, '/#learn/expressions@1/expressions-values')
+  assert.equal(fresh.draftAtNext, false)
+  assert.equal(fresh.resumeHref, undefined)
+
+  store.saveCheckpoint(first.checkpoint, '7')
+  const drafted = readCourseView(descriptor, readOnly(storage))
+  assert.equal(drafted.nextHref, '/#learn/expressions@1/expressions-values/checkpoint')
+  assert.equal(drafted.draftAtNext, true)
+
+  store.visit(chapter, first)
+  store.checkpoint(first.checkpoint, 'response', { ok: false })
+  const afterWrong = readCourseView(descriptor, readOnly(storage))
+  assert.match(afterWrong.nextHref, /^\/#learn\/expressions@1\/expressions-order(\/checkpoint)?$/)
+  assert.equal(afterWrong.resumeHref, '/' + lessonLink(chapter, first))
+  assert.equal(afterWrong.activeUnit, descriptor.units[0])
+})
+
+test('G12: a finished Python sequence has no next step', () => {
+  const descriptor = roadmapCourses().find(course => course.id === 'python')
+  const storage = memoryStorage()
+  const base = descriptor.prefix + 'learn.'
+  const chapters = descriptor.units.flatMap(unit => unit.members.map(descriptor.course.findChapter).filter(Boolean))
+  const events = chapters.flatMap(chapter => chapter.blocks.map(block =>
+    ({ item: contentKey(block.checkpoint), action: 'response', grade: { ok: true } })))
+  const quizzes = [...chapters.map(chapter => chapter.quiz), ...descriptor.units.map(unit => unit.quiz)].filter(Boolean)
+  const results = quizzes.map(quiz => ({ id: 'r-' + quiz.id, quiz: quiz.id, version: quiz.version, kind: 'first', score: 0, total: 1 }))
+  storage.setItem(base + 'checkpoints', JSON.stringify(events))
+  storage.setItem(base + 'results', JSON.stringify(results))
+  const view = readCourseView(descriptor, readOnly(storage))
+  assert.equal(view.next, undefined)
+  assert.equal(view.nextHref, undefined)
+})
+
+test('G12: each Maths strand resolves its own next step under /math', () => {
+  const maths = roadmapCourses().filter(course => course.path === '/math')
+  assert.ok(maths.length >= 3)
+  const storage = memoryStorage()
+  for (const descriptor of maths) {
+    const view = readCourseView(descriptor, readOnly(storage))
+    assert.match(view.nextHref, /^\/math#learn\//, descriptor.id)
+    const own = descriptor.units.flatMap(unit => unit.members.map(descriptor.course.findChapter)).map(contentKey)
+    assert.ok(own.some(key => view.nextHref.startsWith('/math#learn/' + key + '/')), descriptor.id + ' points at its own chapter')
+  }
 })

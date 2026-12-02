@@ -57,6 +57,21 @@ export function nextRoadmapStep(evidence) {
   }
 }
 
+export function readCourseView(descriptor, storage) {
+  const { course, units, path, prefix } = descriptor
+  const store = createLearnStore(storage, prefix)
+  const evidence = roadmapEvidence(course, units, store.checkpoints(), store.results())
+  const position = store.progress()
+  const saved = course.findChapter(position.last)
+  const activeUnit = saved && units.find(unit => unit.members.includes(saved.id))
+  const resumeBlock = activeUnit && saved.blocks.find(block => block.id === position.chapters?.[contentKey(saved)])
+  const destination = activeUnit && lessonLink(saved, resumeBlock)
+  const next = nextRoadmapStep(evidence)
+  const draftAtNext = next?.checkpoint && store.checkpointDraft(next.checkpoint) !== null
+  const nextHref = next && path + next.href + (draftAtNext ? '/checkpoint' : '')
+  return { ...descriptor, evidence, activeUnit, destination, next, nextHref, draftAtNext, resumeHref: destination && path + destination }
+}
+
 export function createRoadmap({ main, heading, escape, storage }) {
   const atlas = createAtlas({ main, escape })
   const courses = roadmapCourses()
@@ -95,18 +110,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
       if (cached.has(id)) return cached.get(id)
       const data = courses.find(course => course.id === id)
       if (!data) return
-      const { course, units, path, prefix } = data
-      const store = createLearnStore(storage, prefix)
-      const evidence = roadmapEvidence(course, units, store.checkpoints(), store.results())
-      const position = store.progress()
-      const saved = course.findChapter(position.last)
-      const activeUnit = saved && units.find(unit => unit.members.includes(saved.id))
-      const resumeBlock = activeUnit && saved.blocks.find(block => block.id === position.chapters?.[contentKey(saved)])
-      const destination = activeUnit && lessonLink(saved, resumeBlock)
-      const next = nextRoadmapStep(evidence)
-      const draftAtNext = next?.checkpoint && store.checkpointDraft(next.checkpoint) !== null
-      const nextHref = next && path + next.href + (draftAtNext ? '/checkpoint' : '')
-      const view = { ...data, evidence, activeUnit, destination, next, nextHref, draftAtNext, resumeHref: destination && path + destination }
+      const view = readCourseView(data, storage)
       cached.set(id, view)
       return view
     }
