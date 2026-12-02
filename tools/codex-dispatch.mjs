@@ -14,6 +14,7 @@
 //            and a * in an argument expands within its folder. Repeatable. All must pass before commit.
 // --codex    path to codex.exe. Defaults to the newest Codex app install under WindowsApps.
 // --no-push  commit but don't push.
+// --resume   reuse the worktree an earlier run kept (stopped on scope or checks): skip Codex, redo scope, checks, commit.
 // The report is printed as Markdown and saved next to the worktree as codex-report-<topic>.md.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -23,10 +24,11 @@ const footer = '\n\nNo GitHub writes. Don\'t commit. Don\'t change the tests. Re
   'what you ran with its result, and anything you were unsure about.'
 
 export function parseArgs(argv) {
-  const opts = { allow: [], check: [], push: true }
+  const opts = { allow: [], check: [], push: true, resume: false }
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i].replace(/^--/, '')
     if (key === 'no-push') { opts.push = false; continue }
+    if (key === 'resume') { opts.resume = true; continue }
     const value = argv[++i]
     if (value === undefined) throw new Error('missing value for --' + key)
     if (key === 'allow' || key === 'check') opts[key].push(value)
@@ -61,11 +63,17 @@ export function checkArgv(command, cwd, node) {
   })
 }
 
+// Listing WindowsApps needs rights a normal user lacks (EPERM), so ask PowerShell where the Codex app lives.
 function findCodex() {
   const root = 'C:\\Program Files\\WindowsApps'
-  const apps = existsSync(root) ? readdirSync(root).filter(d => d.startsWith('OpenAI.Codex_')).sort().reverse() : []
+  let apps = []
+  try { apps = readdirSync(root).filter(d => d.startsWith('OpenAI.Codex_')).sort().reverse().map(d => join(root, d)) } catch {}
+  if (!apps.length) {
+    const ps = spawnSync('powershell', ['-NoProfile', '-Command', '(Get-AppxPackage -Name OpenAI.Codex).InstallLocation'], { encoding: 'utf8', windowsHide: true })
+    apps = (ps.stdout ?? '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+  }
   for (const app of apps) {
-    const exe = join(root, app, 'app', 'resources', 'codex.exe')
+    const exe = join(app, 'app', 'resources', 'codex.exe')
     if (existsSync(exe)) return exe
   }
   throw new Error('codex.exe not found; pass --codex')
@@ -90,7 +98,7 @@ export function main(argv) {
   const topic = opts.branch.replace(/^[^/]+\//, '').replace(/[^\w.-]/g, '-')
   const tree = join(dirname(opts.repo), 'pythondesk-' + topic)
   const node = join(opts.repo, 'outputs', 'python-tutor', 'windows', 'node.exe')
-  const codex = opts.codex ?? findCodex()
+  let model = 'not shown'
   const report = ['## Codex dispatch: ' + opts.branch, '']
   const finish = (ok, reason) => {
     report.push('', '**Result:** ' + (ok ? 'committed' : 'stopped') + (reason ? ', ' + reason : '') + ' · total ' + Math.round((Date.now() - started) / 1000) + ' s')
@@ -100,27 +108,36 @@ export function main(argv) {
     return ok ? 0 : 1
   }
 
-  // 1. Worktree on the branch. Remove a stale one from an interrupted run first.
-  git(opts.repo, 'fetch', 'origin')
-  git(opts.repo, 'worktree', 'prune')
-  if (existsSync(tree)) git(opts.repo, 'worktree', 'remove', '--force', tree)
-  const remote = run('git', ['rev-parse', '--verify', '--quiet', 'origin/' + opts.branch], { cwd: opts.repo }).status === 0
-  git(opts.repo, 'worktree', 'add', '-B', opts.branch, tree, remote ? 'origin/' + opts.branch : 'origin/main')
-  const base = git(tree, 'rev-parse', 'HEAD')
-  report.push('- Base: `' + base.slice(0, 7) + '`' + (remote ? '' : ' (new branch from main)'), '- Profile: `' + opts.profile + '`')
+  let base
+  if (opts.resume) {
+    if (!existsSync(tree)) throw new Error('--resume: no kept worktree at ' + tree)
+    base = git(tree, 'rev-parse', 'HEAD')
+    report.push('- Resumed the kept worktree at `' + base.slice(0, 7) + '`; Codex not rerun', '- Profile: `' + opts.profile + '`')
+  } else {
+    // 1. Worktree on the branch. Remove a stale one from an interrupted run first.
+    git(opts.repo, 'fetch', 'origin')
+    git(opts.repo, 'worktree', 'prune')
+    if (existsSync(tree)) git(opts.repo, 'worktree', 'remove', '--force', tree)
+    const remote = run('git', ['rev-parse', '--verify', '--quiet', 'origin/' + opts.branch], { cwd: opts.repo }).status === 0
+    git(opts.repo, 'worktree', 'add', '-B', opts.branch, tree, remote ? 'origin/' + opts.branch : 'origin/main')
+    base = git(tree, 'rev-parse', 'HEAD')
+    report.push('- Base: `' + base.slice(0, 7) + '`' + (remote ? '' : ' (new branch from main)'), '- Profile: `' + opts.profile + '`')
 
-  // 2. Codex.
-  const last = join(dirname(opts.repo), 'codex-last-' + topic + '.md')
-  const brief = readFileSync(opts.brief, 'utf8') + footer
-  const cx = run(codex, ['exec', '-p', opts.profile, '--sandbox', 'workspace-write', '-C', tree, '-o', last, '-'], { input: brief, timeout: 3 * 60 * 60 * 1000 })
-  const model = cx.out.match(/^model:\s*(.+)$/m)?.[1] ?? 'not shown'
-  const tokens = cx.out.match(/tokens used:?\s*\n?\s*([\d,]+)/i)?.[1] ?? 'not shown'
-  report.push('- Codex: exit ' + cx.status + ', ' + cx.seconds + ' s, model ' + model + ', tokens ' + tokens)
-  report.push('', '### Codex final message', '', existsSync(last) ? readFileSync(last, 'utf8').trim() : tail(cx.out, 40))
-  if (cx.status !== 0) return finish(false, 'codex exited ' + cx.status)
+    // 2. Codex.
+    const codex = opts.codex ?? findCodex()
+    const last = join(dirname(opts.repo), 'codex-last-' + topic + '.md')
+    const brief = readFileSync(opts.brief, 'utf8') + footer
+    const cx = run(codex, ['exec', '-p', opts.profile, '--sandbox', 'workspace-write', '-C', tree, '-o', last, '-'], { input: brief, timeout: 3 * 60 * 60 * 1000 })
+    model = cx.out.match(/^model:\s*(.+)$/m)?.[1] ?? 'not shown'
+    const tokens = cx.out.match(/tokens used:?\s*\n?\s*([\d,]+)/i)?.[1] ?? 'not shown'
+    report.push('- Codex: exit ' + cx.status + ', ' + cx.seconds + ' s, model ' + model + ', tokens ' + tokens)
+    report.push('', '### Codex final message', '', existsSync(last) ? readFileSync(last, 'utf8').trim() : tail(cx.out, 40))
+    if (cx.status !== 0) return finish(false, 'codex exited ' + cx.status)
+  }
 
   // 3. Scope.
-  const changed = changedPaths(git(tree, 'status', '--porcelain=v1', '-z', '--untracked-files=all'))
+  // Read the raw output: git() trims, which would eat the leading space of " M path".
+  const changed = changedPaths(run('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], { cwd: tree }).stdout)
   const outside = changed.filter(p => !inScope(p, opts.allow))
   report.push('', '### Changed files', '', ...changed.map(p => '- `' + p + '`' + (inScope(p, opts.allow) ? '' : ' **outside scope**')))
   if (!changed.length) return finish(false, 'Codex changed nothing')
@@ -131,7 +148,8 @@ export function main(argv) {
   report.push('', '### Checks', '')
   let passed = true
   for (const command of opts.check) {
-    const r = run(checkArgv(command, app, node)[0], checkArgv(command, app, node).slice(1), { cwd: app })
+    const [cmd, ...args] = checkArgv(command, app, node)
+    const r = run(cmd, args, { cwd: app })
     const summary = r.out.match(/^# (pass|fail) \d+$/gm)?.join(', ') ?? tail(r.out, 1)
     report.push('- `' + command + '`: ' + (r.status === 0 ? 'passed' : 'FAILED') + ' (' + r.seconds + ' s) ' + summary)
     if (r.status !== 0) { passed = false; report.push('', '```', tail(r.out, 30), '```') }

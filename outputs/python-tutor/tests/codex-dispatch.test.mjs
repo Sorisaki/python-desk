@@ -5,7 +5,7 @@ import { changedPaths, checkArgv, inScope, parseArgs } from '../../../tools/code
 
 test('dispatcher reads its options and refuses a run without the required ones', () => {
   const opts = parseArgs(['--repo', 'C:\\r', '--branch', 'claude/x', '--profile', 'build', '--brief', 'b.md', '--allow', 'a/', '--allow', 'b.mjs', '--check', 'node x.mjs', '--no-push'])
-  assert.deepEqual(opts, { repo: 'C:\\r', branch: 'claude/x', profile: 'build', brief: 'b.md', allow: ['a/', 'b.mjs'], check: ['node x.mjs'], push: false })
+  assert.deepEqual(opts, { repo: 'C:\\r', branch: 'claude/x', profile: 'build', brief: 'b.md', allow: ['a/', 'b.mjs'], check: ['node x.mjs'], push: false, resume: false })
   assert.throws(() => parseArgs(['--repo', 'r', '--branch', 'b', '--profile', 'p']), /--brief is required/)
   assert.throws(() => parseArgs(['--repo']), /missing value/)
 })
