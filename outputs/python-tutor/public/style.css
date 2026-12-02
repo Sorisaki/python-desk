@@ -1189,6 +1189,8 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
 .note-terms dt { font-weight: 750; }
 .note-terms dd { margin: 0; }
 .pitfall { --note-tone: var(--error); border: 1px solid color-mix(in srgb, var(--error) 45%, var(--line)); border-inline-start-width: .3rem; background: var(--error-soft); }
+.pitfall > summary.note-label { margin: 0; cursor: pointer; }
+.pitfall[open] > summary.note-label { margin-bottom: .3rem; }
 .chapter-summary { --note-tone: var(--role-verified); border: 1px solid var(--line); border-inline-start: .3rem solid var(--role-verified); }
 .chapter-summary h3 { font-family: inherit; }
 .chapter-summary ol { margin: .4rem 0 0; padding-inline-start: 1.3rem; display: grid; gap: .55rem; }

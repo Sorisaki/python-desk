@@ -3,7 +3,7 @@ import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
 import { courseArt } from './course-art.mjs'
 import { lessonFigures } from './study-figures.mjs'
-import { noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
+import { lessonProse, noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
 import { taskKey, tasksFor } from './bank.mjs'
 import { contentKey, lessonLink, quizLink } from './course.mjs'
 import { createLearnStore, initialAnswer, hasAnswer, evaluateItem, evaluateQuiz, objectiveEvidence } from './learn-model.mjs'
@@ -338,9 +338,9 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${savedWork ? `<p class="saved-work">${anchor('#practice/' + taskKey(savedWork), 'Resume ' + savedWork.title, 'button primary')}</p>` : ''}
           ${mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
             '<p class="study-start">Start here. No programming experience required.</p>' : ''}
-          ${block.prose.map(text => `<p>${escape(text)}</p>`).join('')}
-          ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
+          ${lessonProse(block.prose)}
           ${noteBody(block.id)}
+          ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
           ${teaching?.predict ? `<p class="study-prediction">${escape(teaching.predict)}</p>` : ''}
           ${block.example.code ? `<figure class="worked-example"><figcaption>Worked example</figcaption>${mathematics ? mathUI.workedCode(block, block.example.code) : code(block.example.code)}</figure>${sample(block.example.execution)}
             ${mathematics ? mathUI.codeNote(block.id) : ''}
@@ -366,7 +366,6 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             <p><a href="${escape(teaching.history.url)}" target="_blank" rel="noopener noreferrer">${escape(teaching.history.source)} (online)</a></p>
           </details>` : ''}
           ${compareCases(block, escape)}
-          ${notePitfall(block.id)}
           ${reading ? `<details class="study-disclosure inline-book"><summary>Read deeper · ${escape(deeper?.title ?? reading.title)}</summary>
             <div>${(deeper?.paragraphs ?? reading.reading).map(text => '<p>' + escape(text) + '</p>').join('')}
             ${deeper?.trace ? `<div class="table-scroll" role="region" aria-label="${escape(deeper.trace.caption)}" tabindex="0">
@@ -391,6 +390,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${last?.action === 'skip' ? '<p class="muted spaced">Checkpoint skipped. You can come back to it anytime.</p>' : renderedFeedback}
           ${announcement()}
         </section>
+        ${notePitfall(block.id, Boolean(last))}
         ${studyPath?.every(Boolean) ? `<section class="lesson-checkpoint" aria-label="Study sequence">
           <h2>Practice this idea</h2><div class="actions spaced">
             ${anchor('#practice/' + taskKey(studyPath[0]), 'Guided · ' + studyPath[0].title, 'button')}

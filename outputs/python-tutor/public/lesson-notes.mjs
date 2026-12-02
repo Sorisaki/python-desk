@@ -29,6 +29,19 @@ export function inline(text) {
     escapeHTML(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')).join('')
 }
 
+// Block prose. A paragraph that opens with "Predict before reading on." becomes a
+// visible prompt, and the paragraphs after it fold behind "Check your prediction",
+// so the worked answer is not on screen while the learner is still predicting.
+const predictCue = 'Predict before reading on.'
+export function lessonProse(paragraphs = []) {
+  const at = paragraphs.findIndex(text => text.startsWith(predictCue))
+  const plain = list => list.map(text => '<p>' + escapeHTML(text) + '</p>').join('')
+  if (at < 0 || at === paragraphs.length - 1) return plain(paragraphs)
+  return plain(paragraphs.slice(0, at)) +
+    `<p class="study-prediction predict-prompt"><strong>${predictCue}</strong> ${escapeHTML(paragraphs[at].slice(predictCue.length).trim())}</p>` +
+    `<details class="study-disclosure predict-answer"><summary>Check your prediction</summary>${plain(paragraphs.slice(at + 1))}</details>`
+}
+
 // Extra explanation, the key idea and the vocabulary, shown after the block prose.
 export function noteBody(id) {
   const note = lessonNotes[id]
@@ -40,9 +53,13 @@ export function noteBody(id) {
     '</aside>'
 }
 
-export function notePitfall(id) {
+// Shown below the checkpoint. Until the learner has checked or skipped it, the
+// mistake stays folded, so it cannot give away an answer they are still forming.
+export function notePitfall(id, attempted = true) {
   const pitfall = lessonNotes[id]?.pitfall
-  return pitfall ? `<aside class="lesson-note pitfall" aria-label="Common mistake"><p class="note-label">Common mistake</p><p>${inline(pitfall)}</p></aside>` : ''
+  if (!pitfall) return ''
+  return attempted ? `<aside class="lesson-note pitfall" aria-label="Common mistake"><p class="note-label">Common mistake</p><p>${inline(pitfall)}</p></aside>` :
+    `<details class="lesson-note pitfall"><summary class="note-label">Common mistake · open after you try the checkpoint</summary><p>${inline(pitfall)}</p></details>`
 }
 
 // On a chapter's last main block: every block's key idea in order, as a recap.

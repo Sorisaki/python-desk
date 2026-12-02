@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tracks } from '../public/tracks.mjs'
-import { noteSets, lessonNotes, inline, noteBody, notePitfall, chapterSummary } from '../public/lesson-notes.mjs'
+import { noteSets, lessonNotes, inline, lessonProse, noteBody, notePitfall, chapterSummary } from '../public/lesson-notes.mjs'
 
 const blocksOf = id => tracks[id].course.chapters.flatMap(chapter => chapter.blocks)
 // Courses whose every main lesson block carries a key idea and a common mistake.
-const complete = ['python', 'cpp', 'math']
+const complete = ['python', 'cpp', 'math', 'physics']
 
 test('every note belongs to a main lesson block of its own course', () => {
   for (const [course, notes] of Object.entries(noteSets)) {
@@ -45,7 +45,8 @@ test('renderers place the key idea, terms and mistake, and stay empty without a 
   const body = noteBody('expressions-values')
   assert.match(body, /class="lesson-note key-idea" aria-label="Key idea"/)
   assert.match(body, /<dl class="note-terms">/)
-  assert.match(notePitfall('expressions-values'), /Common mistake/)
+  assert.match(notePitfall('expressions-values'), /<aside class="lesson-note pitfall"/)
+  assert.match(notePitfall('expressions-values', false), /^<details class="lesson-note pitfall"><summary/)
   assert.equal(noteBody('no-such-block'), '')
   assert.equal(notePitfall('no-such-block'), '')
 })
@@ -56,4 +57,12 @@ test('a chapter summary lists every block key idea in order with a link', () => 
   assert.equal((html.match(/<li>/g) ?? []).length, chapter.blocks.length)
   assert.ok(html.indexOf('expressions-values') < html.indexOf('expressions-update'))
   assert.equal(chapterSummary({ blocks: [{ id: 'only-one', objective: 'x' }] }, () => '#'), '')
+})
+
+test('a predict paragraph becomes a prompt and the worked reasoning folds behind it', () => {
+  const html = lessonProse(['Opener <b>.', 'Predict before reading on. Which is faster?', 'A is faster.', 'Because slope.'])
+  assert.match(html, /^<p>Opener &lt;b&gt;\.<\/p><p class="study-prediction predict-prompt"><strong>Predict before reading on\.<\/strong> Which is faster\?<\/p>/)
+  assert.match(html, /<details class="study-disclosure predict-answer"><summary>Check your prediction<\/summary><p>A is faster\.<\/p><p>Because slope\.<\/p><\/details>$/)
+  assert.equal(lessonProse(['One.', 'Two.']), '<p>One.</p><p>Two.</p>')
+  assert.equal(lessonProse(['Predict before reading on. Nothing follows.']), '<p>Predict before reading on. Nothing follows.</p>')
 })
