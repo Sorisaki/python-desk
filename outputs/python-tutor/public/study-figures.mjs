@@ -1,4 +1,9 @@
-// The three experiments use the same models for their geometry and text equivalents.
+// Interactive study figures. Each figure's model is a pure exported function, so tests can check the
+// geometry and the text equivalent against independent calculations. Placement lives in `places`;
+// lesson and textbook renderers ask for the figures of a block or part instead of naming them.
+import { number, pair, path, line, label, dot, svg, figureMarkup, bindFigure, controlList } from './figure-kit.mjs'
+import { mathFigures } from './math-figures.mjs'
+
 export function crateTrace(visits, reset) {
   let total = 0
   return Array.from({ length: visits }, (_, i) => {
@@ -35,15 +40,8 @@ export function cartTrace(time, linear) {
   return { pieces, position }
 }
 
-const number = n => Number(n.toFixed(2)).toString().replace('-', '−')
-const pair = point => '(' + point.map(number).join(', ') + ')'
-const path = (points, cls) => '<polyline class="' + cls + '" points="' + points.map(p => p.join(',')).join(' ') + '"/>'
-const line = (x,y,u,v,cls) => path([[x,y],[u,v]], cls)
-const label = (x,y,s,anchor = 'middle') => '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+s+'</text>'
-const dot = (x,y) => '<circle class="study-dot" cx="'+x+'" cy="'+y+'" r="4"/>'
-const svg = (w,h,name,body) => '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+name+'">'+body+'</svg>'
-const choice = (name, options) => '<label>'+name+'<select>'+options.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></label>'
-const slider = (name,min,max,value,step=1) => '<label>'+name+' <span class="study-value" aria-hidden="true">'+value+'</span><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>'
+const choice = (key, name, options) => ({ type: 'select', key, name, options })
+const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
 
 function crates(n, variant) {
   const steps = crateTrace(n, variant === 1)
@@ -99,35 +97,34 @@ function cart(time, model) {
 
 const figures = {
   crates: { title:'Watch a loop carry its total', prompt:'Predict the first crate where moving the reset inside the loop changes the total. Slide one visit at a time.',
-    controls:()=>slider('Crates visited',0,3,0)+choice('Initialization',['Once before the loop','Reset at every crate']),
-    draw:crates, key:'Bar height shows the total. The outline is carried forward; the filled part is added this visit.' },
+    controls:[slider('n','Crates visited',0,3,0), choice('mode','Initialization',['Once before the loop','Reset at every crate'])],
+    draw:s => crates(s.n, s.mode), key:'Bar height shows the total. The outline is carried forward; the filled part is added this visit.',
+    places:{ lesson:['loops-total'], parts:['running-state'] } },
   orders: {title:'Move one point through two rules', prompt:'Start at (2, y). Scaling doubles x. Shearing adds y to x. Predict where each point will land, then advance the stage. Try y = 0.',
-    controls:()=>slider('Starting y',-3,3,3)+choice('Stage',['Starting point','After first rule','After both rules']),
-    draw:orders, key:'Each dot is the current point. Both grids use the same coordinate scale.' },
+    controls:[slider('y','Starting y',-3,3,3), choice('stage','Stage',['Starting point','After first rule','After both rules'])],
+    draw:s => orders(s.y, s.stage), key:'Each dot is the current point. Both grids use the same coordinate scale.',
+    places:{ lesson:['math-compose-order'], parts:['trace-the-orders'] } },
   cart: {title:'Move a cart through a velocity graph', prompt:'At 0, 2 and 5 seconds the velocities are −2, 0 and +4 m/s. Predict which side of the start the cart ends on. Advance time, then change the assumption between samples.',
-    controls:()=>slider('Elapsed time (s)',0,5,0,0.5)+choice('Between samples',['Connect with a straight line','Hold the earlier velocity']),
-    draw:cart, key:'Dots are measured velocities. The dashed line marks the selected time. Shaded area below zero moves the cart left; area above zero moves it right.' }
+    controls:[slider('time','Elapsed time (s)',0,5,0,0.5), choice('model','Between samples',['Connect with a straight line','Hold the earlier velocity'])],
+    draw:s => cart(s.time, s.model), key:'Dots are measured velocities. The dashed line marks the selected time. Shaded area below zero moves the cart left; area above zero moves it right.',
+    places:{ lesson:['math-signed-accumulation'], parts:['choose-an-interpolation', 'physics-samples'] } },
+  ...mathFigures
 }
+
+export const figureCatalog = figures
 
 export function studyFigure(id) {
-  const f = figures[id]
-  return '<section class="study-figure" data-study-figure="'+id+'" aria-label="'+f.title+'"><h3>'+f.title+'</h3><p>'+f.prompt+
-    '</p><div class="study-controls">'+f.controls()+'</div><div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div><p class="small muted">'+f.key+'</p></section>'
+  return figureMarkup(id, figures[id])
 }
 
+const placed = kind => id => Object.entries(figures).filter(([, f]) => f.places?.[kind]?.includes(id)).map(([name]) => studyFigure(name)).join('')
+// Figures shown inside a lesson block, after its worked example.
+export const lessonFigures = placed('lesson')
+// Figures shown inside a textbook section or Physics study part.
+export const partFigures = placed('parts')
+
 export function bindStudyFigures(main) {
-  for (const panel of main.querySelectorAll('[data-study-figure]')) {
-    const range = panel.querySelector('input'), mode = panel.querySelector('select')
-    const f = figures[panel.dataset.studyFigure]
-    const draw = () => {
-      const {plot,result,detail} = f.draw(range.valueAsNumber, Number(mode.value))
-      panel.querySelector('.study-value').textContent = range.value
-      panel.querySelector('[data-study-plot]').innerHTML = plot
-      panel.querySelector('.study-readout').textContent = result
-      panel.querySelector('[data-study-detail]').innerHTML = detail ?? ''
-    }
-    range.oninput = draw
-    mode.onchange = draw
-    draw()
-  }
+  for (const panel of main.querySelectorAll('[data-study-figure]')) bindFigure(panel, figures[panel.dataset.studyFigure])
 }
+
+export { controlList }

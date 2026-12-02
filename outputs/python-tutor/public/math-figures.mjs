@@ -1,0 +1,270 @@
+// Interactive figures for the Maths strands. Models are pure and exported for tests; drawing turns
+// model output into SVG and a text equivalent. Figure definitions follow the contract in figure-kit.mjs.
+import { number, pair, path, line, label, dot, svg, arrow } from './figure-kit.mjs'
+
+const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
+const choice = (key, name, options, value = 0) => ({ type: 'select', key, name, options, value })
+const group = (legend, controls) => ({ type: 'group', legend, controls })
+const clean = n => n === 0 ? 0 : n // avoid −0 in text
+
+// ---------- Linear algebra: moves -------------------------------------------------------------
+export const moveA = [3, -2]
+export function moveTrace(b, k) {
+  const a = moveA
+  const terms = [a[0] * b[0], a[1] * b[1]]
+  return { a, b, sum: [a[0] + b[0], a[1] + b[1]], scaled: a.map(n => clean(k * n)), terms, dot: terms[0] + terms[1] }
+}
+
+function plane(extent, size, step = 1) {
+  const c = size / 2, unit = (size / 2 - 14) / extent
+  const to = ([x, y]) => [c + x * unit, c - y * unit]
+  let body = ''
+  for (let n = -extent; n <= extent; n += step) {
+    const [gx] = to([n, 0]), [, gy] = to([0, n])
+    body += line(gx, 14, gx, size - 14, n ? 'study-grid' : 'study-axis') + line(14, gy, size - 14, gy, n ? 'study-grid' : 'study-axis')
+    if (n && n % 2 === 0) body += label(gx, c + 13, number(n), 'middle', 'study-tick') + label(c - 6, gy + 4, number(n), 'end', 'study-tick')
+  }
+  return { to, body: body + label(size - 8, c - 5, 'x', 'end') + label(c + 6, 12, 'y', 'start') }
+}
+
+function moves(s) {
+  const t = moveTrace([s.bx, s.by], s.k)
+  const { to, body } = plane(8, 260)
+  const o = to([0, 0])
+  const plot = svg(260, 260, 'Move a ' + pair(t.a) + ', move b ' + pair(t.b) + ' drawn from the tip of a, their sum ' + pair(t.sum) + ', and ' + number(s.k) + ' times a ' + pair(t.scaled),
+    body + arrow(o, to(t.scaled), 'study-scaled') + arrow(o, to(t.a), 'study-first') + arrow(to(t.a), to(t.sum), 'study-second') + arrow(o, to(t.sum), 'study-vector'))
+  const sign = t.dot > 0 ? 'positive, so the moves lean the same way' : t.dot < 0 ? 'negative, so the moves lean against each other' : 'zero, so the moves are perpendicular or one of them is zero'
+  return { plot, result: 'a + b = ' + pair(t.a) + ' + ' + pair(t.b) + ' = ' + pair(t.sum) + '. ' + number(s.k) + 'a = ' + pair(t.scaled) + '. a · b = ' + number(t.terms[0]) + ' + ' + (t.terms[1] < 0 ? '(' + number(t.terms[1]) + ')' : number(t.terms[1])) + ' = ' + number(t.dot) + ', ' + sign + '.',
+    detail: '<ul class="study-legend"><li><span class="study-swatch study-first"></span>a = ' + pair(t.a) + ', from the origin</li><li><span class="study-swatch study-second"></span>b, drawn from the tip of a</li><li><span class="study-swatch study-vector"></span>a + b, from the origin</li><li><span class="study-swatch study-scaled"></span>' + number(s.k) + 'a</li></ul>' }
+}
+
+// ---------- Linear algebra: transformed grid ---------------------------------------------------
+// Adapted from contributions/2026-12-01-linear-grid/model.js. Integers in [−2, 2] keep the arithmetic exact.
+const inRange = n => Number.isInteger(n) && n >= -2 && n <= 2
+const isPair = v => Array.isArray(v) && v.length === 2 && inRange(v[0]) && inRange(v[1])
+export function transform(A, v) {
+  if (!Array.isArray(A) || A.length !== 2 || !isPair(A[0]) || !isPair(A[1]) || !isPair(v)) throw new RangeError('Expected a 2-by-2 matrix and a pair of integers in [−2, 2].')
+  return [clean(A[0][0] * v[0] + A[0][1] * v[1]), clean(A[1][0] * v[0] + A[1][1] * v[1])]
+}
+export function gridFrame(A, v) {
+  const result = transform(A, v), first = transform(A, [1, 0]), second = transform(A, [0, 1])
+  const segments = []
+  for (let k = -2; k <= 2; k++) for (const [start, end] of [[[k, -2], [k, 2]], [[-2, k], [2, k]]])
+    segments.push({ source: [start, end], image: [transform(A, start), transform(A, end)] })
+  // Both panels share one viewport derived from the whole source patch, never from the hidden result.
+  const extent = Math.max(3, 2 * (Math.abs(first[0]) + Math.abs(second[0])) + 0.8, 2 * (Math.abs(first[1]) + Math.abs(second[1])) + 0.8)
+  return { first, second, result, segments, extent, scaledFirst: first.map(n => clean(n * v[0])), scaledSecond: second.map(n => clean(n * v[1])) }
+}
+export const gridScreen = (point, extent) => [180 + point[0] * 150 / extent, 180 - point[1] * 150 / extent]
+export const gridPresets = [['Shear', [1, 1, 0, 1]], ['Quarter turn', [0, -1, 1, 0]], ['Reflect in the x-axis', [1, 0, 0, -1]], ['Collapse onto the x-axis', [1, 0, 0, 0]], ['Identity', [1, 0, 0, 1]], ['Custom', null]]
+
+function gridPanel(f, v, input, show) {
+  const to = p => gridScreen(p, f.extent), o = to([0, 0])
+  let body = line(30, 180, 330, 180, 'study-axis') + line(180, 30, 180, 330, 'study-axis')
+  const step = f.extent > 5 ? 2 : 1
+  for (let k = step; k <= Math.floor(f.extent); k += step) for (const n of [-k, k]) {
+    const [xp] = to([n, 0]), [, yp] = to([0, n])
+    body += line(xp, 176, xp, 184, 'study-axis') + line(176, yp, 184, yp, 'study-axis') + label(xp, 199, number(n), 'middle', 'study-tick study-big') + label(170, yp + 5, number(n), 'end', 'study-tick study-big')
+  }
+  body += label(338, 185, 'x', 'start', 'study-big') + label(186, 24, 'y', 'start', 'study-big')
+  for (const seg of f.segments) {
+    const [p, q] = (input ? seg.source : seg.image).map(to)
+    body += p[0] === q[0] && p[1] === q[1] ? dot(p[0], p[1], 'study-gridpoint', 2) : line(p[0], p[1], q[0], q[1], 'study-mesh')
+  }
+  if (input || show) body += arrow(o, to(input ? v : f.result), 'study-vector')
+  body += arrow(o, to(input ? [1, 0] : f.first), 'study-first') + arrow(o, to(input ? [0, 1] : f.second), 'study-second')
+  return body
+}
+
+function grid(s) {
+  const A = [[s.a, s.b], [s.c, s.d]], v = [s.x, s.y], f = gridFrame(A, v)
+  const name = (input, text) => '<figure><figcaption>' + (input ? 'Input grid' : 'After the matrix') + '</figcaption>' + svg(360, 360, text, gridPanel(f, v, input, s.revealed)) + '</figure>'
+  const plot = '<div class="study-pair">' +
+    name(true, 'Input: e₁ = (1, 0), e₂ = (0, 1), v = ' + pair(v)) +
+    name(false, 'Output: Ae₁ = ' + pair(f.first) + ', Ae₂ = ' + pair(f.second) + (s.revealed ? ', Av = ' + pair(f.result) : ', Av hidden until you reveal it')) + '</div>'
+  const columns = 'Rows ' + pair(A[0]) + ' and ' + pair(A[1]) + ' send e₁ to ' + pair(f.first) + ' and e₂ to ' + pair(f.second) + '.'
+  if (!s.revealed) return { plot, result: columns + ' Predict where v = ' + pair(v) + ' lands, then reveal.' }
+  const guess = s.prediction, agrees = guess.every((n, i) => n === f.result[i])
+  return { plot, result: columns + ' Av = ' + number(v[0]) + ' × ' + pair(f.first) + ' + ' + number(v[1]) + ' × ' + pair(f.second) + ' = ' + pair(f.scaledFirst) + ' + ' + pair(f.scaledSecond) + ' = ' + pair(f.result) + '.',
+    detail: '<p>Your prediction ' + pair(guess) + (agrees ? ' matches.' : ' differs. Compare it with the two weighted columns above.') + ' Changing any control hides the answer again.</p>' }
+}
+
+function gridChange(key, values) {
+  const next = { ...values }
+  if (key === 'preset') {
+    const preset = gridPresets[values.preset][1]
+    if (preset) [next.a, next.b, next.c, next.d] = preset
+  } else if ('abcd'.includes(key)) {
+    const found = gridPresets.findIndex(([, m]) => m && m.every((n, i) => n === [values.a, values.b, values.c, values.d][i]))
+    next.preset = found < 0 ? gridPresets.length - 1 : found
+  }
+  return next
+}
+
+// ---------- Calculus: chords and secants on s(t) = t² -----------------------------------------
+export const position = t => t * t
+export function chordTrace(start, end) {
+  const rise = position(end) - position(start), run = end - start
+  return { start, end, rise, run, rate: run === 0 ? null : rise / run }
+}
+export function secantTrace(h, side) {
+  const t = side ? 2 - h : 2 + h
+  const slope = (position(t) - position(2)) / (t - 2)
+  return { t, slope, error: slope - 4 }
+}
+const tx = t => 46 + 62 * t, sy = s => 196 - 10 * s
+function axes() {
+  return line(46, 18, 46, 196, 'study-axis') + line(46, 196, 314, 196, 'study-axis') +
+    [0, 1, 2, 3, 4].map(t => line(tx(t), 196, tx(t), 201, 'study-axis') + label(tx(t), 213, t)).join('') +
+    [0, 4, 8, 12, 16].map(s => line(41, sy(s), 46, sy(s), 'study-axis') + label(37, sy(s) + 4, s, 'end')).join('') +
+    label(312, 226, 'Time t (s)', 'end') + label(8, 12, 'Position s (m)', 'start')
+}
+const curve = () => path(Array.from({ length: 43 }, (_, i) => [tx(i / 10), sy(position(i / 10))]), 'study-curve')
+// The visible part of a line through (t0, s0) with slope m, clipped to 0 ≤ t ≤ 4.3 and −1 ≤ s ≤ 17.5.
+function slopeLine(t0, s0, m, cls) {
+  const ts = [0, 4.3]
+  if (m) ts.push(t0 + (-1 - s0) / m, t0 + (17.5 - s0) / m)
+  const inside = ts.filter(t => t >= 0 && t <= 4.3 && s0 + m * (t - t0) >= -1.0001 && s0 + m * (t - t0) <= 17.5001).sort((a, b) => a - b)
+  const [a, b] = [inside[0], inside.at(-1)]
+  return line(tx(a), sy(s0 + m * (a - t0)), tx(b), sy(s0 + m * (b - t0)), cls)
+}
+
+function chord(s) {
+  const c = chordTrace(s.start, s.end)
+  const [a, b] = [c.start, c.end], body = axes() + curve() +
+    (c.run ? line(tx(a), sy(position(a)), tx(b), sy(position(a)), 'study-leg') + line(tx(b), sy(position(a)), tx(b), sy(position(b)), 'study-leg') +
+      line(tx(a), sy(position(a)), tx(b), sy(position(b)), 'study-rule') : '') + dot(tx(a), sy(position(a))) + dot(tx(b), sy(position(b)))
+  const result = c.run === 0 ? 'Both readings are at ' + number(a) + ' s. The duration is zero, so there is no average velocity to compute.' :
+    'From ' + number(a) + ' s to ' + number(b) + ' s the position changes from ' + number(position(a)) + ' m to ' + number(position(b)) + ' m. Rise ' + number(c.rise) + ' m ÷ run ' + number(c.run) + ' s = ' + number(c.rate) + ' m/s.'
+  return { plot: svg(320, 230, 'Position graph s = t squared with a chord from ' + number(a) + ' s to ' + number(b) + ' s', body), result,
+    detail: c.run < 0 ? '<p class="small">The end is earlier than the start. Both differences change sign, so the rate is unchanged.</p>' : '' }
+}
+
+function secant(s) {
+  const r = secantTrace(s.h, s.side), p = [2, 4], q = [r.t, position(r.t)]
+  const body = axes() + curve() + slopeLine(2, 4, 4, 'study-tangent') + slopeLine(2, 4, r.slope, 'study-rule') + dot(tx(p[0]), sy(p[1])) + dot(tx(q[0]), sy(q[1]))
+  return { plot: svg(320, 230, 'Secant through t = 2 and t = ' + number(r.t) + ' with slope ' + number(r.slope) + ', beside the tangent of slope 4', body),
+    result: 'Second point at t = ' + number(r.t) + ' s. Secant slope = (' + number(q[1]) + ' − 4) ÷ (' + number(r.t) + ' − 2) = ' + number(r.slope) + ' m/s, which is ' + number(Math.abs(r.error)) + (r.error > 0 ? ' m/s above' : ' m/s below') + ' the limiting rate 4 m/s.' }
+}
+
+// ---------- Discrete: truth tables as regions --------------------------------------------------
+export const expressions = [
+  ['p and q', (p, q) => p && q], ['p or q', (p, q) => p || q], ['not (p and q)', (p, q) => !(p && q)], ['(not p) or (not q)', (p, q) => !p || !q],
+  ['not (p or q)', (p, q) => !(p || q)], ['(not p) and (not q)', (p, q) => !p && !q], ['if p then q', (p, q) => !p || q], ['p and not q', (p, q) => p && !q]
+]
+export const logicRows = (left, right) => [[false, false], [false, true], [true, false], [true, true]].map(([p, q]) =>
+  ({ p, q, left: expressions[left][1](p, q), right: expressions[right][1](p, q) }))
+// Region paths for circles p (centre 95, 80) and q (centre 155, 80), radius 50, meeting at (125, 40) and (125, 120).
+const regions = {
+  'false,false': 'M8,8H242V152H8Z M125,40 A50,50 0 1,0 125,120 A50,50 0 1,0 125,40Z',
+  'false,true': 'M125,40 A50,50 0 1,1 125,120 A50,50 0 0,0 125,40Z',
+  'true,false': 'M125,40 A50,50 0 1,0 125,120 A50,50 0 0,1 125,40Z',
+  'true,true': 'M125,40 A50,50 0 0,1 125,120 A50,50 0 0,1 125,40Z'
+}
+const tf = b => b ? 'True' : 'False'
+function logic(s) {
+  const rows = logicRows(s.left, s.right)
+  const panel = (index, key) => {
+    const shaded = rows.filter(r => r[key]).map(r => '<path class="study-region" fill-rule="evenodd" d="' + regions[r.p + ',' + r.q] + '"/>').join('')
+    const where = rows.filter(r => r[key]).map(r => 'p ' + tf(r.p).toLowerCase() + ', q ' + tf(r.q).toLowerCase())
+    return '<figure><figcaption>' + expressions[index][0] + '</figcaption>' + svg(250, 160, expressions[index][0] + ' is true where ' + (where.length ? where.join('; ') : 'nowhere'),
+      shaded + '<rect class="study-frame" x="8" y="8" width="234" height="144"/><circle class="study-set" cx="95" cy="80" r="50"/><circle class="study-set" cx="155" cy="80" r="50"/>' +
+      label(30, 28, 'p') + label(220, 28, 'q')) + '</figure>'
+  }
+  const differ = rows.filter(r => r.left !== r.right)
+  const table = '<div class="table-scroll" role="region" aria-label="Truth table for both expressions" tabindex="0"><table><thead><tr><th scope="col">p</th><th scope="col">q</th><th scope="col">' + expressions[s.left][0] + '</th><th scope="col">' + expressions[s.right][0] + '</th></tr></thead><tbody>' +
+    rows.map(r => '<tr' + (r.left !== r.right ? ' class="study-mismatch"' : '') + '><th scope="row">' + tf(r.p) + '</th><td>' + tf(r.q) + '</td><td>' + tf(r.left) + '</td><td>' + tf(r.right) + (r.left !== r.right ? ' ≠' : '') + '</td></tr>').join('') + '</tbody></table></div>'
+  return { plot: '<div class="study-pair">' + panel(s.left, 'left') + panel(s.right, 'right') + '</div>',
+    result: differ.length ? 'Not equivalent. They disagree when ' + differ.map(r => 'p is ' + tf(r.p).toLowerCase() + ' and q is ' + tf(r.q).toLowerCase()).join(', and when ') + '.' : 'Equivalent. The shaded regions match, so the columns agree on all four rows.',
+    detail: table }
+}
+
+// ---------- Discrete: halving search window ----------------------------------------------------
+export const searchItems = [3, 8, 12, 15, 21, 30, 42]
+export function searchTrace(items, target) {
+  let lo = 0, hi = items.length
+  const passes = [{ lo, hi }]
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1, smaller = items[mid] < target
+    if (smaller) lo = mid + 1; else hi = mid
+    passes.at(-1).mid = mid
+    passes.at(-1).smaller = smaller
+    passes.push({ lo, hi })
+  }
+  return passes
+}
+function search(s) {
+  const passes = searchTrace(searchItems, s.target), shown = Math.min(s.pass, passes.length - 1), state = passes[shown]
+  const cells = searchItems.map((item, i) => {
+    const x = 14 + i * 44, zone = i < state.lo ? 'study-below' : i >= state.hi ? 'study-above' : 'study-open'
+    return '<rect class="' + zone + (i === state.mid && state.hi > state.lo ? ' study-probe' : '') + '" x="' + x + '" y="34" width="40" height="40" rx="4"/>' +
+      label(x + 20, 59, item) + label(x + 20, 92, i, 'middle', 'study-tick')
+  }).join('')
+  const marker = (i, text, y) => { const x = 14 + i * 44 - 2; return line(x, 26, x, 80, 'study-now') + label(x, y, text) }
+  const body = cells + marker(state.lo, 'lo', 18) + (state.hi !== state.lo ? marker(state.hi, 'hi', 18) : '') + label(14, 118, 'Position', 'start', 'study-tick')
+  const head = shown === 0 ? 'Before the first pass: lo = 0 and hi = 7. Both known regions are empty.' : 'After pass ' + shown + ': lo = ' + state.lo + ' and hi = ' + state.hi + '.'
+  const next = state.lo < state.hi ? ' Next probe: items[' + state.mid + '] = ' + searchItems[state.mid] + (state.smaller ? ' < ' : ' ≥ ') + s.target + ', so ' + (state.smaller ? 'lo becomes ' + (state.mid + 1) : 'hi becomes ' + state.mid) + '.' :
+    ' The window is empty, so the loop stops. Position ' + state.lo + (state.lo < searchItems.length ? ' holds the first item at least ' + s.target + '.' : ' is the length of the list: no item is at least ' + s.target + '.')
+  return { plot: svg(330, 126, 'Sorted list with the search window from ' + state.lo + ' to ' + state.hi, body),
+    result: head + ' Every item before lo is smaller than ' + s.target + '; every item from hi onward is at least ' + s.target + '.' + next,
+    detail: s.pass > shown ? '<p class="small">This search finished after ' + (passes.length - 1) + ' passes, so later passes show the final window.</p>' : '' }
+}
+
+// ---------- Discrete: parity machine -----------------------------------------------------------
+export const parityInputs = ['1011', '0110', '1101', '0000', '1111']
+export function parityTrace(bits) {
+  const states = ['even']
+  for (const bit of bits) states.push(bit === '1' ? (states.at(-1) === 'even' ? 'odd' : 'even') : states.at(-1))
+  return states
+}
+function machine(s) {
+  const bits = parityInputs[s.input], states = parityTrace(bits), read = s.read, state = states[read], used = read ? bits[read - 1] : null, from = read ? states[read - 1] : null
+  const node = (name, x) => '<circle class="study-state' + (state === name ? ' study-current' : '') + '" cx="' + x + '" cy="74" r="30"/>' +
+    (name === 'even' ? '<circle class="study-state-ring" cx="' + x + '" cy="74" r="24"/>' : '') + label(x, 79, name)
+  const hot = (f, b) => used === b && from === f ? ' study-used' : ''
+  const body = '<path class="study-edge' + hot('even', '1') + '" d="M108,56 Q165,18 222,56"/><polygon class="study-head' + hot('even', '1') + '" points="222,56 210,52 215,61"/>' + label(165, 30, '1') +
+    '<path class="study-edge' + hot('odd', '1') + '" d="M222,92 Q165,130 108,92"/><polygon class="study-head' + hot('odd', '1') + '" points="108,92 120,96 115,87"/>' + label(165, 128, '1') +
+    '<path class="study-edge' + hot('even', '0') + '" d="M64,52 C40,6 116,6 92,52"/><polygon class="study-head' + hot('even', '0') + '" points="92,52 85,43 95,42"/>' + label(78, 14, '0') +
+    '<path class="study-edge' + hot('odd', '0') + '" d="M238,52 C214,6 290,6 266,52"/><polygon class="study-head' + hot('odd', '0') + '" points="266,52 259,43 269,42"/>' + label(252, 14, '0') +
+    node('even', 78) + node('odd', 252) + label(78, 120, 'start, accept', 'middle', 'study-tick') +
+    [...bits].map((b, i) => '<rect class="' + (i < read ? 'study-below' : 'study-open') + (i === read - 1 ? ' study-probe' : '') + '" x="' + (105 + i * 32) + '" y="146" width="28" height="28" rx="3"/>' + label(119 + i * 32, 165, b)).join('') +
+    label(100, 165, 'Input', 'end', 'study-tick')
+  const result = read === 0 ? 'Start in even before reading ' + bits + '.' :
+    'Read symbol ' + read + ' (' + used + '): step["' + from + '"]["' + used + '"] = ' + state + '.' + (read === bits.length ? ' Input finished in ' + state + ', so it is ' + (state === 'even' ? 'accepted.' : 'rejected.') : '')
+  return { plot: svg(330, 184, 'Parity machine in state ' + state + ' after reading ' + read + ' of ' + bits.length + ' symbols', body), result,
+    detail: '<p class="small">States so far: ' + states.slice(0, read + 1).join(' → ') + '.</p>' }
+}
+
+export const mathFigures = {
+  moves: { title: 'Add and scale two moves', prompt: 'Move a is fixed at (3, −2). Before changing b, predict the sum and the sign of the dot product. Find a nonzero b that makes the dot product zero.',
+    controls: [group('Move b', [slider('bx', 'Horizontal', -4, 4, -1), slider('by', 'Vertical', -4, 4, 4)]), slider('k', 'Scale a by', -2, 2, -2)],
+    draw: moves, key: 'Move b starts at the tip of a, so the sum arrow joins the origin to where the route ends. Both axes use the same scale.',
+    places: { lesson: ['math-vector-arithmetic'], parts: ['add-and-scale'] } },
+  grid: { title: 'Where the unit arrows go', prompt: 'A matrix moves the whole grid. Its first column is where e₁ = (1, 0) lands and its second column is where e₂ = (0, 1) lands. Predict where v lands, then reveal. Then change one column and find an input that is unaffected.',
+    controls: [choice('preset', 'Starting rule', gridPresets.map(([n]) => n)),
+      group('Matrix rows', [slider('a', 'Row 1, column 1', -2, 2, 1), slider('b', 'Row 1, column 2', -2, 2, 1), slider('c', 'Row 2, column 1', -2, 2, 0), slider('d', 'Row 2, column 2', -2, 2, 1)]),
+      group('Input v', [slider('x', 'x', -2, 2, 1), slider('y', 'y', -2, 2, 2)])],
+    predict: { fields: [{ key: 'px', name: 'Predicted x', min: -8, max: 8 }, { key: 'py', name: 'Predicted y', min: -8, max: 8 }], button: 'Reveal the output' },
+    change: gridChange, draw: grid, key: 'Solid arrow: e₁ and its image. Dashed arrow: e₂ and its image. Heavy arrow: v. Both panels share one scale; only the patch −2 ≤ x, y ≤ 2 is drawn.',
+    places: { lesson: ['math-matrix-rows'], parts: ['row-column-views'] } },
+  chord: { title: 'Read an average rate from a chord', prompt: 'The cart follows s = t². Pick two readings. Predict the rise, the run and their ratio before moving the second reading. Compare two intervals of the same length.',
+    controls: [slider('start', 'First reading (s)', 0, 4, 1, 0.5), slider('end', 'Second reading (s)', 0, 4, 3, 0.5)],
+    draw: chord, key: 'The curve is the position rule. The straight chord joins the two readings; its steepness is the average velocity. Dotted legs show the run and rise.',
+    places: { lesson: ['math-average-rate'], parts: ['average-velocity'] } },
+  secant: { title: 'Shrink a secant towards the tangent', prompt: 'Both lines pass through (2, 4). The dashed line has slope 4, the limiting rate. Predict how far the secant slope sits from 4 for each width, and from which side.',
+    controls: [slider('h', 'Width h (s)', 0.125, 2, 1, 0.125), choice('side', 'Second point', ['Right of 2 (2 + h)', 'Left of 2 (2 − h)'])],
+    draw: secant, key: 'Solid line: the secant through both dots. Dashed line: slope 4 at t = 2. On the right the secant is steeper by h; on the left it is shallower by h.',
+    places: { lesson: ['math-secant-refinement'], parts: ['secant-and-tangent'] } },
+  logic: { title: 'Compare two expressions as regions', prompt: 'Each circle holds the cases where its proposition is true. Predict whether the shaded regions will match, then choose a tempting mistake and find the rows where it fails.',
+    controls: [choice('left', 'Left expression', expressions.map(([n]) => n), 2), choice('right', 'Right expression', expressions.map(([n]) => n), 3)],
+    draw: logic, key: 'Shading marks every case where the expression is true. Each of the four regions is one row of the truth table; rows marked ≠ disagree.',
+    places: { lesson: ['math-logic-truth-tables'], parts: ['equivalence'] } },
+  window: { title: 'Watch the search window keep its invariant', prompt: 'Before advancing, predict lo and hi after the next pass. Try a target that is in the list, one between items, and one larger than every item.',
+    controls: [slider('target', 'Target', 0, 45, 21), slider('pass', 'Passes completed', 0, 3, 0)],
+    draw: search, key: 'Filled cells before lo are known to be smaller than the target. Dashed cells from hi onward are known to be at least the target. Open cells are undecided; the outlined cell is the next probe.',
+    places: { lesson: ['math-loop-invariant'], parts: ['search-window'] } },
+  parity: { title: 'Run the parity machine one symbol at a time', prompt: 'Predict the state after each symbol before advancing. Which inputs end in the accepting state?',
+    controls: [choice('input', 'Input', parityInputs), slider('read', 'Symbols read', 0, 4, 0)],
+    draw: machine, key: 'The highlighted circle is the current state. The double circle marks the accepting state. The last transition used is drawn heavier.',
+    places: { lesson: ['math-state-machine'], parts: ['run-the-machine'] } }
+}

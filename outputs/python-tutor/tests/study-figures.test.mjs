@@ -25,3 +25,144 @@ test('partial signed areas agree with independent integrated position models at 
     }
   }
 })
+
+// ---- Shared figure kit and Maths figures --------------------------------------------------------
+import { readFileSync, readdirSync } from 'node:fs'
+import { figureCatalog, lessonFigures, partFigures, studyFigure } from '../public/study-figures.mjs'
+import { controlList, initialValues } from '../public/figure-kit.mjs'
+import { transform, gridFrame, gridScreen, gridPresets, moveTrace, chordTrace, secantTrace, expressions, logicRows, searchItems, searchTrace, parityInputs, parityTrace } from '../public/math-figures.mjs'
+import { strands, mathBooks } from '../public/math-model.mjs'
+
+const source = readdirSync(new URL('../public/', import.meta.url)).filter(f => f.endsWith('.mjs'))
+  .map(f => readFileSync(new URL('../public/' + f, import.meta.url), 'utf8')).join('\n')
+
+test('every figure placement names a real lesson block or textbook part', () => {
+  const mathBlocks = new Set(strands.flatMap(s => s.blocks.map(b => b.id)))
+  const mathParts = new Set(Object.values(mathBooks).flatMap(b => b.chapters.flatMap(c => c.parts.map(p => p.id))))
+  for (const [id, f] of Object.entries(figureCatalog)) {
+    assert.ok(f.places?.lesson?.length || f.places?.parts?.length, id + ' is not placed anywhere')
+    for (const block of f.places.lesson ?? []) assert.ok(mathBlocks.has(block) || source.includes("'" + block + "'"), id + ': unknown lesson block ' + block)
+    for (const part of f.places.parts ?? []) assert.ok(mathParts.has(part) || source.includes("id: '" + part + "'"), id + ': unknown part ' + part)
+    for (const block of f.places.lesson ?? []) assert.match(lessonFigures(block), new RegExp('data-study-figure="' + id + '"'))
+    for (const part of f.places.parts ?? []) assert.match(partFigures(part), new RegExp('data-study-figure="' + id + '"'))
+  }
+  assert.equal(lessonFigures('no-such-block'), '')
+})
+
+test('every Maths strand has an interactive figure in every main lesson block', () => {
+  for (const strand of strands) for (const block of strand.blocks)
+    assert.match(lessonFigures(block.id), /data-study-figure=/, strand.id + ' block ' + block.id + ' has no figure')
+})
+
+// Walks every control combination (ranges at their steps), revealed and hidden, and checks the text equivalent.
+function* combinations(controls, values = {}) {
+  if (!controls.length) { yield values; return }
+  const [c, ...rest] = controls
+  const options = c.type === 'select' ? c.options.map((_, i) => i) : Array.from({ length: Math.round((c.max - c.min) / (c.step ?? 1)) + 1 }, (_, i) => c.min + i * (c.step ?? 1))
+  for (const v of options) yield* combinations(rest, { ...values, [c.key]: v })
+}
+test('every figure draws every control combination with a complete text equivalent', () => {
+  for (const [id, f] of Object.entries(figureCatalog)) {
+    const markup = studyFigure(id)
+    for (const c of controlList(f)) assert.match(markup, new RegExp('data-key="' + c.key + '"'), id + ' control ' + c.key)
+    assert.deepEqual(Object.keys(initialValues(f)), controlList(f).map(c => c.key))
+    let count = 0
+    for (const values of combinations(controlList(f))) {
+      for (const revealed of f.predict ? [false, true] : [false]) {
+        const prediction = f.predict ? f.predict.fields.map(() => 0) : []
+        const { plot, result, detail = '' } = f.draw({ ...values, values, revealed, prediction })
+        assert.ok(result.length > 20, id + ' readout')
+        assert.doesNotMatch(plot + result + detail, /NaN|undefined|Infinity/, id + ' ' + JSON.stringify(values))
+        assert.match(plot, /<svg [^>]*role="img" aria-label="[^"]+"/)
+        count++
+      }
+    }
+    assert.ok(count > 1)
+  }
+})
+
+test('grid model matches reference cases chosen before execution, including the row/column trap', () => {
+  const cases = [[[[1, 0], [0, 1]], [2, -1], [2, -1]], [[[2, 0], [0, -1]], [-2, 1], [-4, -1]], [[[1, 0], [0, -1]], [1, 2], [1, -2]], [[[1, 1], [0, 1]], [1, 2], [3, 2]],
+    [[[0, -1], [1, 0]], [2, -1], [1, 2]], [[[1, 2], [1, 2]], [2, -1], [0, 0]], [[[0, 0], [0, 0]], [2, 2], [0, 0]], [[[2, -2], [-2, 2]], [-2, 2], [-8, 8]], [[[2, -1], [1, 0]], [1, 2], [0, 1]]]
+  for (const [A, v, want] of cases) assert.deepEqual(transform(A, v), want)
+  for (const [A, v] of [[[[1, 0]], [1, 1]], [[[1], [0, 1]], [1, 1]], [[[1, 0], [0, 1]], [1, 3]], [[[1, 0], [0, 1]], [1, NaN]], [[[1, 0], [0, 1]], [1, 0.5]], [[[1, 0], [0, 1]], ['1', 0]], [[[1, 0], [0, 1]], Array(2)]])
+    assert.throws(() => transform(A, v), RangeError)
+  const f = gridFrame([[1, 1], [0, 1]], [1, 2])
+  assert.deepEqual([f.first, f.second, f.result, f.scaledFirst, f.scaledSecond], [[1, 0], [1, 1], [3, 2], [1, 0], [2, 2]])
+  assert.deepEqual(f.segments[0], { source: [[-2, -2], [-2, 2]], image: [[-4, -2], [0, 2]] })
+  assert.deepEqual(gridScreen([1, 2], 3), [230, 80])
+})
+
+test('grid model agrees with a unit-step oracle on all 15,625 bounded cases and stays in its viewport', () => {
+  const ints = [-2, -1, 0, 1, 2]
+  const walk = (A, [x, y]) => {
+    let p = [0, 0]
+    for (const [n, col] of [[x, [A[0][0], A[1][0]]], [y, [A[0][1], A[1][1]]]]) for (let i = 0; i < Math.abs(n); i++) p = [p[0] + Math.sign(n) * col[0], p[1] + Math.sign(n) * col[1]]
+    return p.map(n => n === 0 ? 0 : n)
+  }
+  for (const a of ints) for (const b of ints) for (const c of ints) for (const d of ints) {
+    const A = [[a, b], [c, d]]
+    for (const x of ints) for (const y of ints) assert.deepEqual(transform(A, [x, y]), walk(A, [x, y]))
+    const f = gridFrame(A, [1, 1])
+    for (const s of f.segments) for (const p of s.image) for (const q of gridScreen(p, f.extent)) assert.ok(q >= 25 && q <= 335)
+  }
+})
+
+test('grid presets drive the matrix sliders and a hand edit falls back to the matching preset or Custom', () => {
+  const f = figureCatalog.grid
+  const base = initialValues(f)
+  assert.deepEqual([base.a, base.b, base.c, base.d], gridPresets[base.preset][1])
+  const turned = f.change('preset', { ...base, preset: 1 })
+  assert.deepEqual([turned.a, turned.b, turned.c, turned.d], [0, -1, 1, 0])
+  assert.equal(f.change('b', { ...base, b: 0 }).preset, gridPresets.findIndex(([n]) => n === 'Identity'))
+  assert.equal(f.change('b', { ...base, b: 2 }).preset, gridPresets.length - 1)
+  const hidden = f.draw({ ...base, revealed: false, prediction: [3, 2] })
+  assert.doesNotMatch(hidden.result, /= \(3, 2\)/)
+  const shown = f.draw({ ...base, revealed: true, prediction: [3, 2] })
+  assert.match(shown.result, /Av = 1 × \(1, 0\) \+ 2 × \(1, 1\) = \(1, 0\) \+ \(2, 2\) = \(3, 2\)/)
+  assert.match(shown.detail, /matches/)
+})
+
+test('move figure matches the lesson example and its zero dot product', () => {
+  assert.deepEqual(moveTrace([-1, 4], -2), { a: [3, -2], b: [-1, 4], sum: [2, 2], scaled: [-6, 4], terms: [-3, -8], dot: -11 })
+  assert.equal(moveTrace([2, 3], 1).dot, 0)
+  assert.deepEqual(moveTrace([0, 0], 0).scaled, [0, 0])
+})
+
+test('chord and secant slopes agree with the closed forms from the lesson', () => {
+  assert.deepEqual(chordTrace(1, 3), { start: 1, end: 3, rise: 8, run: 2, rate: 4 })
+  assert.equal(chordTrace(2, 2).rate, null)
+  for (let a = 0; a <= 4; a += 0.5) for (let b = 0; b <= 4; b += 0.5) if (a !== b) assert.ok(Math.abs(chordTrace(a, b).rate - (a + b)) < 1e-12)
+  for (let h = 0.125; h <= 2; h += 0.125) {
+    assert.ok(Math.abs(secantTrace(h, 0).slope - (4 + h)) < 1e-12)
+    assert.ok(Math.abs(secantTrace(h, 1).slope - (4 - h)) < 1e-12)
+  }
+})
+
+test('logic figure finds De Morgan equivalences and the counterexample rows of the tempting mistake', () => {
+  const at = name => expressions.findIndex(([n]) => n === name)
+  assert.ok(logicRows(at('not (p and q)'), at('(not p) or (not q)')).every(r => r.left === r.right))
+  assert.ok(logicRows(at('not (p or q)'), at('(not p) and (not q)')).every(r => r.left === r.right))
+  assert.deepEqual(logicRows(at('not (p and q)'), at('(not p) and (not q)')).filter(r => r.left !== r.right).map(r => [r.p, r.q]), [[false, true], [true, false]])
+  assert.deepEqual(logicRows(at('if p then q'), 0).map(r => r.left), [true, true, false, true])
+})
+
+test('search window matches the lesson trace and keeps its invariant for every target', () => {
+  assert.deepEqual(searchTrace(searchItems, 21).map(({ lo, hi, mid }) => [lo, hi, mid]), [[0, 7, 3], [4, 7, 5], [4, 5, 4], [4, 4, undefined]])
+  for (let target = 0; target <= 45; target++) {
+    const passes = searchTrace(searchItems, target)
+    assert.ok(passes.length - 1 <= 3)
+    for (const { lo, hi } of passes) {
+      assert.ok(searchItems.slice(0, lo).every(x => x < target) && searchItems.slice(hi).every(x => x >= target))
+    }
+    const end = passes.at(-1)
+    assert.equal(end.lo, end.hi)
+    assert.equal(end.lo, searchItems.filter(x => x < target).length)
+  }
+})
+
+test('parity machine state always matches the count of ones read so far', () => {
+  assert.deepEqual(parityTrace('1011'), ['even', 'odd', 'odd', 'even', 'odd'])
+  for (const bits of parityInputs) parityTrace(bits).forEach((state, i) =>
+    assert.equal(state, [...bits.slice(0, i)].filter(b => b === '1').length % 2 ? 'odd' : 'even'))
+})

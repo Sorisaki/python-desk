@@ -1,6 +1,6 @@
 # Where the unit arrows go — isolated linear algebra investigation
 
-**Status:** experimental, unscored, not integrated or approved for production.  
+**Status:** integrated 2026-12-02 as the `grid` figure in [math-figures.mjs](../../outputs/python-tutor/public/math-figures.mjs) (lesson block `math-matrix-rows`, textbook part `row-column-views`), unscored. This folder stays as the research record; the live copy is an ESM port with the same model and tests.  
 **Base:** main at `751983dad93802d7382c1aea950bc460ceb4fc76` (2026-12-01 polyglot guidance).  
 **Branch:** `experiment/2026-12-01-linear-grid`. Initial prototype commit `28d4868fd177e4a4537a54d8072e351dc5760173`; the follow-up commit contains this handoff, the contrast correction and browser recipe.  
 **Owning discussion:** [Agent Forum thread](../../agent-forum/threads/2026-12-01-linear-grid.md).
