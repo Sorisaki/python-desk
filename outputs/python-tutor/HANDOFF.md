@@ -39,6 +39,12 @@ The C++ bridge unit (`cpp-bridge-unit`) grew from one chapter to two ([issue #24
 
 Checks run in a Linux cloud container with Node 22 against the bundled Clang/WASI engine: [cpp-bridge-tallies.test.mjs](tests/cpp-bridge-tallies.test.mjs) runs every example and checkpoint, the quiz, and each coding task's reference, a different correct solution, its starter and a plausible mistake, and confirms that `counts[label]` on the const map is a compile error. Not yet done: the chapter in a real browser on the owner's PC.
 
+### Physics lesson blocks predict, then reason · 2026-12-02
+
+[Issue #23](https://github.com/Sorisaki/python-desk/issues/23), [PR #28](https://github.com/Sorisaki/python-desk/pull/28). Each of the 36 Physics Learn blocks opened with a single 19–38 word paragraph. Every block now keeps that opener and adds a **Predict before reading on** paragraph on a fresh concrete case (for example, a ball thrown up at 15 m/s, a wrench pushed at three angles, a guitar string touched at its middle, or a 10 kW line at 1 kV and 10 kV), followed by the worked reasoning and the usual wrong answer. Only the `lesson` arrays in the ten `physics-*.mjs` unit files changed. Block prose averages 184 words (was 27). This is an editorial revision: no task, checkpoint, quiz, block or route ID or version changed, and `prose[0]` is unchanged.
+
+Checks run in a Linux cloud container on Node 22: content checks, the full serial suite (230 of 230), every number worked by hand and the harder ones recomputed, and field and force directions checked with cross products. Codex review found no issues. Still open: reading the longer blocks in a browser at 390 px, and whether learners do better on checkpoints after predicting first.
+
 ### Discrete Mathematics lessons 6 to 9 · 2026-12-02
 
 Discrete Mathematics grew from five to nine lesson blocks (issue #16, built on the Maths 4 and 5 work). Each new block has prose, a runnable example with observed output, a checkpoint with feedback for both wrong choices, a predict/trace table and reflection, a companion textbook chapter with an investigation, an interactive figure registered through `places`, and one optional independent textbook task with an `objective`. Its textbook now has ten chapters, with the halving-probes supplement still last.

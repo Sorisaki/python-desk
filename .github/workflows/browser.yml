@@ -1,0 +1,73 @@
+# Automated browser checks (Playwright, headless Chromium). They replace the
+# by-hand Edge passes: smoke, Map/Index parity (packet R05), Practice grading,
+# the Discrete Maths figures, phone width and both themes, with screenshots.
+# See browser-tests/README.md.
+name: Browser
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      app_ref:
+        description: Branch, tag or SHA of the app to test (the tests come from the branch you run this on). Empty tests that same branch.
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}-${{ inputs.app_ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  chromium:
+    name: Browser checks (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the app under test
+        if: inputs.app_ref != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.app_ref }}
+          path: app-under-test
+          sparse-checkout: outputs/python-tutor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: browser-tests/package-lock.json
+      - name: Install the test runner
+        working-directory: browser-tests
+        run: npm ci --no-audit --no-fund
+      - name: Cache the Chromium download
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('browser-tests/package-lock.json') }}
+      - name: Install Chromium
+        working-directory: browser-tests
+        run: |
+          if [ "${{ steps.browsers.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
+      - name: Run browser checks
+        working-directory: browser-tests
+        env:
+          APP_DIR: ${{ inputs.app_ref != '' && '../app-under-test/outputs/python-tutor' || '' }}
+        run: |
+          if [ -z "$APP_DIR" ]; then unset APP_DIR; fi
+          npx playwright test
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            browser-tests/screens/
+            browser-tests/playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
