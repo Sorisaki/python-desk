@@ -13,6 +13,9 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
 .atlas-position-star { color: var(--accent); font-size: 1.22rem; line-height: 1.1; }
 .atlas-position-links { display: flex; flex-wrap: wrap; gap: .15rem .8rem; margin-top: .16rem; font-size: .86rem; }
 .atlas-resume::after, .atlas-study-link::after { content: ' ↗'; }
+/* A saved lesson makes Resume the page's primary action (V12). */
+.atlas-position-links .atlas-resume.button { min-height: 2.75rem; margin: .3rem .35rem .1rem 0; padding-inline: 1rem; }
+.atlas-position-links:has(.atlas-resume.button) { align-items: center; }
 
 .atlas-shell {
   color-scheme: dark; --atlas-base: #101b27; --atlas-deep: #0d1620; --atlas-panel: #172330;
@@ -118,13 +121,13 @@ a.orrery-planet:is([data-located], [data-arrived], [data-pressed]) > .atlas-reti
 .atlas-compass { position: absolute; inset: auto .9rem .62rem auto; color: #94a9b9; font-size: 1.25rem; pointer-events: none; }
 .atlas-filter-count { margin: 0; padding: .35rem .95rem; background: #182633; border-top: 1px solid var(--atlas-line); color: var(--atlas-muted); font-size: .81rem; }
 .atlas-key { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem .8rem; padding: .55rem .8rem; border-top: 1px solid var(--atlas-line); }
-.atlas-chart-caption { color: var(--atlas-muted); font-size: .75rem; }
+.atlas-chart-caption { color: var(--atlas-muted); font-size: .875rem; }
 .atlas-touch-help { display: none; }
-.atlas-node-key { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: .25rem .9rem; color: var(--atlas-muted); font-size: .75rem; }
+.atlas-node-key { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: .25rem .9rem; color: var(--atlas-muted); font-size: .875rem; }
 .atlas-node-key b { margin-inline-end: .18rem; color: var(--atlas-gold); }
 .atlas-node-key span:last-child b { color: #a8c9eb; }
 .atlas-legend { display: flex; flex-wrap: wrap; gap: .36rem 1.1rem; padding: 0; margin: 0; list-style: none; color: var(--atlas-muted); }
-.atlas-legend li { display: flex; align-items: center; gap: .37rem; font-size: .76rem; }
+.atlas-legend li { display: flex; align-items: center; gap: .37rem; font-size: .875rem; }
 .atlas-legend i { display: inline-block; width: 1.35rem; height: 0; border-top: 2px solid #e5be94; }
 .atlas-legend [data-kind="related"] { border-top-style: dotted; border-color: #aec8c9; }
 .atlas-legend [data-kind="preparation"] { border-top-style: dashed; border-color: #b7c9e1; }
@@ -357,4 +360,57 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
   .atlas-star .atlas-node-label { fill: LinkText; stroke: Canvas; }
   .atlas-star :is(.atlas-inner, .atlas-outer, .atlas-core), .atlas-edge { stroke: ButtonText; }
   .atlas-star:focus-visible .atlas-outer { stroke: Highlight; }
+}
+
+/* Progress at a glance: each taught star carries a ring of checkpoints tried (gold) and verified (mint). */
+.atlas-progress { pointer-events: none; }
+.atlas-progress circle { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.atlas-progress-track { stroke: #c0cad7; opacity: .16; }
+.atlas-progress-tried { stroke: var(--atlas-gold); }
+.atlas-progress-correct { stroke: var(--atlas-mint); }
+.atlas-star[data-state="complete"] .atlas-progress-track { opacity: 0; }
+/* The study position has a soft beacon so "you are here" is visible from Fit. */
+.atlas-beacon { fill: none; stroke: var(--atlas-gold); stroke-width: 1.4; opacity: .5; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-beacon { animation: atlas-beacon 2.8s ease-out infinite; }
+  @keyframes atlas-beacon { 0% { opacity: .7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(2.1); } }
+}
+
+/* Your courses: one card per course with progress and one link to continue. */
+.atlas-rail { padding: .7rem clamp(.7rem, 1.35vw, 1.15rem); background: #132029; border-bottom: 1px solid var(--atlas-line); }
+.atlas-rail ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.atlas-rail li {
+  --atlas-node: var(--atlas-gold); position: relative; display: flex; flex-direction: column; align-items: start;
+  gap: .1rem .5rem; padding: .5rem .65rem .45rem; background: #172632; border: 1px solid var(--atlas-line);
+  border-inline-start: 3px solid var(--atlas-node); border-radius: .45rem;
+}
+.atlas-rail li:has(.atlas-rail-name[aria-current]) { background: #20313f; border-color: #6f8296; border-inline-start-color: var(--atlas-node); }
+.atlas-rail .atlas-rail-name { color: var(--atlas-ink); font-weight: 700; text-decoration: none; line-height: 1.25; }
+.atlas-rail .atlas-rail-state:empty { display: none; }
+.atlas-rail .atlas-rail-name:hover { color: #fff3d9; text-decoration: underline; }
+.atlas-rail .atlas-rail-name[aria-current] { color: var(--atlas-node); }
+.atlas-rail-state { color: var(--atlas-mint); font-size: .75rem; }
+.atlas-rail li[data-state="complete"] .atlas-rail-state { color: var(--atlas-mint); }
+.atlas-rail-meter { display: block; width: 100%; height: .3rem; margin: .25rem 0 .1rem; }
+.atlas-rail-track { fill: #c0cad7; opacity: .16; }
+.atlas-rail-tried { fill: var(--atlas-gold); }
+.atlas-rail-correct { fill: var(--atlas-mint); }
+.atlas-rail-count { color: var(--atlas-muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.atlas-rail-count b { color: var(--atlas-mint); font-weight: 600; white-space: nowrap; }
+.atlas-rail .atlas-rail-go { justify-self: start; margin-top: auto; font-size: .84rem; font-weight: 650; white-space: nowrap; padding: .3rem 0 .1rem; }
+.atlas-rail .atlas-rail-go::after { content: ' →'; }
+@media (max-width: 78rem) { .atlas-rail ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 33rem) {
+  /* One swipeable row keeps the map near the top of a phone screen; the third card peeks in as a cue. */
+  .atlas-rail { padding-inline: 0; }
+  .atlas-rail ul { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 9.6rem; gap: .4rem; overflow-x: auto;
+    padding: 0 .7rem .3rem; scroll-snap-type: x proximity; scroll-padding-inline: .7rem; overscroll-behavior-x: contain; }
+  .atlas-rail li { padding: .45rem .55rem .4rem; scroll-snap-align: start; }
+}
+@media (forced-colors: active) {
+  .atlas-progress-track, .atlas-rail-track { stroke: GrayText; fill: GrayText; }
+  .atlas-progress-tried, .atlas-progress-correct { stroke: Highlight; }
+  .atlas-rail-tried, .atlas-rail-correct { fill: Highlight; }
+  .atlas-beacon { stroke: Highlight; animation: none; }
+  .atlas-rail li { border-color: CanvasText; }
 }
