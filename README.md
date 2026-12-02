@@ -21,8 +21,6 @@ From `outputs/python-tutor` on Windows, double-click **Start Python Desk.cmd** o
 .\windows\node.exe start.mjs --open
 ```
 
-In a Git checkout on `main`, **Start Python Desk.cmd** first fast-forwards the copy to GitHub's `main`, so the repository on GitHub is the one source of truth and every launch runs the latest merged work. It never discards local commits or edits; when it cannot update (offline, no Git, another branch, local changes in the way) it says why and starts the copy as it is. Keep one checkout and point any desktop shortcut at its launcher.
-
 The bundled Node.js 24.22.3, Pyodide/CPython 3.14.2, and Clang/WASI runtimes mean no install step and no network access are needed. On another platform, run `node start.mjs` with Node.js 22 or later.
 
 ## Check

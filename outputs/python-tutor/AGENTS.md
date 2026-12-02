@@ -81,7 +81,6 @@ Run the content checker, the focused tests for the changed area, and the full su
 | Capstone and Search | `tests/capstone.test.mjs tests/search-investigation.test.mjs` |
 | Maths, Physics, and field studies | `tests/math.test.mjs tests/math-book.test.mjs tests/physics.test.mjs tests/field-studies.test.mjs` |
 | Launcher reuse, available ports, or served modules | `tests/startup.test.mjs tests/http.test.mjs` |
-| Update-from-GitHub step in `Start Python Desk.cmd` (Windows only, CI job **Windows launcher**) | `powershell -File tests/update-from-github.test.ps1` |
 | Python harness or C++ execution | `tests/runtime.test.mjs tests/cpp.test.mjs` |
 
 From this folder on Windows:

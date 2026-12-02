@@ -10,8 +10,6 @@ Python Desk is an offline study app for Python, C++, Linear Algebra, Numerical C
 
 The usual address is [http://127.0.0.1:4317](http://127.0.0.1:4317). Use the address printed by the launcher if the browser does not open. If a different Python Desk build is running there, close its launcher and start this copy to keep using the same browser data. If an unrelated service occupies the port, Python Desk remembers a free app port in `.python-desk-port`. A busy runner port can move independently. Set `TUTOR_PORT` if this launch needs a specific base port.
 
-If this folder is a Git checkout on `main`, the launcher first fetches the latest version from GitHub and fast-forwards to it. Without Git or a connection, on another branch, or with local changes in the way, it says so and starts the copy as it is. A copy extracted from the ZIP skips this step.
-
 On another platform, run `node start.mjs` from the app folder with Node.js 22 or later and open the printed address in a current Chrome or Edge browser.
 
 ## Find your way around
