@@ -1214,8 +1214,10 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
 
 /* Walnut desk ---------------------------------------------------------------------------------------------
    The sky sits in a dark walnut desk. Wood is used for two jobs only, so it always means something:
-   - It frames what you operate: the rail's edge, the constellation map (roadmap.css) and every code editor
-     you type in. Read-only code samples stay unframed sky, so a framed box is always one you can edit.
+   - It frames every window onto the sky, on every page: the rail's edge, each page's masthead (which carries
+     the study trail and location control), the chapter route, the Today panel, the constellation map
+     (roadmap.css) and every code editor you type in. Read-only code samples stay unframed sky, so a framed
+     code box is always one you can edit. Dialogs open with a walnut band, like a drawer pulled from the desk.
    - It backs where you are: the current page in the rail, the current block in the chapter route and the
      current course, view and lesson on the map share one walnut backing under the gold mark.
    Hover stays sky, so "here" and "pointing at" never look alike. Tokens (--walnut-*) live in the first :root
@@ -1242,6 +1244,17 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
   }
 }
 
+/* Sky panels on every page sit in a thin walnut bezel: a lit inner edge, the wood, and a dark outer line.
+   Rings are box-shadows so they follow each panel's radius and never change layout or cause sideways scroll. */
+.page-head:not(.atlas-heading) {
+  box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
+}
+.lesson-layout > .learn-blocks, .today-side {
+  box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .22rem var(--walnut-mid), 0 0 0 calc(.22rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 10px 28px #17191b24;
+}
+.rail .brand-mark { box-shadow: 0 0 0 2px var(--walnut-deep), 0 0 0 3.5px var(--walnut-light); }
+dialog { border-top: .32rem solid var(--walnut-mid); }
+
 /* Where you are: one walnut backing under the existing gold mark. */
 .main-nav a[aria-current],
 .lesson-layout > .learn-blocks nav a[aria-current] {
@@ -1261,6 +1274,7 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
   .rail { border-inline-end: 1px solid CanvasText; }
   .editor textarea:not([data-reason-field]) { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
   :is(.main-nav, .lesson-layout > .learn-blocks nav) a[aria-current] { background: Canvas; }
+  .page-head:not(.atlas-heading), .lesson-layout > .learn-blocks, .today-side, .rail .brand-mark { box-shadow: none; }
 }
 @media print {
   .editor textarea:not([data-reason-field]) { border: 1px solid #000; background: none; box-shadow: none; }
