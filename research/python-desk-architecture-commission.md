@@ -6,7 +6,7 @@ Ordinary authors can keep using blocks, checkpoints, traces and runnable example
 
 ## Evidence map
 
-The audited Git root was `C:\Users\Jordan\Documents\GitHub\pythondesk`, branch `codex/knowledge-constellation`, HEAD `b219963fe06314b9d5a6909e3353bf3d4fb7acb1`. Git and the GitHub connector agreed on the remote and GitHub reported `main` as its default branch. The browser and tests exercised the working tree, including pre-existing edits and untracked lesson and roadmap modules. HEAD alone cannot recreate those screens. [Repository](https://github.com/Sorisaki/python-desk)
+The audited Git root was the local `pythondesk` checkout, branch `codex/knowledge-constellation`, HEAD `b219963fe06314b9d5a6909e3353bf3d4fb7acb1`. Git and the GitHub connector agreed on the remote and GitHub reported `main` as its default branch. The browser and tests exercised the working tree, including pre-existing edits and untracked lesson and roadmap modules. HEAD alone cannot recreate those screens. [Repository](https://github.com/Sorisaki/python-desk)
 
 | Area | What the evidence establishes | Limit or open question |
 | --- | --- | --- |

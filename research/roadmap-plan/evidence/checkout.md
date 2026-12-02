@@ -1,6 +1,6 @@
 # Checkout fingerprint
 
-**Verified · 2026-12-01.** Root `C:\Users\Jordan\Documents\GitHub\pythondesk`, branch `codex/knowledge-constellation`, HEAD `b219963fe06314b9d5a6909e3353bf3d4fb7acb1`. Configured origin `https://github.com/Sorisaki/python-desk.git`. Local main and cached origin/main were `8f6bc84`. Predecessors `c9510de` systems plan and `a54f8d3` Text streams. Separate worktree `codex/python-mastery` pointed at `fe0371c`. The GitHub connector branch search for `codex/knowledge-constellation` returned an empty result. Cached remote refs and that search do not verify publication of these documents.
+**Verified · 2026-12-01.** Root: the local `pythondesk` checkout, branch `codex/knowledge-constellation`, HEAD `b219963fe06314b9d5a6909e3353bf3d4fb7acb1`. Configured origin `https://github.com/Sorisaki/python-desk.git`. Local main and cached origin/main were `8f6bc84`. Predecessors `c9510de` systems plan and `a54f8d3` Text streams. Separate worktree `codex/python-mastery` pointed at `fe0371c`. The GitHub connector branch search for `codex/knowledge-constellation` returned an empty result. Cached remote refs and that search do not verify publication of these documents.
 
 **Verified.** Initial index was empty. 22 modified tracked files and four untracked files predated this plan. SHA-256 below records working-file bytes, including local line endings. Never restore or stage this list. A clean checkout of HEAD alone does not reproduce this working tree.
 

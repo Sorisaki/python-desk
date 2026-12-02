@@ -60,4 +60,4 @@ The full suite includes real Python and C++ runner checks. The maintenance guide
 
 Small changes can go directly on `main`. Use a short feature branch or a separate Git worktree for substantial or concurrent work, run the checks for the affected area, and merge only after they pass. Read [AGENTS.md](AGENTS.md) before changing app behavior, assessment identities, or shared agent records. Never commit credentials, learner data, `library/sources/`, `work/`, release ZIPs, or launcher state.
 
-The remote is private. Authorized Codex and OpenCode sessions use their own GitHub authentication; no repository-specific credentials belong in the tree.
+The repository is public on GitHub. Codex, OpenCode, and Claude sessions use their own GitHub authentication; never commit credentials, tokens, or personal paths, because everything in the tree is visible to anyone.
