@@ -146,6 +146,9 @@ export function main(argv) {
     // A branch that a stopped run created has no remote tip yet; then keep the local HEAD as it is.
     const tip = remoteTip(opts.repo, opts.branch)
     if (tip && git(tree, 'rev-parse', 'HEAD') !== tip) {
+      // Check before stashing, so a branch that can't fast-forward leaves the kept edits where they are.
+      if (run('git', ['merge-base', '--is-ancestor', 'HEAD', tip], { cwd: tree }).status !== 0)
+        throw new Error('--resume: ' + opts.branch + ' has diverged from origin; the kept edits are untouched in ' + tree)
       const own = stashOwn(tree, 'codex-dispatch ' + topic + ' ' + started)
       git(tree, 'merge', '--ff-only', 'origin/' + opts.branch)
       git(tree, 'stash', 'apply', own)
