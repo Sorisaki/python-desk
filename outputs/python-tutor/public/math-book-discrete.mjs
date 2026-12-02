@@ -1,4 +1,5 @@
 import { codingTask } from './math-linear.mjs'
+import { buildAdj } from './math-figures.mjs'
 
 const skill = 'math-discrete'
 const levin = (section, page) => ['Oscar Levin, Discrete Mathematics: An Open Introduction · ' + section, 'https://discrete.openmathbooks.org/dmoi3/' + page + '.html']
@@ -402,6 +403,52 @@ export const layersPractice = { ...codingTask('math-book-discrete-layers', skill
   ],
   ['Keep a distance for every vertex you have seen, and a queue of vertices still to take.', 'Take from the front with pop(0), mark a neighbour seen when it joins the queue, then group by distance.'],
   'A stack, pop() instead of pop(0), can reach a vertex first along a longer path and record the wrong distance.'), optional: true }
+
+export const topoPractice = { ...codingTask('math-book-discrete-topo-order', skill, 'math-topological-order', 'independent',
+  'Order tasks with an alphabetical tie-break',
+  'Implement topo_order(adj). The dictionary adj maps each vertex name to a list of vertices that must come after it. A vertex that appears only in a list has no outgoing edges. Return a list containing every vertex once. At each step, take the alphabetically smallest vertex whose prerequisites are all in the order. Return None if a cycle prevents a complete order.',
+  'def topo_order(adj):\n    pass',
+  [
+    'def topo_order(adj):',
+    '    indeg = {v: 0 for v in adj}',
+    '    for successors in adj.values():',
+    '        for w in successors:',
+    '            indeg[w] = indeg.get(w, 0) + 1',
+    '    ready = {v for v in indeg if indeg[v] == 0}',
+    '    order = []',
+    '    while ready:',
+    '        v = min(ready)',
+    '        ready.remove(v)',
+    '        order.append(v)',
+    '        for w in adj.get(v, []):',
+    '            indeg[w] -= 1',
+    '            if indeg[w] == 0:',
+    '                ready.add(w)',
+    '    return order if len(order) == len(indeg) else None',
+  ].join('\n'),
+  [
+    ['topo_order', [buildAdj], ['fetch', 'compile', 'docs', 'package', 'test', 'release'], 'The lesson build tasks', 'After docs, package and test are both ready. Choose package first.'],
+    ['topo_order', [{ start: ['a'], a: ['b'], b: ['a'] }], null, 'A cycle after a ready task', 'After start, a and b still wait for each other. Return None.'],
+    ['topo_order', [{ compile: ['ship'] }], ['compile', 'ship'], 'A vertex listed only as a successor', 'Count ship as a vertex with no outgoing edges.'],
+    ['topo_order', [{}], [], 'An empty graph', 'An empty list already includes every vertex.'],
+    ['topo_order', [{ z: [], b: ['a'], a: [] }], ['b', 'a', 'z'], 'A newly ready vertex takes priority', 'After b, compare the newly ready a with the already ready z.'],
+    ['topo_order', [{ a: ['a'] }], null, 'A task depends on itself', 'The self-loop keeps the only vertex from becoming ready.'],
+  ],
+  ['Count incoming edges for every vertex, including names that only occur in successor lists.', 'Keep a collection of zero in-degree vertices and take its smallest name at each step. Compare the final order length with the number of vertices.'],
+  'The lesson queue takes the oldest ready task. This exercise asks you to compare all currently ready names before each choice.'), optional: true }
+
+// Expose the authored tuple order while keeping the named fields used by the grader's JSON payload.
+topoPractice.tests.forEach((testCase, index) => {
+  Object.defineProperty(testCase, Symbol.iterator, {
+    value: function* () {
+      yield this.fn
+      yield this.args
+      yield this.want
+      yield this.label
+      yield topoPractice.study.feedback[index]
+    }
+  })
+})
 
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
