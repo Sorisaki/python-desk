@@ -31,7 +31,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { figureCatalog, lessonFigures, partFigures, studyFigure } from '../public/study-figures.mjs'
 import { controlList, initialValues } from '../public/figure-kit.mjs'
 import { transform, gridFrame, gridScreen, gridPresets, moveTrace, chordTrace, secantTrace, expressions, logicRows, searchItems, searchTrace, parityInputs, parityTrace,
-  areaTrace, undoPresets, undoTrace, tangentTrace, eulerCounts, eulerTrace, treeCount, oddLayers } from '../public/math-figures.mjs'
+  areaTrace, undoPresets, undoTrace, tangentTrace, eulerCounts, eulerTrace, treeCount, oddLayers,
+  pascalRows, clockWalk, gcd, recurrencePresets, recurrenceTerms, graphAdj, bfsTrace, mathFigures } from '../public/math-figures.mjs'
 import { strands, mathBooks } from '../public/math-model.mjs'
 
 const source = readdirSync(new URL('../public/', import.meta.url)).filter(f => f.endsWith('.mjs'))
@@ -190,4 +191,48 @@ test('area, inverse, tangent, Euler, tree and odd-layer figures agree with indep
   assert.ok(eulerCounts.every(n => eulerTrace(n).error < 0))
   assert.deepEqual(treeCount([2, 3, 2]), { product: 12, sum: 7 })
   for (let n = 1; n <= 8; n++) assert.equal(oddLayers(n).total, n * n)
+})
+
+test('Pascal, clock, recurrence and breadth-first figures agree with independent calculations', () => {
+  const fact = n => n <= 1 ? 1 : n * fact(n - 1)
+  pascalRows(8).forEach((row, n) => {
+    assert.deepEqual(row, row.map((_, k) => fact(n) / (fact(k) * fact(n - k))), 'row ' + n)
+    assert.equal(row.reduce((a, b) => a + b, 0), 2 ** n)
+  })
+  for (let m = 2; m <= 12; m++) for (let step = 1; step <= 12; step++) {
+    const walk = clockWalk(m, step)
+    // Independent count: the multiples of step modulo m form a set of size m / gcd(m, step).
+    const reached = new Set(Array.from({ length: m }, (_, i) => (i * step) % m))
+    assert.equal(walk.length, reached.size, m + ' ' + step)
+    assert.equal(new Set(walk).size, walk.length)
+    let g = m; for (let d = m; d >= 1; d--) if (m % d === 0 && step % d === 0) { g = d; break }
+    assert.equal(gcd(m, step), g)
+    assert.equal(walk.length, m / g)
+  }
+  const closed = [n => 2 ** n - 1, n => n * (n - 1) / 2, n => Math.floor(Math.log2(n)) + 1]
+  recurrencePresets.forEach((_, preset) => {
+    const terms = recurrenceTerms(preset, 10)
+    assert.deepEqual(terms, terms.map((_, i) => closed[preset](i + 1)), recurrencePresets[preset][0])
+    assert.equal(recurrencePresets[preset][3](10), terms.at(-1))
+  })
+  // Independent distances by repeated relaxation (Bellman–Ford with unit weights).
+  for (const start of Object.keys(graphAdj)) {
+    const dist = { [start]: 0 }
+    for (let round = 0; round < 7; round++) for (const [v, ns] of Object.entries(graphAdj)) for (const w of ns)
+      if (v in dist && (!(w in dist) || dist[v] + 1 < dist[w])) dist[w] = dist[v] + 1
+    const steps = bfsTrace(graphAdj, start)
+    assert.deepEqual(steps.at(-1).dist, dist, start)
+    assert.equal(steps.length - 1, Object.keys(dist).length)
+    const order = steps.slice(1).map(step => step.taken)
+    assert.deepEqual(order.map(v => dist[v]), [...order.map(v => dist[v])].sort((a, b) => a - b), 'taken in order of distance')
+  }
+  assert.deepEqual(Object.values(graphAdj).flat().length, 12)
+  for (const id of ['pascal', 'clock', 'recurrence', 'bfs']) {
+    const figure = mathFigures[id]
+    const state = Object.fromEntries(figure.controls.flatMap(c => c.controls ?? [c]).map(c => [c.key, c.value ?? 0]))
+    const drawn = figure.draw(state)
+    assert.ok(drawn.plot.startsWith('<svg') && drawn.result && !drawn.plot.includes('NaN'), id)
+  }
+  assert.match(mathFigures.pascal.draw({ n: 3, k: 8 }).detail, /k = 3 is shown/)
+  assert.match(mathFigures.bfs.draw({ start: 0, taken: 7 }).result, /Never reached: F, G/)
 })
