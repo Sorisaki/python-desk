@@ -29,7 +29,7 @@ const appFiles = new Map([
   ['/roadmap-locate.mjs', 'public/roadmap-locate.mjs'],
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
   ['/runner-client.mjs', 'public/runner-client.mjs'],
-  ['/learn.mjs', 'public/learn.mjs'], ['/learn-model.mjs', 'public/learn-model.mjs'],
+  ['/learn.mjs', 'public/learn.mjs'], ...['lesson-notes', 'lesson-notes-python', 'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']), ['/learn-model.mjs', 'public/learn-model.mjs'],
   ['/curriculum.mjs', 'public/curriculum.mjs'], ['/course.mjs', 'public/course.mjs'],
   ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'],
   ...['studio-defs', 'extensions', 'bridges', 'tracks', 'python-practical', 'cpp-practical', 'cpp-bridge-tallies', 'python-combine', 'python-study',

@@ -1,0 +1,55 @@
+// Study notes that sit beside each lesson block: a stated key idea, the words to
+// know, extra explanation and the mistake learners most often make. They are an
+// editorial layer keyed by block ID, so adding or rewording a note never changes
+// a block, checkpoint or quiz identity (no saved evidence moves).
+//
+// Note fields (all optional except `key` once a block has a note):
+//   key      one or two sentences: the idea to remember from this block
+//   more     extra paragraphs that deepen the explanation after the block prose
+//   terms    [[term, definition], ...] new vocabulary introduced by the block
+//   pitfall  the usual wrong move, and how to avoid it
+// Text may use `code` and **bold**; everything else is escaped.
+import { pythonNotes } from './lesson-notes-python.mjs'
+import { cppNotes } from './lesson-notes-cpp.mjs'
+import { mathNotes } from './lesson-notes-math.mjs'
+import { physicsNotes } from './lesson-notes-physics.mjs'
+
+export const noteSets = { python: pythonNotes, cpp: cppNotes, math: mathNotes, physics: physicsNotes }
+export const lessonNotes = Object.assign({}, ...Object.values(noteSets))
+
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character])
+
+// Escapes first, then turns `code` and **bold** into elements, so no markup in
+// the note text can reach the page.
+// Bold markers inside a code span stay literal, so `**` can be shown as code.
+export function inline(text) {
+  return String(text ?? '').split('`').map((part, i) => i % 2 ? '<code>' + escapeHTML(part) + '</code>' :
+    escapeHTML(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')).join('')
+}
+
+// Extra explanation, the key idea and the vocabulary, shown after the block prose.
+export function noteBody(id) {
+  const note = lessonNotes[id]
+  if (!note) return ''
+  return (note.more ?? []).map(text => '<p>' + inline(text) + '</p>').join('') +
+    `<aside class="lesson-note key-idea" aria-label="Key idea"><p class="note-label">Key idea</p><p>${inline(note.key)}</p>` +
+    (note.terms?.length ? '<dl class="note-terms">' + note.terms.map(([term, meaning]) =>
+      '<div><dt>' + inline(term) + '</dt><dd>' + inline(meaning) + '</dd></div>').join('') + '</dl>' : '') +
+    '</aside>'
+}
+
+export function notePitfall(id) {
+  const pitfall = lessonNotes[id]?.pitfall
+  return pitfall ? `<aside class="lesson-note pitfall" aria-label="Common mistake"><p class="note-label">Common mistake</p><p>${inline(pitfall)}</p></aside>` : ''
+}
+
+// On a chapter's last main block: every block's key idea in order, as a recap.
+export function chapterSummary(chapter, link) {
+  const rows = chapter.blocks.filter(block => lessonNotes[block.id])
+  if (rows.length < 2 || rows.length !== chapter.blocks.length) return ''
+  return `<section class="lesson-note chapter-summary" aria-labelledby="chapter-summary-title">
+    <h3 id="chapter-summary-title" class="note-label">Chapter summary</h3><ol>${rows.map(block =>
+      `<li><a href="${escapeHTML(link(block))}">${escapeHTML(block.objective)}</a><p>${inline(lessonNotes[block.id].key)}</p></li>`).join('')}</ol></section>`
+}

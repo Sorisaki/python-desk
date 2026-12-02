@@ -1175,3 +1175,23 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
   .today-side { color: #000; background: none; box-shadow: none; }
   :is(.today-feature, .learn-feature) .feature-copy::before, .capability-card::before, .skill-grid::before { display: none; }
 }
+
+/* Lesson notes (lesson-notes.mjs): key idea, words to know, common mistake, chapter summary. */
+.lesson-note { margin-block: 1rem; max-width: var(--measure); padding: .8rem 1rem; border-radius: .5rem; background: var(--surface-alt); }
+.lesson-note > p:last-child, .lesson-note dd { margin-block-end: 0; }
+.lesson-note .note-label { margin: 0 0 .3rem; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--note-tone); }
+.lesson-note code { padding: .05em .3em; border-radius: .25rem; background: var(--paper); font-size: .92em; }
+.key-idea { --note-tone: var(--role-place); border: 1px solid color-mix(in srgb, var(--role-place) 50%, var(--line)); border-inline-start-width: .3rem; background: color-mix(in srgb, var(--role-place) 14%, var(--surface)); }
+.key-idea > p:not(.note-label) { font-size: 1.06rem; font-weight: 650; line-height: 1.5; }
+.note-terms { display: grid; gap: .35rem; margin: .7rem 0 0; padding-top: .6rem; border-top: 1px solid color-mix(in srgb, var(--role-place) 40%, var(--line)); }
+.lesson-sheet > section > p code { padding: .05em .3em; border-radius: .25rem; background: var(--surface-alt); font-size: .95em; }
+.note-terms > div { display: grid; grid-template-columns: minmax(6rem, 11rem) 1fr; gap: .2rem .8rem; }
+.note-terms dt { font-weight: 750; }
+.note-terms dd { margin: 0; }
+.pitfall { --note-tone: var(--error); border: 1px solid color-mix(in srgb, var(--error) 45%, var(--line)); border-inline-start-width: .3rem; background: var(--error-soft); }
+.chapter-summary { --note-tone: var(--role-verified); border: 1px solid var(--line); border-inline-start: .3rem solid var(--role-verified); }
+.chapter-summary h3 { font-family: inherit; }
+.chapter-summary ol { margin: .4rem 0 0; padding-inline-start: 1.3rem; display: grid; gap: .55rem; }
+.chapter-summary li p { margin: .15rem 0 0; }
+@media (max-width: 30rem) { .note-terms > div { grid-template-columns: 1fr; } }
+@media (forced-colors: active) { .lesson-note { border: 1px solid CanvasText; } }

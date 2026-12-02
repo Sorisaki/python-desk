@@ -3,6 +3,7 @@ import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
 import { courseArt } from './course-art.mjs'
 import { lessonFigures } from './study-figures.mjs'
+import { noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
 import { taskKey, tasksFor } from './bank.mjs'
 import { contentKey, lessonLink, quizLink } from './course.mjs'
 import { createLearnStore, initialAnswer, hasAnswer, evaluateItem, evaluateQuiz, objectiveEvidence } from './learn-model.mjs'
@@ -339,6 +340,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             '<p class="study-start">Start here. No programming experience required.</p>' : ''}
           ${block.prose.map(text => `<p>${escape(text)}</p>`).join('')}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
+          ${noteBody(block.id)}
           ${teaching?.predict ? `<p class="study-prediction">${escape(teaching.predict)}</p>` : ''}
           ${block.example.code ? `<figure class="worked-example"><figcaption>Worked example</figcaption>${mathematics ? mathUI.workedCode(block, block.example.code) : code(block.example.code)}</figure>${sample(block.example.execution)}
             ${mathematics ? mathUI.codeNote(block.id) : ''}
@@ -364,6 +366,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             <p><a href="${escape(teaching.history.url)}" target="_blank" rel="noopener noreferrer">${escape(teaching.history.source)} (online)</a></p>
           </details>` : ''}
           ${compareCases(block, escape)}
+          ${notePitfall(block.id)}
           ${reading ? `<details class="study-disclosure inline-book"><summary>Read deeper · ${escape(deeper?.title ?? reading.title)}</summary>
             <div>${(deeper?.paragraphs ?? reading.reading).map(text => '<p>' + escape(text) + '</p>').join('')}
             ${deeper?.trace ? `<div class="table-scroll" role="region" aria-label="${escape(deeper.trace.caption)}" tabindex="0">
@@ -372,6 +375,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             <p>${anchor(textbookURL(deeper?.section ?? reading.id, block.id, deeper?.id), 'Open the full reading and examples')}</p>
             </div></details>` : ''}
           ${forward ? `<p class="spaced">${anchor(textbookURL(forward.id, block.id), 'Build on this idea · ' + forward.title)}</p>` : ''}
+          ${!extension && position === chapter.blocks.length - 1 ? chapterSummary(chapter, entry => lessonLink(chapter, entry)) : ''}
         </section>
         <section class="lesson-checkpoint answer-sheet" aria-labelledby="checkpoint-title">
           <h2 id="checkpoint-title" tabindex="-1">Checkpoint</h2><p class="task-copy">${escape(item.prompt)}</p>
