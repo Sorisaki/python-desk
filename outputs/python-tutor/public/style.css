@@ -85,6 +85,7 @@
 .study-figure svg .study-tick { font-size: 11px; fill: var(--muted); }
 .study-figure svg .study-big { font-size: 15px; }
 [data-study-figure="moves"] svg { max-width: 22rem; }
+[data-study-figure="odds"] svg { max-width: 16rem; }
 .study-mesh { stroke: var(--control); stroke-width: 1; }
 .study-gridpoint { fill: var(--control); }
 .study-arrow, .study-curve, .study-leg, .study-tangent, .study-edge { fill: none; }

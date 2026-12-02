@@ -369,12 +369,14 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
   function mathConnections(chapter, block) {
     const strand = strands.find(strand => strand.skill === chapter.id)
     const guided = [strand.openingLab, strand.lab].filter(task => task.objective === block.id)
+    const book = mathTrack.bank.filter(task => task.objective === block.id && task.kind === 'independent' && task.optional &&
+      mathBooks[strand.id].chapters.some(chapter => chapter.id === block.id && chapter.practice === task.id))
     const nextReading = mathBooks[strand.id].chapters.find(entry => entry.lesson === block.id && entry.id !== block.id)
     return '<nav class="lesson-reading-links" aria-label="Companion reading and practice"><p class="book-lesson">' +
       readingLink(strand, block.id, block.id, strand.reading[block.id].heading) + '</p>' +
       (nextReading ? '<p class="book-lesson">' + readingLink(strand, nextReading.id, block.id, nextReading.title) + '</p>' : '') +
       '<div class="actions">' +
-      guided.map(task => link(mathPracticeURL(task, block.id), 'Practise ' + task.title, 'button')).join('') +
+      [...guided, ...book].map(task => link(mathPracticeURL(task, block.id), 'Practise ' + task.title, 'button')).join('') +
       (strand.mathObjective === block.id ? appLink(strand, block.id, applicationLabel(strand)) : '') +
       '</div></nav>' + physicsLinks('math-lesson', chapter.id, block.id)
   }

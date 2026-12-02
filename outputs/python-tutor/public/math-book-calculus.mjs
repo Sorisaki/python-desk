@@ -165,6 +165,51 @@ const area = {
   practice: 'math-calc-rectangle-lab',
 }
 
+export const tangentPractice = { ...codingTask('math-book-calc-tangent', 'math-calculus', 'math-tangent-line', 'independent',
+  'Compare tangent-line predictions with readings',
+  'A position model gives position s0 in metres and velocity v0 in m/s at time t0 in seconds. Implement tangent_gaps(t0, s0, v0, readings). readings is a list of [time, position] pairs measured later or earlier. For each reading in order, return [prediction, gap], where prediction = s0 + v0 × (time − t0) and gap = position − prediction. Round both to nine decimal places. Return an empty list for no readings. The checker compares fractional entries with a tolerance of 1e-9.',
+  'def tangent_gaps(t0, s0, v0, readings):\n    pass',
+  [
+    'def tangent_gaps(t0, s0, v0, readings):',
+    '    rows = []',
+    '    for time, position in readings:',
+    '        prediction = s0 + v0 * (time - t0)',
+    '        rows.append([round(prediction, 9), round(position - prediction, 9)])',
+    '    return rows',
+  ].join('\n'),
+  [
+    ['tangent_gaps', [2, 4, 4, [[2.5, 6.25], [2.25, 5.0625]]], [[6, 0.25], [5, 0.0625]], 'The lesson’s cart', 'Predict 4 + 4 × 0.5 = 6 m. The reading 6.25 m is 0.25 m higher.'],
+    ['tangent_gaps', [3, 9, 6, [[2.9, 8.41]]], [[8.4, 0.01]], 'A step backwards', 'time − t0 = −0.1 s, so the prediction is 9 − 0.6 = 8.4 m.'],
+    ['tangent_gaps', [1, 10, -2, [[2, 7], [4, 4]]], [[8, -1], [4, 0]], 'Falling position', 'A negative velocity lowers the prediction as time increases.'],
+    ['tangent_gaps', [0, 0, 3, []], [], 'No readings', 'Return an empty list.'],
+  ],
+  ['Write the time step for each reading before multiplying.', 'Use the step time − t0, which can be negative. Then subtract the prediction from the reading.'],
+  'Measuring the step from 0 instead of t0 works only when t0 = 0. The backward step checks that a negative step lowers the prediction.'), optional: true }
+
+export const eulerPractice = { ...codingTask('math-book-calc-euler', 'math-calculus', 'math-euler-steps', 'independent',
+  'Step a cooling model with Euler’s method',
+  'A cup of tea at temperature start (°C) sits in a room at room °C. Its temperature changes at the rate −k × (T − room) degrees per minute, where T is the current temperature. Implement cool(start, room, k, h, steps). Take steps Euler steps of h minutes and return the list of temperatures, starting with start, so it has steps + 1 entries. Round each entry to nine decimal places when you store it, and keep stepping from the unrounded value. The checker compares fractional entries with a tolerance of 1e-9.',
+  'def cool(start, room, k, h, steps):\n    pass',
+  [
+    'def cool(start, room, k, h, steps):',
+    '    temperature = start',
+    '    temperatures = [start]',
+    '    for _ in range(steps):',
+    '        rate = -k * (temperature - room)',
+    '        temperature = temperature + h * rate',
+    '        temperatures.append(round(temperature, 9))',
+    '    return temperatures',
+  ].join('\n'),
+  [
+    ['cool', [90, 20, 0.5, 1, 3], [90, 55, 37.5, 28.75], 'Three one-minute steps', 'The first rate is −0.5 × 70 = −35 °C per minute, so the temperature falls to 55. Recompute the rate from 55.'],
+    ['cool', [90, 20, 0.5, 0.5, 2], [90, 72.5, 59.375], 'Half-minute steps', 'Each step changes the temperature by 0.5 × rate.'],
+    ['cool', [20, 20, 0.3, 2, 2], [20, 20, 20], 'Already at room temperature', 'The rate is zero, so nothing changes.'],
+    ['cool', [5, 20, 0.1, 1, 2], [5, 6.5, 7.85], 'Warming up', 'Below room temperature the rate is positive.'],
+    ['cool', [60, 20, 0.2, 1, 0], [60], 'No steps', 'Return just the starting temperature.'],
+  ],
+  ['Work one step on paper: rate from the current temperature, then change = h × rate.', 'Update the temperature, then compute the next rate from the updated value.'],
+  'Using the starting rate for every step treats the cooling as a straight line. Recomputing the rate after each step is what makes this Euler’s method.'), optional: true }
+
 const approximations = {
   id: 'math-calc-approximation', title: 'Compare approximations and measure error', lesson: 'math-signed-accumulation',
   intro: 'Use known answers to compare two rate estimates and two ways to accumulate motion.',
@@ -234,9 +279,76 @@ const approximations = {
   practice: approximationPractice.id,
 }
 
+const tangent = {
+  id: 'math-tangent-line', title: 'Use the rate to predict a nearby value', lesson: 'math-tangent-line',
+  intro: 'Turn a rate at one moment into a prediction a short time later, and measure how the prediction drifts from the model.',
+  before: 'Know how a secant slope approaches the velocity at a moment, from Shrink the interval and compare with a benchmark.',
+  parts: [
+    {
+      id: 'tangent-prediction', title: 'Start where you are, then add rate × time',
+      prose: [
+        'At t = 2 s the cart following s(t) = t² is at 4 m and moving at 4 m/s. If it kept that velocity, after h more seconds it would be 4h metres further on. The straight line s = 4 + 4(t − 2) is the tangent line at t = 2. It touches the curve there and has the same slope.',
+        'The prediction is in metres because a velocity in m/s times a time step in s gives metres. With h = 0.25 s the prediction is 5 m. The model gives 2.25² = 5.0625 m.',
+      ],
+      math: ['s(2 + h) ≈ s(2) + 4h', 's(2 + h) − (s(2) + 4h) = h²'],
+      source: ['Matt Boelkins, Active Calculus · The tangent line approximation', 'https://activecalculus.org/single/sec-1-8-tangent-line.html']
+    },
+    {
+      id: 'tangent-gap', title: 'Watch the gap shrink faster than the step',
+      prose: [
+        'Expanding (2 + h)² = 4 + 4h + h² shows the gap is exactly h². So the gap divided by the step is h, which shrinks to zero. This is what makes the tangent line the best straight line near t = 2: any other slope m leaves a gap of (4 − m)h + h², and dividing by h does not go to zero.',
+        'For a model that bends the other way the tangent line lies above the curve. For a straight-line model the gap is zero for every h.',
+      ],
+      example: { code: ['def s(t):', '    return t * t', '',
+        'for m in [4, 5]:', '    for h in [0.5, 0.25, 0.125]:', '        gap = s(2 + h) - (s(2) + m * h)', '        print(m, h, gap, gap / h)'].join('\n'),
+        observed: '4 0.5 0.25 0.5\n4 0.25 0.0625 0.25\n4 0.125 0.015625 0.125\n5 0.5 -0.25 -0.5\n5 0.25 -0.1875 -0.75\n5 0.125 -0.109375 -0.875', label: 'Compare the tangent slope with a wrong slope' },
+      questions: [
+        ['In the run with slope 5, what does gap ÷ h approach as h shrinks?', 'It approaches −1, which is 4 − 5. A wrong slope leaves a gap proportional to h, so the prediction never gets better than a fixed fraction of the step.'],
+        ['Predict the gap for h = −0.1 with the tangent slope 4.', 'It is (−0.1)² = 0.01 m. The curve lies above the tangent on both sides.']
+      ]
+    }
+  ],
+  practice: tangentPractice.id,
+}
+
+const eulerChapter = {
+  id: 'math-euler-steps', title: 'Build a path from a rate rule', lesson: 'math-euler-steps',
+  intro: 'Use a rule for the rate to build a whole path, one tangent-line step at a time, and measure the error against a known value.',
+  before: 'Be able to make a tangent-line prediction and to add a left-rectangle contribution.',
+  parts: [
+    {
+      id: 'euler-by-hand', title: 'Take the steps by hand',
+      prose: [
+        'A rate rule says how fast a quantity changes given its current value. For the growth model the rate equals the current amount y. Starting from y = 1 with h = 0.25, the steps are 1 → 1.25 → 1.5625 → 1.953125 → 2.44140625. Each step multiplies by 1 + h, so n steps of size 1 ÷ n give (1 + 1/n)ⁿ.',
+        'Write a table with one row per step: time, value, rate, change. Every row is computed from the row above it, exactly like a loop that updates one variable.',
+      ],
+      table: { caption: 'Four Euler steps of h = 0.25 for growth at a rate equal to the amount', columns: ['Time', 'Value y', 'Rate', 'Change h × rate'],
+        rows: [['0', '1', '1', '0.25'], ['0.25', '1.25', '1.25', '0.3125'], ['0.5', '1.5625', '1.5625', '0.390625'], ['0.75', '1.953125', '1.953125', '0.48828125'], ['1', '2.44140625', '', '']] },
+      source: ['Matt Boelkins, Active Calculus · Euler’s method', 'https://activecalculus.org/single/sec-7-2-euler.html']
+    },
+    {
+      id: 'euler-error', title: 'Measure the error as the step shrinks',
+      prose: [
+        'The exact value at t = 1 is e. Doubling the number of steps reduces the error by a factor that approaches 2. That is first-order behaviour: the error is roughly proportional to h. The trapezoid in the accumulation chapters was second order, its error falling by four when h halved.',
+        'A smaller step costs more steps. A thousand steps here still leave an error near 0.00136, which is why practical solvers use cleverer, higher-order steps.',
+      ],
+      example: { code: ['import math', '',
+        'def euler(steps):', '    y = 1', '    for _ in range(steps):', '        y += y / steps', '    return y', '',
+        'previous = None', 'for n in [10, 20, 40, 1000]:', '    error = math.e - euler(n)',
+        '    ratio = "-" if previous is None else round(previous / error, 3)', '    print(n, round(error, 6), ratio)', '    previous = error'].join('\n'),
+        observed: '10 0.124539 -\n20 0.064984 1.916\n40 0.033218 1.956\n1000 0.001358 24.463', label: 'Watch the error halve' },
+      questions: [
+        ['The last ratio, 24.463, is far from 2. Why?', 'The step went from 40 to 1000, a factor of 25, not 2. A first-order error shrinks in proportion to h, so a ratio near 25 is what the pattern predicts.'],
+        ['If the rate depended only on time, which method from the accumulation chapter would Euler’s method become?', 'Left rectangles. Each step adds the rate at the start of the interval times its width.']
+      ]
+    }
+  ],
+  practice: eulerPractice.id,
+}
+
 export const calculusBook = {
   title: 'Numerical Calculus',
-  introduction: 'Investigate rates, signed accumulation, and the error in computed estimates.',
+  introduction: 'Investigate rates, signed accumulation, the error in computed estimates, and models built step by step from a rate.',
   start: 'Start with signed arithmetic, graph coordinates, and simple powers.',
-  chapters: [average, secants, area, approximations]
+  chapters: [average, secants, area, approximations, tangent, eulerChapter]
 }

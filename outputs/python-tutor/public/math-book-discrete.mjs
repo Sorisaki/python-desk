@@ -260,10 +260,55 @@ const machine = {
   practice: 'math-discrete-keypad-lab',
 }
 
+export const countingPractice = { ...codingTask('math-book-discrete-codes', skill, 'math-product-rule', 'independent',
+  'Count codes with and without repeats',
+  'A code is a row of k symbols chosen from n different symbols. Implement count_codes(n, k, repeats). n and k are whole numbers. If repeats is True a symbol may be used more than once. If it is False every symbol in the code must differ, and the count is 0 when k is larger than n. A code of length 0 can be made in exactly one way. Return the number of different codes. Use the product rule rather than listing the codes.',
+  'def count_codes(n, k, repeats):\n    pass',
+  [
+    'def count_codes(n, k, repeats):',
+    '    total = 1',
+    '    for position in range(k):',
+    '        total *= n if repeats else n - position',
+    '    return max(total, 0)',
+  ].join('\n'),
+  [
+    ['count_codes', [4, 3, true], 64, 'Repeats allowed', 'Each of the 3 positions has 4 choices: 4 × 4 × 4.'],
+    ['count_codes', [4, 3, false], 24, 'No repeats', 'Each position has one fewer choice than the last: 4 × 3 × 2.'],
+    ['count_codes', [10, 4, true], 10000, 'A four-digit PIN', '10 choices for each of 4 digits.'],
+    ['count_codes', [3, 5, false], 0, 'Too few symbols', 'Five different symbols cannot come from three.'],
+    ['count_codes', [5, 0, false], 1, 'Empty code', 'There is one code of length 0, the empty one.'],
+    ['count_codes', [26, 6, false], 165765600, 'Large count', '26 × 25 × 24 × 23 × 22 × 21. Multiply, do not list.'],
+  ],
+  ['Write the number of choices for each position, then multiply.', 'Without repeats position i (from 0) has n − i choices. Stop at 0 if you run out of symbols.'],
+  'Adding the choices instead of multiplying gives 12 for the first case. Listing every code works for small cases but is far too slow for the last one.'), optional: true }
+
+export const inductionPractice = { ...codingTask('math-book-discrete-partial-sums', skill, 'math-induction', 'independent',
+  'Find where a claimed sum formula first fails',
+  'Someone claims a formula for the running sums of a sequence. terms lists the first terms a₁, a₂, …, and claimed lists the claimed sums a₁ + … + aₖ for k = 1, 2, … . Both lists have the same length. Implement first_mismatch(terms, claimed). Return the first k (counting from 1) where the actual running sum differs from claimed[k − 1], or None if every claimed sum is right. Return None for two empty lists.',
+  'def first_mismatch(terms, claimed):\n    pass',
+  [
+    'def first_mismatch(terms, claimed):',
+    '    total = 0',
+    '    for k, (term, claim) in enumerate(zip(terms, claimed), start=1):',
+    '        total += term',
+    '        if total != claim:',
+    '            return k',
+    '    return None',
+  ].join('\n'),
+  [
+    ['first_mismatch', [[1, 3, 5, 7, 9], [1, 4, 9, 16, 25]], null, 'Odd numbers and squares', 'Every running sum matches k².'],
+    ['first_mismatch', [[1, 2, 3, 4], [1, 3, 6, 9]], 4, 'Late failure', 'The running sums are 1, 3, 6, 10. Only the fourth claim is wrong.'],
+    ['first_mismatch', [[2, 2, 2], [1, 4, 6]], 1, 'Wrong at the base case', 'The first sum is 2, so the claim fails at k = 1.'],
+    ['first_mismatch', [[1, 2, 4, 8], [1, 3, 7, 15]], null, 'Powers of two', 'The sums are 2ᵏ − 1, as in the induction reading.'],
+    ['first_mismatch', [[], []], null, 'Nothing to check', 'No claims means no mismatch.'],
+  ],
+  ['Keep a running total, and compare it with the claim after adding each term.', 'Count k from 1 with enumerate(..., start=1). Return as soon as one claim fails.'],
+  'A program like this can only find a counterexample or check finitely many cases. When it finds none, an induction proof is still needed to cover every k.'), optional: true }
+
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
   intro: 'Use induction to prove how many probes a halving search can need, and compare that growth with a scan.',
-  before: 'Read Explain why a loop is correct first. You need powers of 2 and the halving search window.',
+  before: 'Read Explain why a loop is correct and Prove a statement for every n first. You need powers of 2 and the halving search window.',
   parts: [
     {
       id: 'count-probes', title: 'Count probes in the worst case',
@@ -309,9 +354,78 @@ const growth = {
   practice: probesPractice.id,
 }
 
+const productRule = {
+  id: 'math-product-rule', title: 'Count outcomes without listing them', lesson: 'math-product-rule',
+  intro: 'Count truth-table rows, codes and orderings by multiplying the choices at each stage, and notice when multiplying is not allowed.',
+  before: 'Be able to write a truth table. The Python examples list small cases, but every question can be done on paper.',
+  parts: [
+    {
+      id: 'stages-and-choices', title: 'Break an outcome into stages',
+      prose: [
+        'Choose a meal: one of 3 starters, then one of 4 mains. For each starter all 4 mains are available, so a tree with 3 branches, each splitting into 4, has 3 × 4 = 12 leaves. Each leaf is one meal. The multiplicative principle says that if one stage has a choices and the next always has b, together they have a × b outcomes.',
+        'If instead you choose a starter or a main, but not both, the additive principle gives 3 + 4 = 7 options. Multiply for “this and then that”. Add for “this or that” when the two groups do not overlap.',
+      ],
+      table: { caption: 'Counts that follow from the two principles', columns: ['Question', 'Principle', 'Count'],
+        rows: [['Starter and main', 'Multiply', '3 × 4 = 12'], ['Starter or main', 'Add', '3 + 4 = 7'], ['Truth-table rows for p, q, r', 'Multiply', '2 × 2 × 2 = 8'], ['Orders of 5 different books', 'Multiply', '5! = 120']] },
+      source: levin('Additive and multiplicative principles', 'sec_counting-addmult')
+    },
+    {
+      id: 'when-choices-shrink', title: 'Count when choices shrink or depend on earlier ones',
+      prose: [
+        'Without repeats, a 3-letter code from A–D has 4 choices, then 3, then 2. The remaining letters change, but there are always 3 at the second stage, so the product 24 is correct. That is different from a rule like “the second digit must be larger than the first”, where the number of choices itself depends on the first digit. Then split into cases and add.',
+        'A quick listing in Python is a good check on a small case before trusting a formula on a big one.',
+      ],
+      example: { code: ['letters = "ABCD"', 'codes = [a + b + c for a in letters for b in letters for c in letters if len({a, b, c}) == 3]',
+        'print(len(codes))', 'increasing = [(a, b) for a in range(10) for b in range(10) if b > a]',
+        'print(len(increasing), sum(9 - a for a in range(10)))'].join('\n'),
+        observed: '24\n45 45', label: 'Check two counts by listing' },
+      check: { prompt: 'How many ways can a gold, a silver and a bronze medal go to 8 runners?', choices: ['336', '512', '24'], correct: 0,
+        explain: '8 choices for gold, then 7 for silver, then 6 for bronze: 8 × 7 × 6 = 336. One runner cannot win two medals.' },
+      questions: [
+        ['How many subsets does a set of 5 items have?', 'Decide in or out for each item: 2 × 2 × 2 × 2 × 2 = 32, including the empty set and the whole set. This is the same count as the rows of a truth table with 5 propositions.'],
+        ['A password has 2 letters from A–Z then 1 digit. Why is the count 26 × 26 × 10 and not 26 + 26 + 10?', 'Every choice of letters combines with every digit to make a different password, so the stages multiply. Adding would count single characters.']
+      ]
+    }
+  ],
+  practice: countingPractice.id,
+}
+
+const inductionChapter = {
+  id: 'math-induction', title: 'Prove a statement for every n', lesson: 'math-induction',
+  intro: 'Prove a formula for every whole number with a base case and an inductive step, and see why checking cases is not enough.',
+  before: 'Read Explain why a loop is correct first. Induction is the same three-part argument, aimed at every n instead of every pass.',
+  parts: [
+    {
+      id: 'examples-are-not-proof', title: 'See a pattern fail after forty examples',
+      prose: [
+        'The formula n² + n + 41 gives 41, 43, 47, 53, 61, … , all prime, for every n from 0 to 39. At n = 40 it gives 1681 = 41 × 41. A long list of successes is evidence that a pattern is worth proving, nothing more.',
+      ],
+      example: { code: ['def is_prime(m):', '    return m > 1 and all(m % d for d in range(2, int(m ** 0.5) + 1))', '',
+        'values = [n * n + n + 41 for n in range(41)]', 'print(all(is_prime(v) for v in values[:40]))', 'print(values[40], is_prime(values[40]))'].join('\n'),
+        observed: 'True\n1681 False', label: 'Check forty primes and one failure' },
+      source: levin('Induction', 'sec_seq-induction')
+    },
+    {
+      id: 'odd-squares', title: 'Prove the odd-number sum',
+      prose: [
+        'Claim P(n): 1 + 3 + … + (2n − 1) = n². Base case: P(1) says 1 = 1², which is true. Inductive step: let k ≥ 1 be any whole number and assume P(k). Then 1 + 3 + … + (2k − 1) + (2k + 1) = k² + 2k + 1 = (k + 1)², which is P(k + 1). Since P(1) holds and each P(k) gives P(k + 1), P(n) holds for every n ≥ 1.',
+        'The proof never uses a particular k. That is the difference from the program, which checks k = 1 to 5.',
+      ],
+      math: ['k² + (2k + 1) = (k + 1)²'],
+      check: { prompt: 'Which sentence starts a correct inductive step?', choices: ['Assume P(k + 1) and show it is true.', 'Assume P(k) for an arbitrary k ≥ 1 and show P(k + 1).', 'Check P(2), P(3) and P(4).'], correct: 1,
+        explain: 'The step assumes the statement for one arbitrary k and derives it for the next. Assuming P(k + 1) assumes the conclusion.' },
+      questions: [
+        ['Prove by induction that 2 + 4 + … + 2n = n(n + 1).', 'Base: 2 = 1 × 2. Step: assume 2 + … + 2k = k(k + 1). Adding 2(k + 1) gives k(k + 1) + 2(k + 1) = (k + 1)(k + 2).'],
+        ['How is a loop invariant proof like induction on the number of passes?', 'Initialization is the base case, after zero passes. Maintenance is the inductive step from k passes to k + 1. Induction then says the invariant holds after any number of passes.']
+      ]
+    }
+  ],
+  practice: inductionPractice.id,
+}
+
 export const discreteBook = {
   title: 'Discrete Mathematics',
-  introduction: 'Reason about conditions, loops, and machines with truth tables, invariants, induction, and states.',
+  introduction: 'Reason about conditions, loops, machines and counts with truth tables, invariants, states, counting and induction.',
   start: 'Start with statements that are true or false. Every question can be worked on paper, and the Python examples are optional.',
-  chapters: [logic, invariant, machine, growth]
+  chapters: [logic, invariant, machine, productRule, inductionChapter, growth]
 }

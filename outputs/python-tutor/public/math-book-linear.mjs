@@ -29,6 +29,56 @@ export const systemsPractice = { ...codingTask('math-book-linear-candidates', 'm
   ['Treat each row as a prediction for one reading.', 'A match requires a zero residual in each position.'],
   'A residual measures how far a candidate’s outputs miss each target. Checking one match does not show whether other settings can also work.'), optional: true }
 
+export const areaPractice = { ...codingTask('math-book-linear-area', 'math-linear', 'math-determinant-area', 'independent',
+  'Report how a matrix changes area',
+  'Implement area_report(matrix). matrix is a 2 × 2 list of integer rows [[a, b], [c, d]]. Return [det, factor, effect], where det = ad − bc, factor is the area scale factor |det|, and effect is the string "kept" when det is positive, "flipped" when it is negative and "collapsed" when it is zero.',
+  'def area_report(matrix):\n    pass',
+  [
+    'def area_report(matrix):',
+    '    (a, b), (c, d) = matrix',
+    '    det = a * d - b * c',
+    '    if det > 0:',
+    '        effect = "kept"',
+    '    elif det < 0:',
+    '        effect = "flipped"',
+    '    else:',
+    '        effect = "collapsed"',
+    '    return [det, abs(det), effect]',
+  ].join('\n'),
+  [
+    ['area_report', [[[2, 1], [1, 3]]], [5, 5, 'kept'], 'Stretch and slant', '2 × 3 − 1 × 1 = 5. The square keeps its orientation.'],
+    ['area_report', [[[1, 2], [3, 4]]], [-2, 2, 'flipped'], 'Negative determinant', '1 × 4 − 2 × 3 = −2. The area factor is the size, 2, and the sign says the square was turned over.'],
+    ['area_report', [[[3, -1], [2, 1]]], [5, 5, 'kept'], 'Negative entry', 'Subtract the product b × c = −2, which adds 2: 3 − (−2) = 5.'],
+    ['area_report', [[[2, 4], [1, 2]]], [0, 0, 'collapsed'], 'Columns on one line', 'The second column (4, 2) is twice the first (2, 1), so the area is 0.'],
+    ['area_report', [[[0, 1], [1, 0]]], [-1, 1, 'flipped'], 'Swap the axes', 'Swapping x and y is a reflection: area 1, orientation reversed.'],
+  ],
+  ['Unpack the four entries first. Which two are multiplied together, and which product is subtracted?', 'det = a × d − b × c. abs() gives the factor, and the sign picks the word.'],
+  'The determinant’s sign and size answer different questions. Reporting abs(det) alone hides a reflection, and adding b × c instead of subtracting it gets the negative-entry case wrong.'), optional: true }
+
+export const undoPractice = { ...codingTask('math-book-linear-undo', 'math-linear', 'math-inverse-undo', 'independent',
+  'Recover the input that a matrix produced',
+  'Implement undo(matrix, output). matrix is a 2 × 2 list of integer rows and output is a two-entry integer list. Return the input [x, y] that the matrix sends to output, as ints or floats. Use the inverse formula, but divide only once: apply the swapped-and-negated matrix [[d, −b], [−c, a]] to output, then divide each entry by the determinant. That keeps whole-number answers exact. If the determinant is zero, return None, because different inputs share outputs. The checker compares fractional entries with a tolerance of 1e-9.',
+  'def undo(matrix, output):\n    pass',
+  [
+    'def undo(matrix, output):',
+    '    (a, b), (c, d) = matrix',
+    '    det = a * d - b * c',
+    '    if det == 0:',
+    '        return None',
+    '    p, q = output',
+    '    return [(d * p - b * q) / det, (-c * p + a * q) / det]',
+  ].join('\n'),
+  [
+    ['undo', [[[1, 1], [0, 1]], [5, 3]], [2, 3], 'Undo a shear', 'The shear added y to x. Subtract 3 from 5 to get x = 2.'],
+    ['undo', [[[2, 1], [1, -1]], [7, 2]], [3, 1], 'The system from the reading', 'det = −3. Divide each entry of [[−1, −1], [−1, 2]] by −3 before applying it to (7, 2).'],
+    ['undo', [[[2, 0], [0, 4]], [1, 1]], [0.5, 0.25], 'Fractional input', 'Undo a scale by dividing: 1 ÷ 2 and 1 ÷ 4.'],
+    ['undo', [[[0, -1], [1, 0]], [-2, 1]], [1, 2], 'Undo a quarter turn', 'The inverse of a quarter turn anticlockwise is a quarter turn clockwise.'],
+    ['undo', [[[1, 2], [2, 4]], [2, 4]], null, 'No inverse', 'det = 4 − 4 = 0. Both (2, 0) and (0, 1) produce (2, 4).'],
+    ['undo', [[[3, 1], [1, 1]], [1, 0]], [0.5, -0.5], 'Signs in the inverse', 'det = 2. Swap the diagonal and negate b and c: [[1, −1], [−1, 3]] ÷ 2.'],
+  ],
+  ['Compute det first and stop if it is zero.', 'A⁻¹ = (1 ÷ det) × [[d, −b], [−c, a]]. Apply it to the output like any matrix.'],
+  'Forgetting to negate b and c, or swapping a and d in the wrong place, still works for diagonal matrices. The shear and quarter-turn cases catch both slips.'), optional: true }
+
 const systems = {
   id: 'math-linear-systems', title: 'From vector combinations to linear systems', lesson: 'math-matrix-rows',
   intro: 'A matrix tells you what an input produces. A linear system turns the question around. Which input, if any, produces the output you want?',
@@ -226,9 +276,98 @@ const composition = {
   practiceNote: 'The row-by-row lab rehearses applying one rule before the separate matrix-order readiness check.',
 }
 
+const determinant = {
+  id: 'math-determinant-area', title: 'Read area and orientation from two columns', lesson: 'math-determinant-area',
+  intro: 'Follow the unit square through a matrix and read its new area, and whether it was turned over, from one number.',
+  before: 'Know that the columns of a matrix are the images of the unit arrows, and be able to multiply two 2 × 2 matrices.',
+  parts: [
+    {
+      id: 'square-to-parallelogram', title: 'Send the unit square through the rule',
+      prose: [
+        'The unit square is spanned by e₁ = (1, 0) and e₂ = (0, 1). A matrix A = [[a, b], [c, d]] sends e₁ to its first column (a, c) and e₂ to its second column (b, d). Because the rule preserves addition, the corner e₁ + e₂ goes to (a + b, c + d). The image is the parallelogram with those two columns as edges.',
+        'Why is its area ad − bc? Take a, b, c and d positive with the first column below the second, so ad > bc. The parallelogram sits inside a rectangle of size (a + b) × (c + d). Around it are two triangles of area ac ÷ 2, two of area bd ÷ 2 and two small rectangles of area bc. Subtracting them leaves (a + b)(c + d) − ac − bd − 2bc = ad − bc.',
+      ],
+      math: ['det [[a, b], [c, d]] = ad − bc', '(a + b)(c + d) − ac − bd − 2bc = ad − bc'],
+      source: ila('Determinants and volumes', 'determinants-volumes')
+    },
+    {
+      id: 'area-and-sign', title: 'Read the size and the sign separately',
+      prose: [
+        'The size |det A| is the factor by which every area changes. The sign tells you whether the order of the edges survives. Going anticlockwise from e₁ you meet e₂. If the image of e₂ is still anticlockwise from the image of e₁, the determinant is positive. A reflection swaps that order, so its determinant is negative.',
+        'A determinant of zero means the image has no area. The two columns lie on one line through the origin, or are both zero. Then different inputs land on the same output, which matters in the next chapter.',
+      ],
+      table: { caption: 'Five rules and what they do to the unit square', columns: ['Matrix', 'det', 'Area factor', 'Orientation'],
+        rows: [['[[2, 0], [0, 1]]', '2', '2', 'Kept'], ['[[1, 1], [0, 1]]', '1', '1', 'Kept'], ['[[0, −1], [1, 0]]', '1', '1', 'Kept, a quarter turn'], ['[[1, 0], [0, −1]]', '−1', '1', 'Reversed'], ['[[1, 2], [2, 4]]', '0', '0', 'Flattened']] },
+      check: { prompt: 'A rule doubles every area and reflects the plane. What is its determinant?', choices: ['2', '−2', '1/2'], correct: 1,
+        explain: 'The size gives the area factor 2, and a reflection makes the sign negative.' }
+    },
+    {
+      id: 'determinant-of-product', title: 'Check that determinants multiply',
+      prose: [
+        'Apply S, then H. S multiplies every area by det S, and H then multiplies the result by det H. So det(HS) = det H × det S, even though HS and SH are different matrices. Both orders have the same determinant.',
+      ],
+      example: { code: ['def det(m):', '    return m[0][0] * m[1][1] - m[0][1] * m[1][0]', '',
+        'def product(p, q):', '    return [[sum(p[r][k] * q[k][c] for k in range(2)) for c in range(2)] for r in range(2)]', '',
+        'h = [[1, 1], [0, 1]]', 's = [[2, 0], [0, 1]]', 'flip = [[1, 0], [0, -1]]',
+        'for p, q in [(h, s), (s, h), (flip, s)]:', '    print(product(p, q), det(product(p, q)), det(p) * det(q))'].join('\n'),
+        observed: '[[2, 1], [0, 1]] 2 2\n[[2, 2], [0, 1]] 2 2\n[[2, 0], [0, -1]] -2 -2', label: 'Multiply two rules and compare determinants' },
+      questions: [
+        ['Why must an invertible matrix have a nonzero determinant?', 'If A⁻¹A = I then det A⁻¹ × det A = det I = 1, so det A cannot be 0. Geometrically, a flattened square cannot be unflattened.'],
+        ['Two rules each have determinant −1. What is the determinant of the combination, and what does that mean?', 'It is (−1) × (−1) = 1. Two reflections in a row restore the orientation. Reflecting in the x-axis and then in the y-axis, for example, gives a half turn.']
+      ]
+    }
+  ],
+  practice: areaPractice.id,
+}
+
+const inverse = {
+  id: 'math-inverse-undo', title: 'Undo a rule and solve for the input', lesson: 'math-inverse-undo',
+  intro: 'Find the rule that returns every output to its input, decide when no such rule exists, and use it to solve a system.',
+  before: 'Read the determinant chapter first, and the chapter on linear systems if you have not met elimination.',
+  parts: [
+    {
+      id: 'undo-simple-rules', title: 'Undo a few rules by thinking about them',
+      prose: [
+        'Before any formula, ask what would reverse each rule. Doubling x is undone by halving x. Adding y to x is undone by subtracting y from x. A quarter turn anticlockwise is undone by a quarter turn clockwise. In each case the product of the rule and its reverse, in either order, is the identity I.',
+      ],
+      table: { caption: 'Each rule beside the rule that undoes it', columns: ['Rule', 'Matrix', 'Inverse', 'Inverse matrix'],
+        rows: [['Double x', '[[2, 0], [0, 1]]', 'Halve x', '[[1/2, 0], [0, 1]]'], ['Add y to x', '[[1, 1], [0, 1]]', 'Subtract y from x', '[[1, −1], [0, 1]]'], ['Quarter turn anticlockwise', '[[0, −1], [1, 0]]', 'Quarter turn clockwise', '[[0, 1], [−1, 0]]']] },
+      source: ila('Matrix inverses', 'matrix-inverses')
+    },
+    {
+      id: 'inverse-formula', title: 'Use the 2 × 2 formula and check it',
+      prose: [
+        'For A = [[a, b], [c, d]], multiply A by [[d, −b], [−c, a]]. The top-left entry is ad − bc, the top-right is −ab + ba = 0, the bottom-left is cd − dc = 0 and the bottom-right is −cb + da. The product is (ad − bc) × I. Dividing by det A, when it is not zero, gives the inverse.',
+        'When det A = 0 the same product is the zero matrix and nothing can be divided. Some output has two inputs, so no rule can undo A.',
+      ],
+      math: ['A⁻¹ = (1 ÷ (ad − bc)) × [[d, −b], [−c, a]]'],
+      check: { prompt: 'What is the inverse of [[3, 1], [1, 1]]?', choices: ['[[1/2, −1/2], [−1/2, 3/2]]', '[[1, −1], [−1, 3]]', '[[1/3, 1], [1, 1]]'], correct: 0,
+        explain: 'det = 3 − 1 = 2. Swap 3 and 1 on the diagonal, negate the off-diagonal 1s and divide everything by 2.' }
+    },
+    {
+      id: 'solve-with-inverse', title: 'Solve a system in one multiplication',
+      prose: [
+        'The systems chapter solved 2x + y = 7, x − y = 2 by elimination. With A = [[2, 1], [1, −1]] and b = (7, 2), the solution is u = A⁻¹b. The inverse holds thirds, which floating-point numbers store only approximately, so the example rounds the result to six decimal places before printing it.',
+        'To undo two rules, undo the later one first: (HS)⁻¹ = S⁻¹H⁻¹. The example checks this on the scale and shear pair.',
+      ],
+      example: { code: ['def inverse(m):', '    (a, b), (c, d) = m', '    det = a * d - b * c', '    return [[d / det, -b / det], [-c / det, a / det]]', '',
+        'def apply(m, v):', '    return [m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]]', '',
+        'a = [[2, 1], [1, -1]]', 'print([round(x, 6) for x in apply(inverse(a), [7, 2])])',
+        's = [[2, 0], [0, 1]]', 'h = [[1, 1], [0, 1]]', 'moved = apply(h, apply(s, [1, 3]))',
+        'print(moved, "->", apply(inverse(s), apply(inverse(h), moved)))'].join('\n'),
+        observed: '[3.0, 1.0]\n[5, 3] -> [1.0, 3.0]', label: 'Solve a system and undo two rules' },
+      questions: [
+        ['Undo S then H on (5, 3) in the wrong order: S⁻¹ first, then H⁻¹. What do you get?', 'Halving x gives (2.5, 3), then subtracting y gives (−0.5, 3), not (1, 3). The added 3 was halved by mistake.'],
+        ['Without solving, decide how many solutions x + 2y = 3, 2x + 4y = 6 has, and how the determinant tells you.', 'det [[1, 2], [2, 4]] = 0, so there is no inverse and not exactly one solution. The second equation is twice the first, so there are infinitely many.']
+      ]
+    }
+  ],
+  practice: undoPractice.id,
+}
+
 export const linearBook = {
   title: 'Linear Algebra',
-  introduction: 'Follow vectors from motion and weighted measurements through matrix transformations to solving for unknown inputs.',
+  introduction: 'Follow vectors from motion and weighted measurements through matrix transformations, area and inverses to solving for unknown inputs.',
   start: 'Start with signed arithmetic and simple equations. All questions can be explored on paper before using the optional Python examples.',
-  chapters: [vectors, matrix, composition, systems]
+  chapters: [vectors, matrix, composition, systems, determinant, inverse]
 }

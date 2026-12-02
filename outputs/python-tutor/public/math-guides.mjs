@@ -137,7 +137,9 @@ export const mathNavigation = {
     starts: [
       ['Start with signed numbers and simple arithmetic. The lesson introduces vectors and list positions. No Python experience required.', 'python-coordinates'],
       ['Know how to multiply matching coordinates and add the products. This lesson uses that dot product once per row.', 'python-matrix'],
-      ['Know how a matrix turns one input vector into an output. Here the output of the first rule becomes the input of the second.', 'python-matrix']
+      ['Know how a matrix turns one input vector into an output. Here the output of the first rule becomes the input of the second.', 'python-matrix'],
+      ['Know that the columns of a matrix are where the unit arrows land. This lesson reads area and orientation from those two columns.', 'python-matrix'],
+      ['Be able to compute a determinant and a matrix–vector product. Here you reverse a rule and use it to solve a system.', 'python-matrix']
     ]
   },
   calculus: {
@@ -150,7 +152,9 @@ export const mathNavigation = {
     starts: [
       ['Start with subtraction and division. The lesson introduces units, the position graph, and average velocity. No Python experience required.', 'python-readings'],
       ['Be able to divide a position change by elapsed time. Here you will shrink the interval and compare the resulting rates.', 'python-readings'],
-      ['Read time in seconds and signed velocity in metres per second. This lesson gets a displacement in metres from each neighboring pair.', 'python-intervals']
+      ['Read time in seconds and signed velocity in metres per second. This lesson gets a displacement in metres from each neighboring pair.', 'python-intervals'],
+      ['Know the velocity of the s = t² cart at 2 s from the secant lesson. Here that rate predicts nearby positions.', 'python-readings'],
+      ['Be able to make a tangent-line prediction and keep a running total. Here a loop repeats the prediction step after step.', 'python-intervals']
     ]
   },
   discrete: {
@@ -163,7 +167,9 @@ export const mathNavigation = {
     starts: [
       ['Start with statements that are true or false. The lesson introduces truth tables and Python’s and, or, and not. No Python experience required.', 'python-conditions'],
       ['Be able to evaluate a compound condition. An invariant is a condition on a loop’s variables that stays true after every pass.', 'python-search-window'],
-      ['Know how a loop updates a variable from its previous value. Here each update looks up the next state in a table.', 'python-transitions']
+      ['Know how a loop updates a variable from its previous value. Here each update looks up the next state in a table.', 'python-transitions'],
+      ['Be able to list the rows of a truth table. Here you count rows, codes and orderings without listing them.', 'python-conditions'],
+      ['Know how an invariant is kept by every pass of a loop. Induction uses the same argument to prove a statement for every n.', 'python-search-window']
     ]
   }
 }

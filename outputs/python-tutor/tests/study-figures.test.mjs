@@ -30,7 +30,8 @@ test('partial signed areas agree with independent integrated position models at 
 import { readFileSync, readdirSync } from 'node:fs'
 import { figureCatalog, lessonFigures, partFigures, studyFigure } from '../public/study-figures.mjs'
 import { controlList, initialValues } from '../public/figure-kit.mjs'
-import { transform, gridFrame, gridScreen, gridPresets, moveTrace, chordTrace, secantTrace, expressions, logicRows, searchItems, searchTrace, parityInputs, parityTrace } from '../public/math-figures.mjs'
+import { transform, gridFrame, gridScreen, gridPresets, moveTrace, chordTrace, secantTrace, expressions, logicRows, searchItems, searchTrace, parityInputs, parityTrace,
+  areaTrace, undoPresets, undoTrace, tangentTrace, eulerCounts, eulerTrace, treeCount, oddLayers } from '../public/math-figures.mjs'
 import { strands, mathBooks } from '../public/math-model.mjs'
 
 const source = readdirSync(new URL('../public/', import.meta.url)).filter(f => f.endsWith('.mjs'))
@@ -165,4 +166,28 @@ test('parity machine state always matches the count of ones read so far', () => 
   assert.deepEqual(parityTrace('1011'), ['even', 'odd', 'odd', 'even', 'odd'])
   for (const bits of parityInputs) parityTrace(bits).forEach((state, i) =>
     assert.equal(state, [...bits.slice(0, i)].filter(b => b === '1').length % 2 ? 'odd' : 'even'))
+})
+
+test('area, inverse, tangent, Euler, tree and odd-layer figures agree with independent calculations', () => {
+  const ints = [-2, -1, 0, 1, 2]
+  for (const a of ints) for (const b of ints) for (const c of ints) for (const d of ints) {
+    const t = areaTrace(a, b, c, d)
+    // Shoelace area of the parallelogram 0, column 1, column 1 + column 2, column 2.
+    const pts = [[0, 0], [a, c], [a + b, c + d], [b, d]]
+    const shoelace = pts.reduce((sum, [x, y], i) => sum + x * pts[(i + 1) % 4][1] - pts[(i + 1) % 4][0] * y, 0) / 2
+    assert.equal(t.det, shoelace === 0 ? 0 : shoelace)
+    assert.equal(t.effect, shoelace > 0 ? 'kept' : shoelace < 0 ? 'flipped' : 'collapsed')
+  }
+  for (const [preset, [, [a, b, c, d]]] of undoPresets.entries()) for (const x of ints) for (const y of ints) {
+    const t = undoTrace(preset, [x, y])
+    assert.deepEqual(t.output, [a * x + b * y, c * x + d * y].map(n => n || 0))
+    if (a * d - b * c) assert.deepEqual(t.back, [x, y])
+    else assert.deepEqual([a * t.twin[0] + b * t.twin[1], c * t.twin[0] + d * t.twin[1]], t.output)
+  }
+  assert.deepEqual(undoTrace(1, [2, 1]).inverse, [['1/2', '0'], ['0', '1']])
+  for (let t0 = 1; t0 <= 3; t0 += 0.5) for (let h = -1; h <= 1; h += 0.25) assert.ok(Math.abs(tangentTrace(t0, h).gap - h * h) < 1e-12)
+  for (const n of eulerCounts) assert.ok(Math.abs(eulerTrace(n).value - (1 + 1 / n) ** n) < 1e-12)
+  assert.ok(eulerCounts.every(n => eulerTrace(n).error < 0))
+  assert.deepEqual(treeCount([2, 3, 2]), { product: 12, sum: 7 })
+  for (let n = 1; n <= 8; n++) assert.equal(oddLayers(n).total, n * n)
 })
