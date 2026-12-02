@@ -1,0 +1,29 @@
+# Warns when two open pull requests change the same file, so Claude and Codex
+# can coordinate before one of them has to untangle a conflict. Advisory only.
+name: PR overlap
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  overlap:
+    name: Overlap with other open PRs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare changed files
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node .github/scripts/pr-overlap.mjs

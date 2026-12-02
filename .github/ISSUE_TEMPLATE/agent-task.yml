@@ -1,0 +1,38 @@
+name: Agent task
+description: A task for Claude or Codex. Add exactly one agent label.
+labels: []
+body:
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owner
+      description: Also add the matching label (agent:claude, agent:codex or agent:jordan).
+      options:
+        - Claude
+        - Codex
+        - Jordan
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, from the learner's or maintainer's side.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Files or areas
+      description: What this task expects to change, so other agents can avoid overlap. Name a roadmap packet if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance checks
+      description: Commands or browser journeys that must pass.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Out of scope and notes
