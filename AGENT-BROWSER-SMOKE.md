@@ -1,5 +1,7 @@
 # Practice browser smoke test
 
+Both flows below now run automatically in CI on every pull request, in [browser-tests/practice.spec.mjs](browser-tests/practice.spec.mjs) (see the [browser test README](browser-tests/README.md)). Use this manual recipe only to investigate a failure interactively.
+
 Run this optional check after changes to Practice, runner integration, or saved evidence. It uses the Codex Browser tools and the bundled app and runner. Each section reports which learner-visible assertion passed. The [manual walkthrough](AGENT-VERIFICATION.md#confirm-the-browser-behavior) covers the same starting routes.
 
 ## Start a disposable session

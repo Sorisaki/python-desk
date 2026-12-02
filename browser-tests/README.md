@@ -1,0 +1,52 @@
+# Automated browser checks
+
+These [Playwright](https://playwright.dev/) tests open Python Desk in headless Chromium and check what a learner sees. They run on every pull request in the **Browser** workflow ([browser.yml](../.github/workflows/browser.yml)), so nobody has to drive a browser by hand or paste a prompt into an agent. Microsoft Edge uses the same Chromium engine, so a separate Edge pass isn't needed.
+
+This folder is development tooling only. The app in `outputs/python-tutor` still has no npm dependencies and runs offline; nothing here is packaged with it.
+
+## What runs
+
+| File | Checks |
+| --- | --- |
+| [smoke.spec.mjs](smoke.spec.mjs) | Today, Progress, the Roadmap, a lesson, C++, Maths, Physics and the textbook open with their heading and page title. |
+| [atlas-parity.spec.mjs](atlas-parity.spec.mjs) | Roadmap packet R05. Map and Index show the same ID–status pairs (17 for all topics, 7 for kernel + planned, 0 for modeling + planned); every topic has one inspector with the same heading, status and destinations after stripping `map`/`index`; hidden topics take no keyboard stop; **Show topic** restores a filtered-out selection and focuses it; zero-result search and Escape; keyboard search to *Algorithms and the cost of work* → Enter → unit summary focus → a lesson → Back; the zoom and Fit buttons. |
+| [practice.spec.mjs](practice.spec.mjs) | Both flows of the [Practice smoke test](../AGENT-BROWSER-SMOKE.md): Python runs in the browser, a guided miss, a repaired feedback case, draft recovery from Today, an independent grade saved once, its review time after reload, and the gated early review. |
+| [discrete-figures.spec.mjs](discrete-figures.spec.mjs) | Issue #25. The four Discrete Mathematics figures, driven with the keyboard only, in the lesson and reading views; each lesson's example runs and its checkpoint explains wrong answers and accepts the right one. Skipped, with a reason, on a branch that doesn't have these lessons yet. |
+| [layout.spec.mjs](layout.spec.mjs) | Eleven views in the light and dark themes, at 1280 px and at 390 px (phone): the theme is applied, nothing scrolls sideways, and a full-page screenshot is saved. Also the theme menu overrides the system theme and is remembered. |
+
+Every test also fails on a console error, an uncaught page error or a failed request ([fixtures.mjs](fixtures.mjs)), which catches a blocked asset or a content-security-policy violation.
+
+Each test uses a fresh browser profile, and the app runs on its own port (4870), so saved progress on the usual address is never touched.
+
+## Read the results
+
+On a pull request, open **Checks → Browser**. A failure is shown inline on the changed file where possible. Every run uploads an artifact named `browser-<run id>-<attempt>` (kept 14 days) with:
+
+- `screens/`: one PNG per view, theme and width, named like `map-dark-phone.png`.
+- `playwright-report/`: open `index.html` for each test's steps, and for a failure its screenshot and a trace (`npx playwright show-trace trace.zip`).
+
+## Test another branch
+
+Run the workflow by hand (**Actions → Browser → Run workflow**). Choose the branch whose tests you want, and put the app's branch, tag or SHA in **app_ref**. For example, run the tests from `main` against an open pull request's branch to see whether it breaks Map/Index parity.
+
+## Run locally
+
+From this folder, with Node 20 or newer:
+
+```sh
+npm ci
+npx playwright install chromium    # once; downloads a matching Chromium
+npx playwright test                 # all checks
+npx playwright test atlas-parity    # one file
+APP_DIR=../../other-worktree/outputs/python-tutor npx playwright test   # another checkout
+```
+
+On Windows PowerShell set the variable with `$env:APP_DIR = '...'`. `BROWSER_TEST_PORT` changes the port. Locally an app already serving on that port is reused.
+
+## Add a check
+
+Write it in an existing `*.spec.mjs` file, or a new one, importing `test` and `expect` from `./fixtures.mjs` so the console-error guard applies. Prefer roles and visible names (`getByRole('button', { name: 'Fit entire map' })`) over CSS classes, and assert on what the learner sees. Don't add retries or skip a failing test; a real failure should block the pull request.
+
+## Not covered
+
+Screen readers, physical touch, real-GPU frame timing for the WebGL sky, and pixel-by-pixel visual comparison. The screenshots are for people to review; once they are stable across runs they can become baselines for `toHaveScreenshot`.
