@@ -455,6 +455,78 @@ function bfsFigure(s) {
     detail: '<p class="small">Distances so far: ' + known + '.' + (s.taken > shown ? ' This search took ' + (steps.length - 1) + ' vertices in all, so later steps show the final state.' : '') + '</p>' }
 }
 
+// ---------- Discrete: topological order ---------------------------------------------------------
+export const buildAdj = {
+  fetch: ['compile', 'docs'],
+  compile: ['test', 'package'],
+  docs: ['release'],
+  test: ['release'],
+  package: ['release'],
+  release: []
+}
+export const topoPresets = [
+  ['Build tasks', buildAdj],
+  ['Add test → fetch', { ...buildAdj, test: [...buildAdj.test, 'fetch'] }]
+]
+const buildAt = { fetch: [39, 77], compile: [142, 105], docs: [142, 174], test: [246, 37], package: [246, 108], release: [340, 160] }
+
+export function kahnTrace(adj) {
+  const vertices = [...new Set([...Object.keys(adj), ...Object.values(adj).flat()])]
+  const indeg = Object.fromEntries(vertices.map(v => [v, 0]))
+  for (const successors of Object.values(adj)) for (const w of successors) indeg[w]++
+  const queue = vertices.filter(v => indeg[v] === 0)
+  const order = []
+  const snapshot = taken => ({ taken, queue: [...queue], indeg: { ...indeg }, order: [...order] })
+  const steps = [snapshot(null)]
+  while (queue.length) {
+    const v = queue.shift()
+    order.push(v)
+    const successors = Object.hasOwn(adj, v) ? adj[v] : []
+    for (const w of successors) {
+      indeg[w]--
+      if (indeg[w] === 0) queue.push(w)
+    }
+    steps.push(snapshot(v))
+  }
+  return steps
+}
+
+function topoFigure(s) {
+  const [, adj] = topoPresets[s.preset]
+  const steps = kahnTrace(adj)
+  const shown = Math.min(s.taken, steps.length - 1)
+  const { taken, queue, indeg, order } = steps[shown]
+  const names = Object.keys(adj)
+  const radius = 30
+  const edges = []
+  let body = ''
+  for (const v of names) for (const w of adj[v]) {
+    const [x, y] = buildAt[v], [u, t] = buildAt[w]
+    const trim = (radius + 2) / Math.hypot(u - x, t - y)
+    body += arrow([x + trim * (u - x), y + trim * (t - y)],
+      [u - trim * (u - x), t - trim * (t - y)], 'study-edge')
+    edges.push(v + ' → ' + w)
+  }
+  for (const v of names) {
+    const [x, y] = buildAt[v]
+    const cls = order.includes(v) ? 'study-below' : queue.includes(v) ? 'study-state study-current' : 'study-state'
+    body += dot(x, y, cls, radius) + label(x, y - 1, v) +
+      label(x, y + 14, 'in ' + indeg[v], 'middle', 'study-tick')
+  }
+  const remaining = names.filter(v => !order.includes(v))
+  let result = (taken === null ? 'Starting state.' : 'Took ' + taken + ' from the front of the queue.') +
+    ' Queue: ' + (queue.join(', ') || 'empty') + '. Order so far: ' + (order.join(', ') || 'empty') + '.'
+  if (!queue.length) result += remaining.length
+    ? ' No task is ready, so the order stops short. Still waiting: ' + remaining.join(', ') + '. A cycle among them blocks the rest.'
+    : ' Every task was taken.'
+  const degrees = names.map(v => v + ' = ' + indeg[v]).join(', ')
+  return {
+    plot: svg(380, 212, 'Build task dependency graph. ' + result + ' In-degrees: ' + degrees + '.', body),
+    result,
+    detail: '<p class="small">In-degrees: ' + degrees + '.</p><p class="small">Dependencies: ' + edges.join(', ') + '.</p>'
+  }
+}
+
 export const mathFigures = {
   moves: { title: 'Add and scale two moves', prompt: 'Move a is fixed at (3, −2). Before changing b, predict the sum and the sign of the dot product. Find a nonzero b that makes the dot product zero.',
     controls: [group('Move b', [slider('bx', 'Horizontal', -4, 4, -1), slider('by', 'Vertical', -4, 4, 4)]), slider('k', 'Scale a by', -2, 2, -2)],
@@ -526,5 +598,9 @@ export const mathFigures = {
   bfs: { title: 'Search a graph breadth first', prompt: 'Choose a start. Before each step, predict which vertex leaves the queue next and which neighbours get a distance. Which vertices are never reached?',
     controls: [choice('start', 'Start vertex', Object.keys(graphAdj)), slider('taken', 'Vertices taken from the queue', 0, 7, 0)],
     draw: bfsFigure, key: 'Shaded circles have been taken from the queue. Heavy outlines are waiting in the queue. Plain circles are not yet seen. d is the fewest edges from the start.',
-    places: { lesson: ['math-graphs'], parts: ['adjacency-list'] } }
+    places: { lesson: ['math-graphs'], parts: ['adjacency-list'] } },
+  topo: { title: 'Take build tasks from the queue', prompt: 'Before moving the slider, predict which task leaves the front of the queue and which in-degrees fall to zero. Then add test → fetch and predict which tasks can start.',
+    controls: [choice('preset', 'Dependencies', topoPresets.map(([name]) => name)), slider('taken', 'Tasks taken from the queue', 0, 6, 0)],
+    draw: topoFigure, key: 'Shaded circles with thin outlines have been taken. Heavy outlines mark tasks in the queue. Plain circles are still waiting for prerequisites. Each arrow points from a prerequisite to the task that needs it. “in” is the number of prerequisites a task is still waiting for, its remaining in-degree.',
+    places: { lesson: ['math-topological-order'], parts: ['kahn'] } }
 }

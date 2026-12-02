@@ -10,7 +10,7 @@ import { mathCodeNotes } from './math-guides.mjs'
 import { linearBook, systemsPractice, areaPractice, undoPractice } from './math-book-linear.mjs'
 import { calculusBook, approximationPractice, tangentPractice, eulerPractice } from './math-book-calculus.mjs'
 import { discreteBook, windowPractice, probesPractice, countingPractice, inductionPractice,
-  choosePractice, checkDigitPractice, unrollPractice, layersPractice } from './math-book-discrete.mjs'
+  choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice } from './math-book-discrete.mjs'
 
 export const strands = [linear, calculus, discrete]
 export const mathBooks = { linear: linearBook, calculus: calculusBook, discrete: discreteBook }
@@ -22,7 +22,7 @@ export const mathTrack = {
   bank: [...strands.flatMap(strand => [strand.openingLab, strand.lab, ...strand.diagnostics, strand.application]),
     systemsPractice, approximationPractice, windowPractice, probesPractice,
     areaPractice, undoPractice, tangentPractice, eulerPractice, countingPractice, inductionPractice,
-    choosePractice, checkDigitPractice, unrollPractice, layersPractice],
+    choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice],
   skills: strands.map(({ skill, title, summary }) => ({ id: skill, title, summary, requires: [] })),
   course: makeCourse(strands.map(strand => versioned(strand.skill, {
     title: strand.title + ' foundations', blocks: strand.blocks, quiz: strand.checks[0]

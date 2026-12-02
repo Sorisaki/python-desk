@@ -7,7 +7,8 @@ const lessons = {
   pascal: ['math-combinations', 'Build Pascal’s triangle from two parents'],
   clock: ['math-modular', 'Step around a clock of remainders'],
   recurrence: ['math-recurrence', 'Grow three recurrences side by side'],
-  bfs: ['math-graphs', 'Search a graph breadth first']
+  bfs: ['math-graphs', 'Search a graph breadth first'],
+  topo: ['math-topological-order', 'Take build tasks from the queue']
 }
 const routes = lesson => [`/math#learn/math-discrete@1/${lesson}`, `/math#math-reading/discrete/${lesson}`]
 
@@ -107,5 +108,15 @@ for (const [lesson, title] of Object.values(lessons)) {
     await choices.nth(verdicts.indexOf('Correct')).check()
     await check.click()
     await expect(feedback.locator('strong').first()).toHaveText('Correct')
+  })
+}
+
+for (const route of [`/math#learn/math-discrete@1/${lessons.topo[0]}`, `/math#math-reading/discrete/${lessons.topo[0]}`]) {
+  test(`topological order figure at ${route}: the build order, then a cycle stops it`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.topo[1])
+    await slide(figure, 'Tasks taken from the queue', 6)
+    await expect(figure.locator('.study-readout')).toContainText('Order so far: fetch, compile, docs, test, package, release.')
+    await choose(figure, 'Dependencies', 'Add test → fetch')
+    await expect(figure.locator('.study-readout')).toContainText('Still waiting: fetch, compile, docs, test, package, release.')
   })
 }

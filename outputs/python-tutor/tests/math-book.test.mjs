@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 27)
+  assert.equal(runs, 28)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
@@ -293,4 +293,112 @@ test('discrete tranche exercises reject a plausible mistake and accept an altern
     assert.ok(run(wrong(entry.solution), entry.tests).results?.some(row => !row.ok), id + ' wrong')
     assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), id + ' starter')
   }
+})
+
+// Independent topological sort: always take the alphabetically smallest ready vertex.
+// Vertices that appear only as successors count as vertices with no outgoing edges.
+function smallestFirstOrder(adj) {
+  const vertices = [...new Set([...Object.keys(adj), ...Object.values(adj).flat()])]
+  const indeg = Object.fromEntries(vertices.map(v => [v, 0]))
+  for (const list of Object.values(adj)) for (const w of list) indeg[w]++
+  const order = []
+  let ready = vertices.filter(v => indeg[v] === 0)
+  while (ready.length) {
+    const v = ready.sort()[0]
+    ready = ready.slice(1)
+    order.push(v)
+    for (const w of adj[v] ?? []) if (--indeg[w] === 0) ready.push(w)
+  }
+  return order.length === vertices.length ? order : null
+}
+
+test('the ordering chapter agrees with an independent closure of its rules', () => {
+  const chapter = mathBooks.discrete.chapters.find(entry => entry.id === 'math-topological-order')
+  const adj = { fetch: ['compile', 'docs'], compile: ['test', 'package'], docs: ['release'], test: ['release'], package: ['release'], release: [] }
+  const list = text => text === 'none' ? [] : text.split(', ')
+  const before = Object.fromEntries(Object.keys(adj).map(v => [v, new Set()]))
+  for (let round = 0; round < 6; round++) for (const [u, ws] of Object.entries(adj)) for (const w of ws) {
+    before[w].add(u); for (const x of before[u]) before[w].add(x)
+  }
+  const rows = chapter.parts.find(part => part.id === 'before-relation').table.rows
+  assert.deepEqual(rows.map(row => row[0]), Object.keys(adj))
+  for (const [task, direct, all] of rows) {
+    assert.deepEqual(list(direct).sort(), Object.keys(adj).filter(u => adj[u].includes(task)).sort(), task)
+    assert.deepEqual(list(all).sort(), [...before[task]].sort(), task)
+  }
+  const ordered = Object.values(before).reduce((sum, set) => sum + set.size, 0)
+  assert.equal(ordered, 11)
+  assert.equal(6 * 5 / 2 - ordered, 4)
+  // Rounds: every ready task at once. The count equals the longest chain.
+  const rounds = [], indeg = Object.fromEntries(Object.keys(adj).map(v => [v, Object.keys(adj).filter(u => adj[u].includes(v)).length]))
+  let ready = Object.keys(adj).filter(v => indeg[v] === 0), left = 6
+  while (ready.length) {
+    left -= ready.length
+    rounds.push([String(rounds.length + 1), ready.join(', '), String(left)])
+    const next = []
+    for (const v of ready) for (const w of adj[v]) if (--indeg[w] === 0) next.push(w)
+    ready = next
+  }
+  assert.deepEqual(chapter.parts.find(part => part.id === 'parallel-rounds').table.rows, rounds)
+  assert.deepEqual(smallestFirstOrder(adj), ['fetch', 'compile', 'docs', 'package', 'test', 'release'])
+  assert.equal(smallestFirstOrder({ ...adj, test: ['release', 'fetch'] }), null)
+})
+
+test('the topological order exercise accepts any correct method and rejects plausible mistakes', async () => {
+  const run = await runPython
+  const entry = tracks.math.bank.find(task => task.id === 'math-book-discrete-topo-order')
+  assert.ok(entry?.optional && entry.kind === 'independent', 'task exists as optional independent practice')
+  assert.equal(entry.objective, 'math-topological-order')
+  assert.equal(mathBooks.discrete.chapters.find(c => c.id === 'math-topological-order').practice, entry.id)
+  assert.ok(entry.tests.length >= 6, 'at least six cases')
+  assert.ok(entry.tests.every(({ fn }) => fn === 'topo_order'))
+  // Every expected answer is the independent smallest-first order, or None for a cycle.
+  for (const { args: [adj], want, label } of entry.tests) assert.deepEqual(want, smallestFirstOrder(adj), label)
+  assert.ok(entry.tests.some(({ want }) => want === null), 'a cycle case')
+  assert.ok(entry.tests.some(({ args: [adj] }) => Object.values(adj).flat().some(w => !(w in adj))), 'a vertex that appears only as a successor')
+  assert.ok(entry.tests.some(({ args: [adj] }) => Object.keys(adj).length === 0), 'an empty graph')
+  const alternative = [
+    'def topo_order(adj):',
+    '    vertices = set(adj)',
+    '    for ws in adj.values():',
+    '        vertices.update(ws)',
+    '    placed = []',
+    '    while len(placed) < len(vertices):',
+    '        waiting = {w for v in vertices if v not in placed for w in adj.get(v, [])}',
+    '        ready = sorted(v for v in vertices if v not in placed and v not in waiting)',
+    '        if not ready:',
+    '            return None',
+    '        placed.append(ready[0])',
+    '    return placed',
+  ].join('\n')
+  const kahn = (pick, onCycle, vertices) => [
+    'def topo_order(adj):',
+    '    vertices = ' + vertices,
+    '    indeg = {v: 0 for v in vertices}',
+    '    for v in adj:',
+    '        for w in adj[v]:',
+    '            indeg[w] = indeg.get(w, 0) + 1',
+    '    ready = [v for v in vertices if indeg[v] == 0]',
+    '    order = []',
+    '    while ready:',
+    '        v = ' + pick,
+    '        order.append(v)',
+    '        for w in adj.get(v, []):',
+    '            indeg[w] -= 1',
+    '            if indeg[w] == 0:',
+    '                ready.append(w)',
+    '    return ' + onCycle,
+  ].join('\n')
+  const all = 'sorted(set(adj) | {w for ws in adj.values() for w in ws})'
+  const good = 'order if len(order) == len(vertices) else None'
+  const mistakes = {
+    'first-in first-out instead of smallest first': kahn('ready.pop(0)', good, all),
+    'a cycle returns the partial order': kahn('ready.pop(ready.index(min(ready)))', 'order', all),
+    'vertices that only appear as successors are dropped': kahn('ready.pop(ready.index(min(ready)))', good, 'sorted(adj)'),
+  }
+  for (const answer of [entry.solution, alternative, kahn('ready.pop(ready.index(min(ready)))', good, all)])
+    assert.ok(run(answer, entry.tests).results?.every(row => row.ok), 'accepted')
+  for (const [name, answer] of Object.entries(mistakes))
+    assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), 'rejects: ' + name)
+  assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), 'starter')
 })

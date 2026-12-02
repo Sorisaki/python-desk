@@ -236,3 +236,42 @@ test('Pascal, clock, recurrence and breadth-first figures agree with independent
   assert.match(mathFigures.pascal.draw({ n: 3, k: 8 }).detail, /k = 3 is shown/)
   assert.match(mathFigures.bfs.draw({ start: 0, taken: 7 }).result, /Never reached: F, G/)
 })
+
+test('topological order figure follows the lesson trace and reports a cycle', async () => {
+  // Namespace import, so the rest of this file still runs before the figure exists.
+  const figures = await import('../public/math-figures.mjs')
+  const { buildAdj, topoPresets, kahnTrace, mathFigures: catalog } = figures
+  const discrete = strands.find(s => s.id === 'discrete')
+  const block = discrete.blocks.find(b => b.id === 'math-topological-order')
+  assert.deepEqual(buildAdj, { fetch: ['compile', 'docs'], compile: ['test', 'package'], docs: ['release'], test: ['release'], package: ['release'], release: [] })
+  assert.ok(Array.isArray(topoPresets) && topoPresets.length >= 2)
+  assert.deepEqual(topoPresets[0][1], buildAdj)
+  // Step 0 is the starting queue; each later step takes the front of the queue, as the lesson program does.
+  const steps = kahnTrace(buildAdj)
+  assert.deepEqual(steps[0], { taken: null, queue: ['fetch'], indeg: { fetch: 0, compile: 1, docs: 1, test: 1, package: 1, release: 3 }, order: [] })
+  assert.equal(steps.length, 7)
+  steps.slice(1).forEach((step, i) => {
+    assert.equal(step.taken, steps[i].queue[0])
+    assert.deepEqual(step.order, [...steps[i].order, step.taken])
+    const row = block.teaching.rows[i]
+    assert.equal(row[0], step.taken)
+    assert.equal(row[2], step.queue.length ? step.queue.join(', ') : 'empty')
+    for (const v of step.queue) assert.equal(step.indeg[v], 0)
+  })
+  const printed = block.example.observed.trim().split('\n').at(-1)
+  assert.equal(printed, "['" + steps.at(-1).order.join("', '") + "']")
+  // Every edge points forward in the final order.
+  const at = Object.fromEntries(steps.at(-1).order.map((v, i) => [v, i]))
+  for (const [u, ws] of Object.entries(buildAdj)) for (const w of ws) assert.ok(at[u] < at[w], u + ' → ' + w)
+  // A preset with a cycle stalls: the order is short and every leftover task still waits.
+  const cyclic = topoPresets.findIndex(([, adj]) => kahnTrace(adj).at(-1).order.length < Object.keys(adj).length)
+  assert.ok(cyclic > 0, 'a preset with a cycle')
+  const stalled = kahnTrace(topoPresets[cyclic][1]).at(-1)
+  for (const v of Object.keys(topoPresets[cyclic][1]).filter(v => !stalled.order.includes(v))) assert.ok(stalled.indeg[v] > 0, v)
+  const figure = catalog.topo
+  assert.deepEqual(figure.places, { lesson: ['math-topological-order'], parts: ['kahn'] })
+  assert.deepEqual(controlList(figure).map(c => c.key), ['preset', 'taken'])
+  assert.match(figure.draw({ preset: 0, taken: 6 }).result, /fetch, compile, docs, test, package, release/)
+  assert.match(figure.draw({ preset: cyclic, taken: 6 }).result, /cycle/i)
+  assert.match(lessonFigures('math-topological-order'), /data-study-figure="topo"/)
+})
