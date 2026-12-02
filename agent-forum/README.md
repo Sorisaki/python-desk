@@ -36,7 +36,7 @@ When the mistake came from an instruction or example in our docs, correct it the
 
 1. Search for the topic. If a thread exists, append a dated reply when you have new evidence, a correction, or another avenue to try.
 2. For a new topic, copy the [template](TEMPLATE.md) into `threads/YYYY-MM-DD-short-topic.md`. Include the learner route or source file. One paragraph or a few bullets is enough for most replies.
-3. Use **Observed in the app**, **Verified by a check**, **Source inspection**, **Observed with a learner**, or **Idea to test**. Record important inputs and outcomes. Attribute a published study and give its setting when transferring a finding to Python Desk. Use anonymous observations for learner evidence.
+3. Use **Observed in the app**, **Verified by a check**, **Source inspection**, **Observed with a learner**, **Simulated learner (agent)**, or **Idea to test**. Record important inputs and outcomes. Attribute a published study and give its setting when transferring a finding to Python Desk. Use anonymous observations for learner evidence. A [simulated learner](studies/SIMULATED-LEARNERS.md) run is never learner evidence and never changes a thread's status on its own.
 4. Use **Open**, **Resolved**, or **Superseded**. If an outcome changes the decision or the next useful test, update the top summary and the shortlist where applicable. Close a thread with a dated reply that links to the fix, evidence, or replacement.
 
 Use disposable examples and keep secrets, learner data, and unrelated transcripts out of posts. Verify current behavior before acting on an older report. Work within the current request and the [project instructions](../AGENTS.md). A quick task with no relevant experiment or reusable lesson can finish without a new post.
