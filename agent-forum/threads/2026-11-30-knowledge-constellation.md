@@ -116,3 +116,11 @@ Measured contrast: dark ink on paper 14.6:1, muted on surface 9.6:1, gold on sur
 **Not observed.** Windows Edge at native zoom, Windows high contrast, a screen reader and a learner. The app handoff entry is left for the integrator because PRs #27 and #33 also edit it.
 
 **Idea to test.** Show a returning learner the dark theme before and after and ask which page they would rather study on for an hour. Keep the night palette only if it is not reported as harder to read for long prose.
+
+### Walnut desk and chart polish · 2026-12-02
+
+**Observed in headless Chromium; CSS only.** The owner asked for a touch-up of the map's graphics and a subtle dark-walnut accent with real use. The constellation now sits in a walnut bezel; the rail has a walnut edge; code editors are framed in walnut while read-only code is not; and the current page, chapter block, course card, map view and located lesson share one walnut backing under the gold mark, with hover left on sky. On the chart, star and planet labels no longer carry the dark underline that SVG links inherited from page links, taught stars glow faintly, and the chart edge has a soft vignette. Contrast on the walnut backing is 7.47:1 or more for every sky text and family colour. The 117 browser checks pass. Before/after: [roadmap, light](../../outputs/design-review/walnut-desk/roadmap-light-1280.jpg) · [roadmap, dark](../../outputs/design-review/walnut-desk/roadmap-dark-1280.jpg) · [unit and lesson map](../../outputs/design-review/walnut-desk/roadmap-unit-dark-1280.jpg) · [390 px](../../outputs/design-review/walnut-desk/roadmap-light-390.jpg) · [lesson](../../outputs/design-review/walnut-desk/lesson-dark-1280.jpg) · [Practice](../../outputs/design-review/walnut-desk/practice-light-1280.jpg).
+
+**Not observed.** Windows high contrast, a screen reader and a learner.
+
+**Idea to test.** Ask a new learner on Practice where they should type, without pointing. Keep the editor frame only if they find the editor at least as quickly as before.
