@@ -58,6 +58,16 @@ for unit in catalog["units"]:
 | Chapter or unit | Attach a new chapter once in `unit.members`, assemble the unit through its track, and use the existing quiz/task constructors. Start with [a complete unit](outputs/python-tutor/public/python-combine.mjs). | Unit and block destinations appear in course detail and search. The inventory names missing, repeated or unplaced chapters. | A new overview star needs an anchor and a navigational purpose. A suggested connection needs the teacher's explanation. |
 | New course or strand | Register the track or strand, supply the actual entry route and picker option, confirm the storage/runner scope. Maths shares one course object and resolves each strand by unit identity. | `roadmapCourses` supplies descriptors and the graph has a fallback position for an unpositioned course. | Check the course picker, active label, themes, Index and saved route on a disposable origin before assigning a permanent anchor. |
 
+**Before and after writing a block.** Two authoring checks keep new lessons at the level of the old ones and in prerequisite order:
+
+```powershell
+node tools/prerequisite-coverage.mjs           # entry needs of each planned area, and the next gap to fill
+node tools/lesson-audit.mjs --lesson BLOCK_ID  # every quality feature of one block, and what its course requires
+node tools/lesson-audit.mjs                    # per-course bar, blocks below it, and the quality backlog
+```
+
+`tests/lesson-audit.test.mjs` fails when any block is below its course's bar, and `tests/roadmap-prerequisites.test.mjs` fails when a filled gap is still listed as a gap in [roadmap-prerequisites.mjs](outputs/python-tutor/public/roadmap-prerequisites.mjs). The plan behind both is in [forthcoming lessons](research/roadmap-plan/forthcoming-lessons.md).
+
 **Worked change.** The [growth fixture](outputs/python-tutor/tests/roadmap-expansion.test.mjs) adds a seventh Algorithms block to an in-memory course. A version-9 lesson URL appears in search, an alternate task resolves to it, an unmapped task keeps `null`, and the old six-planet composition gives way to the ordered list. An orphan and a repeated chapter fail the inventory. Copy the shape of the fixture for a new integration. Keep fixture IDs out of lesson source.
 
 **One handoff per expansion.** Record the course/unit/block and intended learner action, one plausible wrong answer or wrong turn, the exact entry/return address, which evidence owner is allowed to change, and the command/result. For generated material include the producer language, pinned toolchain, generated file and text equivalent. Node-only agents can verify one objective and the fixture. Browser-capable agents can run the round trip below. Learner observations go in the original Forum thread. The [hub architecture](research/roadmap-plan/course-hub.md) and [visual brief](research/roadmap-plan/opus-visual-handoff.md) cover shared presentation.
