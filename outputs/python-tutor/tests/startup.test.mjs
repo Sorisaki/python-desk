@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { copyFile, cp, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { appendFile, copyFile, cp, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -125,7 +125,7 @@ test('a blocked app address chooses a free address and remembers it across launc
   await stop(again)
 })
 
-test('a running older build is flagged even with all subject runners, while an incomplete preview is skipped', { timeout: 8000 }, async t => {
+test('a running older build without a stop handle is flagged even with all subject runners, while an incomplete preview is skipped', { timeout: 8000 }, async t => {
   const legacy = { app: undefined, runner: undefined }
   let runnerReady = true
   let cppReady = true
@@ -168,3 +168,50 @@ test('partial extractions fail at startup before opening a broken page', { timeo
   assert.equal((await once(child, 'close'))[0], 1)
 })
 
+
+async function olderBuild(t) {
+  const { directory, script } = await previewCopy(t)
+  const runtime = path.join(path.dirname(source), 'runtime')
+  await symlink(runtime, path.join(directory, 'runtime'), process.platform === 'win32' ? 'junction' : 'dir')
+  await appendFile(path.join(directory, 'public', 'style.css'), '\n/* older build */\n')
+  return script
+}
+
+test('a newer launch replaces an older Python Desk build at the same address', { timeout: 15000 }, async t => {
+  const port = 45364
+  const older = launch(t, await olderBuild(t), port)
+  const app = await ready(older)
+  const olderBuildId = (await fetch(app + '/config.mjs')).headers.get('x-python-desk-build')
+  const olderClosed = once(older, 'close')
+  const newer = launch(t, source, port)
+  let stdout = ''
+  newer.stdout.on('data', chunk => { stdout += chunk })
+  const lines = createInterface({ input: newer.stdout })
+  for await (const line of lines) if (/^Python Desk is ready at /.test(line)) break
+  lines.close()
+  await olderClosed
+  assert.match(stdout, /Replaced an older Python Desk that was still running at http:\/\/127\.0\.0\.1:45364\./)
+  const config = await fetch(app + '/config.mjs')
+  assert.notEqual(config.headers.get('x-python-desk-build'), olderBuildId)
+  assert.equal(Number(config.headers.get('x-python-desk-pid')), newer.pid)
+  const runner = JSON.parse((await config.text()).replace('export const RUN_ORIGIN = ', ''))
+  assert.equal((await fetch(runner + '/harness.mjs', { method: 'HEAD' })).status, 200)
+})
+
+test('--stop closes the running Python Desk and is quiet when none is running', { timeout: 10000 }, async t => {
+  const port = 45368
+  const running = launch(t, source, port)
+  await ready(running)
+  const closed = once(running, 'close')
+  const stopper = spawn(process.execPath, [source, '--stop'], { env: { ...process.env, TUTOR_PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] })
+  let stdout = ''
+  stopper.stdout.on('data', chunk => { stdout += chunk })
+  assert.equal((await once(stopper, 'close'))[0], 0)
+  await closed
+  assert.equal(stdout.trim(), 'Stopped Python Desk at ' + originFor(port) + '.')
+  const again = spawn(process.execPath, [source, '--stop'], { env: { ...process.env, TUTOR_PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] })
+  let quiet = ''
+  again.stdout.on('data', chunk => { quiet += chunk })
+  assert.equal((await once(again, 'close'))[0], 0)
+  assert.equal(quiet, '')
+})
