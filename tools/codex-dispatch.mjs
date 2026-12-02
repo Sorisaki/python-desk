@@ -16,8 +16,10 @@
 // --no-push  commit but don't push.
 // --resume   reuse the worktree an earlier run kept (stopped on scope or checks): skip Codex, redo scope, checks, commit.
 // The report is printed as Markdown and saved next to the worktree as codex-report-<topic>.md.
+// Codex's model, tokens and time are kept in codex-run-<topic>.json so --resume can still report them, and every run
+// adds a row to codex-runs.csv next to the repo: the record used to route work between the two models.
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 
 const footer = '\n\nNo GitHub writes. Don\'t commit. Don\'t change the tests. Report in your final message only: what you changed, ' +
@@ -91,6 +93,25 @@ function git(cwd, ...args) {
   return r.stdout.trim()
 }
 
+// One CSV row per run. Quotes a field that holds a comma, quote or newline.
+export const ledgerHeader = 'finished,branch,profile,model,tokens,codex_s,checks_s,total_s,result,files,shortstat\n'
+export const ledgerRow = fields => fields.map(f => {
+  const s = String(f ?? '')
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+}).join(',') + '\n'
+
+// The stash stack is shared by every worktree and session, so handle our own entry by its SHA, never by position.
+function stashOwn(tree, tag) {
+  git(tree, 'stash', 'push', '--include-untracked', '-m', tag)
+  const line = git(tree, 'stash', 'list', '--format=%H %gs').split('\n').find(l => l.endsWith(': ' + tag))
+  if (!line) throw new Error('stash entry "' + tag + '" not found')
+  return line.split(' ')[0]
+}
+function dropOwn(tree, sha) {
+  const ref = git(tree, 'stash', 'list', '--format=%H %gd').split('\n').find(l => l.startsWith(sha + ' '))?.split(' ')[1]
+  if (ref) git(tree, 'stash', 'drop', ref)
+}
+
 const tail = (text, lines) => text.trimEnd().split('\n').slice(-lines).join('\n')
 
 export function main(argv) {
@@ -98,9 +119,16 @@ export function main(argv) {
   const topic = opts.branch.replace(/^[^/]+\//, '').replace(/[^\w.-]/g, '-')
   const tree = join(dirname(opts.repo), 'pythondesk-' + topic)
   const node = join(opts.repo, 'outputs', 'python-tutor', 'windows', 'node.exe')
-  let model = 'not shown'
+  let model = 'not shown', tokens = 'not shown', codexSeconds = '', checkSeconds = 0, changed = [], shortstat = ''
+  const meta = join(dirname(opts.repo), 'codex-run-' + topic + '.json')
+  const last = join(dirname(opts.repo), 'codex-last-' + topic + '.md')
+  const ledger = join(dirname(opts.repo), 'codex-runs.csv')
   const report = ['## Codex dispatch: ' + opts.branch, '']
   const finish = (ok, reason) => {
+    if (!existsSync(ledger)) writeFileSync(ledger, ledgerHeader)
+    appendFileSync(ledger, ledgerRow([new Date().toISOString(), opts.branch, opts.profile, model, tokens, codexSeconds, checkSeconds,
+      Math.round((Date.now() - started) / 1000), (opts.resume ? 'resumed, ' : '') + (ok ? 'committed' : 'stopped') + (reason ? ', ' + reason : ''),
+      changed.length, shortstat]))
     report.push('', '**Result:** ' + (ok ? 'committed' : 'stopped') + (reason ? ', ' + reason : '') + ' · total ' + Math.round((Date.now() - started) / 1000) + ' s')
     const text = report.join('\n')
     writeFileSync(join(dirname(opts.repo), 'codex-report-' + topic + '.md'), text)
@@ -113,11 +141,17 @@ export function main(argv) {
     if (!existsSync(tree)) throw new Error('--resume: no kept worktree at ' + tree)
     // Bring the kept worktree up to the branch tip, in case it moved while the run was stopped.
     git(opts.repo, 'fetch', 'origin')
-    git(tree, 'stash', 'push', '--include-untracked')
-    git(tree, 'merge', '--ff-only', 'origin/' + opts.branch)
-    git(tree, 'stash', 'pop')
+    if (git(tree, 'rev-parse', 'HEAD') !== git(tree, 'rev-parse', 'origin/' + opts.branch)) {
+      const own = stashOwn(tree, 'codex-dispatch ' + topic + ' ' + started)
+      git(tree, 'merge', '--ff-only', 'origin/' + opts.branch)
+      git(tree, 'stash', 'apply', own)
+      dropOwn(tree, own)
+    }
     base = git(tree, 'rev-parse', 'HEAD')
-    report.push('- Resumed the kept worktree at `' + base.slice(0, 7) + '`; Codex not rerun', '- Profile: `' + opts.profile + '`')
+    if (existsSync(meta)) ({ model, tokens, codexSeconds } = JSON.parse(readFileSync(meta, 'utf8')))
+    report.push('- Resumed the kept worktree at `' + base.slice(0, 7) + '`; Codex not rerun', '- Profile: `' + opts.profile + '`',
+      '- Codex (earlier run): ' + (codexSeconds === '' ? 'time not recorded' : codexSeconds + ' s') + ', model ' + model + ', tokens ' + tokens)
+    if (existsSync(last)) report.push('', '### Codex final message', '', readFileSync(last, 'utf8').trim())
   } else {
     // 1. Worktree on the branch. Remove a stale one from an interrupted run first.
     git(opts.repo, 'fetch', 'origin')
@@ -130,11 +164,12 @@ export function main(argv) {
 
     // 2. Codex.
     const codex = opts.codex ?? findCodex()
-    const last = join(dirname(opts.repo), 'codex-last-' + topic + '.md')
     const brief = readFileSync(opts.brief, 'utf8') + footer
     const cx = run(codex, ['exec', '-p', opts.profile, '--sandbox', 'workspace-write', '-C', tree, '-o', last, '-'], { input: brief, timeout: 3 * 60 * 60 * 1000 })
     model = cx.out.match(/^model:\s*(.+)$/m)?.[1] ?? 'not shown'
-    const tokens = cx.out.match(/tokens used:?\s*\n?\s*([\d,]+)/i)?.[1] ?? 'not shown'
+    tokens = cx.out.match(/tokens used:?\s*\n?\s*([\d,]+)/i)?.[1] ?? 'not shown'
+    codexSeconds = cx.seconds
+    writeFileSync(meta, JSON.stringify({ model, tokens, codexSeconds }))
     report.push('- Codex: exit ' + cx.status + ', ' + cx.seconds + ' s, model ' + model + ', tokens ' + tokens)
     report.push('', '### Codex final message', '', existsSync(last) ? readFileSync(last, 'utf8').trim() : tail(cx.out, 40))
     if (cx.status !== 0) return finish(false, 'codex exited ' + cx.status)
@@ -142,7 +177,7 @@ export function main(argv) {
 
   // 3. Scope.
   // Read the raw output: git() trims, which would eat the leading space of " M path".
-  const changed = changedPaths(run('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], { cwd: tree }).stdout)
+  changed = changedPaths(run('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], { cwd: tree }).stdout)
   const outside = changed.filter(p => !inScope(p, opts.allow))
   report.push('', '### Changed files', '', ...changed.map(p => '- `' + p + '`' + (inScope(p, opts.allow) ? '' : ' **outside scope**')))
   if (!changed.length) return finish(false, 'Codex changed nothing')
@@ -155,6 +190,7 @@ export function main(argv) {
   for (const command of opts.check) {
     const [cmd, ...args] = checkArgv(command, app, node)
     const r = run(cmd, args, { cwd: app })
+    checkSeconds += r.seconds
     const summary = r.out.match(/^# (pass|fail) \d+$/gm)?.join(', ') ?? tail(r.out, 1)
     report.push('- `' + command + '`: ' + (r.status === 0 ? 'passed' : 'FAILED') + ' (' + r.seconds + ' s) ' + summary)
     if (r.status !== 0) { passed = false; report.push('', '```', tail(r.out, 30), '```') }
@@ -165,7 +201,8 @@ export function main(argv) {
   git(tree, 'add', '--', ...changed)
   git(tree, 'commit', '-m', 'Codex (' + opts.profile + ', ' + model + '): ' + basename(opts.brief) + '\n\nRun by tools/codex-dispatch.mjs. Checks: ' + opts.check.join('; '))
   const sha = git(tree, 'rev-parse', 'HEAD')
-  report.push('', '### Commit', '', '`' + sha.slice(0, 7) + '` ' + git(tree, 'diff', '--shortstat', base, sha))
+  shortstat = git(tree, 'diff', '--shortstat', base, sha)
+  report.push('', '### Commit', '', '`' + sha.slice(0, 7) + '` ' + shortstat)
   if (opts.push) git(tree, 'push', 'origin', 'HEAD:refs/heads/' + opts.branch)
   git(opts.repo, 'worktree', 'remove', tree)
   return finish(true, opts.push ? 'pushed' : 'not pushed')

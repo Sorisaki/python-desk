@@ -119,6 +119,14 @@ While `@codex` tasks don't work, this is the usual way to hand work to Codex. A 
 
 The session reports back with, for each task: the branch and commit, Codex's final message, the model Codex's header showed, its own check results, and the diff stat. The Claude thread then posts **Handoff → Claude** with that summary on Codex's behalf, reviews the commit, and continues. One session can run several tasks in a row; on 2026-12-02 one session ran #20, #21 and #22. The owner approves each Remote Control session. Stopping a session part way can leave a worktree behind, so the next session lists the worktrees and removes any stale ones first.
 
+[tools/codex-dispatch.mjs](tools/codex-dispatch.mjs) does steps 1 to 4 in one command, so the Remote Control session needs one approval and one report. Its header lists the options.
+
+- Give it the brief, one `--allow` per file the issue lets Codex change, and the handoff's "Done when" commands as `--check`.
+- When it stops on scope or on checks, it keeps the worktree. Fix the cause (a wrong `--allow`, a dispatcher bug, a flaky check), then rerun with `--resume`. That skips Codex and doesn't spend its tokens again. Send Codex back with a new brief only when its own code is wrong.
+- Each run adds a row to `codex-runs.csv` next to the repo, with the model, tokens, Codex seconds, check seconds and result. Read it before you choose a profile, and before you decide whether a task is worth splitting.
+
+Measured on issue #44 (2026-12-02). Claude's half was the lesson prose, the chapter and the failing tests. Codex's half, on the `build` profile (`gpt-6.2-sol`), took 209 s and 70,025 tokens, and all 50 tests passed on the first try. The dispatcher misread one path and stopped. `--resume` committed the work in 19 s without running Codex again. **Spec then build** with failing tests worked first time. Most of the overhead was the driving session, not Codex.
+
 ## Setting up Codex for this repo
 
 One-time steps for the owner:
