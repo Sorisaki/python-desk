@@ -24,6 +24,21 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
+### C++ bridge: split and tally text records · 2026-12-02
+
+The C++ bridge unit (`cpp-bridge-unit`) grew from one chapter to two ([issue #24](https://github.com/Sorisaki/python-desk/issues/24)). The new chapter `cpp-record-tallies`, **Split and tally text records**, lives in [cpp-bridge-tallies.mjs](public/cpp-bridge-tallies.mjs) and follows the first bridge chapter. It is the C++ counterpart of the Python bridge's dictionary counts.
+
+| Block | Teaches | Practice |
+| --- | --- | --- |
+| `records-split` | `find(',')`, `substr` before and after the comma, `std::stoi`, and why `npos + 1` silently copies the whole line | worked `cpp-tallies-example`, guided `cpp-tallies-minutes`, independent `cpp-tallies-label` |
+| `records-map` | `std::map<std::string, int>`, `++counts[label]`, `[]` inserting versus `count`/`find`, key-ordered range loops | independent `cpp-tallies-count`, delayed `cpp-tallies-lookup` (const map), delayed `cpp-tallies-repeated` |
+| `records-tally` | `totals[label] += minutes` and picking a leader with an alphabetical tie-break | delayed `cpp-tallies-totals`, transfer `cpp-tallies-busiest` |
+
+- **Identity.** The first bridge chapter, its tasks and quiz are unchanged. The unit keeps version 1 and gains the new skill as a second member, so a learner who finished the bridge now sees one unfinished chapter. Every new task has an `objective` that resolves to its block; the chapter quiz has five items, one of them coding (`q-tallies-sum`), and covers all three blocks.
+- **Wiring.** [bridges.mjs](public/bridges.mjs) adds the member, [tracks.mjs](public/tracks.mjs) passes the bridge as a list of chapters and adds the bank and skill, and [start.mjs](start.mjs) serves the new module. The eight tasks raise the Roadmap locator count by 8 (320 to 328 after the Discrete Mathematics merge).
+
+Checks run in a Linux cloud container with Node 22 against the bundled Clang/WASI engine: [cpp-bridge-tallies.test.mjs](tests/cpp-bridge-tallies.test.mjs) runs every example and checkpoint, the quiz, and each coding task's reference, a different correct solution, its starter and a plausible mistake, and confirms that `counts[label]` on the const map is a compile error. Not yet done: the chapter in a real browser on the owner's PC.
+
 ### Physics lesson blocks predict, then reason · 2026-12-02
 
 [Issue #23](https://github.com/Sorisaki/python-desk/issues/23), [PR #28](https://github.com/Sorisaki/python-desk/pull/28). Each of the 36 Physics Learn blocks opened with a single 19–38 word paragraph. Every block now keeps that opener and adds a **Predict before reading on** paragraph on a fresh concrete case (for example, a ball thrown up at 15 m/s, a wrench pushed at three angles, a guitar string touched at its middle, or a 10 kW line at 1 kV and 10 kV), followed by the worked reasoning and the usual wrong answer. Only the `lesson` arrays in the ten `physics-*.mjs` unit files changed. Block prose averages 184 words (was 27). This is an editorial revision: no task, checkpoint, quiz, block or route ID or version changed, and `prose[0]` is unchanged.

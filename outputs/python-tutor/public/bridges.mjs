@@ -1,5 +1,6 @@
 import { block, short, choice, exercise, practice, chapter, unit } from './studio-defs.mjs'
 import { cppProgram, cppCase } from './cpp-bank.mjs'
+import { cppTallySkill } from './cpp-bridge-tallies.mjs'
 
 export const pythonBridgeSkill = { id: 'python-text', title: 'Text and dictionary counts', summary: 'Normalize labels and count occurrences with dictionary keys.', requires: ['loops', 'functions', 'lists'] }
 export const cppBridgeSkill = { id: 'cpp-records', title: 'Text and record collections', summary: 'Read whole lines and scan vectors of named record fields.', requires: ['cpp-functions', 'cpp-vectors'] }
@@ -130,5 +131,5 @@ export const cppBridge = chapter(cppBridgeSkill, [
 ])
 
 export const pythonBridgeUnit = unit('python-bridge-unit', 'Python bridge', [py])
-export const cppBridgeUnit = unit('cpp-bridge-unit', 'C++ bridge', [cpp])
+export const cppBridgeUnit = unit('cpp-bridge-unit', 'C++ bridge', [cpp, cppTallySkill.id])
 
