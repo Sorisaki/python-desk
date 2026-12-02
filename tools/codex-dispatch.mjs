@@ -1,0 +1,153 @@
+// One-command Codex run on the owner's PC: worktree, codex exec, scope check, acceptance checks, commit, push, report.
+// Lets a Claude Remote Control session start Codex with a single command instead of driving each step.
+//
+//   <repo>\outputs\python-tutor\windows\node.exe tools\codex-dispatch.mjs --repo C:\pd-snapshot\pythondesk ^
+//     --branch claude/topic --profile build --brief brief.md ^
+//     --allow outputs/python-tutor/public/math-figures.mjs --allow outputs/python-tutor/public/math-model.mjs ^
+//     --check "node tools/check-content.mjs" --check "node --test --test-concurrency=1 tests/math-book.test.mjs"
+//
+// --branch   branch to work on. Uses origin/<branch> if it exists, otherwise starts it from origin/main.
+// --profile  Codex profile from ~/.codex/<profile>.config.toml (see COLLABORATION.md).
+// --brief    the task text. The standard footer (no GitHub writes, no commits) is appended.
+// --allow    a path or a prefix ending in / that Codex may change. Repeatable. Anything else stops the run before commit.
+// --check    a command run from outputs/python-tutor after Codex finishes. "node" means the bundled windows\node.exe,
+//            and a * in an argument expands within its folder. Repeatable. All must pass before commit.
+// --codex    path to codex.exe. Defaults to the newest Codex app install under WindowsApps.
+// --no-push  commit but don't push.
+// The report is printed as Markdown and saved next to the worktree as codex-report-<topic>.md.
+import { spawnSync } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+
+const footer = '\n\nNo GitHub writes. Don\'t commit. Don\'t change the tests. Report in your final message only: what you changed, ' +
+  'what you ran with its result, and anything you were unsure about.'
+
+export function parseArgs(argv) {
+  const opts = { allow: [], check: [], push: true }
+  for (let i = 0; i < argv.length; i++) {
+    const key = argv[i].replace(/^--/, '')
+    if (key === 'no-push') { opts.push = false; continue }
+    const value = argv[++i]
+    if (value === undefined) throw new Error('missing value for --' + key)
+    if (key === 'allow' || key === 'check') opts[key].push(value)
+    else opts[key] = value
+  }
+  for (const need of ['repo', 'branch', 'profile', 'brief']) if (!opts[need]) throw new Error('--' + need + ' is required')
+  return opts
+}
+
+// A changed path is in scope when it equals an allowed path or starts with an allowed prefix ending in /.
+export const inScope = (path, allow) => allow.some(a => a.endsWith('/') ? path.startsWith(a) : path === a)
+
+// Paths from `git status --porcelain=v1 -z --untracked-files=all`, including both sides of a rename.
+export function changedPaths(porcelainZ) {
+  const out = [], parts = porcelainZ.split('\0').filter(Boolean)
+  for (let i = 0; i < parts.length; i++) {
+    const status = parts[i].slice(0, 2)
+    out.push(parts[i].slice(3))
+    if (status.includes('R') || status.includes('C')) out.push(parts[++i])
+  }
+  return out
+}
+
+// Split a check command on spaces, honouring double quotes, and expand a * inside one folder.
+export function checkArgv(command, cwd, node) {
+  const words = command.match(/"[^"]*"|\S+/g).map(w => w.replace(/^"|"$/g, ''))
+  if (words[0] === 'node') words[0] = node
+  return words.flatMap(word => {
+    if (!word.includes('*')) return [word]
+    const folder = dirname(word), pattern = new RegExp('^' + basename(word).split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$')
+    return readdirSync(join(cwd, folder)).filter(f => pattern.test(f)).sort().map(f => folder + '/' + f)
+  })
+}
+
+function findCodex() {
+  const root = 'C:\\Program Files\\WindowsApps'
+  const apps = existsSync(root) ? readdirSync(root).filter(d => d.startsWith('OpenAI.Codex_')).sort().reverse() : []
+  for (const app of apps) {
+    const exe = join(root, app, 'app', 'resources', 'codex.exe')
+    if (existsSync(exe)) return exe
+  }
+  throw new Error('codex.exe not found; pass --codex')
+}
+
+function run(cmd, args, options = {}) {
+  const started = Date.now()
+  const result = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, windowsHide: true, ...options })
+  return { ...result, seconds: Math.round((Date.now() - started) / 1000), out: (result.stdout ?? '') + (result.stderr ?? '') }
+}
+
+function git(cwd, ...args) {
+  const r = run('git', args, { cwd })
+  if (r.status !== 0) throw new Error('git ' + args.join(' ') + ' failed:\n' + r.out)
+  return r.stdout.trim()
+}
+
+const tail = (text, lines) => text.trimEnd().split('\n').slice(-lines).join('\n')
+
+export function main(argv) {
+  const opts = parseArgs(argv), started = Date.now()
+  const topic = opts.branch.replace(/^[^/]+\//, '').replace(/[^\w.-]/g, '-')
+  const tree = join(dirname(opts.repo), 'pythondesk-' + topic)
+  const node = join(opts.repo, 'outputs', 'python-tutor', 'windows', 'node.exe')
+  const codex = opts.codex ?? findCodex()
+  const report = ['## Codex dispatch: ' + opts.branch, '']
+  const finish = (ok, reason) => {
+    report.push('', '**Result:** ' + (ok ? 'committed' : 'stopped') + (reason ? ', ' + reason : '') + ' · total ' + Math.round((Date.now() - started) / 1000) + ' s')
+    const text = report.join('\n')
+    writeFileSync(join(dirname(opts.repo), 'codex-report-' + topic + '.md'), text)
+    console.log(text)
+    return ok ? 0 : 1
+  }
+
+  // 1. Worktree on the branch. Remove a stale one from an interrupted run first.
+  git(opts.repo, 'fetch', 'origin')
+  git(opts.repo, 'worktree', 'prune')
+  if (existsSync(tree)) git(opts.repo, 'worktree', 'remove', '--force', tree)
+  const remote = run('git', ['rev-parse', '--verify', '--quiet', 'origin/' + opts.branch], { cwd: opts.repo }).status === 0
+  git(opts.repo, 'worktree', 'add', '-B', opts.branch, tree, remote ? 'origin/' + opts.branch : 'origin/main')
+  const base = git(tree, 'rev-parse', 'HEAD')
+  report.push('- Base: `' + base.slice(0, 7) + '`' + (remote ? '' : ' (new branch from main)'), '- Profile: `' + opts.profile + '`')
+
+  // 2. Codex.
+  const last = join(dirname(opts.repo), 'codex-last-' + topic + '.md')
+  const brief = readFileSync(opts.brief, 'utf8') + footer
+  const cx = run(codex, ['exec', '-p', opts.profile, '--sandbox', 'workspace-write', '-C', tree, '-o', last, '-'], { input: brief, timeout: 3 * 60 * 60 * 1000 })
+  const model = cx.out.match(/^model:\s*(.+)$/m)?.[1] ?? 'not shown'
+  const tokens = cx.out.match(/tokens used:?\s*\n?\s*([\d,]+)/i)?.[1] ?? 'not shown'
+  report.push('- Codex: exit ' + cx.status + ', ' + cx.seconds + ' s, model ' + model + ', tokens ' + tokens)
+  report.push('', '### Codex final message', '', existsSync(last) ? readFileSync(last, 'utf8').trim() : tail(cx.out, 40))
+  if (cx.status !== 0) return finish(false, 'codex exited ' + cx.status)
+
+  // 3. Scope.
+  const changed = changedPaths(git(tree, 'status', '--porcelain=v1', '-z', '--untracked-files=all'))
+  const outside = changed.filter(p => !inScope(p, opts.allow))
+  report.push('', '### Changed files', '', ...changed.map(p => '- `' + p + '`' + (inScope(p, opts.allow) ? '' : ' **outside scope**')))
+  if (!changed.length) return finish(false, 'Codex changed nothing')
+  if (outside.length) return finish(false, 'files outside scope; worktree kept at ' + tree)
+
+  // 4. Checks, outside the sandbox.
+  const app = join(tree, 'outputs', 'python-tutor')
+  report.push('', '### Checks', '')
+  let passed = true
+  for (const command of opts.check) {
+    const r = run(checkArgv(command, app, node)[0], checkArgv(command, app, node).slice(1), { cwd: app })
+    const summary = r.out.match(/^# (pass|fail) \d+$/gm)?.join(', ') ?? tail(r.out, 1)
+    report.push('- `' + command + '`: ' + (r.status === 0 ? 'passed' : 'FAILED') + ' (' + r.seconds + ' s) ' + summary)
+    if (r.status !== 0) { passed = false; report.push('', '```', tail(r.out, 30), '```') }
+  }
+  if (!passed) return finish(false, 'checks failed; worktree kept at ' + tree)
+
+  // 5. Commit and push without force.
+  git(tree, 'add', '--', ...changed)
+  git(tree, 'commit', '-m', 'Codex (' + opts.profile + ', ' + model + '): ' + basename(opts.brief) + '\n\nRun by tools/codex-dispatch.mjs. Checks: ' + opts.check.join('; '))
+  const sha = git(tree, 'rev-parse', 'HEAD')
+  report.push('', '### Commit', '', '`' + sha.slice(0, 7) + '` ' + git(tree, 'diff', '--shortstat', base, sha))
+  if (opts.push) git(tree, 'push', 'origin', 'HEAD:refs/heads/' + opts.branch)
+  git(opts.repo, 'worktree', 'remove', tree)
+  return finish(true, opts.push ? 'pushed' : 'not pushed')
+}
+
+if (process.argv[1] && import.meta.url.endsWith(basename(process.argv[1]))) {
+  try { process.exitCode = main(process.argv.slice(2)) } catch (error) { console.error(error.message); process.exitCode = 2 }
+}
