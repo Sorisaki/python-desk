@@ -36,7 +36,11 @@ export const motionUnit = {
   parts: [
     {
       id: 'physics-measure', title: 'Set a scale, origin, and direction',
-      lesson: ['Before comparing readings, choose an origin, a positive direction, and units. An instrument’s digits report its resolution, not a guarantee that the reading is accurate.'],
+      lesson: [
+        'Before comparing readings, choose an origin, a positive direction, and units. An instrument’s digits report its resolution, not a guarantee that the reading is accurate.',
+        'Predict before reading on. With right as positive, a ruler shows a bead at 1.25 m and later at 0.80 m. A second observer puts the origin at the 2.00 m mark and calls left positive. Will the two observers agree on the bead’s coordinates, its displacement, and the distance it travelled?',
+        'In the first frame the displacement is 0.80 − 1.25 = −0.45 m. In the second frame the coordinates are 2.00 − 1.25 = +0.75 m and 2.00 − 0.80 = +1.20 m, so the displacement is +0.45 m. The coordinates differ, and the displacement changes sign because the positive direction was reversed, but its size is 0.45 m in both frames. The distance for this single leg is 0.45 m for both observers because distance has no direction. Moving the origin without reversing the direction would have left the displacement unchanged. A display that reads 1.250 m shows millimetres, but a bead placed by eye might be uncertain by a centimetre. Report the precision your method supports.'
+      ],
       prose: [
         'Imagine a cart moving along a marked rail. A position is a coordinate relative to your chosen zero mark. Set right as positive. A location 0.40 m to the left has coordinate −0.40 m. Put the origin one metre farther left and the coordinate becomes +0.60 m. Moving the origin does not change any displacement because the same offset cancels when you subtract two positions.',
         'Use SI base units of metre (m), second (s) and kilogram (kg). Speed has units m/s and acceleration m/s². Write conversion factors as equalities. Since 100 cm = 1 m, multiplying 240 cm by 1 m/100 cm gives 2.40 m. Before using a calculator estimate the scale. A cart that crosses 2 m in about 1 s moves a few metres per second; an answer of 200 m/s suggests a centimetre–metre mix-up.',
@@ -49,7 +53,11 @@ export const motionUnit = {
     },
     {
       id: 'physics-graphs', title: 'Read slope before reading speed',
-      lesson: ['On a position–time graph the height says where the cart is. The slope says how it is moving. Use later minus earlier for the numerator and the actual elapsed time for the denominator.'],
+      lesson: [
+        'On a position–time graph the height says where the cart is. The slope says how it is moving. Use later minus earlier for the numerator and the actual elapsed time for the denominator.',
+        'Predict before reading on. Two carts share one position–time graph. Cart A’s straight line runs from (0 s, 1 m) to (4 s, 9 m). Cart B’s runs from (0 s, 6 m) to (4 s, 8 m). At t = 3 s, which cart is farther from the origin, and which is moving faster?',
+        'A’s slope is 8 m ÷ 4 s = +2 m/s, so at 3 s it is at 1 + 2 × 3 = 7 m. B’s slope is 2 m ÷ 4 s = +0.5 m/s, so it is at 6 + 0.5 × 3 = 7.5 m. B is higher on the graph and farther from the origin, yet A moves four times as fast. The lines cross where 1 + 2t = 6 + 0.5t, at t = 10/3 s ≈ 3.3 s. The crossing marks equal positions, not equal velocities. A common slip is to treat the higher curve as the faster one. Height compares positions; steepness compares velocities.'
+      ],
       prose: [
         'A position graph is a timeline, not a drawing of the rail. On a straight section its slope is the signed velocity. When the graph bends, the slope through two points gives average velocity over that interval. The slope approached as the points come together gives instantaneous velocity where that slope exists.',
         'A cart can sit far to the right, high on this graph, and have zero velocity. A downward slope means motion in the negative direction even when the position remains positive. To find average acceleration, apply the same change-over-time idea to a velocity graph. A negative velocity and a positive acceleration can mean that the cart is slowing down.'
@@ -69,7 +77,11 @@ export const motionUnit = {
     },
     {
       id: 'physics-acceleration', title: 'Predict motion with constant acceleration',
-      lesson: ['Use the constant-acceleration equations only where the acceleration is constant on the chosen time interval. When air resistance is negligible, a projectile near Earth has steady downward acceleration and no horizontal acceleration. Both components use the same clock.'],
+      lesson: [
+        'Use the constant-acceleration equations only where the acceleration is constant on the chosen time interval. When air resistance is negligible, a projectile near Earth has steady downward acceleration and no horizontal acceleration. Both components use the same clock.',
+        'Predict before reading on. A ball leaves your hand moving straight up at 15 m/s. Take up as positive and g = 10 m/s². Sketch its velocity–time graph from release until it returns to the height of your hand. Where does the line cross zero, and what is its slope there?',
+        'Each second subtracts 10 m/s, so the velocity is +15, +5, −5 and −15 m/s at 0, 1, 2 and 3 s. The line crosses zero at 1.5 s, the top of the flight, and its slope there is −10 m/s², the same as everywhere else on the line. The height gained is the mean velocity times the time: (15 + 0)/2 × 1.5 s = 11.25 m. The ball returns to hand height at 3 s moving at −15 m/s. It has the same speed it started with because the straight graph is symmetric about its zero crossing. A constant slope fixes how fast the velocity changes, not the velocity itself.'
+      ],
       prose: [
         'If acceleration is constant, equal time steps add equal changes to velocity. The acceleration is the slope of the velocity graph. Because that graph is a straight line, the average velocity on the interval is the mean of the endpoints. Multiply by time to find displacement, or substitute v = v₀ + at into that mean to get the quadratic position formula.',
         'Choose x to the right and y up. An ideal projectile that starts at the origin with velocity (3, 10) m/s has acceleration (0, −10) m/s² when we deliberately approximate near-Earth gravity as 10 m/s². At 1 s, x = 3 m and y = 5 m. Its velocity is (3, 0) m/s. It momentarily has zero vertical velocity at the top while gravity still accelerates it downward. At 2 s the ideal trajectory has returned to its initial height at x = 6 m. The formulas describe flight before any collision.'
@@ -82,7 +94,11 @@ export const motionUnit = {
     },
     {
       id: 'physics-samples', title: 'Reconstruct displacement from a velocity log',
-      lesson: ['Between samples, choose a model. A straight velocity segment represents constant acceleration over that interval. Its signed area is duration times the mean of the two velocities.'],
+      lesson: [
+        'Between samples, choose a model. A straight velocity segment represents constant acceleration over that interval. Its signed area is duration times the mean of the two velocities.',
+        'Predict before reading on. A log reads 2 m/s at 0 s, 6 m/s at 2 s and 6 m/s at 5 s. Will an estimate that uses only the left reading of each interval come out larger or smaller than the straight-segment estimate?',
+        'The straight-segment estimate multiplies each width by the mean of its ends: 2 × (2 + 6)/2 = 8 m, then 3 × (6 + 6)/2 = 18 m, for a total of 26 m. The left-reading estimate uses 2 × 2 = 4 m and 3 × 6 = 18 m, for 22 m. It is smaller because the velocity rose during the first interval and the left reading ignores that rise. Where the velocity holds steady, as in the second interval, the two methods agree. Both are models. The log alone cannot show whether the cart sped up smoothly, jumped suddenly, or wobbled between readings.'
+      ],
       prose: [
         'A cart is modelled by v(t) = 4 − 2t in m/s, with t in seconds. At 0, 1 and 4 s the velocities are +4, +2 and −4 m/s. Look for a change of direction at t = 2 s. Under this linear model, the segments are exact, including the interval containing the reversal. The measured samples by themselves would not establish that model.',
         'The left interval has width 1 s and average speed in the positive direction of 3 m/s, giving +3 m. The second has width 3 s and average signed velocity −1 m/s, giving −3 m. The total is zero. The constant-acceleration benchmark gives 4(4) + ½(−2)(4²) = 0 m. The total distance under the same model is 8 m, from two triangles of area 4 m each. Absolute values of whole-interval trapezoids would miss some distance when an interval crosses zero.'

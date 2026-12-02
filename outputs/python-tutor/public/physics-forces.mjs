@@ -17,7 +17,11 @@ export const forcesUnit = {
   parts: [
     {
       id: 'physics-system', title: 'Draw only forces on the chosen system',
-      lesson: ['Circle the object whose motion you are explaining. For each arrow, name an outside object pulling or pushing it. Add the arrows as vectors to find the net force.'],
+      lesson: [
+        'Circle the object whose motion you are explaining. For each arrow, name an outside object pulling or pushing it. Add the arrows as vectors to find the net force.',
+        'Predict before reading on. A 1 kg book rests on a 2 kg box, which rests on a table. Use g = 10 m/s². Choose the box alone as your system. How many vertical forces act on it, and how hard does the table push?',
+        'Name each outside object that touches or pulls the box. Earth pulls it down with 20 N. The book presses down on it with 10 N. The table pushes up. Nothing accelerates, so the table must push up with 30 N. The book’s weight does not belong on the box diagram, because Earth pulls on the book, not on the box. The book affects the box only through the contact force it exerts. Now redraw with the book and box together as the system. Their contact forces become an internal pair and drop out, leaving 30 N down from Earth and 30 N up from the table. Changing the system changes the list of arrows, not the physics.'
+      ],
       prose: [
         'Newton’s first law describes an inertial frame: with zero net force, an object stays at rest or continues with constant velocity. A rolling cart on an ordinary floor slows because it interacts with the floor and air. Motion alone tells you neither which forces act nor whether they cancel.',
         'In an inertial frame Newton’s second law relates net external force to acceleration for constant mass. One newton (N) is 1 kg·m/s². A 2 kg cart with 7 N right and 3 N left has net force 4 N right and acceleration 2 m/s² right, even if it is currently moving left.',
@@ -31,7 +35,11 @@ export const forcesUnit = {
     },
     {
       id: 'physics-components', title: 'Turn a free-body diagram into two equations',
-      lesson: ['A 4 kg crate slides right on a level floor. Use g = 10 m/s². The rope pulls 12 N right and 5 N up. Kinetic friction is 4 N left. The crate stays on the floor.'],
+      lesson: [
+        'A 4 kg crate slides right on a level floor. Use g = 10 m/s². The rope pulls 12 N right and 5 N up. Kinetic friction is 4 N left. The crate stays on the floor.',
+        'Plan before you compute. Draw the crate as a dot and attach every arrow to it: weight, normal force, friction and the rope. Then sort each arrow into a horizontal and a vertical column. The diagonal rope appears in both columns, and every other arrow here appears in just one. Write one Newton equation per column. The crate stays on the floor, so its vertical acceleration is zero even while it speeds up horizontally.',
+        'Predict a variation. Suppose the rope’s full 13 N, which is √(12² + 5²) N, pulled horizontally instead. Would the normal force be larger or smaller than with the tilted rope? Without any upward pull, the floor must hold the whole 40 N weight. In the sliding-friction model, friction is proportional to the normal force, so it would rise from 4 N to about 4.6 N. The net force would be about 8.4 N, giving about 2.1 m/s². A tilted rope trades some forward pull for less push from the floor and less friction. Which angle works best depends on the friction coefficient.'
+      ],
       prose: [
         'Weight is Earth’s gravitational force, directed down near the surface. The floor pushes perpendicular to its surface with a normal force. Friction acts parallel to the contact surface. A taut rope pulls along itself, so its tension can have both horizontal and vertical components.',
         'Choose right and up as positive. Resolve the single rope arrow into (12, 5) N. Each component goes in exactly one equation. The crate stays at the level of the floor, so a_y = 0 even as a_x is positive. The upward rope component therefore reduces the required floor force. The magnitude of the rope force here is 13 N.'
@@ -56,7 +64,11 @@ export const forcesUnit = {
     },
     {
       id: 'physics-contact', title: 'Decide whether a contact is slipping',
-      lesson: ['Static friction resists impending slip and can take values up to a limit. Use kinetic friction along a sliding contact. First decide which model applies.'],
+      lesson: [
+        'Static friction resists impending slip and can take values up to a limit. Use kinetic friction along a sliding contact. First decide which model applies.',
+        'Predict before reading on. A 5 kg box rests on a level floor with μ_s = 0.50 and μ_k = 0.30. Use g = 10 m/s². A worker pushes horizontally with 20 N, then with 30 N. For each push, is the box at rest or sliding, and how large is the friction force?',
+        'Find the limit before choosing a model. The normal force is 50 N, so static friction can supply up to 25 N. The 20 N push is within that limit, so the box stays at rest and friction is exactly 20 N, not 25 N. The 30 N push exceeds the limit, so the box slips and kinetic friction of 0.30 × 50 = 15 N acts. The net force is 15 N, giving 3 m/s². Friction drops from as much as 25 N just before slipping to 15 N just after, which is why a heavy box can lurch once it starts to move. The most common error is to use μ_sN as the friction for every push on a resting box.'
+      ],
       prose: [
         'A crate weighing 20 N rests on a level surface. There are no other vertical forces, so N = 20 N. In the simple dry-friction model with μ_s = 0.40, the maximum static friction is 8 N. A horizontal 6 N push calls for just 6 N in the opposite direction. The coefficient is dimensionless.',
         'Change the push to 10 N. Remaining at rest would require more than 8 N, so it slips. With μ_k = 0.25, kinetic friction is approximately 5 N left once the crate is sliding right. Its net horizontal force is +5 N. A 2 kg crate then accelerates right at 2.5 m/s². These coefficient rules are models for these contacts.',
@@ -69,7 +81,11 @@ export const forcesUnit = {
     },
     {
       id: 'physics-circular', title: 'Explain inward acceleration at steady speed',
-      lesson: ['A moving object can keep the magnitude of its velocity and change its direction. For a circle at constant speed the acceleration points toward the centre.'],
+      lesson: [
+        'A moving object can keep the magnitude of its velocity and change its direction. For a circle at constant speed the acceleration points toward the centre.',
+        'Predict before reading on. A 1000 kg car rounds a level curve of radius 50 m at a steady 10 m/s. Which force points toward the centre, and how large must it be? What changes at 20 m/s?',
+        'The required inward acceleration is v²/r = 100/50 = 2 m/s², so the net inward force is 2000 N. On a level road the only horizontal force from outside the car is the road’s friction on the tyres. Static friction must therefore point toward the centre and supply the 2000 N. No separate outward force acts on the car. The feeling of being thrown outward is your body tending to continue in a straight line while the car turns. At 20 m/s the requirement quadruples to 8000 N. If the tyres cannot grip that hard, the car cannot follow the curve and runs wide.'
+      ],
       prose: [
         'At every instant the velocity is tangent to the path. If you compare two nearby velocity arrows tail to tail, their difference points approximately inward. The limiting direction as the time interval shrinks is radial and inward. A shorter radius requires a quicker change in direction at the same speed.',
         'Take a 0.5 kg puck circling on a level low-friction table with radius 2 m and speed 4 m/s. Weight and normal force cancel vertically. Its horizontal net force must be 4 N inward. If a string supplies this entire net force, draw the tension inward once. “Centripetal” describes the inward net force required by the motion.',
