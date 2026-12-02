@@ -4,7 +4,7 @@
 
 ## Starting point
 
-On base `2738569` the map has 17 topics and 23 explained connections. The five course destinations contain 24 units, 38 chapters and 120 main blocks. Python's Algorithms unit has six planets and Data structures has an ordered lesson map. The other 22 units already have course-detail destinations. Of 281 assembled Practice entries, 192 have an exact main-block objective and 89 lack one. A course-level destination works for the latter. The two Maths strands share a course object and storage scope. Each needs its own unit destination. Recompute these figures as the curriculum grows. [Live inventory](../../outputs/python-tutor/tools/roadmap-inventory.mjs) · [Assembled tracks](../../outputs/python-tutor/public/tracks.mjs)
+On `main` after the Discrete Mathematics merge (December 1, 2026) the map has 17 topics and 24 explained connections. The six course destinations contain 25 units, 39 chapters and 123 main blocks. Python's Algorithms unit has six planets and Data structures has an ordered lesson map. The other 23 units already have course-detail destinations. Of 288 assembled Practice entries, 199 have an exact main-block objective and 89 lack one, all of them in Python (39) and C++ (50). A course-level destination works for the latter. The three Maths strands (Linear Algebra, Numerical Calculus, Discrete Mathematics) share a course object and storage scope. Each needs its own unit destination, which `unitLocation` supplies. Recompute these figures as the curriculum grows. [Live inventory](../../outputs/python-tutor/tools/roadmap-inventory.mjs) · [Assembled tracks](../../outputs/python-tutor/public/tracks.mjs)
 
 ## How the pieces fit
 

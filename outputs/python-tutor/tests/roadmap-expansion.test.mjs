@@ -10,7 +10,7 @@ import { roadmapInventory } from '../tools/roadmap-inventory.mjs'
 test('a unit locator disambiguates Maths and declines absent or duplicate membership', () => {
   const courses = roadmapCourses()
   const course = tracks.math.course
-  for (const id of ['linear', 'calculus']) {
+  for (const id of ['linear', 'calculus', 'discrete']) {
     const unitId = 'math-unit-' + id
     assert.deepEqual(unitLocation(courses, course, unitId), { courseId: id, unitId, href: '#roadmap/' + id + '/' + unitId })
   }
@@ -59,6 +59,8 @@ test('the author inventory keeps companion readings, field detours and unit proj
   assert.ok(algorithms.projects.length)
   const slope = data.units.flatMap(unit => unit.lessons).find(block => block.id === 'math-average-rate')
   assert.ok(slope.readings.includes('/math#math-reading/calculus/math-average-rate'))
+  const machine = data.units.find(unit => unit.unitId === 'math-unit-discrete').lessons.find(block => block.id === 'math-state-machine')
+  assert.deepEqual(machine.readings, ['/math#math-reading/discrete/math-state-machine'])
   const gate = data.units.flatMap(unit => unit.lessons).find(block => block.id === 'cpp-values-divide')
   assert.deepEqual(gate.fieldStudies, ['/cpp#field-study/gates/' + encodeURIComponent(gate.href)])
   assert.deepEqual(gate.readings, [])

@@ -96,7 +96,7 @@ export function roadmapCourses() {
   })
 }
 
-// Maths shares one course object across two atlas descriptors. Resolve the unit within that scope.
+// Maths shares one course object across one atlas descriptor per strand. Resolve the unit within that scope.
 export function unitLocation(candidates, course, unitId) {
   if (!unitId) return
   let location

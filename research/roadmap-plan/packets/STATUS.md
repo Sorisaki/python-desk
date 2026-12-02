@@ -17,7 +17,7 @@
 | [R07](./R07.md) | 0 | not started | R01–R06 |
 | [V11](./V11.md) | 1 | not started | R04, R05 |
 | [V12](./V12.md) | 1 | not started | R05 |
-| [G11](./G11.md) | 1 | in progress | 2026-12-01 · `codex/constellation-hub-design` on `2738569` includes the unit locator, search consumer and ambiguity fixtures. Reuse them before scheduling more G11 work. The earlier packet's prerequisite/benchmark review remains separate. [Current handoff](../opus-visual-handoff.md) |
+| [G11](./G11.md) | 1 | in progress | 2026-12-01 · Merged into `main` with the Discrete Mathematics strand: the unit locator, search consumer and ambiguity fixtures cover all three Maths strands. Reuse them before scheduling more G11 work. The earlier packet's prerequisite/benchmark review remains separate. [Current handoff](../opus-visual-handoff.md) |
 | [G12](./G12.md) | 1 | not started | R01, R02, R03 |
 | [I21](./I21.md) | 2 | not started | G11, R05 |
 | [I22](./I22.md) | 2 | not started | G11, R05 |

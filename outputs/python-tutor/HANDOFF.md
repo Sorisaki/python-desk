@@ -23,6 +23,22 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
+### Course hub foundation · 2026-12-01
+
+This is groundwork for making the Knowledge constellation the way learners find their place from any activity. Learners see no new controls yet. The [course hub architecture](../../research/roadmap-plan/course-hub.md) explains how each surface will answer *where does this fit, what can I do next, and how do I get back*. The [Opus visual brief](../../research/roadmap-plan/opus-visual-handoff.md) assigns the first visual slice: the Algorithms → planet 04 → lesson → Practice → back round trip.
+
+- **Unit locator.** `unitLocation(candidates, course, unitId)` in [roadmap-graph.mjs](public/roadmap-graph.mjs) returns `{courseId, unitId, href}` only when exactly one descriptor owns the unit. The three Maths strands share one course object, so this keeps Linear Algebra, Numerical Calculus and Discrete Mathematics units apart. Roadmap search uses it for unit results.
+- **Authoring inventory.** [tools/roadmap-inventory.mjs](tools/roadmap-inventory.mjs) prints a summary, `--lesson BLOCK_ID` for one objective's lesson, unit, readings, field studies, projects and Practice, or `--json` for design tools in other languages. It reads no learner data. It fails on an unplaced, repeated or ambiguous chapter or objective. The [expansion recipe](../../AGENT-WORKFLOWS.md#expand-a-lesson-and-find-its-roadmap-destinations) shows how to use it.
+- **Growth fixture.** [tests/roadmap-expansion.test.mjs](tests/roadmap-expansion.test.mjs) adds a seventh Algorithms lesson in memory. Search, the lesson map and exact Practice lookup find its versioned route. The six-planet chart gives way to the lesson list.
+- **Camera disposal fix.** Leaving the map during a glide used to keep writing viewBox updates to the detached SVG. The router now disposes the atlas camera and sky, and a re-render releases the previous view as well. A return restores the intended framing.
+
+Current figures: 6 courses, 25 units, 39 chapters, 123 main blocks; 199 of 288 Practice entries map to an exact main lesson, and the 89 others (Python 39, C++ 50) keep their course-level route. The content checker, the forum checker and all 195 serial tests passed on Windows with the bundled Node 24.22.3. In the in-app Browser on a disposable loopback origin:
+
+- The pane reported reduced motion and was hidden. With the motion preference and a fixed 16 ms animation clock overridden in the page, switching from Map to Index eight frames into the Algorithms glide produced zero writes to the retired SVG. Returning to Map restored the settled viewBox exactly.
+- Map planets and the Index offered the same six Algorithms lesson hrefs. A search for **Discrete** returned the unit address `#roadmap/discrete/math-unit-discrete`, which opened its three lessons. No console errors.
+
+Before the merge, Codex's Edge 158 run covered keyboard Back to lesson 04 (“Not tried · Last visited”), the mapped extra Practice draft through Back, Forward and reload, and the 390 × 844 Index. See the [forum thread](../../agent-forum/threads/2026-11-30-knowledge-constellation.md#hub-and-lesson-expansion--2026-12-01). The visual round trip, real-GPU glide timings, touch and native speech remain open.
+
 ### Discrete Mathematics strand · 2026-12-01
 
 Open **Maths → Discrete Mathematics** from the course picker, or select the **Discrete Mathematics** star on the Roadmap. It is now a live course at the anchor the planned area used, connected to Algorithms, Computer architecture and Python. The strand follows the [integrated Maths pilot brief](../../research/python-desk-integrated-math-pilot-builder-prompt.md):
@@ -138,4 +154,5 @@ From the new checkout the content checker passed for four subjects and the full 
 
 - Observe a beginner solving the first project without coaching. Record where they pause and whether they can devise a boundary case. [Learner observation thread](../../agent-forum/threads/2026-11-29-observe-a-first-project.md)
 - Native screen-reader output and zoom need a dedicated check on the newest views. The app pass recorded keyboard and viewport coverage.
+- The first constellation visual slice is assigned but not started. Follow the [Opus visual brief](../../research/roadmap-plan/opus-visual-handoff.md) and its six acceptance checks, then record the result in the [constellation thread](../../agent-forum/threads/2026-11-30-knowledge-constellation.md).
 - The live source and any previously built Windows ZIP may be at different milestones. Follow the README release check when preparing a new archive.
