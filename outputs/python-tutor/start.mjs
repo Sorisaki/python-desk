@@ -35,11 +35,11 @@ const appFiles = new Map([
     'python-textbook', 'python-textbook-data', 'python-textbook-fundamentals', 'python-textbook-programs', 'python-textbook-records',
     'python-algorithms', 'python-structures', 'python-streams', 'python-cs-defs', 'python-textbook-cs', 'python-textbook-streams',
     'python-textbook-deepening', 'python-capstone',
-    'python-practice-pilot', 'python-practice-foundations', 'python-practice-records', 'python-practice-algorithms',
+    'python-practice-pilot', 'python-practice-foundations', 'python-practice-records', 'python-practice-algorithms', 'practice-objectives',
     'math-model', 'math-linear', 'math-calculus', 'math-discrete', 'math-guides', 'math-ui',
     'math-book-linear', 'math-book-calculus', 'math-book-discrete', 'math-textbook', 'study-figures', 'figure-kit', 'math-figures', 'course-art', 'field-studies', 'field-ui', 'roadmap', 'python-course-book', 'python-projects', 'project-ui', 'python-list-state',
     'physics-course', 'physics-routes', 'physics-motion', 'physics-forces', 'physics-conservation', 'physics-equilibrium', 'physics-study', 'physics-wave-motion', 'physics-wave-interference', 'physics-electric-fields', 'physics-circuits',
-    'physics-magnetic-fields', 'physics-induction', 'physics-model-notes', 'physics-visuals', 'physics-visual-ui', 'physics-ui']
+    'physics-magnetic-fields', 'physics-induction', 'physics-model-notes', 'physics-visuals', 'physics-visual-ui', 'physics-ui', 'physics-problems']
     .map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs'])
 ])
 const runtimeFiles = new Map([

@@ -25,7 +25,7 @@ function functionTask(id, objective, prompt, signature, body, cases, explanation
 const task = (skill, kind, title, item) => practice(item.id, skill.id, kind, title, { ...item, kind, hints: [item.explanation] })
 const example = (definitions, body, observed) => ({ code: headers + '\n' + definitions + '\n' + cppProgram(body).replace('#include <iostream>\n\n', ''), observed })
 const worked = (skill, lesson, why, reasoning) => practice(skill.id + '-example', skill.id, 'worked', lesson.objective, {
-  difficulty: 'intro', prompt: lesson.prose[0], example: { code: lesson.example.code, why, reasoning }
+  objective: lesson.id, difficulty: 'intro', prompt: lesson.prose[0], example: { code: lesson.example.code, why, reasoning }
 })
 
 const byValue = block('cpp-param-value', 'Trace the copy made by a value parameter', [
