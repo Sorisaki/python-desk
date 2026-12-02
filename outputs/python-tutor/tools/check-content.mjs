@@ -320,6 +320,24 @@ export function checkContent(subjects = tracks) {
         if (!skillIds.has(prerequisite)) fail(`${skill.id} references missing prerequisite ${prerequisite}`)
       }
     }
+    // A requirement cycle would keep its skills out of every recommendation. Missing
+    // prerequisites are reported above and skipped here.
+    const requires = new Map(skills.map(skill => [skill.id, skill.requires]))
+    const finished = new Set(), visiting = new Set(), stack = []
+    const visit = id => {
+      if (finished.has(id) || !requires.has(id)) return
+      if (visiting.has(id)) {
+        fail(`skill requirement cycle ${[...stack.slice(stack.indexOf(id)), id].join(' -> ')}`)
+        return
+      }
+      visiting.add(id)
+      stack.push(id)
+      for (const prerequisite of requires.get(id)) visit(prerequisite)
+      stack.pop()
+      visiting.delete(id)
+      finished.add(id)
+    }
+    for (const skill of skills) visit(skill.id)
     const owners = new Map([...chapterIds].map(id => [id, []]))
     for (const unit of course.units) {
       const listed = new Set()

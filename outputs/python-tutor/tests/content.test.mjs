@@ -60,3 +60,16 @@ test('content checker requires every lesson chapter to belong to exactly one uni
     [`python: ${first.id} lists lesson chapter ${orphan} more than once`])
   assert.deepEqual(checkContent({ math: tracks.math, cpp: tracks.cpp }), [])
 })
+
+test('content checker reports a closed path for each skill requirement cycle', () => {
+  const shipped = tracks.python
+  const withRequires = changes => checkContent({ python: { ...shipped,
+    skills: shipped.skills.map(skill => Object.hasOwn(changes, skill.id) ? { ...skill, requires: changes[skill.id] } : skill) } })
+  const ids = shipped.skills.map(skill => skill.id)
+  assert.deepEqual(ids.slice(0, 4), ['expressions', 'conditionals', 'loops', 'functions'])
+  assert.deepEqual(withRequires({ expressions: ['expressions'] }), ['python: skill requirement cycle expressions -> expressions'])
+  assert.deepEqual(withRequires({ expressions: ['loops'] }), ['python: skill requirement cycle expressions -> loops -> conditionals -> expressions'])
+  // loops and functions both require conditionals: a shared ancestor is not a cycle.
+  assert.deepEqual(withRequires({ [ids[4]]: ['loops', 'functions'] }), [])
+  assert.deepEqual(withRequires({ expressions: ['missing-skill'] }), ['python: expressions references missing prerequisite missing-skill'])
+})
