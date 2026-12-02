@@ -1,28 +1,77 @@
-name: Windows release ZIP
+# Publishes a tested Windows release after every green merge to main, so the
+# Python Desk launcher (outputs/python-tutor/launcher) always finds the current
+# version. Each release gets the next patch tag (v0.1.0, v0.1.1, ...). Pushing
+# a v* tag by hand still works; pull requests that touch this file or the
+# launcher build and smoke-test without publishing.
+name: Windows release
 
 on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
   push:
     tags: ['v*']
   pull_request:
-    paths: ['.github/workflows/release.yml']
+    paths: ['.github/workflows/release.yml', 'outputs/python-tutor/launcher/**']
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
 jobs:
+  version:
+    name: Choose the commit and tag
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+      tag: ${{ steps.pick.outputs.tag }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$EVENT" = workflow_run ]; then
+            sha="$RUN_SHA"
+            tags=$(gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[] | .name + " " + .commit.sha')
+            if echo "$tags" | grep -q " $sha\$"; then
+              echo "$sha is already released; nothing to publish."
+              tag=''
+            else
+              latest=$(echo "$tags" | awk '{print $1}' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+              if [ -z "$latest" ]; then tag=v0.1.0
+              else IFS=. read -r major minor patch <<< "${latest#v}"; tag="v$major.$minor.$((patch + 1))"; fi
+            fi
+          elif [ "$EVENT" = push ]; then
+            sha="$GITHUB_SHA"; tag="$GITHUB_REF_NAME"
+          else
+            sha="$GITHUB_SHA"; tag=''
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Commit $sha, tag ${tag:-none (build only)}" >> "$GITHUB_STEP_SUMMARY"
+
   build:
-    name: Build and smoke-test Windows ZIP
+    name: Build and smoke-test Windows ZIP and launcher
+    needs: version
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+          ref: ${{ needs.version.outputs.sha }}
+          fetch-depth: ${{ needs.version.outputs.tag != '' && '0' || '1' }}
           persist-credentials: false
 
-      - name: Verify the tagged commit is on main
-        if: github.event_name == 'push'
+      - name: Verify the released commit is on main
+        if: needs.version.outputs.tag != ''
         shell: pwsh
         run: |
           git merge-base --is-ancestor HEAD origin/main
@@ -94,13 +143,26 @@ jobs:
             if (-not $server.HasExited) { Stop-Process -InputObject $server }
           }
 
-      - name: Record the ZIP size and SHA-256 checksum
+      - name: Build the launcher with the C# compiler that ships with Windows
+        shell: pwsh
+        working-directory: outputs/python-tutor/launcher
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          & $csc /nologo /target:winexe /optimize+ /out:..\..\PythonDesk.exe /win32icon:python-desk.ico `
+            /reference:System.Windows.Forms.dll /reference:System.Drawing.dll PythonDesk.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Could not build PythonDesk.exe.' }
+          $check = Start-Process -FilePath ..\..\PythonDesk.exe -ArgumentList '--version' -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw "PythonDesk.exe --version exited with $($check.ExitCode)." }
+
+      - name: Record sizes and SHA-256 checksums
         shell: pwsh
         run: |
-          $zip = Get-Item -LiteralPath 'outputs/python-desk.zip'
-          $hash = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  python-desk.zip" | Set-Content -LiteralPath 'outputs/python-desk.zip.sha256' -Encoding ascii
-          "Windows release ZIP: $($zip.Length) bytes" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          foreach ($name in 'python-desk.zip', 'PythonDesk.exe') {
+            $file = Get-Item -LiteralPath "outputs/$name"
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $name" | Set-Content -LiteralPath "outputs/$name.sha256" -Encoding ascii
+            "${name}: $($file.Length) bytes" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          }
 
       - uses: actions/upload-artifact@v4
         with:
@@ -108,13 +170,15 @@ jobs:
           path: |
             outputs/python-desk.zip
             outputs/python-desk.zip.sha256
+            outputs/PythonDesk.exe
+            outputs/PythonDesk.exe.sha256
           if-no-files-found: error
           compression-level: 0
 
   publish:
-    name: Publish the tested Windows ZIP
-    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
-    needs: build
+    name: Publish the tested release
+    if: needs.version.outputs.tag != ''
+    needs: [version, build]
     runs-on: windows-latest
     timeout-minutes: 10
     permissions:
@@ -129,7 +193,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.version.outputs.tag }}
+          SHA: ${{ needs.version.outputs.sha }}
         run: |
-          gh release create "$env:GITHUB_REF_NAME" python-desk.zip python-desk.zip.sha256 `
-            --verify-tag --title "$env:GITHUB_REF_NAME" --notes 'Tested Windows ZIP and SHA-256 checksum.'
+          $notes = "Tested Windows build of $env:SHA. Install or update with PythonDesk.exe; it keeps itself current from here on. The ZIP and checksums are for manual installs."
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            gh release create $env:TAG python-desk.zip python-desk.zip.sha256 PythonDesk.exe PythonDesk.exe.sha256 `
+              --verify-tag --title $env:TAG --notes $notes
+          } else {
+            gh release create $env:TAG python-desk.zip python-desk.zip.sha256 PythonDesk.exe PythonDesk.exe.sha256 `
+              --target $env:SHA --title $env:TAG --notes $notes
+          }
           if ($LASTEXITCODE -ne 0) { throw 'Could not publish the GitHub Release.' }

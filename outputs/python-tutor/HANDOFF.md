@@ -24,6 +24,10 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
+### Windows launcher and automatic releases · 2026-12-02
+
+No issue; requested by the owner in the project thread. `PythonDesk.exe` ([launcher/PythonDesk.cs](launcher/PythonDesk.cs)) installs to `%LOCALAPPDATA%\PythonDesk`, adds Start menu and desktop shortcuts, and runs from the tray. [tools/desk-update.mjs](tools/desk-update.mjs) updates `app/` to the latest GitHub release by Git blob hash, downloading only changed files, and rebuilds the launcher locally with Windows' own `csc.exe` when its source changes. `release.yml` now tags the next patch version and publishes the ZIP and exe after every green Checks run on `main`. Tests: `tests/desk-update.test.mjs` (fake GitHub; the two Windows-only cases run in the Windows CI job). Not verified: the tray launcher on the owner's PC.
+
 ### Physics lesson blocks predict, then reason · 2026-12-02
 
 [Issue #23](https://github.com/Sorisaki/python-desk/issues/23), [PR #28](https://github.com/Sorisaki/python-desk/pull/28). Each of the 36 Physics Learn blocks opened with a single 19–38 word paragraph. Every block now keeps that opener and adds a **Predict before reading on** paragraph on a fresh concrete case (for example, a ball thrown up at 15 m/s, a wrench pushed at three angles, a guitar string touched at its middle, or a 10 kW line at 1 kV and 10 kV), followed by the worked reasoning and the usual wrong answer. Only the `lesson` arrays in the ten `physics-*.mjs` unit files changed. Block prose averages 184 words (was 27). This is an editorial revision: no task, checkpoint, quiz, block or route ID or version changed, and `prose[0]` is unchanged.

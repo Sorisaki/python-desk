@@ -1,0 +1,203 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import { mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { spawn } from 'node:child_process'
+import { copyFile, mkdir } from 'node:fs/promises'
+import { blobHash, buildLauncher, replace, update, wanted } from '../tools/desk-update.mjs'
+
+const repo = 'owner/desk'
+const subdir = 'outputs/python-tutor'
+// A start.mjs whose --stop leaves a marker, so the test can see the updater stop the app.
+const stopper = "import { appendFileSync } from 'node:fs'\nif (process.argv.includes('--stop')) appendFileSync(new URL('stopped.txt', import.meta.url), 'stop\\n')\n"
+
+// A fake GitHub: releases, commits, trees and raw files, with a request log.
+async function fakeGitHub(t) {
+  const state = { releases: [], commits: new Map(), branch: null, log: [], corrupt: new Set(), down: false }
+  const server = createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0])
+    state.log.push(url)
+    const json = (body, headers = {}) => res.writeHead(200, { 'Content-Type': 'application/json', ...headers }).end(JSON.stringify(body))
+    if (state.down) return res.writeHead(503).end()
+    if (url === `/repos/${repo}/releases/latest`) {
+      const latest = state.releases.at(-1)
+      if (!latest) return res.writeHead(404).end()
+      const etag = '"' + latest.tag + '"'
+      if (req.headers['if-none-match'] === etag) return res.writeHead(304).end()
+      return json({ tag_name: latest.tag }, { ETag: etag })
+    }
+    let match = /^\/repos\/owner\/desk\/commits\/(.+)$/.exec(url)
+    if (match) {
+      const sha = match[1] === 'main' ? state.branch : state.releases.find(release => release.tag === match[1])?.commit
+      return sha ? json({ sha }) : res.writeHead(404).end()
+    }
+    match = /^\/repos\/owner\/desk\/git\/trees\/([0-9a-f]+):outputs\/python-tutor$/.exec(url)
+    if (match && state.commits.has(match[1])) {
+      const files = state.commits.get(match[1])
+      return json({ truncated: false, tree: Object.entries(files).map(([file, contents]) =>
+        ({ path: file, type: 'blob', sha: blobHash(Buffer.from(contents)), size: Buffer.byteLength(contents) })) })
+    }
+    match = /^\/owner\/desk\/([0-9a-f]+)\/outputs\/python-tutor\/(.+)$/.exec(url)
+    if (match && state.commits.get(match[1])?.[match[2]] !== undefined) {
+      const contents = state.commits.get(match[1])[match[2]]
+      return res.end(state.corrupt.has(match[2]) ? contents + 'tampered' : contents)
+    }
+    res.writeHead(404).end()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const base = 'http://127.0.0.1:' + server.address().port
+  let counter = 0
+  state.publish = (files, tag) => {
+    const commit = (++counter).toString(16).padStart(40, '0')
+    state.commits.set(commit, files)
+    state.branch = commit
+    if (tag) state.releases.push({ tag, commit })
+    return commit
+  }
+  state.options = { api: base, raw: base, repo, branch: 'main', subdir, token: '' }
+  state.downloads = () => state.log.filter(entry => entry.startsWith('/owner/desk/')).map(entry => entry.split(subdir + '/')[1])
+  return state
+}
+
+async function installDir(t) {
+  const dir = await mkdtemp(path.join(await realpath(tmpdir()), 'python-desk-install-test-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  return dir
+}
+
+const exists = file => stat(file).then(() => true, () => false)
+const v1 = {
+  'start.mjs': stopper, 'windows/node.exe': 'node binary v1', 'public/app.mjs': 'export const v = 1\n',
+  'public/old.mjs': 'export const old = true\n', 'runtime/worker.mjs': 'worker\n',
+  'tools/desk-update.mjs': '// updater\n', 'tools/check-content.mjs': '// not installed\n',
+  'tests/http.test.mjs': '// not installed\n', 'HANDOFF.md': 'not installed\n', 'public/space name.mjs': 'export {}\n'
+}
+
+test('only the runnable app and its updater are installed', () => {
+  assert.ok(['start.mjs', 'public/app.mjs', 'runtime/cpp/engine.mjs', 'windows/node.exe', 'launcher/PythonDesk.cs', 'tools/desk-update.mjs'].every(wanted))
+  assert.ok(!['tests/http.test.mjs', 'tools/check-content.mjs', 'HANDOFF.md', 'README.md', 'Start Python Desk.cmd'].some(wanted))
+})
+
+test('a first run installs the latest release, and an unchanged release downloads nothing', async t => {
+  const github = await fakeGitHub(t)
+  const dir = await installDir(t)
+  github.publish({ ...v1, 'public/app.mjs': 'export const v = 0\n' }, 'v0.1.0')
+  github.publish(v1, 'v0.1.1')
+  github.publish({ ...v1, 'public/app.mjs': 'export const unreleased = true\n' })
+
+  const first = await update(dir, github.options)
+  assert.equal(first.result, 'updated')
+  assert.equal(first.version, 'v0.1.1')
+  const app = path.join(dir, 'app')
+  assert.equal(await readFile(path.join(app, 'public/app.mjs'), 'utf8'), v1['public/app.mjs'])
+  assert.equal(await readFile(path.join(app, 'public/space name.mjs'), 'utf8'), 'export {}\n')
+  for (const skipped of ['tests/http.test.mjs', 'tools/check-content.mjs', 'HANDOFF.md']) assert.equal(await exists(path.join(app, skipped)), false, skipped)
+  assert.equal(await exists(path.join(dir, 'staging')), false)
+  const manifest = JSON.parse(await readFile(path.join(dir, 'manifest.json'), 'utf8'))
+  assert.equal(manifest.version, 'v0.1.1')
+  assert.equal(Object.keys(manifest.files).length, 7)
+
+  github.log.length = 0
+  const again = await update(dir, github.options)
+  assert.equal(again.result, 'current')
+  assert.deepEqual(github.downloads(), [])
+})
+
+test('a new release downloads only changed files, removes deleted ones and stops the running app first', async t => {
+  const github = await fakeGitHub(t)
+  const dir = await installDir(t)
+  github.publish(v1, 'v0.1.1')
+  await update(dir, github.options)
+  const app = path.join(dir, 'app')
+  assert.equal(await exists(path.join(app, 'stopped.txt')), false)
+
+  const v2 = { ...v1, 'public/app.mjs': 'export const v = 2\n', 'public/new.mjs': 'export const added = 1\n' }
+  delete v2['public/old.mjs']
+  github.publish(v2, 'v0.1.2')
+  github.log.length = 0
+  const result = await update(dir, github.options)
+  assert.equal(result.result, 'updated')
+  assert.deepEqual(github.downloads().sort(), ['public/app.mjs', 'public/new.mjs'])
+  assert.equal(await readFile(path.join(app, 'public/app.mjs'), 'utf8'), 'export const v = 2\n')
+  assert.equal(await exists(path.join(app, 'public/old.mjs')), false)
+  assert.equal(await readFile(path.join(app, 'stopped.txt'), 'utf8'), 'stop\n')
+})
+
+test('a tampered download leaves the installed copy untouched, and no network keeps it usable', async t => {
+  const github = await fakeGitHub(t)
+  const dir = await installDir(t)
+  github.publish(v1, 'v0.1.1')
+  await update(dir, github.options)
+
+  github.publish({ ...v1, 'public/app.mjs': 'export const v = 3\n' }, 'v0.1.3')
+  github.corrupt.add('public/app.mjs')
+  const tampered = await update(dir, github.options)
+  assert.equal(tampered.result, 'offline')
+  assert.equal(tampered.usable, true)
+  assert.match(tampered.reason, /does not match GitHub/)
+  assert.equal(await readFile(path.join(dir, 'app', 'public/app.mjs'), 'utf8'), v1['public/app.mjs'])
+  assert.equal(JSON.parse(await readFile(path.join(dir, 'manifest.json'), 'utf8')).version, 'v0.1.1')
+
+  github.down = true
+  assert.deepEqual(await update(dir, github.options), { result: 'offline', usable: true })
+  github.down = false
+  github.corrupt.clear()
+  assert.equal((await update(dir, github.options)).version, 'v0.1.3')
+})
+
+test('before any release the branch is installed, and nothing to start is reported when offline', async t => {
+  const github = await fakeGitHub(t)
+  const dir = await installDir(t)
+  github.down = true
+  assert.deepEqual(await update(dir, github.options), { result: 'offline', usable: false })
+  github.down = false
+  github.publish(v1)
+  const result = await update(dir, github.options)
+  assert.equal(result.result, 'updated')
+  assert.equal(result.version, 'main')
+})
+
+test('files already on disk from a bootstrap are kept when they match', async t => {
+  const github = await fakeGitHub(t)
+  const dir = await installDir(t)
+  github.publish(v1, 'v0.1.1')
+  const node = path.join(dir, 'app', 'windows', 'node.exe')
+  await rm(path.dirname(node), { recursive: true, force: true })
+  await import('node:fs/promises').then(fs => fs.mkdir(path.dirname(node), { recursive: true }))
+  await writeFile(node, v1['windows/node.exe'])
+  await update(dir, github.options)
+  assert.ok(!github.downloads().includes('windows/node.exe'))
+})
+
+const windowsOnly = { skip: process.platform !== 'win32' && 'Windows only' }
+
+test('an update can replace the node.exe that is running it', { ...windowsOnly, timeout: 20000 }, async t => {
+  const dir = await installDir(t)
+  const running = path.join(dir, 'app', 'windows', 'node.exe')
+  await mkdir(path.dirname(running), { recursive: true })
+  await copyFile(process.execPath, running)
+  const child = spawn(running, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })
+  t.after(() => child.kill())
+  await new Promise(resolve => setTimeout(resolve, 500))
+  const fresh = path.join(dir, 'node.exe.new')
+  await writeFile(fresh, 'new node')
+  await replace(fresh, running)
+  assert.equal(await readFile(running, 'utf8'), 'new node')
+  assert.ok(await exists(running + '.old'))
+})
+
+test('the launcher builds with the C# compiler that ships with Windows', { ...windowsOnly, timeout: 60000 }, async t => {
+  const dir = await installDir(t)
+  const app = path.join(dir, 'app')
+  await mkdir(path.join(app, 'launcher'), { recursive: true })
+  for (const file of ['PythonDesk.cs', 'python-desk.ico']) {
+    await copyFile(new URL('../launcher/' + file, import.meta.url), path.join(app, 'launcher', file))
+  }
+  assert.equal(await buildLauncher(dir, app), true)
+  assert.ok((await stat(path.join(dir, 'PythonDesk.exe'))).size > 10000)
+})

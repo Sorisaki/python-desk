@@ -56,11 +56,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Launcher, update and startup tests with the bundled Node
+      - name: Launcher, updater and startup tests with the bundled Node (includes building PythonDesk.exe)
         working-directory: outputs/python-tutor
         shell: pwsh
         run: |
-          .\windows\node.exe --test --test-concurrency=1 tests/update.test.mjs tests/startup.test.mjs
+          .\windows\node.exe --test --test-concurrency=1 tests/update.test.mjs tests/desk-update.test.mjs tests/startup.test.mjs
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Start Python Desk.cmd serves the app
         working-directory: outputs/python-tutor
