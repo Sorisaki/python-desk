@@ -1,0 +1,51 @@
+# Runs the same checks agents run by hand (see AGENTS.md and
+# outputs/python-tutor/AGENTS.md) on every pull request and push to main.
+# The app has no npm dependencies and its runtimes are committed, so there is
+# nothing to install or cache beyond Node itself.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Matches the bundled outputs/python-tutor/windows/node.exe.
+  NODE_VERSION: '24'
+
+jobs:
+  content-and-forum:
+    name: Content and forum checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Content checker
+        working-directory: outputs/python-tutor
+        run: node tools/check-content.mjs
+      - name: Forum checker
+        run: node agent-forum/forum.mjs --check
+
+  tests:
+    name: App test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Run tests
+        working-directory: outputs/python-tutor
+        run: node --test --test-concurrency=1 tests/*.test.mjs

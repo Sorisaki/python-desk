@@ -35,6 +35,19 @@ Every main Maths lesson block now has an interactive figure, and each one also a
 
 Checks run in a Linux cloud container with Node 22: [study-figures.test.mjs](tests/study-figures.test.mjs) gained 11 tests (placements resolve to real blocks and parts; every Maths block has a figure; every figure draws every control combination without `NaN`/`undefined`; the grid model against the contribution's reference cases, a unit-step oracle on all 15,625 bounded cases and its viewport; preset sync and reveal; closed forms for chord and secant slopes; De Morgan and counterexample rows; the search invariant for targets 0–45; parity against the count of ones). A headless Chromium pass opened all nine Maths blocks at 1280 px light and 390 px dark with no page errors and no horizontal overflow, exercised keyboard ArrowLeft on a grid slider (focus kept, preset switched to Identity, answer hidden), and found each new figure on its textbook page. Still open: a real screen-reader pass, Windows/Edge with the bundled runtime, and a learner observation comparing the grid with a static worked example as the contribution README proposes.
 
+### Lesson sky · 2026-12-02
+
+Lesson, Practice, worked-example, quiz, field-study and textbook pages now share the constellation's night sky, so arriving from the map no longer drops the learner onto a plain brown page. The change is CSS only: one self-contained **Lesson sky** block at the end of [style.css](public/style.css). No markup, routes, storage or tests changed.
+
+- **Sky masthead.** Any page head with a study trail or location control (and the Python textbook head) becomes a band of the map's sky: the same navy gradient as `.atlas-chart`, a fixed scatter of specks and a dashed pair of orbits. The title is in starlight ink, links in the map's gold, and the subtitle has a small gold star. It is dark in both themes, as the map is. The specks fade out behind the title so the text keeps full contrast.
+- **Chapter route.** **In this chapter** is drawn as a sky panel. Each block is a mark on a dashed orbit, and the current block is lit in its family colour with a gold ring, like a located planet.
+- **Paper stays paper.** Reading and answering surfaces keep the paper palette. The lesson sheet gets a faint family-coloured constellation in its corner and a star on its kicker. All code, editors and output (`--code-bg`) now sit on the sky navy, and the worked-example caption is gold.
+- **Accessibility.** The measured contrast on the sky is 7.6:1 or higher for text and 4.5:1 or higher for decorative rules. The theme adds no motion. In forced colours the decoration is dropped, the borders use CanvasText and the current block uses Highlight. At 320 px no page overflows. Keyboard focus on the sky uses the map's `#ffdda7` ring.
+
+**Remove the enhancement.** Delete the "Lesson sky" block at the end of `style.css`.
+
+[Desktop light](../design-review/lesson-sky-desktop-light.jpg) · [Desktop dark](../design-review/lesson-sky-desktop-dark.jpg) · [Maths lesson](../design-review/lesson-sky-maths-desktop-light.jpg) · [Practice](../design-review/lesson-sky-practice-desktop-dark.jpg) · [390 px lesson](../design-review/lesson-sky-narrow-light.jpg) · [390 px Practice](../design-review/lesson-sky-practice-narrow-dark.jpg). These are before/after pairs captured with headless Chromium in the cloud. Windows Edge, native zoom, speech and a learner's reaction remain unobserved.
+
 ### Location control and Algorithms round trip · 2026-12-01
 
 This is the first visual slice of the [Opus brief](../../research/roadmap-plan/opus-visual-handoff.md). Open **Roadmap → Algorithms** and select planet **04**. Then open **More practice for this block → Insert a calibration point into a sorted copy** and select **Algorithms 04** beside the study trail. The constellation opens with planet 04 focused, captioned and outlined. Browser Back returns to the draft.
