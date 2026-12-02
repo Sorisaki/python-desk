@@ -24,6 +24,35 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
+### Discrete Mathematics lessons 6 to 9 · 2026-12-02
+
+Discrete Mathematics grew from five to nine lesson blocks (issue #16, built on the Maths 4 and 5 work). Each new block has prose, a runnable example with observed output, a checkpoint with feedback for both wrong choices, a predict/trace table and reflection, a companion textbook chapter with an investigation, an interactive figure registered through `places`, and one optional independent textbook task with an `objective`. Its textbook now has ten chapters, with the halving-probes supplement still last.
+
+| Block | Idea | Figure | Practice |
+| --- | --- | --- | --- |
+| `math-combinations` | C(n, k) by dividing out orderings, symmetry, Pascal's rule, row sums 2ⁿ | **Build Pascal's triangle from two parents** | `math-book-discrete-choose` |
+| `math-modular` | Quotient and remainder, Python versus C++ `%` on negatives, reducing early, ISBN-10 check digits, pigeonhole | **Step around a clock of remainders** (visits m / gcd(m, step) positions) | `math-book-discrete-check-digit` |
+| `math-recurrence` | Tower of Hanoi 2ⁿ − 1 and all-pairs n(n − 1)/2, unrolling, proof by induction, logarithmic, quadratic and exponential growth | **Grow three recurrences side by side** | `math-book-discrete-unroll` |
+| `math-graphs` | Adjacency lists, degree, handshake lemma, breadth-first search and why a stack gives wrong distances | **Search a graph breadth first** | `math-book-discrete-layers` |
+
+- **Order and evidence.** Blocks were appended, so existing IDs, positions, quiz forms and readiness objectives are unchanged. A learner who finished five blocks now sees four unfinished ones. The Roadmap locator count went from 316 to 320 Practice entries.
+- **Sources.** Levin's *Discrete Mathematics: An Open Introduction* sections on binomial coefficients, number theory, recurrence relations and graph definitions (page names read from the book's contents), and the Python language reference on `%`. The cloud proxy refused direct fetches of the Levin pages, so the section pages themselves were not opened.
+- **Checks** (Linux cloud container, Node 22): `node tools/check-content.mjs` passes; full suite `node --test --test-concurrency=1 tests/*.test.mjs` 233/233; `node agent-forum/forum.mjs --check` passes. New tests check the book tables (ordered and unordered counts, subsets by size, the ISBN weighted total and the swapped-digit remainder, recurrence closed forms, adjacency symmetry and degree total), each new practice task against its reference, an alternative, a plausible mistake and its starter, and the four figure models against independent oracles (factorial binomials, a set of multiples for the clock, closed forms, unit-weight Bellman–Ford distances). Headless Chromium on a loopback copy showed all four figures in lessons and textbook chapters, in both themes and at 390 px, with no horizontal overflow and no console errors; the graph example ran in the browser runner. Captures: [light](../design-review/discrete-tranche/discrete-new-figures-light.jpg), [dark](../design-review/discrete-tranche/discrete-new-figures-dark.jpg).
+- **Not yet done:** Windows/Edge, keyboard-only and screen-reader passes on the new figures, and a learner trying the new blocks.
+
+### Roadmap progress at a glance · 2026-12-02
+
+[Issue #17](https://github.com/Sorisaki/python-desk/issues/17). The Knowledge constellation now answers "how far am I, and what next?" without selecting anything.
+
+- **Progress rings.** Every course and taught-unit star carries a thin ring: a faint track, the share of checkpoints tried in gold and the share verified correct in mint (`progressArcs` in [roadmap-atlas.mjs](public/roadmap-atlas.mjs)). A started topic always shows at least a sliver. Each star's accessible name adds "N of M checkpoints tried".
+- **Your courses rail.** A row under the toolbar lists all six courses with a tried/verified meter and one link to continue: **Resume** (saved lesson), **Resume checkpoint** (a draft), **Study next** or **Start**, or **Review course** when nothing is left (`atlasCourseRail`). The course name selects that star on the map, or in the Index when the Index is open. On a phone the rail is one swipeable row, so the map stays near the top.
+- **You are here.** The study-position star has a soft gold beacon. It doesn't move when reduced motion is set and uses Highlight in forced colours.
+- **Clearer labels.** The Discrete Mathematics label sits above its star (side `n`), so it no longer reads as one label with the Algorithms system title. This is a reviewed change to the pinned layout oracle, recorded in [layout.md](../../research/roadmap-plan/evidence/layout.md).
+- **Packets V11 and V12.** The connection key, camera hint and node key are 14 px (were 12). With a saved lesson, **Resume lesson** in the header is the primary button (44 px high); a fresh profile keeps the **Start studying** link.
+- **Keyboard.** `/` focuses curriculum search unless you are already typing.
+
+Checks run in a Linux cloud container on Node 22: the new [roadmap-rail.test.mjs](tests/roadmap-rail.test.mjs) (arc proportions, ring markup, one card and one continue link per course, resume priority, mode-aware links, no inline styles under the CSP), the roadmap suites, content checks and the full serial suite. Headless Chromium on disposable data: no page errors, no horizontal overflow at 320 and 390 px, Tab reaches the rail after the filters with the `#ffdda7` focus ring, and the label boxes no longer touch. Before/after: [returning, desktop dark](../design-review/roadmap-returning-desktop-dark-before.jpg) → [after](../design-review/roadmap-returning-desktop-dark-after.jpg) · [fresh, desktop light](../design-review/roadmap-fresh-desktop-light-before.jpg) → [after](../design-review/roadmap-fresh-desktop-light-after.jpg) · [returning, 390 px dark](../design-review/roadmap-returning-narrow-dark-before.jpg) → [after](../design-review/roadmap-returning-narrow-dark-after.jpg). Still open: Windows Edge with a real GPU, native forced colours and a screen reader. R05's parity recipe should be replayed on this change.
+
 ### Maths lessons 4 and 5 in every strand · 2026-12-02
 
 Each Maths strand grew from three to five lesson blocks. Every new block follows the existing pattern: prose, a runnable example with its observed output, a checkpoint with feedback for both wrong choices, a predict/trace table and reflection, a companion textbook chapter with an investigation, an interactive figure registered through `places`, and one optional textbook practice task with an `objective`.

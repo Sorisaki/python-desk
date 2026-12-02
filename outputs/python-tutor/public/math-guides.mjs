@@ -169,7 +169,11 @@ export const mathNavigation = {
       ['Be able to evaluate a compound condition. An invariant is a condition on a loop’s variables that stays true after every pass.', 'python-search-window'],
       ['Know how a loop updates a variable from its previous value. Here each update looks up the next state in a table.', 'python-transitions'],
       ['Be able to list the rows of a truth table. Here you count rows, codes and orderings without listing them.', 'python-conditions'],
-      ['Know how an invariant is kept by every pass of a loop. Induction uses the same argument to prove a statement for every n.', 'python-search-window']
+      ['Know how an invariant is kept by every pass of a loop. Induction uses the same argument to prove a statement for every n.', 'python-search-window'],
+      ['Be able to count with the product rule. Here you count groups where order does not matter.', 'python-conditions'],
+      ['Be able to divide whole numbers. Here you keep only the remainder and see Python’s // and % agree with it.', 'python-transitions'],
+      ['Be able to write an induction proof. Here a rule defines each term and induction proves a formula for it.', 'python-search-window'],
+      ['Know how a loop carries state through a dictionary. Here a queue and a dictionary of distances explore a graph.', 'python-transitions']
     ]
   }
 }

@@ -98,3 +98,11 @@ A scripted headless Edge 158 run (CDP, 1366 × 768, fresh profile, disposable po
 **Not observed.** Native screen-reader speech (only Chrome's accessibility-tree names were read), physical touch and pinch, native browser zoom (a 683 px viewport stood in for it) and a learner explaining their place, progress and return.
 
 **Idea to test.** Prototype the same control on **Today → Resume lesson** and on Progress next. Then ask a learner, without help, to name the unit and lesson number of their draft and return to it. Keep the control only if it shortens that return or improves the explanation compared with Back alone.
+
+### Progress at a glance · 2026-12-02
+
+**Verified by a check and observed in headless Chromium.** [Issue #17](https://github.com/Sorisaki/python-desk/issues/17) adds a progress ring to every taught star (tried in gold, verified in mint), a **Your courses** rail with one continue link per course, a soft beacon on the study position, the Discrete Mathematics label moved above its star, packets V11 (14 px key) and V12 (Resume lesson as the primary button), and `/` to search. The [app handoff](../../outputs/python-tutor/HANDOFF.md#roadmap-progress-at-a-glance--2026-12-02) has the files, checks and before/after captures. On disposable data the rail read "1/51 tried · 1 verified · Resume" for Python after one correct checkpoint, the star's name gained "1 of 51 checkpoints tried", and pages had no overflow at 320 and 390 px.
+
+**Not observed.** Windows Edge with a real GPU, native forced colours, screen-reader speech and a learner. R05 ([issue #18](https://github.com/Sorisaki/python-desk/issues/18)) is assigned to Codex on the owner's PC and should replay its parity recipe on this branch too.
+
+**Idea to test.** Ask a returning learner, without help, which course they are furthest along in and to continue it. Keep the rail only if they answer from it faster than from Progress, and the rings only if they read them as progress rather than decoration.

@@ -352,6 +352,109 @@ function machine(s) {
     detail: '<p class="small">States so far: ' + states.slice(0, read + 1).join(' → ') + '.</p>' }
 }
 
+// ---------- Discrete: Pascal's triangle ---------------------------------------------------------
+export function pascalRows(n) {
+  const rows = [[1]]
+  for (let r = 1; r <= n; r++) rows.push(Array.from({ length: r + 1 }, (_, c) => c === 0 || c === r ? 1 : rows[r - 1][c - 1] + rows[r - 1][c]))
+  return rows
+}
+function pascalFigure(s) {
+  const n = s.n, k = Math.min(s.k, n), rows = pascalRows(n), value = rows[n][k]
+  const at = (r, c) => [165 + (c - r / 2) * 34, 22 + r * 22]
+  const parents = k > 0 && k < n ? [[n - 1, k - 1], [n - 1, k]] : []
+  let body = ''
+  rows.forEach((row, r) => row.forEach((entry, c) => {
+    const [x, y] = at(r, c), target = r === n && c === k, parent = parents.some(([pr, pc]) => pr === r && pc === c)
+    if (target || parent) body += '<rect class="' + (target ? 'study-below study-probe' : 'study-below') + '" x="' + (x - 16) + '" y="' + (y - 13) + '" width="32" height="18" rx="4"/>'
+    body += label(x, y, entry, 'middle', target || parent ? 'study-big' : '')
+  }))
+  body += label(4, at(n, 0)[1], 'n = ' + n, 'start', 'study-tick')
+  const sum = rows[n].reduce((a, b) => a + b, 0)
+  const result = parents.length
+    ? 'C(' + n + ', ' + k + ') = C(' + (n - 1) + ', ' + (k - 1) + ') + C(' + (n - 1) + ', ' + k + ') = ' + rows[n - 1][k - 1] + ' + ' + rows[n - 1][k] + ' = ' + value + '. Groups with one fixed item plus groups without it.'
+    : 'C(' + n + ', ' + k + ') = 1. ' + (k === 0 ? 'There is one way to choose nothing.' : 'There is one way to choose everything.')
+  return { plot: svg(330, 22 + n * 22 + 14, 'Pascal’s triangle to row ' + n + ' with C(' + n + ', ' + k + ') = ' + value + ' highlighted' + (parents.length ? ' above its two parents' : ''), body),
+    result, detail: '<p class="small">Row ' + n + ': ' + rows[n].join(', ') + '. Its sum is ' + sum + ' = 2' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[n] + ', one entry for each subset size.' +
+      (s.k > n ? ' k cannot exceed n, so k = ' + n + ' is shown.' : '') + '</p>' }
+}
+
+// ---------- Discrete: stepping around a clock ---------------------------------------------------
+export const gcd = (a, b) => b ? gcd(b, a % b) : a
+export function clockWalk(m, step) {
+  const visited = [0]
+  for (let p = step % m; p !== 0; p = (p + step) % m) visited.push(p)
+  return visited
+}
+function clockFigure(s) {
+  const m = s.m, step = s.step, walk = clockWalk(m, step), centre = [120, 115], radius = 85
+  const at = i => [centre[0] + radius * Math.sin(2 * Math.PI * i / m), centre[1] - radius * Math.cos(2 * Math.PI * i / m)]
+  let body = '<circle class="study-set" cx="' + centre[0] + '" cy="' + centre[1] + '" r="' + radius + '"/>'
+  body += path([...walk, 0].map(at), 'study-rule')
+  for (let i = 0; i < m; i++) {
+    const [x, y] = at(i), hit = walk.includes(i), out = [centre[0] + (radius + 17) * Math.sin(2 * Math.PI * i / m), centre[1] - (radius + 17) * Math.cos(2 * Math.PI * i / m) + 4]
+    body += dot(x, y, hit ? 'study-new' : 'study-gridpoint', hit ? 6 : 4) + label(out[0], out[1], i, 'middle', hit ? '' : 'study-tick')
+  }
+  const g = gcd(m, step)
+  return { plot: svg(240, 230, 'Clock of ' + m + ' positions; steps of ' + step + ' from 0 visit ' + walk.length + ' positions: ' + walk.join(', '), body),
+    result: 'Steps of ' + step + ' modulo ' + m + ' visit ' + walk.join(', ') + ', then return to 0. That is ' + walk.length + (walk.length === 1 ? ' position.' : ' positions.') + (walk.length === m ? ' Every position is reached.' : ' The others are never reached.'),
+    detail: '<p class="small">gcd(' + m + ', ' + step + ') = ' + g + ' and ' + m + ' ÷ ' + g + ' = ' + m / g + '. With only ' + m + ' positions, some position must repeat within ' + m + ' steps: the pigeonhole principle.</p>' }
+}
+
+// ---------- Discrete: three recurrences ---------------------------------------------------------
+export const recurrencePresets = [
+  ['Tower moves: M(n) = 2M(n − 1) + 1', 1, (prev, n) => 2 * prev + 1, n => 2 ** n - 1, '2ⁿ − 1'],
+  ['Pairs: W(n) = W(n − 1) + (n − 1)', 0, (prev, n) => prev + n - 1, n => n * (n - 1) / 2, 'n(n − 1)/2'],
+  ['Halving probes: P(n) = 1 + P(n // 2)', 1, null, n => n.toString(2).length, 'the number of binary digits of n']
+]
+export function recurrenceTerms(preset, n) {
+  const [, first, rule] = recurrencePresets[preset], terms = [first]
+  for (let i = 2; i <= n; i++) terms.push(rule ? rule(terms.at(-1), i) : 1 + terms[Math.floor(i / 2) - 1])
+  return terms
+}
+function recurrenceFigure(s) {
+  const [name, , , closed, form] = recurrencePresets[s.preset], terms = recurrenceTerms(s.preset, s.n), top = Math.max(1, ...terms)
+  let body = line(20, 160, 320, 160, 'study-axis')
+  terms.forEach((t, i) => {
+    const h = 130 * t / top, x = 26 + i * 29
+    body += '<rect class="' + (i === terms.length - 1 ? 'study-carried study-probe' : 'study-carried') + '" x="' + x + '" y="' + (160 - h) + '" width="22" height="' + h + '"/>' +
+      label(x + 11, 154 - h, t, 'middle', 'study-tick') + label(x + 11, 174, i + 1, 'middle', 'study-tick')
+  })
+  const last = terms.at(-1)
+  return { plot: svg(330, 182, name + ' for n = 1 to ' + s.n + ': ' + terms.join(', '), body),
+    result: name + ' gives ' + terms.join(', ') + '. The closed form ' + form + ' gives ' + closed(s.n) + ' at n = ' + s.n + (closed(s.n) === last ? ', which agrees.' : '.'),
+    detail: '<p class="small">Bars share one scale up to ' + top + '. ' + (s.n > 1 ? 'From n = ' + (s.n - 1) + ' to ' + s.n + ' the term grows by ' + (last - terms.at(-2)) + '.' : 'This is the starting value.') + '</p>' }
+}
+
+// ---------- Discrete: breadth-first search ------------------------------------------------------
+export const graphAdj = { A: ['B', 'C'], B: ['A', 'D'], C: ['A', 'D'], D: ['B', 'C', 'E'], E: ['D'], F: ['G'], G: ['F'] }
+const graphAt = { A: [40, 95], B: [105, 45], C: [105, 145], D: [170, 95], E: [240, 95], F: [300, 40], G: [300, 150] }
+export function bfsTrace(adj, start) {
+  const dist = { [start]: 0 }, queue = [start], steps = [{ taken: null, queue: [...queue], dist: { ...dist } }]
+  while (queue.length) {
+    const v = queue.shift()
+    for (const w of adj[v] ?? []) if (!(w in dist)) { dist[w] = dist[v] + 1; queue.push(w) }
+    steps.push({ taken: v, queue: [...queue], dist: { ...dist } })
+  }
+  return steps
+}
+function bfsFigure(s) {
+  const names = Object.keys(graphAdj), start = names[s.start], steps = bfsTrace(graphAdj, start), shown = Math.min(s.taken, steps.length - 1), step = steps[shown]
+  const done = new Set(steps.slice(1, shown + 1).map(x => x.taken))
+  let body = ''
+  for (const v of names) for (const w of graphAdj[v]) if (v < w) body += line(...graphAt[v], ...graphAt[w], 'study-edge' + (step.taken && (v === step.taken || w === step.taken) && step.dist[v] !== undefined && step.dist[w] !== undefined ? ' study-used' : ''))
+  for (const v of names) {
+    const [x, y] = graphAt[v], cls = done.has(v) ? 'study-below' : step.queue.includes(v) ? 'study-state study-current' : 'study-state'
+    body += '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="17"/>' + label(x, y + 4, v) +
+      (v in step.dist ? label(x, y + 31, 'd = ' + step.dist[v], 'middle', 'study-tick') : '')
+  }
+  const known = names.filter(v => v in step.dist).map(v => v + ' ' + step.dist[v]).join(', ')
+  const finished = !step.queue.length, missing = names.filter(v => !(v in step.dist))
+  const result = (shown === 0 ? 'Start: ' + start + ' has distance 0 and is the only vertex in the queue.' : 'Took ' + step.taken + ' from the front of the queue. Queue now: ' + (step.queue.join(', ') || 'empty') + '.') +
+    (finished ? ' The search is finished.' + (missing.length ? ' Never reached: ' + missing.join(', ') + '.' : ' Every vertex was reached.') : '')
+  return { plot: svg(340, 190, 'Graph with vertices A to G during breadth-first search from ' + start + '; distances so far ' + known, body), result,
+    detail: '<p class="small">Distances so far: ' + known + '.' + (s.taken > shown ? ' This search took ' + (steps.length - 1) + ' vertices in all, so later steps show the final state.' : '') + '</p>' }
+}
+
 export const mathFigures = {
   moves: { title: 'Add and scale two moves', prompt: 'Move a is fixed at (3, −2). Before changing b, predict the sum and the sign of the dot product. Find a nonzero b that makes the dot product zero.',
     controls: [group('Move b', [slider('bx', 'Horizontal', -4, 4, -1), slider('by', 'Vertical', -4, 4, 4)]), slider('k', 'Scale a by', -2, 2, -2)],
@@ -407,5 +510,21 @@ export const mathFigures = {
   odds: { title: 'Grow a square one odd layer at a time', prompt: 'Predict how many dots the next L-shaped layer adds, and the total, before moving the slider.',
     controls: [slider('n', 'Layers n', 1, 8, 4)],
     draw: oddsFigure, key: 'Each L-shaped layer is the next odd number of dots. The highlighted layer is the newest; together the layers fill an n by n square.',
-    places: { lesson: ['math-induction'], parts: ['odd-squares'] } }
+    places: { lesson: ['math-induction'], parts: ['odd-squares'] } },
+  pascal: { title: 'Build Pascal’s triangle from two parents', prompt: 'Predict C(n, k) from the two entries above it before moving a slider. Which entries have only one parent?',
+    controls: [slider('n', 'Row n', 1, 8, 5), slider('k', 'Entry k', 0, 8, 2)],
+    draw: pascalFigure, key: 'Row n lists C(n, 0) to C(n, n). The outlined entry is C(n, k); the shaded entries above it are the two counts Pascal’s rule adds.',
+    places: { lesson: ['math-combinations'], parts: ['pascals-rule'] } },
+  clock: { title: 'Step around a clock of remainders', prompt: 'Start at 0 and keep adding the step modulo m. Predict how many positions you visit before returning to 0. Which steps reach every position on a 12-hour clock?',
+    controls: [slider('m', 'Modulus m', 2, 12, 12), slider('step', 'Step', 1, 12, 8)],
+    draw: clockFigure, key: 'Positions 0 to m − 1 sit around the circle. Filled dots are visited; the line joins them in order and returns to 0.',
+    places: { lesson: ['math-modular'], parts: ['pigeonhole'] } },
+  recurrence: { title: 'Grow three recurrences side by side', prompt: 'Choose a recurrence and predict the next bar before raising n. Which one would you want counting the work of your program?',
+    controls: [choice('preset', 'Recurrence', recurrencePresets.map(([name]) => name)), slider('n', 'Terms n', 1, 10, 6)],
+    draw: recurrenceFigure, key: 'Bar n is the nth term. The newest bar has a heavy outline. Bars share one vertical scale, set by the largest term shown.',
+    places: { lesson: ['math-recurrence'], parts: ['compare-recurrences'] } },
+  bfs: { title: 'Search a graph breadth first', prompt: 'Choose a start. Before each step, predict which vertex leaves the queue next and which neighbours get a distance. Which vertices are never reached?',
+    controls: [choice('start', 'Start vertex', Object.keys(graphAdj)), slider('taken', 'Vertices taken from the queue', 0, 7, 0)],
+    draw: bfsFigure, key: 'Shaded circles have been taken from the queue. Heavy outlines are waiting in the queue. Plain circles are not yet seen. d is the fewest edges from the start.',
+    places: { lesson: ['math-graphs'], parts: ['adjacency-list'] } }
 }

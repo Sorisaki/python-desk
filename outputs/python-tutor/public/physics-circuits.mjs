@@ -46,7 +46,11 @@ export const circuitsUnit = {
   parts: [
     {
       id: ohm, title: 'Distinguish current, voltage, and power',
-      lesson: ['Current measures charge flowing per second. Voltage is energy transferred per charge. A steady current needs a complete path.'],
+      lesson: [
+        'Current measures charge flowing per second. Voltage is energy transferred per charge. A steady current needs a complete path.',
+        'Predict before reading on. A 60 W lamp runs on a steady 120 V supply. What current does it draw? In one hour, how much charge passes through it, and how much energy does it transfer?',
+        'Power is voltage times current, so I = P/V = 60/120 = 0.50 A. In 3600 s, 0.50 C/s carries 1800 C through the lamp. Each coulomb transfers 120 J, so the energy is 1800 × 120 = 216 000 J, the same as 60 J/s for 3600 s. The charge is not used up; it passes through and returns to the supply. What the lamp uses is energy. Its operating resistance is V/I = 240 Ω. Treat it as an ohmic resistor only near that operating point, because a filament’s resistance rises as it heats.'
+      ],
       prose: [
         'A current of one ampere is one coulomb per second. Conventional current follows the direction positive carriers would move; electrons in a metal drift the other way. In one steady loop that has no branches, the same amount of charge crosses each component per second. A resistor transfers electrical energy to thermal energy. Charge continues through the resistor.',
         'For an ohmic resistor at fixed conditions, the potential drop along conventional current satisfies V = IR. A 6 Ω resistor connected to an ideal 12 V source has 2 A through it. It dissipates 24 W: at 2 C/s and 12 J/C, the energy transfer is 24 J/s. An ideal open switch can have a voltage across it while current is zero.'
@@ -59,7 +63,11 @@ export const circuitsUnit = {
     },
     {
       id: branches, title: 'Find the paths before reducing the resistors',
-      lesson: ['In series, one current goes through both components. In parallel, both components connect to the same two nodes and share a voltage. Draw the connections before doing the arithmetic.'],
+      lesson: [
+        'In series, one current goes through both components. In parallel, both components connect to the same two nodes and share a voltage. Draw the connections before doing the arithmetic.',
+        'Predict before reading on. You have a 4 Ω resistor, a 12 Ω resistor and an ideal 12 V source. Connect the resistors in series, then in parallel. In each circuit, which resistor has the larger voltage across it, and which carries the larger current?',
+        'In series they share one current: 12 V ÷ 16 Ω = 0.75 A. The drops are 0.75 × 4 = 3 V and 0.75 × 12 = 9 V, so the larger resistor takes the larger share of the voltage. In parallel each spans the full 12 V, so the currents are 3 A and 1 A, and the smaller resistor carries more. The parallel equivalent, 1/(1/4 + 1/12) = 3 Ω, is less than either resistor because each branch adds a route for charge. Which resistor matters more depends on the connection. Identify shared current or shared voltage before using a formula.'
+      ],
       prose: [
         'An ideal wire connects all points along it at the same potential. Two resistors are parallel when each spans the same two nodes, even if drawn at different angles. Currents split at a junction and add again. Two resistors are in series when their shared node has no other route. Their drops add because the same current crosses both.',
         'The ideal 12 V source feeds a common 2 Ω resistor, then a 6 Ω route and a switched 3 Ω route. With the switch closed, the branch equivalent is 2 Ω and the total is 4 Ω. Use the source current to find the voltage lost across the common resistor, then use the remaining voltage at both branches.'
@@ -78,7 +86,11 @@ export const circuitsUnit = {
     },
     {
       id: loops, title: 'Use a junction and a loop to check your solution',
-      lesson: ['Pick a current direction for each path. At steady state, incoming currents sum to outgoing currents. Around a closed steady DC loop the signed voltage changes sum to zero.'],
+      lesson: [
+        'Pick a current direction for each path. At steady state, incoming currents sum to outgoing currents. Around a closed steady DC loop the signed voltage changes sum to zero.',
+        'Predict before reading on. A single loop contains a 9 V battery, a 3 V battery connected the opposite way round, a 2 Ω resistor and a 4 Ω resistor. Which way does the current go, and how large is it? What does a voltmeter read across the 4 Ω resistor?',
+        'Assume the current leaves the positive terminal of the 9 V battery. Walking around the loop in that direction, the 9 V battery gives +9 V, the reversed battery gives −3 V, and each resistor gives −IR. So 9 − 3 − 2I − 4I = 0, and I = 1 A. The positive answer confirms the assumed direction; a negative one would mean the other way. The 4 Ω resistor drops 4 V and the 2 Ω resistor 2 V, and with the 3 V battery these account for all 9 V. Current enters the 3 V battery at its positive terminal, so that battery is being charged. A single loop has one current everywhere, so the junction rule adds nothing here.'
+      ],
       prose: [
         'The junction rule follows from charge conservation. The loop rule follows from returning to the original potential in a steady circuit without changing magnetic flux through the loop. When walking through a resistor in the assumed direction of current, write −IR. In the opposite direction write +IR. Going from the negative to positive terminal of an ideal source gives +V.',
         'Let a junction at potential V connect to a fixed +8 V node through 2 Ω, a fixed +4 V node through 4 Ω, and zero through 4 Ω. Choose both source branches as incoming, and the ground branch as outgoing. Then (8 − V)/2 + (4 − V)/4 = V/4. Multiply by 4 to give 20 − 3V = V, so V = 5 V.',
@@ -91,7 +103,11 @@ export const circuitsUnit = {
     },
     {
       id: storage, title: 'Predict a capacitor’s change after switching',
-      lesson: ['The capacitor voltage takes time to change through a resistor. For an ideal resistor-capacitor circuit, the time constant is RC.'],
+      lesson: [
+        'The capacitor voltage takes time to change through a resistor. For an ideal resistor-capacitor circuit, the time constant is RC.',
+        'Predict before reading on. An uncharged 100 μF capacitor is connected through a 10 kΩ resistor to an ideal 9 V source. What current flows at the first instant? Roughly what does the capacitor read after 1 s, and after 5 s?',
+        'At the first instant the capacitor has no charge and no voltage, so the resistor takes all 9 V: I = 9/10 000 = 0.90 mA. The time constant is RC = 10 000 × 100 × 10⁻⁶ = 1.0 s. After one time constant the capacitor has made about 63% of its change, so it reads about 0.63 × 9 ≈ 5.7 V. The resistor holds the other 3.3 V, so the current has fallen to about 0.33 mA. Each further second closes 63% of the remaining gap. After 5 s the gap is e⁻⁵ ≈ 0.7% of 9 V, so the capacitor reads about 8.94 V. In the model the gap never quite closes; in practice five time constants counts as fully charged.'
+      ],
       prose: [
         'Start with an uncharged capacitor and connect it through a resistor to a constant source. At first all the source voltage is across the resistor and current is greatest. As charge separates on the plates, the capacitor voltage rises and the resistor voltage falls. For this ideal circuit the current approaches zero and the capacitor approaches the source voltage.',
         'The product RC has units (V/A)(C/V) = s. After one time constant the ideal capacitor voltage has reached about 63% of its final change, not 100%. During discharge through a resistor it instead falls to about 37% of its starting value in one time constant. Both percentages come from the exponential factor e⁻¹ ≈ 0.37. For example, 2000 Ω × 500 μF = 1 s.'
