@@ -8,13 +8,13 @@
 
 | Packet | Wave | State | Latest note |
 |---|---:|---|---|
-| [R01](./R01.md) | 0 | not started | Owner-reviewed baseline |
-| [R04](./R04.md) | 0 | not started | Owner-reviewed baseline |
-| [R02](./R02.md) | 0 | not started | R01 for shared checker merge |
-| [R03](./R03.md) | 0 | not started | R02 for shared files |
-| [R05](./R05.md) | 0 | not started | Owner-reviewed baseline |
-| [R06](./R06.md) | 0 | not started | Owner-reviewed baseline |
-| [R07](./R07.md) | 0 | not started | R01–R06 |
+| [R01](./R01.md) | 0 | done | 2026-12-02 · `9c1be27`, merged in [PR #9](https://github.com/Sorisaki/python-desk/pull/9). 211/211 tests, content and Forum checks passed on Node 22 |
+| [R04](./R04.md) | 0 | done | 2026-12-02 · `d042465`, merged in [PR #9](https://github.com/Sorisaki/python-desk/pull/9) |
+| [R02](./R02.md) | 0 | done | 2026-12-02 · `586775a`, merged in [PR #9](https://github.com/Sorisaki/python-desk/pull/9) |
+| [R03](./R03.md) | 0 | done | 2026-12-02 · `85e6cd8`, merged in [PR #9](https://github.com/Sorisaki/python-desk/pull/9) |
+| [R05](./R05.md) | 0 | not started | Owner-reviewed baseline. Needs Browser on the owner's PC |
+| [R06](./R06.md) | 0 | done | 2026-12-02 · `5005edd`, merged in [PR #9](https://github.com/Sorisaki/python-desk/pull/9) |
+| [R07](./R07.md) | 0 | in progress | 2026-12-02 · `592888f`: guard paragraph with plan and benchmark links. Blocked on R05 for the parity recipe link |
 | [V11](./V11.md) | 1 | not started | R04, R05 |
 | [V12](./V12.md) | 1 | not started | R05 |
 | [G11](./G11.md) | 1 | in progress | 2026-12-01 · Merged into `main` with the Discrete Mathematics strand: the unit locator, search consumer and ambiguity fixtures cover all three Maths strands. Reuse them before scheduling more G11 work. The earlier packet's prerequisite/benchmark review remains separate. [Current handoff](../opus-visual-handoff.md) |
