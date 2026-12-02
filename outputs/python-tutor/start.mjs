@@ -15,6 +15,7 @@ const explicitPort = process.env.TUTOR_PORT
 const validPort = port => Number.isInteger(port) && port >= 1024 && port <= 65535
 const originFor = port => `http://${host}:${port}`
 const openBrowser = process.platform === 'win32' && process.argv.includes('--open')
+const stopOnly = process.argv.includes('--stop')
 const type = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -91,6 +92,8 @@ function serve(files, role, connection) {
       return
     }
     if (req.url === '/config.mjs') {
+      // Lets a newer launcher stop this process instead of asking the learner to find its window.
+      res.setHeader('X-Python-Desk-Pid', String(process.pid))
       res.setHeader('Content-Type', type['.mjs'])
       res.end(req.method === 'GET' ? config : undefined)
       return
@@ -146,8 +149,9 @@ async function linkedOrigin(origin, variable) {
     if (!code.startsWith(prefix)) return null
     const value = JSON.parse(code.slice(prefix.length))
     if (typeof value !== 'string' || !/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(value)) return null
+    const pid = Number(response.headers.get('X-Python-Desk-Pid'))
     return validPort(Number(new URL(value).port)) ?
-      { origin: value, build: response.headers.get('X-Python-Desk-Build') } : null
+      { origin: value, build: response.headers.get('X-Python-Desk-Build'), pid: Number.isInteger(pid) && pid > 0 ? pid : null } : null
   } catch {
     return null
   }
@@ -174,8 +178,65 @@ async function runningVersion(appOrigin, build) {
   if (!runner || runner === appOrigin ||
     (await linkedOrigin(runner, 'APP_ORIGIN'))?.origin !== appOrigin ||
     !await hasModule(runner, '/harness.mjs')) return null
-  if (link.build !== build) return 'other-build'
-  return await hasModule(runner, '/cpp/worker.mjs') ? 'current' : 'other-build'
+  const state = link.build === build && await hasModule(runner, '/cpp/worker.mjs') ? 'current' : 'other-build'
+  return { state, pid: link.pid }
+}
+
+function run(file, args) {
+  return new Promise(resolve => execFile(file, args, { windowsHide: true, timeout: 5000 },
+    (error, stdout) => resolve(error ? '' : String(stdout))))
+}
+
+// Builds from before the PID header was added are found by their listening socket on Windows.
+async function windowsListener(port) {
+  const system = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32')
+  const table = await run(path.join(system, 'netstat.exe'), ['-ano', '-p', 'TCP'])
+  for (const line of table.split(/\r?\n/)) {
+    const [protocol, local, , state, pid] = line.trim().split(/\s+/)
+    if (protocol === 'TCP' && local === host + ':' + port && state === 'LISTENING') return Number(pid)
+  }
+  return null
+}
+
+async function isNodeProcess(pid, legacy) {
+  if (process.platform !== 'win32') return true
+  const system = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32')
+  const row = await run(path.join(system, 'tasklist.exe'), ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'])
+  if (!/^"node(\.exe)?",/i.test(row.trim())) return false
+  if (!legacy) return true
+  // A socket owner found without the PID header must also be running a Python Desk start.mjs.
+  const commandLine = await run(path.join(system, 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command',
+    `(Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}').CommandLine`])
+  return /(^|[\\/\s"])start\.mjs(["\s]|$)/.test(commandLine.trim())
+}
+
+// Stops a verified Python Desk process (both of its ports close with it).
+async function stopRunning(port, running) {
+  const pid = running.pid ?? (process.platform === 'win32' ? await windowsListener(port) : null)
+  if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid || !await isNodeProcess(pid, !running.pid)) return false
+  try {
+    process.kill(pid)
+  } catch {
+    return false
+  }
+  for (let attempt = 0; attempt < 50; attempt++) {
+    if (!await linkedOrigin(originFor(port), 'RUN_ORIGIN')) return true
+    await wait(100)
+  }
+  return false
+}
+
+async function listenAfterStop(server, port) {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      await listen(server, port)
+      return true
+    } catch (error) {
+      if (!portUnavailable(error)) throw error
+      await wait(100)
+    }
+  }
+  return false
 }
 
 async function startAt(port, build) {
@@ -186,10 +247,14 @@ async function startAt(port, build) {
   } catch (error) {
     if (!portUnavailable(error)) throw error
     const origin = originFor(port)
-    const version = await runningVersion(origin, build)
-    if (version === 'other-build') throw Error('A different Python Desk build is running at ' + origin +
-      '. Close its launcher window, then start this copy again to keep the same address and saved progress.')
-    return version === 'current' ? { origin, port, reused: true } : null
+    const running = await runningVersion(origin, build)
+    if (!running) return null
+    if (running.state === 'current') return { origin, port, reused: true }
+    if (!await stopRunning(port, running) || !await listenAfterStop(app, port)) {
+      throw Error('A different Python Desk build is running at ' + origin +
+        '. Close its launcher window, then start this copy again to keep the same address and saved progress.')
+    }
+    console.log('Replaced an older Python Desk that was still running at ' + origin + '.')
   }
 
   const appPort = app.address().port
@@ -255,7 +320,19 @@ function openDefaultBrowser(appOrigin) {
   })
 }
 
+async function stopPreferred() {
+  const port = await preferredPort()
+  const running = await runningVersion(originFor(port), null)
+  if (!running) return
+  if (!await stopRunning(port, running)) throw Error('Python Desk at ' + originFor(port) + ' did not stop. Close its launcher window.')
+  console.log('Stopped Python Desk at ' + originFor(port) + '.')
+}
+
 try {
+  if (stopOnly) {
+    await stopPreferred()
+    process.exit()
+  }
   const preferred = await preferredPort()
   const { origin, port, reused } = await startTutor(preferred, await appBuild())
   if (port !== preferred) {

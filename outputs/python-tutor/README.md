@@ -4,13 +4,13 @@ Python Desk is an offline study app for Python, C++, Linear Algebra, Numerical C
 
 ## Start on Windows
 
-1. If you received a ZIP, extract the entire archive. In the app folder, double-click **Start Python Desk.cmd**. Keep the launcher window open during study.
+1. In the app folder, double-click **Start Python Desk.cmd**. In a Git checkout it first brings a clean `main` up to date with GitHub and replaces any older Python Desk still running. A ZIP copy, local edits, another branch, or no network skip the update with a one-line reason. If you received a ZIP, extract the entire archive first. Keep the launcher window open during study.
 2. Choose a subject in the **Course** picker and select **Open**. Python opens **Course book**. The other subjects use **Learn** for lessons.
 3. For a first Python session, open **Course book → Python fundamentals → Expressions & variables**. Run the worked example, answer the checkpoint, and then open **Roadmap** to see what comes next.
 
-The usual address is [http://127.0.0.1:4317](http://127.0.0.1:4317). Use the address printed by the launcher if the browser does not open. If a different Python Desk build is running there, close its launcher and start this copy to keep using the same browser data. If an unrelated service occupies the port, Python Desk remembers a free app port in `.python-desk-port`. A busy runner port can move independently. Set `TUTOR_PORT` if this launch needs a specific base port.
+The usual address is [http://127.0.0.1:4317](http://127.0.0.1:4317). Use the address printed by the launcher if the browser does not open. If a different Python Desk build is running there, the launcher stops it and takes over the same address, so the browser keeps its saved data. `start.mjs --stop` stops the running copy without starting a new one. If an unrelated service occupies the port, Python Desk remembers a free app port in `.python-desk-port`. A busy runner port can move independently. Set `TUTOR_PORT` if this launch needs a specific base port.
 
-On another platform, run `node start.mjs` from the app folder with Node.js 22 or later and open the printed address in a current Chrome or Edge browser.
+On another platform, run `node tools/update.mjs --apply && node start.mjs` from the app folder with Node.js 22 or later and open the printed address in a current Chrome or Edge browser.
 
 ## Find your way around
 
