@@ -2,7 +2,7 @@
 
 **Verified · 2026-12-01.** Audit base `b219963fe06314b9d5a6909e3353bf3d4fb7acb1`. This session delivered planning documents. None of these implementation packets was executed.
 
-**Unknown · execution SHA.** Pending owner/integrator decision H0. All packets are on hold for dispatch until this field records a clean, verified base and any accepted differences from the audit. Packet states below track implementation, separately from the global hold.
+**Verified · execution SHA · 2026-12-02.** Owner decision H0: packets build on `main` at `61794855043ee82a0bd51eaf3f15c78e861c39fb`. It contains the audit base `b219963`, all 26 audit-time working files (committed in `fecf4ec`; 14 byte-identical to [checkout](../evidence/checkout.md), 12 edited by later commits), the Discrete Mathematics strand and the course-hub foundation. Checks on Node 22: 195/195 app tests passed at `db27570`; content and Forum checks passed at both `db27570` and this SHA, which adds only four documentation lines. Accepted difference from the audit: executors re-baseline against this revision, not the audit working tree. The global hold is lifted: Wave 0 packets R01–R07 may be dispatched in the dependency order below. Packet states below track implementation.
 
 **Inferred one-line update rule.** Integrator updates exactly one row per transition to `not started`, `in progress`, `done` or `blocked`, adding date, owning worktree/commit and report link or blocker; mark done only after review and checks on the integrated revision.
 

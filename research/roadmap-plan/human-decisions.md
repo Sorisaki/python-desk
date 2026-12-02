@@ -12,4 +12,6 @@
 | H5 · course grouping/search/library | Preserve existing scopes and picker optgroups; authorize derived registry presentation after S5; or author new group/source metadata. A general catalog or redistributed reading collection expands scope and licensing work. | Preserve existing labels, groups, toolkit and direct routes. No library import. New catalog/picker work requires a separate owner-approved contract. |
 | H6 · breaking policy | Retain IDs, schemas, access rules and runner boundaries; or separately commission a migration/security review with compatibility fixtures, ownership and rollback. | Retain. Nothing here authorizes such a change. Stop every affected packet on contact with a protected invariant. |
 
+**Verified · H0 decided 2026-12-02.** The owner selected `main` at `6179485` as the execution base. See [packet status](packets/STATUS.md).
+
 **Inferred dispatch rule.** H0 is the only decision needed to start the guard wave. An approved predecessor merge and a recorded clean execution SHA are routine integrator steps. H1–H6 block only the broader options named above, not the accepted bounded defaults.
