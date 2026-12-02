@@ -43,3 +43,14 @@ Claude and Codex both work on this repository, often at the same time. The full 
 - A hosted agent can read and edit the repository and run Node-based content checks and tests. Starting the app, the loopback browser smoke test, the Python/C++ runners, and the local scholarly copies need a checkout on a machine with loopback access and the bundled runtimes.
 
 Codex and OpenCode read the root `AGENTS.md` plus the nearest scoped file (for app work, `outputs/python-tutor/AGENTS.md`). Claude reads [CLAUDE.md](CLAUDE.md), which imports both files. Other agents should be given both paths. Project knowledge belongs in these Markdown files, not in a model-specific prompt or plugin.
+
+## Review guidelines
+
+Codex reads this section during `@codex review`. Claude follows it too. A review here is advice to the author, not a merge decision.
+
+- Flag as blocking: a change outside the linked issue's scope, a removed, skipped or loosened test, a learner-visible claim without evidence, saved learner data that could be lost or mis-scored, and any file that must never be committed (`library/sources`, `work`, release ZIPs).
+- Check that the PR body's **Evidence** names real commands with results, and that **Not verified** lists what still needs the owner's PC, a browser or a learner.
+- For curriculum changes, check that IDs, objectives and links resolve to the assembled course rather than titles, as described in [the app maintenance guide](outputs/python-tutor/AGENTS.md).
+- Check that shared hot files (app handoff, roadmap STATUS, forum threads) only gained dated entries.
+- Point out overlap with other open PRs. Leave style preferences out unless they hide a bug.
+- Post one review per round. Do not push to the author's branch.

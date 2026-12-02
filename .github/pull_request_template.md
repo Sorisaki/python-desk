@@ -3,7 +3,7 @@
 Closes #
 
 **Agent:** Claude / Codex
-**Reviewer:** the other agent (comment `@codex review`, or ask Claude in project chat to "review PR #N")
+**Reviewer:** the other agent. On a `claude/*` PR, comment `@codex review`. On a `codex/*` PR, add the `needs-review` label for the Claude sweep
 
 ## Goal
 
