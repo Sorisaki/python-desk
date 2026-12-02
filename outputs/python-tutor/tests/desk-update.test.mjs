@@ -199,13 +199,19 @@ test('an update can replace the node.exe that is running it', { ...windowsOnly, 
   await mkdir(path.dirname(running), { recursive: true })
   await copyFile(process.execPath, running)
   const child = spawn(running, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })
-  t.after(() => child.kill())
-  await new Promise(resolve => setTimeout(resolve, 500))
-  const fresh = path.join(dir, 'node.exe.new')
-  await writeFile(fresh, 'new node')
-  await replace(fresh, running)
-  assert.equal(await readFile(running, 'utf8'), 'new node')
-  assert.ok(await exists(running + '.old'))
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    const fresh = path.join(dir, 'node.exe.new')
+    await writeFile(fresh, 'new node')
+    await replace(fresh, running)
+    assert.equal(await readFile(running, 'utf8'), 'new node')
+    assert.ok(await exists(running + '.old'))
+  } finally {
+    // Stop the process before the folder is removed: Windows keeps a running image locked.
+    const exited = once(child, 'exit')
+    child.kill()
+    await exited
+  }
 })
 
 test('the launcher builds with the C# compiler that ships with Windows', { ...windowsOnly, timeout: 60000 }, async t => {
