@@ -40,7 +40,7 @@ An issue has exactly one `agent:` label. Labels, not GitHub assignees, record ow
 
 The reviewer comments; it does not push to the author's branch. Both reviewers follow the [review guidelines](AGENTS.md#review-guidelines) and the checklist in the PR template.
 
-- **Claude's PR, reviewed by Codex.** When Claude marks its PR ready, it comments `@codex review` itself and adds `needs-review`. The owner can also post that comment.
+- **Claude's PR, reviewed by Codex.** Codex reviews on its own when a PR is opened as ready or a draft is marked ready, then comments its findings or reacts 👍. Claude adds `needs-review` at that point. After pushing fixes, Claude comments `@codex review` once to get the new commit reviewed. The owner can post that comment too.
 - **Codex's PR, reviewed by Claude.** Add `needs-review` to the PR. The [Codex PR sweep](#codex-pr-sweep) reviews it automatically, or the owner can ask Claude in the project chat to "review PR #N" for an immediate review.
 
 One round each way. If the author and reviewer still disagree after the author's reply, the PR goes to the owner (see [Conflicts](#conflicts)). Agents never ping each other in a loop.
@@ -65,7 +65,7 @@ Use this shape so Codex has everything it needs in one comment:
 - Report back in the PR body using the template. Do not merge.
 ```
 
-A comment on a pull request is the documented way to reach Codex. Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, start new Codex tasks from Codex cloud with "Do issue #N, follow AGENTS.md".
+On a pull request, `@codex review` and requests such as `@codex address that feedback` reach Codex (seen working on 2026-12-02). Whether an `@codex` comment on a plain issue starts a task depends on the owner's Codex settings. Until one is seen working, start new Codex tasks from Codex cloud with "Do issue #N, follow AGENTS.md".
 
 ## Codex asking Claude to work
 
