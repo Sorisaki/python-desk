@@ -37,14 +37,14 @@ export const areaPrerequisites = [
       { need: 'Tell a name, a value and a shared object apart', lessons: ['lists-shared-state', 'cpp-param-value', 'cpp-param-mutate'] },
       { need: 'Predict integer division and the type of an expression', lessons: ['cpp-values-divide'] },
       { need: 'Parse text records and handle end of input and malformed lines', lessons: ['py-stream-exhaustion', 'py-stream-parse', 'py-stream-recover', 'records-split'] },
-      { need: 'Write an integer in binary and predict where a fixed-width integer wraps', gap: 'math-binary-representation' }
+      { need: 'Write an integer in binary and predict where a fixed-width integer wraps', lessons: ['math-binary-representation'] }
     ] },
   { id: 'architecture', runtime: 'Gates, state machines and bit patterns run as Python or figures. Instruction traces need an emulator or recorded traces.',
     needs: [
       { need: 'Evaluate Boolean expressions with a truth table', lessons: ['math-logic-truth-tables'] },
       { need: 'Run a finite-state machine from a transition table', lessons: ['math-state-machine'] },
       { need: 'Do arithmetic modulo m', lessons: ['math-modular'] },
-      { need: 'Write an integer in binary and predict where a fixed-width integer wraps', gap: 'math-binary-representation' },
+      { need: 'Write an integer in binary and predict where a fixed-width integer wraps', lessons: ['math-binary-representation'] },
       { need: 'Test and set bits with masks and shifts', gap: 'math-bitwise' },
       { need: 'Read a C function with arrays and a call', area: 'c' }
     ] },

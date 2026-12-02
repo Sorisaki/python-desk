@@ -680,6 +680,42 @@ function topoFigure(s) {
   }
 }
 
+// ---------- Discrete: a fixed number of bits on a clock ----------------------------------------
+const mod = (a, m) => ((a % m) + m) % m
+export function bitsTrace(width, x, add) {
+  const m = 2 ** width, half = m / 2, start = mod(x, m), end = mod(start + add, m)
+  const signed = u => u >= half ? u - m : u
+  const bits = u => u.toString(2).padStart(width, '0')
+  return { m, start, end, startBits: bits(start), endBits: bits(end), signedStart: signed(start), signedEnd: signed(end),
+    fits: x >= -half && x < m, unsignedWrap: start + add !== end, signedWrap: signed(start) + add !== signed(end),
+    steps: Array.from({ length: Math.min(add, m) + 1 }, (_, i) => mod(start + i, m)) }
+}
+function bitsFigure(s) {
+  const width = s.width, t = bitsTrace(width, s.x, s.add), centre = [130, 122], radius = 78
+  const angle = i => 2 * Math.PI * (i + 0.5) / t.m
+  const at = (i, r = radius) => [centre[0] + r * Math.sin(angle(i)), centre[1] - r * Math.cos(angle(i))]
+  const breakAt = (i, cls) => { const a = 2 * Math.PI * i / t.m; return line(centre[0] + 52 * Math.sin(a), centre[1] - 52 * Math.cos(a), centre[0] + 104 * Math.sin(a), centre[1] - 104 * Math.cos(a), cls) }
+  let body = '<circle class="study-set" cx="' + centre[0] + '" cy="' + centre[1] + '" r="' + radius + '"/>'
+  body += breakAt(0, 'study-axis') + breakAt(t.m / 2, 'study-rule')
+  if (s.add > 0) body += path(t.steps.map(i => at(i)), 'study-rule')
+  for (let i = 0; i < t.m; i++) {
+    const [x, y] = at(i), [ox, oy] = at(i, radius + 24), [ix, iy] = at(i, radius - 24)
+    const mark = i === t.end ? 'study-new' : i === t.start ? 'study-dot' : 'study-gridpoint'
+    body += dot(x, y, mark, i === t.start || i === t.end ? 6 : 4) + label(ox, oy + 4, i.toString(2).padStart(width, '0'), 'middle', i === t.start || i === t.end ? '' : 'study-tick') +
+      label(ix, iy + 4, number(i >= t.m / 2 ? i - t.m : i), 'middle', 'study-tick')
+  }
+  const sumU = t.start + s.add, sumS = t.signedStart + s.add
+  const stored = (t.fits ? '' : s.x + ' does not fit in ' + width + ' bits, so only ' + t.startBits + ' is kept. ') +
+    number(s.x) + ' is stored as ' + t.startBits + '. '
+  const result = stored + (s.add === 0 ? 'Add something to move around the circle.' :
+    'Adding ' + s.add + ' moves ' + s.add + (s.add === 1 ? ' step' : ' steps') + ' to ' + t.endBits + '. Unsigned: ' + t.start + ' + ' + s.add + ' = ' + sumU +
+    (t.unsignedWrap ? ', but ' + t.endBits + ' reads ' + t.end + ': it wrapped past 0.' : ', correct.') + ' Signed: ' + number(t.signedStart) + ' + ' + s.add + ' = ' + number(sumS) +
+    (t.signedWrap ? ', but ' + t.endBits + ' reads ' + number(t.signedEnd) + ': it crossed the signed break.' : ', correct.'))
+  return { plot: svg(260, 246, width + '-bit patterns around a circle. ' + number(s.x) + ' is stored as ' + t.startBits + '; adding ' + s.add + ' reaches ' + t.endBits +
+      ', which reads ' + t.end + ' unsigned and ' + number(t.signedEnd) + ' signed', body), result,
+    detail: '<p class="small">' + width + ' bits have ' + t.m + ' patterns. Unsigned range 0 to ' + (t.m - 1) + ', breaking between ' + (t.m - 1) + ' and 0 (thin line). Two’s complement range ' + number(-t.m / 2) + ' to ' + (t.m / 2 - 1) + ', breaking between ' + (t.m / 2 - 1) + ' and ' + number(-t.m / 2) + ' (heavy line).</p>' }
+}
+
 export const mathFigures = {
   moves: { title: 'Add and scale two moves', prompt: 'Move a is fixed at (3, −2). Before changing b, predict the sum and the sign of the dot product. Find a nonzero b that makes the dot product zero.',
     controls: [group('Move b', [slider('bx', 'Horizontal', -4, 4, -1), slider('by', 'Vertical', -4, 4, 4)]), slider('k', 'Scale a by', -2, 2, -2)],
@@ -771,5 +807,9 @@ export const mathFigures = {
   topo: { title: 'Take build tasks from the queue', prompt: 'Before moving the slider, predict which task leaves the front of the queue and which in-degrees fall to zero. Then add test → fetch and predict which tasks can start.',
     controls: [choice('preset', 'Dependencies', topoPresets.map(([name]) => name)), slider('taken', 'Tasks taken from the queue', 0, 6, 0)],
     draw: topoFigure, key: 'Shaded circles with thin outlines have been taken. Heavy outlines mark tasks in the queue. Plain circles are still waiting for prerequisites. Each arrow points from a prerequisite to the task that needs it. “in” is the number of prerequisites a task is still waiting for, its remaining in-degree.',
-    places: { lesson: ['math-topological-order'], parts: ['kahn'] } }
+    places: { lesson: ['math-topological-order'], parts: ['kahn'] } },
+  bits: { title: 'Wrap around a circle of bit patterns', prompt: 'Pick a width, store a number and add to it. Before moving the add slider, predict the pattern you land on and whether the unsigned or the signed reading goes wrong.',
+    controls: [slider('width', 'Bits', 2, 4, 3), slider('x', 'Number to store', -8, 15, 3), slider('add', 'Add', 0, 15, 2)],
+    draw: bitsFigure, key: 'Each dot is one bit pattern, written outside the circle, with its two’s complement value inside. Adding moves clockwise. The thin line is where unsigned values wrap (from the largest to 0); the heavy line is where signed values wrap (from the largest positive to the most negative).',
+    places: { lesson: ['math-binary-representation'], parts: ['overflow'] } }
 }
