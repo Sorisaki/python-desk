@@ -1,0 +1,135 @@
+name: Windows release ZIP
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and smoke-test Windows ZIP
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+          persist-credentials: false
+
+      - name: Verify the tagged commit is on main
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'The release tag must point to a commit on main.' }
+
+      - name: Build the ZIP
+        shell: pwsh
+        run: |
+          tar.exe -a -cf outputs/python-desk.zip --exclude=.python-desk-port -C outputs python-tutor
+          if ($LASTEXITCODE -ne 0) { throw 'Could not build python-desk.zip.' }
+
+      - name: Smoke-test the extracted ZIP on loopback
+        shell: pwsh
+        run: |
+          $extract = Join-Path $env:RUNNER_TEMP ('python-desk-' + [guid]::NewGuid())
+          New-Item -ItemType Directory -Path $extract | Out-Null
+          tar.exe -xf outputs/python-desk.zip -C $extract
+          if ($LASTEXITCODE -ne 0) { throw 'Could not extract python-desk.zip.' }
+          $app = Join-Path $extract 'python-tutor'
+
+          $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
+          $listener.Start()
+          try {
+            $env:TUTOR_PORT = $listener.LocalEndpoint.Port
+          } finally {
+            $listener.Stop()
+          }
+          $appOrigin = "http://127.0.0.1:$env:TUTOR_PORT"
+          $stdout = Join-Path $extract 'startup.log'
+          $stderr = Join-Path $extract 'startup-errors.log'
+          $server = Start-Process -FilePath (Join-Path $app 'windows/node.exe') `
+            -ArgumentList 'start.mjs' -WorkingDirectory $app -WindowStyle Hidden -PassThru `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+
+          function Assert-HttpOk($url) {
+            $status = curl.exe --noproxy '*' --silent --show-error --max-time 10 `
+              --output NUL --write-out '%{http_code}' $url
+            if ($LASTEXITCODE -ne 0 -or $status -ne '200') {
+              throw "Expected HTTP 200 from $url, got $status."
+            }
+            Write-Host "HTTP 200 $url"
+          }
+
+          try {
+            $readyLine = "Python Desk is ready at $appOrigin"
+            $ready = $false
+            for ($attempt = 0; $attempt -lt 120 -and -not $server.HasExited; $attempt++) {
+              if ((Get-Content -LiteralPath $stdout) -contains $readyLine) {
+                $ready = $true
+                break
+              }
+              Start-Sleep -Milliseconds 250
+            }
+            if (-not $ready) { throw "The extracted app did not start at $appOrigin." }
+
+            Assert-HttpOk "$appOrigin/"
+            Assert-HttpOk "$appOrigin/roadmap-locate.mjs"
+
+            # The runtime is served from a separate loopback origin.
+            $config = curl.exe --noproxy '*' --silent --show-error --fail --max-time 10 "$appOrigin/config.mjs"
+            if ($LASTEXITCODE -ne 0 -or $config -notmatch '^export const RUN_ORIGIN = "(http://127\.0\.0\.1:\d{1,5})"$') {
+              throw 'Could not read the loopback runtime origin from config.mjs.'
+            }
+            Assert-HttpOk "$($Matches[1])/pyodide.asm.wasm"
+          } catch {
+            Get-Content -LiteralPath $stdout, $stderr
+            throw
+          } finally {
+            if (-not $server.HasExited) { Stop-Process -InputObject $server }
+          }
+
+      - name: Record the ZIP size and SHA-256 checksum
+        shell: pwsh
+        run: |
+          $zip = Get-Item -LiteralPath 'outputs/python-desk.zip'
+          $hash = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  python-desk.zip" | Set-Content -LiteralPath 'outputs/python-desk.zip.sha256' -Encoding ascii
+          "Windows release ZIP: $($zip.Length) bytes" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-desk-windows
+          path: |
+            outputs/python-desk.zip
+            outputs/python-desk.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Publish the tested Windows ZIP
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-desk-windows
+
+      - name: Create the GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" python-desk.zip python-desk.zip.sha256 `
+            --verify-tag --title "$env:GITHUB_REF_NAME" --notes 'Tested Windows ZIP and SHA-256 checksum.'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish the GitHub Release.' }
