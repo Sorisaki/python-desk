@@ -1,2 +1,127 @@
-// math lesson notes, keyed by block ID. See lesson-notes.mjs for the fields.
-export const mathNotes = {}
+// Maths lesson notes, keyed by block ID. See lesson-notes.mjs for the fields.
+export const mathNotes = {
+  // Linear Algebra
+  'math-vector-arithmetic': {
+    key: 'A vector is a **change**, not a place. Add vectors part by part, scale by multiplying every part, and take a dot product by multiplying matching parts and adding: (a₁, a₂)·(b₁, b₂) = a₁b₁ + a₂b₂.',
+    terms: [['vector', 'an ordered pair (or list) of numbers describing a move'], ['scalar', 'a single number that scales a vector'], ['dot product', 'one number from two vectors; it is zero exactly when they are perpendicular (for nonzero vectors)']],
+    pitfall: 'Treating the dot product as a vector. (2, 1)·(1, −2) is the single number 0, not (2, −2). Multiply matching parts, then **add** them.'
+  },
+  'math-matrix-rows': {
+    key: 'An m × n matrix reads n input coordinates and produces m outputs. Each **row** dotted with the input gives one output coordinate.',
+    terms: [['shape', 'rows × columns, written m × n'], ['column vector', 'the input coordinates stacked vertically']],
+    pitfall: 'Reading the shape backwards. A 3 × 2 matrix has **3 rows** (3 outputs) and **2 columns** (2 inputs), so it accepts 2-coordinate vectors only.'
+  },
+  'math-compose-order': {
+    key: '"Apply S, then H" is H(Sv) = (HS)v: the matrix applied **first** sits on the **right**. In general HS ≠ SH, so order matters.',
+    terms: [['composition', 'doing one transformation after another'], ['matrix product AB', 'defined when A has as many columns as B has rows']],
+    pitfall: 'Writing the product in reading order, SH, for "S then H". Matrices act on the vector to their right, so the first rule must be written closest to v.'
+  },
+  'math-determinant-area': {
+    key: 'det [[a, b], [c, d]] = ad − bc is the factor by which the matrix scales **every** area; a negative sign means orientation flips, and 0 means the plane is flattened onto a line.',
+    terms: [['determinant', 'the signed area scale factor of a square matrix'], ['orientation', 'whether a turn from e₁ to e₂ stays anticlockwise']],
+    pitfall: 'Computing ad + bc or ab − cd. Multiply down the **main diagonal**, then subtract the product of the other diagonal: ad − bc.'
+  },
+  'math-inverse-undo': {
+    key: 'A⁻¹ undoes A, so A⁻¹A = I. For a 2 × 2 matrix, swap a and d, negate b and c, and divide by det A, which must not be 0. To undo HS, undo H first: (HS)⁻¹ = S⁻¹H⁻¹.',
+    terms: [['identity I', 'the matrix that changes nothing, [[1, 0], [0, 1]]'], ['singular', 'a matrix with determinant 0, which has no inverse']],
+    pitfall: 'Writing (HS)⁻¹ = H⁻¹S⁻¹. The last rule applied must be undone first, like taking off shoes before socks, so the order reverses.'
+  },
+  'math-eigen-directions': {
+    key: 'An **eigenvector** is a nonzero arrow whose direction the matrix keeps: Av = λv. The eigenvalues are the solutions of det(A − λI) = 0.',
+    terms: [['eigenvalue λ', 'the stretch factor along an eigenvector'], ['characteristic equation', 'λ² − (a + d)λ + (ad − bc) = 0 for a 2 × 2 matrix'], ['power iteration', 'repeating A to line a vector up with the largest eigenvalue\'s direction']],
+    pitfall: 'Counting the zero vector as an eigenvector. A0 = λ0 for every λ, so it says nothing; eigenvectors must be nonzero. Also check direction: if Av is a negative multiple of v, it is still an eigenvector, with a negative λ.'
+  },
+  'math-least-squares': {
+    key: 'When Au = b has no solution, least squares picks the u that makes the residual r = b − Au **perpendicular to every column** of A. That gives the normal equations AᵀAu = Aᵀb.',
+    terms: [['residual', 'how far each reading is from the fitted value'], ['projection', 'the closest point to b that A can reach, namely Au'], ['normal equations', 'AᵀAu = Aᵀb']],
+    pitfall: 'Minimising the plain sum of residuals. Positive and negative misses cancel, so many bad lines have residual sum 0. Least squares minimises the sum of **squared** residuals.'
+  },
+
+  // Numerical Calculus
+  'math-average-rate': {
+    key: 'Average rate = change in output ÷ change in input = (s(b) − s(a)) / (b − a), the slope of the straight line joining the two points.',
+    terms: [['average velocity', 'displacement divided by elapsed time'], ['function s(t)', 'a rule giving one output for each input']],
+    pitfall: 'Subtracting in opposite orders, (s(b) − s(a)) / (a − b), which flips the sign. Use **later minus earlier** on top and bottom.'
+  },
+  'math-secant-refinement': {
+    key: 'The slope at a single instant is the value the secant slopes **approach** as the interval shrinks. For s(t) = t² at t = 2, the secant slope is 4 + h, which approaches 4.',
+    terms: [['secant', 'a line through two points of a graph'], ['limit', 'the value an expression approaches as h approaches 0']],
+    pitfall: 'Setting h = 0 straight away. The quotient becomes 0/0, which has no value. Simplify first, then let h shrink.'
+  },
+  'math-signed-accumulation': {
+    key: 'Displacement is the **signed** area under a velocity graph: area below the axis counts as negative. A trapezoid strip contributes width × average of its two heights.',
+    terms: [['signed area', 'area above the axis counted positive, below counted negative'], ['trapezoid rule', 'join samples with straight segments and add the strip areas']],
+    pitfall: 'Taking absolute values to "make the areas positive". That measures distance travelled, not displacement. Keep the signs unless the question asks for distance.'
+  },
+  'math-tangent-line': {
+    key: 'Near a point, the tangent line predicts f(a + h) ≈ f(a) + f′(a)·h: start where you are, then add rate × step. The error shrinks like h², so halving the step quarters it.',
+    terms: [['tangent line', 'the straight line through a point with the curve\'s slope there'], ['linear approximation', 'using the tangent line to estimate nearby values']],
+    pitfall: 'Trusting the tangent line far from the point. The error grows like h², so a step ten times larger has an error a hundred times larger.'
+  },
+  'math-euler-steps': {
+    key: 'Euler\'s method repeats short tangent-line steps: **y_next = y + h × rate(y)**, recomputing the rate at each new value.',
+    terms: [['differential equation', 'a rule that gives the rate of change, such as dy/dt = y'], ['step size h', 'how far each Euler step moves in time']],
+    pitfall: 'Reusing the starting rate for every step. The rate depends on the current value, so it must be recomputed after each step.'
+  },
+  'math-accumulation-rate': {
+    key: '**Fundamental theorem of calculus:** a running total of a rate grows at exactly that rate. Adding up v gives position; the slope of the running total gives v back.',
+    terms: [['accumulation function A(t)', 'the signed area from a fixed start up to t'], ['fundamental theorem', 'the rate of change of A(t) is the rate being accumulated']],
+    pitfall: 'Thinking the slope of the total depends on the whole history. Only the newest thin strip changes the total, so its rate depends only on v at that moment.'
+  },
+  'math-newton-roots': {
+    key: '**Bisection** keeps a bracket with a sign change and halves it each step: slow but certain. **Newton\'s method** jumps to where the tangent line hits zero, t − f(t)/f′(t): very fast near the root, but it can fail far away.',
+    terms: [['root', 'an input where f is zero'], ['bracket', 'an interval whose ends give opposite signs'], ['Newton step', 't_next = t − f(t) / f′(t)']],
+    pitfall: 'Using Newton\'s method where f′(t) is zero or tiny. The step divides by it and shoots far away. Keep a bisection bracket as a fallback.'
+  },
+
+  // Discrete Mathematics
+  'math-logic-truth-tables': {
+    key: 'A truth table lists **every** combination of inputs; n propositions need 2ⁿ rows. "p or q" is true when at least one is true, including both.',
+    terms: [['proposition', 'a statement that is either true or false'], ['connective', 'an operator such as ¬ (not), ∧ (and), ∨ (or)']],
+    pitfall: 'Reading "or" as "exactly one". In logic and in Python, p ∨ q is also true when both are true; "exactly one" is a different connective (exclusive or).'
+  },
+  'math-loop-invariant': {
+    key: 'An invariant is a fact true **before** the first pass and **after** every pass. Combined with the reason the loop stopped, it proves what the loop computed.',
+    terms: [['loop invariant', 'a statement about the variables that every pass preserves'], ['termination', 'a reason the loop must stop, such as a shrinking interval']],
+    pitfall: 'Checking the invariant only at the end. You must show it holds initially and that one arbitrary pass keeps it; otherwise the final claim is unsupported.'
+  },
+  'math-state-machine': {
+    key: 'A finite-state machine remembers **only its current state**. Each input symbol moves it by a fixed rule, and the input is accepted if it ends in an accepting state.',
+    terms: [['state', 'everything the machine remembers'], ['transition', 'the rule (state, symbol) → next state'], ['accepting state', 'a state that means "yes" when the input ends there']],
+    pitfall: 'Giving the machine a counter. A two-state parity checker never knows how many 1s it has seen, only whether the number is even or odd.'
+  },
+  'math-product-rule': {
+    key: '**Product rule:** if an outcome is built in stages and stage i always offers kᵢ choices, there are k₁ × k₂ × … × kₙ outcomes.',
+    pitfall: 'Adding the stage counts instead of multiplying them. Two shirts and three hats give 2 × 3 = 6 outfits, not 5: every shirt pairs with every hat. Add only when the outcome comes from **one** stage or **another**, not from both.'
+  },
+  'math-induction': {
+    key: 'Prove P(1), then prove "if P(k) then P(k + 1)" for an arbitrary k. Together they establish P(n) for every n ≥ 1, like dominoes.',
+    terms: [['base case', 'the first value, checked directly'], ['inductive hypothesis', 'the assumption that P(k) holds'], ['inductive step', 'showing P(k) implies P(k + 1)']],
+    pitfall: 'Assuming what you want to prove. In the inductive step you may use P(k), but you must **derive** P(k + 1) from it; checking many examples is evidence, not proof.'
+  },
+  'math-combinations': {
+    key: 'C(n, k) = n(n − 1)…(n − k + 1) / k!: count ordered choices, then divide by the k! orders of each group. Pascal\'s rule C(n, k) = C(n − 1, k − 1) + C(n − 1, k) builds every row from the one above.',
+    terms: [['combination', 'a selection where order does not matter'], ['permutation', 'an arrangement where order does matter'], ['k!', 'k × (k − 1) × … × 1, the orderings of k items']],
+    pitfall: 'Forgetting to divide by k!. Counting a team of 3 from 5 as 5 × 4 × 3 = 60 counts each team 6 times. Ask: does swapping two chosen items give a different outcome?'
+  },
+  'math-modular': {
+    key: 'a mod m is the remainder r with 0 ≤ r < m. You may **reduce early**: (a + b) mod m and (a × b) mod m depend only on a mod m and b mod m.',
+    terms: [['modulus', 'the number you divide by, m'], ['congruent', 'a ≡ b (mod m) when m divides a − b']],
+    pitfall: 'Assuming every language agrees on negative remainders. Python\'s `-8 % 3` is 1 (the result takes the divisor\'s sign); in C++ the same expression gives −2 (the dividend\'s sign). Check which rule your language uses before reducing negative numbers.'
+  },
+  'math-recurrence': {
+    key: 'A recurrence defines each term from earlier ones. **Unroll** it to guess a closed form, then **prove** the guess by induction.',
+    terms: [['recurrence', 'a rule such as M(n) = 2M(n − 1) + 1'], ['closed form', 'a formula that computes a term directly, such as 2ⁿ − 1']],
+    pitfall: 'Trusting a pattern after a few terms. A guess that fits 1, 3, 7, 15 still needs an inductive proof that it satisfies both the start value and the rule.'
+  },
+  'math-graphs': {
+    key: 'A graph is vertices joined by edges. In an undirected graph the degrees add up to **twice** the number of edges (the handshake lemma). Breadth-first search finds fewest-edge distances.',
+    terms: [['vertex', 'a node of the graph'], ['degree', 'the number of edges meeting a vertex'], ['adjacency list', 'each vertex mapped to its neighbours']],
+    pitfall: 'Counting edges as the degree total. Each edge has two ends and is counted at both, so divide the degree total by 2.'
+  },
+  'math-topological-order': {
+    key: 'A topological order lists tasks so that every edge u → v points forward. It exists **exactly when** the dependency graph has no directed cycle.',
+    terms: [['partial order', 'a "comes before" relation that is irreflexive and transitive, with some pairs unordered'], ['directed cycle', 'a path of edges that returns to its start'], ['in-degree', 'how many prerequisites a task still waits on']],
+    pitfall: 'Expecting a single correct order. Tasks with no rule between them can go either way, so there are often several valid orders, and none at all when there is a cycle.'
+  }
+}

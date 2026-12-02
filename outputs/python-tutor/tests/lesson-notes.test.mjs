@@ -5,7 +5,7 @@ import { noteSets, lessonNotes, inline, noteBody, notePitfall, chapterSummary } 
 
 const blocksOf = id => tracks[id].course.chapters.flatMap(chapter => chapter.blocks)
 // Courses whose every main lesson block carries a key idea and a common mistake.
-const complete = ['python', 'cpp']
+const complete = ['python', 'cpp', 'math']
 
 test('every note belongs to a main lesson block of its own course', () => {
   for (const [course, notes] of Object.entries(noteSets)) {
