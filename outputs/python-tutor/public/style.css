@@ -3,32 +3,31 @@
   color-scheme: light dark;
   color: var(--ink);
   background: var(--paper);
-  --ink: light-dark(#352921, #f3e8db);
-  --muted: light-dark(#665447, #c6b5a7);
-  --paper: light-dark(#f5edde, #231e1b);
-  --surface: light-dark(#fcf4e7, #2e2722);
-  --surface-alt: light-dark(#efe3d2, #393029);
-  --line: light-dark(#d4c3af, #524338);
-  --control: light-dark(#86715e, #947e6c);
-  --nav: light-dark(#3d2c24, #271f1a);
-  --nav-fill: light-dark(#533a2f, #423128);
-  --nav-text: light-dark(#f4e6d7, #efe0d3);
-  --nav-emphasis: light-dark(#fff3e5, #f8eee3);
-  --nav-line: light-dark(#ad8e79, #9a806d);
-  --nav-accent: light-dark(#e5ad92, #dba58a);
-  --nav-on-accent: #3b251d;
-  --nav-focus: #f4cb9d;
-  --accent: light-dark(#893f2a, #e8ab8f);
-  --on-accent: light-dark(#fff7eb, #2b201a);
-  --accent-hover: light-dark(#6f301f, #f1c0a7);
-  --accent-soft: light-dark(#f3e2d2, #433128);
-  --accent-line: light-dark(#a6654b, #bb846a);
-  --focus: light-dark(#934726, #ffd0a1);
-  --code-bg: light-dark(#382d26, #211b18);
-  --code-ink: light-dark(#f8eddf, #f3e8db);
-  --error: light-dark(#852d25, #ffc0ab);
-  --error-soft: light-dark(#f8e5dc, #492b25);
-  --backdrop: light-dark(#37271bb0, #130e0bc7);
+  --ink: light-dark(#352921, #f1eadb);
+  --muted: light-dark(#665447, #c0cad7);
+  --paper: light-dark(#f5edde, #141a21);
+  --surface: light-dark(#fcf4e7, #1b232c);
+  --surface-alt: light-dark(#efe3d2, #232d38);
+  --line: light-dark(#d4c3af, #3a4856);
+  --control: light-dark(#86715e, #7d8fa3);
+  /* The rail is a strip of the map's sky in both themes (see "Sky" below). */
+  --nav: var(--sky-base);
+  --nav-fill: var(--sky-raise);
+  --nav-text: var(--sky-muted);
+  --nav-emphasis: var(--sky-ink);
+  --nav-line: var(--sky-control);
+  --nav-accent: var(--sky-gold);
+  --nav-on-accent: var(--sky-on-gold);
+  --nav-focus: var(--sky-focus);
+  --accent: light-dark(#893f2a, #f3c996);
+  --on-accent: light-dark(#fff7eb, #2a1d0c);
+  --accent-hover: light-dark(#6f301f, #fff3d9);
+  --accent-soft: light-dark(#f3e2d2, #2a3546);
+  --accent-line: light-dark(#a6654b, #c9a673);
+  --focus: light-dark(#934726, #ffdda7);
+    --error: light-dark(#852d25, #ffb4a6);
+  --error-soft: light-dark(#f8e5dc, #36222a);
+  --backdrop: #0d1620c2;
   --radius: .7rem;
   --pad: clamp(1rem, 2.2vw, 1.65rem);
   --measure: 70ch;
@@ -44,9 +43,18 @@
   --role-attempted: light-dark(#855610, #f3c996);
   --role-verified: light-dark(#2b6b55, #a9dbc7);
   --role-selected: light-dark(#6f301f, #fff0cb);
-  --role-connector: light-dark(#a8937b, #7a6658);
+  --role-connector: light-dark(#a8937b, #71849a);
   --role-sky: #101b27;
   --role-sky-line: #344656;
+  /* Sky. The Knowledge constellation's night sky, shared by the map (roadmap.css aliases these as --atlas-*),
+     the rail, page mastheads, the chapter route, the Today side panel and all code. It is the same in both
+     themes, as the map is: never invert the sky with the page theme. Text on it measures 7:1 or more. */
+  --sky-deep: #0d1620; --sky-base: var(--role-sky); --sky-panel: #172330; --sky-raise: #1a2937;
+  --sky-hover: #2b3c4a; --sky-line: var(--role-sky-line); --sky-control: #526478; --sky-glow: #27334e;
+  --sky-ink: #f1eadb; --sky-muted: #c0cad7; --sky-gold: #f3c996; --sky-gold-hover: #fff3d9; --sky-on-gold: #2a1d0c;
+  --sky-mint: #a9dbc7; --sky-speck: #d1e5e5; --sky-orbit: #acc4ca; --sky-focus: #ffdda7; --sky-connector: #71849a;
+  --code-bg: light-dark(#15212d, #0f1822);
+  --code-ink: var(--sky-ink);
 }
 [data-family="models"] { --family: var(--role-family-models); }
 [data-family="code"] { --family: var(--role-family-code); }
@@ -374,7 +382,7 @@ input[type="text"], input[type="number"], .why-answer { width: 100%; }
 .study-locator:hover .study-locator-name { text-decoration: underline; text-decoration-thickness: .075em; text-underline-offset: .2em; }
 .study-locator-mark {
   /* The window is always night sky, so colours inside it use the map's dark values. */
-  color-scheme: dark; --atlas-gold: #f3c996; --atlas-mint: #a9dbc7;
+  color-scheme: dark; --atlas-gold: var(--sky-gold); --atlas-mint: var(--sky-mint);
   flex: none; display: grid; width: 2.1rem; height: 2.1rem; border-radius: 50%; overflow: hidden;
   background: radial-gradient(circle at 34% 28%, #253a52, var(--role-sky) 72%);
   box-shadow: inset 0 0 0 1px var(--role-sky-line);
@@ -675,10 +683,10 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 
 /* Course covers and reading hierarchy */
 :root {
-  --moss: light-dark(#365d50, #acd0b7);
-  --leaf: light-dark(#e3ebdd, #293b32);
-  --leaf-line: light-dark(#a8bdad, #496457);
-  --book-shadow: light-dark(#4e3a2312, #100e0c40);
+  --moss: light-dark(#365d50, #a9dbc7);
+  --leaf: light-dark(#e3ebdd, #16302b);
+  --leaf-line: light-dark(#a8bdad, #3d6158);
+  --book-shadow: light-dark(#4e3a2312, #05090d59);
 }
 .page-head h1 { font-weight: 500; }
 .page-head { padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
@@ -690,16 +698,16 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 .rail .theme-setting { order: 1; margin-top: auto; }
 .rail-bottom { order: 2; margin-top: 0; }
 .course-art {
-  --cover-bg: light-dark(#e5bb8e,#5e4133);
-  --cover-ink: light-dark(#71412a,#f4d1a6);
+  --cover-bg: light-dark(#e5bb8e,#3a2f22);
+  --cover-ink: light-dark(#71412a,#f2c698);
   position: relative; display:grid; place-items:center; isolation:isolate; overflow:hidden;
   color: var(--cover-ink); background-color: var(--cover-bg);
   background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb,currentColor 19%,transparent) 1px,transparent 1px);
   background-size: 12px 12px;
 }
-.art-modules,.art-sort,.art-vectors,.art-field { --cover-bg:light-dark(#d5e2d3,#334b40); --cover-ink:light-dark(#375a4a,#bdd7b7); }
-.art-records,.art-motion,.art-wave { --cover-bg:light-dark(#ccdee2,#32484e); --cover-ink:light-dark(#355765,#bddce4); }
-.art-graph,.art-balance,.art-force { --cover-bg:light-dark(#e6d5a5,#514732); --cover-ink:light-dark(#665624,#e6d296); }
+.art-modules,.art-sort,.art-vectors,.art-field { --cover-bg:light-dark(#d5e2d3,#1d3631); --cover-ink:light-dark(#375a4a,#a9dbc7); }
+.art-records,.art-motion,.art-wave { --cover-bg:light-dark(#ccdee2,#1c3142); --cover-ink:light-dark(#355765,#a8c9eb); }
+.art-graph,.art-balance,.art-force { --cover-bg:light-dark(#e6d5a5,#363020); --cover-ink:light-dark(#665624,#e6d296); }
 .course-art svg { display:block; width:88%; max-width:16rem; }
 .course-art svg path { fill:none; }
 .course-art svg g { fill:var(--cover-bg); stroke:currentColor; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -839,10 +847,10 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 .roadmap-map { --route-ink:var(--moss); --route-wash:var(--leaf); }
 .roadmap-map[data-course="cpp"] { --route-ink:var(--accent); --route-wash:var(--accent-soft); }
 .roadmap-map:is([data-course="linear"],[data-course="calculus"]) {
-  --route-ink:light-dark(#345473,#a9c7eb); --route-wash:light-dark(#e7ebed,#253039);
+  --route-ink:light-dark(#345473,#a9c7eb); --route-wash:light-dark(#e7ebed,#1c2a38);
 }
 .roadmap-map[data-course="physics"] {
-  --route-ink:light-dark(#65476d,#dbb5e5); --route-wash:light-dark(#eee5ed,#362a38);
+  --route-ink:light-dark(#65476d,#dbb5e5); --route-wash:light-dark(#eee5ed,#2a2538);
 }
 .roadmap-masthead { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); border:1px solid var(--line); border-top:.24rem solid var(--route-ink); border-radius:var(--radius); background:var(--surface); }
 .roadmap-overview { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.72fr); align-items:center; gap:.65rem; padding:var(--pad); background:var(--route-wash); border-radius:.42rem 0 0 .6rem; }
@@ -931,44 +939,43 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 
 
 /* Lesson sky ------------------------------------------------------------------------------------------
-   Lessons, worked examples, quizzes, textbooks and Practice borrow the Knowledge constellation's night sky so a
-   learner arriving from the map stays in the same place. The page head becomes a band of sky carrying the
-   study trail and location control; the chapter list is drawn as a route of marks along an orbit; code
-   sits on the same sky. Reading and answering surfaces stay on paper. The sky values match roadmap.css
-   and are the same in both themes, as the map is. Today, Progress and the course home share the same masthead.
-   To remove: delete this block. Nothing else depends on it. */
-:root {
-  --sky-deep: #0d1620; --sky-base: var(--role-sky); --sky-panel: #172330; --sky-raise: #1a2937;
-  --sky-hover: #2b3c4a; --sky-line: var(--role-sky-line); --sky-control: #526478;
-  --sky-ink: #f1eadb; --sky-muted: #c0cad7; --sky-gold: #f3c996; --sky-gold-hover: #fff3d9;
-  --sky-mint: #a9dbc7; --sky-speck: #d1e5e5; --sky-orbit: #acc4ca;
-  --code-bg: light-dark(#15212d, #121c27);
-  --code-ink: #f1eadb;
-}
-/* Anything that is sky reads the map's dark roles and its gold links. */
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head), .lesson-layout > .learn-blocks {
+   Every page borrows the Knowledge constellation's night sky so a learner arriving from the map stays in the
+   same place. The page head becomes a band of sky carrying the study trail and location control; the chapter
+   list is drawn as a route of marks along an orbit; code sits on the same sky. Reading and answering surfaces
+   stay on paper. The sky tokens (--sky-*) live in the first :root block and are the same in both themes.
+   To remove: delete this block and the Desk sky block after it. */
+
+/* Sky surfaces: anything drawn as sky reads the map's dark roles and its gold links. */
+.page-head:not(.atlas-heading), .lesson-layout > .learn-blocks, .today-side, .rail {
   color-scheme: dark;
   --ink: var(--sky-ink); --muted: var(--sky-muted); --line: var(--sky-line); --control: var(--sky-control);
-  --surface: var(--sky-raise); --paper: var(--sky-hover); --accent: var(--sky-gold); --accent-hover: var(--sky-gold-hover);
-  --accent-soft: var(--sky-hover); --accent-line: var(--sky-gold); --focus: #ffdda7; --role-connector: #71849a;
+  --surface: var(--sky-raise); --paper: var(--sky-hover); --surface-alt: var(--sky-panel);
+  --accent: var(--sky-gold); --accent-hover: var(--sky-gold-hover); --on-accent: var(--sky-on-gold);
+  --accent-soft: var(--sky-hover); --accent-line: var(--sky-gold); --focus: var(--sky-focus); --role-connector: var(--sky-connector);
   color: var(--sky-ink);
 }
+/* Sky panels: the chapter route and the Today side panel. */
+.lesson-layout > .learn-blocks, .today-side {
+  border-color: var(--sky-line); box-shadow: 0 10px 28px #17191b1c;
+  background: radial-gradient(ellipse 120% 70% at 50% 0%, color-mix(in srgb, var(--sky-glow) 53%, transparent), transparent 70%), var(--sky-panel);
+}
 
-/* The masthead: a band of sky with a few fixed stars and two orbits, title in starlight. */
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) {
+/* The masthead: a band of sky with a few fixed stars and two orbits, title in starlight. Every page head
+   except the Roadmap's, whose map is already sky, is one. */
+.page-head:not(.atlas-heading) {
   position: relative; isolation: isolate; overflow: hidden;
   padding: clamp(.95rem, 2.2vw, 1.45rem) clamp(1rem, 2.6vw, 1.85rem) clamp(1.05rem, 2.4vw, 1.6rem);
   border: 1px solid var(--sky-line); border-radius: .75rem;
   background:
-    radial-gradient(ellipse 60% 120% at 88% 0%, #27334e, transparent 70%),
+    radial-gradient(ellipse 60% 120% at 88% 0%, var(--sky-glow), transparent 70%),
     radial-gradient(ellipse 50% 110% at 4% 110%, #20373899, transparent 72%),
     linear-gradient(170deg, var(--sky-base), var(--sky-deep));
   box-shadow: 0 14px 42px #17191b22;
 }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head)::before {
+/* Star specks, shared by the masthead and the rail. Tiles of unrelated prime sizes never line up into a grid. */
+.page-head:not(.atlas-heading)::before, .rail::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    /* Tiles of unrelated prime sizes, so the specks never line up into a visible grid. */
     radial-gradient(circle at 23% 31%, var(--sky-speck) .8px, transparent 1.35px) 0 0 / 131px 89px,
     radial-gradient(circle at 71% 64%, var(--sky-speck) .65px, transparent 1.2px) 37px 11px / 173px 113px,
     radial-gradient(circle at 47% 17%, color-mix(in srgb, var(--sky-speck) 75%, transparent) .6px, transparent 1.1px) 0 0 / 97px 151px,
@@ -978,26 +985,45 @@ dialog fieldset label { display: block; margin-top: .32rem; }
   /* Stars thin out behind the title so its text keeps full contrast. */
   mask-image: linear-gradient(100deg, transparent 18%, #000a 52%, #000 78%);
 }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head)::after {
+.page-head:not(.atlas-heading)::after {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   right: -7rem; bottom: -5.5rem; width: min(30rem, 70%); aspect-ratio: 2.6;
   border: 1px dashed var(--sky-orbit); border-radius: 50%; opacity: .26; transform: rotate(-9deg);
   outline: 1px solid color-mix(in srgb, var(--sky-orbit) 55%, transparent); outline-offset: 1.9rem;
 }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) h1 { color: var(--sky-ink); max-width: 30ch; text-wrap: balance; }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) > p { color: var(--sky-muted); margin-top: .5rem; max-width: 62ch; }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) > p::before { content: "✦" / ""; margin-inline-end: .55em; color: var(--sky-gold); }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) .breadcrumbs { font-size: .88rem; }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) .breadcrumbs [aria-current] { color: var(--sky-muted); }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) .study-locator { background: color-mix(in srgb, var(--sky-raise) 86%, transparent); }
-:is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) .study-locator:hover { background: var(--sky-hover); }
-main[data-view="practice"] :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) { margin-bottom: 1rem; }
+.page-head:not(.atlas-heading) h1 { color: var(--sky-ink); max-width: 30ch; text-wrap: balance; }
+.page-head:not(.atlas-heading) > p { color: var(--sky-muted); margin-top: .5rem; max-width: 62ch; }
+.page-head:not(.atlas-heading) > p::before { content: "✦" / ""; margin-inline-end: .55em; color: var(--sky-gold); }
+.page-head:not(.atlas-heading) .breadcrumbs { font-size: .88rem; }
+.page-head:not(.atlas-heading) .breadcrumbs [aria-current] { color: var(--sky-muted); }
+.page-head:not(.atlas-heading) .study-locator { background: color-mix(in srgb, var(--sky-raise) 86%, transparent); }
+.page-head:not(.atlas-heading) .study-locator:hover { background: var(--sky-hover); }
+main[data-view="practice"] .page-head:not(.atlas-heading) { margin-bottom: 1rem; }
+
+/* The rail: a strip of the same sky beside every page (a band across the top on a phone). The current
+   page is lit like a located planet: a gold mark and rule rather than a lighter brown tab. */
+.rail {
+  isolation: isolate; border-inline-end: 1px solid var(--sky-line);
+  background:
+    radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
+    radial-gradient(ellipse 120% 40% at 100% 100%, #20373899, transparent 72%),
+    linear-gradient(180deg, var(--sky-base), var(--sky-deep));
+}
+.rail::before { opacity: .45; mask-image: linear-gradient(180deg, #000 0, #0008 40%, transparent 75%); }
+.rail .brand-mark { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky-gold) 22%, transparent); }
+.main-nav a:hover { color: var(--sky-gold-hover); }
+.course-field button:hover, .theme-setting select:hover { background-color: var(--sky-hover); }
+.local-dot { background: var(--sky-mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky-mint) 22%, transparent); }
+@media (max-width: 48rem) {
+  .rail { position: relative; border-inline-end: 0; border-bottom: 1px solid var(--sky-line); }
+  .rail::before { mask-image: linear-gradient(90deg, transparent 10%, #000a 60%, #000); }
+}
+
+/* Dialogs stay on paper with a band of sky along the top, over a night backdrop. */
+dialog { border-top: .32rem solid var(--sky-base); box-shadow: 0 22px 60px #0d16204d; }
+dialog h2::before { content: "✦" / ""; margin-inline-end: .45em; color: var(--accent); font-size: .7em; vertical-align: .2em; }
 
 /* The chapter route: each block is a mark on one orbit; the current block is lit in its family colour. */
-.lesson-layout > .learn-blocks {
-  background: radial-gradient(ellipse 120% 70% at 50% 0%, #27334e88, transparent 70%), var(--sky-panel);
-  border-color: var(--sky-line); box-shadow: 0 10px 28px #17191b1c;
-}
 .lesson-layout > .learn-blocks > summary { color: var(--sky-gold); font: 650 .74rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .lesson-layout > .learn-blocks nav:not(.book-outline) ol { position: relative; gap: .1rem; border: 0; padding: 0; margin-top: .6rem; }
 .lesson-layout > .learn-blocks nav:not(.book-outline) ol::before {
@@ -1044,22 +1070,22 @@ main[data-view="practice"] :is(.page-head:has(.breadcrumbs, .study-place), [data
 }
 
 @media (max-width: 40rem) {
-  :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head) { border-radius: .6rem; }
-  :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head)::after { right: -10rem; bottom: -6rem; width: 22rem; }
-  :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head)::before { opacity: .6; mask-image: radial-gradient(ellipse 90% 80% at 100% 0%, #000 10%, transparent 75%); }
+  .page-head:not(.atlas-heading) { border-radius: .6rem; }
+  .page-head:not(.atlas-heading)::after { right: -10rem; bottom: -6rem; width: 22rem; }
+  .page-head:not(.atlas-heading)::before { opacity: .6; mask-image: radial-gradient(ellipse 90% 80% at 100% 0%, #000 10%, transparent 75%); }
   .lesson-sheet::before { width: 7rem; height: 2.6rem; }
 }
 @media (forced-colors: active) {
-  :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head), .lesson-layout > .learn-blocks { border-color: CanvasText; box-shadow: none; }
-  :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head)::before, :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head)::after,
+  .page-head:not(.atlas-heading), .lesson-layout > .learn-blocks { border-color: CanvasText; box-shadow: none; }
+  .page-head:not(.atlas-heading)::before, .page-head:not(.atlas-heading)::after, .rail::before,
   .lesson-sheet::before, .lesson-layout > .learn-blocks nav:not(.book-outline) ol::before { display: none; }
   .lesson-layout > .learn-blocks nav:not(.book-outline) a::before { border: 1px solid CanvasText; background: Canvas; }
   .lesson-layout > .learn-blocks nav a[aria-current]::before { forced-color-adjust: none; background: Highlight; border: 1px solid CanvasText; box-shadow: none; }
   #checkpoint-title::before { border-color: CanvasText; }
 }
 @media print {
-  :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head), .lesson-layout > .learn-blocks { color: #000; background: none; box-shadow: none; }
-  :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head)::before, :is(.page-head:has(.breadcrumbs, .study-place), [data-view="textbook"] > .page-head, :is([data-view="today"], [data-view="progress"], [data-view="learn"]) > .page-head)::after, .lesson-sheet::before { display: none; }
+  .page-head:not(.atlas-heading), .lesson-layout > .learn-blocks { color: #000; background: none; box-shadow: none; }
+  .page-head:not(.atlas-heading)::before, .page-head:not(.atlas-heading)::after, .lesson-sheet::before { display: none; }
 }
 
 
@@ -1069,15 +1095,6 @@ main[data-view="practice"] :is(.page-head:has(.breadcrumbs, .study-place), [data
    sky like the lesson's chapter route; the next-activity and first-lesson features stay on paper with the
    lesson sheet's corner constellation; units on the course map and skills on Progress are marks on an orbit.
    To remove: delete this block and the today/progress/learn entry in the Lesson sky masthead selector. */
-.today-side {
-  color-scheme: dark;
-  --ink: var(--sky-ink); --muted: var(--sky-muted); --line: var(--sky-line); --control: var(--sky-control);
-  --surface: var(--sky-raise); --paper: var(--sky-hover); --accent: var(--sky-gold); --accent-hover: var(--sky-gold-hover);
-  --accent-soft: var(--sky-hover); --accent-line: var(--sky-gold); --focus: #ffdda7;
-  color: var(--sky-ink); border-color: var(--sky-line);
-  background: radial-gradient(ellipse 120% 70% at 50% 0%, #27334e88, transparent 70%), var(--sky-panel);
-  box-shadow: 0 10px 28px #17191b1c;
-}
 .today-side :is(.return-list h2, .upcoming-review h2) { color: var(--sky-gold); font: 650 .74rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .today-side .starting-check > summary { color: var(--sky-gold); }
 .today-side .return-list a { color: var(--sky-ink); }

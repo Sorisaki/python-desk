@@ -18,9 +18,10 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
 .atlas-position-links:has(.atlas-resume.button) { align-items: center; }
 
 .atlas-shell {
-  color-scheme: dark; --atlas-base: #101b27; --atlas-deep: #0d1620; --atlas-panel: #172330;
-  --atlas-control: #526478; --atlas-line: #344656; --atlas-ink: #f1eadb; --atlas-muted: #c0cad7;
-  --atlas-gold: var(--role-attempted); --atlas-mint: var(--role-verified); --focus: #ffdda7;
+  /* The map's palette is the shared sky in style.css (--sky-*); these aliases keep the atlas rules readable. */
+  color-scheme: dark; --atlas-base: var(--sky-base); --atlas-deep: var(--sky-deep); --atlas-panel: var(--sky-panel);
+  --atlas-control: var(--sky-control); --atlas-line: var(--sky-line); --atlas-ink: var(--sky-ink); --atlas-muted: var(--sky-muted);
+  --atlas-gold: var(--role-attempted); --atlas-mint: var(--role-verified); --focus: var(--sky-focus);
   color: var(--atlas-ink); background: var(--atlas-base); border: 1px solid var(--atlas-line);
   border-radius: .75rem; box-shadow: 0 14px 42px #17191b22;
 }
@@ -30,12 +31,12 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
 .atlas-shell [data-family="theory"] { --atlas-node: var(--role-family-theory); }
 .atlas-shell [data-family="systems"] { --atlas-node: var(--role-family-systems); }
 .atlas-shell select, .atlas-shell input, .atlas-shell button, .atlas-toolbar a {
-  color: var(--atlas-ink); background-color: #1a2937; border: 1px solid var(--atlas-control);
+  color: var(--atlas-ink); background-color: var(--sky-raise); border: 1px solid var(--atlas-control);
   border-radius: .36rem; min-width: 0; min-height: 2.55rem; font-size: .87rem;
 }
-.atlas-shell select:hover, .atlas-shell button:hover, .atlas-toolbar a:hover { background-color: #2b3c4a; }
+.atlas-shell select:hover, .atlas-shell button:hover, .atlas-toolbar a:hover { background-color: var(--sky-hover); }
 .atlas-shell a, .atlas-shell summary { color: var(--atlas-gold); }
-.atlas-shell a:hover, .atlas-shell summary:hover { color: #fff3d9; }
+.atlas-shell a:hover, .atlas-shell summary:hover { color: var(--sky-gold-hover); }
 .atlas-toolbar {
   position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem;
   padding: .7rem clamp(.7rem, 1.35vw, 1.15rem); background: #172430;
@@ -44,7 +45,7 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
 .atlas-toolbar nav, .atlas-options { display: flex; align-items: center; gap: .38rem; flex-wrap: wrap; }
 .atlas-toolbar nav { gap: .16rem; padding: .15rem; border: 1px solid var(--atlas-line); border-radius: .44rem; background: #101b27; }
 .atlas-toolbar nav a { text-decoration: none; display: flex; align-items: center; padding: .3rem .85rem; border: 1px solid transparent; background: transparent; color: var(--atlas-muted); min-height: 2.12rem; }
-.atlas-toolbar nav a[aria-current] { color: var(--atlas-ink); background: #2b3c4a; border-color: #526478; font-weight: 700; }
+.atlas-toolbar nav a[aria-current] { color: var(--atlas-ink); background: var(--sky-hover); border-color: #526478; font-weight: 700; }
 .atlas-options label { min-width: 0; max-width: 100%; }
 .atlas-options { margin-inline-start: auto; }
 .atlas-options select { padding: .3rem 1.35rem .3rem .57rem; max-width: 100%; }
@@ -97,8 +98,8 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
 .atlas-star[data-here] .atlas-inner, .atlas-star[aria-current] .atlas-outer { opacity: .95; }
 .atlas-star[data-here] .atlas-outer { opacity: .62; }
 .atlas-star[aria-current] .atlas-core { filter: drop-shadow(0 0 5px currentColor); }
-.atlas-star[data-state="complete"] .atlas-core { fill: #a9dbc7; stroke: #a9dbc7; }
-.atlas-star[data-state="complete"] .atlas-inner { fill: #33584f; stroke: #a9dbc7; opacity: 1; }
+.atlas-star[data-state="complete"] .atlas-core { fill: var(--sky-mint); stroke: var(--sky-mint); }
+.atlas-star[data-state="complete"] .atlas-inner { fill: #33584f; stroke: var(--sky-mint); opacity: 1; }
 .atlas-star .atlas-checkmark { fill: none; stroke: #111c24; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .atlas-star:hover .atlas-outer, .atlas-star:focus-visible .atlas-outer { opacity: 1; stroke: #fff0cb; stroke-width: 2; }
 .atlas-node-label { fill: #f1eadb; stroke: #15232f; stroke-width: 4; stroke-linejoin: round; paint-order: stroke; font-size: 19px; font-weight: 600; }
@@ -365,7 +366,7 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
 /* Progress at a glance: each taught star carries a ring of checkpoints tried (gold) and verified (mint). */
 .atlas-progress { pointer-events: none; }
 .atlas-progress circle { fill: none; stroke-width: 2.6; stroke-linecap: round; }
-.atlas-progress-track { stroke: #c0cad7; opacity: .16; }
+.atlas-progress-track { stroke: var(--sky-muted); opacity: .16; }
 .atlas-progress-tried { stroke: var(--atlas-gold); }
 .atlas-progress-correct { stroke: var(--atlas-mint); }
 .atlas-star[data-state="complete"] .atlas-progress-track { opacity: 0; }
@@ -387,12 +388,12 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
 .atlas-rail li:has(.atlas-rail-name[aria-current]) { background: #20313f; border-color: #6f8296; border-inline-start-color: var(--atlas-node); }
 .atlas-rail .atlas-rail-name { color: var(--atlas-ink); font-weight: 700; text-decoration: none; line-height: 1.25; }
 .atlas-rail .atlas-rail-state:empty { display: none; }
-.atlas-rail .atlas-rail-name:hover { color: #fff3d9; text-decoration: underline; }
+.atlas-rail .atlas-rail-name:hover { color: var(--sky-gold-hover); text-decoration: underline; }
 .atlas-rail .atlas-rail-name[aria-current] { color: var(--atlas-node); }
 .atlas-rail-state { color: var(--atlas-mint); font-size: .75rem; }
 .atlas-rail li[data-state="complete"] .atlas-rail-state { color: var(--atlas-mint); }
 .atlas-rail-meter { display: block; width: 100%; height: .3rem; margin: .25rem 0 .1rem; }
-.atlas-rail-track { fill: #c0cad7; opacity: .16; }
+.atlas-rail-track { fill: var(--sky-muted); opacity: .16; }
 .atlas-rail-tried { fill: var(--atlas-gold); }
 .atlas-rail-correct { fill: var(--atlas-mint); }
 .atlas-rail-count { color: var(--atlas-muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
