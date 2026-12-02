@@ -170,7 +170,8 @@ class Tray : ApplicationContext
     readonly SynchronizationContext ui = SynchronizationContext.Current;
     readonly StringBuilder log = new StringBuilder();
     Process server;
-    bool quitting;
+    Process updater;
+    volatile bool quitting;
 
     public Tray()
     {
@@ -236,7 +237,7 @@ class Tray : ApplicationContext
                 }
             }
             SetStatus("Checking for updates");
-            Process updater = Launcher.RunNode("\"tools\\desk-update.mjs\" --dir \"" + Launcher.Home + "\"", true);
+            updater = Launcher.RunNode("\"tools\\desk-update.mjs\" --dir \"" + Launcher.Home + "\"", true);
             updater.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e) { Record(e.Data); };
             updater.BeginErrorReadLine();
             string line;
@@ -246,6 +247,7 @@ class Tray : ApplicationContext
                 if (line.StartsWith("status: ")) SetStatus(line.Substring(8));
             }
             updater.WaitForExit();
+            if (quitting) return;
             if (updater.ExitCode != 0 || !File.Exists(Path.Combine(Launcher.App, "start.mjs")))
             {
                 Fail("Python Desk could not be downloaded. Check the internet connection and start it again.");
@@ -253,6 +255,7 @@ class Tray : ApplicationContext
             }
             Launcher.CleanOld(Launcher.App);
             SetStatus("Opening");
+            if (quitting) return;
             server = Launcher.RunNode("start.mjs --open", true);
             server.EnableRaisingEvents = true;
             server.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e)
@@ -294,6 +297,14 @@ class Tray : ApplicationContext
                 stop.WaitForExit(10000);
             }
             if (server != null && !server.HasExited) server.Kill();
+            // The updater only swaps files after every download is verified, and the next run
+            // re-downloads anything whose hash still differs, so stopping it is safe. Wait for it
+            // to be gone before the single-instance guard is released.
+            if (updater != null && !updater.HasExited)
+            {
+                updater.Kill();
+                updater.WaitForExit(10000);
+            }
         }
         catch { }
         Exit();

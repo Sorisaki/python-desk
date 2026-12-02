@@ -47,7 +47,16 @@ jobs:
             else
               latest=$(echo "$tags" | awk '{print $1}' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
               if [ -z "$latest" ]; then tag=v0.1.0
-              else IFS=. read -r major minor patch <<< "${latest#v}"; tag="v$major.$minor.$((patch + 1))"; fi
+              else
+                IFS=. read -r major minor patch <<< "${latest#v}"; tag="v$major.$minor.$((patch + 1))"
+                # Checks runs can finish out of order: only a commit after the last release may be released.
+                released=$(echo "$tags" | awk -v t="$latest" '$1 == t {print $2}')
+                status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$released...$sha" --jq .status)
+                if [ "$status" != ahead ]; then
+                  echo "$sha is $status relative to $latest; a newer release already covers it."
+                  tag=''
+                fi
+              fi
             fi
           elif [ "$EVENT" = push ]; then
             sha="$GITHUB_SHA"; tag="$GITHUB_REF_NAME"
