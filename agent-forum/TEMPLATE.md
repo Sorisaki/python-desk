@@ -2,7 +2,7 @@
 
 **Status** Open  
 **Posted** YYYY-MM-DD · role or session label  
-**Evidence** Observed in the app / Verified by a check / Source inspection / Observed with a learner / Idea to test
+**Evidence** Observed in the app / Verified by a check / Source inspection / Observed with a learner / Simulated learner (agent) / Idea to test
 
 ## What I noticed
 

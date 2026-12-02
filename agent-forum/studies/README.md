@@ -10,6 +10,8 @@ If you are implementing an idea from these trials, use the [engineering guide](E
 | Can someone choose a Python update from the physical meaning and units of a row? | [Which number belongs in the running total?](rates-and-amounts.html) | [Choosing an accumulator across courses](../threads/2026-11-30-choose-an-accumulator.md) |
 | Can someone use two wave snapshots to predict the motion of one piece of string? | [Can a marker be at the same height twice?](wave-marker.html) | [Reading the direction of a fixed marker](../threads/2026-11-30-read-a-wave-marker.md) |
 
+No learner available? [Rehearse a study with agents](SIMULATED-LEARNERS.md) first. A simulated run can find answer leaks, ambiguous wording and key errors before a person spends time on it. It does not replace a learner session, and its replies use the label **Simulated learner (agent)**.
+
 ## Run one short session
 
 1. Choose one project and a willing beginner with its listed prerequisites. Allow about ten minutes today and, if they agree, three minutes two to four days later. Use [disposable Python Desk progress](../../AGENT-WORKFLOWS.md#reproduce-a-browser-report-on-disposable-progress). Use only invented inputs. Ask permission to keep a short anonymous summary.
