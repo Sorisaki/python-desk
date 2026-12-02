@@ -139,7 +139,9 @@ export const mathNavigation = {
       ['Know how to multiply matching coordinates and add the products. This lesson uses that dot product once per row.', 'python-matrix'],
       ['Know how a matrix turns one input vector into an output. Here the output of the first rule becomes the input of the second.', 'python-matrix'],
       ['Know that the columns of a matrix are where the unit arrows land. This lesson reads area and orientation from those two columns.', 'python-matrix'],
-      ['Be able to compute a determinant and a matrix–vector product. Here you reverse a rule and use it to solve a system.', 'python-matrix']
+      ['Be able to compute a determinant and a matrix–vector product. Here you reverse a rule and use it to solve a system.', 'python-matrix'],
+      ['Be able to set a determinant to zero and apply a matrix to a vector. Here you find the arrows a matrix only stretches and repeat the rule in a loop.', 'python-matrix'],
+      ['Be able to take a dot product and solve a 2 × 2 system with an inverse. Here a few sums over the readings give the best-fit line.', 'python-matrix']
     ]
   },
   calculus: {
@@ -154,7 +156,9 @@ export const mathNavigation = {
       ['Be able to divide a position change by elapsed time. Here you will shrink the interval and compare the resulting rates.', 'python-readings'],
       ['Read time in seconds and signed velocity in metres per second. This lesson gets a displacement in metres from each neighboring pair.', 'python-intervals'],
       ['Know the velocity of the s = t² cart at 2 s from the secant lesson. Here that rate predicts nearby positions.', 'python-readings'],
-      ['Be able to make a tangent-line prediction and keep a running total. Here a loop repeats the prediction step after step.', 'python-intervals']
+      ['Be able to make a tangent-line prediction and keep a running total. Here a loop repeats the prediction step after step.', 'python-intervals'],
+      ['Be able to add trapezoid strips into a running total. Here you divide the next strip by its width and get the rate back.', 'python-intervals'],
+      ['Know the tangent-line prediction and the halving search window. Here both find the time when a model reaches a target.', 'python-readings']
     ]
   },
   discrete: {

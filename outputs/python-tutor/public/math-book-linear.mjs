@@ -79,6 +79,63 @@ export const undoPractice = { ...codingTask('math-book-linear-undo', 'math-linea
   ['Compute det first and stop if it is zero.', 'A⁻¹ = (1 ÷ det) × [[d, −b], [−c, a]]. Apply it to the output like any matrix.'],
   'Forgetting to negate b and c, or swapping a and d in the wrong place, still works for diagonal matrices. The shear and quarter-turn cases catch both slips.'), optional: true }
 
+export const eigenPractice = { ...codingTask('math-book-linear-eigen', 'math-linear', 'math-eigen-directions', 'independent',
+  'Test whether an arrow is an eigenvector',
+  'Implement eigen_check(matrix, v). matrix is a 2 × 2 list of integer rows and v is a two-entry integer list. If v is nonzero and matrix × v equals λ × v for some number λ, return λ. Otherwise return None. The zero vector is never an eigenvector, so return None for [0, 0]. λ can be zero or negative. Either coordinate of v can be zero, so do not always divide by v[0].',
+  'def eigen_check(matrix, v):\n    pass',
+  [
+    'def eigen_check(matrix, v):',
+    '    (a, b), (c, d) = matrix',
+    '    x, y = v',
+    '    if x == 0 and y == 0:',
+    '        return None',
+    '    p, q = a * x + b * y, c * x + d * y',
+    '    if p * y - q * x != 0:',
+    '        return None',
+    '    return p / x if x != 0 else q / y',
+  ].join('\n'),
+  [
+    ['eigen_check', [[[2, 1], [1, 2]], [1, 1]], 3, 'Stretched by 3', 'A sends (1, 1) to (3, 3) = 3 × (1, 1).'],
+    ['eigen_check', [[[2, 1], [1, 2]], [1, -1]], 1, 'Left alone', 'A sends (1, −1) to itself, so λ = 1.'],
+    ['eigen_check', [[[2, 1], [1, 2]], [1, 0]], null, 'Turned', '(2, 1) is not a multiple of (1, 0): 2 × 0 − 1 × 1 ≠ 0.'],
+    ['eigen_check', [[[4, 1], [2, 3]], [1, -2]], 2, 'Negative entry', '(2, −4) = 2 × (1, −2). Both coordinates must give the same factor.'],
+    ['eigen_check', [[[1, 2], [2, 4]], [2, -1]], 0, 'Flattened', 'The output is (0, 0) = 0 × (2, −1). An eigenvalue of 0 is still an eigenvalue.'],
+    ['eigen_check', [[[2, 0], [1, 3]], [0, 1]], 3, 'Zero first coordinate', 'The output is (0, 3). Divide by the nonzero coordinate, y = 1.'],
+    ['eigen_check', [[[0, -1], [1, 0]], [1, 0]], null, 'Quarter turn', 'A quarter turn moves every direction, so no arrow is an eigenvector.'],
+    ['eigen_check', [[[2, 1], [1, 2]], [0, 0]], null, 'Zero vector', 'The definition needs a nonzero arrow.'],
+  ],
+  ['Compute the output first. Two arrows point along one line when x × q − y × p = 0.', 'If they do, λ is an output coordinate divided by the matching input coordinate. Pick a coordinate that is not zero.'],
+  'Dividing by v[0] every time crashes on (0, 1). Treating an all-zero output as “not an eigenvector” misses the eigenvalue 0, and returning λ from the first coordinate alone accepts arrows that turned.'), optional: true }
+
+export const fitPractice = { ...codingTask('math-book-linear-fit', 'math-linear', 'math-least-squares', 'independent',
+  'Fit a least-squares line to readings',
+  'Implement fit_line(points). points is a list of [x, y] pairs with at least two entries. Return [c, m] for the least-squares line y = c + mx, each rounded to nine decimal places, using the normal equations nc + (Σx)m = Σy and (Σx)c + (Σx²)m = Σxy. If every x is the same, the determinant nΣx² − (Σx)² is zero: return None. The checker compares fractional entries with a tolerance of 1e-9.',
+  'def fit_line(points):\n    pass',
+  [
+    'def fit_line(points):',
+    '    n = len(points)',
+    '    sx = sum(x for x, y in points)',
+    '    sy = sum(y for x, y in points)',
+    '    sxx = sum(x * x for x, y in points)',
+    '    sxy = sum(x * y for x, y in points)',
+    '    det = n * sxx - sx * sx',
+    '    if det == 0:',
+    '        return None',
+    '    c = (sxx * sy - sx * sxy) / det',
+    '    m = (n * sxy - sx * sy) / det',
+    '    return [round(c, 9), round(m, 9)]',
+  ].join('\n'),
+  [
+    ['fit_line', [[[0, 0], [1, 3], [2, 3]]], [0.5, 1.5], 'The lesson’s readings', 'n = 3, Σx = 3, Σx² = 5, Σy = 6, Σxy = 9 and det = 6.'],
+    ['fit_line', [[[0, 1], [2, 3], [4, 8]]], [0.5, 1.75], 'Wider spacing', 'det = 3 × 20 − 6 × 6 = 24.'],
+    ['fit_line', [[[1, 2], [3, 6]]], [0, 2], 'Two readings', 'Two readings with different x lie exactly on one line, so the fit passes through both.'],
+    ['fit_line', [[[-1, 1], [0, 0], [1, 1]]], [0.666666667, 0], 'A symmetric valley', 'Σx = 0 and Σxy = 0, so m = 0 and c is the mean of the readings, 2/3. A line through the first and last readings would get c wrong.'],
+    ['fit_line', [[[0, 4], [1, 2], [2, 0], [3, -2]]], [4, -2], 'Readings already on a line', 'Least squares returns that line, with every residual zero.'],
+    ['fit_line', [[[2, 5], [2, 7]]], null, 'Same x twice', 'det = 2 × 8 − 4 × 4 = 0. No line y = c + mx passes through both.'],
+  ],
+  ['Collect the five sums n, Σx, Σy, Σx² and Σxy in one pass or several.', 'Solve the 2 × 2 system with the inverse: det = nΣx² − (Σx)², then c and m each take one cross-multiplied difference divided by det.'],
+  'Dropping the factor n from nΣxy − ΣxΣy or nΣx² − (Σx)² gives a wrong slope as soon as there are three readings. The symmetric valley catches a line drawn through the two end readings instead of fitted to all of them.'), optional: true }
+
 const systems = {
   id: 'math-linear-systems', title: 'From vector combinations to linear systems', lesson: 'math-matrix-rows',
   intro: 'A matrix tells you what an input produces. A linear system turns the question around. Which input, if any, produces the output you want?',
@@ -365,9 +422,108 @@ const inverse = {
   practice: undoPractice.id,
 }
 
+const eigenChapter = {
+  id: 'math-eigen-directions', title: 'Find the directions a matrix only stretches', lesson: 'math-eigen-directions',
+  intro: 'Find the arrows a matrix sends along their own line, read the stretch factors from one quadratic, and see why repeating a rule lines every input up with its strongest direction.',
+  before: 'Be able to apply a 2 × 2 matrix to a vector and compute a determinant.',
+  parts: [
+    {
+      id: 'stretch-not-turn', title: 'Look for arrows that keep their line',
+      prose: [
+        'Draw an arrow v and its image Av. Usually Av points somewhere new. Sometimes Av lies on the same line through the origin as v: it may be longer, shorter, reversed or squashed to zero. Then Av = λv for a single number λ. Such a nonzero v is an eigenvector of A and λ is its eigenvalue.',
+        'Any nonzero multiple of an eigenvector is another eigenvector with the same λ, because A(kv) = kAv = kλv = λ(kv). So it is really a direction, a whole line of arrows, that A keeps. For A = [[2, 1], [1, 2]] the line through (1, 1) is stretched by 3 and the line through (1, −1) is kept with factor 1. Every other line is turned towards (1, 1).',
+      ],
+      math: ['Av = λv,  v ≠ 0', '[[2, 1], [1, 2]](1, 1) = (3, 3) = 3(1, 1)', '[[2, 1], [1, 2]](1, −1) = (1, −1) = 1(1, −1)'],
+      source: ila('Eigenvalues and eigenvectors', 'eigenvectors')
+    },
+    {
+      id: 'characteristic-equation', title: 'Read the eigenvalues from one quadratic',
+      prose: [
+        'Av = λv is the same as (A − λI)v = 0. A nonzero v is flattened by A − λI only when that matrix has determinant zero. For A = [[a, b], [c, d]] the determinant of A − λI is (a − λ)(d − λ) − bc, which expands to λ² − (a + d)λ + (ad − bc). The sum a + d of the diagonal is called the trace.',
+        'A quadratic has two, one or no real roots, so a 2 × 2 matrix has two, one or no real eigenvalues. Once you have λ, an eigenvector comes from either row of A − λI: the row (p, q) is perpendicular to (q, −p), so (q, −p) is flattened unless the row is all zero.',
+      ],
+      table: { caption: 'Five matrices, their trace and determinant, and the eigenvalues they give', columns: ['Matrix', 'Trace a + d', 'det', 'Equation', 'Eigenvalues'],
+        rows: [['[[2, 1], [1, 2]]', '4', '3', 'λ² − 4λ + 3 = 0', '3 and 1'], ['[[4, 1], [2, 3]]', '7', '10', 'λ² − 7λ + 10 = 0', '5 and 2'],
+          ['[[1, 2], [2, 4]]', '5', '0', 'λ² − 5λ = 0', '5 and 0'], ['[[1, 1], [0, 1]]', '2', '1', 'λ² − 2λ + 1 = 0', '1 only'], ['[[0, −1], [1, 0]]', '0', '1', 'λ² + 1 = 0', 'No real eigenvalue']] },
+      check: { prompt: 'A 2 × 2 matrix has trace 6 and determinant 8. What are its eigenvalues?', choices: ['4 and 2', '6 and 8', '−4 and −2'], correct: 0,
+        explain: 'λ² − 6λ + 8 = (λ − 4)(λ − 2), so λ = 4 or 2. Check: the eigenvalues add to the trace and multiply to the determinant.' },
+      source: ila('The characteristic polynomial', 'characteristic-polynomial')
+    },
+    {
+      id: 'power-iteration', title: 'Repeat the rule and watch one direction win',
+      prose: [
+        'A = [[4, 1], [2, 3]] has eigenvalue 5 along (1, 1) and eigenvalue 2 along (1, −2). The input (1, 0) is (2/3)(1, 1) + (1/3)(1, −2). After k applications the first part has grown by 5ᵏ and the second only by 2ᵏ, so the output points closer and closer to (1, 1).',
+        'Divide each new first coordinate by the previous one and the ratio approaches the largest eigenvalue, 5. This is power iteration. It needs only matrix–vector products, so it works on matrices far too large for the quadratic, which is how a ranking of web pages can be computed from a huge table of links.',
+      ],
+      example: { code: ['def apply(m, v):', '    return [m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]]', '',
+        'a = [[4, 1], [2, 3]]', 'v = [1, 0]', 'for step in range(1, 6):', '    w = apply(a, v)', '    print(step, w, round(w[0] / v[0], 4))', '    v = w'].join('\n'),
+        observed: '1 [4, 2] 4.0\n2 [18, 14] 4.5\n3 [86, 78] 4.7778\n4 [422, 406] 4.907\n5 [2094, 2062] 4.9621', label: 'Apply the rule five times' },
+      questions: [
+        ['Why does the ratio approach 5 and not 2?', 'The part of the input along (1, 1) is multiplied by 5 each time and the part along (1, −2) only by 2. After a few steps the first part is so much larger that the output is almost exactly a multiple of (1, 1), and A multiplies that by 5.'],
+        ['Predict what happens if you start at (1, −2) instead.', 'It is an eigenvector, so the outputs are (2, −4), (4, −8) and so on. The ratio is exactly 2 from the start, because the input has no part along (1, 1). Rounding errors on a computer would eventually let the stronger direction appear.']
+      ],
+      source: ila('Stochastic matrices', 'stochastic-matrices')
+    }
+  ],
+  practice: eigenPractice.id,
+}
+
+const fitChapter = {
+  id: 'math-least-squares', title: 'Fit a line by projecting onto the columns', lesson: 'math-least-squares',
+  intro: 'When readings do not fit any line exactly, choose the line that misses them least, and see that the best miss is perpendicular to everything the line could have reached.',
+  before: 'Know the dot product, matrix shapes, and how to solve a 2 × 2 system with an inverse.',
+  parts: [
+    {
+      id: 'no-exact-solution', title: 'Write down a system with no solution',
+      prose: [
+        'Asking a line y = c + mx to pass through (0, 0), (1, 3) and (2, 3) gives three equations in two unknowns. Elimination subtracts the first from the second to get m = 3, then the third reads c + 6 = 3 with c = 0, which is false. Each reading pulls the line its own way.',
+        'In the column view, Au is c × (1, 1, 1) + m × (0, 1, 2). Every output A can make lies in the plane spanned by those two columns, and b = (0, 3, 3) is not in it. We cannot hit b, so we ask for the reachable point closest to it.',
+      ],
+      math: ['[[1, 0], [1, 1], [1, 2]](c, m) = (0, 3, 3)', 'c = 0,  c + m = 3,  c + 2m = 3'],
+      graph: {
+        caption: 'Three readings, the least-squares line y = 0.5 + 1.5x (solid) and the flat line y = 2 (dashed).',
+        description: 'The best line passes below the middle reading and above the outer two. The flat line through the mean point misses the outer readings by much more.',
+        xLabel: 'x', yLabel: 'y', x: [0, 1, 2], y: [0, 1, 2, 3, 4],
+        curves: [{ label: 'y = 0.5 + 1.5x', points: [[0, 0.5], [2, 3.5]] }, { label: 'y = 2', points: [[0, 2], [2, 2]] }],
+        dots: [[0, 0], [1, 3], [2, 3]]
+      },
+      source: ila('The method of least squares', 'least-squares')
+    },
+    {
+      id: 'project-onto-a-line', title: 'Project onto one column first',
+      prose: [
+        'Start with the simplest model, y = mx through the origin. Now Au = m × x, where x = (0, 1, 2) is a single column. The closest multiple of x to y is the orthogonal projection: m = (x · y) ÷ (x · x) = 9 ÷ 5 = 1.8. The residual y − 1.8x = (0, 1.2, −0.6) is perpendicular to x.',
+        'Why is the perpendicular one the closest? Change m by a small amount and the residual moves along x. By Pythagoras its squared length grows by the square of that move, because the old residual and the move are at right angles. The example tries two other slopes and finds larger sums of squares.',
+      ],
+      example: { code: ['def dot(p, q):', '    return sum(a * b for a, b in zip(p, q))', '',
+        'xs = [0, 1, 2]', 'ys = [0, 3, 3]', 'm = dot(xs, ys) / dot(xs, xs)', 'residual = [y - m * x for x, y in zip(xs, ys)]',
+        'print(m, [round(r, 6) for r in residual], round(dot(xs, residual), 9) == 0)', 'for other in [1.5, 2, m]:',
+        '    miss = [y - other * x for x, y in zip(xs, ys)]', '    print(other, round(dot(miss, miss), 6))'].join('\n'),
+        observed: '1.8 [0.0, 1.2, -0.6] True\n1.5 2.25\n2 2.0\n1.8 1.8', label: 'Project and compare three slopes' },
+      questions: [
+        ['The slope through the origin is 1.8, but the full fit has slope 1.5. Why do they differ?', 'The full fit also has an intercept column. Its residual must be perpendicular to both columns, and allowing c = 0.5 lets the line drop at x = 0 and so tilt less.'],
+        ['What is the projection of y onto x if y is already a multiple of x, say y = 2x?', 'm = (x · 2x) ÷ (x · x) = 2, and the residual is zero. Projection leaves anything already reachable where it is.']
+      ],
+      source: ila('Orthogonal projection', 'projections')
+    },
+    {
+      id: 'normal-equations', title: 'Turn perpendicularity into a 2 × 2 system',
+      prose: [
+        'With two columns, ask for a residual perpendicular to both. Against the column of ones that says Σ(y − c − mx) = 0, so nc + (Σx)m = Σy. Against the x column it says Σx(y − c − mx) = 0, so (Σx)c + (Σx²)m = Σxy. Together these are AᵀAu = Aᵀb.',
+        'For the readings, n = 3, Σx = 3, Σx² = 5, Σy = 6 and Σxy = 9. The determinant is 3 × 5 − 3 × 3 = 6, and the inverse formula gives c = (5 × 6 − 3 × 9) ÷ 6 = 0.5 and m = (3 × 9 − 3 × 6) ÷ 6 = 1.5.',
+      ],
+      table: { caption: 'The five sums for the readings (0, 0), (1, 3), (2, 3)', columns: ['x', 'y', 'x²', 'xy'],
+        rows: [['0', '0', '0', '0'], ['1', '3', '1', '3'], ['2', '3', '4', '6'], ['Σx = 3', 'Σy = 6', 'Σx² = 5', 'Σxy = 9']] },
+      check: { prompt: 'Which pair of equations do the least-squares c and m satisfy for these readings?', choices: ['3c + 3m = 6 and 3c + 5m = 9', 'c = 0 and c + m = 3', '3c + 3m = 9 and 3c + 5m = 6'], correct: 0,
+        explain: 'Each normal equation is a dot product with one column: the ones column gives nc + (Σx)m = Σy, and the x column gives (Σx)c + (Σx²)m = Σxy.' },
+    }
+  ],
+  practice: fitPractice.id,
+}
+
 export const linearBook = {
   title: 'Linear Algebra',
-  introduction: 'Follow vectors from motion and weighted measurements through matrix transformations, area and inverses to solving for unknown inputs.',
+  introduction: 'Follow vectors from motion and weighted measurements through matrix transformations, area and inverses to solving for unknown inputs, the directions a matrix keeps, and the best-fit line through data.',
   start: 'Start with signed arithmetic and simple equations. All questions can be explored on paper before using the optional Python examples.',
-  chapters: [vectors, matrix, composition, systems, determinant, inverse]
+  chapters: [vectors, matrix, composition, systems, determinant, inverse, eigenChapter, fitChapter]
 }
