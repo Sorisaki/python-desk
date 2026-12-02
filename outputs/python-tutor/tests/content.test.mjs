@@ -42,3 +42,21 @@ test('content checker names missing lessons, objectives, prerequisites, and task
     assert.ok(errors.some(error => error.includes(reference)), reference)
   }
 })
+
+test('content checker requires every lesson chapter to belong to exactly one unit', () => {
+  const shipped = tracks.python
+  const [first, second] = shipped.course.units
+  const withUnits = change => {
+    const units = shipped.course.units.map(unit => ({ ...unit, members: [...unit.members] }))
+    change(units)
+    return checkContent({ python: { ...shipped, course: { ...shipped.course, units } } })
+  }
+  assert.deepEqual(withUnits(() => {}), [])
+  const orphan = first.members[0]
+  assert.deepEqual(withUnits(units => { units[0].members.shift() }), [`python: lesson chapter ${orphan} belongs to no unit`])
+  assert.deepEqual(withUnits(units => { units[1].members.push(orphan) }),
+    [`python: lesson chapter ${orphan} belongs to several units: ${first.id}, ${second.id}`])
+  assert.deepEqual(withUnits(units => { units[0].members.push(orphan) }),
+    [`python: ${first.id} lists lesson chapter ${orphan} more than once`])
+  assert.deepEqual(checkContent({ math: tracks.math, cpp: tracks.cpp }), [])
+})

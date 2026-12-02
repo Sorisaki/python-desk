@@ -320,10 +320,20 @@ export function checkContent(subjects = tracks) {
         if (!skillIds.has(prerequisite)) fail(`${skill.id} references missing prerequisite ${prerequisite}`)
       }
     }
+    const owners = new Map([...chapterIds].map(id => [id, []]))
     for (const unit of course.units) {
+      const listed = new Set()
       for (const member of unit.members) {
         if (!chapterIds.has(member)) fail(`${unit.id} references missing lesson chapter ${member}`)
+        else if (listed.has(member)) fail(`${unit.id} lists lesson chapter ${member} more than once`)
+        else owners.get(member).push(unit.id)
+        listed.add(member)
       }
+    }
+    // Every declared chapter belongs to exactly one unit, so search and the map can place it.
+    for (const [id, units] of owners) {
+      if (!units.length) fail(`lesson chapter ${id} belongs to no unit`)
+      else if (units.length > 1) fail(`lesson chapter ${id} belongs to several units: ${units.join(', ')}`)
     }
     for (const quiz of course.quizzes) {
       unique(quiz.items, item => item.id, `item in ${contentKey(quiz)}`)
