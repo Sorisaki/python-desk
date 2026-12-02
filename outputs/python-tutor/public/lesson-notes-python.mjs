@@ -8,7 +8,7 @@ export const pythonNotes = {
     pitfall: 'Reading `=` as "is equal to" and expecting names to stay linked. After `a = 3`, `b = a`, `a = 5`, the name `b` still reads 3. To compare two values, use `==`.'
   },
   'expressions-order': {
-    more: ['Python follows the same precedence as arithmetic: `**` first, then `*`, `/`, `//` and `%`, then `+` and `-`. Operators of equal precedence are evaluated left to right, so `10 - 4 - 3` is `(10 - 4) - 3`, which is 3. When a reader might have to stop and recall the rule, parentheses make the intent obvious at no cost.'],
+    more: ['Python follows the same precedence as arithmetic: `**` first, then `*`, `/`, `//` and `%`, then `+` and `-`. Operators of equal precedence are evaluated left to right, so `10 - 4 - 3` is `(10 - 4) - 3`, which is 3. The one exception is `**`, which groups from the right: `2 ** 3 ** 2` is `2 ** (3 ** 2)`, which is 512. When a reader might have to stop and recall the rule, parentheses make the intent obvious at no cost.'],
     key: 'Multiplication and division happen before addition and subtraction. Parentheses force the part inside to be evaluated first, so write them whenever the real-world quantity is "combine these, then scale".',
     terms: [['precedence', 'which operator Python applies first when an expression mixes several']],
     pitfall: 'Writing `small + large * sets` for "sets of small and large". Python computes `large * sets` first and gives 14, not 20. Ask what one unit contains, then wrap that sum in parentheses.'
