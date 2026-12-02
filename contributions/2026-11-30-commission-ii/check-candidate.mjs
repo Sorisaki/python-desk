@@ -8,9 +8,9 @@
 //  3. the Python examples print what the documents claim
 //  4. the practice starter fails input preservation and the solution passes
 import { readFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadPyodide } from '../../outputs/python-tutor/runtime/pyodide.mjs'
 import {
   listsNamesBlock, listsNamesQuizItems, listsNamesPracticeDrill,
   listsNamesComparison, listsNamesStudy, listsNamesTextbookBlocks,
@@ -52,26 +52,28 @@ if (!listsNamesStudy.rows.length || !listsNamesStudy.columns.length) fail('study
 if (!listsNamesTextbookBlocks.includes('lists-names')) fail('textbook block list does not include the new block')
 
 // 2. wording drift
+// fecf4ec shipped these two corrections with wording different from the proposal.
+const shippedWording = {
+  'public/extensions.mjs:76': 'Assignment binds the second name to the same list. Appending through either name changes the shared list.',
+  'public/curriculum.mjs:215': 'The assignment stores the first item, 6, in the last position. Position 1 still holds 4.'
+}
 for (const correction of wordingCorrections) {
   const text = readFileSync(join(app, correction.file), 'utf8')
-  if (!text.includes(correction.find)) fail('wording target not found in ' + correction.file + ': ' + correction.find.slice(0, 40))
+  if (text.includes(correction.find)) continue
+  const target = correction.file + ':' + correction.line
+  const shipped = shippedWording[target]
+  if (text.includes(correction.replace) || (shipped && text.includes(shipped))) {
+    console.log(target + ' wording already applied')
+  } else {
+    fail('wording target not found in ' + correction.file + ': ' + correction.find.slice(0, 40))
+  }
 }
 
 // 3 and 4. Python
-function python() {
-  for (const candidate of ['py', 'python', 'python3']) {
-    const probe = spawnSync(candidate, ['-c', 'import sys; print(sys.version_info[0])'], { encoding: 'utf8' })
-    if (probe.status === 0 && probe.stdout.trim() === '3') return candidate
-  }
-  return null
-}
-const interpreter = python()
-if (!interpreter) {
-  fail('no Python 3 interpreter found; example and practice checks were skipped')
-} else {
+try {
   const script = [
-    'import copy, json, sys',
-    'data = json.load(sys.stdin)',
+    'import copy, json',
+    'data = json.loads(candidate_payload)',
     'failures = []',
     'for case in data["examples"]:',
     '    if case["output"] is None:',
@@ -94,7 +96,7 @@ if (!interpreter) {
     '            failures.append(kind + " " + label + ": wrong return " + repr(actual))',
     '        if args != before:',
     '            failures.append(kind + " " + label + ": changed its input")',
-    'print(json.dumps(failures))'
+    'json.dumps(failures)'
   ].join('\n')
   const payload = JSON.stringify({
     examples: pythonExamples,
@@ -102,23 +104,22 @@ if (!interpreter) {
     solution: 'def add_if_missing(values, item):\n' + drill[6].split('\n').map(line => '    ' + line).join('\n'),
     practice: drill[7]
   })
-  const result = spawnSync(interpreter, ['-c', script], { input: payload, encoding: 'utf8' })
-  if (result.status !== 0) {
-    fail('Python check failed to run: ' + (result.stderr || '').trim())
-  } else {
-    const failures = JSON.parse(result.stdout.trim() || '[]')
-    for (const message of failures) {
-      if (message.startsWith('starter')) continue
-      fail(message)
-    }
-    // The starter must return the right values but mutate the caller's list.
-    if (!failures.some(message => message.startsWith('starter') && message.includes('changed its input'))) {
-      fail('starter did not demonstrate the input-mutation failure')
-    }
-    if (failures.some(message => message.startsWith('starter') && message.includes('wrong return'))) {
-      fail('starter should fail only by changing its input, not by returning the wrong value')
-    }
+  const python = await loadPyodide()
+  python.globals.set('candidate_payload', payload)
+  const failures = JSON.parse(python.runPython(script))
+  for (const message of failures) {
+    if (message.startsWith('starter')) continue
+    fail(message)
   }
+  // The starter must return the right values but mutate the caller's list.
+  if (!failures.some(message => message.startsWith('starter') && message.includes('changed its input'))) {
+    fail('starter did not demonstrate the input-mutation failure')
+  }
+  if (failures.some(message => message.startsWith('starter') && message.includes('wrong return'))) {
+    fail('starter should fail only by changing its input, not by returning the wrong value')
+  }
+} catch (error) {
+  fail('Python check failed to run: ' + error.message)
 }
 
 if (errors.length) {
