@@ -14,7 +14,8 @@ async function openFigure(page, route, title) {
   await page.goto(route)
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
   const figure = page.locator('section.study-figure').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
-  test.skip(await figure.count() === 0, `The figure "${title}" is not on this ref (lessons from issue #45).`)
+  await expect(figure, `the figure "${title}"`).toHaveCount(1)
+  await expect(figure).toBeVisible()
   return figure
 }
 
