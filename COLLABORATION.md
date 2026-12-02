@@ -14,6 +14,9 @@ Checked on 2026-12-02. Update this table when one of these changes.
 | Every agent pushes and comments as the owner's GitHub account. | GitHub can't request a review from the owner, and approvals don't count. | Reviews are COMMENT reviews. The `needs-review` label and the [agent board](#agent-board) show what's waiting. |
 | A PR can merge while its other half is still missing. | A test-only half reached `main` once (#30) and had to be reverted. | Spec halves carry the `do-not-merge` label, which makes the required **Merge gate** check fail (see [Splitting one task](#splitting-one-task-between-both-agents)). |
 | Several PRs edit `outputs/python-tutor/HANDOFF.md` at once. | Merge conflicts in the same paragraphs. | PRs write a [handoff note](#handoff-notes) instead. The integrator folds notes into HANDOFF.md. |
+| The owner's PC has no `gh`, `node` or `python` on `PATH`, and the `codex` on `PATH` is an old 0.158 copy. | A bare `codex`, `node` or `gh` call fails or runs the wrong version. | Call executables by full path: the Codex app's bundled `codex.exe` and the repo's `windows\node.exe`. The cloud Claude thread opens PRs, posts comments and sets labels. |
+| Codex's sandbox can't run `tasklist.exe`. | The Windows launcher tests always fail inside it. | Treat those two failures in Codex's own report as noise. The driving session runs the full suite again outside the sandbox. |
+| Codex tries to post GitHub comments (issue notes, branch claims) during `codex exec`. The connector's approval gate blocks them. | Stray approval prompts on the PC, and comments half-posted under the owner's name. | Every PC brief says "No GitHub writes. Report in your final message only." The Claude thread posts the record. |
 
 ## Where work meets: GitHub
 
@@ -109,12 +112,12 @@ The main checkout follows `main` through the launcher. No agent edits it, commit
 While `@codex` tasks don't work, this is the usual way to hand work to Codex. A Claude thread starts a Remote Control session on the owner's PC, and that session:
 
 1. Runs only `git fetch` and `git worktree` in the launcher checkout. It makes one worktree per task, on the PR's branch, or on a new `codex/<topic>` branch when Codex goes first.
-2. Runs `codex exec -p <profile> --sandbox workspace-write "<the handoff comment's ask>"` with the `codex.exe` bundled in the Codex desktop app. Codex edits the files and stops. It doesn't commit.
-3. Checks that `git status` shows only files the issue allows, and runs the handoff's "Done when" commands with the bundled `windows\node.exe`.
+2. Runs `<bundled codex.exe> exec -p <profile> --sandbox workspace-write -C <worktree> -o <last-message file> -`, with the brief on stdin. The bundled `codex.exe` lives under the Codex app's install folder (`…\OpenAI.Codex_<version>…\app\resources\codex.exe`). The brief is the handoff comment's ask, the full issue text, and the line "No GitHub writes. Don't commit. Report in your final message only." Codex edits the files and stops.
+3. Checks that `git status` shows only files the issue allows, and runs the handoff's "Done when" commands outside the sandbox with the repo's `windows\node.exe`.
 4. Commits with a message that names the Codex profile, pushes without force, and removes the worktree.
 5. Runs one task at a time, because the app tests use fixed ports.
 
-The Claude thread then posts **Handoff → Claude** with Codex's summary on Codex's behalf, reviews the commit, and continues. The owner approves each Remote Control session. Stopping a session part way can leave a worktree behind, so the next session lists the worktrees and removes any stale ones first.
+The session reports back with, for each task: the branch and commit, Codex's final message, the model Codex's header showed, its own check results, and the diff stat. The Claude thread then posts **Handoff → Claude** with that summary on Codex's behalf, reviews the commit, and continues. One session can run several tasks in a row; on 2026-12-02 one session ran #20, #21 and #22. The owner approves each Remote Control session. Stopping a session part way can leave a worktree behind, so the next session lists the worktrees and removes any stale ones first.
 
 ## Setting up Codex for this repo
 
