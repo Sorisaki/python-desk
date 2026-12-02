@@ -1,6 +1,6 @@
-# Lesson notes: shared layer and Python
+# Lesson notes for every course
 
-- **Goal:** Every lesson block states its key idea where it can't be missed, names the usual mistake, and closes each chapter with a recap (issue #50). This PR adds the shared layer and covers all 51 Python blocks.
+- **Goal:** Every lesson block states its key idea where it can't be missed, names the usual mistake, and closes each chapter with a recap (issue #50). This PR adds the shared layer and covers all Python (51) and C++ (30) blocks.
 - **In place:** [lesson-notes.mjs](../public/lesson-notes.mjs) renders a **Key idea** box (with optional **Words to know**) and extra explanation after the block prose, a **Common mistake** box before the deeper reading, and a **Chapter summary** on each chapter's last block. Notes live in `lesson-notes-<course>.mjs`, keyed by block ID; C++, Maths and Physics files are empty until their PRs. [learn.mjs](../public/learn.mjs) adds three calls; [start.mjs](../start.mjs) serves the five modules; styles at the end of [style.css](../public/style.css). No block, checkpoint, quiz or task ID or version changed.
 - **Evidence:** `node tools/check-content.mjs`, `node --test --test-concurrency=1 tests/*.test.mjs` and the new [lesson-notes.test.mjs](../tests/lesson-notes.test.mjs) (every note resolves to a block of its course, every Python block has a key idea and a common mistake, markup is paired, HTML is escaped). Captures in [design-review/lesson-notes](../../design-review/lesson-notes/).
 - **Resume with:** open `#learn/expressions@1/expressions-update` and check the Key idea, Common mistake and Chapter summary in both themes; then add the next course's notes and append its ID to `complete` in the test.
