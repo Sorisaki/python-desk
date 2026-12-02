@@ -4,7 +4,8 @@
 // (`lessons`, block IDs from any course), by another area (`area`), or it is a known gap (`gap`)
 // that names the block or course that would fill it. tests/roadmap-prerequisites.test.mjs checks
 // that every block ID resolves, that a filled gap moves to `lessons`, that the areas are listed in
-// prerequisite order, and that no area becomes a live course while one of its needs is still a gap.
+// prerequisite order, and that no area becomes a live course while one of its needs is still a gap
+// or an area that is not live yet.
 // `node tools/prerequisite-coverage.mjs` prints the report and the next gap to fill.
 //
 // Sources: research/python-desk-systems-knowledge-map.md (stage entry skills and questions).
@@ -110,6 +111,8 @@ export function prerequisiteCoverage(liveBlocks, liveCourses = []) {
     seen.add(area.id)
     const gaps = needs.filter(entry => entry.status === 'gap').map(entry => entry.gap)
     if (liveCourses.includes(area.id) && gaps.length) problems.push(area.id + ' is live but still has gaps: ' + gaps.join(', '))
+    const waiting = needs.filter(entry => entry.status === 'planned').map(entry => entry.area)
+    if (liveCourses.includes(area.id) && waiting.length) problems.push(area.id + ' is live before the areas it needs: ' + waiting.join(', '))
     return { id: area.id, runtime: area.runtime, needs, gaps,
       ready: needs.every(entry => entry.status === 'met') }
   })

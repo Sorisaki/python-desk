@@ -26,7 +26,7 @@ test('met needs link to real lesson addresses', () => {
   assert.match(division.links[0], /^\/cpp#learn\/cpp-values@\d+\/cpp-values-divide$/)
 })
 
-test('the coverage check catches a broken ID, a filled gap, a live course with gaps, and an out-of-order area', () => {
+test('the coverage check catches a broken ID, a filled gap, a live course with gaps or unmet areas, and an out-of-order area', () => {
   const blocks = new Set(areaPrerequisites.flatMap(area => area.needs.flatMap(entry => entry.lessons ?? [])))
   assert.deepEqual(prerequisiteCoverage(blocks).problems, [])
   const missing = new Set(blocks)
@@ -37,6 +37,9 @@ test('the coverage check catches a broken ID, a filled gap, a live course with g
   assert.ok(prerequisiteCoverage(filled).problems.some(problem => problem.includes('Move it from gap to lessons')))
   const gapped = prerequisiteCoverage(blocks).areas.find(area => area.gaps.length)
   assert.ok(prerequisiteCoverage(blocks, [gapped.id]).problems.some(problem => problem.startsWith(gapped.id + ' is live but still has gaps')))
+  // Systems needs Shell and C, so it cannot go live before them.
+  assert.ok(prerequisiteCoverage(blocks, ['systems']).problems.some(problem => problem === 'systems is live before the areas it needs: shell, c'))
+  assert.ok(!prerequisiteCoverage(blocks, ['shell', 'systems']).problems.some(problem => problem.includes('needs: shell')))
   const c = areaPrerequisites.findIndex(area => area.id === 'c')
   const [moved] = areaPrerequisites.splice(c, 1)
   try {
