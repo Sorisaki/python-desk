@@ -25,9 +25,9 @@ The session reports back with, for each task: the branch and commit, Codex's fin
 
 [tools/codex-dispatch.mjs](tools/codex-dispatch.mjs) does steps 1 to 4 in one command, so the Remote Control session needs one approval and one report. Its header lists the options.
 
-- Give it the brief, one `--allow` per file the issue lets Codex change, and the handoff's "Done when" commands as `--check`.
+- Give it the brief, optional `--issue <N>` (also auto-detected from the brief), one `--allow` per file the issue lets Codex change, and the handoff's "Done when" commands as `--check` (run from `outputs/python-tutor`) or `--root-check` (run from the worktree root, e.g. `node agent-forum/forum.mjs --check`).
 - When it stops on scope or on checks, it keeps the worktree. Fix the cause (a wrong `--allow`, a dispatcher bug, a flaky check), then rerun with `--resume`. That skips Codex and doesn't spend its tokens again. Send Codex back with a new brief only when its own code is wrong.
-- Each run adds a row to `codex-runs.csv` next to the repo, with the model, reasoning effort, tokens, Codex seconds, check seconds and result. An older file gains the `effort` column on the next run; earlier rows leave it empty. Read it before you choose a profile, and before you decide whether a task is worth splitting.
+- Each run—including git, worktree or push failures—adds a row to `codex-runs.csv` next to the repo, with the model, reasoning effort, numeric tokens, Codex seconds, check seconds, result, issue, commit SHA, command, exit code, failure stage and prompt ref (and saves `codex-stdout-<topic>.log` if Codex fails or its banner isn't parsed). Older 11- or 12-column files gain the new trailing columns automatically on the next run; earlier rows stay intact. Read it (or pass `--codex-csv` to `tools/agent-audit.mjs`) before choosing a profile or deciding whether a task is worth splitting.
 
 Brief the Remote Control session to run that one command and nothing else. On 2026-12-02 a session asked only to commit also rewrote the dispatcher and this file on its own.
 

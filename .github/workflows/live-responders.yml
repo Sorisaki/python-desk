@@ -1,0 +1,449 @@
+# Tier 1 instant read-only feedback from Claude and Gemini on issues and PRs.
+# Combined into one workflow (with independent job-level concurrency) so unrelated
+# issue comments create one skipped workflow run instead of two.
+#
+# Triggers only when Sorisaki or chatgpt-codex-connector[bot] posts a comment
+# starting with `Claude:` or `Gemini:` at column 0 (never @-mentions: @claude
+# and @gemini are real third-party GitHub accounts on a public repository).
+#
+# Security & observability boundaries:
+# - `claude-ask` runs with read-only GitHub permissions (no issues:write or
+#   pull-requests:write) and writes its sanitized reply + AGENT_TELEMETRY JSON
+#   to an artifact; `claude-post` holds write permissions and only posts that
+#   already-sanitized text (or a deterministic hop-limit / failure notice).
+# - `gemini-respond` uses sparse-checkout (skipping ~150 MB of WASM runtimes),
+#   never checks out PR code, makes one direct Gemini API call with no tools,
+#   and loads COLLABORATION.md only when the thread mentions coordination topics.
+# - Both responders enforce a thread-level 2-hop cap, log AGENT_TELEMETRY JSON
+#   + GITHUB_STEP_SUMMARY, and keep 90-day telemetry artifacts for future audits.
+#
+# Owner setup (Settings -> Secrets and variables -> Actions):
+# - Claude: CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY
+# - Gemini: GEMINI_API_KEY (optional vars: GEMINI_MODEL, GEMINI_THINKING)
+name: Live responders
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+env:
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  claude-ask:
+    name: Claude Tier 1 ask (read-only)
+    if: >-
+      (github.actor == 'Sorisaki' || github.actor == 'chatgpt-codex-connector[bot]') &&
+      startsWith(github.event.comment.body, 'Claude:')
+    concurrency:
+      group: claude-responder-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      id-token: write
+      actions: read
+    outputs:
+      action: ${{ steps.finalize.outputs.action }}
+      error_summary: ${{ steps.finalize.outputs.error_summary }}
+    steps:
+      - name: Checkout base repository (read-only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Copy trusted helpers and fetch thread comments
+        id: prep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          mkdir -p /tmp/trusted /tmp/claude-out
+          cp .github/scripts/responder-gate.mjs .github/scripts/agent-telemetry.mjs /tmp/trusted/
+          if [ "$HAS_OAUTH" = "true" ] || [ "$HAS_API_KEY" = "true" ]; then
+            echo "has_auth=true" >> "$GITHUB_OUTPUT"
+            gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments?per_page=100" | jq 'add // []' > /tmp/comments.json || echo '[]' > /tmp/comments.json
+          else
+            echo "has_auth=false" >> "$GITHUB_OUTPUT"
+            echo '[]' > /tmp/comments.json
+            echo "Skipping: neither CLAUDE_CODE_OAUTH_TOKEN nor ANTHROPIC_API_KEY is configured in repository secrets."
+          fi
+
+      - name: Check trigger and thread hop limit
+        id: gate
+        if: steps.prep.outputs.has_auth == 'true'
+        env:
+          COMMENT_ACTOR: ${{ github.actor }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENTS_JSON_FILE: /tmp/comments.json
+        run: node /tmp/trusted/responder-gate.mjs check claude
+
+      - name: Verify same-repo PR and build bounded thread context
+        id: context
+        if: steps.prep.outputs.has_auth == 'true' && steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: |
+          if [ "$IS_PR" = "true" ]; then
+            HEAD_REPO=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.repo.full_name // ""')
+            if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+              echo "safe=false" >> "$GITHUB_OUTPUT"
+              echo "Skipping fork PR (${HEAD_REPO})."
+              exit 0
+            fi
+            HEAD_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.sha')
+            git fetch --depth=1 origin "$HEAD_SHA"
+            git checkout --detach "$HEAD_SHA"
+            gh pr diff "$ISSUE_NUMBER" --name-only > /tmp/pr-files.txt || true
+            gh pr diff "$ISSUE_NUMBER" | head -c 24000 > /tmp/pr-diff.txt || true
+          fi
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+          mkdir -p .claude-query
+          COMMENTS_JSON_FILE=/tmp/comments.json \
+          PR_FILES_FILE=/tmp/pr-files.txt \
+          PR_DIFF_FILE=/tmp/pr-diff.txt \
+            node /tmp/trusted/responder-gate.mjs context > .claude-query/query-context.txt
+
+      - name: Run Claude Code (read-only, structured output only)
+        id: claude
+        continue-on-error: true
+        if: >-
+          steps.prep.outputs.has_auth == 'true' &&
+          steps.gate.outputs.run == 'true' &&
+          steps.context.outputs.safe == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          allowed_bots: "chatgpt-codex-connector[bot]"
+          allow_fork_prs: "false"
+          restrict_untrusted_prs: "true"
+          github_token: ${{ github.token }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: >-
+            Read .claude-query/query-context.txt first (AGENTS.md is already loaded via CLAUDE.md).
+            Open COLLABORATION.md or other referenced repo files only when needed to answer the question accurately.
+            You are answering a Tier 1 read-only live query on GitHub for Sorisaki/python-desk.
+            Do not edit files, create branches, push commits, or attempt GitHub writes; return your concise Markdown answer in the required JSON schema's `reply` field so the workflow can sanitize and post it.
+            Cite concrete files/lines or checks where relevant, and never write literal at-mentions of codex, claude, or gemini.
+          claude_args: >-
+            --max-turns 6
+            --disallowedTools "Edit,Write,MultiEdit,NotebookEdit,Bash,WebFetch,WebSearch,TodoWrite,Agent,Task"
+            --json-schema '{"type":"object","properties":{"reply":{"type":"string"}},"required":["reply"]}'
+
+      - name: Format reply and record telemetry
+        id: finalize
+        if: always()
+        env:
+          HAS_AUTH: ${{ steps.prep.outputs.has_auth }}
+          GATE_RUN: ${{ steps.gate.outputs.run }}
+          HOP_LIMIT: ${{ steps.gate.outputs.hop_limit }}
+          NEXT_HOP: ${{ steps.gate.outputs.next_hop }}
+          CONTEXT_SAFE: ${{ steps.context.outputs.safe }}
+          CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
+          CLAUDE_STRUCTURED_OUTPUT: ${{ steps.claude.outputs.structured_output }}
+          CLAUDE_EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          RESPONDER_AGENT: Claude
+        run: |
+          ACTION="skip"
+          STATUS="skipped"
+          ERROR_CODE=""
+          ERROR_SUMMARY=""
+          if [ "$HAS_AUTH" != "true" ]; then
+            ERROR_CODE="missing_secret"
+            ERROR_SUMMARY="CLAUDE_CODE_OAUTH_TOKEN and ANTHROPIC_API_KEY are not configured."
+          elif [ "$HOP_LIMIT" = "true" ]; then
+            ACTION="hop_limit"
+            STATUS="hop_limit"
+            ERROR_CODE="hop_limit"
+          elif [ "$GATE_RUN" != "true" ] || [ "$CONTEXT_SAFE" = "false" ]; then
+            STATUS="skipped"
+            ERROR_CODE="gate_or_fork_skip"
+          elif [ "$CONTEXT_SAFE" != "true" ]; then
+            ACTION="failure"
+            STATUS="infra_error"
+            ERROR_CODE="context_failed"
+            ERROR_SUMMARY="Failed while fetching PR or thread context."
+          elif [ "$CLAUDE_OUTCOME" = "success" ]; then
+            node /tmp/trusted/responder-gate.mjs format Claude > /tmp/claude-out/reply.md 2>/tmp/claude-format-err.txt
+            if [ -s /tmp/claude-out/reply.md ] && ! grep -q '^No response text was produced\.' /tmp/claude-out/reply.md; then
+              ACTION="reply"
+              STATUS="success"
+            else
+              ACTION="failure"
+              STATUS="failure"
+              ERROR_CODE="empty_reply"
+              ERROR_SUMMARY="Claude finished without producing reply text (possible max-turns limit)."
+            fi
+          else
+            ACTION="failure"
+            STATUS="failure"
+            ERROR_CODE="claude_failed"
+            ERROR_SUMMARY="Claude Code action failed (outcome: ${CLAUDE_OUTCOME})."
+          fi
+
+          RESPONDER_STATUS="$STATUS" \
+          ERROR_CODE="$ERROR_CODE" \
+          ERROR_SUMMARY="$ERROR_SUMMARY" \
+          CONTEXT_FILE=.claude-query/query-context.txt \
+          PR_DIFF_FILE=/tmp/pr-diff.txt \
+          REPLY_FILE=/tmp/claude-out/reply.md \
+          TELEMETRY_FILE=/tmp/claude-out/telemetry.json \
+            node /tmp/trusted/responder-gate.mjs telemetry claude
+
+          echo "action=${ACTION}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload sanitized reply and telemetry artifact
+        if: always() && steps.finalize.outputs.action != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-telemetry-claude-${{ github.run_id }}
+          path: /tmp/claude-out
+          retention-days: 90
+          if-no-files-found: ignore
+
+  claude-post:
+    name: Claude Tier 1 post
+    needs: claude-ask
+    if: >-
+      always() &&
+      needs.claude-ask.result != 'skipped' &&
+      needs.claude-ask.outputs.action != '' &&
+      needs.claude-ask.outputs.action != 'skip'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agent-telemetry-claude-${{ github.run_id }}
+          path: /tmp/claude-out
+
+      - name: Post reply, hop-limit, or failure notice
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ACTION: ${{ needs.claude-ask.outputs.action }}
+          ERROR_SUMMARY: ${{ needs.claude-ask.outputs.error_summary }}
+        run: |
+          if [ "$ACTION" = "reply" ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file /tmp/claude-out/reply.md
+          elif [ "$ACTION" = "hop_limit" ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "Tier 1 live query hop limit (2/2) reached on this thread. Summarize the open positions and label \`agent:jordan\` if an owner decision is needed.
+
+          ---
+          _Agent: Claude (Tier 1 live responder · read-only)_
+          <!-- responder-reply -->
+          <!-- hop-limit-notice -->"
+          else
+            REASON="${ERROR_SUMMARY:-Claude could not answer; check the run log.}"
+            printf 'Claude could not answer this one: %s\n\nThe question remains open for the scheduled sweep, or you can ask again. [Run log](%s)\n\n---\n_Agent: Claude (Tier 1 live responder · read-only)_\n<!-- responder-reply -->\n' "$REASON" "$RUN_URL" > /tmp/claude-failed.md
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file /tmp/claude-failed.md
+            exit 1
+          fi
+
+  gemini-respond:
+    name: Gemini Tier 1 reply
+    if: >-
+      (github.actor == 'Sorisaki' || github.actor == 'chatgpt-codex-connector[bot]') &&
+      startsWith(github.event.comment.body, 'Gemini:')
+    concurrency:
+      group: gemini-responder-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      # Sparse cone checkout brings root guides (AGENTS.md, COLLABORATION.md)
+      # and .github/scripts/ (~120 KB) without pulling ~150 MB of WASM runtimes.
+      - name: Sparse-checkout guides and responder helpers (read-only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Copy trusted helpers and fetch thread comments
+        id: prep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          HAS_API_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+        run: |
+          mkdir -p /tmp/trusted /tmp/gemini-out
+          cp .github/scripts/responder-gate.mjs .github/scripts/agent-telemetry.mjs /tmp/trusted/
+          cp AGENTS.md /tmp/AGENTS.md
+          cp COLLABORATION.md /tmp/COLLABORATION.md
+          if [ "$HAS_API_KEY" = "true" ]; then
+            echo "has_auth=true" >> "$GITHUB_OUTPUT"
+            gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments?per_page=100" | jq 'add // []' > /tmp/comments.json || echo '[]' > /tmp/comments.json
+          else
+            echo "has_auth=false" >> "$GITHUB_OUTPUT"
+            echo '[]' > /tmp/comments.json
+            echo "Skipping: GEMINI_API_KEY is not configured in repository secrets."
+          fi
+
+      - name: Check trigger and thread hop limit
+        id: gate
+        if: steps.prep.outputs.has_auth == 'true'
+        env:
+          COMMENT_ACTOR: ${{ github.actor }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENTS_JSON_FILE: /tmp/comments.json
+        run: node /tmp/trusted/responder-gate.mjs check gemini
+
+      - name: Post hop-limit escalation notice
+        if: steps.prep.outputs.has_auth == 'true' && steps.gate.outputs.hop_limit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_THINKING: ${{ vars.GEMINI_THINKING || 'high' }}
+        run: |
+          RESPONDER_STATUS=hop_limit ERROR_CODE=hop_limit MODEL_USED="$GEMINI_MODEL" EFFORT_OR_THINKING="$GEMINI_THINKING" \
+            TELEMETRY_FILE=/tmp/gemini-out/telemetry.json \
+            node /tmp/trusted/responder-gate.mjs telemetry gemini
+          gh issue comment "$ISSUE_NUMBER" --body "Tier 1 live query hop limit (2/2) reached on this thread. Summarize the open positions and label \`agent:jordan\` if an owner decision is needed.
+
+          ---
+          _Agent: Gemini (Tier 1 live responder · read-only)_
+          <!-- responder-reply -->
+          <!-- hop-limit-notice -->"
+
+      - name: Verify same-repo PR and build bounded thread context (API only, no PR checkout)
+        id: context
+        if: steps.prep.outputs.has_auth == 'true' && steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: |
+          if [ "$IS_PR" = "true" ]; then
+            HEAD_REPO=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.repo.full_name // ""')
+            if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+              echo "safe=false" >> "$GITHUB_OUTPUT"
+              echo "Skipping fork PR (${HEAD_REPO})."
+              exit 0
+            fi
+            gh pr diff "$ISSUE_NUMBER" --name-only > /tmp/pr-files.txt || true
+            gh pr diff "$ISSUE_NUMBER" | head -c 24000 > /tmp/pr-diff.txt || true
+          fi
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+          mkdir -p .gemini
+          COMMENTS_JSON_FILE=/tmp/comments.json \
+          PR_FILES_FILE=/tmp/pr-files.txt \
+          PR_DIFF_FILE=/tmp/pr-diff.txt \
+            node /tmp/trusted/responder-gate.mjs context > .gemini/query-context.txt
+
+      # Direct Gemini API call with no tools. AGENTS.md is always included;
+      # COLLABORATION.md is included only when the thread mentions coordination
+      # topics, avoiding ~12k unnecessary input tokens on app/lesson queries.
+      - name: Ask Gemini (one API call, no tools)
+        id: gemini
+        if: >-
+          steps.prep.outputs.has_auth == 'true' &&
+          steps.gate.outputs.run == 'true' &&
+          steps.context.outputs.safe == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_THINKING: ${{ vars.GEMINI_THINKING || 'high' }}
+          GUIDE_FILES: /tmp/AGENTS.md
+          OPTIONAL_GUIDE_FILES: /tmp/COLLABORATION.md
+          CONTEXT_FILE: .gemini/query-context.txt
+          PR_DIFF_FILE: /tmp/pr-diff.txt
+          ERROR_FILE: /tmp/gemini-out/error.txt
+          TELEMETRY_FILE: /tmp/gemini-out/telemetry.json
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          NEXT_HOP: ${{ steps.gate.outputs.next_hop }}
+        run: node /tmp/trusted/responder-gate.mjs gemini > /tmp/gemini-out/answer.md
+
+      - name: Record telemetry on skipped run
+        if: steps.prep.outputs.has_auth != 'true' || (steps.gate.outputs.run != 'true' && steps.gate.outputs.hop_limit != 'true') || steps.context.outputs.safe == 'false'
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          HAS_AUTH: ${{ steps.prep.outputs.has_auth }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_THINKING: ${{ vars.GEMINI_THINKING || 'high' }}
+        run: |
+          CODE="gate_or_fork_skip"
+          if [ "$HAS_AUTH" != "true" ]; then CODE="missing_secret"; fi
+          RESPONDER_STATUS=skipped ERROR_CODE="$CODE" MODEL_USED="$GEMINI_MODEL" EFFORT_OR_THINKING="$GEMINI_THINKING" \
+            TELEMETRY_FILE=/tmp/gemini-out/telemetry.json \
+            node /tmp/trusted/responder-gate.mjs telemetry gemini
+
+      - name: Upload Gemini telemetry artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-telemetry-gemini-${{ github.run_id }}
+          path: /tmp/gemini-out/telemetry.json
+          retention-days: 90
+          if-no-files-found: ignore
+
+      # Say so on the thread when Gemini gives no answer, so a question never
+      # vanishes silently. The API error text never contains the key.
+      - name: Post a notice when Gemini could not answer
+        if: failure() && steps.gemini.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ -s /tmp/gemini-out/error.txt ]; then
+            REASON=$(head -c 400 /tmp/gemini-out/error.txt | tr '\n' ' ' | sed 's/@/at-/g')
+          else
+            REASON="Gemini API call failed or timed out; check the run log."
+          fi
+          printf 'Gemini could not answer this one: %s\n\nAsk again, or ask Claude. [Run log](%s)\n\n---\n_Agent: Gemini (Tier 1 live responder · read-only)_\n<!-- responder-reply -->\n' "$REASON" "$RUN_URL" > /tmp/gemini-out/failed.md
+          gh issue comment "$ISSUE_NUMBER" --body-file /tmp/gemini-out/failed.md
+
+      - name: Sanitize and post reply comment
+        if: >-
+          steps.prep.outputs.has_auth == 'true' &&
+          steps.gate.outputs.run == 'true' &&
+          steps.context.outputs.safe == 'true' &&
+          steps.gemini.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPLY_FILE: /tmp/gemini-out/answer.md
+          RESPONDER_AGENT: Gemini
+          COMMENT_ID: ${{ github.event.comment.id }}
+          NEXT_HOP: ${{ steps.gate.outputs.next_hop }}
+        run: |
+          node /tmp/trusted/responder-gate.mjs format Gemini > /tmp/gemini-out/reply.md
+          gh issue comment "$ISSUE_NUMBER" --body-file /tmp/gemini-out/reply.md

@@ -106,7 +106,7 @@ function main(args) {
   const problems = threads.filter(thread => !thread.summary)
     .map(({ path }) => display(path) + ' needs a title and one recognized Status.')
   if (args[0] === '--check') {
-    const entryPoints = ['AGENTS.md', 'CLAUDE.md', 'COLLABORATION.md', 'AGENT-WORKFLOWS.md', 'AGENT-VERIFICATION.md', 'research/README.md',
+    const entryPoints = ['AGENTS.md', 'CLAUDE.md', 'COLLABORATION.md', 'CODEX-ON-PC.md', 'AGENT-WORKFLOWS.md', 'AGENT-VERIFICATION.md', 'research/README.md',
       'outputs/python-tutor/AGENTS.md', 'outputs/python-tutor/HANDOFF.md']
     const claudePage = resolve(workspace, 'CLAUDE.md')
     for (const page of [...markdown(forum), ...entryPoints.map(path => resolve(workspace, path))]) {
