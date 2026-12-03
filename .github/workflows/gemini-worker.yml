@@ -2,10 +2,10 @@
 # action, adding the `agent:gemini` label to an issue. No human relay and no
 # Antigravity session are needed. See COLLABORATION.md#gemini-worker.
 #
-# Job `work` runs Gemini CLI on a fresh checkout of main with read-only GitHub
-# permissions and no write token anywhere in the job. Gemini may read and edit
-# files and run `node`, `git status` and `git diff`. Its edits leave the job only
-# as a patch artifact.
+# Job `work` runs a Gemini 4 model in Antigravity CLI (headless `agy -p`) on a
+# fresh checkout of main or the task branch, with read-only GitHub permissions and
+# no write token anywhere in the job. Gemini may edit files in the workspace and run
+# `node`, `git status` and `git diff`. Its edits leave the job only as a patch artifact.
 # Job `publish` never runs model output. It checks the patch's paths, pushes a
 # `gemini/issue-<N>` branch (resuming it on a later round), opens or updates a draft PR that says `Closes #N`, moves the
 # issue label to `agent:claude`, and posts **Handoff → Claude** on the PR.
@@ -17,7 +17,8 @@
 # the required PR checks. Changes to .github/workflows/ or .github/actions/ are never
 # pushed: a workflow on a PR branch runs with the secrets before review, so their
 # diff goes to Claude in the handoff comment instead.
-# Optional repository variable GEMINI_WORKER_MODEL overrides the model.
+# Optional repository variable GEMINI_WORKER_MODEL overrides the model (an Antigravity
+# CLI model id; `agy models` lists them). Neon and Argon need a billed API key.
 name: Gemini worker
 
 on:
@@ -37,7 +38,7 @@ concurrency:
 
 env:
   ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}
-  GEMINI_MODEL_USED: ${{ vars.GEMINI_WORKER_MODEL || 'gemini-4-hydrogen' }}
+  GEMINI_MODEL_USED: ${{ vars.GEMINI_WORKER_MODEL || 'gemini-4-hydrogen-high' }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
@@ -94,56 +95,75 @@ jobs:
           echo "ok=$HAS_KEY" >> "$GITHUB_OUTPUT"
           [ "$HAS_KEY" = "true" ] || echo "GEMINI_API_KEY is not set. Nothing to do."
 
-      - name: Run Gemini CLI
+      # Antigravity CLI, not Gemini CLI: Gemini CLI's README says it isn't built for
+      # Gemini 4 and points Gemini 4 coding to Antigravity CLI. Google's FAQ permits
+      # unmodified `agy -p` headless runs with a Gemini API key. The install script
+      # has no version pin, so the run records the version it got.
+      - name: Install Antigravity CLI
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --skip-aliases
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/agy" --version | tee /tmp/out/agy-version.txt
+          mkdir -p "$HOME/.gemini/antigravity-cli"
+          # API-key auth needs modelProvider plus GEMINI_API_KEY. File edits in the
+          # workspace run automatically in auto mode; shell commands outside the
+          # allow list are soft-denied in headless mode.
+          cat > "$HOME/.gemini/antigravity-cli/settings.json" <<'JSON'
+          {
+            "modelProvider": "gemini",
+            "agentMode": "auto",
+            "permissions": {
+              "allow": ["command(node)", "command(git status)", "command(git diff)"],
+              "deny": ["command(git push)", "command(git commit)", "command(curl)", "command(wget)", "command(gh)"]
+            }
+          }
+          JSON
+
+      - name: Run Gemini 4 in Antigravity CLI
         id: gemini
         if: steps.key.outputs.ok == 'true'
         continue-on-error: true
-        uses: google-github-actions/run-gemini-cli@v0.1.22
+        timeout-minutes: 50
         env:
-          GEMINI_CLI_TRUST_WORKSPACE: 'true'
-        with:
-          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          gemini_cli_version: '0.70.0'
-          gemini_model: ${{ env.GEMINI_MODEL_USED }}
-          settings: |-
-            {
-              "model": { "maxSessionTurns": 120 },
-              "tools": {
-                "core": [
-                  "read_file", "read_many_files", "list_directory", "glob", "grep_search",
-                  "write_file", "replace",
-                  "run_shell_command(node)",
-                  "run_shell_command(git status)",
-                  "run_shell_command(git diff)"
-                ]
-              }
-            }
-          prompt: >-
-            You are the Gemini worker for the Sorisaki/python-desk repository, running unattended in GitHub Actions.
-            Your task is in .gemini/brief.md. First read AGENTS.md, then outputs/python-tutor/AGENTS.md when the task touches the app,
-            then every file the brief names. Do exactly the brief's Scope: no other files, nothing under Not in scope.
-            Never remove, skip or loosen a test. Never edit .gemini/, library/sources/, work/ or release ZIPs.
-            Write a handoff note under outputs/python-tutor/handoff-notes/ only if the brief asks for one.
-            You cannot commit, push or reach GitHub; the workflow does that after you stop.
-            Run each command in the brief's Done when section with node and fix failures until they pass, or until you see that
-            passing needs a change outside the scope. In that case stop and say so.
-            Your final message becomes the PR's evidence. Write it in Markdown with three headings:
-            "What I changed" (each file and why), "Commands and results" (each exact command and its last lines of output, pass or fail),
-            and "Unsure about" (anything you guessed, could not run, or think Claude should check).
-            Never write an at-sign before codex, claude or gemini.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > /tmp/prompt.md <<'PROMPT'
+          You are the Gemini worker for the Sorisaki/python-desk repository, running unattended in GitHub Actions.
+          Your task is in .gemini/brief.md. First read AGENTS.md, then outputs/python-tutor/AGENTS.md when the task touches the app,
+          then every file the brief names. Do exactly the brief's Scope: no other files, nothing under Not in scope.
+          Never remove, skip or loosen a test. Never edit .gemini/, library/sources/, work/ or release ZIPs.
+          Write a handoff note under outputs/python-tutor/handoff-notes/ only if the brief asks for one.
+          You cannot commit, push or reach GitHub; the workflow does that after you stop.
+          Run each command in the brief's Done when section with node and fix failures until they pass, or until you see that
+          passing needs a change outside the scope. In that case stop and say so.
+          Your final message becomes the PR's evidence. Write it in Markdown with three headings:
+          "What I changed" (each file and why), "Commands and results" (each exact command and its last lines of output, pass or fail),
+          and "Unsure about" (anything you guessed, could not run, or think Claude should check).
+          Never write an at-sign before codex, claude or gemini.
+          PROMPT
+          set +e
+          agy -p "$(cat /tmp/prompt.md)" --model "$GEMINI_MODEL_USED" --output-format json --print-timeout 45m \
+            > /tmp/out/agy.json 2> /tmp/out/agy-stderr.txt
+          CODE=$?
+          set -e
+          jq -r '.response // empty' /tmp/out/agy.json > /tmp/out/summary.md 2>/dev/null || true
+          jq -r '.error // empty | tostring' /tmp/out/agy.json > /tmp/out/error.txt 2>/dev/null || true
+          tail -c 4000 /tmp/out/agy-stderr.txt >> /tmp/out/error.txt
+          echo "agy exit $CODE, status $(jq -r '.status // "unknown"' /tmp/out/agy.json 2>/dev/null), turns $(jq -r '.num_turns // "?"' /tmp/out/agy.json 2>/dev/null)"
+          # Soft-denied actions are reported on stderr; keep them visible in the run log.
+          grep -i 'denied' /tmp/out/agy-stderr.txt | head -20 || true
+          [ "$CODE" -eq 0 ] && [ -s /tmp/out/summary.md ]
 
       - name: Package the change as a patch
         id: patch
         if: always()
         env:
-          SUMMARY: ${{ steps.gemini.outputs.summary }}
-          GEMINI_ERROR: ${{ steps.gemini.outputs.error }}
           OUTCOME: ${{ steps.gemini.outcome }}
         run: |
           mkdir -p /tmp/out
-          printf '%s\n' "$SUMMARY" > /tmp/out/summary.md
+          touch /tmp/out/summary.md
           printf '%s\n' "$OUTCOME" > /tmp/out/outcome.txt
-          [ -n "$GEMINI_ERROR" ] && printf '%s\n' "$GEMINI_ERROR" | head -c 4000 > /tmp/out/error.txt || true
           rm -rf .gemini gha-creds-*.json
           git add -A
           # --no-renames lists both sides of a move, so a protected file can't be renamed away.
