@@ -170,17 +170,36 @@ jobs:
           fetch-depth: 1
           token: ${{ secrets.AGENT_PUSH_TOKEN }}
 
+      # Gemini's patch may change these helpers. Run a copy taken from main
+      # before the patch is applied, so model-written code never sees the token.
+      - name: Keep a trusted copy of the helpers
+        run: |
+          mkdir -p /tmp/trusted
+          cp .github/scripts/gemini-worker.mjs .github/scripts/responder-gate.mjs /tmp/trusted/
+
       - uses: actions/download-artifact@v4
         with:
           name: gemini-worker-${{ github.run_id }}
           path: /tmp/out
 
+      - name: Check that Gemini still holds the issue
+        id: owner
+        run: |
+          LABELS=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels" --jq '.[].name')
+          if printf '%s\n' "$LABELS" | grep -qx 'agent:gemini'; then
+            echo "held=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "held=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Issue #${ISSUE_NUMBER} no longer carries agent:gemini, so nothing is published and no label changes. The patch stays in this run's artifact."
+          fi
+
       - name: Check the changed paths
         id: paths
-        run: node .github/scripts/gemini-worker.mjs check-paths /tmp/out/files.txt
+        if: steps.owner.outputs.held == 'true'
+        run: node /tmp/trusted/gemini-worker.mjs check-paths /tmp/out/files.txt
 
       - name: Report a run with nothing to publish
-        if: steps.paths.outputs.ok != 'true'
+        if: steps.owner.outputs.held == 'true' && steps.paths.outputs.ok != 'true'
         run: |
           {
             echo "**Gemini worker: nothing published**"
@@ -189,7 +208,7 @@ jobs:
               echo "Gemini changed no files (outcome: $(cat /tmp/out/outcome.txt))."
             else
               echo "The patch touched files the worker may never commit, so it was dropped:"
-              node .github/scripts/gemini-worker.mjs check-paths /tmp/out/files.txt | sed -n 's/^Refused: /- /p'
+              node /tmp/trusted/gemini-worker.mjs check-paths /tmp/out/files.txt | sed -n 's/^Refused: /- /p'
             fi
             echo
             echo "Gemini's last message and any error are in the run: ${RUN_URL}"
@@ -204,6 +223,7 @@ jobs:
 
       - name: Commit and push the branch
         id: push
+        if: steps.owner.outputs.held == 'true'
         run: |
           BRANCH="gemini/issue-${ISSUE_NUMBER}-${GITHUB_RUN_NUMBER}"
           git config user.name "Gemini worker"
@@ -219,16 +239,17 @@ jobs:
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
 
       - name: Open the draft PR and hand back to Claude
+        if: steps.owner.outputs.held == 'true'
         env:
           BRANCH: ${{ steps.push.outputs.branch }}
         run: |
           TITLE="Gemini worker: $(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}" --jq .title)"
           SUMMARY_FILE=/tmp/out/summary.md FILES_FILE=/tmp/out/files.txt \
-            node .github/scripts/gemini-worker.mjs pr-body > /tmp/pr.md
+            node /tmp/trusted/gemini-worker.mjs pr-body > /tmp/pr.md
           PR=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" \
             -f title="$TITLE" -f head="$BRANCH" -f base=main -F draft=true -F body=@/tmp/pr.md --jq .number)
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" -f 'labels[]=needs-review' > /dev/null
-          BRANCH="$BRANCH" node .github/scripts/gemini-worker.mjs handoff > /tmp/handoff.md
+          BRANCH="$BRANCH" node /tmp/trusted/gemini-worker.mjs handoff > /tmp/handoff.md
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@/tmp/handoff.md > /dev/null
           gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels/agent:gemini" > /dev/null || true
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels" -f 'labels[]=agent:claude' > /dev/null
