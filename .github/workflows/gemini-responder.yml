@@ -109,7 +109,7 @@ jobs:
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           gemini_cli_version: '0.39.1'
-          gemini_model: ${{ vars.GEMINI_MODEL || 'gemini-2.5-pro' }}
+          gemini_model: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
           github_issue_number: ${{ github.event.issue.number }}
           settings: |-
             {
