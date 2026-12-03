@@ -70,8 +70,8 @@ test('the memory figure moves data + i by whole elements and marks one past the 
 test('the string figure contrasts a bounded copy with strcpy past the end of the buffer', async ({ page }) => {
   await page.goto('/c#learn/c-strings-records@1/c-string-copy')
   const figure = page.locator('[data-study-figure="string"]')
-  await figure.getByLabel('Text', { exact: true }).selectOption({ label: '"station"' })
+  await figure.locator('select[data-key="text"]').selectOption({ label: '"station"' })
   await expect(figure.locator('.study-readout')).toContainText('cut to "sta": 7 ≥ 4 tells the caller')
-  await figure.getByLabel('Copy with').selectOption({ index: 1 })
+  await figure.locator('select[data-key="mode"]').selectOption({ index: 1 })
   await expect(figure.locator('.study-readout')).toContainText('4 chars land past the end of buf')
 })
