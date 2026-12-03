@@ -23,7 +23,9 @@ export function checkTrigger({ target, actor, body }) {
     return { ok: false, reason: 'ignoring automated responder reply' }
   }
   const trimmed = text.trimStart()
-  const prefix = new RegExp('^' + normalizedTarget + ':(?:\\s*([\\s\\S]*))$', 'i')
+  // Require line-start `Claude:` or `Gemini:` (never `@claude` / `@gemini`, which
+  // notify unrelated third-party GitHub accounts on a public repository).
+  const prefix = new RegExp('^' + normalizedTarget + ':(?:\\s+([\\s\\S]*)|$)', 'i')
   const match = trimmed.match(prefix)
   if (!match) {
     return { ok: false, reason: 'missing line-start ' + normalizedTarget + ': trigger' }
@@ -121,6 +123,7 @@ export function sanitizeReply(text, { agent, nextHop = 1, answerFor = '' }) {
   const cleaned = String(text ?? '')
     .trim()
     .replace(/@(codex|claude|gemini)\b/gi, 'at-$1')
+    .replace(/^(\s*)(claude|gemini):/i, '$1$2 —')
   const body = cleaned || 'No response text was produced. Check the workflow run log for details.'
   // No marker on the empty-reply fallback: the question stays open for the sweep.
   const marker = cleaned && String(agent).toLowerCase() === 'claude' && /^\d+$/.test(String(answerFor))
