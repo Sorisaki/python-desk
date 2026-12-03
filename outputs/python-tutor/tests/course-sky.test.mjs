@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { roadmapCourses } from '../public/roadmap-graph.mjs'
 import { readCourseView } from '../public/roadmap.mjs'
 import { courseStars } from '../public/roadmap-stars.mjs'
-import { SKY, treeLayout, placeLabels, courseSkyPage } from '../public/roadmap-course-sky.mjs'
+import { SKY, treeLayout, placeLabels, labelBox, courseSkyPage } from '../public/roadmap-course-sky.mjs'
 
 const memory = () => {
   const map = new Map()
@@ -27,19 +27,13 @@ for (const descriptor of courses) {
       assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 9, a.id + ' and ' + b.id + ' overlap')
     }
     const placed = placeLabels(layout.labels)
-    const box = label => {
-      const wide = Math.max(...label.lines.map(line => line.length)) * 6.9
-      const left = label.anchor === 'start' ? label.x : label.anchor === 'end' ? label.x - wide : label.x - wide / 2
-      return [left, label.y - 12, left + wide, label.y + (label.lines.length - 1) * 15 + 3]
-    }
     for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
-      const [a, b] = [box(placed[i]), box(placed[j])]
+      const [a, b] = [labelBox(placed[i]), labelBox(placed[j])]
       assert.ok(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1], placed[i].text + ' overlaps ' + placed[j].text)
     }
     for (const label of placed) {
-      const wide = Math.max(...label.lines.map(line => line.length)) * 6.9
-      const left = label.anchor === 'start' ? label.x : label.anchor === 'end' ? label.x - wide : label.x - wide / 2
-      assert.ok(left >= 0 && left + wide <= SKY.width + 1, label.text + ' leaves the frame')
+      const [left, top, right] = labelBox(label)
+      assert.ok(left >= 0 && right <= SKY.width + 1 && top >= 0, label.text + ' leaves the frame')
     }
   })
 }
@@ -62,6 +56,6 @@ test('the page offers one link per star in the picture and in the list, and read
   assert.deepEqual([...storage.map], before)
   assert.equal((html.match(/class="csky-star"/g) ?? []).length, stars.length)
   for (const star of stars) assert.ok(html.includes('href="#roadmap/sky/python/' + star.id + '"'), star.id)
-  assert.match(html, new RegExp("0 of " + stars.length + " stars lit"))
+  assert.match(html, new RegExp("<b>0</b> of " + stars.length + " stars lit"))
   assert.match(html, /href="#roadmap\/map\/python">Whole sky/)
 })
