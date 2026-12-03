@@ -13,7 +13,7 @@ import {
   sanitizeReply
 } from '../../../.github/scripts/responder-gate.mjs'
 
-test('checkTrigger accepts allowlisted actors with line-start Claude: or Gemini: triggers', () => {
+test('checkTrigger accepts allowlisted actors with line-start Claude: or Gemini: prefixes', () => {
   assert.ok(ALLOWED_ACTORS.has('Sorisaki'))
   assert.ok(ALLOWED_ACTORS.has('chatgpt-codex-connector[bot]'))
   const one = checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Claude: Does this match math-discrete.mjs?' })
@@ -22,12 +22,13 @@ test('checkTrigger accepts allowlisted actors with line-start Claude: or Gemini:
   assert.deepEqual(two, { ok: true, nextHop: 1, question: 'Check layout parity.' })
 })
 
-test('checkTrigger rejects @-mentions (avoiding third-party pings), untrusted actors, and mid-comment triggers', () => {
-  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: '@claude hi' }).ok, false)
-  assert.equal(checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: '@gemini hi' }).ok, false)
+test('checkTrigger rejects untrusted actors, mid-comment prefixes, at-mentions, and partial prefixes', () => {
   assert.equal(checkTrigger({ target: 'claude', actor: 'random-user', body: 'Claude: hi' }).ok, false)
   assert.equal(checkTrigger({ target: 'claude', actor: 'github-actions[bot]', body: 'Claude: hi' }).ok, false)
   assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Quoted `Claude:` inside text' }).ok, false)
+  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Claudette: hi' }).ok, false)
+  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: '@claude hi' }).ok, false)
+  assert.equal(checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: '@gemini hi' }).ok, false)
   assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Claude:no-space' }).ok, false)
   assert.equal(checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: 'Claude: wrong target' }).ok, false)
 })
@@ -97,4 +98,16 @@ test('sanitizeReply defangs raw @-mentions and leading responder prefixes and ap
   assert.ok(out.includes(REPLY_MARKER))
   assert.ok(out.includes('<!-- query-hop 1/2 -->'))
   assert.ok(out.includes('_Agent: Gemini (Tier 1 live responder · read-only)_'))
+})
+
+test('sanitizeReply marks Claude replies with the sweep answer marker, and only Claude replies', () => {
+  const claude = sanitizeReply('Answer', { agent: 'Claude', nextHop: 1, answerFor: '7371224762' })
+  assert.ok(claude.startsWith('<!-- claude-answer 7371224762 -->\n'))
+  const gemini = sanitizeReply('Answer', { agent: 'Gemini', nextHop: 1, answerFor: '7371224762' })
+  assert.doesNotMatch(gemini, /claude-answer/)
+  const noId = sanitizeReply('Answer', { agent: 'Claude', nextHop: 1, answerFor: 'x' })
+  assert.doesNotMatch(noId, /claude-answer/)
+  const empty = sanitizeReply('  ', { agent: 'Claude', nextHop: 1, answerFor: '7371224762' })
+  assert.doesNotMatch(empty, /claude-answer/)
+  assert.match(empty, /No response text was produced/)
 })

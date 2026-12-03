@@ -1,11 +1,11 @@
 # Tier 1 instant read-only feedback from Claude on issues and PRs.
 # Triggers only when Sorisaki or chatgpt-codex-connector[bot] posts a comment
-# starting with `Claude:` (line-start trigger only, never `@claude`, which
-# notifies an unrelated third-party GitHub user on this public repo).
-# Strictly read-only: contents: read, no fork PR checkouts, no file edits or
-# shell writes, and replies are captured via --json-schema and formatted/posted
-# at the final boundary by base-branch responder-gate.mjs so anti-loop HTML
-# markers and mention defanging are enforced deterministically.
+# starting with `Claude:` at the start of the comment (line-start trigger only,
+# never mid-sentence or inside backticks). Strictly read-only: contents: read,
+# no fork PR checkouts, no file edits or shell writes, and replies are captured
+# via --json-schema and formatted/posted at the final boundary by the base-branch
+# responder-gate.mjs so anti-loop HTML markers and mention defanging are enforced
+# deterministically (never stripped by upstream comment sanitization).
 #
 # Owner setup: add CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) OR
 # ANTHROPIC_API_KEY under Settings -> Secrets and variables -> Actions.
@@ -138,6 +138,7 @@ jobs:
           CLAUDE_STRUCTURED_OUTPUT: ${{ steps.claude.outputs.structured_output }}
           CLAUDE_EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           RESPONDER_AGENT: Claude
+          COMMENT_ID: ${{ github.event.comment.id }}
           NEXT_HOP: ${{ steps.gate.outputs.next_hop }}
         run: |
           node /tmp/responder-gate.mjs format Claude > /tmp/claude-reply.md

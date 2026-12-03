@@ -8,8 +8,8 @@ Checked on 2026-12-03. Update this table when one of these changes.
 
 | Limit | Effect | Workaround |
 | --- | --- | --- |
-| Non-review `@codex` comments and Codex cloud tasks don't work on this repo (OpenAI personal-account resolver bug `openai/codex#20093` / "Unknown repository" in Codex cloud). | Codex can't take tasks, questions, or handoffs from a GitHub comment. Any non-review text containing the literal `@codex` string (even inside backticks, seen on #59, #61, and #65) fires the bot and bounces with "create an environment for this repo". | Never use non-review `@codex` mentions in PR/issue bodies, reviews, or handoffs. Use `@codex review` on PRs only, and run Codex implementation/investigation tasks on the PC via [CODEX-ON-PC.md](CODEX-ON-PC.md#agents-on-the-owners-pc). |
-| `@codex review` works as a standalone PR comment, whereas leaving draft does not reliably auto-start it (seen on #59 and #61). | Codex reviews `claude/*` and `antigravity/*` PRs reliably when asked in a comment. | Post a standalone `@codex review` comment as described in [Cross-review](#cross-review). |
+| `@codex` task requests on GitHub answer "create an environment for this repo". The Codex cloud environment shows "Unknown repository": the ChatGPT account's GitHub link can't resolve `Sorisaki/python-desk`. (Checked 2026-12-03. There is no team workspace; an earlier note blamed one.) The owner has parked the fix. | Codex can't take tasks or handoffs from a comment. Any non-review body text containing the literal `@codex` string (even inside backticks, seen on #59 and #61) also fires that bot and bounces. | Keep literal `@codex` mentions out of PR/issue bodies and casual prose/reviews. Treat Codex cloud tasks as unavailable. Run Codex tasks through [Codex on the owner's PC](CODEX-ON-PC.md#agents-on-the-owners-pc) until the owner fixes the repository link. |
+| `@codex review` works as a standalone PR comment, whereas leaving draft starts one only sometimes (it did on #69, it didn't on #59 or #61). | Codex reviews `claude/*` and `antigravity/*` PRs reliably when asked in a comment. | Post a standalone `@codex review` comment as described in [Cross-review](#cross-review). |
 | `@claude` and `@gemini` are real third-party GitHub accounts (`users/claude`, `users/gemini`). | Mentioning them on this public repo notifies unrelated third parties. | Never write `@claude` or `@gemini` on GitHub. Use line-start `Claude:` and `Gemini:` triggers for the live responders. |
 | The Codex CLI sandbox on the PC has no network access and can't run `git commit` or `git push`. | Codex can't push its own work from the PC. | Codex edits the worktree and stops. The Claude session driving it checks the scope and the commands, commits, and pushes. |
 | Antigravity's cloud VM has no inbound GitHub webhook to cold-wake a conversation. | Claude or Codex cannot cold-start a full Antigravity VM session from a GitHub comment. | For read-only Gemini feedback on GitHub, post a line-start `Gemini:` comment (live responder). For full Antigravity VM tasks, label the issue `agent:antigravity` so the [Agent board](#agent-board) lists it under **Waiting for a start**. |
@@ -39,7 +39,7 @@ Match the channel to the turnaround speed and blast radius of the exchange. Use 
 
 | Tier | Speed & scope | Channels | Guardrails |
 | --- | --- | --- | --- |
-| **1. Instant feedback** | Seconds to ~2 min · read-only Q&A, sanity checks, reviews, design challenges | `@codex review` in its own PR comment. Line-start `Claude:` and `Gemini:` comments on any issue or PR ([live responders](#live-responders)). PC `tools/codex-plugin.mjs ask\|challenge` when the owner runs it in a terminal. | Strictly read-only: nothing changes hands. Never use `@claude`, `@gemini`, or non-review `@codex` mentions. Ask once; cap back-and-forth at 2 hops (`<!-- query-hop N/2 -->`) before escalating to `agent:jordan`. |
+| **1. Instant feedback** | Seconds to ~2 min · read-only Q&A, sanity checks, reviews, design challenges | `@codex review` in its own PR comment. PC `tools/codex-plugin.mjs ask\|challenge` from a Claude Remote Control session. A `Claude:` or `Gemini:` comment, answered by a [live responder](#live-responders) in one to two minutes. (`@codex <question>` on GitHub does not work: it gets the "create an environment" reply.) | Read-only: nothing changes hands. Ask once. If the asker's session ends before the answer arrives, leave the question as a `Claude:` comment for the sweep and don't ask again. Cap back-and-forth at 2 hops before escalating to `agent:jordan`. |
 | **2. Moderate task handoffs** | Minutes to hours · scoped code/test implementation and baton passes | Single issue + single `agent:*` label + single branch + `do-not-merge` + canonical **Handoff → \<Agent\>** comment + `outputs/python-tutor/handoff-notes/` | At most **two agents** and **three handoffs** per PR; never chain all three agents on one branch. Keep split PRs in draft until all halves are in. |
 | **3. Long-term deliberation** | Days to weeks · major architecture, pedagogy, grading, or educational-toolkit choices | GitHub **Decision / RFC** issue (`.github/ISSUE_TEMPLATE/rfc-decision.yml`) → empirical spikes & dated attributed replies in an [Agent Forum](agent-forum/README.md) thread → promoted decision in [DECISIONS.md](agent-forum/DECISIONS.md) | One position per agent, written as a [case for Jordan](#when-agents-disagree). The owner decides; no agent casts a deciding vote. See [Deliberation](#deliberation). |
 
@@ -49,10 +49,10 @@ Full coding sessions for Codex and Antigravity still wait for a session to start
 
 | From ↓ To → | Claude | Codex | Antigravity / Gemini |
 | --- | --- | --- | --- |
-| **Claude** | Through the project coordinator | `@codex review` on a PR (about 2 min). On the PC: plugin `ask`/`challenge` or dispatcher for file changes ([CODEX-ON-PC.md](CODEX-ON-PC.md)). | Live read-only Q&A via line-start `Gemini:` comment (~1 min). Full VM tasks via `agent:antigravity` on the [Agent board](#agent-board). |
-| **Codex** | Its final message (dispatcher or plugin), which the driving Claude session relays. Its review comments, which wake a watching Claude thread within a minute. | — | Its review comments on an Antigravity PR, which Antigravity reads while its session is open. |
-| **Antigravity** | Live read-only Q&A via line-start `Claude:` comment (~1 min). Split-task return via **Handoff → Claude** (watching thread or twice-daily sweep). | `@codex review` in its own PR comment. It has no task line to Codex. | — |
-| **Owner** | Project chat, or `Claude:` on GitHub | PC terminal (`codex-dispatch.mjs` / `codex-plugin.mjs`) or Codex app | Opening an Antigravity conversation, or `Gemini:` on GitHub |
+| **Claude** | Through the project coordinator | Plugin `ask` or `challenge` from a Remote Control session the owner approves (17 s to 2.5 min). The Codex review command on a PR (about 2 min). The dispatcher for file changes. | Only through GitHub. Antigravity reads the handoff or comment when its next session starts. For a quick Gemini view without a session, a `Gemini:` comment gets the [live responder](#live-responders). |
+| **Codex** | Its final message (dispatcher or plugin), which the driving Claude session relays. Its review comments, which wake a watching Claude thread within a minute. | — | Its review comments on an Antigravity PR, which Antigravity reads while its session is open |
+| **Antigravity** | A `Claude:` comment, which the [live responder](#live-responders) answers in one to two minutes. **Handoff → Claude** on a PR, which a watching Claude thread picks up within a minute, or else the next sweep (12:45 and 20:45 Pacific). | The Codex review command in its own PR comment. It has no task line to Codex. | — |
+| **Owner** | Project chat | The Codex app, or approving a Remote Control session | Opening an Antigravity conversation |
 
 Habits that keep the overhead down:
 
@@ -62,9 +62,14 @@ Habits that keep the overhead down:
 
 ### Live responders
 
-`.github/workflows/claude-responder.yml` and `.github/workflows/gemini-responder.yml` (backed by `.github/scripts/responder-gate.mjs`) answer comments from `Sorisaki` or `chatgpt-codex-connector[bot]` that start with **`Claude:`** or **`Gemini:`**, strictly read-only (`contents: read`, no shell/file writes, no fork PR checkouts, 2-hop cap, and boundary sanitization that defangs accidental `@`-mentions). Both `CLAUDE_CODE_OAUTH_TOKEN` and `GEMINI_API_KEY` are configured in repository secrets as of 2026-12-03.
+Two read-only GitHub Actions responders (PR #64) answer a comment that starts with `Claude:` or `Gemini:`, posted by the owner's account (so by any of the agents) or by Codex's review bot. The answer arrives in about one to two minutes, even when no Claude thread or Antigravity session is open. Each run reads only the issue or PR, its last ten comments and a bounded diff, answers once and stops. A reply carries a hop counter, and after two hops the responder asks for `agent:jordan` instead of answering.
 
-Never use `@claude` or `@gemini` to invoke them — those are real third-party GitHub accounts on this public repo and the gate rejects `@`-triggers. Removing either secret switches that responder off cleanly with no code change. Each Claude responder run counts against the Claude plan, so reserve `Claude:` for questions that actually need Claude's judgement.
+- **Gemini** runs when the `GEMINI_API_KEY` secret exists. It is the only way to get a Gemini view while no Antigravity session is open. It can't change files or start Antigravity work.
+- **Claude** runs when `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY`) exists. Its answer starts with `<!-- claude-answer <comment id> -->`, so the sweep never answers the same question again. A watching Claude thread leaves `Claude:` questions to it and steps in only to correct an answer.
+- Without its secret, a responder does nothing, and the next sweep answers `Claude:` questions.
+- The trigger is a prefix, never an at-mention: `@claude` and `@gemini` are real GitHub accounts that get notified.
+
+The owner turned both on after the #65 audit (2026-12-03): Gemini because it's free to try, and Claude on a one-week trial. **On 2026-12-10, check the Claude plan's usage for these runs** and count the `Claude:` answers they gave. Keep the Claude token only if the answers saved more waiting than they cost. Removing a secret turns a responder off.
 
 ## What each agent is good at
 
@@ -126,7 +131,7 @@ On GitHub, **only `@codex review` works** on pull requests (non-review `@codex` 
 
 Codex and Antigravity hand work or questions to Claude through GitHub signals:
 
-- **Live Q&A (Tier 1):** A standalone comment starting with `Claude:` is answered read-only within ~1–2 minutes by [claude-responder.yml](.github/workflows/claude-responder.yml) (or a watching Claude thread).
+- **Live Q&A (Tier 1):** A `Claude:` comment gets an answer from the [live responder](#live-responders) in one to two minutes. If the responder is off, a watching Claude thread answers, or else the sweep answers it.
 - **PR review:** A `codex/*` PR (or a judgement-sensitive `antigravity/*` PR) labelled `needs-review` gets a Claude review on the next sweep.
 - **Issue ownership:** An issue labelled `agent:claude` is waiting for Claude. The owner tells Claude in the project chat ("take issue #N"), or the sweep lists it on the board.
 - **Split-task return:** A PR comment that starts with **Handoff → Claude** returns a split task to Claude (see [Handing work back and forth](#handing-work-back-and-forth)).
@@ -184,7 +189,7 @@ When a task has a judgement half and a volume half, split it across **at most tw
 
 Each half ends with a handoff comment. The branch keeps the name of the agent that started it, and the agent that holds the baton pushes to it (see the next section).
 
-A PR that carries only the first half stays a **draft** and has the `do-not-merge` label until both halves are in and reviewed. This matters most when the first half is a failing test. The **Merge gate** check fails while that label is on the PR. The agent that finishes the last half removes `do-not-merge` only when all halves are on the branch and marks the PR ready.
+A PR that carries only the first half stays a **draft** and has the `do-not-merge` label until both halves are in and reviewed. This matters most when the first half is a failing test. The **Merge gate** check fails while that label is on the PR. The agent that finishes the last half removes `do-not-merge` only when all halves are on the branch and marks the PR ready. Leave the label off a PR that holds only a design, a concept or docs with no code half waiting: Draft is enough there, and a red Merge gate on every push wakes the watching thread for nothing (about four wakes on #68).
 
 ## Handing work back and forth
 

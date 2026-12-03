@@ -115,8 +115,9 @@ test('keyboard search reaches Algorithms and the cost of work, a lesson, and Bac
   await expect(page.locator('#atlas-results a').first()).toContainText('Algorithms and the cost of work')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#roadmap\/python\/python-algorithms-unit$/)
-  const summary = page.locator('summary:focus')
-  await expect(summary).toContainText('Algorithms and the cost of work')
+  const unitTitle = page.locator('#journey-unit-title')
+  await expect(unitTitle).toBeFocused()
+  await expect(unitTitle).toContainText('Algorithms and the cost of work')
   const unitURL = page.url()
 
   await page.keyboard.press('Tab')
@@ -129,7 +130,8 @@ test('keyboard search reaches Algorithms and the cost of work, a lesson, and Bac
 
   await page.goBack()
   await expect(page).toHaveURL(unitURL)
-  await expect(page.locator('summary:focus')).toContainText('Algorithms and the cost of work')
+  await expect(page.locator('#journey-unit-title')).toBeFocused()
+  await expect(page.locator('#journey-unit-title')).toContainText('Algorithms and the cost of work')
 })
 
 test('Fit and the zoom buttons are named and keep the map usable', async ({ page }) => {

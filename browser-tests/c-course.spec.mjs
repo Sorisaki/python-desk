@@ -38,8 +38,10 @@ for (const [lesson, [line, right, hint]] of Object.entries(lessons)) {
 
 test('the course menu offers C, and the roadmap shows C as a course rather than a planned area', async ({ page }) => {
   await page.goto('/c#learn')
-  await expect(page.locator('#desk-course')).toHaveValue('/c#learn')
+  await expect(page.locator('#course-name')).toHaveText('C')
   await expect(page.locator('#active-course')).toHaveText('Studying C')
+  await page.locator('#course-button').click()
+  await expect(page.locator('#course-menu a[aria-current]')).toHaveAttribute('href', '/c#learn')
   await page.goto('/c#roadmap')
   await expect(page.getByRole('main')).not.toContainText('Planned area: C')
 })

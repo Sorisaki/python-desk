@@ -50,8 +50,8 @@ test('feedback case: sample runs unscored, repair passes, draft survives reload,
   await expect(editor).toHaveValue(repaired)
   await expect(grade.locator('time')).toHaveAttribute('datetime', missAt)
 
-  await page.getByRole('link', { name: 'Progress', exact: true }).click()
-  await expect(heading('Progress')).toBeVisible()
+  await page.goto('/#progress')
+  await expect(heading('Results and evidence')).toBeVisible()
   const skill = main.locator('details.skill-card').filter({ hasText: 'Build and test small functions' })
   await skill.locator('summary').first().click()
   const attempts = skill.locator('ul.evidence')
@@ -80,8 +80,8 @@ test('independent grade is saved once, its review time survives reload, and the 
   await button('Submit check').click()
   await expect(page.locator('#announcement').getByText(/^This draft is already graded\./)).toBeVisible()
 
-  await page.getByRole('link', { name: 'Progress', exact: true }).click()
-  await expect(heading('Progress')).toBeVisible()
+  await page.goto('/#progress')
+  await expect(heading('Results and evidence')).toBeVisible()
   const skill = main.locator('details.skill-card').filter({ hasText: 'Expressions & variables' })
   await skill.locator('summary').first().click()
   const attempts = skill.locator('ul.evidence')
