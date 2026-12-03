@@ -9,6 +9,7 @@
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/roadmap.css">
+  <link rel="stylesheet" href="/journey.css">
   <script type="module" src="/app.mjs"></script>
 </head>
 <body>
@@ -16,25 +17,16 @@
   <div class="shell">
     <aside class="rail">
       <a class="brand" href="#today"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>Python Desk</span></a>
-      <form class="rail-group course-picker" id="course-picker">
-        <label class="rail-label" for="desk-course">Course</label>
-        <p class="course-current" id="active-course"></p>
-        <div class="course-field">
-          <select id="desk-course" aria-describedby="course-instruction">
-            <optgroup label="Programming"><option value="/#learn">Python</option><option value="/cpp#learn">C++</option><option value="/c#learn">C</option></optgroup>
-            <optgroup label="Maths">
-              <option value="/math#learn/math-unit-linear@1">Linear Algebra</option>
-              <option value="/math#learn/math-unit-calculus@1">Numerical Calculus</option>
-              <option value="/math#learn/math-unit-discrete@1">Discrete Mathematics</option>
-            </optgroup>
-            <optgroup label="Science">
-              <option value="/physics#learn">Physics</option>
-            </optgroup>
-          </select>
-          <button type="submit" aria-label="Open course">Open</button>
-        </div>
-        <p id="course-instruction" class="visually-hidden">Choose a course, then select Open.</p>
-      </form>
+      <div class="rail-group course-switch" id="course-switch">
+        <p class="rail-label" id="course-label">Studying</p>
+        <p class="visually-hidden" id="active-course"></p>
+        <button type="button" class="course-button" id="course-button" aria-expanded="false" aria-controls="course-menu" aria-labelledby="course-label course-name course-count">
+          <span class="course-button-ring" id="course-ring" aria-hidden="true"></span>
+          <span class="course-button-text"><b id="course-name">Python</b><small id="course-count"></small></span>
+          <span class="course-chevron" aria-hidden="true"></span>
+        </button>
+        <nav class="course-menu" id="course-menu" aria-label="Choose a course" hidden></nav>
+      </div>
       <div class="theme-setting"><label for="desk-theme">Theme</label><select id="desk-theme">
         <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
       </select></div>
@@ -46,8 +38,7 @@
           <a href="#textbook" data-nav="textbook" hidden><span aria-hidden="true">▥</span>Textbook</a>
           <a href="#practice" data-nav="practice"><span aria-hidden="true">{ }</span>Practice</a>
           <a href="#applications" data-nav="applications" hidden><span aria-hidden="true">↔</span>Math applications</a>
-          <a href="#roadmap" data-nav="roadmap"><span aria-hidden="true">⋮</span>Roadmap</a>
-          <a href="#progress" data-nav="progress"><span aria-hidden="true">▤</span>Progress</a>
+          <a href="#roadmap" data-nav="roadmap"><span aria-hidden="true">✦</span>Journey</a>
         </nav>
       </div>
       <div class="rail-bottom"><span class="local-dot" aria-hidden="true"></span> Saved on this browser</div>

@@ -1,13 +1,12 @@
 import { projectsForUnit, projectURL } from './python-projects.mjs'
-import { tracks } from './tracks.mjs'
 import { createLearnStore } from './learn-model.mjs'
 import { contentKey, lessonLink, quizLink } from './course.mjs'
-import { keyOfEvent } from './model.mjs'
 import { studies, studyShelf } from './field-studies.mjs'
 import { applicationReadiness, mathPracticeURL, MATH_PREFIX, PYTHON_PREFIX, strands } from './math-model.mjs'
-import { courseArt } from './course-art.mjs'
 import { createAtlas } from './roadmap-atlas.mjs'
-import { roadmapCourses, unitProgress } from './roadmap-graph.mjs'
+import { atlasGraph, atlasProgress, roadmapCourses } from './roadmap-graph.mjs'
+import { blockState, courseGlyph, courseRing, currentStation, firstMoments, journeyStations, logbookEntries, nearestGoal, routeMap, routeStops,
+  skyPreview, stateMark, stateName, stationLabel, weekDays, weekTally } from './journey.mjs'
 
 export function roadmapEvidence(course, units, events, results) {
   const tried = new Set(events.filter(event => event.action === 'response' && event.grade).map(event => event.item))
@@ -72,37 +71,163 @@ export function readCourseView(descriptor, storage) {
   return { ...descriptor, evidence, activeUnit, destination, next, nextHref, draftAtNext, resumeHref: destination && path + destination }
 }
 
+// Where the rail's course switcher sends each course, and the tallies it shows beside it.
+export const courseEntry = id => ({ python: '/#learn', cpp: '/cpp#learn', c: '/c#learn', physics: '/physics#learn' })[id] ??
+  '/math#learn/math-unit-' + id + '@1'
+
+export function courseTallies(storage) {
+  return roadmapCourses().map(descriptor => {
+    const { evidence } = readCourseView(descriptor, storage)
+    const sum = key => evidence.reduce((total, row) => total + row[key], 0)
+    return { id: descriptor.id, title: descriptor.title, path: descriptor.path, href: courseEntry(descriptor.id),
+      tried: sum('tried'), total: sum('total'), correct: sum('correct') }
+  })
+}
+
 export function createRoadmap({ main, heading, escape, storage }) {
   const atlas = createAtlas({ main, escape })
   const courses = roadmapCourses()
-  const openUnits = new Map()
+  const openStation = new Map()
   const link = (href, text, css = '') => '<a class="' + css + '" href="' + escape(href) + '">' + escape(text) + '</a>'
-  const bar = (value, total, label) =>
-    '<progress value="' + value + '" max="' + Math.max(1, total) + '" aria-label="' + escape(label) + '"></progress>'
-  function connections() {
+  // The three cross-course applications, once, in compact form: two readiness pips each.
+  function bridges() {
     const mathResults = createLearnStore(storage, MATH_PREFIX).results()
     const events = prefix => JSON.parse(storage.getItem(prefix + 'events') ?? '[]')
     return strands.map(strand => {
       const proof = applicationReadiness(strand, mathResults, events(MATH_PREFIX), events(PYTHON_PREFIX))
       const count = Number(Boolean(proof.math)) + Number(Boolean(proof.python))
-      const gate = (label, need, evidence, href, lesson) => '<li><span>' + (evidence ? '✓ Verified' : '○ Check needed') +
-        '</span><strong>' + label + '</strong><p>' + escape(need) + '</p>' +
-        '<div class="actions">' + link(lesson, 'Study the lesson') +
-        (href ? link(href, evidence ? 'View result' : 'Open check') : '') + '</div></li>'
-      const mathLink = proof.math ? '/math' + quizLink({ id: proof.math.quiz, version: proof.math.version }, encodeURIComponent(proof.math.id)) :
-        proof.nextMath && '/math' + quizLink(proof.nextMath)
-      const pythonLink = proof.python ? (proof.pythonSource === 'python' ? '/' : '/math') + '#practice/' +
-        keyOfEvent(proof.python) + '/' + encodeURIComponent(proof.python.id) :
-        proof.nextPython && mathPracticeURL(proof.nextPython)
-      const math = tracks.math.course.objectiveFor(strand.mathObjective)
-      const python = tracks.python.course.objectiveFor(strand.pythonObjectives[0])
-      return '<section class="card roadmap-bridge"><h3>' + escape(strand.application.title) + '</h3><p><strong>' +
-        (proof.ready ? 'Ready to start' : count + ' of 2 prerequisites verified') + '</strong></p>' +
-        bar(count, 2, 'Verified prerequisites for ' + strand.application.title) + '<ul>' +
-        gate(strand.title, strand.mathNeeds, proof.math, mathLink, '/math' + lessonLink(math.chapter, math.block)) +
-        gate('Python', strand.pythonNeeds, proof.python, pythonLink, '/' + lessonLink(python.chapter, python.block)) + '</ul>' +
-        link(mathPracticeURL(strand.application), proof.ready ? 'Open fresh application' : 'See readiness and guided practice', proof.ready ? 'button primary' : 'button') + '</section>'
+      const pip = (label, done) => '<span class="bridge-pip"' + (done ? ' data-done' : '') + '><i aria-hidden="true"></i>' + escape(label) +
+        '<span class="visually-hidden">' + (done ? ' verified' : ' check needed') + '</span></span>'
+      return '<li class="journey-bridge"' + (proof.ready ? ' data-ready' : '') + '><div><strong>' + escape(strand.application.title) + '</strong>' +
+        '<p class="bridge-gates">' + pip('Python', proof.python) + pip(strand.title, proof.math) +
+        '<span class="bridge-count">' + (proof.ready ? 'Ready' : count + ' of 2') + '</span></p></div>' +
+        link(mathPracticeURL(strand.application), proof.ready ? 'Open application' : 'See readiness', proof.ready ? 'button primary' : '') + '</li>'
     }).join('')
+  }
+  function journey(view, courseView) {
+    const { id, title, path, prefix, evidence, units, destination, next, nextHref, draftAtNext } = view
+    const stations = journeyStations(evidence)
+    const unitWord = evidence.length === 1 ? 'chapter' : 'unit'
+    const current = currentStation(stations, next)
+    const selected = stations.find(station => station.id === openStation.get(id)) ?? current
+    const store = createLearnStore(storage, prefix)
+    const checkpoints = store.checkpoints()
+    const total = evidence.reduce((sum, row) => sum + row.total, 0)
+    const tried = evidence.reduce((sum, row) => sum + row.tried, 0)
+    const correct = evidence.reduce((sum, row) => sum + row.correct, 0)
+    const completed = stations.filter(station => station.complete).length
+    const now = Date.now()
+    // Study days and this week's firsts come from every course, since a week of study can span several.
+    const prefixes = [...new Set(courses.map(course => course.prefix))]
+    const stores = prefixes.map(key => createLearnStore(storage, key))
+    const stamps = stores.flatMap(other => [...other.checkpoints(), ...other.results()].map(event => event.at))
+      .concat(prefixes.flatMap(key => JSON.parse(storage.getItem(key + 'events') ?? '[]').map(event => event.at)))
+    const days = weekDays(stamps, now)
+    const week = weekTally(stores.map(other => firstMoments(other.checkpoints())), now)
+    const studied = days.filter(Boolean).length
+    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    const goal = nearestGoal(current, unitWord)
+    const sameBlock = destination && next?.href === destination
+    const plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's')
+    const summary = !total ? 'Lessons for this course will appear here as they are added.' :
+      !tried ? 'Begin with ' + (current?.title ?? title) + '. Every checkpoint you try lights part of its ring.' :
+        completed === stations.length ? 'Every ' + unitWord + ' is complete. Revisit any result below.' :
+          (stations.length > 1 ? completed + ' of ' + plural(stations.length, unitWord) + ' complete. ' : plural(total - tried, 'checkpoint') + ' left to try. ') +
+          (current && stations.length > 1 ? 'You are working on ' + current.title + '.' : '')
+    const pips = current ? current.blocks.map(block => {
+      const state = blockState(block)
+      const nextOne = next?.checkpoint && block.block.checkpoint === next.checkpoint
+      return '<i data-state="' + state + '"' + (nextOne ? ' data-next' : '') + '></i>'
+    }).join('') : ''
+    const nextCard = next ? '<p class="journey-kicker">Next step</p><h2 id="journey-next-title">' + escape(next.title) + '</h2>' +
+      '<p class="journey-next-where">' + escape(next.reason) + '</p>' +
+      (current?.total ? '<div class="journey-pips" role="img" aria-label="' + escape(current.title + ': ' + current.tried + ' of ' + current.total + ' checkpoints tried') + '">' + pips + '</div>' : '') +
+      (goal ? '<p class="journey-goal">' + (goal.count ? '<b>' + escape(goal.text.split(' to ')[0]) + '</b> to ' + escape(goal.text.split(' to ').slice(1).join(' to ')) : escape(goal.text)) + '</p>' : '') +
+      '<div class="actions">' + link(nextHref, draftAtNext ? 'Resume checkpoint' : next.label, 'button primary') +
+      (destination && !sameBlock ? link(path + destination, 'Resume lesson', 'button') : '') + '</div>' :
+      '<p class="journey-kicker">Next step</p><h2 id="journey-next-title">' + (total ? 'Every checkpoint and quiz tried' : 'Nothing to study yet') + '</h2>' +
+      '<p class="journey-next-where">' + (total ? 'Revisit a result, or choose a project, application or field study below.' : 'Course units will appear here as lessons are added.') + '</p>' +
+      '<div class="actions">' + link(path + '#progress', 'Review results', 'button primary') + (destination ? link(path + destination, 'Resume lesson', 'button') : '') + '</div>'
+    const hero = '<header class="page-head journey-hero"><div class="journey-hero-main"><div class="journey-ring-wrap">' +
+      courseRing(stations, escape, title + ': ' + tried + ' of ' + total + ' checkpoints tried, ' + correct + ' verified correct') +
+      '<p class="journey-ring-count" aria-hidden="true"><b>' + tried + '</b><span>of ' + total + ' tried</span></p></div>' +
+      '<div class="journey-intro"><p class="journey-kicker">Journey · ' + escape(title) + '</p><h1 id="roadmap-course-title" tabindex="-1">Journey</h1>' +
+      '<p class="journey-summary">' + escape(summary) + '</p>' +
+      '<div class="journey-week"><span class="journey-days" role="img" aria-label="' + escape('Studied on ' + plural(studied, 'day') + ' this week' +
+        (studied ? ': ' + dayNames.filter((_, index) => days[index]).join(', ') : '')) + '">' +
+        days.map((on, index) => '<i' + (on ? ' data-on' : '') + (index === (new Date(now).getDay() + 6) % 7 ? ' data-today' : '') + '></i>').join('') + '</span>' +
+        '<span>This week: <strong>' + plural(week.tried, 'checkpoint') + ' tried</strong> · <strong>' + week.correct + ' verified</strong></span></div></div></div>' +
+      '<section class="journey-next" aria-labelledby="journey-next-title">' + nextCard + '</section></header>'
+    const views = courses.map(course => courseView(course.id))
+    const constellations = '<section class="journey-courses" aria-labelledby="journey-courses-title"><div class="journey-row-head"><div>' +
+      '<p class="journey-kicker">Your constellations</p><h2 id="journey-courses-title">Choose a course</h2></div>' +
+      link('#roadmap/map/' + id, 'Open the full map ↗', 'journey-map-link') + '</div><ul role="list">' + views.map(other => {
+        const otherStations = journeyStations(other.evidence)
+        const count = other.evidence.reduce((sum, row) => sum + row.tried, 0)
+        const all = other.evidence.reduce((sum, row) => sum + row.total, 0)
+        const verified = other.evidence.reduce((sum, row) => sum + row.correct, 0)
+        return '<li><a href="#roadmap/' + escape(other.id) + '"' + (other.id === id ? ' aria-current="page"' : '') + ' data-course-card="' + escape(other.id) + '">' +
+          courseGlyph(other.id, routeStops(otherStations).slice(0, 12)) + '<strong>' + escape(other.title) + '</strong><span>' + count + ' of ' + all + ' tried' +
+          (verified ? ' · ' + verified + ' verified' : '') + '</span></a></li>'
+      }).join('') + '</ul></section>'
+    const stationHref = station => '#roadmap/' + id + '/' + station.id
+    // A one-stop course draws its checkpoints along the route; each opens its lesson.
+    const stops = routeStops(stations)
+    const stopWord = stops === stations ? unitWord : 'checkpoint'
+    const stopHere = stops === stations ? current : stops.find(stop => next?.checkpoint && stop.block.block.checkpoint === next.checkpoint)
+    const stopHref = stop => stop.block ? path + lessonLink(stop.chapters[0].chapter, stop.block.block) : stationHref(stop)
+    const quiz = (form, result, label) => form ? '<li class="journey-quiz">' + link(path + quizLink(form, result ? encodeURIComponent(result.id) : undefined),
+      label + ': ' + form.title) + '<em>' + (result?.kind === 'first' ? 'First score ' + result.score + ' of ' + result.total : result ? 'Submitted' : 'Not taken') + '</em></li>' : ''
+    const detail = selected ? '<div class="journey-unit" id="journey-unit" data-station="' + escape(selected.id) + '"><div class="journey-unit-head">' +
+      '<h3 id="journey-unit-title" tabindex="-1">' + escape(selected.title) + '</h3><span>' + escape(stationLabel(selected)) + ' · ' + selected.correct + ' verified</span></div>' +
+      '<div class="journey-chapters">' + selected.chapters.map(({ chapter, blocks, submission }) => '<section>' + (chapter.title === selected.title ? '' : '<h4>' + escape(chapter.title) +
+        '<small>' + blocks.filter(block => block.tried).length + ' of ' + blocks.length + '</small></h4>') + '<ul role="list">' +
+        blocks.map(block => {
+          const state = blockState(block)
+          const nextOne = next?.checkpoint && block.block.checkpoint === next.checkpoint
+          return '<li data-state="' + state + '"' + (nextOne ? ' data-next' : '') + '><span class="journey-mark" aria-hidden="true">' + stateMark[state] + '</span>' +
+            link(path + lessonLink(chapter, block.block), block.block.objective) + '<em>' + (nextOne ? 'Next · ' : '') + stateName[state] + '</em></li>'
+        }).join('') + quiz(chapter.quiz, submission, 'Chapter quiz') + '</ul></section>').join('') + '</div>' +
+      (selected.row.unit.quiz && (unitWord === 'unit' || selected === stations.at(-1)) ? '<ul class="journey-unit-extra" role="list">' + quiz(selected.row.unit.quiz, selected.row.submission, 'Unit quiz') + '</ul>' : '') +
+      (id === 'python' && unitWord === 'unit' ? projectsForUnit(selected.id).map(([key, plan]) => '<p class="journey-project">Project · ' +
+        link(path + projectURL(key), plan.title) + '</p>').join('') : '') + '</div>' : ''
+    const route = '<section class="journey-route-card" aria-labelledby="roadmap-units"><div class="journey-row-head"><div><p class="journey-kicker">' +
+      escape(title) + ' route</p><h2 id="roadmap-units">' + (stops.length === 1 ? 'One ' + stopWord : stops.length + ' ' + stopWord + 's, in order') + '</h2></div>' +
+      '<p class="journey-legend"><span data-state="open">Not tried</span><span data-state="tried">Tried</span><span data-state="correct">Verified correct</span><span data-state="here">Next step</span></p></div>' +
+      (stops.length ? routeMap(stops, { current: stopHere, selected: stops === stations ? selected : null, href: stopHref, escape, unitWord: stopWord }) +
+        routeMap(stops, { current: stopHere, selected: stops === stations ? selected : null, href: stopHref, escape, unitWord: stopWord, vertical: true }) : '') + detail + '</section>'
+    const log = logbookEntries(view, checkpoints, store.results())
+    const firstScores = store.results().filter(result => result.kind === 'first').length
+    const logbook = '<section class="journey-card journey-logbook" aria-labelledby="journey-log-title"><p class="journey-kicker">Logbook</p>' +
+      '<h2 id="journey-log-title">What you’ve shown</h2><dl class="journey-tally">' +
+      [[correct, 'verified correct'], [tried, 'checkpoints tried'], [completed, unitWord + 's complete'], [firstScores, 'first quiz scores']]
+        .map(([value, label]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('') + '</dl>' +
+      (log.length ? '<ol class="journey-log" role="list">' + log.map(entry => '<li data-kind="' + entry.kind + '"><span class="journey-mark" aria-hidden="true">' +
+        (entry.kind === 'correct' ? '★' : entry.kind === 'quiz' ? '✦' : '◆') + '</span><span>' + link(entry.href, entry.title) + '<small>' + escape(entry.detail) +
+        '</small></span><time datetime="' + escape(entry.at) + '">' + escape(when(entry.at, now)) + '</time></li>').join('') + '</ol>' :
+        '<p class="journey-empty">Your first checkpoint answer will appear here.</p>') +
+      '<p class="journey-more">' + link(path + '#progress', 'All results, skill evidence and settings →') + '</p></section>'
+    const bridgeCard = '<section class="journey-card journey-bridges" aria-labelledby="roadmap-unlocks"><p class="journey-kicker">Bridges</p>' +
+      '<h2 id="roadmap-unlocks" tabindex="-1">Put two subjects to work</h2><p class="journey-empty">Each application opens once one Maths check and one Python check are verified.</p>' +
+      '<ul role="list">' + bridges() + '</ul></section>'
+    const graph = atlasGraph(courses)
+    const nodeProgress = new Map(graph.nodes.map(node => [node.id, atlasProgress(courseView(node.courseId ?? node.id)?.evidence ?? [], node)]))
+    const sky = '<section class="journey-sky" aria-labelledby="journey-sky-title">' + skyPreview(graph, nodeProgress, id) +
+      '<div><p class="journey-kicker">The whole sky</p><h2 id="journey-sky-title">See how every course connects</h2>' +
+      '<p>The Knowledge constellation shows every course, its featured units and the planned areas ahead. Courses you have started glow.</p>' +
+      '<div class="actions">' + link('#roadmap/map/' + id, 'Open the map', 'button') + link('#roadmap/index/' + id, 'Index', 'button') + '</div></div></section>'
+    const shelf = studyShelf(studies.filter(study => study.lessons.some(lesson => units.some(unit => unit.members.includes(lesson[2])))), '', path)
+    main.innerHTML = '<div class="journey" data-course="' + escape(id) + '">' + hero + constellations + route +
+      '<div class="journey-lower">' + logbook + bridgeCard + '</div>' + shelf + sky + '</div>'
+  }
+  function when(at, now) {
+    const time = Date.parse(at)
+    if (!Number.isFinite(time)) return ''
+    const start = new Date(now).setHours(0, 0, 0, 0)
+    if (time >= start) return 'Today'
+    if (time >= start - 864e5) return 'Yesterday'
+    if (time >= start - 6 * 864e5) return new Date(time).toLocaleDateString(undefined, { weekday: 'short' })
+    return new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
   }
   function render(key, fallback, detail, located) {
     const cached = new Map()
@@ -114,70 +239,16 @@ export function createRoadmap({ main, heading, escape, storage }) {
       cached.set(id, view)
       return view
     }
-    const current = courseView(key)
+    // A bare #roadmap opens the Journey for the course being studied; #roadmap/<course>[/<unit>] opens that course's Journey.
+    const current = courseView(key || fallback) ?? (!key ? courseView(courses[0].id) : undefined)
     if (!current) return atlas.render({ mode: key === 'index' || (key === 'system' && detail === 'algorithms') ? key : 'map', key: detail,
-      fallback, located, courses, courseView, readiness: connections() })
-    const { id, title, path, units, evidence, activeUnit, destination, next, nextHref, draftAtNext } = current
-    const open = openUnits.get(id) ?? new Set()
-    if (units.some(unit => unit.id === detail)) open.add(detail)
-    openUnits.set(id, open)
-    const total = evidence.reduce((sum, row) => sum + row.total, 0)
-    const tried = evidence.reduce((sum, row) => sum + row.tried, 0)
-    const correct = evidence.reduce((sum, row) => sum + row.correct, 0)
-    const sameBlock = destination && next?.href === destination
-    const pythonProjects = id === 'python'
-    const verified = correct === 1 ? '1 verified correct answer' : correct + ' checkpoints with verified correct answers'
-    const quiz = (form, result, label) => form ? link(path + quizLink(form, result ? encodeURIComponent(result.id) : undefined),
-      result?.kind === 'first' ? label + ' · ' + result.score + '/' + result.total : result ? label + ' · Current form submitted' : label) : ''
-    main.innerHTML = heading('Roadmap', 'Explore the course sequence and see where your work leads.') +
-      '<nav class="roadmap-courses" aria-label="Roadmap course"><a class="roadmap-back" href="#roadmap/map/' + id + '">← Constellation</a>' +
-      courses.map(({ id: key, title: name }) =>
-        '<a href="#roadmap/' + key + '"' + (id === key ? ' aria-current="page"' : '') + '>' + escape(name) + '</a>').join('') + '</nav>' +
-      '<div class="roadmap-map" data-course="' + id + '"><div class="roadmap-masthead">' +
-      '<section class="roadmap-overview" aria-labelledby="roadmap-course-title"><div><h2 id="roadmap-course-title" tabindex="-1">' + escape(title) + '</h2>' +
-        '<p class="roadmap-evidence"><strong>' + tried + ' of ' + total + ' checkpoints tried</strong></p>' + bar(tried, total, title + ' checkpoints tried') +
-        '<p class="small muted">' + verified + '</p>' + link('#roadmap/' + id + '/unlocks', 'View cross-course unlocks') +
-        '</div>' + (units[0] ? courseArt(next?.unit.id ?? units[0].id) : '') + '</section>' +
-      '<section class="roadmap-next" aria-label="Roadmap next step">' +
-      (next ? '<p class="kicker">Next step in course order</p><h2>' + escape(next.title) + '</h2><p>' + escape(next.reason) + '</p>' +
-        '<div class="actions">' + link(nextHref, draftAtNext ? 'Resume checkpoint' : next.label, 'button primary') +
-        (destination && !sameBlock ? link(path + destination, 'Resume lesson') : '') + '</div>' :
-        (total ? '<h2>Course checkpoints and quizzes attempted</h2><p>Revisit a result or choose a project, application, or visual investigation.</p>' :
-          '<h2>No lesson sequence yet</h2><p>Course units will appear here as lessons are added.</p>') +
-        '<div class="actions">' + link(path + '#progress', 'Review results', 'button primary') +
-        (destination ? link(path + destination, 'Resume lesson') : '') + '</div>') + '</section></div>' +
-      '<div class="roadmap-layout"><section aria-labelledby="roadmap-units"><h2 id="roadmap-units">Course units</h2><ol class="roadmap-trail" role="list">' +
-      evidence.map((row, index) => {
-        const { unit, chapters, total, tried, correct, submission } = row
-        const complete = unitProgress(row) === 'complete'
-        return '<li><details class="roadmap-unit" data-unit="' + escape(unit.id) + '"' + (open.has(unit.id) ? ' open' : '') +
-        (unit === next?.unit ? ' data-next' : '') + (complete ? ' data-complete' : '') + '><summary>' +
-        '<span class="roadmap-unit-position" aria-label="Unit ' + (index + 1) + '">' + (index + 1) + '</span>' +
-        courseArt(unit.id) + '<span class="roadmap-unit-copy"><strong>' + escape(unit.title) + '</strong>' +
-        '<span class="roadmap-unit-chapters">' + escape(chapters.map(({ chapter }) => chapter.title).filter(name => name !== unit.title).join(' · ')) + '</span>' +
-        '<small>' + tried + '/' + total + ' tried · ' + correct + ' correct' +
-        (complete ? ' <span class="roadmap-marker">✓ Sequence complete</span>' : unit === next?.unit ?
-          ' <span class="roadmap-marker">Next step</span>' : unit === activeUnit ? ' <span class="roadmap-marker">Last visited</span>' : '') + '</small></span>' +
-        '<span class="roadmap-chevron" aria-hidden="true"></span></summary><div class="roadmap-unit-detail">' +
-        bar(tried, total, unit.title + ' checkpoints tried') +
-        chapters.map(({ chapter, blocks, submission }) => '<section><h3>' + escape(chapter.title) + '</h3><ul>' +
-          blocks.map(({ block, tried, correct }) => '<li>' + link(path + lessonLink(chapter, block), block.objective) +
-            '<span>' + (correct ? 'Verified correct' : tried ? 'Tried' : 'Available') + '</span></li>').join('') +
-        '</ul>' + quiz(chapter.quiz, submission, 'Chapter quiz') + '</section>').join('') +
-        quiz(unit.quiz, submission, 'Unit quiz') +
-        (pythonProjects ? projectsForUnit(unit.id).map(([key, plan]) => '<div class="roadmap-project-link">' +
-          link(path + projectURL(key), plan.title) + '</div>').join('') : '') + '</div></details></li>'
-      }).join('') +
-      '</ol><p class="small muted">A unit sequence is complete once every checkpoint has been tried and the current form of every listed quiz has been submitted. Correct answers and first quiz scores appear separately.</p></section>' +
-      '<section class="roadmap-connections"><h2 id="roadmap-unlocks" tabindex="-1">Cross-course unlocks</h2><p>Fresh applications use a Maths result and independent Python evidence.</p>' +
-      connections() + '</section></div></div>' +
-      studyShelf(studies.filter(study => study.lessons.some(lesson => units.some(unit => unit.members.includes(lesson[2])))), '', path)
-    main.querySelector('.roadmap-courses').setAttribute('data-selected', id)
-    main.querySelectorAll('.roadmap-unit').forEach(unit => unit.addEventListener('toggle', () => {
-      if (unit.open) open.add(unit.dataset.unit)
-      else open.delete(unit.dataset.unit)
-    }))
+      fallback, located, courses, courseView })
+    const stations = journeyStations(current.evidence)
+    // An address naming a unit (or a chapter, for one-unit courses) opens it. A unit address on a one-unit course opens its first chapter.
+    if (detail && stations.some(station => station.id === detail)) openStation.set(current.id, detail)
+    else if (detail && detail !== 'unlocks' && current.units.some(unit => unit.id === detail)) openStation.delete(current.id)
+    else if (!detail) openStation.delete(current.id)
+    journey(current, courseView)
   }
   return { render, dispose: atlas.dispose }
 }
-

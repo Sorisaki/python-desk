@@ -1,5 +1,7 @@
 import { createProjectUI } from './project-ui.mjs'
-import { createRoadmap } from './roadmap.mjs'
+import { courseTallies, createRoadmap } from './roadmap.mjs'
+import { miniRing } from './journey.mjs'
+import { atlasGraph, roadmapCourses } from './roadmap-graph.mjs'
 import { createFieldUI } from './field-ui.mjs'
 import { courseArt } from './course-art.mjs'
 import { bindStudyFigures } from './study-figures.mjs'
@@ -46,8 +48,9 @@ const dialog = document.querySelector('dialog')
 const live = document.querySelector('#announcement')
 const runner = createRunner(subject)
 const codeLanguage = mathematics || physics ? 'Python' : language
-const coursePicker = document.querySelector('#course-picker')
-const courseSelect = document.querySelector('#desk-course')
+const courseButton = document.querySelector('#course-button')
+const courseMenu = document.querySelector('#course-menu')
+const courseFamily = new Map(atlasGraph(roadmapCourses()).nodes.map(node => [node.id, node.family]))
 const studyLinks = document.querySelectorAll('[data-nav]')
 document.querySelector('#study-label').textContent = language + ' study'
 const textbookNav = document.querySelector('[data-nav="textbook"]')
@@ -173,7 +176,7 @@ function render() {
   }
   const textbookPage = page === 'math-book' || (page === 'math-reading' && bookChapter(mathStrand, next.detail))
   const view = textbookPage ? 'textbook' : (['quiz', 'math-reading', 'field-study', 'project'].includes(page) ||
-    (page === 'textbook' && subject === 'python')) ? 'learn' : page
+    (page === 'textbook' && subject === 'python')) ? 'learn' : page === 'progress' ? 'roadmap' : page
   studyLinks.forEach(link => {
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
@@ -185,7 +188,7 @@ function render() {
   const courseName = mathematics ? mathStrand.title : language
   if (mathematics && ui().mathCourse !== mathStrand.id) updateUI({ mathCourse: mathStrand.id })
   if (mathematics) textbookNav.href = mathBookURL(mathStrand)
-  courseSelect.value = mathematics ? '/math#learn/math-unit-' + mathStrand.id + '@1' : compiled ? '/' + subject + '#learn' : physics ? '/physics#learn' : '/#learn'
+  renderCourseSwitch(mathematics ? mathStrand.id : subject)
   document.querySelector('#active-course').textContent = 'Studying ' + courseName
   document.querySelector('#study-label').textContent = courseName + ' study'
   const title = main.querySelector('.page-head h1')?.textContent
@@ -404,7 +407,7 @@ function renderPractice(task, events, attempt, mathOrigin) {
     main.innerHTML = heading(task.title, language + ' · Saved attempt') +
       `<section class="card evidence-attempt" aria-label="Dated evidence">
         ${gradeFeedback(archived, true)}
-        <div class="actions spaced">${linkTo(task, 'Open current draft', 'button')} <a href="#progress">Back to Progress</a></div>
+        <div class="actions spaced">${linkTo(task, 'Open current draft', 'button')} <a href="#progress">Back to results</a></div>
       </section>`
     return
   }
@@ -670,9 +673,11 @@ function eventRow(event) {
     ${event.category ? ' · ' + escape(errorNames[event.category] ?? event.category) : ''}</span></li>`
 }
 
+const journeyTrail = '<p class="eyebrow"><a href="#roadmap">← Journey</a></p>'
+
 function renderProgress() {
   if (mathematics) {
-    main.innerHTML = heading('Progress', 'Mathematics readiness and practice') + mathUI.progress() + learn.progressMarkup() +
+    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', journeyTrail) + mathUI.progress() + learn.progressMarkup() +
       `<details class="card settings"><summary>Mathematics local data</summary>
         <p class="spaced">Export or reset Mathematics lessons, checks, and coding drafts on this browser.</p>
         <div class="actions spaced"><a class="button" data-action="export" href="${exportUrl ?? '#progress'}" download="math-desk-progress.json">Export JSON</a>
@@ -688,7 +693,7 @@ function renderProgress() {
     const task = latest?.outcome === 'pass' && findTask(keyOfEvent(latest))
     return task ? [{ task, latest }] : []
   })
-  main.innerHTML = heading('Progress', `Evidence from the past ${config.windowDays} days · ${language}`) + `
+  main.innerHTML = heading('Results and evidence', `Evidence from the past ${config.windowDays} days · ${language}`, journeyTrail) + `
     <section class="card capability-card" aria-labelledby="capabilities-title"><h2 id="capabilities-title">Demonstrated capabilities</h2>
       ${mastered.length ? `<ul class="evidence capability-list">${mastered.map(({ task, latest }) =>
         `<li><span class="tag check">Verified</span> <strong>${attemptLink(task, latest, task.title)}</strong><span class="evidence-meta">${escape(labels[latest.activity])} · ${escape(latest.evidence)} · ${escape(date.format(new Date(latest.at)))}</span></li>`).join('')}</ul>` :
@@ -1141,8 +1146,13 @@ function focusRoute(oldURL) {
       const star = main.querySelector('[data-node="algorithms"]:not([hidden])')
       if (star) { star.focus(); return }
     }
-    const unit = [...main.querySelectorAll('[data-unit]')].find(element => element.dataset.unit === detail)
-    if (unit) unit.querySelector('summary').focus()
+    const unit = main.querySelector('#journey-unit')
+    if (unit && detail && detail !== 'unlocks') {
+      // A unit (or chapter) address opens it under the route; bring its checkpoints into view.
+      const title = unit.querySelector('#journey-unit-title')
+      title.focus({ preventScroll: true })
+      unit.scrollIntoView({ block: 'start' })
+    }
     else if (detail === 'unlocks') main.querySelector('#roadmap-unlocks')?.focus()
     else if (detail && main.querySelector('#atlas-selected')) main.querySelector('#atlas-selected').focus()
     else {
@@ -1206,11 +1216,56 @@ addEventListener('storage', event => {
   }
 })
 
-coursePicker.addEventListener('submit', event => {
-  event.preventDefault()
-  const destination = new URL(courseSelect.value, location.origin)
-  if (destination.href === location.href) main.querySelector('h1')?.focus()
-  else location.assign(destination.href)
+// The rail's course switcher: one button naming the course with its progress ring, opening a grouped list of
+// every course with its own ring and count. The counts come from the same records as Journey.
+function renderCourseSwitch(currentId) {
+  const tallies = courseTallies(localStorage)
+  const current = tallies.find(entry => entry.id === currentId) ?? tallies[0]
+  document.querySelector('#course-ring').innerHTML = miniRing(current.tried, current.total, current.correct, courseFamily.get(current.id))
+  document.querySelector('#course-name').textContent = current.title
+  document.querySelector('#course-count').textContent = current.tried + ' of ' + current.total + ' tried'
+  const groups = [['Programming', ['python', 'cpp', 'c']], ['Maths', ['linear', 'calculus', 'discrete']], ['Science', ['physics']]]
+  const listed = new Set(groups.flatMap(([, ids]) => ids))
+  const extra = tallies.filter(entry => !listed.has(entry.id)).map(entry => entry.id)
+  courseMenu.innerHTML = [...groups, ...(extra.length ? [['More', extra]] : [])].map(([group, ids]) => {
+    const entries = ids.map(id => tallies.find(entry => entry.id === id)).filter(Boolean)
+    return entries.length ? '<p>' + group + '</p><ul role="list">' + entries.map(entry => '<li><a href="' + escape(entry.href) + '"' +
+      (entry.id === current.id ? ' aria-current="true"' : '') + '>' + miniRing(entry.tried, entry.total, entry.correct, courseFamily.get(entry.id)) +
+      '<span>' + escape(entry.title) + '</span><small>' + entry.tried + '/' + entry.total + '<span class="visually-hidden"> checkpoints tried</span></small></a></li>').join('') + '</ul>' : ''
+  }).join('')
+}
+
+function setCourseMenu(open, focus) {
+  courseMenu.hidden = !open
+  courseButton.setAttribute('aria-expanded', String(open))
+  if (open && focus) (courseMenu.querySelector('[aria-current]') ?? courseMenu.querySelector('a'))?.focus()
+}
+
+courseButton.addEventListener('click', () => setCourseMenu(courseMenu.hidden, false))
+courseButton.addEventListener('keydown', event => {
+  if (event.key === 'ArrowDown') { event.preventDefault(); setCourseMenu(true, true) }
+})
+courseMenu.addEventListener('keydown', event => {
+  const links = [...courseMenu.querySelectorAll('a')]
+  const index = links.indexOf(document.activeElement)
+  if (event.key === 'Escape') { setCourseMenu(false); courseButton.focus() }
+  else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    links[(index + (event.key === 'ArrowDown' ? 1 : links.length - 1)) % links.length]?.focus()
+  }
+})
+courseMenu.addEventListener('click', event => {
+  const link = event.target.closest('a')
+  if (!link) return
+  const destination = new URL(link.getAttribute('href'), location.origin)
+  setCourseMenu(false)
+  if (destination.href === location.href) { event.preventDefault(); main.querySelector('h1')?.focus() }
+})
+document.addEventListener('click', event => {
+  if (!courseMenu.hidden && !event.target.closest('#course-switch')) setCourseMenu(false)
+})
+document.addEventListener('focusin', event => {
+  if (!courseMenu.hidden && !event.target.closest('#course-switch')) setCourseMenu(false)
 })
 
 render()
