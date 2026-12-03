@@ -960,7 +960,7 @@ const bitwiseChapter = {
     {
       id: 'masks', title: 'Test, set, clear and flip with a mask',
       prose: [
-        'A mask is a number whose 1s mark the places you care about. 1 << k marks bit k alone, and (1 << w) − 1 is a run of w ones at the bottom. Each operator below changes only the marked places, which is why one number can hold many independent flags.',
+        'A mask is a number whose 1s mark the places you care about. 1 << k marks bit k alone, and (1 << w) − 1 is a run of w ones at the bottom. Setting, clearing and flipping change only the marked places, which is why one number can hold many independent flags. Testing with & keeps only the marked places in its result, so it reads a flag without changing flags, as long as the result is not assigned back.',
         'Unix file permissions are nine flags in three groups of three: read, write and execute for the owner, the group and everyone else. Written in octal, one digit per group, 0o754 is 111 101 100. The program shifts each group down to the bottom and masks it with 0b111, then tests each flag with & 4, & 2 and & 1.',
       ],
       table: { caption: 'Four uses of the mask 0110 on flags = 1010', columns: ['Goal', 'Expression', 'Result'],
