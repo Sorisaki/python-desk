@@ -15,6 +15,10 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, relative, extname } from 'node:path'
 import { resources } from '../catalog.mjs'
 
+const args = process.argv.slice(2)
+const schemaOnly = args.includes('--schema-only')
+const onlyPresent = args.includes('--only-present')
+
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const sources = join(root, 'sources')
 const errors = []
@@ -47,8 +51,14 @@ const walk = path => {
 
 const hashes = new Map()
 const rows = []
+let skippedMissing = 0
 for (const r of resources) {
   if (r.acquired === false) { rows.push([r.id, 'reference only', 0, 0]); continue }
+  if (schemaOnly) { rows.push([r.id, r.kind + ' (schema only)', 0, 0]); continue }
+  if (onlyPresent && !existsSync(join(sources, r.id))) {
+    skippedMissing++
+    continue
+  }
   let files = 0
   let bytes = 0
   for (const p of r.paths) {
@@ -90,7 +100,8 @@ for (const [id, kind, files, bytes] of rows.sort((a, b) => a[0].localeCompare(b[
   console.log(id.padEnd(width) + '  ' + String(files).padStart(5) + ' files  ' + (bytes / 1024 / 1024).toFixed(1).padStart(7) + ' MB  ' + kind)
 }
 console.log('\n' + acquired.length + ' acquired, ' + (resources.length - acquired.length) + ' reference only, ' +
-  (totalBytes / 1024 / 1024).toFixed(1) + ' MB in ' + hashes.size + ' distinct files')
+  (totalBytes / 1024 / 1024).toFixed(1) + ' MB in ' + hashes.size + ' distinct files' +
+  (skippedMissing ? ' (' + skippedMissing + ' not present locally, skipped via --only-present)' : ''))
 
 if (errors.length) {
   console.log('\nFAILED')

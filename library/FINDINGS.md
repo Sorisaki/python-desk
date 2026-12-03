@@ -248,3 +248,180 @@ and the untested VM acceptance checks.
 ## 18. Fresh reasoning without support is different from immediate success
 
 **Observation.** Retrieval can improve delayed retention relative to restudy. **Source.** [Roediger and Karpicke (2006)](https://pubmed.ncbi.nlm.nih.gov/16507066/). **Relevance.** Preserve first, cued and fresh delayed responses separately; already consistent with [learner studies](../agent-forum/studies/README.md). **Qualification.** Prose study, no imported effect estimate or new assessment rule. **Status.** consider.
+
+---
+
+# Reservoir expansion findings (2026-12-03)
+
+Twelve primary-sourced observations from the 2026-12-03 expansion pass (53 newly acquired resources across Maths, Statistics, Physics, C++, CS/Systems, Pedagogy/Assessment/PER, and Software Toolkits, plus empirical VM runtime probes). Every finding cites exact inspected files or empirical checks and names what remains open.
+
+## 19. Summarise skewed timings with median and IQR, not mean and single runs
+
+**Observation.** Both *Think Stats* (3e) and *Introduction to Modern Statistics* (2e) show why single measurements and arithmetic means mislead on right-skewed distributions with outliers—exactly the shape produced by browser/OS timings—while simultaneously cautioning (`foundations-errors.qmd`, line 449) that the sample median has higher sampling variability than the mean on symmetric data. Percentile-based summaries (median, interquartile range, 5th–95th percentile intervals, and explicit outlier inspection) make skewed spread legible without hiding tail behaviour.
+
+**Source.** Downey, *Think Stats 3e*, `sources/think-stats-3e/nb/chap02.ipynb`, `chap04.ipynb`, `chap05.ipynb`, `chap08.ipynb`; Çetinkaya-Rundel & Hardin, *Introduction to Modern Statistics 2e*, `sources/openintro-ims/foundations-errors.qmd` and `model-applications.qmd`.
+
+**Relevance.** Directly anchors the next planned Maths block (`math-measurement-spread`, currently the sole prerequisite gap blocking `performance` and `distributed` in `outputs/python-tutor/public/roadmap-prerequisites.mjs`). Exercises should pair a clean symmetric timing sample with a skewed/outlier timing sample so learners see *when* mean and median diverge and why one fast run cannot support a speedup claim.
+
+**Qualification.** Both textbooks teach statistics with pandas/NumPy or R/tidyverse rather than Python Desk's stdlib-only Pyodide harness; numerical code examples must be written in plain Python (`sorted`, slicing, `statistics` stdlib).
+
+**Status.** consider (ready for `math-measurement-spread` authoring).
+
+---
+
+## 20. Multiple-choice items work best for formative diagnosis, not summative proof
+
+**Observation.** In a first-year CS comparison of multiple-choice questions (MCQs) against short constructed-response questions (CRQs), McKenna concludes: "Well-designed MCQs can be very useful within the learning process by providing instant formative feedback. However, their role in summative assessments is problematic: most significantly because number right scoring overestimates student performance." The paper also notes empirical evidence that 3-option MCQs match or rival 4- and 5-option items while reducing author effort on weak distractors, and warns that test-bank MCQs frequently leak cues to the keyed answer. Independently, Lee, Kim & Jo (2025) show on CS subjects (Python, databases, ML) that implausible distractors are dismissed on sight and collapse diagnostic power; distractors must reflect genuine student misconceptions, a rule echoed in Carpentries Instructor Training (`02-practice-learning.md`, `18-preparation.md`).
+
+**Source.** McKenna (2018), `sources/mckenna-2018-mcq-vs-crq/paper.pdf` (§2.1 and Conclusion); Lee, Kim & Jo (2025), `sources/lee-2025-cs-distractors/paper.pdf` (Abstract, Fig. 1); Carpentries Instructor Training, `sources/carpentries-instructor-training/episodes/02-practice-learning.md` and `18-preparation.md`.
+
+**Relevance.** Validates Python Desk's separation of quick formative checks from independent coding/constructed-response mastery evidence, and gives a concrete audit checklist for existing quizzes: every distractor should name a specific misconception (not filler), and 3 tight misconception-grounded options beat 4 options padded with an obvious throwaway.
+
+**Qualification.** McKenna (2018) is a single-institution CS study; Lee et al. (2025) focuses on DPO-trained LLM distractor pipelines rather than human quiz writing. Haladyna et al. (2002) remains on the owner wishlist for full item-writing rules.
+
+**Status.** consider.
+
+---
+
+## 21. Sequence introductory programming skills explicitly: trace → syntax → read templates → write templates
+
+**Observation.** Xie et al. (2019) propose and test a four-skill incremental theory of CS1 instruction: (S1) reading semantics (tracing execution), (S2) writing semantics (syntax, explicitly contrasting "bad code" with "fixed code"), (S3) reading templates (recognising reusable patterns such as variable swap, digit processing, approximate float equality, and min/max), and (S4) writing code with templates. In their classroom experiment, explicit incremental instruction improved exercise completion rates and lowered error rates relative to business-as-usual teaching. The CC BY 4.0 curriculum archive provides concrete memory-table tracing tasks, syntax-repair tables, and a post-test scoring rubric.
+
+**Source.** Xie et al. (2019), `sources/xie-2019-theory-of-instruction/paper.pdf` (Abstract and §4.2, p. 222); `sources/xie-2018-cs1-curriculum-archive/learning_materials/` and `assessment/`.
+
+**Relevance.** Complements PRIMM (`sources/sentance-2019-primm/paper.pdf`, 493 students across 13 UK schools) for Python, C++, and the new C track (`c-values-arrays` and planned C ch. 2–3). Contrasting a single "bad code" snippet with its "fixed code" repair during S2 is an immediately usable authoring pattern for C pointer/format-specifier and C++ reference-mode blocks.
+
+**Qualification.** Xie et al.'s theory explicitly excludes open-ended debugging and inventing new templates, and was tested in a small university sample; Sentance et al. (2019) was a teacher-facilitated K–12 quasi-experiment where peer discussion played a central role absent in solo software unless elicited through written prompts.
+
+**Status.** consider.
+
+---
+
+## 22. Program comprehension spans 12 cells—tracing alone never reaches purpose
+
+**Observation.** The ITiCSE 2019 working group operationalises Schulte's Block Model into a 12-cell matrix crossing four scope levels (atoms, blocks, relations, macrostructure) with three dimensions (text surface, program execution, function/purpose). They distinguish *denotation* (identifying `i` as a variable and `+` as an operator on the text surface) from *connotation* (recognising the role of `i` in context), noting that tasks in the text-surface column cannot assess comprehension of execution or intent.
+
+**Source.** Izu, Schulte et al. (2019), `sources/izu-schulte-2019-comprehension/paper.pdf` (Block Model discussion of Text Surface vs Execution vs Function).
+
+**Relevance.** Extends Findings 1 and 6 into a reusable authoring grid for Practice and Learn checkpoints: a chapter whose items all sit in Text Surface (syntax) and Execution-Atom (single-line value tracing) leaves Execution-Relations (how a loop and conditional interact) and Function-Macrostructure ("what contract does this function enforce?") unassessed.
+
+**Qualification.** Taxonomic synthesis rather than a controlled experiment; use it as a coverage checklist for authored activities, not as a rigid ordering rule.
+
+**Status.** consider.
+
+---
+
+## 23. Subgoal-labeled worked examples cut withdrawal and failure rates, especially for at-risk novices
+
+**Observation.** Across a full CS1 course (expressions, selection, loops, arrays, functions), Margulieux, Morrison & Decker (2020) found that students given subgoal-labeled worked examples were roughly half as likely to withdraw and roughly half as likely to finish with a failing exam average (≤ 70%: 25%, `n = 30`, vs 44%, `n = 64` in control, p. 13), with the strongest benefits appearing among students with academic risk factors—even though mean exam scores across all completers did not differ statistically.
+
+**Source.** Margulieux, Morrison & Decker (2020), `sources/margulieux-2020-subgoals/paper.pdf` (pp. 12–14, Table 8–9, Limitations; CC BY 4.0).
+
+**Relevance.** Directly strengthens Finding 7: adding short, consistent subgoal labels ("1. Initialise accumulator", "2. Check boundary", "3. Update state") to worked examples in Python, C++, and C is cheap, zero-dependency, and testable in a focused A/B learner study—particularly for multi-step chapters (`loops`, `python-transform-records`, `python-stream-processing`, `c-values-arrays`).
+
+**Qualification.** Quasi-experimental design (students self-selected course sections) in Java CS1; average exam scores did not separate significantly. Treat subgoal labels in Python Desk as a testable trial rather than a guaranteed score boost.
+
+**Status.** trial.
+
+---
+
+## 24. Parsons problems and guidance fading bridge worked examples to blank-page coding
+
+**Observation.** Paas & van Merriënboer (2020) highlight three core Cognitive Load Theory effects—the *split-attention effect* (integrating mutually dependent sources in space and time lowers extraneous load), the *worked-example effect*, and the *guidance-fading effect* (gradually moving novices from full examples to partial completions to independent problems). The ITiCSE 2022 working-group systematic review (Ericson et al., 2022) documents how 2D Parsons problems, distractor blocks, faded Parsons problems, and adaptive Parsons scaffolding occupy that exact intermediate step with lower syntax load and faster completion time for comparable near-term learning.
+
+**Source.** Paas & van Merriënboer (2020), `sources/paas-2020-clt/paper.pdf` (pp. 395–396); Ericson et al. (2022), `sources/ericson-2022-parsons/paper.pdf` (Abstract, §1–§4, Fig. 12).
+
+**Relevance.** Two concrete implications: (1) keep state tables, annotations, and error cues visually integrated right beside code or graphs to avoid spatial split attention; (2) faded Parsons / line-ordering tasks remain a credible future Practice modality for the gap between worked examples and blank-editor coding, provided independent blank-page coding remains the mastery gate.
+
+**Qualification.** Paas & van Merriënboer (2020) is a 5-page broad psychological synthesis; Ericson et al. (2022) explicitly note that while completion-time efficiency is well-supported, long-term code-writing transfer evidence remains uneven.
+
+**Status.** trial (for faded Parsons); consider (for keeping traces spatially integrated with code).
+
+---
+
+## 25. Students overestimate how systematically they test—and derive tests from imagined code instead of specs
+
+**Observation.** Bijlsma et al. (2021) surveyed, tested (four exercises), and interviewed CS1 completers who had received no formal testing instruction. **79%** believed they tested systematically, yet their actual test suites missed obvious partitions and boundaries. Critically, "most students can only think of test cases based on programming code. Even if no code was provided (black-box testing), students try to come up with code to base their test cases on."
+
+**Source.** Bijlsma et al. (2021), `sources/bijlsma-2021-student-testing/paper.pdf` (Abstract and Discussion/Conclusion).
+
+**Relevance.** Now backed by the local full text behind `agent-forum/PEDAGOGY-EVIDENCE.md`. Directly explains why `python-testable-functions` (`py-test-boundary`) and project workspaces should ask learners to write equivalence partitions and boundary cases *from the specification before writing or reading code*, and then verify whether those cases catch a buggy mutant.
+
+**Qualification.** Exploratory study of students with zero prior testing instruction; identifies the misconception and overconfidence gap rather than proving a specific instructional remedy.
+
+**Status.** consider.
+
+---
+
+## 26. Passive physics demonstrations fail to improve conceptual explanations; prediction before observation works
+
+**Observation.** Reading the acquired full text of Crouch et al. (2004, Table I, p. 836) confirms the exact magnitude behind Finding 15: across seven mechanics demonstrations, students who passively observed (`Observe`, `N = 220`, 11 min) predicted outcomes slightly better than `No demo` (`N = 297`: 70% vs 61%, `p = 0.03`) but gave **no better conceptual explanations** (24% vs 22%, `p = 0.64`, `h = 0.05`). Requiring a written prediction first (`Predict`, `N = 179`, 13 min) lifted both outcomes (77%, `p < 0.001`) and explanations (30%, `p = 0.04`), and adding discussion (`Discuss`, `N = 158`, 21 min) reached 82% / 32%. At macro scale, Hake's 62-course survey (`N = 6,542`) found 48 interactive-engagement courses averaged normalized Force Concept Inventory gain `⟨g⟩ = 0.48 ± 0.14` versus `0.23 ± 0.04` for 14 traditional courses (`N = 2,084`).
+
+**Source.** Crouch et al. (2004), `sources/crouch-2004-demonstrations/paper.pdf` (Table I, p. 836); Hake (1998), `sources/hake-1998-interactive-engagement/paper.pdf` (§III and §VIII).
+
+**Relevance.** Strong quantitative justification for Python Desk's interactive-prediction design across all 10 Physics chapters: never let an animated physics visual play as a passive "watch this" demonstration—require a locked-in prediction before revealing the evolution, and score/prompt the physical explanation separately from the outcome.
+
+**Qualification.** Crouch et al. tested seven university mechanics demonstrations on near-identical follow-up tasks; Hake's survey is observational across self-reported courses, not a randomized experiment.
+
+**Status.** consider (reinforces current Physics visual-investigation policy).
+
+---
+
+## 27. Wave novices use a "Particle Pulses Mental Model"—target pulse speed and point-by-point superposition explicitly
+
+**Observation.** Wittmann, Steinberg & Redish (1999) found that introductory physics students hold a coherent but wrong "Particle Pulses Mental Model" of mechanical waves: treating a wave pulse like a thrown solid object whose speed increases when the hand flicks harder or faster ("smaller objects are more easily thrown faster → smaller pulses move faster"), and focusing only on the peak when two pulses meet instead of adding displacements point by point across the whole waveform.
+
+**Source.** Wittmann, Steinberg & Redish (1999), `sources/wittmann-1999-mechanical-waves/paper.pdf` (pp. 1–6 and mental-model summary table).
+
+**Relevance.** Gives exact diagnostic distractors and investigation probes for `physics-wave-travel` (distinguishing hand flick speed/amplitude from medium-determined wave speed) and `physics-wave-superpose` (requiring learners to sketch or predict *asymmetric* overlapping pulses point-by-point, not just symmetric peak addition).
+
+**Qualification.** University PER study predating interactive browser wave simulations; Rangkuti & Karam (2022) (currently 403-blocked on APS, in `OWNER-WISHLIST.md`) extends this to snapshot vs time-history graph confusion.
+
+**Status.** consider.
+
+---
+
+## 28. Evoked concept images override formal definitions in mathematics
+
+**Observation.** Tall & Vinner (1981) define a learner's *concept image* as the entire cognitive structure associated with a mathematical concept (mental pictures, examples, properties, processes), distinct from its *concept definition*. Even when learners can recite a formal definition, their evoked concept image (e.g., "a limit is never reached", "continuous means drawn without lifting the pencil") dominates reasoning and causes cognitive conflict on piecewise, constant, or degenerate edge cases.
+
+**Source.** Tall & Vinner (1981), `sources/tall-vinner-1981-concept-image/paper.pdf` (pp. 151–153 and Conclusion).
+
+**Relevance.** Directly applies to `math-linear`, `math-calculus`, and `math-discrete`: lessons should deliberately surface non-prototypical examples (singular/projection matrices with determinant 0, non-smooth corners where secants fail to agree, empty graphs/vacuously true implications) alongside prototypes so learners' concept images align with formal definitions rather than contradicting them.
+
+**Qualification.** Original empirical data focused on limits and continuity among university mathematics students; transfer to linear algebra and discrete mathematics is supported in later literature (Sierpinska 2000, Sfard 1991—both on `OWNER-WISHLIST.md`).
+
+**Status.** consider.
+
+---
+
+## 29. C++, networking, distributed systems, compilers, and Unix shell now have primary local references
+
+**Observation.** This pass closed six long-standing technical gaps recorded in `library/README.md` and `REPORT-2026-11-30-systems.md`: (1) *C++ Core Guidelines* for all 30 live C++ blocks (especially parameter modes `F.15`–`F.21` and container safety—note personal/internal-use licence, cite rule IDs rather than copying prose); (2) Peterson & Davie's *Computer Networks: A Systems Approach* (CC BY 4.0) for protocol layering beyond Beej's sockets; (3) Kleppmann's Cambridge *Distributed Systems Lecture Notes* (2025/26, CC BY-SA 4.0) covering two generals, logical/vector clocks, broadcast, replication, and consensus; (4) Nystrom's *Crafting Interpreters* (MIT C VM + CC BY-NC-ND 4.0 prose) and Siek's *Essentials of Compilation* (CC BY-NC-ND, Python-to-assembly passes); (5) Software Carpentry's *The Unix Shell* (CC BY 4.0) directly matching the prerequisite-ready `shell` roadmap area; and (6) Bootlin's Linux kernel training slides/labs (CC BY-SA 3.0) for Stage 6.
+
+**Source.** `sources/cpp-core-guidelines`, `sources/computer-networks-systems-approach`, `sources/kleppmann-distributed-systems`, `sources/crafting-interpreters`, `sources/essentials-of-compilation`, `sources/carpentries-shell-novice`, `sources/bootlin-linux-kernel`.
+
+**Relevance.** Eliminates the need to write C++, Shell, Networking, Distributed, or Compiler lessons from memory. Full coverage mapping across all 41 live chapters and 9 planned areas is recorded in [`research/python-desk-knowledge-coverage.md`](../research/python-desk-knowledge-coverage.md).
+
+**Qualification.** Commercial authorities (*CS:APP3e*, *A Tour of C++ 3e*, *DDIA*, *CLRS 4e*, *Patterson & Hennessy RISC-V*) remain reference-only in `OWNER-WISHLIST.md`. Several acquired texts carry NoDerivatives or personal-use terms—always check `catalog.mjs` before quoting or adapting.
+
+**Status.** no action beyond using these local sources in upcoming authoring passes.
+
+---
+
+## 30. Empirical runtime capabilities: bundled Clang already emits assembly/LLVM IR, Pyodide resolves NumPy/SciPy/SymPy, and `start.mjs` CSP constrains browser toolkits
+
+**Observation.** Direct inspection and VM probes established four concrete engineering facts that govern future educational-toolkit spikes:
+1. **Bundled YoWASP Clang (`outputs/python-tutor/runtime/cpp/clang/bundle.js`)** already emits readable WebAssembly text assembly (`-S -O1`) and LLVM IR (`-S -emit-llvm -O1`) offline with **zero additional runtime bytes**; its compiled target is `wasm32-unknown-wasip1` only (RISC-V and x86-64 backends are not built in).
+2. **Bundled Pyodide lockfile (`outputs/python-tutor/runtime/pyodide-lock.json`, Python 3.14.2, 357 entries)** resolves `numpy 2.4.6` (0 deps), `scipy 1.18.0` (depends: `numpy`), `sympy 1.14.0` (depends: `mpmath 1.4.1`, pure-Python wheels), `matplotlib 3.10.8`, `networkx 3.6.1`, and `pandas 3.0.2`. None of these wheels are currently bundled on disk (`runtime/` holds 14 MiB Pyodide + 100 MiB Clang/WASI). Neither `hypothesis` nor `z3-solver` is in the lockfile.
+3. **Strict app-origin CSP (`outputs/python-tutor/start.mjs`, lines 56–57)**: `appPolicy` sets `default-src 'none'; script-src 'self'; style-src 'self'` with no `font-src`, no `img-src`, no `media-src`, no `'unsafe-inline'` styles, and no `'wasm-unsafe-eval'`. Meanwhile `runnerPolicy` on the isolated runner origin already permits `'wasm-unsafe-eval'`, `worker-src 'self'`, and `connect-src 'self'`.
+4. **Toolkit licensing & accessibility patterns verified from acquired docs**: JSXGraph is dual-licensed **MIT or LGPL-3.0-or-later** (`sources/jsxgraph-docs/LICENSE.MIT`), removing LGPL bundling friction; SceneryStack (`sources/scenerystack-docs`, MIT) documents PhET's Parallel DOM (`pdomOrder`, explicit `aria-disabled` rather than toggling `focusable`) and interactive-description architecture as a reference pattern even without adopting the full TypeScript framework.
+
+**Source.** Direct VM probes of `outputs/python-tutor/runtime/cpp/clang/bundle.js`, `outputs/python-tutor/runtime/pyodide-lock.json`, and `outputs/python-tutor/start.mjs`, plus `sources/jsxgraph-docs`, `sources/scenerystack-docs`, `sources/katex-docs`, `sources/v86-docs`, `sources/brush-shell-docs`, `sources/ripes-riscv-sim`, `sources/hypothesis-docs`, `sources/z3-docs`, `sources/typst-docs`, and `sources/motion-canvas-docs`.
+
+**Relevance.** Any future browser WASM lab (Z3, v86, RISC-V emulator, Rust shell) should live behind the isolated runner origin rather than relaxing `appPolicy`. Any math-typesetting spike (KaTeX vs MathJax SVG) must explicitly account for `font-src` and inline `style` rules in `start.mjs`. And a Stage 1b/2 C-to-IR/assembly comparison view can be prototyped immediately with the *already-bundled* Clang binary. Full evaluation is in [`research/python-desk-educational-toolkit-catalogue.md`](../research/python-desk-educational-toolkit-catalogue.md).
+
+**Qualification.** Capability probes verify technical feasibility only—no app dependency was added, no CSP header was relaxed, and learner benefit for any toolkit candidate remains untested until a bounded Agent Forum spike.
+
+**Status.** consider (guides future toolkit spikes under `outputs/python-tutor/AGENTS.md` and `agent-forum/DECISIONS.md`).
+
