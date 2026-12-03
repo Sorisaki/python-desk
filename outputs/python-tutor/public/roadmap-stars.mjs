@@ -81,6 +81,6 @@ export function restingToShow(stars, limit = RESTING_SHOWN) {
 }
 
 export function skySummary(stars) {
-  const lit = stars.filter(star => star.level !== 'open').length
+  const lit = stars.filter(star => !['open', 'tried'].includes(star.level)).length
   return { lit, total: stars.length, resting: stars.filter(star => star.resting).length }
 }

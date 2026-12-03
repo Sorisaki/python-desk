@@ -72,6 +72,8 @@ test('course stars follow course order and link practice through task objectives
   const stars = courseStars([row], [pass(0)], [{ id: 'a', objective: 'b1' }], t0 + DAY)
   assert.deepEqual(stars.map(s => [s.id, s.level]), [['b1', 'practised'], ['b2', 'open']])
   assert.deepEqual(skySummary(stars), { lit: 1, total: 2, resting: 0 })
+  const tried = courseStars([{ ...row, chapters: [{ ...row.chapters[0], blocks: [{ block: { id: 'b3', objective: 'Three' }, tried: true, correct: false }] }] }])
+  assert.equal(skySummary(tried).lit, 0, 'a wrong answer kindles a star but does not light it')
 })
 
 test('a lesson with no fresh task left keeps its light, since no review could count', () => {

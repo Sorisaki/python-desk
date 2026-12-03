@@ -6,7 +6,7 @@ import { applicationReadiness, mathPracticeURL, MATH_PREFIX, PYTHON_PREFIX, stra
 import { createAtlas } from './roadmap-atlas.mjs'
 import { atlasGraph, atlasProgress, roadmapCourses } from './roadmap-graph.mjs'
 import { courseStars } from './roadmap-stars.mjs'
-import { isFresh } from './model.mjs'
+import { DEFAULTS, isFresh, schedule } from './model.mjs'
 import { courseSkyPage } from './roadmap-course-sky.mjs'
 import { tracks } from './tracks.mjs'
 import { blockState, courseGlyph, courseRing, currentStation, firstMoments, journeyStations, logbookEntries, nearestGoal, routeMap, routeStops,
@@ -237,8 +237,16 @@ export function createRoadmap({ main, heading, escape, storage }) {
     // Only a task the learner has not seen counts as independent evidence, so a refresh always offers one.
     const fresh = task => Boolean(task) && isFresh(events, task)
     const stars = courseStars(view.evidence, events, bank, Date.now(), fresh)
+    // A fresh delayed check opens only when the review schedule has picked it, as Practice itself requires.
+    const config = { ...DEFAULTS, ...JSON.parse(storage.getItem(view.prefix + 'settings') ?? '{}') }
+    const openable = task => {
+      if (!fresh(task)) return false
+      if (task.kind !== 'delayed') return true
+      const review = schedule(events, task.skill, Date.now(), config, bank)
+      return Boolean(review?.ready && review.task?.id === task.id && review.task.variant === task.variant)
+    }
     const practiceHref = star => {
-      const task = bank.find(item => item.objective === star.id && fresh(item))
+      const task = bank.find(item => item.objective === star.id && openable(item))
       return task && view.path + '#practice/' + [task.id, task.version, task.variant].join('@')
     }
     main.innerHTML = '<div class="csky" data-course="' + escape(view.id) + '">' + courseSkyPage({ view, stars, courses, selectedId, practiceHref, escape }) + '</div>'

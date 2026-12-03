@@ -300,7 +300,8 @@ export function courseSkyPage({ view, stars, courses, selectedId, practiceHref, 
       recalled: 'Recalled after a break, so it shines its brightest.'
     }[selected.level]
     const rest = selected.resting ? '<p class="csky-rest-note">You last practised this about ' + weeks(selected) + ' week' + (weeks(selected) === 1 ? '' : 's') +
-      ' ago, so it has dimmed a little. It only dims so far and never goes out. One review, whenever you like, brings it back and makes the next rest longer.</p>' : ''
+      ' ago, so it has dimmed a little. It only dims so far and never goes out. One review, whenever you like, brings it back and makes the next rest longer.' +
+      (practice ? '' : ' Its next fresh check will appear in Practice when the review schedule offers it.') + '</p>' : ''
     const primary = next && selected.id !== nextId ? link(view.nextHref, 'Continue learning', 'button primary') :
       link(lessonHref(selected), selected.level === 'open' ? 'Study this lesson' : 'Open lesson', 'button primary')
     const secondary = [selected.id === nextId || !next ? '' : link(lessonHref(selected), 'Open lesson', 'csky-quiet'),
