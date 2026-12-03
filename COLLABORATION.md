@@ -194,7 +194,7 @@ When a task has a judgement half and a volume half, split it across **at most tw
 
 Each half ends with a handoff comment. The branch keeps the name of the agent that started it, and the agent that holds the baton pushes to it (see the next section).
 
-A PR that carries only the first half stays a **draft** and has the `do-not-merge` label until both halves are in and reviewed. This matters most when the first half is a failing test. The **Merge gate** check fails while that label is on the PR. The agent that finishes the last half removes `do-not-merge` only when all halves are on the branch and marks the PR ready.
+A PR that carries only the first half stays a **draft** and has the `do-not-merge` label until both halves are in and reviewed. This matters most when the first half is a failing test. The **Merge gate** check fails while that label is on the PR. The agent that finishes the last half removes `do-not-merge` only when all halves are on the branch and marks the PR ready. Leave the label off a PR that holds only a design, a concept or docs with no code half waiting: Draft is enough there, and a red Merge gate on every push wakes the watching thread for nothing (about four wakes on #68).
 
 ## Handing work back and forth
 
