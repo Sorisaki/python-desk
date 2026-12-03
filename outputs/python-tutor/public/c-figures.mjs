@@ -53,3 +53,49 @@ export const cFigures = {
     draw: memoryFigure, key: 'Each cell is one element, labelled with its index and its distance in bytes from data[0]. The dashed cell marks one past the end, which may be computed but not read. The arrow is data + i.',
     places: { lesson: ['c-arrays', 'c-bounds', 'c-pointer-arithmetic'] } }
 }
+
+// ---------- Strings: a buffer of chars with a terminator --------------------------------------
+export const stringTexts = ['oak', 'station', 'pine']
+export const copyModes = ['snprintf(buf, sizeof buf, "%s", text)', 'strcpy(buf, text)']
+// What a copy leaves in a buffer of `size` chars (at least 1). Cells past the buffer are writes into other memory.
+export function stringCopyTrace(text, size, mode) {
+  const full = [...text, '\0']
+  const written = mode === 0 ? [...text.slice(0, size - 1), '\0'] : full
+  return { written, inside: written.slice(0, size), outside: written.slice(size), length: text.length, returned: mode === 0 ? text.length : null,
+    fits: text.length + 1 <= size, stringLength: mode === 0 ? Math.max(0, written.length - 1) : text.length }
+}
+const show = c => c === '\0' ? '\\0' : c
+
+function stringFigure(s) {
+  const text = stringTexts[s.text], t = stringCopyTrace(text, s.size, s.mode)
+  const w = 30, x = k => 14 + k * (w + 4), top = 44
+  const cells = Math.max(s.size, t.written.length)
+  let body = label(14, 16, 'char buf[' + s.size + ']', 'start', 'study-tick')
+  body += '<rect class="study-open" x="' + (x(0) - 4) + '" y="' + (top - 6) + '" width="' + (s.size * (w + 4) + 4) + '" height="' + (w + 12) + '" rx="5"/>'
+  for (let k = 0; k < cells; k++) {
+    const c = t.written[k], past = k >= s.size
+    if (c === undefined) {
+      body += '<rect class="study-open" x="' + x(k) + '" y="' + top + '" width="' + w + '" height="' + w + '" rx="3"/>' + label(x(k) + w / 2, top + 20, '?', 'middle', 'study-tick')
+    } else {
+      body += '<rect class="' + (past ? 'study-open' : c === '\0' ? 'study-open' : 'study-below') + '" x="' + x(k) + '" y="' + top + '" width="' + w + '" height="' + w + '" rx="3"' + (past ? ' stroke-dasharray="4 3"' : '') + '/>' +
+        label(x(k) + w / 2, top + 20, show(c))
+    }
+    body += label(x(k) + w / 2, top + w + 22, String(k), 'middle', 'study-tick')
+  }
+  if (t.outside.length) body += label(x(s.size) - 2, top - 12, 'past the end of buf →', 'start', 'study-tick')
+  const width = Math.max(340, x(cells) + 10)
+  const wrote = t.written.map(show).join(' ')
+  let result
+  if (s.mode === 0) result = 'snprintf writes ' + wrote + ' into ' + s.size + (s.size === 1 ? ' char' : ' chars') + ' and returns ' + t.returned + '. ' +
+    (t.fits ? '"' + text + '" needs ' + (text.length + 1) + ' chars with its terminator, so it fits: ' + t.returned + ' < ' + s.size + '.'
+      : 'The full text needs ' + (text.length + 1) + ' chars with its terminator, so it was cut to "' + text.slice(0, s.size - 1) + '": ' + t.returned + ' ≥ ' + s.size + ' tells the caller.')
+  else result = 'strcpy writes all ' + t.written.length + ' chars, ' + wrote + ', without looking at the size of buf. ' +
+    (t.fits ? 'They fit in ' + s.size + ' chars.' : t.outside.length + (t.outside.length === 1 ? ' char lands' : ' chars land') + ' past the end of buf, on memory that belongs to something else. Nothing reports it.')
+  return { plot: svg(width, 120, 'A buffer of ' + s.size + ' chars after ' + (s.mode === 0 ? 'snprintf' : 'strcpy') + ' of "' + text + '"', body), result,
+    detail: '<p class="small">strlen(buf) would be ' + (t.fits || s.mode === 0 ? t.stringLength : t.length + ', read from memory past the array') + '. sizeof buf is ' + s.size + '. Filled cells hold text, the \\0 cell ends the string, ? cells were never written, and dashed cells lie outside buf.</p>' }
+}
+
+cFigures.string = { title: 'Copy a string into a fixed buffer', prompt: 'Pick a text and a buffer size. Before switching between snprintf and strcpy, predict which cells each one writes and where the terminator lands. Find the smallest buffer that holds each text.',
+  controls: [choice('text', 'Text', stringTexts.map(t => '"' + t + '"')), slider('size', 'Buffer size (chars)', 1, 9, 4), choice('mode', 'Copy with', copyModes)],
+  draw: stringFigure, key: 'Each cell is one char of buf, numbered from 0. The outlined box is the array. Filled cells hold text and the \\0 cell is the terminator. Dashed cells are writes past the end of the array.',
+  places: { lesson: ['c-strings', 'c-string-copy'] } }

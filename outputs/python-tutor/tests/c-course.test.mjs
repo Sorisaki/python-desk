@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { executeC, executeCpp } from '../runtime/cpp/engine.mjs'
-import { cChapter, cCourse, cPointerChapter, cPointerSkill, cSkill, cTrack } from '../public/c-course.mjs'
-import { memoryTrace, memoryTypes, cFigures } from '../public/c-figures.mjs'
+import { cChapter, cCourse, cPointerChapter, cPointerSkill, cSkill, cStringChapter, cStringSkill, cTrack } from '../public/c-course.mjs'
+import { memoryTrace, memoryTypes, cFigures, stringCopyTrace, stringTexts } from '../public/c-figures.mjs'
 import { lessonFigures } from '../public/study-figures.mjs'
 import { tracks } from '../public/tracks.mjs'
 import { lessonNotes } from '../public/lesson-notes.mjs'
@@ -10,7 +10,7 @@ import { atlasGraph, roadmapCourses } from '../public/roadmap-graph.mjs'
 import { lessonAudit } from '../tools/lesson-audit.mjs'
 import { liveCoverage } from '../tools/prerequisite-coverage.mjs'
 
-const chapters = [cChapter, cPointerChapter]
+const chapters = [cChapter, cPointerChapter, cStringChapter]
 const allBlocks = chapters.flatMap(chapter => chapter.blocks)
 const blocks = Object.fromEntries(allBlocks.map(block => [block.id, block]))
 const codeTasks = [...cTrack.bank.filter(task => task.tests), ...cCourse.quizzes.flatMap(quiz => quiz.items).filter(item => item.kind === 'code')]
@@ -31,9 +31,10 @@ test('the engine compiles C as C17 and keeps C++ as the default', async () => {
 test('the C track is a live course on the roadmap, with notes and the C bar', () => {
   assert.equal(tracks.c.language, 'C')
   assert.equal(tracks.c.course, cCourse)
-  assert.deepEqual(tracks.c.skills.map(skill => skill.id), [cSkill.id, cPointerSkill.id])
+  assert.deepEqual(tracks.c.skills.map(skill => skill.id), [cSkill.id, cPointerSkill.id, cStringSkill.id])
   assert.deepEqual(cPointerSkill.requires, [cSkill.id])
-  assert.deepEqual(cCourse.units[0].members, [cSkill.id, cPointerSkill.id])
+  assert.deepEqual(cStringSkill.requires, [cPointerSkill.id])
+  assert.deepEqual(cCourse.units[0].members, [cSkill.id, cPointerSkill.id, cStringSkill.id])
   const descriptor = roadmapCourses().find(course => course.id === 'c')
   assert.equal(descriptor.path, '/c')
   assert.equal(descriptor.prefix, 'python-desk.c.v1.')
@@ -42,7 +43,7 @@ test('the C track is a live course on the roadmap, with notes and the C bar', ()
   assert.doesNotMatch(node.description, /Explore the units/)
   for (const block of allBlocks) assert.ok(lessonNotes[block.id]?.key && lessonNotes[block.id].pitfall, block.id)
   const rows = lessonAudit().lessons.filter(row => row.scope === 'c')
-  assert.equal(rows.length, 8)
+  assert.equal(rows.length, 12)
   for (const row of rows) assert.deepEqual(row.missing, [], row.id)
   const area = liveCoverage().areas.find(entry => entry.id === 'c')
   assert.ok(area.live && area.ready)
@@ -58,7 +59,7 @@ test('every lesson example compiles as C without warnings and prints its observe
 })
 
 test('every C exercise accepts its solution and refuses its starter', async () => {
-  assert.equal(codeTasks.length, 17)
+  assert.equal(codeTasks.length, 24)
   for (const task of codeTasks) {
     assert.ok(passes(await executeC(task.solution, task.tests, task.execution)), task.id + ' solution')
     assert.ok(!passes(await executeC(task.starter, task.tests, task.execution)), task.id + ' starter')
@@ -86,6 +87,15 @@ test('C exercises refuse the mistakes their hints warn about', async () => {
     ['c-pointer-reverse', 'while (begin < end) {\n    int t = *begin;\n    *begin = *(end - 1);\n    *(end - 1) = t;\n    begin++;\n}', 'end never moves'],
     ['c-lifetime-copy', 'return (int *)values;', 'returns the original, not a copy'],
     ['c-lifetime-totals', 'if (n == 0) return NULL;\nint *totals = malloc(n * sizeof *totals);\nif (totals == NULL) return NULL;\nfor (size_t i = 0; i < n; i++) totals[i] = values[i];\nreturn totals;', 'no running sum'],
+    ['c-string-length', 'size_t n = 0;\nwhile (s[n] != \'\\0\' && s[n] != \' \') n++;\nreturn n;', 'stops at the first space'],
+    ['c-string-count-char', 'size_t count = 0;\nfor (size_t i = 0; i < 4; i++) {\n    if (s[i] == c) count++;\n}\nreturn count;', 'a fixed length instead of the terminator'],
+    ['c-string-copy-bounded', 'size_t n = 0;\nwhile (src[n] != \'\\0\') n++;\nsize_t keep = n < size ? n : size;\nfor (size_t i = 0; i < keep; i++) dst[i] = src[i];\nif (keep < size) dst[keep] = \'\\0\';\nreturn n;', 'no room kept for the terminator'],
+    ['c-string-copy-bounded', 'size_t n = 0;\nwhile (src[n] != \'\\0\') n++;\nsize_t keep = n < size - 1 ? n : size - 1;\nfor (size_t i = 0; i < keep; i++) dst[i] = src[i];\ndst[keep] = \'\\0\';\nreturn keep;', 'returns what was written'],
+    ['c-string-same', 'return strcmp(a, b) == 1;', 'strcmp read as true for equal'],
+    ['c-parse-reading', 'char extra;\nreturn sscanf(line, "%15s %ld %c", out->label, &out->amount, &extra) == 2;', 'writes into the record before refusing'],
+    ['c-parse-reading', 'struct reading r;\nif (sscanf(line, "%15s %ld", r.label, &r.amount) != 2) return 0;\n*out = r;\nreturn 1;', 'no check for trailing text'],
+    ['c-stream-total', 'char line[128];\nlong total = 0;\nint bad[64];\nsize_t bad_count = 0;\nint number = 0;\nwhile (fgets(line, sizeof line, in) != NULL) {\n    char label[16];\n    long amount;\n    char extra;\n    char first;\n    if (sscanf(line, " %c", &first) != 1) continue;\n    number++;\n    if (sscanf(line, "%15s %ld %c", label, &amount, &extra) == 2) total += amount;\n    else bad[bad_count++] = number;\n}\nprintf("total %ld\\n", total);\nprintf("bad:");\nif (bad_count == 0) printf(" none");\nfor (size_t k = 0; k < bad_count; k++) printf(" %d", bad[k]);\nprintf("\\n");', 'blank lines not numbered'],
+    ['q-c-count-words', 'size_t words = 0;\nfor (size_t i = 0; s[i] != \'\\0\'; i++) {\n    if (s[i] == \' \') words++;\n}\nreturn words + 1;', 'counts spaces plus one'],
     ['q-c-count-between', 'size_t count = 0;\nfor (const int *p = begin; p < end; p++) {\n    if (*p > lo && *p < hi) count++;\n}\nreturn count;', 'exclusive bounds'],
   ]
   for (const [id, body, name] of mistakes) {
@@ -193,3 +203,68 @@ test('the memory figure places data + i at i × sizeof bytes and names the one-p
   assert.match(cFigures.memory.draw({ type: 0, i: 4 }).result, /one past the end/)
   for (const id of ['c-arrays', 'c-bounds', 'c-pointer-arithmetic']) assert.match(lessonFigures(id), /data-study-figure="memory"/)
 })
+
+test('chapter 3 trace tables agree with C string and sscanf rules', () => {
+  // Strings: codes of o, a, k and the terminator.
+  const codes = blocks['c-strings'].teaching.rows.map(row => row[2])
+  assert.deepEqual(codes, [...'oak'].map(c => String(c.charCodeAt(0))).concat('0'))
+  assert.equal(blocks['c-strings'].example.observed.split('\n').at(-1), String('oak'.length + 1))
+  // snprintf into 6 chars keeps 5 and returns the full length; strcmp orders by char code.
+  const copy = blocks['c-string-copy'].teaching.rows
+  assert.equal(copy[0][2], 'label = "' + 'station'.slice(0, 5) + '", returns ' + 'station'.length)
+  assert.ok('b'.charCodeAt(0) < 'o'.charCodeAt(0) && 'O'.charCodeAt(0) < 'b'.charCodeAt(0))
+  assert.equal(copy[4][1], "'O' (" + 'O'.charCodeAt(0) + ") with 'b' (" + 'b'.charCodeAt(0) + ')')
+  const check = blocks['c-string-copy'].checkpoint
+  assert.equal(check.options[check.correct], '"' + 'pine'.slice(0, 3) + '" and ' + 'pine'.length)
+  // A model of "%15s %ld %c": a word, then an optional sign and digits, then any non-space char.
+  const scan = line => {
+    const word = line.match(/^\s*(\S{1,15})/)
+    if (!word) return 0
+    const rest = line.slice(word[0].length)
+    if (/^\S/.test(rest)) return 1
+    const number = rest.match(/^\s*[+-]?\d+/)
+    if (!number) return 1
+    return /\S/.test(rest.slice(number[0].length)) ? 3 : 2
+  }
+  for (const row of blocks['c-parse-record'].teaching.rows) {
+    const line = row[0].slice(1, -1)
+    assert.equal(row[4], String(scan(line)), line)
+    assert.equal(row[5].startsWith('yes'), scan(line) === 2)
+  }
+  assert.equal(blocks['c-parse-record'].checkpoint.options[0], String(scan('bay 12 ')))
+  assert.equal(scan('abcdefghijklmnopqrst 4'), 1)
+  const quiz = Object.fromEntries(cStringChapter.quiz.items.map(item => [item.id, item]))
+  assert.equal(quiz['q-c-sscanf-count'].solution, String(scan('oak 4.5')))
+  assert.equal(quiz['q-c-sizeof-literal'].solution, String('pine'.length + 1))
+  // The report: one pass over the Python report's lines gives the same totals and diagnostics.
+  const lines = ['oak 3', '', 'oak ?', 'bay 0', 'oak -3']
+  const totals = new Map(), bad = []
+  lines.forEach((line, i) => {
+    if (!line.trim()) return
+    if (scan(line) !== 2) return void bad.push(i + 1)
+    const [label, amount] = line.trim().split(/\s+/)
+    totals.set(label, (totals.get(label) ?? 0) + Number(amount))
+  })
+  assert.equal(blocks['c-stream-report'].example.observed, [...totals].map(([label, sum]) => label + ' ' + sum).join('\n') + '\nbad: ' + bad.join(' '))
+  assert.deepEqual(blocks['c-stream-report'].teaching.rows.map(row => row[3]), ['none', 'none', '3', '3', '3'])
+})
+
+test('the string figure writes what snprintf and strcpy write, cell by cell', () => {
+  for (const text of stringTexts) for (let size = 1; size <= 9; size++) {
+    // snprintf: at most size − 1 chars of text, then the terminator, all inside the buffer.
+    const kept = Math.min(text.length, size - 1)
+    const bounded = stringCopyTrace(text, size, 0)
+    assert.equal(bounded.written.join(''), text.slice(0, kept) + '\0')
+    assert.deepEqual(bounded.outside, [])
+    assert.equal(bounded.returned, text.length)
+    assert.equal(bounded.fits, text.length < size)
+    // strcpy: the whole text and its terminator, whatever the size.
+    const unbounded = stringCopyTrace(text, size, 1)
+    assert.equal(unbounded.written.join(''), text + '\0')
+    assert.equal(unbounded.outside.length, Math.max(0, text.length + 1 - size))
+  }
+  assert.match(cFigures.string.draw({ text: 1, size: 4, mode: 0 }).result, /cut to "sta": 7 ≥ 4/)
+  assert.match(cFigures.string.draw({ text: 1, size: 4, mode: 1 }).result, /4 chars land past the end of buf/)
+  for (const id of ['c-strings', 'c-string-copy']) assert.match(lessonFigures(id), /data-study-figure="string"/)
+})
+

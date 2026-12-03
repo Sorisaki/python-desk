@@ -1,5 +1,6 @@
 // C course. Chapter 1: typed values and printf, sizes and exact widths, arrays, and bounds. Chapter 2:
 // pointers and addresses, out-parameters, pointer arithmetic over ranges, and lifetime (stack, static, heap).
+// Chapter 3: strings and terminators, bounded copies and comparison, parsing a record, and a one-pass report.
 // Programs compile as C17 with the bundled Clang (runtime/cpp/engine.mjs, executeC). The target is
 // 32-bit WebAssembly, so int, long, size_t and pointers are 4 bytes; the lessons say so where it matters.
 import { block, chapter, choice, exercise, practice, short, unit } from './studio-defs.mjs'
@@ -371,8 +372,280 @@ export const cPointerChapter = chapter(cPointerSkill, [pointerAddress, pointerPa
   pointerQuizTask
 ])
 
-export const cUnit = unit('c-unit-foundations', 'C foundations', [cSkill.id, cPointerSkill.id])
-export const cCourse = makeCourse([cChapter, cPointerChapter], [cUnit])
-const cAllBank = [...cBank, ...cPointerBank]
+// ================================================================================================
+// Chapter 3: strings and parsing a record. A C string is a char array that ends at '\0'. The chapter
+// ends by porting the Python stream report (py-stream-report): number lines, skip blanks, parse
+// "label amount", total the valid readings and list malformed line numbers, all in one pass.
+export const cStringSkill = {
+  id: 'c-strings-records', title: 'Strings and parsing a record',
+  summary: 'Read a C string to its terminator, copy and compare text inside fixed buffers, parse a line into a struct, and report on a stream of lines in one pass.',
+  requires: [cPointerSkill.id]
+}
+
+const parserSource = String.raw`struct reading {
+    char label[16];
+    long amount;
+};
+
+int parse_reading(const char *line, struct reading *out) {
+    struct reading r;
+    char extra;
+    if (sscanf(line, "%15s %ld %c", r.label, &r.amount, &extra) != 2) return 0;
+    *out = r;
+    return 1;
+}`
+
+const strings = {
+  ...block('c-strings', 'Find where a C string ends', [
+    'C has no separate string type. A string is a run of chars in an array, ended by a char whose code is 0, written \'\\0\' and called the terminator. "oak" in a program is an array of four chars: o, a, k and \'\\0\'. Every function that works on strings, printf with %s included, starts at the first char and keeps going until it reaches the terminator. Nothing else records where the text ends.',
+    'strlen from string.h counts the chars before the terminator, so strlen("oak") is 3. sizeof measures the array, so a char name[8] holding "oak" has sizeof 8 and strlen 3: the terminator and four unused chars follow the text. A string needs one more char than its length. The array char word[3] = "oak" has no room for \'\\0\', so it holds three chars but is not a string, and passing it to strlen or %s reads past the end.',
+    'Because the terminator decides where the text ends, writing \'\\0\' into the middle of a string shortens it without moving anything. A loop over a string tests s[i] != \'\\0\' rather than i < n, since the length is not stored anywhere. That loop is exactly what strlen does, so calling strlen in a loop condition repeats the whole count on every pass.',
+    'The program prints the size and length of a name, each char with its code, the name after a terminator is written at index 1, and the size of a string literal.'
+  ], { code: String.raw`#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char name[8] = "oak";
+    printf("%zu %zu\n", sizeof name, strlen(name));
+    for (size_t i = 0; name[i] != '\0'; i++) printf("%c=%d\n", name[i], name[i]);
+    name[1] = '\0';
+    printf("%s %zu\n", name, strlen(name));
+    printf("%zu\n", sizeof "oak");
+    return 0;
+}`, observed: '8 3\no=111\na=97\nk=107\no 1\n4' },
+  { ...choice('cp-c-strings', 'c-strings', 'char tag[10] = "bay"; What do sizeof tag and strlen(tag) give?', ['10 and 3', '4 and 3', '10 and 10'], 0,
+    'sizeof measures the whole array, 10 chars. strlen counts the chars before the terminator: b, a and y.'),
+    mistakes: { 1: '4 is sizeof "bay", the literal by itself. tag is declared with 10 chars, and sizeof measures the array that was declared.', 2: 'strlen stops at the terminator, which comes right after y. The unused chars after it are not counted.' } }),
+  teaching: {
+    predict: 'Predict the first line before running. Then predict what printf("%s") shows once name[1] is \'\\0\'. Which chars are still in the array?',
+    columns: ['Index', 'name[i] before', 'Code', 'name[i] after name[1] = \'\\0\''],
+    rows: [['0', 'o', '111', 'o'], ['1', 'a', '97', '\\0 (end of the string)'], ['2', 'k', '107', 'k, after the end'], ['3', '\\0', '0', '\\0']],
+    reflection: { question: 'Why does C mark the end of a string with a terminator instead of storing its length, and what does that cost?',
+      answer: 'A terminator needs no length field, so a string is just an array of chars and any pointer into it is also a string: s + 1 is the same text without its first char. The cost is that finding the length means reading every char, and a missing terminator makes every string function run past the end of the array. Many later languages store the length for exactly that reason.' }
+  }
+}
+
+const stringCopy = {
+  ...block('c-string-copy', 'Copy and compare strings inside fixed buffers', [
+    'An array cannot be assigned, so copying a string means copying its chars, including the terminator, into another array that is big enough. The size of the destination is the whole question. strcpy copies until it reaches the terminator of the source and never looks at the destination size, so a long source overruns the buffer. Prefer snprintf(dst, sizeof dst, "%s", src). It writes at most sizeof dst chars, always ends them with \'\\0\', and returns the length the full text would have needed, so a return value of sizeof dst or more means the text was cut short.',
+    'Comparing strings has the same trap in another form. a == b compares two addresses, so it asks whether a and b are the same array, not whether they hold the same text. strcmp(a, b) compares the chars one by one and returns 0 when the strings are equal, a negative number when a comes first and a positive number when b comes first. Only the sign is promised, so test strcmp(a, b) == 0 or < 0, never == 1 or == -1.',
+    'Order comes from the char codes, so every capital letter sorts before every lower-case letter: "Oak" comes before "bay".',
+    'The program copies a long name into a 6-char label and reports whether it fitted. Then it compares two arrays holding the same text by address and by contents, and orders two pairs of words.'
+  ], { code: String.raw`#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char label[6];
+    const char *source = "station";
+    int needed = snprintf(label, sizeof label, "%s", source);
+    printf("%s %d %d\n", label, needed, needed >= (int)sizeof label);
+    char a[] = "oak";
+    char b[] = "oak";
+    const char *pa = a, *pb = b;
+    printf("%d %d\n", pa == pb, strcmp(a, b) == 0);
+    printf("%d %d\n", strcmp("bay", "oak") < 0, strcmp("Oak", "bay") < 0);
+    return 0;
+}`, observed: 'stati 7 1\n0 1\n1 1' },
+  { ...choice('cp-c-string-copy', 'c-string-copy', 'char code[4]; snprintf(code, sizeof code, "%s", "pine"); What does code hold, and what did snprintf return?', ['"pin" and 4', '"pine" and 4', '"pin" and 3'], 0,
+    'Four chars fit, and one of them must be the terminator, so code holds "pin". snprintf returns the length the whole text needed, 4, which is not less than sizeof code, so the caller can tell it was cut.'),
+    mistakes: { 1: '"pine" needs five chars with its terminator, and code has four. snprintf never writes past sizeof code, so it keeps three letters and the \'\\0\'.', 2: 'The return value is the length of the full text, not of what was written. That is what makes it useful: 4 is not less than 4, so the text did not fit.' } }),
+  teaching: {
+    predict: 'Before running, predict what label holds and the value snprintf returns. Then predict both comparisons of a and b. Is "Oak" before or after "bay"?',
+    columns: ['Expression', 'Compares', 'Result'],
+    rows: [['snprintf(label, 6, "%s", "station")', 'writes 5 chars and \'\\0\'', 'label = "stati", returns 7'], ['pa == pb', 'two addresses', '0: different arrays'], ['strcmp(a, b) == 0', 'chars o, a, k, then \'\\0\'', '1: same text'], ['strcmp("bay", "oak") < 0', '\'b\' (98) with \'o\' (111)', '1: bay first'], ['strcmp("Oak", "bay") < 0', '\'O\' (79) with \'b\' (98)', '1: Oak first']],
+    reflection: { question: 'A program builds a file name with snprintf(path, sizeof path, "%s/%s", dir, name) and then opens path. Why should it check the return value first?',
+      answer: 'If the result did not fit, path holds a shortened name, which may be a different file that exists. Opening it would silently read or overwrite the wrong file. When the return value is sizeof path or more, the program should refuse or report the error instead of using the cut-down text.' }
+  }
+}
+
+const parseRecord = {
+  ...block('c-parse-record', 'Turn one line into a typed record', [
+    'A program that reads text must turn each line into values it can compute with, and refuse the lines it cannot. (If you took the Python course, this is its parsing lesson in C.) A line such as "Mesa -2" should become a label and a number the program can add, and anything else should be refused. A struct groups the two fields into one record: struct reading has a label of up to 15 chars plus its terminator, and a long amount. r.label names a field of a struct, and out->amount names a field through a pointer to a struct, short for (*out).amount.',
+    'sscanf reads from a string the way scanf reads from input, and returns how many conversions succeeded. "%15s %ld %c" asks for a word of at most 15 chars, then a whole number, then any further char that is not white space. A good line fills exactly the first two, so the parser accepts a return value of 2 and nothing else. "Mesa" gives 1. "Mesa 3.5" gives 3, because %ld stops at the point and %c then reads it. "Mesa 3 extra" also gives 3. A label longer than 15 chars is cut at 15, and its remaining chars are not a number, so %ld fails and the line is refused instead of truncated.',
+    'The parser fills a local struct first and copies it to *out only on success. A refused line therefore never leaves a half-written record in the caller’s variable. Assigning one struct to another copies every field, arrays inside it included, which is the one way C lets you copy an array with =.',
+    'The program parses the same four lines as the Python lesson and adds 5 to each accepted amount.'
+  ], { code: '#include <stdio.h>\n\n' + parserSource + String.raw`
+
+int main(void) {
+    const char *lines[] = {"  Mesa   -2  ", "Mesa", "Mesa 3.5", "Mesa 3 extra"};
+    for (size_t i = 0; i < 4; i++) {
+        struct reading r = {"none", 0};
+        if (parse_reading(lines[i], &r)) printf("%s %ld\n", r.label, r.amount + 5);
+        else printf("refused: %s (r.label is still %s)\n", lines[i], r.label);
+    }
+    return 0;
+}`, observed: 'Mesa 3\nrefused: Mesa (r.label is still none)\nrefused: Mesa 3.5 (r.label is still none)\nrefused: Mesa 3 extra (r.label is still none)' },
+  { ...choice('cp-c-parse-record', 'c-parse-record', 'With the format "%15s %ld %c", what does sscanf return for the line "bay 12 "?', ['2', '3', '1'], 0,
+    'bay fills %15s and 12 fills %ld. %c skips the trailing space, finds the end of the string and fails, so two conversions succeeded and the line is accepted.'),
+    mistakes: { 1: 'The space in the format skips white space before %c, and after it there is nothing left. %c succeeds only when a non-space char follows the number.', 2: '12 is a whole number, so %ld succeeds. Only the third conversion fails.' } }),
+  teaching: {
+    predict: 'Predict what sscanf returns for each of the four lines before running, and which lines the parser accepts. What does r.label hold after a refused line?',
+    columns: ['Line', '%15s', '%ld', '%c', 'sscanf returns', 'Accepted?'],
+    rows: [['"  Mesa   -2  "', 'Mesa', '-2', 'fails: end of line', '2', 'yes, amount + 5 = 3'], ['"Mesa"', 'Mesa', 'fails: end of line', 'not tried', '1', 'no'], ['"Mesa 3.5"', 'Mesa', '3', '.', '3', 'no'], ['"Mesa 3 extra"', 'Mesa', '3', 'e', '3', 'no']],
+    reflection: { question: 'Python’s int("3.5") raises ValueError, but %ld happily reads 3 from "3.5". What does the C parser rely on to refuse that line, and what would happen without the %c?',
+      answer: '%ld reads as much of a number as it can and stops, so on its own it would accept "Mesa 3.5" as 3 and lose the .5 silently. The extra %c is what notices that the line did not end after the number. Every parser built on scanf needs a check like it, or an end pointer from strtol, to tell "a number" from "starts with a number".' }
+  }
+}
+
+const streamReport = {
+  ...block('c-stream-report', 'Update totals and diagnostics on the same pass', [
+    'This ports the report from the Python course, and needs nothing from it beyond this chapter. Each line gets a number from 1, blank lines are skipped, a malformed line has its number recorded, and a good line adds its amount to the total for its label. As in Python, both jobs happen while each line is in hand, so one pass is enough even when the input can be read only once.',
+    'C has no dictionary, so the totals live in a fixed array of structs, each holding a label and a sum. find_or_add searches it with strcmp and adds a new row when the label is missing. It returns a pointer to the row, so the caller can add to the sum, or NULL when the table is full, and the report then counts that line as one it could not use rather than writing past the array. The capacity is a decision the program states, not an accident.',
+    'The example runs over an array of lines so that it can print its result here. Reading real input uses fgets(line, sizeof line, stdin), which stores one line, its \'\\n\' included, and returns NULL at the end of the input. A line that fills the buffer without a \'\\n\' was longer than the buffer, unless it is the last line of the input. The exercises read their input this way.',
+    'A line is blank when sscanf(line, " %c", &first) finds no char that is not white space. The program prints each label’s total and then the malformed line numbers.'
+  ], { code: '#include <stdio.h>\n#include <string.h>\n\n' + parserSource + String.raw`
+
+struct total {
+    char label[16];
+    long sum;
+};
+
+struct total *find_or_add(struct total totals[], size_t *count, size_t capacity, const char *label) {
+    for (size_t k = 0; k < *count; k++) {
+        if (strcmp(totals[k].label, label) == 0) return &totals[k];
+    }
+    if (*count == capacity) return NULL;
+    struct total *row = &totals[*count];
+    snprintf(row->label, sizeof row->label, "%s", label);
+    row->sum = 0;
+    *count += 1;
+    return row;
+}
+
+int main(void) {
+    const char *lines[] = {"oak 3", "", "oak ?", "bay 0", "oak -3"};
+    struct total totals[8];
+    size_t count = 0;
+    int bad[8];
+    size_t bad_count = 0;
+    for (size_t i = 0; i < 5; i++) {
+        int number = (int)i + 1;
+        char first;
+        if (sscanf(lines[i], " %c", &first) != 1) continue;
+        struct reading r;
+        struct total *row = NULL;
+        if (parse_reading(lines[i], &r)) row = find_or_add(totals, &count, 8, r.label);
+        if (row == NULL) {
+            if (bad_count < 8) bad[bad_count++] = number;
+            continue;
+        }
+        row->sum += r.amount;
+    }
+    for (size_t k = 0; k < count; k++) printf("%s %ld\n", totals[k].label, totals[k].sum);
+    printf("bad:");
+    for (size_t k = 0; k < bad_count; k++) printf(" %d", bad[k]);
+    printf("\n");
+    return 0;
+}`, observed: 'oak 0\nbay 0\nbad: 3' },
+  { ...choice('cp-c-stream-report', 'c-stream-report', 'Number these lines from 1: blank, "Bay 0", "Bay ?", "Bay -1". Which numbers does the report record as malformed?', ['3 only', '1 and 3', '2 and 3'], 0,
+    'The blank line still takes number 1 but is skipped, and a valid zero is a reading like any other. Only "Bay ?" fails to parse.'),
+    mistakes: { 1: 'A blank line is skipped, not reported. It still uses up number 1, which is why "Bay ?" is line 3.', 2: '"Bay 0" parses: 0 is a valid amount. A total of zero is not an error.' } }),
+  teaching: {
+    predict: 'Before running, predict the rows of the totals table after each line and the malformed line numbers. Which labels remain when two oak readings cancel and bay adds zero?',
+    columns: ['Line', 'Action', 'Totals table', 'Malformed so far'],
+    rows: [['1 · oak 3', 'add row oak, sum 3', 'oak 3', 'none'], ['2 · blank', 'skipped', 'oak 3', 'none'], ['3 · oak ?', 'parse fails', 'oak 3', '3'], ['4 · bay 0', 'add row bay, sum 0', 'oak 3, bay 0', '3'], ['5 · oak -3', 'oak found, sum 0', 'oak 0, bay 0', '3']],
+    reflection: { question: 'The Python report’s dictionary grows as new labels arrive. This C version has room for eight. Is a fixed table a weakness, and what would you change to remove the limit?',
+      answer: 'It is a limit, but a visible one: the report says which lines it could not use instead of crashing or overwriting memory. To remove it, keep the table on the heap and grow it with realloc when it is full, which brings back the ownership rules of chapter 2. For many labels, a sorted table or a hash table would also make lookup faster than a linear search.' }
+  }
+}
+
+// ---------- Chapter 3 Practice -----------------------------------------------------------------
+const stringTask = (kind, title, hints, item) => practice(item.id, cStringSkill.id, kind, title, { ...item, kind, hints })
+// Read one input line into a buffer and drop its '\n'. At end of input the buffer stays empty.
+const readLine = name => 'char ' + name + '[128] = "";\nif (fgets(' + name + ', sizeof ' + name + ', stdin) != NULL) ' + name + '[strcspn(' + name + ', "\\n")] = \'\\0\';\n'
+const lineDriver = body => '#include <string.h>\n' + drive(body)
+const readingStruct = 'struct reading {\n    char label[16];\n    long amount;\n};\n\n'
+export const cStringBank = [
+  practice('c-parse-record-example', cStringSkill.id, 'worked', parseRecord.objective, {
+    objective: parseRecord.id, difficulty: 'intro', prompt: 'Predict what sscanf returns for each line before reading the output.',
+    example: { code: parseRecord.example.code, why: 'Why does parse_reading fill a local struct and copy it to *out only at the end?',
+      reasoning: 'sscanf writes each field as it converts it. On "Mesa" it writes the label and then fails. Filling a local struct means a refused line never changes the caller’s record, so the caller can keep a sensible default.' }
+  }),
+  stringTask('guided', 'Count the chars before the terminator', ['Start a count at 0 and look at s[count].', 'Stop when s[count] is \'\\0\'. sizeof s measures the pointer, not the text.'],
+    functionTask('c-string-length', strings.id,
+      'Complete length(s): return the number of chars before the terminator, as strlen does, without calling strlen. The runner reads one line, removes its new line and prints your result.',
+      [], 'size_t length(const char *s)', 'size_t n = 0;\nwhile (s[n] != \'\\0\') n++;\nreturn n;',
+      [['oak', 3, 'A word'], ['two words', 9, 'A space counts'], ['', 0, 'An empty string'], ['a', 1, 'One char'], ['pinecones and acorns', 20, 'Longer than a pointer']],
+      'Walk from the first char until the terminator. The index you stop at is the length.',
+      lineDriver(readLine('line') + 'printf("%zu\\n", length(line));'), 'return sizeof s;')),
+  stringTask('independent', 'Count one char in a string', ['Visit s[i] until the terminator, comparing each char with c.', 'A space is a char like any other.'],
+    functionTask('c-string-count-char', strings.id,
+      'Complete count_char(s, c): return how many times c appears in the string s. The runner reads c from the first line and s from the second.',
+      [], 'size_t count_char(const char *s, char c)', 'size_t count = 0;\nfor (size_t i = 0; s[i] != \'\\0\'; i++) {\n    if (s[i] == c) count++;\n}\nreturn count;',
+      [['a\nbanana', 3, 'Three matches'], ['z\nbanana', 0, 'No match'], ['n\nn', 1, 'The whole string'], ['a\n', 0, 'An empty string'], ['B\nBob and bob', 1, 'Capitals differ']],
+      'Stop at the terminator, not at a length you guessed. Each char equal to c adds one.',
+      lineDriver(readLine('first') + readLine('text') + 'printf("%zu\\n", count_char(text, first[0]));'), 'size_t count = 0;\n// Visit every char up to the terminator.\nreturn count;')),
+  stringTask('delayed', 'Copy a string into a buffer that may be too small', ['Find the length of src first; you return it whatever happens.', 'With size of 0 write nothing. Otherwise copy at most size − 1 chars and always write \'\\0\' after them.'],
+    functionTask('c-string-copy-bounded', stringCopy.id,
+      'Complete copy_bounded(dst, size, src). dst has room for size chars. Copy as much of src as fits while always ending dst with \'\\0\', and never write more than size chars. When size is 0, write nothing. Return the length of src, so the caller can see whether it was cut. The runner reads size from the first line and src from the second.',
+      [], 'size_t copy_bounded(char *dst, size_t size, const char *src)', 'size_t n = 0;\nwhile (src[n] != \'\\0\') n++;\nif (size == 0) return n;\nsize_t keep = n < size - 1 ? n : size - 1;\nfor (size_t i = 0; i < keep; i++) dst[i] = src[i];\ndst[keep] = \'\\0\';\nreturn n;',
+      [['8\noak', '[oak] 3', 'Plenty of room'], ['4\nstation', '[sta] 7', 'Cut short'], ['4\nbay', '[bay] 3', 'Exactly fits'], ['1\noak', '[] 3', 'Room for the terminator only'], ['0\noak', '# 3', 'No room at all']],
+      'One of the size chars must be the terminator, so at most size − 1 chars of text fit. Returning the full length lets the caller compare it with size.',
+      lineDriver(readLine('first') + readLine('src') + 'size_t size = 0;\nsscanf(first, "%zu", &size);\nchar buf[16];\nmemset(buf, \'#\', sizeof buf);\nsize_t n = copy_bounded(buf, size, src);\nif (size == 0) printf("%c %zu\\n", buf[0], n);\nelse printf("[%s] %zu\\n", buf, n);'),
+      'return 0;')),
+  stringTask('delayed', 'Test whether two strings hold the same text', ['a == b compares addresses. The runner passes two different arrays.', 'Use strcmp(a, b) == 0, or compare char by char until a terminator.'],
+    functionTask('c-string-same', stringCopy.id,
+      'Complete same_text(a, b): return 1 when the two strings hold exactly the same chars and 0 otherwise. The runner reads a and b from two lines into two separate arrays.',
+      ['string.h'], 'int same_text(const char *a, const char *b)', 'return strcmp(a, b) == 0;',
+      [['oak\noak', 1, 'Same text'], ['oak\noaks', 0, 'A prefix is not equal'], ['Oak\noak', 0, 'Case matters'], ['\n', 1, 'Two empty strings'], ['bay\nbat', 0, 'Last char differs']],
+      'strcmp compares the text and returns 0 when it matches. == would only be true if a and b were the same array.',
+      lineDriver(readLine('a') + readLine('b') + 'printf("%d\\n", same_text(a, b));'), 'return a == b;')),
+  stringTask('delayed', 'Parse a reading without touching the record on failure', ['Use sscanf with "%15s %ld %c" into a local struct and accept only a return value of 2.', 'Copy the local struct to *out only after the line is accepted.'],
+    functionTask('c-parse-reading', parseRecord.id,
+      'Complete parse_reading(line, out). Accept a line holding exactly a label of 1 to 15 chars with no spaces and a whole number, separated by white space: store them in *out and return 1. For any other line return 0 and leave *out unchanged. The runner fills its record with none and −1 first, then prints your return value, the label and the amount.',
+      [], readingStruct + 'int parse_reading(const char *line, struct reading *out)', 'struct reading r;\nchar extra;\nif (sscanf(line, "%15s %ld %c", r.label, &r.amount, &extra) != 2) return 0;\n*out = r;\nreturn 1;',
+      [['Mesa -2', '1 Mesa -2', 'A good line'], ['  bay   7  ', '1 bay 7', 'Extra white space'], ['Mesa', '0 none -1', 'No amount'], ['Mesa 3.5', '0 none -1', 'Not a whole number'], ['Mesa 3 extra', '0 none -1', 'A third field'], ['', '0 none -1', 'Blank'], ['abcdefghijklmnopqrst 4', '0 none -1', 'Label too long']],
+      'The %c catches anything after the number, and the local struct keeps a refused line from changing *out.',
+      lineDriver(readLine('line') + 'struct reading r = {"none", -1};\nint ok = parse_reading(line, &r);\nprintf("%d %s %ld\\n", ok, r.label, r.amount);'),
+      'return 0;')),
+  stringTask('transfer', 'Report a total and the malformed lines in one pass', ['Read with while (fgets(line, sizeof line, in) != NULL) and count lines from 1.', 'Skip a line when sscanf(line, " %c", &first) != 1. Otherwise parse "%15s %ld %c" and accept exactly 2.'],
+    functionTask('c-stream-total', streamReport.id,
+      'Complete report(in): read every line from in with fgets. Number lines from 1. Skip blank lines. For a line holding exactly a label and a whole number, add the number to a total. Otherwise record the line number. Then print "total " and the total on one line, and "bad:" followed by each recorded number, or "bad: none". Lines are shorter than 100 chars and there are at most 50.',
+      [], 'void report(FILE *in)', String.raw`char line[128];
+long total = 0;
+int bad[64];
+size_t bad_count = 0;
+int number = 0;
+while (fgets(line, sizeof line, in) != NULL) {
+    number++;
+    char first;
+    if (sscanf(line, " %c", &first) != 1) continue;
+    char label[16];
+    long amount;
+    char extra;
+    if (sscanf(line, "%15s %ld %c", label, &amount, &extra) == 2) total += amount;
+    else bad[bad_count++] = number;
+}
+printf("total %ld\n", total);
+printf("bad:");
+if (bad_count == 0) printf(" none");
+for (size_t k = 0; k < bad_count; k++) printf(" %d", bad[k]);
+printf("\n");`,
+      [['oak 3\n\noak ?\nbay 0\noak -3', 'total 0 bad: 3', 'The Python report’s input'], ['a 1\nb 2', 'total 3 bad: none', 'All good'], ['', 'total 0 bad: none', 'No input'], ['x\n  \ny 2 2\nz 5', 'total 5 bad: 1 3', 'Missing and extra fields'], ['p 1.5\nq 4', 'total 4 bad: 1', 'A fraction']],
+      'One loop reads, numbers, skips, parses and records. The blank test comes first so a blank line still uses up its number but is never reported.',
+      drive('report(stdin);'), 'printf("total 0\\nbad: none\\n");'))
+]
+
+const stringQuizTask = functionTask('q-c-count-words', parseRecord.id,
+  'Complete count_words(s): return the number of words in s, where a word is a run of chars that are not spaces, tabs or new lines. "  oak  bay " has 2 words. The runner reads one line.',
+  [], 'size_t count_words(const char *s)', 'size_t words = 0;\nint inside = 0;\nfor (size_t i = 0; s[i] != \'\\0\'; i++) {\n    if (s[i] == \' \' || s[i] == \'\\t\' || s[i] == \'\\n\') inside = 0;\n    else if (!inside) {\n        inside = 1;\n        words++;\n    }\n}\nreturn words;',
+  [['  oak  bay ', 2, 'Spaces around words'], ['Mesa -2', 2, 'A label and a number'], ['', 0, 'Empty'], ['one', 1, 'One word'], ['a b c d', 4, 'Single spaces']],
+  'Count a word when a non-space char follows a space or the start. Remember whether you are inside a word.',
+  lineDriver(readLine('line') + 'printf("%zu\\n", count_words(line));'), 'return 0;')
+
+export const cStringChapter = chapter(cStringSkill, [strings, stringCopy, parseRecord, streamReport], cStringBank, [
+  short('q-c-sizeof-literal', strings.id, 'What does printf("%zu", sizeof "pine"); print?', 5, 'The literal holds p, i, n, e and the terminator, five chars.'),
+  choice('q-c-compare-strings', stringCopy.id, 'Two different arrays a and b hold the same text. Which test is true?', ['strcmp(a, b) == 0', 'a == b', 'strcmp(a, b) == 1'], 0,
+    'strcmp returns 0 for equal text. a == b compares addresses, and the arrays are different, so it is false.'),
+  short('q-c-sscanf-count', parseRecord.id, 'char label[16]; long amount; char extra; What does sscanf("oak 4.5", "%15s %ld %c", label, &amount, &extra) return?', 3,
+    'oak fills %15s, 4 fills %ld and stops at the point, and %c reads the point. Three conversions succeed, so a parser that accepts only 2 refuses the line.'),
+  choice('q-c-fgets-no-newline', streamReport.id, 'fgets(line, sizeof line, stdin) returns a line that does not end in \\n. Which explains it?', ['The line was longer than the buffer, or it is the last line and the input ends without a new line', 'The line was blank', 'The input has ended and line holds nothing'], 0,
+    'fgets keeps the \\n when the whole line fits. Without it, either the buffer filled first or the input ended. At the end of input with nothing read, fgets returns NULL instead.'),
+  stringQuizTask
+])
+
+export const cUnit = unit('c-unit-foundations', 'C foundations', [cSkill.id, cPointerSkill.id, cStringSkill.id])
+export const cCourse = makeCourse([cChapter, cPointerChapter, cStringChapter], [cUnit])
+const cAllBank = [...cBank, ...cPointerBank, ...cStringBank]
 export const cSolutionNotes = Object.fromEntries(cAllBank.filter(item => item.explanation).map(item => [item.id, item.explanation]))
-export const cTrack = { language: 'C', notes: cSolutionNotes, bank: cAllBank, skills: [cSkill, cPointerSkill], course: cCourse }
+export const cTrack = { language: 'C', notes: cSolutionNotes, bank: cAllBank, skills: [cSkill, cPointerSkill, cStringSkill], course: cCourse }
