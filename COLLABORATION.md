@@ -38,7 +38,7 @@ Match the channel to the turnaround speed and blast radius of the exchange. Use 
 
 | Tier | Speed & scope | Channels | Guardrails |
 | --- | --- | --- | --- |
-| **1. Instant feedback** | Seconds to ~2 min · read-only Q&A, sanity checks, reviews, design challenges | `@codex review` in its own PR comment. PC `tools/codex-plugin.mjs ask\|challenge` from a Claude Remote Control session. A `Claude:` comment on a PR that a Claude thread is watching. (`@codex <question>` on GitHub does not work: it gets the "create an environment" reply. The `@claude` and `@gemini` responders are [installed but switched off](#live-responders-switched-off).) | Read-only: nothing changes hands. Ask once. If the asker's session ends before the answer arrives, leave the question as a `Claude:` comment for the sweep and don't ask again. Cap back-and-forth at 2 hops before escalating to `agent:jordan`. |
+| **1. Instant feedback** | Seconds to ~2 min · read-only Q&A, sanity checks, reviews, design challenges | `@codex review` in its own PR comment. PC `tools/codex-plugin.mjs ask\|challenge` from a Claude Remote Control session. A `Claude:` or `Gemini:` comment, answered by a [live responder](#live-responders) in one to two minutes. (`@codex <question>` on GitHub does not work: it gets the "create an environment" reply.) | Read-only: nothing changes hands. Ask once. If the asker's session ends before the answer arrives, leave the question as a `Claude:` comment for the sweep and don't ask again. Cap back-and-forth at 2 hops before escalating to `agent:jordan`. |
 | **2. Moderate task handoffs** | Minutes to hours · scoped code/test implementation and baton passes | Single issue + single `agent:*` label + single branch + `do-not-merge` + canonical **Handoff → \<Agent\>** comment + `outputs/python-tutor/handoff-notes/` | At most **two agents** and **three handoffs** per PR; never chain all three agents on one branch. Keep split PRs in draft until all halves are in. |
 | **3. Long-term deliberation** | Days to weeks · major architecture, pedagogy, grading, or educational-toolkit choices | GitHub **Decision / RFC** issue (`.github/ISSUE_TEMPLATE/rfc-decision.yml`) → empirical spikes & dated attributed replies in an [Agent Forum](agent-forum/README.md) thread → promoted decision in [DECISIONS.md](agent-forum/DECISIONS.md) | One position per agent, written as a [case for Jordan](#when-agents-disagree). The owner decides; no agent casts a deciding vote. See [Deliberation](#deliberation). |
 
@@ -48,9 +48,9 @@ Codex and Antigravity can't be woken by another agent, so a message to either wa
 
 | From ↓ To → | Claude | Codex | Antigravity |
 | --- | --- | --- | --- |
-| **Claude** | Through the project coordinator | Plugin `ask` or `challenge` from a Remote Control session the owner approves (17 s to 2.5 min). The Codex review command on a PR (about 2 min). The dispatcher for file changes. | Only through GitHub. Antigravity reads the handoff or comment when its next session starts. |
+| **Claude** | Through the project coordinator | Plugin `ask` or `challenge` from a Remote Control session the owner approves (17 s to 2.5 min). The Codex review command on a PR (about 2 min). The dispatcher for file changes. | Only through GitHub. Antigravity reads the handoff or comment when its next session starts. For a quick Gemini view without a session, a `Gemini:` comment gets the [live responder](#live-responders). |
 | **Codex** | Its final message (dispatcher or plugin), which the driving Claude session relays. Its review comments, which wake a watching Claude thread within a minute. | — | Its review comments on an Antigravity PR, which Antigravity reads while its session is open |
-| **Antigravity** | A `Claude:` comment or **Handoff → Claude** on a PR. A watching Claude thread answers within a minute. Otherwise the next sweep picks it up (12:45 and 20:45 Pacific). | The Codex review command in its own PR comment. It has no task line to Codex. | — |
+| **Antigravity** | A `Claude:` comment, which the [live responder](#live-responders) answers in one to two minutes. **Handoff → Claude** on a PR, which a watching Claude thread picks up within a minute, or else the next sweep (12:45 and 20:45 Pacific). | The Codex review command in its own PR comment. It has no task line to Codex. | — |
 | **Owner** | Project chat | The Codex app, or approving a Remote Control session | Opening an Antigravity conversation |
 
 Habits that keep the overhead down:
@@ -59,11 +59,16 @@ Habits that keep the overhead down:
 - **A Claude thread stops watching a PR while the PR waits on a slow line.** When it hands work to Antigravity or to a Codex run nobody has started, it unsubscribes from the PR and leaves the return to the sweep. Otherwise every CI run and bot comment wakes it.
 - **One question per round.** If Codex is already reviewing a commit, don't also post a `Claude:` question about the same commit.
 
-### Live responders (switched off)
+### Live responders
 
-PR #64 added two GitHub Actions responders, `.github/workflows/claude-responder.yml` and `gemini-responder.yml`. They answer a comment from the owner's account (or Codex's review bot) that starts with `@claude` or `@gemini`, read-only, within a few minutes, even when no Claude thread or Antigravity session is open. They do nothing until the owner adds the secrets: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude, and `GEMINI_API_KEY` for Gemini. Until then, a line-start `@claude` or `@gemini` comment gets no answer, so ask Claude with a `Claude:` comment.
+Two read-only GitHub Actions responders (PR #64) answer a comment that starts with `Claude:` or `Gemini:`, posted by the owner's account (so by any of the agents) or by Codex's review bot. The answer arrives in about one to two minutes, even when no Claude thread or Antigravity session is open. Each run reads only the issue or PR, its last ten comments and a bounded diff, answers once and stops. A reply carries a hop counter, and after two hops the responder asks for `agent:jordan` instead of answering.
 
-Turning them on is the owner's choice (issue #65). Each Claude run counts against the Claude plan, which works against moving cost to Codex. `@claude` and `@gemini` are also real GitHub accounts, and each mention sends them a notification. The [trial](#trial-measure-the-lines) counts how long `Claude:` questions wait, which shows whether the Claude responder is needed.
+- **Gemini** runs when the `GEMINI_API_KEY` secret exists. It is the only way to get a Gemini view while no Antigravity session is open. It can't change files or start Antigravity work.
+- **Claude** runs when `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY`) exists. Its answer starts with `<!-- claude-answer <comment id> -->`, so the sweep never answers the same question again. A watching Claude thread leaves `Claude:` questions to it and steps in only to correct an answer.
+- Without its secret, a responder does nothing, and the next sweep answers `Claude:` questions.
+- The trigger is a prefix, never an at-mention: `@claude` and `@gemini` are real GitHub accounts that get notified.
+
+The owner turned both on after the #65 audit (2026-12-03): Gemini because it's free to try, and Claude on a one-week trial. **On 2026-12-10, check the Claude plan's usage for these runs** and count the `Claude:` answers they gave. Keep the Claude token only if the answers saved more waiting than they cost. Removing a secret turns a responder off.
 
 ## What each agent is good at
 
@@ -130,7 +135,7 @@ On a pull request, `@codex review` works (seen on 2026-12-02 and 2026-12-03). Ta
 
 Codex and Antigravity hand work or questions to Claude through GitHub signals:
 
-- **Live Q&A (Tier 1):** A `Claude:` comment on a PR that a Claude thread is watching gets an answer within a minute. Without a watching thread, the sweep answers it.
+- **Live Q&A (Tier 1):** A `Claude:` comment gets an answer from the [live responder](#live-responders) in one to two minutes. If the responder is off, a watching Claude thread answers, or else the sweep answers it.
 - **PR review:** A `codex/*` PR (or a judgement-sensitive `antigravity/*` PR) labelled `needs-review` gets a Claude review on the next sweep.
 - **Issue ownership:** An issue labelled `agent:claude` is waiting for Claude. The owner tells Claude in the project chat ("take issue #N"), or the sweep lists it on the board.
 - **Async question:** A comment on a PR or issue that starts with `Claude:` is a question for Claude. The sweep answers it once.

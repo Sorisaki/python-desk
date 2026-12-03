@@ -1,7 +1,7 @@
 // Gate, bounded context-builder, and reply-sanitization helpers for Tier 1 live
 // GitHub Actions responders (.github/workflows/claude-responder.yml and
 // .github/workflows/gemini-responder.yml). Enforces strict actor allowlisting,
-// line-start triggers, hop-count caps, bounded untrusted thread context, and
+// line-start `Claude:` / `Gemini:` triggers (never @-mentions: @claude and @gemini are real GitHub accounts), hop-count caps, bounded untrusted thread context, and
 // deterministic mention defanging + anti-loop markers at the posting boundary.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
@@ -23,10 +23,10 @@ export function checkTrigger({ target, actor, body }) {
     return { ok: false, reason: 'ignoring automated responder reply' }
   }
   const trimmed = text.trimStart()
-  const prefix = new RegExp('^@' + normalizedTarget + '(?:\\s+([\\s\\S]*)|$)', 'i')
+  const prefix = new RegExp('^' + normalizedTarget + ':(?:\\s*([\\s\\S]*))$', 'i')
   const match = trimmed.match(prefix)
   if (!match) {
-    return { ok: false, reason: 'missing line-start @' + normalizedTarget + ' trigger' }
+    return { ok: false, reason: 'missing line-start ' + normalizedTarget + ': trigger' }
   }
   const hopMatch = text.match(/<!--\s*query-hop\s+(\d+)\s*\/\s*(\d+)\s*-->/i)
   const currentHop = hopMatch ? Number(hopMatch[1]) : 0
@@ -115,12 +115,18 @@ export function extractClaudeReply({ structuredOutput = '', executionFile = '' }
 
 // Neutralize accidental raw agent mentions (including inside backticks) so a read-only
 // responder reply can never bounce the Codex cloud-task bot or trigger another responder.
-export function sanitizeReply(text, { agent, nextHop = 1 }) {
+// Claude replies also carry the sweep's answer marker, so the scheduled sweep
+// never answers the same `Claude:` question a second time.
+export function sanitizeReply(text, { agent, nextHop = 1, answerFor = '' }) {
   const cleaned = String(text ?? '')
     .trim()
     .replace(/@(codex|claude|gemini)\b/gi, 'at-$1')
   const body = cleaned || 'No response text was produced. Check the workflow run log for details.'
+  const marker = String(agent).toLowerCase() === 'claude' && /^\d+$/.test(String(answerFor))
+    ? ['<!-- claude-answer ' + answerFor + ' -->']
+    : []
   return [
+    ...marker,
     body,
     '',
     '---',
@@ -174,7 +180,8 @@ export function main(argv, env = process.env) {
       : (env.REPLY_FILE ? readFileSync(env.REPLY_FILE, 'utf8') : (env.REPLY_TEXT ?? ''))
     const formatted = sanitizeReply(raw, {
       agent: env.RESPONDER_AGENT ?? arg ?? 'Agent',
-      nextHop: Number(env.NEXT_HOP ?? 1)
+      nextHop: Number(env.NEXT_HOP ?? 1),
+      answerFor: env.COMMENT_ID ?? ''
     })
     process.stdout.write(formatted + '\n')
     return 0

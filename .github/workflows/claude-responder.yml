@@ -1,6 +1,6 @@
 # Tier 1 instant read-only feedback from Claude on issues and PRs.
 # Triggers only when Sorisaki or chatgpt-codex-connector[bot] posts a comment
-# starting with `@claude` at the start of the comment (line-start trigger only,
+# starting with `Claude:` at the start of the comment (line-start trigger only,
 # never mid-sentence or inside backticks). Strictly read-only: contents: read,
 # no fork PR checkouts, no file edits or shell writes, and replies are captured
 # via --json-schema and formatted/posted at the final boundary by the base-branch
@@ -31,7 +31,7 @@ jobs:
     name: Claude Tier 1 reply
     if: >-
       (github.actor == 'Sorisaki' || github.actor == 'chatgpt-codex-connector[bot]') &&
-      startsWith(github.event.comment.body, '@claude')
+      startsWith(github.event.comment.body, 'Claude:')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -138,6 +138,7 @@ jobs:
           CLAUDE_STRUCTURED_OUTPUT: ${{ steps.claude.outputs.structured_output }}
           CLAUDE_EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           RESPONDER_AGENT: Claude
+          COMMENT_ID: ${{ github.event.comment.id }}
           NEXT_HOP: ${{ steps.gate.outputs.next_hop }}
         run: |
           node /tmp/responder-gate.mjs format Claude > /tmp/claude-reply.md
