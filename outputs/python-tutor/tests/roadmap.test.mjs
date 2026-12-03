@@ -358,10 +358,10 @@ test('each broken editorial declaration is rejected by ID before the map filters
 test('a promoted planned area and a fallback-only course validate without a second star', () => {
   const courses = roadmapCourses()
   const python = courses.find(course => course.id === 'python')
-  const grown = [...courses, { ...python, id: 'c', title: 'C', path: '/c' }, { ...python, id: 'fallback-only', title: 'Fallback only', path: '/fallback-only' }]
+  const grown = [...courses, { ...python, id: 'shell', title: 'Shell & Git', path: '/shell' }, { ...python, id: 'fallback-only', title: 'Fallback only', path: '/fallback-only' }]
   assert.deepEqual(graphDiagnostics(grown), [])
   const graph = atlasGraph(grown)
-  assert.deepEqual(graph.nodes.filter(node => node.id === 'c').map(node => [node.kind, node.x, node.y]), [['course', 575, 365]])
+  assert.deepEqual(graph.nodes.filter(node => node.id === 'shell').map(node => [node.kind, node.x, node.y]), [['course', 282, 530]])
   assert.equal(graph.nodes.filter(node => node.id === 'fallback-only').length, 1)
   assert.ok(graph.byId.get('fallback-only').x > 1120)
 })

@@ -43,7 +43,7 @@ test('the course rail lists every assembled course once, with its count and one 
     const evidence = roadmapEvidence(course.course, course.units, [], [])
     return { evidence, next: { unit: course.units[0] }, nextHref: course.path + '#learn/first', family: 'code' }
   })
-  assert.equal(courses.length, 6)
+  assert.equal(courses.length, 7)
   for (const course of courses) {
     const card = html.match(new RegExp('<li[^>]*data-rail="' + course.id + '"[\\s\\S]*?</li>'))
     assert.ok(card, 'card for ' + course.id)

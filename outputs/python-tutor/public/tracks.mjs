@@ -23,6 +23,7 @@ import { objectiveHints, taskStudy } from './python-study.mjs'
 import { pythonTaskObjectives, cppTaskObjectives, withObjective } from './practice-objectives.mjs'
 import { mathTrack } from './math-model.mjs'
 import { physicsTrack } from './physics-course.mjs'
+import { cTrack } from './c-course.mjs'
 
 function programmingCourse(base, bridge, ...additions) {
   const core = base.chapters.map(chapter => ({ ...chapter, extension: extensions[chapter.id], study: debuggingStudies[chapter.id] }))
@@ -51,6 +52,7 @@ export const tracks = {
     skills: [...cppSkills, cppBridgeSkill, cppTallySkill, ...cppPractical.skills],
     course: programmingCourse(cppCourse, { chapters: [cppBridge, cppTallyChapter], unit: cppBridgeUnit }, cppPractical)
   },
+  c: cTrack,
   math: mathTrack,
   physics: physicsTrack
 }

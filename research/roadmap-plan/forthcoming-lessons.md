@@ -30,3 +30,12 @@ Architecture, systems, OS, concurrency, kernel and distributed systems wait on C
 - **Python**: 19 of 51 blocks have no runnable example, 21 have no predict prompt, and one has no quiz item.
 - **Physics**: three blocks (`physics-measure`, `physics-components`, `physics-supports`) are not measured by any quiz item.
 - **Maths**: `math-matrix-rows` has 83 words of prose, the only Maths block under 120. Maths quizzes are single-objective application checks by design, so most blocks are measured only by their checkpoint and Practice.
+
+## C course
+
+Chapter 1, **Values, sizes and arrays** (`c-values-arrays`), is step 4. It is a live course at `/c`, so the roadmap shows C as a course instead of a planned area.
+
+- **Runtime.** `executeC` in `runtime/cpp/engine.mjs` compiles with the bundled `clang -std=c17` through the same worker as C++. The target is 32-bit WebAssembly: `int`, `long`, `size_t` and addresses are 4 bytes. Lessons say so wherever a size shows up in output.
+- **Quality bar.** `bars.c` in `tools/lesson-audit.mjs` starts above C++. Every block needs prose of at least 120 words, an example, a checkpoint that explains each wrong option, a predict prompt, a trace table, a reflection, a note, Practice and a quiz item. Figures and readings are optional for now.
+- **Pattern for the next chapter.** Copy `public/c-course.mjs`: `block(...)` plus `teaching`, a `choice` checkpoint with `mistakes`, `functionTask` exercises with a C driver, and chapter quiz items. Add notes to `public/lesson-notes-c.mjs`, and add the browser check to `browser-tests/c-course.spec.mjs`. `tests/c-course.test.mjs` compiles every example and exercise, and it lists the mistakes each exercise must refuse.
+- **Next.** Chapter 2 covers pointers, addresses and lifetime. It should bring a memory figure, a row of addressed cells, and place it on `c-arrays` and `c-bounds` too. Then the figure bar for C can rise. Chapter 3 covers strings and parsing a record, porting the Python stream report.

@@ -12,6 +12,7 @@ import { createLearn } from './learn.mjs'
 import { createTextbook } from './python-textbook.mjs'
 import { lessonLink } from './course.mjs'
 import { cppProgram } from './cpp-bank.mjs'
+import { cProgram } from './c-course.mjs'
 import { tracks } from './tracks.mjs'
 import { capstoneFollowup, checkAttendanceWitness } from './python-capstone.mjs'
 import { pythonLiteral, studySample } from './python-study.mjs'
@@ -22,8 +23,10 @@ import { createMathUI } from './math-ui.mjs'
 import { createPhysicsUI } from './physics-ui.mjs'
 import { practicePlace, studyPlace } from './roadmap-locate.mjs'
 
-const subject = ({ '/cpp': 'cpp', '/math': 'math', '/physics': 'physics' })[location.pathname] ?? 'python'
+const subject = ({ '/cpp': 'cpp', '/c': 'c', '/math': 'math', '/physics': 'physics' })[location.pathname] ?? 'python'
 const cpp = subject === 'cpp'
+// C and C++ both compile with the bundled Clang before they run.
+const compiled = cpp || subject === 'c'
 const mathematics = subject === 'math'
 const physics = subject === 'physics'
 const { bank, skills, course, language, capstone, notes: solutionNotes = {} } = tracks[subject]
@@ -182,7 +185,7 @@ function render() {
   const courseName = mathematics ? mathStrand.title : language
   if (mathematics && ui().mathCourse !== mathStrand.id) updateUI({ mathCourse: mathStrand.id })
   if (mathematics) textbookNav.href = mathBookURL(mathStrand)
-  courseSelect.value = mathematics ? '/math#learn/math-unit-' + mathStrand.id + '@1' : cpp ? '/cpp#learn' : physics ? '/physics#learn' : '/#learn'
+  courseSelect.value = mathematics ? '/math#learn/math-unit-' + mathStrand.id + '@1' : compiled ? '/' + subject + '#learn' : physics ? '/physics#learn' : '/#learn'
   document.querySelector('#active-course').textContent = 'Studying ' + courseName
   document.querySelector('#study-label').textContent = courseName + ' study'
   const title = main.querySelector('.page-head h1')?.textContent
@@ -781,7 +784,7 @@ async function execute(mode) {
     return
   }
   const job = { key: taskKey(task), epoch: read(EPOCH, ''), mode, focus: document.activeElement,
-    message: mode === 'submit' ? 'Checking the submission…' : cpp ? 'Starting the C++ compiler…' :
+    message: mode === 'submit' ? 'Checking the submission…' : compiled ? 'Starting the ' + language + ' compiler…' :
       retryCase ? 'Starting the feedback case…' : 'Starting the sample…' }
   running = job
   let pending
@@ -815,15 +818,15 @@ async function execute(mode) {
     }
   }
   showPhase(job.message)
-  const slow = cpp ? setTimeout(() => showPhase('The local C++ compiler is still working. You can stop and keep your draft.'), 4000) : null
+  const slow = compiled ? setTimeout(() => showPhase('The local ' + language + ' compiler is still working. You can stop and keep your draft.'), 4000) : null
   const code = pending?.code ?? draft.code
   const sample = mode === 'run' && studySample(task)
   const runCode = sample ? code + '\nprint(' + sample.call + ')\n' : code
   const checked = pending && task.accepted ? gradeAnswer(task, pending.answer) :
     await runner.execute(runCode, pending ? task.tests : retryCase ? [retryCase] : null,
       retryCase ? { ...task.execution, feedbackRun: true } : task.execution, phase => {
-      if (cpp && phase === 'ready') showPhase('Compiling C++…')
-      else if (!cpp || phase === 'running') showPhase(retryCase ? 'Running the feedback case…' : mode === 'run' ? 'Running the sample…' : 'Checking the submission…')
+      if (compiled && phase === 'ready') showPhase('Compiling ' + language + '…')
+      else if (!compiled || phase === 'running') showPhase(retryCase ? 'Running the feedback case…' : mode === 'run' ? 'Running the sample…' : 'Checking the submission…')
     })
   clearTimeout(slow)
   let result = checked
@@ -988,7 +991,8 @@ main.addEventListener('click', async event => {
   if (action === 'starting') {
     promptDialog('Starting check', `<form id="starting">
       <p>Predict the output after the assignment and update.</p><pre class="code spaced">${escape(cpp ?
-        cppProgram('int cups = 4;\ncups += 2;\nstd::cout << cups;') : 'cups = 4\ncups = cups + 2\nprint(cups)')}</pre>
+        cppProgram('int cups = 4;\ncups += 2;\nstd::cout << cups;') : subject === 'c' ? cProgram('int cups = 4;\ncups += 2;\nprintf("%d", cups);') :
+        'cups = 4\ncups = cups + 2\nprint(cups)')}</pre>
       <fieldset><legend>What is printed?</legend>
         ${[4, 6, 8].map(number => `<label><input type="radio" name="prediction" value="${number}" required> ${number}</label>`).join('')}
       </fieldset>

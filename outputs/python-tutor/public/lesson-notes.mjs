@@ -13,8 +13,9 @@ import { pythonNotes } from './lesson-notes-python.mjs'
 import { cppNotes } from './lesson-notes-cpp.mjs'
 import { mathNotes } from './lesson-notes-math.mjs'
 import { physicsNotes } from './lesson-notes-physics.mjs'
+import { cNotes } from './lesson-notes-c.mjs'
 
-export const noteSets = { python: pythonNotes, cpp: cppNotes, math: mathNotes, physics: physicsNotes }
+export const noteSets = { python: pythonNotes, cpp: cppNotes, c: cNotes, math: mathNotes, physics: physicsNotes }
 export const lessonNotes = Object.assign({}, ...Object.values(noteSets))
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({

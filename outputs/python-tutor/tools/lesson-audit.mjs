@@ -37,6 +37,8 @@ export const features = {
 export const bars = {
   python: ['checkpoint', 'note', 'reading', 'practice'],
   cpp: ['example', 'checkpoint', 'note', 'quiz'],
+  // C starts above C++: every block teaches with a prediction, a trace and a reflection, as Maths does.
+  c: ['prose', 'depth', 'example', 'checkpoint', 'feedback', 'predict', 'trace', 'reflection', 'note', 'practice', 'quiz'],
   math: ['prose', 'example', 'checkpoint', 'feedback', 'predict', 'trace', 'reflection', 'note', 'figure', 'reading', 'practice'],
   physics: ['prose', 'depth', 'checkpoint', 'note', 'reading', 'practice']
 }

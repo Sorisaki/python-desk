@@ -3,7 +3,11 @@ import WASI from './wasi/wasi.js'
 import { ConsoleStdout, File, OpenFile } from './wasi/fs_mem.js'
 
 const limit = 8000
-const sourceName = 'your_code.cpp'
+// One engine compiles both languages: C++20 by default, C17 when options.language is 'c'.
+const languages = {
+  cpp: { command: 'clang++', standard: '-std=c++20', flags: ['-fno-exceptions'], source: 'your_code.cpp', driver: 'lesson_driver.cpp' },
+  c: { command: 'clang', standard: '-std=c17', flags: [], source: 'your_code.c', driver: 'lesson_driver.c' }
+}
 const outputName = 'lesson.wasm'
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -27,14 +31,15 @@ function capture() {
   }
 }
 
-export async function buildCpp(code, driver = '') {
+export async function buildCpp(code, driver = '', language = 'cpp') {
   const diagnostics = capture()
-  const source = driver ? code + '\n#line 1 "lesson_driver.cpp"\n' + driver : code
+  const mode = languages[language] ?? languages.cpp
+  const source = driver ? code + '\n#line 1 "' + mode.driver + '"\n' + driver : code
   try {
-    const files = await commands['clang++']([
-      '-std=c++20', '-fno-exceptions', '-fno-color-diagnostics', '-ferror-limit=8',
-      '-Wl,--max-memory=67108864', sourceName, '-o', outputName
-    ], { [sourceName]: source }, {
+    const files = await commands[mode.command]([
+      mode.standard, ...mode.flags, '-fno-color-diagnostics', '-ferror-limit=8',
+      '-Wl,--max-memory=67108864', mode.source, '-o', outputName
+    ], { [mode.source]: source }, {
       stdout: diagnostics.append, stderr: diagnostics.append, fetchProgress: () => {}
     })
     if (!(files?.[outputName] instanceof Uint8Array)) {
@@ -73,9 +78,10 @@ export async function runCppModule(module, input) {
 }
 
 const normalize = text => String(text).trim().replace(/\s+/g, ' ')
+export const executeC = (code, cases = null, options = {}, onRun) => executeCpp(code, cases, { ...options, language: 'c' }, onRun)
 export async function executeCpp(code, cases = null, options = {}, onRun = () => {}) {
   if (code.length > 16000) return { error: 'Keep the source under 16,000 characters.', category: 'compile' }
-  const compiled = await buildCpp(code, options.driver)
+  const compiled = await buildCpp(code, options.driver, options.language)
   if (!compiled.module) return compiled
   onRun()
   if (!cases) {

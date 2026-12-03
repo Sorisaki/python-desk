@@ -113,7 +113,7 @@ export function prerequisiteCoverage(liveBlocks, liveCourses = []) {
     if (liveCourses.includes(area.id) && gaps.length) problems.push(area.id + ' is live but still has gaps: ' + gaps.join(', '))
     const waiting = needs.filter(entry => entry.status === 'planned').map(entry => entry.area)
     if (liveCourses.includes(area.id) && waiting.length) problems.push(area.id + ' is live before the areas it needs: ' + waiting.join(', '))
-    return { id: area.id, runtime: area.runtime, needs, gaps,
+    return { id: area.id, runtime: area.runtime, needs, gaps, live: liveCourses.includes(area.id),
       ready: needs.every(entry => entry.status === 'met') }
   })
   for (const id of Object.keys(plannedBlocks)) {

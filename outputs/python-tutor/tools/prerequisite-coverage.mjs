@@ -22,7 +22,7 @@ function run(args) {
   if (args.length) throw Error('Usage: node tools/prerequisite-coverage.mjs [--json]')
   for (const area of report.areas) {
     const met = area.needs.filter(entry => entry.status === 'met').length
-    console.log(area.id.padEnd(13) + (area.ready ? 'ready     ' : area.gaps.length ? 'gaps      ' : 'waits     ') +
+    console.log(area.id.padEnd(13) + (area.live ? 'live      ' : area.ready ? 'ready     ' : area.gaps.length ? 'gaps      ' : 'waits     ') +
       met + '/' + area.needs.length + ' needs met')
     for (const entry of area.needs.filter(item => item.status !== 'met')) {
       console.log('  ' + (entry.gap ? 'gap  ' + entry.gap : entry.area ? 'after ' + entry.area : 'broken') + ': ' + entry.need)

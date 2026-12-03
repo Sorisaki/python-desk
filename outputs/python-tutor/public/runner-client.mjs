@@ -4,8 +4,9 @@ export function createRunner(language = 'python') {
   let frame
   let connecting
   let current
-  const cpp = language === 'cpp'
-  const label = cpp ? 'C++' : 'Python'
+  // C and C++ share the bundled Clang worker; C compiles as C17.
+  const cpp = language === 'cpp' || language === 'c'
+  const label = { cpp: 'C++', c: 'C' }[language] ?? 'Python'
 
   function settle(result) {
     if (!current) return
@@ -35,7 +36,7 @@ export function createRunner(language = 'python') {
       clearTimeout(current.timer)
       current.timer = setTimeout(() => {
         send({ action: 'stop', id })
-        settle({ infrastructure: compiling ? 'C++ compilation took too long. Try again.' :
+        settle({ infrastructure: compiling ? label + ' compilation took too long. Try again.' :
           label + ' reached the 2.5-second limit. Check whether a loop can finish.' })
       }, compiling ? 30000 : 2500)
       current.onPhase?.(phase)
@@ -75,7 +76,7 @@ export function createRunner(language = 'python') {
           send({ action: 'stop', id })
           settle({ infrastructure: label + ' took too long to start. Try again.' })
         }, 18000)
-        send({ action: 'execute', id, code, tests, options, language })
+        send({ action: 'execute', id, code, tests, options: language === 'c' ? { ...options, language: 'c' } : options, language })
       }).catch(error => {
         if (current?.id === id) settle({ infrastructure: error.message })
       })
