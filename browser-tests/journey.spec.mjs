@@ -83,3 +83,28 @@ test('the constellation map stays one click away and links back to Journey', asy
   await page.getByRole('link', { name: '← Journey' }).click()
   await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Journey' })).toBeVisible()
 })
+
+test('legacy atlas and results addresses keep their destinations, Escape closes from the button, and the route follows a rotation', async ({ page }) => {
+  for (const mode of ['map', 'index', 'system']) {
+    await page.goto('/#roadmap/' + mode + '/algorithms')
+    await expect(page.locator('.atlas-inspector')).toHaveCount(1)
+    await expect(page.locator('#atlas-selected')).toContainText('Algorithms')
+  }
+  await page.goto('/cpp#progress')
+  await expect(page).toHaveTitle(/^Results and evidence · C\+\+/)
+  await page.goto('/#today')
+  const button = page.locator('#course-button')
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await button.focus()
+  await page.keyboard.press('Escape')
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(button).toBeFocused()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#roadmap')
+  await expect(page.locator('.journey-route-vertical')).toBeVisible()
+  await expect(page.locator('.journey-route-wide')).toBeHidden()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(page.locator('.journey-route-wide')).toBeVisible()
+  await expect(page.locator('.journey-route-vertical')).toBeHidden()
+})
