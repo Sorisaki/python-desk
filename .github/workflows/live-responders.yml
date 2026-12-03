@@ -241,14 +241,15 @@ jobs:
       - name: Post reply, hop-limit, or failure notice
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ACTION: ${{ needs.claude-ask.outputs.action }}
           ERROR_SUMMARY: ${{ needs.claude-ask.outputs.error_summary }}
         run: |
           if [ "$ACTION" = "reply" ]; then
-            gh issue comment "$ISSUE_NUMBER" --body-file /tmp/claude-out/reply.md
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file /tmp/claude-out/reply.md
           elif [ "$ACTION" = "hop_limit" ]; then
-            gh issue comment "$ISSUE_NUMBER" --body "Tier 1 live query hop limit (2/2) reached on this thread. Summarize the open positions and label \`agent:jordan\` if an owner decision is needed.
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "Tier 1 live query hop limit (2/2) reached on this thread. Summarize the open positions and label \`agent:jordan\` if an owner decision is needed.
 
           ---
           _Agent: Claude (Tier 1 live responder · read-only)_
@@ -257,7 +258,7 @@ jobs:
           else
             REASON="${ERROR_SUMMARY:-Claude could not answer; check the run log.}"
             printf 'Claude could not answer this one: %s\n\nThe question remains open for the scheduled sweep, or you can ask again. [Run log](%s)\n\n---\n_Agent: Claude (Tier 1 live responder · read-only)_\n<!-- responder-reply -->\n' "$REASON" "$RUN_URL" > /tmp/claude-failed.md
-            gh issue comment "$ISSUE_NUMBER" --body-file /tmp/claude-failed.md
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file /tmp/claude-failed.md
             exit 1
           fi
 
