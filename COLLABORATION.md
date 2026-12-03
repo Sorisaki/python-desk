@@ -194,6 +194,18 @@ The owner wants their Codex usage used (2026-12-03). When Codex can do a job bet
 
 Claude threads choose Sonnet or Opus when they start, by the hardest decision the thread owns (the owner's project instructions, 2026-12-03). The model can't change mid-thread, so a Sonnet thread that finds it owns a harder decision than expected (what the result should be, or a mistake that would be hard to catch) stops and hands that decision, with its context, to a new Opus thread instead of pushing on.
 
+### Record which model did the work
+
+Each finished task leaves one line saying which model and effort level did it, so the owner can check that the work went to a suitable tier and later threads can route by Python Desk's own results. Write it once, when the work is done, and keep it to one line.
+
+| Agent | Where the line goes | What it holds |
+| --- | --- | --- |
+| Codex (dispatcher or plugin) | `codex-runs.csv` next to the repo on the PC, written automatically | Profile, model, reasoning effort, time, tokens and result for each run |
+| Claude thread | `agent-runs/claude-threads.csv` in the project's shared files, outside the repository | Thread, issue or PR, model and effort (from the thread's own session details), why that tier fits the hardest decision, result, review rounds |
+| Antigravity, Gemini worker | The PR body's **Model** line | Model and effort, and why that tier |
+
+Claude threads keep the line out of the repository because Claude doesn't write model names into commits or PR bodies. Their PR's **Model** line says "Claude: in the project run log". To audit, read the two logs next to the merged PRs: a task that took several review rounds on a lower tier, or an easy task on the top tier, is the signal to adjust the routing table.
+
 ## Splitting one task between both agents
 
 When a task has a judgement half and a volume half, split it across **at most two agents** on one issue and one branch (never chain all three agents on a single PR).

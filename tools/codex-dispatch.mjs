@@ -94,7 +94,13 @@ function git(cwd, ...args) {
 }
 
 // One CSV row per run. Quotes a field that holds a comma, quote or newline.
-export const ledgerHeader = 'finished,branch,profile,model,tokens,codex_s,checks_s,total_s,result,files,shortstat\n'
+// effort is last so rows written before it existed still line up; openLedger adds it to an older header.
+export const ledgerHeader = 'finished,branch,profile,model,tokens,codex_s,checks_s,total_s,result,files,shortstat,effort\n'
+export function openLedger(path) {
+  if (!existsSync(path)) return writeFileSync(path, ledgerHeader)
+  const text = readFileSync(path, 'utf8'), first = text.slice(0, text.indexOf('\n') + 1)
+  if (first !== ledgerHeader && ledgerHeader.startsWith(first.trimEnd() + ',')) writeFileSync(path, ledgerHeader + text.slice(first.length))
+}
 export const ledgerRow = fields => fields.map(f => {
   const s = String(f ?? '')
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
@@ -121,16 +127,16 @@ export function main(argv) {
   const topic = opts.branch.replace(/^[^/]+\//, '').replace(/[^\w.-]/g, '-')
   const tree = join(dirname(opts.repo), 'pythondesk-' + topic)
   const node = join(opts.repo, 'outputs', 'python-tutor', 'windows', 'node.exe')
-  let model = 'not shown', tokens = 'not shown', codexSeconds = '', checkSeconds = 0, changed = [], shortstat = ''
+  let model = 'not shown', effort = 'not shown', tokens = 'not shown', codexSeconds = '', checkSeconds = 0, changed = [], shortstat = ''
   const meta = join(dirname(opts.repo), 'codex-run-' + topic + '.json')
   const last = join(dirname(opts.repo), 'codex-last-' + topic + '.md')
   const ledger = join(dirname(opts.repo), 'codex-runs.csv')
   const report = ['## Codex dispatch: ' + opts.branch, '']
   const finish = (ok, reason) => {
-    if (!existsSync(ledger)) writeFileSync(ledger, ledgerHeader)
+    openLedger(ledger)
     appendFileSync(ledger, ledgerRow([new Date().toISOString(), opts.branch, opts.profile, model, tokens, codexSeconds, checkSeconds,
       Math.round((Date.now() - started) / 1000), (opts.resume ? 'resumed, ' : '') + (ok ? 'committed' : 'stopped') + (reason ? ', ' + reason : ''),
-      changed.length, shortstat]))
+      changed.length, shortstat, effort]))
     report.push('', '**Result:** ' + (ok ? 'committed' : 'stopped') + (reason ? ', ' + reason : '') + ' · total ' + Math.round((Date.now() - started) / 1000) + ' s')
     const text = report.join('\n')
     writeFileSync(join(dirname(opts.repo), 'codex-report-' + topic + '.md'), text)
@@ -155,9 +161,9 @@ export function main(argv) {
       dropOwn(tree, own)
     }
     base = git(tree, 'rev-parse', 'HEAD')
-    if (existsSync(meta)) ({ model, tokens, codexSeconds } = JSON.parse(readFileSync(meta, 'utf8')))
+    if (existsSync(meta)) ({ model, effort = 'not shown', tokens, codexSeconds } = JSON.parse(readFileSync(meta, 'utf8')))
     report.push('- Resumed the kept worktree at `' + base.slice(0, 7) + '`; Codex not rerun', '- Profile: `' + opts.profile + '`',
-      '- Codex (earlier run): ' + (codexSeconds === '' ? 'time not recorded' : codexSeconds + ' s') + ', model ' + model + ', tokens ' + tokens)
+      '- Codex (earlier run): ' + (codexSeconds === '' ? 'time not recorded' : codexSeconds + ' s') + ', model ' + model + ', effort ' + effort + ', tokens ' + tokens)
     if (existsSync(last)) report.push('', '### Codex final message', '', readFileSync(last, 'utf8').trim())
   } else {
     // 1. Worktree on the branch. Remove a stale one from an interrupted run first.
@@ -187,10 +193,11 @@ export function main(argv) {
     const brief = readFileSync(opts.brief, 'utf8') + footer
     const cx = run(codex, ['exec', '-p', opts.profile, '--sandbox', 'workspace-write', '-C', tree, '-o', last, '-'], { input: brief, timeout: 3 * 60 * 60 * 1000 })
     model = cx.out.match(/^model:\s*(.+)$/m)?.[1] ?? 'not shown'
+    effort = cx.out.match(/^reasoning effort:\s*(.+)$/m)?.[1] ?? 'not shown'
     tokens = cx.out.match(/tokens used:?\s*\n?\s*([\d,]+)/i)?.[1] ?? 'not shown'
     codexSeconds = cx.seconds
-    writeFileSync(meta, JSON.stringify({ model, tokens, codexSeconds }))
-    report.push('- Codex: exit ' + cx.status + ', ' + cx.seconds + ' s, model ' + model + ', tokens ' + tokens)
+    writeFileSync(meta, JSON.stringify({ model, effort, tokens, codexSeconds }))
+    report.push('- Codex: exit ' + cx.status + ', ' + cx.seconds + ' s, model ' + model + ', effort ' + effort + ', tokens ' + tokens)
     report.push('', '### Codex final message', '', existsSync(last) ? readFileSync(last, 'utf8').trim() : tail(cx.out, 40))
     if (cx.status !== 0) return finish(false, 'codex exited ' + cx.status)
   }
@@ -219,7 +226,7 @@ export function main(argv) {
 
   // 5. Commit and push without force.
   git(tree, 'add', '--', ...changed)
-  git(tree, 'commit', '-m', 'Codex (' + opts.profile + ', ' + model + '): ' + basename(opts.brief) + '\n\nRun by tools/codex-dispatch.mjs. Checks: ' + opts.check.join('; '))
+  git(tree, 'commit', '-m', 'Codex (' + opts.profile + ', ' + model + ', ' + effort + '): ' + basename(opts.brief) + '\n\nRun by tools/codex-dispatch.mjs. Checks: ' + opts.check.join('; '))
   const sha = git(tree, 'rev-parse', 'HEAD')
   shortstat = git(tree, 'diff', '--shortstat', base, sha)
   report.push('', '### Commit', '', '`' + sha.slice(0, 7) + '` ' + shortstat)

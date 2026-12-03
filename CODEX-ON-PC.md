@@ -27,7 +27,7 @@ The session reports back with, for each task: the branch and commit, Codex's fin
 
 - Give it the brief, one `--allow` per file the issue lets Codex change, and the handoff's "Done when" commands as `--check`.
 - When it stops on scope or on checks, it keeps the worktree. Fix the cause (a wrong `--allow`, a dispatcher bug, a flaky check), then rerun with `--resume`. That skips Codex and doesn't spend its tokens again. Send Codex back with a new brief only when its own code is wrong.
-- Each run adds a row to `codex-runs.csv` next to the repo, with the model, tokens, Codex seconds, check seconds and result. Read it before you choose a profile, and before you decide whether a task is worth splitting.
+- Each run adds a row to `codex-runs.csv` next to the repo, with the model, reasoning effort, tokens, Codex seconds, check seconds and result. An older file gains the `effort` column on the next run; earlier rows leave it empty. Read it before you choose a profile, and before you decide whether a task is worth splitting.
 
 Brief the Remote Control session to run that one command and nothing else. On 2026-12-02 a session asked only to commit also rewrote the dispatcher and this file on its own.
 
