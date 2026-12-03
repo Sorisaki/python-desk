@@ -65,9 +65,10 @@ N tools\codex-plugin.mjs stop --dir ..\pythondesk-<task>
 
 One-time steps for the owner:
 
-1. In Codex cloud, [create an environment](https://chatgpt.com/codex/cloud/settings/environments) for `Sorisaki/python-desk`. No setup script is needed: the app has no npm dependencies and Node is already in Codex's image. The checks are `node tools/check-content.mjs` and `node --test --test-concurrency=1 tests/*.test.mjs` from `outputs/python-tutor`, and `node agent-forum/forum.mjs --check` from the root.
-2. Turn on code review for the repository in Codex settings, so `@codex review` works.
-3. Leave Codex's branch prefix at `codex/`.
+1. Turn on GitHub code review for `Sorisaki/python-desk` in Codex settings, so standalone `@codex review` PR comments work.
+2. Leave Codex's branch prefix at `codex/`.
+
+*(Codex cloud task environments are not used on this repo; implementation and plugin tasks run locally on the PC.)*
 
 ## Codex models and reasoning
 
@@ -84,7 +85,7 @@ Pick the smallest model and effort that fits the task. Model IDs and the task wo
 | Small mechanical edits where the result is clear: renames, field extraction | `gpt-6-luna` | `low` | `chore` |
 
 - **Codex CLI on the PC:** choose per run with `codex -m <model>` or `codex exec -m <model> "<task>"`, or with `codex -p <profile>` using the profile files below. Levels are `low`, `medium`, `high`, `xhigh`, `max` and `ultra`. Not every model offers every level.
-- **Codex cloud and `@codex` on GitHub:** OpenAI's docs don't describe choosing a model from a comment. Cloud tasks and reviews use the model picked in Codex's settings or task composer. Every handoff still names the model and effort it was written for, so the owner can pick them when starting a cloud task by hand.
+- **GitHub `@codex review`:** uses the model picked in Codex's GitHub code-review settings.
 - A model can be missing for a plan, client or sign-in method. If the CLI rejects one, update the CLI first, then fall back one row down the table, and say so in the PR.
 
 Profiles on the owner's PC (set up 2026-12-02). Current Codex CLIs refuse `[profiles.*]` tables inside `config.toml`, so each profile is its own file, `~/.codex/<profile>.config.toml`, with two lines:

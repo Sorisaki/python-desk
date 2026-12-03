@@ -1,8 +1,9 @@
 // Gate, bounded context-builder, and reply-sanitization helpers for Tier 1 live
 // GitHub Actions responders (.github/workflows/claude-responder.yml and
 // .github/workflows/gemini-responder.yml). Enforces strict actor allowlisting,
-// line-start triggers, hop-count caps, bounded untrusted thread context, and
-// deterministic mention defanging + anti-loop markers at the posting boundary.
+// line-start `Claude:` / `Gemini:` triggers (avoiding third-party GitHub @-pings),
+// hop-count caps, bounded untrusted thread context, and deterministic mention
+// defanging + anti-loop markers at the posting boundary.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 
@@ -23,10 +24,12 @@ export function checkTrigger({ target, actor, body }) {
     return { ok: false, reason: 'ignoring automated responder reply' }
   }
   const trimmed = text.trimStart()
-  const prefix = new RegExp('^@' + normalizedTarget + '(?:\\s+([\\s\\S]*)|$)', 'i')
+  // Require line-start `Claude:` or `Gemini:` (never `@claude` / `@gemini`, which
+  // notify unrelated third-party GitHub accounts on a public repository).
+  const prefix = new RegExp('^' + normalizedTarget + ':(?:\\s+([\\s\\S]*)|$)', 'i')
   const match = trimmed.match(prefix)
   if (!match) {
-    return { ok: false, reason: 'missing line-start @' + normalizedTarget + ' trigger' }
+    return { ok: false, reason: 'missing line-start ' + normalizedTarget + ': trigger' }
   }
   const hopMatch = text.match(/<!--\s*query-hop\s+(\d+)\s*\/\s*(\d+)\s*-->/i)
   const currentHop = hopMatch ? Number(hopMatch[1]) : 0
@@ -113,12 +116,13 @@ export function extractClaudeReply({ structuredOutput = '', executionFile = '' }
   return ''
 }
 
-// Neutralize accidental raw agent mentions (including inside backticks) so a read-only
-// responder reply can never bounce the Codex cloud-task bot or trigger another responder.
+// Neutralize accidental raw agent mentions (preventing Codex bounces and third-party
+// GitHub pings) and leading responder prefixes so automated replies never loop.
 export function sanitizeReply(text, { agent, nextHop = 1 }) {
   const cleaned = String(text ?? '')
     .trim()
     .replace(/@(codex|claude|gemini)\b/gi, 'at-$1')
+    .replace(/^(\s*)(claude|gemini):/i, '$1$2 —')
   const body = cleaned || 'No response text was produced. Check the workflow run log for details.'
   return [
     body,

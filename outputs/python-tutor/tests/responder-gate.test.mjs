@@ -13,41 +13,43 @@ import {
   sanitizeReply
 } from '../../../.github/scripts/responder-gate.mjs'
 
-test('checkTrigger accepts allowlisted actors with line-start @claude or @gemini mentions', () => {
+test('checkTrigger accepts allowlisted actors with line-start Claude: or Gemini: triggers', () => {
   assert.ok(ALLOWED_ACTORS.has('Sorisaki'))
   assert.ok(ALLOWED_ACTORS.has('chatgpt-codex-connector[bot]'))
-  const one = checkTrigger({ target: 'claude', actor: 'Sorisaki', body: '@claude Does this match math-discrete.mjs?' })
+  const one = checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Claude: Does this match math-discrete.mjs?' })
   assert.deepEqual(one, { ok: true, nextHop: 1, question: 'Does this match math-discrete.mjs?' })
-  const two = checkTrigger({ target: 'gemini', actor: 'chatgpt-codex-connector[bot]', body: '  @gemini\nCheck layout parity.' })
+  const two = checkTrigger({ target: 'gemini', actor: 'chatgpt-codex-connector[bot]', body: '  gemini:\nCheck layout parity.' })
   assert.deepEqual(two, { ok: true, nextHop: 1, question: 'Check layout parity.' })
 })
 
-test('checkTrigger rejects untrusted actors, mid-comment mentions, backticked mentions, and partial prefixes', () => {
-  assert.equal(checkTrigger({ target: 'claude', actor: 'random-user', body: '@claude hi' }).ok, false)
-  assert.equal(checkTrigger({ target: 'claude', actor: 'github-actions[bot]', body: '@claude hi' }).ok, false)
-  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Quoted `@claude` inside text' }).ok, false)
-  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: '@claude-bot hi' }).ok, false)
-  assert.equal(checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: '@claude wrong target' }).ok, false)
+test('checkTrigger rejects @-mentions (avoiding third-party pings), untrusted actors, and mid-comment triggers', () => {
+  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: '@claude hi' }).ok, false)
+  assert.equal(checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: '@gemini hi' }).ok, false)
+  assert.equal(checkTrigger({ target: 'claude', actor: 'random-user', body: 'Claude: hi' }).ok, false)
+  assert.equal(checkTrigger({ target: 'claude', actor: 'github-actions[bot]', body: 'Claude: hi' }).ok, false)
+  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Quoted `Claude:` inside text' }).ok, false)
+  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Claude:no-space' }).ok, false)
+  assert.equal(checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: 'Claude: wrong target' }).ok, false)
 })
 
 test('checkTrigger blocks automated responder replies and enforces the 2-hop cap', () => {
   const fromResponder = checkTrigger({
     target: 'claude',
     actor: 'Sorisaki',
-    body: '@claude follow-up\n' + REPLY_MARKER
+    body: 'Claude: follow-up\n' + REPLY_MARKER
   })
   assert.equal(fromResponder.ok, false)
   const hop1 = checkTrigger({
     target: 'gemini',
     actor: 'Sorisaki',
-    body: '@gemini second question\n<!-- query-hop 1/2 -->'
+    body: 'Gemini: second question\n<!-- query-hop 1/2 -->'
   })
   assert.equal(hop1.ok, true)
   assert.equal(hop1.nextHop, 2)
   const hop2 = checkTrigger({
     target: 'gemini',
     actor: 'Sorisaki',
-    body: '@gemini third question\n<!-- query-hop ' + MAX_HOPS + '/2 -->'
+    body: 'Gemini: third question\n<!-- query-hop ' + MAX_HOPS + '/2 -->'
   })
   assert.equal(hop2.ok, false)
   assert.equal(hop2.hopLimitReached, true)
@@ -64,7 +66,7 @@ test('buildContext includes opening body, bounded recent comments, and PR diff i
     title: 'Test thread',
     body: 'Proposal body text',
     comments,
-    triggerComment: '@gemini Review the proposal above',
+    triggerComment: 'Gemini: Review the proposal above',
     prFiles: 'a.mjs\nb.mjs',
     prDiff: '+export const x = 1'
   })
@@ -85,9 +87,10 @@ test('extractClaudeReply reads structured_output first and falls back to executi
   assert.equal(extractClaudeReply({ structuredOutput: '', executionFile: file }), 'Fallback answer')
 })
 
-test('sanitizeReply defangs accidental agent mentions and appends anti-loop markers', () => {
-  const out = sanitizeReply('Ask `@codex` or @claude or @gemini later.', { agent: 'Gemini', nextHop: 1 })
+test('sanitizeReply defangs raw @-mentions and leading responder prefixes and appends anti-loop markers', () => {
+  const out = sanitizeReply('Claude: ask `@codex` or @claude or @gemini later.', { agent: 'Gemini', nextHop: 1 })
   assert.doesNotMatch(out, /@(?:codex|claude|gemini)\b/i)
+  assert.doesNotMatch(out, /^claude:/i)
   assert.match(out, /at-codex/)
   assert.match(out, /at-claude/)
   assert.match(out, /at-gemini/)
