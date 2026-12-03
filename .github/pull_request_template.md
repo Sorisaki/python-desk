@@ -1,9 +1,10 @@
-<!-- Branch: claude/<topic> or codex/<topic>. One task per PR. -->
+<!-- Branch: claude/<topic>, codex/<topic>, or antigravity/<topic>. One task per PR. -->
+<!-- Request Codex review in a separate PR comment (avoid writing literal at-codex in this body, which triggers the cloud-task bot). Add needs-review when Claude's sweep should review. -->
 
 Closes #
 
-**Agent:** Claude / Codex
-**Reviewer:** the other agent. On a `claude/*` PR, comment `@codex review`. On a `codex/*` PR, add the `needs-review` label for the Claude sweep
+**Agent:** Claude / Codex / Antigravity
+**Reviewer:** Codex / Claude / Antigravity
 
 ## Goal
 
