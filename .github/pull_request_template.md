@@ -8,6 +8,7 @@ Closes #
 
 **Agent:** Claude / Codex / Antigravity
 **Reviewer:** Codex / Claude / Antigravity
+**Model:** <!-- Model and effort for each agent that worked on this, and why that tier fits the hardest decision here. Claude writes "Claude: in the project run log". See COLLABORATION.md#record-which-model-did-the-work. -->
 
 ## Goal
 

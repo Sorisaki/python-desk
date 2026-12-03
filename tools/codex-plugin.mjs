@@ -14,10 +14,10 @@
 // Codex app's codex.exe first on PATH (the PC has no node there and an old codex), maps --profile to the plugin's
 // --model/--effort, and adds a row per review, challenge or ask to codex-runs.csv next to the repo, as the dispatcher does.
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, delimiter, dirname, join, resolve } from 'node:path'
-import { findCodex, ledgerHeader, ledgerRow } from './codex-dispatch.mjs'
+import { findCodex, ledgerRow, openLedger } from './codex-dispatch.mjs'
 
 // Option name → takes a value. Each command accepts only its own options.
 const options = { dir: true, base: true, profile: true, focus: true, brief: true, prompt: true, job: true, resume: false }
@@ -104,9 +104,11 @@ export function main(argv) {
     const common = git('rev-parse', '--path-format=absolute', '--git-common-dir')
     if (common) {
       const ledger = join(dirname(dirname(common)), 'codex-runs.csv'), seconds = Math.round((Date.now() - started) / 1000)
-      if (!existsSync(ledger)) writeFileSync(ledger, ledgerHeader)
+      // Reviews pass no effort, so the model's own default applies.
+      const effort = profile.includes('--effort') ? profile[profile.indexOf('--effort') + 1] : 'default'
+      openLedger(ledger)
       appendFileSync(ledger, ledgerRow([new Date().toISOString(), git('rev-parse', '--abbrev-ref', 'HEAD'), opts.profile ?? 'default',
-        profile[1] ?? 'default', 'not shown', seconds, '', seconds, 'plugin ' + opts.command + ', exit ' + status, '', '']))
+        profile[1] ?? 'default', 'not shown', seconds, '', seconds, 'plugin ' + opts.command + ', exit ' + status, '', '', effort]))
     }
   }
   return status
