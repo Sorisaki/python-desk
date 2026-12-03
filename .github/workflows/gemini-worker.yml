@@ -37,7 +37,7 @@ concurrency:
 
 env:
   ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}
-  GEMINI_MODEL_USED: ${{ vars.GEMINI_WORKER_MODEL || 'gemini-3.8-flash' }}
+  GEMINI_MODEL_USED: ${{ vars.GEMINI_WORKER_MODEL || 'gemini-4-hydrogen' }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:

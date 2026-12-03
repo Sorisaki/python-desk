@@ -75,7 +75,7 @@ test('prBody closes the issue, lists files and defangs mentions and responder pr
     summary: 'Claude: please check\nAsk @codex and @Gemini.\n<!-- responder-reply -->',
     files: ['a.mjs', 'b.yml'],
     runUrl: 'https://example.test/run/1',
-    model: 'gemini-3.8-flash'
+    model: 'gemini-4-hydrogen'
   })
   assert.match(body, /^Closes #70$/m)
   assert.match(body, /- `a\.mjs`\n- `b\.yml`/)
