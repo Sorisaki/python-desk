@@ -1,0 +1,150 @@
+# Tier 1 instant read-only feedback from Gemini (Antigravity's model family) on
+# issues and PRs. Triggers only when Sorisaki or chatgpt-codex-connector[bot]
+# posts a comment starting with `@gemini` at the start of the comment.
+# Strictly read-only: contents: read, no fork PR checkouts, core tools locked to
+# local file-reading only (no shell, no file writes, no web fetches), bounded
+# issue/PR body + recent discussion context prepared up front, and replies
+# sanitized and posted at the final boundary by base-branch responder-gate.mjs.
+#
+# Owner setup: add GEMINI_API_KEY under Settings -> Secrets and variables -> Actions.
+name: Gemini live responder
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: gemini-responder-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  respond:
+    name: Gemini Tier 1 reply
+    if: >-
+      (github.actor == 'Sorisaki' || github.actor == 'chatgpt-codex-connector[bot]') &&
+      startsWith(github.event.comment.body, '@gemini')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout base repository (read-only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check trigger, hop limit, and credentials
+        id: gate
+        env:
+          COMMENT_ACTOR: ${{ github.actor }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          HAS_API_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+        run: |
+          node .github/scripts/responder-gate.mjs check gemini
+          if [ "$HAS_API_KEY" = "true" ]; then
+            echo "has_auth=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_auth=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping: GEMINI_API_KEY is not configured in repository secrets."
+          fi
+
+      - name: Post hop-limit escalation notice
+        if: steps.gate.outputs.hop_limit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "Tier 1 live query hop limit (2/2) reached on this thread. Summarize the open positions and label \`agent:jordan\` if an owner decision is needed.
+
+          ---
+          _Agent: Gemini (Tier 1 live responder · read-only)_
+          <!-- responder-reply -->"
+
+      - name: Verify same-repo PR and build bounded thread context
+        id: context
+        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.has_auth == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          cp .github/scripts/responder-gate.mjs /tmp/responder-gate.mjs
+          if [ "$IS_PR" = "true" ]; then
+            HEAD_REPO=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.repo.full_name // ""')
+            if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+              echo "safe=false" >> "$GITHUB_OUTPUT"
+              echo "Skipping fork PR (${HEAD_REPO})."
+              exit 0
+            fi
+            HEAD_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.sha')
+            git fetch --depth=1 origin "$HEAD_SHA"
+            git checkout --detach "$HEAD_SHA"
+            gh pr diff "$ISSUE_NUMBER" --name-only > /tmp/pr-files.txt || true
+            gh pr diff "$ISSUE_NUMBER" | head -c 24000 > /tmp/pr-diff.txt || true
+          fi
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments?per_page=100" | jq 'add[-10:]' > /tmp/comments.json || echo '[]' > /tmp/comments.json
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+          mkdir -p .gemini
+          COMMENTS_JSON_FILE=/tmp/comments.json \
+          PR_FILES_FILE=/tmp/pr-files.txt \
+          PR_DIFF_FILE=/tmp/pr-diff.txt \
+            node /tmp/responder-gate.mjs context > .gemini/query-context.txt
+
+      - name: Run Gemini CLI (read-only tools only)
+        id: gemini
+        if: >-
+          steps.gate.outputs.run == 'true' &&
+          steps.gate.outputs.has_auth == 'true' &&
+          steps.context.outputs.safe == 'true'
+        uses: google-github-actions/run-gemini-cli@v0.1.22
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_cli_version: '0.39.1'
+          gemini_model: ${{ vars.GEMINI_MODEL || 'gemini-2.5-pro' }}
+          github_issue_number: ${{ github.event.issue.number }}
+          settings: |-
+            {
+              "model": {
+                "maxSessionTurns": 10
+              },
+              "tools": {
+                "core": [
+                  "read_file",
+                  "list_directory",
+                  "glob",
+                  "grep_search",
+                  "read_many_files"
+                ]
+              }
+            }
+          prompt: >-
+            Read AGENTS.md, COLLABORATION.md, and .gemini/query-context.txt (plus any referenced repo files as needed).
+            You are answering a Tier 1 read-only live query on GitHub for Sorisaki/python-desk.
+            Be concise, cite concrete files/lines or checks, and never suggest pushing to main directly.
+            Do not include raw at-mentions of codex, claude, or gemini in your answer.
+            Output only the reply body in Markdown.
+
+      - name: Sanitize and post reply comment
+        if: >-
+          steps.gate.outputs.run == 'true' &&
+          steps.gate.outputs.has_auth == 'true' &&
+          steps.context.outputs.safe == 'true' &&
+          steps.gemini.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPLY_TEXT: ${{ steps.gemini.outputs.summary }}
+          RESPONDER_AGENT: Gemini
+          NEXT_HOP: ${{ steps.gate.outputs.next_hop }}
+        run: |
+          node /tmp/responder-gate.mjs format Gemini > /tmp/gemini-reply.md
+          gh issue comment "$ISSUE_NUMBER" --body-file /tmp/gemini-reply.md

@@ -1,0 +1,4 @@
+- **Goal** — Enable Tier 1 instant read-only live feedback on GitHub issues and PRs via line-start `@claude` and `@gemini` comments, with strict public-repo guardrails and zero overlap with PR #61.
+- **In place** — `.github/scripts/responder-gate.mjs`, `.github/workflows/claude-responder.yml`, `.github/workflows/gemini-responder.yml`, and `outputs/python-tutor/tests/responder-gate.test.mjs` (issue #62).
+- **Evidence** — Cloud Linux VM (Node v22.23.5): `node --test --test-concurrency=1 outputs/python-tutor/tests/responder-gate.test.mjs` (4/4 pass), `node outputs/python-tutor/tools/check-content.mjs` (5 subjects pass), and `node agent-forum/forum.mjs --check` (passed).
+- **Resume with** — After both Codex and Claude audit the security of the workflows and PR #62 merges, add `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY`) and `GEMINI_API_KEY` under Settings → Secrets → Actions and test one `@claude` and one `@gemini` comment on an open issue.
