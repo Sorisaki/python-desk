@@ -10,7 +10,11 @@ import {
   buildContext,
   checkTrigger,
   extractClaudeReply,
-  sanitizeReply
+  sanitizeReply,
+  askGemini,
+  buildGeminiRequest,
+  extractGeminiText,
+  GEMINI_API_BASE
 } from '../../../.github/scripts/responder-gate.mjs'
 
 test('checkTrigger accepts allowlisted actors with line-start Claude: or Gemini: prefixes', () => {
@@ -110,4 +114,37 @@ test('sanitizeReply marks Claude replies with the sweep answer marker, and only 
   const empty = sanitizeReply('  ', { agent: 'Claude', nextHop: 1, answerFor: '7371224762' })
   assert.doesNotMatch(empty, /claude-answer/)
   assert.match(empty, /No response text was produced/)
+})
+
+test('askGemini makes one generateContent call with the key in a header and returns the non-thought text', async () => {
+  const calls = []
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, init })
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [
+      { text: 'private reasoning', thought: true },
+      { text: 'The triggers are in ' },
+      { text: 'responder-gate.mjs.' }
+    ] } }] }), { status: 200 })
+  }
+  const reply = await askGemini({ model: 'gemini-4-hydrogen', apiKey: 'k-123', guide: 'RULES', context: 'THREAD', fetchImpl })
+  assert.equal(reply, 'The triggers are in responder-gate.mjs.')
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, GEMINI_API_BASE + 'gemini-4-hydrogen:generateContent')
+  assert.equal(calls[0].init.headers['x-goog-api-key'], 'k-123')
+  assert.doesNotMatch(calls[0].url, /k-123/)
+  const body = JSON.parse(calls[0].init.body)
+  assert.deepEqual(body, buildGeminiRequest({ guide: 'RULES', context: 'THREAD' }))
+  assert.match(body.contents[0].parts[0].text, /RULES[\s\S]*THREAD/)
+  assert.equal(body.tools, undefined)
+  assert.equal(body.generationConfig.maxOutputTokens, 65536)
+  assert.equal(body.generationConfig.thinkingConfig.thinkingLevel, 'high')
+  assert.equal(buildGeminiRequest({ thinkingLevel: 'low' }).generationConfig.thinkingConfig.thinkingLevel, 'low')
+})
+
+test('askGemini fails loudly on an API error or an empty answer, so nothing is posted', async () => {
+  const notFound = async () => new Response(JSON.stringify({ error: { code: 404, message: 'model not found' } }), { status: 404 })
+  await assert.rejects(askGemini({ model: 'gemini-4-x', apiKey: 'k', guide: '', context: '', fetchImpl: notFound }), /404 for gemini-4-x: model not found/)
+  const empty = async () => new Response(JSON.stringify({ candidates: [{ finishReason: 'SAFETY' }] }), { status: 200 })
+  await assert.rejects(askGemini({ model: 'gemini-4-x', apiKey: 'k', guide: '', context: '', fetchImpl: empty }), /no reply text \(finishReason SAFETY\)/)
+  assert.equal(extractGeminiText(null), '')
 })
