@@ -41,7 +41,7 @@
   --role-family-systems: light-dark(#2d5b86, #a8c9eb);
   --role-place: light-dark(#855610, #f3c996);
   --role-attempted: light-dark(#855610, #f3c996);
-  --role-verified: light-dark(#2b6b55, #a9dbc7);
+  --role-verified: light-dark(#1f6a4e, #8fd6b0);
   --role-selected: light-dark(#6f301f, #fff0cb);
   --role-connector: light-dark(#a8937b, #71849a);
   --role-sky: #101b27;
@@ -52,9 +52,12 @@
   --sky-deep: #0d1620; --sky-base: var(--role-sky); --sky-panel: #172330; --sky-raise: #1a2937;
   --sky-hover: #2b3c4a; --sky-line: var(--role-sky-line); --sky-control: #526478; --sky-glow: #27334e;
   --sky-ink: #f1eadb; --sky-muted: #c0cad7; --sky-gold: #f3c996; --sky-gold-hover: #fff3d9; --sky-on-gold: #2a1d0c;
-  --sky-mint: #a9dbc7; --sky-speck: #d1e5e5; --sky-orbit: #acc4ca; --sky-focus: #ffdda7; --sky-connector: #71849a;
+  --sky-mint: #8fd6b0; --sky-speck: #d1e5e5; --sky-orbit: #acc4ca; --sky-focus: #ffdda7; --sky-connector: #71849a;
   /* Walnut. The desk the sky sits in: it frames what you operate and backs where you are (see "Walnut desk"
      at the end). Same in both themes, like the sky. Every sky text and family colour on --walnut-here measures 7.4:1 or more (sky ink 10.7:1, gold 8.3:1). */
+  /* Leaf. Emerald walnut leaves: the living part of the desk. Used for growth (a lesson's leaves on the
+     constellation tree, verified marks) and never for warnings. Amber is a leaf at rest, not an error. */
+  --leaf-deep: #1d5c45; --leaf: #2a7d5d; --leaf-bright: #3c9d75; --leaf-light: #7fcfa6; --leaf-amber: #c9a456;
   --walnut-deep: #1f140d; --walnut: #33221a; --walnut-mid: #4a2f20; --walnut-light: #7a5236; --walnut-sheen: #b5875e;
   --walnut-here: color-mix(in oklab, var(--walnut-mid) 78%, var(--sky-raise));
   /* Wood for frames: fine grain lines over a lit-to-shadow bevel. -h runs the grain across the page (top and
@@ -958,7 +961,7 @@ main[data-view="practice"] .page-head:not(.atlas-heading) { margin-bottom: 1rem;
   isolation: isolate; border-inline-end: 1px solid var(--sky-line);
   background:
     radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
-    radial-gradient(ellipse 120% 40% at 100% 100%, #20373899, transparent 72%),
+    radial-gradient(ellipse 120% 40% at 100% 100%, #1d5c4559, transparent 72%),
     linear-gradient(180deg, var(--sky-base), var(--sky-deep));
 }
 .rail::before { opacity: .45; mask-image: linear-gradient(180deg, #000 0, #0008 40%, transparent 75%); }
@@ -1169,7 +1172,7 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
   background:
     linear-gradient(90deg, var(--walnut-deep), var(--walnut-mid) 30%, var(--walnut-light) 58%, var(--walnut) 80%, var(--walnut-deep)) 100% 0 / .4rem 100% no-repeat,
     radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
-    radial-gradient(ellipse 120% 40% at 100% 100%, #20373899, transparent 72%),
+    radial-gradient(ellipse 120% 40% at 100% 100%, #1d5c4559, transparent 72%),
     linear-gradient(180deg, var(--sky-base), var(--sky-deep));
 }
 @media (max-width: 48rem) {
@@ -1178,7 +1181,7 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
     background:
       linear-gradient(180deg, var(--walnut-deep), var(--walnut-mid) 30%, var(--walnut-light) 58%, var(--walnut) 80%, var(--walnut-deep)) 0 100% / 100% .35rem no-repeat,
       radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
-      radial-gradient(ellipse 120% 40% at 100% 100%, #20373899, transparent 72%),
+      radial-gradient(ellipse 120% 40% at 100% 100%, #1d5c4559, transparent 72%),
       linear-gradient(180deg, var(--sky-base), var(--sky-deep));
   }
 }
@@ -1208,6 +1211,19 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
   background-origin: border-box; background-clip: padding-box, border-box, border-box, border-box;
   box-shadow: 0 0 0 1px var(--walnut-deep), 0 6px 18px #17191b26;
 }
+
+/* Leaves: the walnut is alive. A hairline emerald inlay runs just inside each walnut bezel, the way a
+   cabinetmaker sets a thin stringing line into wood, and verified work everywhere uses the leaf green
+   (--role-verified, --sky-mint). Green means growth only; it never marks an error or a warning. */
+.page-head:not(.atlas-heading) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf-bright) 38%, transparent),
+    0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
+}
+.lesson-layout > .learn-blocks, .today-side {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf-bright) 32%, transparent),
+    0 0 0 1px var(--walnut-light), 0 0 0 .22rem var(--walnut-mid), 0 0 0 calc(.22rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 10px 28px #17191b24;
+}
+.main-nav a[aria-current] { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--leaf-bright) 70%, transparent); }
 
 @media (forced-colors: active) {
   .rail { border-inline-end: 1px solid CanvasText; }

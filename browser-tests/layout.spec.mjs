@@ -9,6 +9,7 @@ const views = [
   ['math-journey', '/math#roadmap/calculus'],
   ['map', '/#roadmap/map'],
   ['index', '/#roadmap/index'],
+  ['constellation-tree', '/#roadmap/sky/python'],
   ['lesson', '/#learn/expressions@1/expressions-values'],
   ['practice', '/#practice/expressions-tickets@1@original'],
   ['cpp-today', '/cpp'],

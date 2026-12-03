@@ -5,6 +5,9 @@ import { studies, studyShelf } from './field-studies.mjs'
 import { applicationReadiness, mathPracticeURL, MATH_PREFIX, PYTHON_PREFIX, strands } from './math-model.mjs'
 import { createAtlas } from './roadmap-atlas.mjs'
 import { atlasGraph, atlasProgress, roadmapCourses } from './roadmap-graph.mjs'
+import { courseStars } from './roadmap-stars.mjs'
+import { courseSkyPage } from './roadmap-course-sky.mjs'
+import { tracks } from './tracks.mjs'
 import { blockState, courseGlyph, courseRing, currentStation, firstMoments, journeyStations, logbookEntries, nearestGoal, routeMap, routeStops,
   skyPreview, stateMark, stateName, stationLabel, weekDays, weekTally } from './journey.mjs'
 
@@ -164,7 +167,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
     const views = courses.map(course => courseView(course.id))
     const constellations = '<section class="journey-courses" aria-labelledby="journey-courses-title"><div class="journey-row-head"><div>' +
       '<p class="journey-kicker">Your constellations</p><h2 id="journey-courses-title">Choose a course</h2></div>' +
-      link('#roadmap/map/' + id, 'Open the full map ↗', 'journey-map-link') + '</div><ul role="list">' + views.map(other => {
+      link('#roadmap/sky/' + id, 'See your constellation tree ↗', 'journey-map-link') + '</div><ul role="list">' + views.map(other => {
         const otherStations = journeyStations(other.evidence)
         const count = other.evidence.reduce((sum, row) => sum + row.tried, 0)
         const all = other.evidence.reduce((sum, row) => sum + row.total, 0)
@@ -225,6 +228,18 @@ export function createRoadmap({ main, heading, escape, storage }) {
     main.innerHTML = '<div class="journey" data-course="' + escape(id) + '">' + hero + constellations + route +
       '<div class="journey-lower">' + logbook + bridgeCard + '</div>' + shelf + sky + '</div>'
   }
+  // A course's own constellation at #roadmap/sky/<course>[/<lesson>]. It only reads records.
+  function courseSky(view, selectedId) {
+    const track = tracks[view.id] ?? tracks.math
+    const bank = track?.bank ?? []
+    const events = JSON.parse(storage.getItem(view.prefix + 'events') ?? '[]')
+    const stars = courseStars(view.evidence, events, bank)
+    const practiceHref = star => {
+      const task = bank.find(item => item.objective === star.id)
+      return task && view.path + '#practice/' + [task.id, task.version, task.variant].join('@')
+    }
+    main.innerHTML = '<div class="csky" data-course="' + escape(view.id) + '">' + courseSkyPage({ view, stars, courses, selectedId, practiceHref, escape }) + '</div>'
+  }
   function when(at, now) {
     const time = Date.parse(at)
     if (!Number.isFinite(time)) return ''
@@ -246,6 +261,10 @@ export function createRoadmap({ main, heading, escape, storage }) {
     }
     // A bare #roadmap opens the Journey for the course being studied; #roadmap/<course>[/<unit>] opens that course's Journey.
     // The atlas once held application readiness at #roadmap/map/unlocks and #roadmap/index/unlocks; those now open Bridges on Journey.
+    if (key === 'sky') {
+      const view = courseView(detail) ?? courseView(fallback) ?? courseView(courses[0].id)
+      return courseSky(view, located)
+    }
     const legacyUnlocks = (key === 'map' || key === 'index') && detail === 'unlocks'
     const current = courseView(legacyUnlocks || !key ? fallback : key) ?? (!key || legacyUnlocks ? courseView(courses[0].id) : undefined)
     if (!current) return atlas.render({ mode: key === 'index' || (key === 'system' && detail === 'algorithms') ? key : 'map', key: detail,
