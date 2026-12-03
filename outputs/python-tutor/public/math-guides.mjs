@@ -179,7 +179,8 @@ export const mathNavigation = {
       ['Be able to write an induction proof. Here a rule defines each term and induction proves a formula for it.', 'python-search-window'],
       ['Know how a loop carries state through a dictionary. Here a queue and a dictionary of distances explore a graph.', 'python-transitions'],
       ['Be able to run breadth-first search with a queue. Here a queue of tasks with nothing left to wait for builds an order.', 'python-transitions'],
-      ['Be able to find a remainder with % and count patterns with the product rule. Here a fixed number of bits makes every sum a remainder modulo 2ⁿ.', 'python-transitions']
+      ['Be able to find a remainder with % and count patterns with the product rule. Here a fixed number of bits makes every sum a remainder modulo 2ⁿ.', 'python-transitions'],
+      ['Be able to write numbers in binary and fill in a truth table. Here the truth table runs on every bit of a number at once.', 'python-conditions']
     ]
   }
 }

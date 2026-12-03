@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 34)
+  assert.equal(runs, 38)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
@@ -552,6 +552,64 @@ test('the fixed-width exercise accepts an alternative and rejects plausible mist
     'sign taken from x, not the stored pattern': 'def store(x, width):\n    u = x % 2 ** width\n    return [u, u - 2 ** width if x < 0 else u]',
     'leading bit tested with > instead of >=': 'def store(x, width):\n    u = x % 2 ** width\n    return [u, u - 2 ** width if u > 2 ** (width - 1) else u]',
     'no wrap for large x': 'def store(x, width):\n    u = x if x >= 0 else x % 2 ** width\n    return [u, u - 2 ** width if u >= 2 ** (width - 1) else u]',
+  }
+  for (const answer of [entry.solution, alternative]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), 'accepted')
+  for (const [name, answer] of Object.entries(mistakes)) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), 'rejects: ' + name)
+  assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), 'starter')
+})
+
+// Independent bitwise operators: work one column at a time with lowBits, with no use of & | ^ << >>.
+const columns = (a, b, rule, width = 8) => unsignedOf(lowBits(a, width).map((bit, i) => rule(bit, lowBits(b, width)[i])))
+const fieldOf = (word, low, width) => Math.floor(word / 2 ** low) % 2 ** width
+
+test('the bitwise chapter agrees with column-by-column truth tables', () => {
+  const chapter = mathBooks.discrete.chapters.find(entry => entry.id === 'math-bitwise')
+  assert.deepEqual(chapter.parts.map(part => part.id), ['bit-truth-tables', 'shifts', 'masks', 'fields'])
+  assert.equal(mathBooks.discrete.chapters.at(-1).id, 'math-halving-probes', 'the supplement stays last')
+  const and = (p, q) => p * q, or = (p, q) => Math.max(p, q), xor = (p, q) => (p + q) % 2, not = p => 1 - p
+  const mask = 0b0110, flags = 0b1010
+  const rows = chapter.parts.find(part => part.id === 'masks').table.rows
+  assert.equal(rows[0][2].slice(0, 4), columns(flags, mask, and, 4).toString(2).padStart(4, '0'))
+  assert.equal(rows[1][2], columns(flags, mask, or, 4).toString(2).padStart(4, '0'))
+  assert.equal(rows[2][2], columns(flags, columns(mask, 0, p => not(p), 4), and, 4).toString(2).padStart(4, '0'))
+  assert.equal(rows[3][2], columns(flags, mask, xor, 4).toString(2).padStart(4, '0'))
+  // Checkpoint answers.
+  assert.equal(columns(0b0110, 0b0011, xor, 4), 5)
+  assert.equal(columns(0b1011, 4, and, 4), 0)
+  assert.equal((0b11000001 * 2) % 256, 130)
+  assert.equal(fieldOf(0x3366cc, 8, 8), 102)
+  assert.equal(0x3366cc, 51 * 65536 + 102 * 256 + 204)
+  // The question about pack(0, 300, 0) and pack(1, 44, 0).
+  assert.equal(300 * 256, 1 * 65536 + 44 * 256)
+  // The lesson's trace table: read, write, execute in three bits.
+  const block = strands[2].blocks.find(entry => entry.id === 'math-bitwise')
+  let mode = columns(0b100, 0b010, or, 3)
+  const steps = [mode, mode = columns(mode, 0b001, or, 3), mode = columns(mode, 0b101, and, 3), mode = columns(mode, 0b100, xor, 3)]
+  const names = ['read', 'write', 'execute']
+  block.teaching.rows.forEach((row, i) => {
+    const bits = steps[i].toString(2).padStart(3, '0')
+    assert.equal(row[3], bits, row[0])
+    assert.equal(row[4], names.filter((_, k) => bits[k] === '1').join(', '), row[0])
+  })
+  assert.equal(block.checkpoint.options[block.checkpoint.correct], 'flags | 1')
+  assert.equal(columns(0b1010, 1, or, 4), 0b1011)
+  // Reading prompt: (0o640 >> 3) & 0b111 is the group field.
+  assert.equal(fieldOf(0o640, 3, 3), 4)
+})
+
+test('the bit-field exercise accepts an alternative and rejects plausible mistakes', async () => {
+  const run = await runPython
+  const entry = tracks.math.bank.find(task => task.id === 'math-book-discrete-bit-field')
+  assert.ok(entry?.optional && entry.kind === 'independent')
+  assert.equal(entry.objective, 'math-bitwise')
+  assert.equal(mathBooks.discrete.chapters.find(c => c.id === 'math-bitwise').practice, entry.id)
+  for (const { args: [word, low, width], want, label } of entry.tests) assert.equal(want, fieldOf(word, low, width), label)
+  const alternative = 'def field(word, low, width):\n    return word // 2 ** low % 2 ** width'
+  const mistakes = {
+    'mask one bit too wide': 'def field(word, low, width):\n    return (word >> low) & (1 << width)',
+    'mask before shifting': 'def field(word, low, width):\n    return (word & ((1 << width) - 1)) >> low',
+    'no mask': 'def field(word, low, width):\n    return word >> low',
+    'shift the wrong way': 'def field(word, low, width):\n    return (word << low) & ((1 << width) - 1)',
   }
   for (const answer of [entry.solution, alternative]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), 'accepted')
   for (const [name, answer] of Object.entries(mistakes)) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), 'rejects: ' + name)

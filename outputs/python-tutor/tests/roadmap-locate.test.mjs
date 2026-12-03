@@ -85,7 +85,7 @@ test('every lesson block and Practice entry resolves to exactly the unit the inv
       }
     }
   }
-  assert.equal(mapped + unmapped, 343)
+  assert.equal(mapped + unmapped, 344)
   // Only the capstone prediction has no lesson block; practice-objectives.mjs links the older core tasks.
   assert.equal(unmapped, 1)
 })

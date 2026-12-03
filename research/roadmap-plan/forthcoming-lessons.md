@@ -8,13 +8,32 @@ Status: **plan, 2026-12-02**. The roadmap shows nine planned areas (Shell & Git,
 2. **At least the quality of the lessons around it.** `node tools/lesson-audit.mjs --lesson <block-id>` lists every feature of a block and what its course requires. `tests/lesson-audit.test.mjs` holds every block to its course's bar. A Maths block, for example, needs prose, a runnable example with observed output, a checkpoint that explains each wrong option, a predict prompt, a trace table, a reflection, a lesson note, an interactive figure, a companion book chapter and a Practice task.
 3. **Small PRs.** One gap block or one chapter per PR, each with its own handoff note.
 
+## Files a new Maths block touches
+
+Steps 2 and 3 each changed the same places. Copy `math-bitwise` as the pattern.
+
+| File (under `outputs/python-tutor`) | What to add |
+| --- | --- |
+| `public/math-<strand>.mjs` | The `mathBlock(...)` (prose, example and observed output, checkpoint, `predict`, trace table, `mistakes`, `reflection`) and its `readings` entry. The reading heading must equal the book chapter title. |
+| `public/math-book-<strand>.mjs` | The chapter (parts with example, check, questions and source) before the supplement, and an optional `codingTask` exported for Practice |
+| `public/math-model.mjs` | Import that task and add it to `bank` |
+| `public/math-figures.mjs` | A pure trace function and a figure entry whose `places` name the block and one chapter part |
+| `public/lesson-notes-math.mjs` | Key idea, words to know and a common mistake that does not answer the checkpoint |
+| `public/math-guides.mjs` | One `starts` line saying what to know first |
+| `public/roadmap-prerequisites.mjs` | Move the need from `gap` to `lessons`, and keep the `plannedBlocks` title equal to the block title |
+| `tests/math-book.test.mjs` | Raise the run count by the chapter's examples; check tables and answers independently; run the exercise against an alternative answer and plausible mistakes |
+| `tests/study-figures.test.mjs`, `tests/roadmap-locate.test.mjs` | An independent model of the figure; raise the bank count by one |
+| `browser-tests/discrete-figures.spec.mjs` (or the strand's spec) | The figure at its lesson and reading routes |
+
+Then run `node tools/lesson-audit.mjs --lesson <id>` and `node tools/prerequisite-coverage.mjs`.
+
 ## Order
 
 | Step | What | Fills | Why now |
 | --- | --- | --- | --- |
 | 1 ✓ | Authoring checks: lesson audit and prerequisite coverage (this PR) | — | Makes every later step cheaper to write and review |
 | 2 ✓ | Discrete block `math-binary-representation`: place value in base 2 and 16, fixed width, two's complement as arithmetic mod 2ⁿ, wrap-around | C, architecture | The only gap before C. Builds directly on `math-modular` |
-| 3 | Discrete block `math-bitwise`: and, or, xor, not per bit, masks, shifts | architecture | Builds on truth tables and step 2 |
+| 3 ✓ | Discrete block `math-bitwise`: and, or, xor, not per bit, masks, shifts | architecture | Builds on truth tables and step 2 |
 | 4 | **C course, chapter 1**: values and arrays with explicit sizes, `sizeof`, fixed-width integer wrap, arrays and bounds | promotes the C star | The bundled Clang already compiles C17 to WASI, so lessons run offline. Needs a C mode in the runner and a new track: a good Spec then build split with Codex |
 | 5 | C chapter 2: pointers, addresses and lifetime; chapter 3: strings and parsing a record, porting the Python stream report | C | The knowledge map's first userspace project |
 | 6 | Discrete or a new Statistics block `math-measurement-spread`: median, spread and outliers in repeated timings | performance, distributed | Needed before any measured performance claim |

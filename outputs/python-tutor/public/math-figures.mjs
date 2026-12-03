@@ -716,6 +716,43 @@ function bitsFigure(s) {
     detail: '<p class="small">' + width + ' bits have ' + t.m + ' patterns. Unsigned range 0 to ' + (t.m - 1) + ', breaking between ' + (t.m - 1) + ' and 0 (thin line). Two’s complement range ' + number(-t.m / 2) + ' to ' + (t.m / 2 - 1) + ', breaking between ' + (t.m / 2 - 1) + ' and ' + number(-t.m / 2) + ' (heavy line).</p>' }
 }
 
+// ---------- Discrete: bitwise operators on four bits --------------------------------------------
+export const bitwiseOps = [['and', '&'], ['or', '|'], ['xor', '^'], ['clear (and not)', '& ~'], ['shift left', '<<'], ['shift right', '>>']]
+export function bitwiseTrace(op, a, b, width = 4) {
+  const m = 2 ** width, bits = u => u.toString(2).padStart(width, '0'), shift = op >= 4
+  const full = [a & b, a | b, a ^ b, a & ~b & (m - 1), a * 2 ** b, Math.floor(a / 2 ** b)][op]
+  const result = full % m
+  const lost = op === 4 ? Math.floor(full / m) : op === 5 ? a % 2 ** Math.min(b, width) : 0
+  return { symbol: bitwiseOps[op][1], shift, aBits: bits(a), bBits: shift ? null : bits(b), result, resultBits: bits(result),
+    lost, changed: [...bits(result)].filter((bit, i) => bit !== bits(a)[i]).length }
+}
+const bitwiseRules = [
+  'A result bit is 1 only where a and b both have a 1. Used as a mask, b keeps the bits of a where it has a 1 and clears the rest.',
+  'A result bit is 1 where a or b has a 1. Used as a mask, b sets the bits where it has a 1 and leaves the others.',
+  'A result bit is 1 where a and b differ. Used as a mask, b flips the bits of a where it has a 1.',
+  'The 1s of b are cleared in a, and every other bit of a is kept.'
+]
+function bitwiseFigure(s) {
+  const t = bitwiseTrace(s.op, s.a, s.b), places = [8, 4, 2, 1], x0 = 70, w = 40
+  const cell = (bit, x, y, probe) => '<rect class="' + (bit === '1' ? 'study-below' : 'study-open') + (probe ? ' study-probe' : '') + '" x="' + x + '" y="' + y + '" width="34" height="30" rx="3"/>' + label(x + 17, y + 20, bit)
+  const row = (name, bitString, y, value, probe = () => false) => label(x0 - 10, y + 20, name, 'end', 'study-tick') +
+    [...bitString].map((bit, i) => cell(bit, x0 + i * w, y, probe(i))).join('') + label(x0 + 4 * w + 6, y + 20, '= ' + value, 'start')
+  let body = places.map((p, i) => label(x0 + i * w + 17, 16, p, 'middle', 'study-tick')).join('')
+  body += row('a', t.aBits, 26, s.a)
+  body += t.shift ? label(x0 + 2 * w, 92, t.symbol + ' ' + s.b, 'middle') : row(t.symbol === '& ~' ? '~b' : 'b', t.symbol === '& ~' ? (~s.b & 15).toString(2).padStart(4, '0') : t.bBits, 70, t.symbol === '& ~' ? (~s.b & 15) : s.b)
+  body += line(x0 - 6, 112, x0 + 4 * w, 112, 'study-axis')
+  body += row('result', t.resultBits, 120, t.result, i => t.resultBits[i] !== t.aBits[i])
+  const expression = t.aBits + ' ' + t.symbol + (t.shift ? ' ' + s.b : (t.symbol === '& ~' ? '' : ' ') + t.bBits) + ' = ' + t.resultBits + ' = ' + t.result + '.'
+  let result = expression + ' '
+  if (!t.shift) result += bitwiseRules[s.op]
+  else if (s.op === 4) result += t.lost ? 'Without the four-bit limit it would be ' + s.a + ' × ' + 2 ** s.b + ' = ' + s.a * 2 ** s.b + '. The bits worth ' + t.lost * 16 + ' fell off the top, so only ' + t.result + ' = ' + s.a * 2 ** s.b + ' mod 16 is kept.' :
+    'Every bit moves ' + s.b + (s.b === 1 ? ' place' : ' places') + ' to the left, which multiplies by 2' + (s.b === 1 ? '' : ' to the power ' + s.b) + ': ' + s.a + ' × ' + 2 ** s.b + ' = ' + t.result + '.'
+  else result += 'Every bit moves ' + s.b + (s.b === 1 ? ' place' : ' places') + ' to the right, which is ' + s.a + ' // ' + 2 ** s.b + ' = ' + t.result + '.' + (t.lost ? ' The low bits, worth ' + t.lost + ', fell off the bottom.' : '')
+  result += ' Outlined result bits differ from a: ' + (t.changed === 1 ? '1 changed.' : t.changed + ' changed.')
+  return { plot: svg(260, 160, 'Four-bit ' + bitwiseOps[s.op][0] + ': ' + expression, body), result,
+    detail: '<p class="small">In hexadecimal, one digit for four bits: a = 0x' + s.a.toString(16) + (t.shift ? '' : ', b = 0x' + s.b.toString(16)) + ', result = 0x' + t.result.toString(16) + '.</p>' }
+}
+
 export const mathFigures = {
   moves: { title: 'Add and scale two moves', prompt: 'Move a is fixed at (3, −2). Before changing b, predict the sum and the sign of the dot product. Find a nonzero b that makes the dot product zero.',
     controls: [group('Move b', [slider('bx', 'Horizontal', -4, 4, -1), slider('by', 'Vertical', -4, 4, 4)]), slider('k', 'Scale a by', -2, 2, -2)],
@@ -811,5 +848,9 @@ export const mathFigures = {
   bits: { title: 'Wrap around a circle of bit patterns', prompt: 'Pick a width, store a number and add to it. Before moving the add slider, predict the pattern you land on and whether the unsigned or the signed reading goes wrong.',
     controls: [slider('width', 'Bits', 2, 4, 3), slider('x', 'Number to store', -8, 15, 3), slider('add', 'Add', 0, 15, 2)],
     draw: bitsFigure, key: 'Each dot is one bit pattern, written outside the circle, with its two’s complement value inside. Adding moves clockwise. The thin line is where unsigned values wrap (from the largest to 0); the heavy line is where signed values wrap (from the largest positive to the most negative).',
-    places: { lesson: ['math-binary-representation'], parts: ['overflow'] } }
+    places: { lesson: ['math-binary-representation'], parts: ['overflow'] } },
+  bitwise: { title: 'Combine two numbers bit by bit', prompt: 'Choose an operator and set b. Before looking at the result row, predict each result bit from the two bits above it, column by column.',
+    controls: [choice('op', 'Operator', bitwiseOps.map(([name, symbol]) => name + ' (' + symbol.replace(' ', '') + ')')), slider('a', 'a', 0, 15, 12), slider('b', 'b, or the shift amount', 0, 15, 10)],
+    draw: bitwiseFigure, key: 'Each row is a four-bit number with place values 8, 4, 2 and 1. Filled cells hold 1. The operator works on each column on its own, except a shift, which moves every bit sideways. Outlined result cells differ from a.',
+    places: { lesson: ['math-bitwise'], parts: ['bit-truth-tables'] } }
 }
