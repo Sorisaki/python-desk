@@ -1,0 +1,328 @@
+// Restore or acquire catalogued scholarly-library resources into library/sources/.
+//
+// Cross-platform (Linux Node 22+ and bundled Windows node.exe). Never executes
+// acquired code, never installs dependencies, and never creates nested Git repos.
+//
+// Usage (from the repository root):
+//   node library/tools/sync-library.mjs --missing
+//   node library/tools/sync-library.mjs --id think-stats-3e,levin-discrete-math
+//   node library/tools/sync-library.mjs --missing --dry-run
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import {
+  cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync,
+  readFileSync, rmSync, statSync, writeFileSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, extname, join, normalize, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { inflateRawSync } from 'node:zlib'
+import { resources } from '../catalog.mjs'
+
+const libraryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const sourcesRoot = join(libraryRoot, 'sources')
+
+const args = process.argv.slice(2)
+const flag = name => args.includes(name)
+const option = name => {
+  const i = args.indexOf(name)
+  return i >= 0 ? args[i + 1] : null
+}
+
+const dryRun = flag('--dry-run')
+const onlyMissing = flag('--missing')
+const force = flag('--force')
+const idArg = option('--id')
+const wantedIds = idArg ? new Set(idArg.split(',').map(s => s.trim()).filter(Boolean)) : null
+
+if (!onlyMissing && !wantedIds) {
+  console.error('Usage: node library/tools/sync-library.mjs --missing | --id a,b [--dry-run] [--force]')
+  process.exit(1)
+}
+
+const isPresent = r => r.paths.length > 0 && r.paths.every(p => existsSync(join(sourcesRoot, p)))
+
+// Minimal pure-Node ZIP extractor (stored + deflate) with path-traversal guard.
+function extractZipFiltered(buffer, destDir, keepEntry) {
+  // Locate End of Central Directory record.
+  let eocd = -1
+  for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 65557); i--) {
+    if (buffer.readUInt32LE(i) === 0x06054b50) { eocd = i; break }
+  }
+  if (eocd < 0) throw new Error('invalid ZIP: EOCD signature not found')
+  const totalEntries = buffer.readUInt16LE(eocd + 10)
+  let offset = buffer.readUInt32LE(eocd + 16)
+  let kept = 0
+  let pruned = 0
+  const destResolved = resolve(destDir)
+
+  for (let idx = 0; idx < totalEntries; idx++) {
+    if (buffer.readUInt32LE(offset) !== 0x02014b50) throw new Error('invalid ZIP central directory header')
+    const method = buffer.readUInt16LE(offset + 10)
+    const compSize = buffer.readUInt32LE(offset + 20)
+    const nameLen = buffer.readUInt16LE(offset + 28)
+    const extraLen = buffer.readUInt16LE(offset + 30)
+    const commentLen = buffer.readUInt16LE(offset + 32)
+    const localOffset = buffer.readUInt32LE(offset + 42)
+    const rawName = buffer.subarray(offset + 46, offset + 46 + nameLen).toString('utf8').replace(/\\/g, '/')
+    offset += 46 + nameLen + extraLen + commentLen
+
+    if (!rawName || rawName.endsWith('/')) continue
+    const clean = normalize(rawName).replace(/^([/\\])+/, '')
+    if (clean.startsWith('..') || clean.includes('/../') || clean.includes('\\..\\')) continue
+    if (keepEntry && !keepEntry(rawName)) { pruned++; continue }
+
+    if (buffer.readUInt32LE(localOffset) !== 0x04034b50) throw new Error('invalid ZIP local file header')
+    const lNameLen = buffer.readUInt16LE(localOffset + 26)
+    const lExtraLen = buffer.readUInt16LE(localOffset + 28)
+    const dataStart = localOffset + 30 + lNameLen + lExtraLen
+    const slice = buffer.subarray(dataStart, dataStart + compSize)
+    let data
+    if (method === 0) data = slice
+    else if (method === 8) data = inflateRawSync(slice)
+    else throw new Error(`unsupported ZIP compression method ${method} for ${rawName}`)
+
+    const target = resolve(destDir, clean)
+    if (!target.startsWith(destResolved + sep)) throw new Error('ZIP path traversal rejected: ' + rawName)
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, data)
+    kept++
+  }
+  return { kept, pruned }
+}
+
+async function fetchBuffer(url) {
+  let lastErr
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url, {
+        redirect: 'follow',
+        signal: AbortSignal.timeout(120000),
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; python-desk-library-sync)' }
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`)
+      return Buffer.from(await res.arrayBuffer())
+    } catch (err) {
+      lastErr = err
+      if (attempt < 3) await new Promise(r => setTimeout(r, attempt * 1500))
+    }
+  }
+  throw lastErr
+}
+
+function removePruned(baseDir, pruneList = []) {
+  const removed = []
+  for (const rel of pruneList) {
+    const target = join(baseDir, rel)
+    if (existsSync(target)) {
+      rmSync(target, { recursive: true, force: true })
+      removed.push(rel)
+    }
+  }
+  return removed
+}
+
+function pruneByExtensions(dir, extensions = []) {
+  if (!extensions.length) return 0
+  const bad = new Set(extensions.map(e => e.toLowerCase()))
+  let count = 0
+  const walk = p => {
+    for (const entry of readdirSync(p, { withFileTypes: true })) {
+      const full = join(p, entry.name)
+      if (entry.isDirectory()) {
+        walk(full)
+        if (readdirSync(full).length === 0) rmSync(full, { recursive: true, force: true })
+      } else if (entry.isFile() && bad.has(extname(entry.name).toLowerCase())) {
+        rmSync(full, { force: true })
+        count++
+      }
+    }
+  }
+  if (existsSync(dir)) walk(dir)
+  return count
+}
+
+function copyFiltered(src, dst) {
+  const st = statSync(src, { throwIfNoEntry: false })
+  if (!st) return false
+  if (st.isDirectory()) {
+    mkdirSync(dst, { recursive: true })
+    for (const entry of readdirSync(src, { withFileTypes: true })) {
+      if (entry.name === '.git' || entry.isSymbolicLink()) continue
+      copyFiltered(join(src, entry.name), join(dst, entry.name))
+    }
+  } else if (st.isFile()) {
+    mkdirSync(dirname(dst), { recursive: true })
+    cpSync(src, dst)
+  }
+  return true
+}
+
+function matchGlobEntry(rootDir, pattern) {
+  // Support simple trailing-wildcard patterns like "slides/kernel-*" or "*.qmd".
+  if (!pattern.includes('*')) {
+    const full = join(rootDir, pattern)
+    return existsSync(full) ? [pattern] : []
+  }
+  const dirPart = dirname(pattern)
+  const basePattern = pattern.slice(dirPart === '.' ? 0 : dirPart.length + 1)
+  const searchDir = dirPart === '.' ? rootDir : join(rootDir, dirPart)
+  if (!existsSync(searchDir)) return []
+  const re = new RegExp('^' + basePattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$')
+  return readdirSync(searchDir)
+    .filter(name => re.test(name))
+    .map(name => (dirPart === '.' ? name : dirPart + '/' + name))
+}
+
+async function syncGitHubRepo(r) {
+  const m = r.acquired.from.match(/^https:\/\/github\.com\/([^/]+\/[^/]+?)(?:\.git)?\/?$/)
+  if (!m) throw new Error(`${r.id}: unsupported repo URL ${r.acquired.from}`)
+  const slug = m[1]
+  const sha = r.acquired.commit
+  const archiveUrl = `https://codeload.github.com/${slug}/tar.gz/${sha}`
+  const destDir = join(sourcesRoot, r.id)
+  const includes = r.acquired.include || r.paths.map(p => p.startsWith(r.id + '/') ? p.slice(r.id.length + 1) : p)
+
+  const stage = mkdtempSync(join(tmpdir(), 'pd-lib-'))
+  try {
+    const tgz = join(stage, 'archive.tar.gz')
+    const buf = await fetchBuffer(archiveUrl)
+    writeFileSync(tgz, buf)
+    const extractDir = join(stage, 'out')
+    mkdirSync(extractDir, { recursive: true })
+    const tarBin = process.platform === 'win32' ? 'tar.exe' : 'tar'
+    execFileSync(tarBin, ['-xzf', tgz, '-C', extractDir], { stdio: 'pipe' })
+    const topDirs = readdirSync(extractDir).filter(name => statSync(join(extractDir, name)).isDirectory())
+    if (!topDirs.length) throw new Error(`${r.id}: empty tarball`)
+    const repoRoot = join(extractDir, topDirs[0])
+
+    rmSync(destDir, { recursive: true, force: true })
+    mkdirSync(destDir, { recursive: true })
+    const copied = []
+    for (const pat of includes) {
+      const matches = matchGlobEntry(repoRoot, pat)
+      if (!matches.length) throw new Error(`${r.id}: path not found in ${slug}@${sha}: ${pat}`)
+      for (const rel of matches) {
+        copyFiltered(join(repoRoot, rel), join(destDir, rel))
+        copied.push(rel)
+      }
+    }
+    const removedDirs = removePruned(destDir, r.acquired.prune || [])
+    const removedByExt = pruneByExtensions(destDir, r.acquired.pruneExtensions || [])
+
+    const prov = [
+      `repository: https://github.com/${slug}`,
+      `commit: ${sha}`,
+      `ref: ${r.acquired.ref || 'HEAD'}`,
+      `archive: ${archiveUrl}`,
+      `acquired: ${r.acquired.at}`,
+      `included: ${copied.join(', ')}`,
+      ...(removedDirs.length ? [`pruned: ${removedDirs.join(', ')}`] : []),
+      ...(removedByExt ? [`pruned-extensions: ${(r.acquired.pruneExtensions || []).join(', ')} (${removedByExt} files)`] : []),
+      'note: selected paths only; no dependency tree, history, build output, or symbolic links'
+    ].join('\n') + '\n'
+    writeFileSync(join(destDir, 'PROVENANCE.txt'), prov, 'utf8')
+  } finally {
+    rmSync(stage, { recursive: true, force: true })
+  }
+}
+
+async function syncOcwZip(r) {
+  const destDir = join(sourcesRoot, r.id)
+  const buf = await fetchBuffer(r.acquired.from)
+  const sha256 = createHash('sha256').update(buf).digest('hex')
+  rmSync(destDir, { recursive: true, force: true })
+  mkdirSync(destDir, { recursive: true })
+
+  const keepPrefixes = r.acquired.zipKeep || ['pages/', 'resources/', 'static_resources/']
+  const dropExts = new Set((r.acquired.pruneExtensions || ['.mp4', '.mov', '.avi', '.mp3', '.wav', '.srt', '.vtt', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.woff', '.woff2', '.ttf', '.eot', '.js', '.css']).map(e => e.toLowerCase()))
+  const { kept, pruned } = extractZipFiltered(buf, destDir, name => {
+    const lower = name.toLowerCase()
+    if (keepPrefixes.length && !keepPrefixes.some(p => name === p || name.startsWith(p))) return false
+    if (dropExts.has(extname(lower))) return false
+    return true
+  })
+  const removedPaths = removePruned(destDir, r.acquired.prune || [])
+
+  const prov = [
+    `archive: ${r.acquired.from}`,
+    `acquired: ${r.acquired.at}`,
+    `archive-sha256: ${sha256}`,
+    `retained-files: ${kept - removedPaths.length}`,
+    `pruned-files: ${pruned + removedPaths.length}`,
+    ...(removedPaths.length ? [`pruned: ${removedPaths.join(', ')}`] : []),
+    `note: OCW course archive pruned to ${keepPrefixes.join(', ')} without media, caption, or site-scaffolding binaries`
+  ].join('\n') + '\n'
+  writeFileSync(join(destDir, 'PROVENANCE.txt'), prov, 'utf8')
+}
+
+async function syncSingleFile(r) {
+  const destDir = join(sourcesRoot, r.id)
+  const relPath = r.paths[0]
+  const destFile = join(sourcesRoot, relPath)
+  const buf = await fetchBuffer(r.acquired.from)
+  if (extname(destFile).toLowerCase() === '.pdf') {
+    const magic = buf.subarray(0, 5).toString('latin1')
+    if (magic !== '%PDF-') throw new Error(`${r.id}: response from ${r.acquired.from} is not a PDF (starts with ${JSON.stringify(magic)})`)
+  }
+  mkdirSync(dirname(destFile), { recursive: true })
+  writeFileSync(destFile, buf)
+  const sha256 = createHash('sha256').update(buf).digest('hex')
+  const prov = [
+    `source: ${r.acquired.from}`,
+    `file: ${relative(destDir, destFile).split('\\').join('/')}`,
+    `acquired: ${r.acquired.at}`,
+    `bytes: ${buf.length}`,
+    `sha256: ${sha256}`
+  ].join('\n') + '\n'
+  writeFileSync(join(destDir, 'PROVENANCE.txt'), prov, 'utf8')
+}
+
+const targets = resources.filter(r => {
+  if (r.acquired === false) return false
+  if (wantedIds) return wantedIds.has(r.id)
+  if (onlyMissing) return force || !isPresent(r)
+  return false
+})
+
+if (!targets.length) {
+  console.log('Nothing to sync.')
+  process.exit(0)
+}
+
+console.log(`${dryRun ? '[dry-run] ' : ''}Syncing ${targets.length} resource(s)...`)
+let ok = 0
+const failures = []
+for (const r of targets) {
+  const mode = r.acquired.commit ? 'github-repo'
+    : (r.acquired.from.endsWith('.zip') && r.acquired.zipKeep) ? 'ocw-zip'
+    : (r.paths.length === 1 && extname(r.paths[0])) ? 'single-file'
+    : 'manual'
+  if (dryRun) {
+    console.log(`  ${r.id.padEnd(36)} [${mode}] ${r.acquired.from}`)
+    continue
+  }
+  if (mode === 'manual') {
+    console.log(`  SKIP ${r.id}: non-standard acquisition source (${r.acquired.from}); restore manually per library/PROVENANCE.md`)
+    continue
+  }
+  try {
+    process.stdout.write(`  ${r.id} [${mode}] ... `)
+    if (mode === 'github-repo') await syncGitHubRepo(r)
+    else if (mode === 'ocw-zip') await syncOcwZip(r)
+    else await syncSingleFile(r)
+    console.log('OK')
+    ok++
+  } catch (err) {
+    console.log('FAILED: ' + err.message)
+    failures.push(`${r.id}: ${err.message}`)
+  }
+}
+
+if (!dryRun) {
+  console.log(`\nSynced ${ok}/${targets.length} resources.`)
+  if (failures.length) {
+    console.error('Failures:\n  - ' + failures.join('\n  - '))
+    process.exit(1)
+  }
+}

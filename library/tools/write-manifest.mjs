@@ -6,6 +6,7 @@ import { join, relative, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { resources } from '../catalog.mjs'
 
+const merge = process.argv.includes('--merge')
 const library = join(dirname(fileURLToPath(import.meta.url)), '..')
 const sources = join(library, 'sources')
 
@@ -20,10 +21,34 @@ const walk = dir => {
   return out
 }
 
+const existingManifest = new Map()
+const existingProvenance = new Map()
+if (merge) {
+  const mPath = join(library, 'SOURCES-MANIFEST.md')
+  if (existsSync(mPath)) {
+    for (const line of readFileSync(mPath, 'utf8').split('\n')) {
+      const m = line.match(/^\|\s*([a-z0-9._-]+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*`([0-9a-f]{64})`\s*\|$/i)
+      if (m) existingManifest.set(m[1], [m[1], m[2], m[3], m[4]].join('\t'))
+    }
+  }
+  const pPath = join(library, 'PROVENANCE.md')
+  if (existsSync(pPath)) {
+    for (const match of readFileSync(pPath, 'utf8').matchAll(/### ([^\n]+)\n\n```text\n([\s\S]*?)\n```/g)) {
+      existingProvenance.set(match[1].trim(), '### ' + match[1].trim() + '\n\n```text\n' + match[2].trim() + '\n```\n')
+    }
+  }
+}
+
 const rows = []
 const provenance = []
 for (const r of resources) {
   if (r.acquired === false) continue
+  const presentLocally = r.paths.some(p => existsSync(join(sources, p)))
+  if (merge && !presentLocally && existingManifest.has(r.id)) {
+    rows.push(existingManifest.get(r.id))
+    if (existingProvenance.has(r.id)) provenance.push(existingProvenance.get(r.id))
+    continue
+  }
   const files = []
   let bytes = 0
   for (const p of r.paths) {
@@ -44,6 +69,8 @@ for (const r of resources) {
   const prov = join(sources, r.id, 'PROVENANCE.txt')
   if (existsSync(prov)) {
     provenance.push('### ' + r.id + '\n\n```text\n' + readFileSync(prov, 'utf8').trim() + '\n```\n')
+  } else if (merge && existingProvenance.has(r.id)) {
+    provenance.push(existingProvenance.get(r.id))
   }
 }
 
