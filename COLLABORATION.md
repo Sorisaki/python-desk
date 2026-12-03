@@ -138,11 +138,11 @@ It sits beside the dispatcher, not in place of it:
 | --- | --- | --- |
 | Codex does a volume half and pushes it | [tools/codex-dispatch.mjs](tools/codex-dispatch.mjs) | The plugin has no scope allowlist, acceptance checks, commit, push or run ledger. |
 | Review of a Claude PR | `@codex review` on GitHub | Costs Claude nothing and leaves the review on the PR. |
-| **Investigate then decide**: a reproduction or a cause hunt with no commit | Plugin `task` (read-only), then `result` | Codex reports and changes nothing, so there is no scope check or worktree cleanup to pay for. |
+| **Investigate then decide**: a reproduction or a cause hunt with no commit | Plugin `task`, then `result` | Codex reports and changes nothing, so there is no scope check or worktree cleanup to pay for. An experiment that must change files goes through the dispatcher with `--no-push`. |
 | A follow-up to that investigation | Plugin `task --resume-last` | Codex keeps its earlier context instead of re-reading the repo from a fresh brief. |
 | A design challenge before a branch goes up, or on a kept dispatcher worktree | Plugin `adversarial-review --base origin/main <focus>` | Takes focus text, which `@codex review` doesn't, and catches problems before CI wakes a thread. |
 
-The plugin's slash commands call a bare `node` and `codex`, and the PC has neither in a usable form, so sessions call the plugin's companion script through [tools/codex-plugin.mjs](tools/codex-plugin.mjs). It puts the repo's `windows\node.exe` and the Codex app's `codex.exe` first on PATH, turns `--profile <name>` into the plugin's `--model` and `--effort` flags, and refuses two things: `task --write` in the launcher checkout (or anywhere git can't confirm is a worktree), and the review gate. It also refuses `--cwd=…`-style spellings and a repeated `-C`, so the guard reads the options exactly as the companion will. `stop` shuts down the plugin's shared runtime for a folder.
+The plugin's slash commands call a bare `node` and `codex`, and the PC has neither in a usable form, so sessions call the plugin's companion script through [tools/codex-plugin.mjs](tools/codex-plugin.mjs). It puts the repo's `windows\node.exe` and the Codex app's `codex.exe` first on PATH, turns `--profile <name>` into the plugin's `--model` and `--effort` flags, and keeps Codex read-only: it refuses `--write` in every spelling the companion accepts, the review gate, and the commands this repo doesn't use. Work that changes files goes through the dispatcher, which already checks scope and runs the checks before it commits, so there is one write path to trust instead of two. `stop` shuts down the plugin's shared runtime for a folder.
 
 ```
 <repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs task --profile deep -C ..\pythondesk-<task> --prompt-file brief.md
@@ -180,14 +180,14 @@ Both agents can do almost everything here. Route by what each does best and by w
 | Roadmap packets ([executor kit](research/roadmap-plan/executor-kit.md)) | Codex | Already written as executor prompts with allowlisted files |
 | Refactors, renames and bulk edits across many files | Codex | High token volume, low judgement |
 | Chasing a failing test or CI job to its cause | Codex | Long run-test-edit loops |
-| Hard problems: an unexplained failure, a tricky algorithm, a design with trade-offs | Codex first (`deep`), Claude decides | Codex may solve it better, and a first pass on the ChatGPT plan is cheap for Claude through the [plugin](#codex-plugin) |
+| Hard problems: an unexplained failure, a tricky algorithm, a design with trade-offs | Codex owns the investigation or experiment (`deep`), Claude makes the final call | Codex may solve it better, and a first pass on the ChatGPT plan is cheap for Claude through the [plugin](#codex-plugin) |
 | A second opinion before Claude settles a hard call | Codex (plugin `adversarial-review`) | Two models catch different mistakes; one command for Claude |
 | Checks on the owner's PC: Windows runtimes, a real browser, Edge | Codex CLI on the PC | Cloud agents can't reach the PC's loopback app |
 | Review | The agent that didn't write the PR | Two models catch different mistakes |
 
 These are defaults. The `agent:` label on the issue decides who holds the work right now.
 
-The owner wants his Codex usage used (2026-12-03). When Codex can do a job better, more cheaply, or about as well, send it to Codex so the cost lands on the ChatGPT plan, and keep Claude for briefs, checking results, learner-facing writing, and choices that need the owner's judgement. Claude still checks everything Codex returns before it reaches a PR.
+The owner wants his Codex usage used (2026-12-03). When Codex can do a job better, more cheaply, or about as well, send it to Codex so the cost lands on the ChatGPT plan. Give Codex ownership of a concrete implementation, investigation or experiment: the brief states the intended outcome, the constraints, and the evidence that would establish success, and Codex carries the work through that verification (the dispatcher's `--check` commands, or the evidence it reports back). The Claude thread owns the final judgement and the integration: it checks what Codex returns before anything reaches a PR, and keeps learner-facing writing and the owner's choices. Concurrent writers each get their own worktree.
 
 ## Codex models and reasoning
 
@@ -275,7 +275,7 @@ The last line is for the sweep and the board. `to` is `codex` or `claude`. `stat
 
 A Claude thread that is working on a task hands off a volume half only when that saves more Claude work than the handoff costs. The rules below come from two measured runs (see [When splitting pays](#when-splitting-pays)).
 
-1. **Size the chunk first.** For a commit through the dispatcher, split when the Codex part would take Claude about ten or more tool calls: roughly 150 lines or more of mechanical code, or a run-test-edit loop. Below that, Claude does it in the same thread. A question, an investigation or a review through the [plugin](#codex-plugin) costs Claude one command and a read, so it has no size floor: send hard problems to Codex first whenever a Remote Control session can reach the PC.
+1. **Size the chunk first.** For a commit through the dispatcher, split when the Codex part would take Claude about ten or more tool calls: roughly 150 lines or more of mechanical code, or a run-test-edit loop. Below that, Claude does it in the same thread. A question, an investigation or a review through the [plugin](#codex-plugin) costs Claude one command and a read, so it has no size floor: whenever a Remote Control session can reach the PC, give Codex ownership of hard investigations, with the outcome, constraints and success evidence in the brief.
 2. **Prefer a brief over new tests.** When the repository already has a pattern to copy (a spec file, a figure, a lesson), give Codex the issue text and that pattern, **Codex first** or **Draft then scale**. Write failing tests first only when no contract exists in code yet, and run them once against a stub to check they fail for the right reason. A wrong contract test makes Codex work around the test instead of reporting it.
 3. **One command on the PC.** Start the Remote Control session with the dispatcher command and the brief, and tell it to do nothing else.
 4. **Open the PR when there is something to review.** For Codex-first work, open it after the dispatcher pushes. For a split on a Claude branch, the PR can wait until the Codex half lands. Red checks on a half-finished PR wake the watching thread once per check, and each wake costs a full Claude turn.

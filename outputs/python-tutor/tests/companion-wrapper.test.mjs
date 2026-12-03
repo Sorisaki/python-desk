@@ -14,7 +14,8 @@ test('plugin wrapper keeps its own options and passes the rest to the companion'
   const here = process.cwd()
   assert.equal(targetCwd(rest, here), join(here, 'wt'))
   assert.equal(targetCwd(['status'], here), here)
-  assert.equal(targetCwd(['task', '-C wt --write'], here), join(here, 'wt'))
+  assert.equal(targetCwd(['stop', '-C wt'], here), join(here, 'wt'))
+  assert.equal(targetCwd(['stop', '-C', 'a', '--cwd=wt'], here), join(here, 'wt'))
 })
 
 test('plugin wrapper turns a Codex profile file into model and effort flags', () => {
@@ -24,18 +25,15 @@ test('plugin wrapper turns a Codex profile file into model and effort flags', ()
   assert.throws(() => profileFlags('model_reasoning_effort = "low"'), /no model/)
 })
 
-test('plugin wrapper refuses the review gate and Codex writes in the launcher checkout', () => {
-  assert.match(refusal(['setup', '--enable-review-gate'], false), /review gate/)
-  assert.match(refusal(['task', '--write', 'fix it'], true), /worktree/)
-  assert.equal(refusal(['task', '--write', 'fix it'], false), '')
-  assert.equal(refusal(['task', 'why does this fail'], true), '')
-  assert.equal(refusal(['review', '--base', 'origin/main'], true), '')
-  assert.match(refusal(['task', '--write', 'x'], null), /could not confirm/)
-  assert.match(refusal(['task', '--cwd=wt', '--write', 'x'], false), /without =/)
-  assert.match(refusal(['task', '--write=true', 'x'], true), /without =/)
-  assert.match(refusal(['setup', '--enable-review-gate=true'], false), /without =/)
-  assert.match(refusal(['task', '-C', 'wt', '--cwd', '.', '--write', 'x'], false), /once/)
-  assert.match(refusal(['task', '--write fix it'], true), /launcher checkout/)
+test('plugin wrapper keeps Codex read-only, the review gate off, and unused commands out', () => {
+  for (const args of [['task', '--write', 'fix it'], ['task', '--write=true', 'x'], ['task', '-write', 'x'], ['task', '--write fix it']])
+    assert.match(refusal(args), /read-only/, args.join(' '))
+  assert.match(refusal(['setup', '--enable-review-gate']), /review gate/)
+  assert.match(refusal(['setup', '--enable-review-gate=true']), /review gate/)
+  assert.match(refusal(['transfer']), /unknown or unused/)
+  assert.equal(refusal(['task', '--resume-last', 'try the second idea']), '')
+  assert.equal(refusal(['review', '--base', 'origin/main']), '')
+  assert.equal(refusal(['stop', '-C', 'wt']), '')
 })
 
 test('plugin wrapper puts bundled node and codex first on PATH, keeping the variable name', () => {
