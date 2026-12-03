@@ -1,0 +1,248 @@
+/* Journey: the roadmap and progress in one view (journey.mjs builds the markup).
+   The hero is a page masthead, so it gets the shared sky and walnut frame from style.css. The route and the
+   whole-sky card are the same sky surface. The logbook and bridges sit on the page's own paper, so they follow
+   the theme. Walnut keeps its two jobs: it frames the sky and it backs "where you are". */
+
+.journey { display: grid; gap: clamp(1.15rem, 2.4vw, 1.7rem); min-width: 0; }
+.journey > * { min-width: 0; }
+.journey-kicker { margin: 0; font: 650 .72rem/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.journey h2 { font: 600 clamp(1.25rem, 2.1vw, 1.55rem)/1.2 var(--heading); letter-spacing: -.01em; }
+
+/* Sky surfaces beyond the masthead share its tokens, background and frame. */
+.journey-route-card, .journey-sky {
+  color-scheme: dark; position: relative; isolation: isolate; overflow: hidden;
+  --ink: var(--sky-ink); --muted: var(--sky-muted); --line: var(--sky-line); --control: var(--sky-control);
+  --surface: var(--sky-raise); --accent: var(--sky-gold); --accent-hover: var(--sky-gold-hover); --focus: var(--sky-focus);
+  color: var(--sky-ink); border: 1px solid var(--sky-line); border-radius: .75rem;
+  background: radial-gradient(ellipse 60% 120% at 88% 0%, var(--sky-glow), transparent 70%),
+    radial-gradient(ellipse 50% 110% at 4% 110%, #20373899, transparent 72%), linear-gradient(170deg, var(--sky-base), var(--sky-deep));
+  box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
+}
+.journey-route-card::before, .journey-sky::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background: radial-gradient(circle at 23% 31%, var(--sky-speck) .8px, transparent 1.35px) 0 0 / 131px 89px,
+    radial-gradient(circle at 71% 64%, var(--sky-speck) .65px, transparent 1.2px) 37px 11px / 173px 113px,
+    radial-gradient(circle at 63% 41%, color-mix(in srgb, var(--sky-gold) 80%, transparent) 1.1px, transparent 1.8px) 0 0 / 227px 167px;
+}
+
+/* Hero: the course ring, the summary and this week, then the next step. */
+.page-head.journey-hero {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr); gap: clamp(1rem, 2.6vw, 2rem); align-items: center;
+  margin-bottom: 0; padding: clamp(1.1rem, 2.6vw, 1.75rem);
+}
+.journey-hero-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(.9rem, 2.2vw, 1.6rem); align-items: center; }
+.journey-ring-wrap { position: relative; width: clamp(7.5rem, 14vw, 11rem); aspect-ratio: 1; }
+.journey-ring { display: block; width: 100%; height: 100%; }
+.journey-ring circle { fill: none; }
+.journey-arc-track { stroke: var(--sky-hover); }
+.journey-arc-tried { stroke: var(--sky-gold); }
+.journey-arc-correct { stroke: var(--sky-mint); }
+.journey-ring-inner { stroke: var(--sky-line); stroke-dasharray: 1 5; }
+.journey-ring-count { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; }
+.journey-ring-count b { font: 600 clamp(1.7rem, 3.4vw, 2.5rem)/1 var(--heading); color: var(--sky-ink); }
+.journey-ring-count span { margin-top: .2rem; color: var(--sky-muted); font-size: .78rem; }
+.page-head.journey-hero h1 { margin-top: .2rem; }
+.page-head.journey-hero .journey-summary { margin-top: .45rem; color: var(--sky-muted); max-width: 40ch; }
+.page-head.journey-hero > p::before, .page-head.journey-hero .journey-summary::before { content: none; }
+.journey-week { display: flex; flex-wrap: wrap; gap: .45rem .85rem; align-items: center; margin-top: .9rem; font-size: .86rem; color: var(--sky-muted); }
+.journey-week strong { color: var(--sky-ink); font-weight: 650; }
+.journey-days { display: inline-flex; gap: .32rem; }
+.journey-days i { width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid var(--sky-control); }
+.journey-days i[data-today] { outline: 1px solid var(--sky-muted); outline-offset: 2px; }
+.journey-days i[data-on] { background: var(--sky-gold); border-color: var(--sky-gold); box-shadow: 0 0 .5rem color-mix(in srgb, var(--sky-gold) 55%, transparent); }
+.journey-next {
+  position: relative; padding: clamp(.95rem, 2vw, 1.25rem); border-radius: .7rem;
+  background: color-mix(in srgb, var(--sky-deep) 82%, transparent); border: 1px solid var(--sky-line);
+}
+.journey-next h2 { margin-top: .35rem; font-size: clamp(1.1rem, 1.8vw, 1.3rem); color: var(--sky-ink); }
+.journey-next-where { margin: .3rem 0 0; color: var(--sky-muted); font-size: .86rem; }
+.journey-pips { display: flex; gap: .28rem; margin-top: .8rem; }
+.journey-pips i { flex: 1; height: .45rem; border-radius: 1rem; background: var(--sky-hover); }
+.journey-pips i[data-state="tried"] { background: var(--sky-gold); }
+.journey-pips i[data-state="correct"] { background: var(--sky-mint); }
+.journey-pips i[data-next] { background: transparent; outline: 1.5px dashed var(--sky-gold); outline-offset: -1.5px; }
+.journey-goal { margin: .4rem 0 0; font-size: .86rem; color: var(--sky-muted); }
+.journey-goal b { color: var(--sky-gold); font-weight: 650; }
+.journey-next .actions { margin-top: .85rem; }
+
+/* Your constellations: one small chart per course. */
+.journey-row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .4rem 1rem; margin-bottom: .75rem; }
+.journey-map-link { font-size: .9rem; }
+.journey-courses ul { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.journey-courses a {
+  display: grid; gap: .15rem; height: 100%; padding: .6rem .7rem .65rem; border-radius: .7rem; text-decoration: none;
+  color: var(--sky-ink); background: var(--sky-panel); border: 1px solid var(--sky-line);
+}
+.journey-courses a:hover { background: var(--sky-hover); }
+.journey-courses a[aria-current] { background: var(--walnut-here); border-color: var(--walnut-sheen); box-shadow: 0 0 0 1px var(--walnut-light); }
+.journey-courses strong { font-size: .86rem; line-height: 1.25; overflow-wrap: anywhere; }
+.journey-courses span { color: var(--sky-muted); font: .74rem/1.35 var(--mono); }
+.journey-glyph { width: 100%; height: 3.1rem; }
+.glyph-line { fill: none; stroke: var(--sky-connector); stroke-width: 1; }
+.glyph-open { fill: none; stroke: var(--sky-control); stroke-dasharray: 1.6 1.4; }
+.glyph-tried { fill: var(--sky-gold); }
+.glyph-correct { fill: var(--sky-mint); }
+.glyph-halo { opacity: .2; }
+
+/* Route: the units (or chapters) as stars along one path, then the open stop's checkpoints. */
+.journey-route-card { padding: clamp(1rem, 2.4vw, 1.5rem); }
+.journey-route-card h2 { color: var(--sky-ink); }
+.journey-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; font-size: .8rem; color: var(--sky-muted); }
+.journey-legend span::before { content: ""; display: inline-block; width: .65rem; height: .65rem; margin-inline-end: .35rem; border-radius: 50%; vertical-align: -1px; }
+.journey-legend [data-state="open"]::before { border: 1.5px dashed var(--sky-control); }
+.journey-legend [data-state="tried"]::before { background: var(--sky-gold); }
+.journey-legend [data-state="correct"]::before { background: var(--sky-mint); }
+.journey-legend [data-state="here"]::before { background: var(--walnut-mid); box-shadow: 0 0 0 2px var(--walnut-sheen); }
+.journey-route { display: block; width: 100%; height: auto; overflow: visible; }
+.journey-route-vertical { display: none; max-width: 24rem; margin-inline: auto; }
+.route-path { fill: none; stroke: var(--sky-connector); stroke-width: 1.5; stroke-dasharray: 3 6; }
+.route-travelled { fill: none; stroke: var(--sky-gold); stroke-width: 2.5; stroke-linecap: round; opacity: .85; }
+.route-stop { cursor: pointer; }
+.route-stop circle { fill: none; }
+.route-hit { fill: transparent !important; }
+.route-track { fill: var(--sky-base) !important; stroke: var(--sky-hover); stroke-width: 6; }
+.route-tried { stroke: var(--sky-gold); stroke-width: 6; }
+.route-correct { stroke: var(--sky-mint); stroke-width: 2.5; }
+.route-here { fill: var(--walnut-mid) !important; stroke: var(--walnut-sheen); stroke-width: 1.5; }
+.route-number { font: 700 14px var(--heading); fill: var(--sky-muted); }
+.route-stop[data-here] .route-number { fill: var(--sky-gold); }
+.route-check { fill: none; stroke: var(--sky-mint); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.route-name { font: 500 13px system-ui, sans-serif; fill: var(--sky-muted); }
+.route-count { font: 11px var(--mono); fill: var(--sky-muted); opacity: .85; }
+.route-stop[aria-current] .route-name, .route-stop[data-here] .route-name { fill: var(--sky-ink); font-weight: 700; }
+.route-stop[aria-current] .route-track { stroke: var(--sky-control); }
+.route-stop:hover .route-track { stroke: var(--sky-control); }
+.route-stop:hover .route-name { text-decoration: underline; }
+.route-stop:focus-visible { outline: none; }
+.route-stop:focus-visible .route-hit { stroke: var(--sky-focus); stroke-width: 2.5; }
+
+.journey-unit { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--sky-line); }
+.journey-unit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .9rem; margin-bottom: .75rem; }
+.journey-unit-head h3 { font: 600 1.2rem/1.25 var(--heading); }
+.journey-unit-head h3:focus { outline: none; }
+.journey-unit-head span { color: var(--sky-muted); font: .78rem var(--mono); }
+.journey-chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem 2rem; }
+.journey-chapters h4 { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .4rem; font: 600 1rem/1.3 var(--heading); }
+.journey-chapters h4 small { color: var(--sky-muted); font: .74rem var(--mono); }
+.journey-chapters ul, .journey-unit-extra { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
+.journey-chapters li, .journey-unit-extra li { display: grid; grid-template-columns: 1.15rem minmax(0, 1fr) auto; gap: .55rem; align-items: baseline; padding: .22rem .4rem; margin-inline: -.4rem; border-radius: .35rem; font-size: .9rem; }
+.journey-chapters a, .journey-unit-extra a { color: var(--sky-ink); text-decoration-color: color-mix(in srgb, var(--sky-ink) 30%, transparent); }
+.journey-chapters a:hover { color: var(--sky-gold-hover); }
+.journey-chapters em, .journey-unit-extra em { font: normal .72rem var(--mono); color: var(--sky-muted); white-space: nowrap; }
+.journey-mark { color: var(--sky-control); text-align: center; }
+[data-state="tried"] > .journey-mark { color: var(--sky-gold); }
+[data-state="correct"] > .journey-mark { color: var(--sky-mint); }
+.journey-chapters li[data-next] { background: var(--walnut-here); }
+.journey-chapters li[data-next] em { color: var(--sky-gold); }
+.journey-quiz { grid-template-columns: 1.15rem minmax(0, 1fr) auto !important; }
+.journey-quiz::before { content: "✦"; color: var(--sky-muted); text-align: center; }
+.journey-unit-extra { margin-top: .6rem; max-width: 36rem; }
+.journey-project { margin: .6rem 0 0; font-size: .9rem; color: var(--sky-muted); }
+
+/* Logbook and bridges: paper cards that follow the theme. */
+.journey-lower { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1rem, 2.4vw, 1.5rem); align-items: start; }
+.journey-card { padding: clamp(1rem, 2.2vw, 1.35rem); background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; }
+.journey-card h2 { margin-top: .2rem; }
+.journey-tally { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin: .7rem 0 .2rem; }
+.journey-tally div { display: flex; flex-direction: column-reverse; }
+.journey-tally dt { color: var(--muted); font-size: .78rem; }
+.journey-tally dd { margin: 0; font: 600 1.6rem/1.1 var(--heading); font-variant-numeric: tabular-nums; }
+.journey-log { margin: .6rem 0 0; padding: 0; list-style: none; }
+.journey-log li { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr) auto; gap: .6rem; align-items: start; padding: .55rem 0; border-top: 1px solid var(--line); font-size: .92rem; }
+.journey-log li:first-child { border-top: 0; }
+.journey-log small { display: block; color: var(--muted); font-size: .8rem; }
+.journey-log time { color: var(--muted); font: .74rem var(--mono); white-space: nowrap; }
+.journey-log .journey-mark { line-height: 1.4; }
+.journey-log [data-kind="correct"] .journey-mark { color: var(--role-verified); }
+.journey-log [data-kind="tried"] .journey-mark { color: var(--role-attempted); }
+.journey-log [data-kind="quiz"] .journey-mark { color: var(--accent); }
+.journey-empty { margin: .35rem 0 0; color: var(--muted); font-size: .9rem; }
+.journey-more { margin: .7rem 0 0; font-size: .9rem; }
+.journey-bridges ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.journey-bridge { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .8rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--line); }
+.journey-bridge:first-child { border-top: 0; }
+.journey-bridge strong { font-size: .94rem; }
+.bridge-gates { display: flex; flex-wrap: wrap; gap: .2rem .8rem; margin: .2rem 0 0; color: var(--muted); font-size: .8rem; }
+.bridge-pip i { display: inline-block; width: .62rem; height: .62rem; margin-inline-end: .3rem; border: 1.5px solid var(--role-verified); border-radius: 50%; vertical-align: -1px; }
+.bridge-pip[data-done] i { background: var(--role-verified); }
+.bridge-count { font-family: var(--mono); font-size: .74rem; }
+.journey-bridge > a:not(.button) { font-size: .86rem; white-space: nowrap; }
+.journey-bridge > a:not(.button)::after { content: " →"; }
+
+/* The whole sky: a preview of the constellation with links to the map and index. */
+.journey-sky { display: grid; grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr); gap: clamp(1rem, 2.6vw, 1.8rem); align-items: center; padding: clamp(1rem, 2.4vw, 1.4rem); }
+.journey-sky h2 { color: var(--sky-ink); margin-top: .2rem; }
+.journey-sky p:not(.journey-kicker) { margin: .35rem 0 0; color: var(--sky-muted); font-size: .92rem; max-width: 52ch; }
+.journey-sky .actions { margin-top: .8rem; }
+.journey-preview { width: 100%; height: auto; }
+.preview-lines line { stroke: var(--sky-connector); stroke-opacity: .55; stroke-dasharray: 2 3; }
+.preview-planned { fill: none; stroke: var(--sky-control); }
+.preview-star { fill: var(--sky-control); }
+[data-lit] > .preview-star { fill: var(--family); }
+.preview-halo { fill: var(--family); opacity: .18; }
+.preview-here { fill: none; stroke: var(--walnut-sheen); stroke-width: 1.5; }
+.journey-preview [data-family] { --family: var(--sky-gold); }
+.journey-preview [data-family="models"] { --family: var(--sky-mint); }
+.journey-preview [data-family="theory"] { --family: #cdc0f0; }
+.journey-preview [data-family="systems"] { --family: #a8c9eb; }
+
+.journey > .field-shelf { margin: 0; }
+
+/* Rail course switcher: one walnut button with the course's ring, opening every course with its own. */
+.course-switch { position: relative; }
+.course-button {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; width: 100%;
+  padding: .5rem .6rem; border-radius: .65rem; text-align: start; font: inherit; color: var(--sky-ink); cursor: pointer;
+  background: var(--walnut-here); border: 1px solid var(--walnut-light); box-shadow: inset 0 1px 0 #ffffff14;
+}
+.course-button:hover { border-color: var(--walnut-sheen); }
+.course-button[aria-expanded="true"] { border-color: var(--sky-gold); }
+.course-button-ring .mini-ring { width: 2rem; height: 2rem; }
+.course-button-text b { display: block; font: 600 1rem/1.2 var(--heading); }
+.course-button-text small { display: block; color: var(--sky-muted); font-size: .74rem; }
+.course-chevron { width: .45rem; height: .45rem; margin: 0 .2rem .2rem; border: solid var(--sky-gold); border-width: 0 .1rem .1rem 0; transform: rotate(45deg); transition: transform .15s; }
+.course-button[aria-expanded="true"] .course-chevron { transform: rotate(225deg); margin: .2rem .2rem 0; }
+.course-menu {
+  margin-top: .4rem; padding: .3rem; border-radius: .65rem; background: var(--sky-panel); border: 1px solid var(--sky-line);
+  box-shadow: 0 14px 30px #0008;
+}
+.course-menu p { margin: .45rem .45rem .15rem; color: var(--sky-muted); font: .66rem var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.course-menu ul { margin: 0; padding: 0; list-style: none; }
+.course-menu a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .55rem; align-items: center; padding: .38rem .45rem; border-radius: .45rem; color: var(--sky-ink); font-size: .88rem; }
+.course-menu a:hover, .course-menu a:focus-visible { background: var(--sky-hover); }
+.course-menu a[aria-current] { background: var(--walnut-here); }
+.course-menu small { color: var(--sky-muted); font: .72rem var(--mono); }
+.mini-ring { width: 1.35rem; height: 1.35rem; flex: none; }
+.mini-ring circle { fill: none; }
+.mini-ring-track { stroke: var(--sky-line); stroke-width: 2.5; }
+.mini-ring-tried { stroke: var(--sky-gold); stroke-width: 2.5; stroke-linecap: round; }
+.mini-ring-correct { stroke: var(--sky-mint); stroke-width: 2; stroke-linecap: round; }
+
+@media (max-width: 70rem) { .journey-courses ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 62rem) {
+  .page-head.journey-hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 48rem) {
+  .journey-route-wide { display: none; }
+  .journey-route-vertical { display: block; }
+  .journey-lower, .journey-sky { grid-template-columns: minmax(0, 1fr); }
+  .journey-preview { max-height: 9rem; }
+  .journey-courses ul { display: flex; overflow-x: auto; padding-bottom: .35rem; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+  .journey-courses li { flex: 0 0 8.8rem; scroll-snap-align: start; }
+  .course-switch { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .course-switch > .rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .course-menu { position: absolute; top: 100%; inset-inline: 0; z-index: 10; }
+}
+@media (max-width: 30rem) {
+  .journey-hero-main { grid-template-columns: 6.5rem minmax(0, 1fr); align-items: start; }
+  .journey-ring-wrap { width: 6.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .course-chevron { transition: none; } }
+@media (forced-colors: active) {
+  .journey-arc-tried, .route-tried, .mini-ring-tried, .route-travelled { stroke: Highlight; }
+  .journey-arc-correct, .route-correct, .mini-ring-correct, .route-check { stroke: LinkText; }
+  .journey-pips i, .journey-days i { border: 1px solid CanvasText; }
+  .journey-pips i[data-state="tried"], .journey-pips i[data-state="correct"], .journey-days i[data-on] { background: Highlight; }
+  .route-name, .route-count, .route-number { fill: CanvasText; }
+  .course-button, .journey-courses a { border-color: CanvasText; }
+}

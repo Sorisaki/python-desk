@@ -24,7 +24,7 @@ const type = {
 const appFiles = new Map([
   ...['/', '/cpp', '/c', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
   ['/app.mjs', 'public/app.mjs'], ['/style.css', 'public/style.css'], ['/theme.js', 'public/theme.js'],
-  ['/roadmap.css', 'public/roadmap.css'], ['/roadmap-atlas.mjs', 'public/roadmap-atlas.mjs'], ['/roadmap-graph.mjs', 'public/roadmap-graph.mjs'],
+  ['/roadmap.css', 'public/roadmap.css'], ['/journey.css', 'public/journey.css'], ['/journey.mjs', 'public/journey.mjs'], ['/roadmap-atlas.mjs', 'public/roadmap-atlas.mjs'], ['/roadmap-graph.mjs', 'public/roadmap-graph.mjs'],
   ['/roadmap-solar.mjs', 'public/roadmap-solar.mjs'], ['/roadmap-sky.mjs', 'public/roadmap-sky.mjs'],
   ['/roadmap-locate.mjs', 'public/roadmap-locate.mjs'],
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],

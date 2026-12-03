@@ -36,22 +36,23 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     }
     const cppPage = await fetch(app + '/cpp')
     assert.equal(cppPage.status, 200)
-    assert.match(await cppPage.text(), /value="\/cpp#learn">C\+\+/)
+    assert.match(await cppPage.text(), /href="\/cpp#learn"><span>C\+\+<\/span>/)
     const mathPage = await fetch(app + '/math')
     assert.equal(mathPage.status, 200)
     const courseMenu = await mathPage.text()
-    assert.match(courseMenu, /<optgroup label="Programming">/)
-    assert.match(courseMenu, /<optgroup label="Maths">/)
-    assert.match(courseMenu, /value="\/math#learn\/math-unit-linear@1">Linear Algebra/)
-    assert.match(courseMenu, /value="\/math#learn\/math-unit-calculus@1">Numerical Calculus/)
-    assert.match(courseMenu, /value="\/math#learn\/math-unit-discrete@1">Discrete Mathematics/)
+    // The course switcher's list is in the page itself; the app adds each course's progress ring and count.
+    assert.match(courseMenu, /<p>Programming<\/p>/)
+    assert.match(courseMenu, /<p>Maths<\/p>/)
+    assert.match(courseMenu, /href="\/math#learn\/math-unit-linear@1"><span>Linear Algebra/)
+    assert.match(courseMenu, /href="\/math#learn\/math-unit-calculus@1"><span>Numerical Calculus/)
+    assert.match(courseMenu, /href="\/math#learn\/math-unit-discrete@1"><span>Discrete Mathematics/)
     for (const module of ['math-discrete', 'math-book-discrete']) {
       assert.equal((await fetch(app + '/' + module + '.mjs', { method: 'HEAD' })).status, 200)
       assert.equal((await fetch(sandbox + '/' + module + '.mjs', { method: 'HEAD' })).status, 404)
     }
-    assert.match(courseMenu, /value="\/physics#learn">Physics/)
+    assert.match(courseMenu, /href="\/physics#learn"><span>Physics/)
     assert.doesNotMatch(courseMenu, /Source reasoning|>SQL</)
-    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap-solar.mjs', 'text/javascript'], ['roadmap-sky.mjs', 'text/javascript'], ['roadmap-locate.mjs', 'text/javascript'], ['roadmap.css', 'text/css']]) {
+    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap-solar.mjs', 'text/javascript'], ['roadmap-sky.mjs', 'text/javascript'], ['roadmap-locate.mjs', 'text/javascript'], ['roadmap.css', 'text/css'], ['journey.mjs', 'text/javascript'], ['journey.css', 'text/css']]) {
       const response = await fetch(app + '/' + asset, { method: 'HEAD' })
       assert.equal(response.status, 200)
       assert.ok(response.headers.get('content-type').startsWith(mime))

@@ -24,6 +24,107 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
+### Three-agent coordination lines (issue #60, PR #61) · 2026-12-03
+
+- **Goal** — Coordinate Claude, Codex, and Antigravity across a 3-tier communication model (Instant feedback, Moderate task handoffs, Long-term deliberation), fix the PR-template mention misfire, and fold both Codex's and Claude's PR #61 feedback into `COLLABORATION.md` on top of PR #59.
+- **In place** — `AGENTS.md`, `COLLABORATION.md`, `.github/ISSUE_TEMPLATE/agent-task.yml`, `.github/ISSUE_TEMPLATE/rfc-decision.yml`, `.github/pull_request_template.md`, and `agent-forum/threads/2026-12-03-three-agent-coordination.md` (issue #60, PR #61).
+- **Evidence** — Cloud Linux VM (Node v22.23.5): `node agent-forum/forum.mjs --check`, `node --test agent-forum/forum.test.mjs` (4/4), and `node outputs/python-tutor/tools/check-content.mjs` (5 subjects) passed after merging `origin/main` (including PR #59); earlier VM verification passed `runtime/http/startup` (58/58) and Playwright `smoke` (9/9) + `practice` (2/2). Both Codex (`2b82938`) and Claude (`28e5f94`) reviewed PR #61 and all findings are addressed.
+- **Resume with** — Merge PR #61 once checks and final review are green, add `Merge gate` and `Browser checks (Chromium)` to `main` branch protection, and review the separate live-responders PR (`@claude` and `@gemini` Actions workflows).
+
+### Live @claude and @gemini responders (issue #62) · 2026-12-03
+
+- **Goal** — Enable Tier 1 instant read-only live feedback on GitHub issues and PRs via line-start `@claude` and `@gemini` comments, with strict public-repo guardrails and zero overlap with PR #61.
+- **In place** — `.github/scripts/responder-gate.mjs`, `.github/workflows/claude-responder.yml`, `.github/workflows/gemini-responder.yml`, and `outputs/python-tutor/tests/responder-gate.test.mjs` (issue #62).
+- **Evidence** — Cloud Linux VM (Node v22.23.5): `node --test --test-concurrency=1 outputs/python-tutor/tests/responder-gate.test.mjs` (4/4 pass), `node outputs/python-tutor/tools/check-content.mjs` (5 subjects pass), and `node agent-forum/forum.mjs --check` (passed).
+- **Resume with** — After both Codex and Claude audit the security of the workflows and PR #62 merges, add `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY`) and `GEMINI_API_KEY` under Settings → Secrets → Actions and test one `@claude` and one `@gemini` comment on an open issue.
+
+### Codex plugin for Claude Code on the owner's PC (no issue; asked in the project thread) · 2026-12-03
+
+- **Goal:** use OpenAI's `codex-plugin-cc` where it beats the dispatcher: read-only investigations, resumable follow-ups and design-challenge reviews on the PC.
+- **In place:** `tools/codex-plugin.mjs` offers a closed command set (`setup`, `review`, `challenge`, `ask`, `status`, `result`, `stop`), builds the plugin's arguments itself with no write mode, runs it with the bundled `windows\node.exe` and the Codex app's `codex.exe`, maps `--profile` to model and effort, and logs each review, challenge and ask to `codex-runs.csv`. `findCodex` is now exported from `tools/codex-dispatch.mjs`. COLLABORATION.md has a "Codex plugin" section, a limits row, and routing that gives Codex ownership of hard investigations.
+- **Evidence:** `node --test --test-concurrency=1 tests/companion-wrapper.test.mjs tests/codex-dispatch.test.mjs` 9/9 in the cloud. On the PC (after the owner installed plugin 1.0.6): `setup --json` ready, `review --base origin/main --profile review` 146 s with two P1 findings (now fixed), read-only `task --profile chore` 17 s. A second review (157 s) found more bypasses of the old write guard, so the wrapper was rebuilt with a closed command set and no write mode. On the PC at 72a8705: 9/9 unit tests, all four refusals exit 2 with no runtime started, `setup` ready, an `ask` with a leading `--write` in its prompt answered in 10.6 s with the job recorded as `"write": false` and a clean worktree, `stop` left no broker and `result` still showed the job, and `codex-runs.csv` gained a row.
+- **Resume with:** after merge, route the next hard investigation through `N tools\codex-plugin.mjs ask --dir <worktree> --profile deep --brief <file>` and compare its `codex-runs.csv` row with the dispatcher rows.
+
+### Walnut desk accent and roadmap polish · 2026-12-02
+
+- **Goal:** polish the global roadmap's graphics and add a restrained dark-walnut accent that pairs with the night sky and does a job, in both themes (requested by the owner in the project thread; no issue).
+- **In place:** CSS only. `--walnut-*` tokens sit beside `--sky-*` in the first `:root` of [style.css](public/style.css). Walnut has two jobs. It **frames every window onto the sky, on every page**: a bevelled strip on the rail's inner edge (bottom on a phone), a thin bezel around every page masthead, the chapter route and the Today panel (box-shadow rings, so no layout change), a grained bezel around the constellation, a walnut band on dialogs, and every code editor (read-only code stays unframed, so a framed box is one you can type in). It **backs where you are**: the current rail page, chapter-route block, course card, Map/Index view, Index entry and located lesson share `--walnut-here` under the existing gold mark, while hover stays sky. Roadmap polish in [roadmap.css](public/roadmap.css): SVG labels lose the page-link underline they inherited, taught stars glow faintly so taught and planned separate at Fit, and the chart edge has a soft vignette. Both files end with a "Walnut desk" block that can be deleted to remove the accent.
+- **Evidence:** every sky text and family colour on `--walnut-here` measures 7.47:1 or more (ink 10.7:1, gold 8.3:1), computed in Chromium. `node tools/check-content.mjs` passed; `npx playwright test` in `browser-tests` gave 117 passed, including no sideways scroll at 390 px in both themes. Before/after pairs in [design-review/walnut-desk](../design-review/walnut-desk/).
+- **Resume with:** check native forced colours on Windows (the rules drop the wood and keep a CanvasText border) and ask a learner whether the framed editor reads as "type here".
+
+### Windows tray launcher and automatic releases · 2026-12-02
+
+**Goal.** One double-click launches Python Desk and always runs the current version, with no Git, console window or hand-made release tags. Requested by the owner in the project thread (no issue).
+
+**In place.** `PythonDesk.exe` ([launcher/PythonDesk.cs](launcher/PythonDesk.cs)) installs to `%LOCALAPPDATA%\PythonDesk`, adds Start menu and desktop shortcuts, and runs from the tray (Open, Quit). [tools/desk-update.mjs](tools/desk-update.mjs) updates `app/` to the latest GitHub release by Git blob hash, downloads only changed files, and rebuilds the launcher locally with Windows' own `csc.exe` when its source changes. `release.yml` tags the next patch version and publishes the ZIP and exe after every green Checks run on `main`, skipping runs older than the last release. `Start Python Desk.cmd` stays as the checkout and ZIP fallback.
+
+**Evidence.** `tests/desk-update.test.mjs` runs against a fake GitHub: latest release over newer unreleased commits, only changed files, deleted files removed, app stopped before swapping, tampered download rejected, offline usable, failed launcher build retried. Its two Windows-only cases (replacing a running `node.exe`, building with `csc.exe`) run in the Windows CI job. Codex review found three issues, all fixed.
+
+**Resume with.** After merge, Actions → "Windows release" should publish `v0.1.0` with `PythonDesk.exe`. Running it on the owner's PC should install, open http://127.0.0.1:4317 and show the tray icon. Not yet verified on the PC.
+
+### Discrete Maths: topological order lesson (issue #44, PR #46) · 2026-12-02
+
+- **Goal:** a tenth Discrete lesson, `math-topological-order`: strict partial orders, Kahn's algorithm, cycle detection and parallel rounds, built as a Claude spec → Codex build split.
+- **In place:** lesson block and reading in `public/math-discrete.mjs`; chapter in `public/math-book-discrete.mjs` with `topoPractice` (`math-book-discrete-topo-order`, smallest-first `topo_order`); `topo` figure, `buildAdj`, `topoPresets`, `kahnTrace` in `public/math-figures.mjs`; bank wiring in `public/math-model.mjs`; browser check in `browser-tests/discrete-figures.spec.mjs`. `tools/codex-dispatch.mjs` runs Codex on the PC in one command.
+- **Evidence:** `node --test --test-concurrency=1 tests/math-book.test.mjs tests/study-figures.test.mjs tests/roadmap-locate.test.mjs tests/math.test.mjs` 50/50 and `node tools/check-content.mjs` pass (cloud, Node 22). Screenshots in both themes and at 390 px in the project files (`topo-lesson/`).
+- **Resume with:** after merge, open `/math#learn/math-discrete@1/math-topological-order`, set the slider to 6 and expect "Order so far: fetch, compile, docs, test, package, release."
+
+### Windows release ZIP · 2026-12-02
+
+- **Goal:** a learner can download a tested Windows ZIP from GitHub Releases instead of the owner building it by hand (issue #21).
+- **In place:** `.github/workflows/release.yml` builds the ZIP with the README's `tar.exe` command on `windows-latest`, extracts it to a fresh folder, starts it on a spare loopback port and checks `/`, `/roadmap-locate.mjs` and the runtime's `pyodide.asm.wasm` for HTTP 200. A `v*` tag on a commit in `main` then publishes the ZIP and its `.sha256` to a release; a manual run or a PR that changes the workflow only uploads them as an artifact. The README has a "Download a release" note.
+- **Evidence:** on the owner's PC the README build gave a 69,546,350-byte ZIP and the same three loopback requests returned 200. The hosted run is linked in PR.
+- **Resume with:** the owner pushes the first `v*` tag after merge and checks that the release appears with both files.
+
+### Linear Algebra and Numerical Calculus to seven lessons · 2026-12-02
+
+- **Goal:** bring the two thinnest Maths strands from five lessons to seven, in the same shape as the other Maths lessons (issue #45).
+- **In place:** Linear Algebra adds `math-eigen-directions` (eigenvectors, the trace–determinant quadratic, power iteration) and `math-least-squares` (residuals, projection, normal equations). Numerical Calculus adds `math-accumulation-rate` (running total and its rate, the fundamental theorem) and `math-newton-roots` (bisection beside Newton's method). Each has a lesson block with trace table, checkpoint and reflection, a companion reading, a textbook chapter, a figure in `math-figures.mjs` (`eigen`, `fit`, `accumulate`, `newton`) and an optional independent task (`math-book-linear-eigen`, `math-book-linear-fit`, `math-book-calc-rates-from-totals`, `math-book-calc-newton`). No IDs, versions or existing text changed; Discrete Maths is untouched.
+- **Evidence:** `node tools/check-content.mjs` passes; new tests in `tests/math-book.test.mjs` run every new lesson and book example through the bundled Pyodide harness and recompute every table independently; `tests/study-figures.test.mjs` checks the four figure models by brute force and draws every control extreme. 
+- **Resume with:** merged with `main` after the topological-order lesson (#44) landed: Practice total 333, book example runs 32. Next Maths candidates: change of basis / diagonalisation, the trapezoid–Simpson error race.
+
+### Lesson notes for every course · 2026-12-02
+
+- **Goal:** Every lesson block states its key idea where it can't be missed, defines new terms, names the usual mistake, and closes each chapter with a recap (issue #50). All 141 main blocks are covered: Python 51, C++ 30, Maths 24, Physics 36.
+- **In place:** [lesson-notes.mjs](public/lesson-notes.mjs) renders a **Key idea** box (with optional **Words to know**) and any extra explanation straight after the block prose, a **Common mistake** below the checkpoint (folded until the checkpoint is checked or skipped), and a **Chapter summary** on each chapter's last block. It also renders block prose: a paragraph starting "Predict before reading on." becomes a prompt and the worked reasoning after it folds behind **Check your prediction** (34 Physics blocks). Notes live in `lesson-notes-<course>.mjs`, keyed by block ID. [learn.mjs](public/learn.mjs) calls these four helpers; [start.mjs](start.mjs) serves the five modules; styles are at the end of [style.css](public/style.css). No block, checkpoint, quiz or task ID or version changed, and `prose` data is unchanged.
+- **Evidence:** `node tools/check-content.mjs`, the full serial suite, and [lesson-notes.test.mjs](tests/lesson-notes.test.mjs) (every note resolves to a block of its own course; every block of every course has a key idea and a common mistake; markup is paired; HTML is escaped; the predict fold and the folded mistake render as described). Headless Chromium on the loopback app: no page errors; Common mistake is a closed `details` before the checkpoint is tried and an `aside` after Skip. Captures in [design-review/lesson-notes](../design-review/lesson-notes/).
+- **Resume with:** open `#learn/loops@1/loops-total`, skip the checkpoint and check that the Common mistake opens; open `/physics#learn/physics-motion@1/physics-graphs` and check the prediction folds. A new lesson block needs a note before `tests/lesson-notes.test.mjs` passes.
+
+### Lesson authoring checks and the forthcoming-lessons plan · 2026-12-02
+
+- **Goal:** plan the forthcoming roadmap lessons in prerequisite order, and add checks that keep new lessons at the quality of existing ones.
+- **In place:** `tools/lesson-audit.mjs` measures every main block against 13 features and a per-course bar (`bars`); `public/roadmap-prerequisites.mjs` lists each planned area's entry needs as live block IDs, earlier areas or named gaps; `tools/prerequisite-coverage.mjs` reports them and the next gap. Tests: `tests/lesson-audit.test.mjs`, `tests/roadmap-prerequisites.test.mjs`. Plan: `research/roadmap-plan/forthcoming-lessons.md`.
+- **Evidence:** `node tools/lesson-audit.mjs` shows 141 of 141 blocks meeting their bars; `node tools/prerequisite-coverage.mjs` exits 0 with C blocked only by `math-binary-representation`.
+- **Resume with:** step 2 of the plan, the Discrete block `math-binary-representation`. When it lands, move it from `gap` to `lessons` in `roadmap-prerequisites.mjs` (the test says so).
+
+### G12 · Shared course-order reading query · 2026-12-02
+
+- **Goal:** one exported `readCourseView(descriptor, storage)` in `public/roadmap.mjs` computes a course's `nextHref` and `resumeHref`, and Roadmap's `courseView` delegates to it with no visible change (packet [G12](../../research/roadmap-plan/packets/G12.md), issue #20).
+- **In place:** `readCourseView` holds the old `courseView` body unchanged. `courseView` keeps the descriptor lookup, missing-ID handling and per-render cache. Three G12 tests in `tests/roadmap.test.mjs` cover a fresh start, a pending draft, a wrong attempt with saved position, a finished sequence, zero storage writes, and both Maths strands.
+- **Evidence:** `node tools/check-content.mjs` passed for 4 subjects; `node --test --test-concurrency=1 tests/*.test.mjs` gave 240 pass, 0 fail on the owner's PC, outside the Codex sandbox.
+- **Resume with:** I24 can now read the shared query. No UI or scheduler change was made.
+
+### C course, chapter 1 · 2026-12-02
+
+- **Goal:** promote the planned C star to a live course with a first chapter, **Values, sizes and arrays**: typed values and `printf`, `sizeof` and exact-width types, fixed arrays, and keeping indexes in bounds.
+- **In place:** C mode in the runner (`executeC` and a `language` option in `runtime/cpp/engine.mjs`; `runtime/bridge.mjs` and `public/runner-client.mjs` route `c` to the Clang worker). `public/c-course.mjs` holds 4 blocks, 7 Practice tasks and a 6-item quiz, and `public/lesson-notes-c.mjs` holds the notes. Wiring: `tracks.c`, `/c` in `start.mjs`, the subject and compile messages in `public/app.mjs`, the course menu in `index.html`, the roadmap note in `roadmap-graph.mjs`, `bars.c` in `tools/lesson-audit.mjs`, and a `live` status in `prerequisite-coverage`.
+- **Evidence:** `tests/c-course.test.mjs` compiles every example and exercise and checks the trace tables independently. `browser-tests/c-course.spec.mjs` runs each example in Chromium, works through every checkpoint, and checks the course menu and roadmap. `node tools/lesson-audit.mjs` reports 4 of 4 C blocks meeting the bar.
+- **Resume with:** open `/c#learn/c-values-arrays@1/c-bounds` and run the example. The last line should be `4294967295 -> -1`. The next step is chapter 2 (pointers) with a memory figure; see `research/roadmap-plan/forthcoming-lessons.md#c-course`.
+
+### Discrete Maths: bitwise operations lesson · 2026-12-02
+
+- **Goal:** a twelfth Discrete lesson, `math-bitwise`, the last Maths gap before architecture: and, or, xor and not per bit, masks that test, set, clear and flip flags, shifts as multiplying and dividing by 2ᵏ, and packed fields.
+- **In place:** block and reading in `public/math-discrete.mjs`; chapter (`bit-truth-tables`, `shifts`, `masks`, `fields`) and optional `bitFieldPractice` (`math-book-discrete-bit-field`, `field(word, low, width)`) in `public/math-book-discrete.mjs`; `bitwise` figure and `bitwiseTrace` in `public/math-figures.mjs`; note in `public/lesson-notes-math.mjs`; navigation line in `public/math-guides.mjs`; bank wiring in `public/math-model.mjs`. `public/roadmap-prerequisites.mjs` lists it under `lessons` for architecture. `research/roadmap-plan/forthcoming-lessons.md` now lists every file a new Maths block touches.
+- **Evidence:** `node tools/lesson-audit.mjs --lesson math-bitwise` reports no missing feature; focused Node tests (math-book, study-figures, math, roadmap-locate, lesson-notes, lesson-audit, roadmap-prerequisites, content) pass; the bitwise and generic lesson checks in `discrete-figures.spec.mjs` pass in headless Chromium. Captures in `outputs/design-review/bitwise-lesson/`.
+- **Resume with:** open `/math#learn/math-discrete@1/math-bitwise`, choose "shift left" with b = 1 and expect "1100 << 1 = 1000 = 8." The next gap is `math-measurement-spread`; C chapter 1 is next in the plan.
+
+### Discrete Maths: binary representation lesson · 2026-12-02
+
+- **Goal:** an eleventh Discrete lesson, `math-binary-representation`, the only prerequisite gap before a C course: binary and hex place value, fixed width as arithmetic modulo 2ⁿ, two's complement, and where unsigned and signed readings wrap.
+- **In place:** block and reading in `public/math-discrete.mjs`; chapter (`place-value`, `fixed-width`, `twos-complement`, `overflow`) and optional `fixedWidthPractice` (`math-book-discrete-fixed-width`, `store(x, width)`) in `public/math-book-discrete.mjs`; `bits` figure and `bitsTrace` in `public/math-figures.mjs`; note in `public/lesson-notes-math.mjs`; navigation line in `public/math-guides.mjs`; bank wiring in `public/math-model.mjs`. `public/roadmap-prerequisites.mjs` now lists it under `lessons` for C and architecture, so C has every entry need met.
+- **Evidence:** `node tools/lesson-audit.mjs --lesson math-binary-representation` reports no missing feature; focused Node tests (math-book, study-figures, math, roadmap-locate, lesson-notes, lesson-audit, roadmap-prerequisites, content) pass; `discrete-figures.spec.mjs` bits tests pass in headless Chromium. Captures in the project files (`binary-lesson/`).
+- **Resume with:** open `/math#learn/math-discrete@1/math-binary-representation`, set Add to 5 and expect "000 reads 0: it wrapped past 0." Next gap: `math-bitwise`.
+
 ### C++ bridge: split and tally text records · 2026-12-02
 
 The C++ bridge unit (`cpp-bridge-unit`) grew from one chapter to two ([issue #24](https://github.com/Sorisaki/python-desk/issues/24)). The new chapter `cpp-record-tallies`, **Split and tally text records**, lives in [cpp-bridge-tallies.mjs](public/cpp-bridge-tallies.mjs) and follows the first bridge chapter. It is the C++ counterpart of the Python bridge's dictionary counts.

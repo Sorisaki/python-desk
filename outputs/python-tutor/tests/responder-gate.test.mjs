@@ -28,6 +28,8 @@ test('checkTrigger rejects untrusted actors, mid-comment prefixes, at-mentions, 
   assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Quoted `Claude:` inside text' }).ok, false)
   assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Claudette: hi' }).ok, false)
   assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: '@claude hi' }).ok, false)
+  assert.equal(checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: '@gemini hi' }).ok, false)
+  assert.equal(checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Claude:no-space' }).ok, false)
   assert.equal(checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: 'Claude: wrong target' }).ok, false)
 })
 
@@ -65,7 +67,7 @@ test('buildContext includes opening body, bounded recent comments, and PR diff i
     title: 'Test thread',
     body: 'Proposal body text',
     comments,
-    triggerComment: '@gemini Review the proposal above',
+    triggerComment: 'Gemini: Review the proposal above',
     prFiles: 'a.mjs\nb.mjs',
     prDiff: '+export const x = 1'
   })
@@ -86,9 +88,10 @@ test('extractClaudeReply reads structured_output first and falls back to executi
   assert.equal(extractClaudeReply({ structuredOutput: '', executionFile: file }), 'Fallback answer')
 })
 
-test('sanitizeReply defangs accidental agent mentions and appends anti-loop markers', () => {
-  const out = sanitizeReply('Ask `@codex` or @claude or @gemini later.', { agent: 'Gemini', nextHop: 1 })
+test('sanitizeReply defangs raw @-mentions and leading responder prefixes and appends anti-loop markers', () => {
+  const out = sanitizeReply('Claude: ask `@codex` or @claude or @gemini later.', { agent: 'Gemini', nextHop: 1 })
   assert.doesNotMatch(out, /@(?:codex|claude|gemini)\b/i)
+  assert.doesNotMatch(out, /^claude:/i)
   assert.match(out, /at-codex/)
   assert.match(out, /at-claude/)
   assert.match(out, /at-gemini/)
@@ -104,4 +107,7 @@ test('sanitizeReply marks Claude replies with the sweep answer marker, and only 
   assert.doesNotMatch(gemini, /claude-answer/)
   const noId = sanitizeReply('Answer', { agent: 'Claude', nextHop: 1, answerFor: 'x' })
   assert.doesNotMatch(noId, /claude-answer/)
+  const empty = sanitizeReply('  ', { agent: 'Claude', nextHop: 1, answerFor: '7371224762' })
+  assert.doesNotMatch(empty, /claude-answer/)
+  assert.match(empty, /No response text was produced/)
 })
