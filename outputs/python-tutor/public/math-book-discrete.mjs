@@ -479,6 +479,90 @@ export const bitFieldPractice = { ...codingTask('math-book-discrete-bit-field', 
   ['Move the field down to bit 0 first with >> low.', 'A mask of width 1s is (1 << width) − 1, for example 0b111 for width 3. And it with the shifted number.'],
   'Masking with 1 << width keeps a single bit, the one just above the field. The mask needs width 1s, which is one less than that power of 2.'), optional: true }
 
+
+// ---------- Summarise repeated measurements ------------------------------------------------------
+const ims = (title, anchor) => ['Çetinkaya-Rundel and Hardin, Introduction to Modern Statistics 2e · ' + title, 'https://openintro-ims.netlify.app/explore-numerical#' + anchor]
+export const outlierPractice = { ...codingTask('math-book-discrete-flag-runs', skill, 'math-measurement-spread', 'independent',
+  'Flag the runs that do not fit',
+  'Implement flagged(times): times is a list of at least two whole-number timings. Find Q1 and Q3 with the median-of-halves rule from the lesson (for odd n, leave out the middle value), let IQR = Q3 − Q1, and return, in increasing order, every timing below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR. Return [] when none is flagged.',
+  'def flagged(times):\n    pass',
+  "def flagged(times):\n    def median(values):\n        n = len(values)\n        mid = n // 2\n        if n % 2 == 1:\n            return values[mid]\n        return (values[mid - 1] + values[mid]) / 2\n    s = sorted(times)\n    half = len(s) // 2\n    q1, q3 = median(s[:half]), median(s[len(s) - half:])\n    iqr = q3 - q1\n    return [x for x in s if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]",
+  [
+    ['flagged', [[40, 42, 41, 39, 95, 41, 40]], [95], 'One slow query', 'Q1 = 40 and Q3 = 42, so the upper fence is 45.'],
+    ['flagged', [[12, 11, 13, 12, 30, 12, 11, 13, 12]], [30], 'The lesson’s old version', 'Q1 = 11.5 and Q3 = 13, so the upper fence is 15.25.'],
+    ['flagged', [[11, 13, 9, 12, 10, 11, 12, 10, 11]], [], 'Nothing flagged', 'Q1 = 10 and Q3 = 12, so the fences are 7 and 15.'],
+    ['flagged', [[50, 3, 49, 51, 50, 52, 48, 50]], [3], 'A run that is too fast', 'The rule has a lower fence too. A run far below the rest also needs a reason.'],
+    ['flagged', [[20, 21, 20, 80, 22, 21, 90, 20]], [], 'Two slow runs hide each other', 'Sorted, the upper half is 21 22 80 90, so Q3 = 51 and the IQR is 31. Two slow runs in eight reach the upper half and widen the fences past themselves. The rule is a guide, not a guarantee.'],
+    ['flagged', [[23, 20, 39, 22, 23, 20, 23, 22, 23]], [39], 'Ties around the middle', 'Sorted, the middle 23 belongs to neither half: 20 20 22 22 gives Q1 = 21 and 23 23 23 39 gives Q3 = 23, so the fences are 18 and 26.'],
+    ['flagged', [[5, 6, 7, 8, 9, 10, 11]], [], 'Evenly spread', 'Q1 = 6 and Q3 = 10. Every run is inside the fences 0 and 16.'],
+    ['flagged', [[10, 10, 10, 10, 10, 10, 13]], [13], 'An IQR of zero', 'Both halves are 10 10 10 and 10 10 13, so Q1 = Q3 = 10, both fences are 10, and any other value is flagged.'],
+    ['flagged', [[12, 30]], [], 'Two runs', 'Each half is one run, so Q1 = 12, Q3 = 30, and the fences are far apart. Two runs are too few to flag anything.'],
+  ],
+  ['Sort first, then take the lower and upper halves with len(s) // 2; for odd n neither half includes the middle value.', 'The median of a half is its middle value, or the average of its two middle values.'],
+  'The quartiles come from the sorted runs, and the fences are 1.5 × IQR outside them on both sides.'), optional: true }
+
+const spreadChapter = {
+  id: 'math-measurement-spread', title: 'Summarise repeated measurements', lesson: 'math-measurement-spread',
+  intro: 'Describe a set of noisy timings with a median and an interquartile range, flag the runs that do not fit, and decide whether two versions really differ.',
+  before: 'Be able to sort a list and read its middle item. Python’s sorted() and slices such as s[:half] are all the code you need; the bridge “Sort a list and read its middle” shows both.',
+  parts: [
+    {
+      id: 'middle-of-sorted', title: 'Find the middle with the median',
+      prose: [
+        'Put the runs in order. The median is the value in the middle: with n runs it is at index n // 2 of the sorted list when n is odd, and the average of the two middle values when n is even. Half the runs are at or below it and half at or above it.',
+        'The mean adds every run and divides by n, so each run pulls on it in proportion to its size. The program replaces the fifth of five runs with 12, 30 and 300 ms. The median stays 12 throughout; the mean climbs with the slow run. Statistics that one extreme value barely moves are called robust.',
+      ],
+      example: { code: "def median(values):\n    s = sorted(values)\n    n = len(s)\n    mid = n // 2\n    if n % 2 == 1:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2\n\nruns = [12, 11, 13, 12, 12]\nfor slow in [12, 30, 300]:\n    trial = runs[:4] + [slow]\n    print(slow, sorted(trial), median(trial), sum(trial) / len(trial))\nprint(median([12, 11, 13, 12]))", observed: '12 [11, 12, 12, 12, 13] 12 12.0\n30 [11, 12, 12, 13, 30] 12 15.6\n300 [11, 12, 12, 13, 300] 12 69.6\n12.0', label: 'Change one run and watch the median and the mean' },
+      check: { prompt: 'What is the median of 8, 3, 6 and 10?', choices: ['7', '6', '6.75'], correct: 0,
+        explain: 'Sorted, the runs are 3, 6, 8, 10. There are two middle values, 6 and 8, and the median is their average, 7. 6.75 is the mean.' },
+      questions: [['When is the mean a better summary than the median?', 'When every run counts in proportion to its size, as for total cost: ten requests of which one takes 300 ms really do cost 300 ms of that time. The median describes a typical run; the mean, times n, gives the total. Report the one that answers your question, or both.']],
+      source: ims('Box plots, quartiles, and the median', 'sec-boxplots')
+    },
+    {
+      id: 'quartiles-iqr', title: 'Measure spread with the quartiles',
+      prose: [
+        'The quartiles cut the sorted runs into four groups of about equal size. This lesson uses one fixed rule: Q1 is the median of the lower half and Q3 the median of the upper half, and when n is odd the middle value belongs to neither half. The interquartile range IQR = Q3 − Q1 is the width of the middle half of the runs.',
+        'Like the median, the IQR ignores how far away the extreme runs are, so it describes ordinary run-to-run variation. The range, largest minus smallest, does the opposite: it is set entirely by the two most extreme runs. The program finds the quartiles of the lesson’s two versions and of four runs.',
+      ],
+      example: { code: "def median(values):\n    s = sorted(values)\n    n = len(s)\n    mid = n // 2\n    if n % 2 == 1:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2\n\ndef quartiles(values):\n    s = sorted(values)\n    half = len(s) // 2\n    return median(s[:half]), median(s[len(s) - half:])\n\nfor runs in [[9, 10, 10, 11, 11, 11, 12, 12, 13], [11, 11, 12, 12, 12, 12, 13, 13, 30], [7, 9, 10, 12]]:\n    q1, q3 = quartiles(runs)\n    print(runs, median(runs), q1, q3, q3 - q1)", observed: '[9, 10, 10, 11, 11, 11, 12, 12, 13] 11 10.0 12.0 2.0\n[11, 11, 12, 12, 12, 12, 13, 13, 30] 12 11.5 13.0 1.5\n[7, 9, 10, 12] 9.5 8.0 11.0 3.0', label: 'Find the median, quartiles and IQR of three sets of runs' },
+      margin: {
+        title: 'Software disagrees about quartiles',
+        text: 'Statistics packages use several slightly different rules for quartiles and percentiles, so a spreadsheet may report a different Q1 for the same data. The differences shrink as the number of runs grows. Say which rule you used, and use the same one for both versions you compare.',
+        source: ims('Box plots, quartiles, and the median', 'sec-boxplots')
+      },
+      check: { prompt: 'Seven runs, sorted, are 20, 21, 21, 22, 24, 25, 40. What is the IQR with the median-of-halves rule?', choices: ['4', '19', '3'], correct: 0,
+        explain: 'The middle value, 22, belongs to neither half. The lower half 20, 21, 21 has median 21 and the upper half 24, 25, 40 has median 25, so IQR = 25 − 21 = 4. 19 is Q3 − Q1 if 40 were Q3, and 3 comes from putting 22 in both halves.' },
+      questions: [['Why does the slow 30 ms run change the range of the old version from 2 to 19, but its IQR not at all?', 'The range is largest minus smallest, so it moves with the slowest run. The IQR depends only on Q1 and Q3, the medians of each half. The 30 is one value at the end of the upper half; changing it to 14 or 300 leaves the middle of that half where it was.']],
+      source: ims('Robust statistics', 'robust-statistics')
+    },
+    {
+      id: 'flag-outliers', title: 'Flag the runs that do not fit',
+      prose: [
+        'A commonly used rule flags any run more than 1.5 × IQR below Q1 or above Q3. Those two limits are called fences. A box plot draws the box from Q1 to Q3 with a line at the median, and marks flagged runs as separate dots.',
+        'A flag is a question, not a verdict. A slow run might be the machine doing something else, or it might be a real cost that users will meet, such as a cache that has to be filled the first time. Look for the cause, report how many runs were flagged, and never drop runs only because they make a result look better.',
+      ],
+      example: { code: "def median(values):\n    s = sorted(values)\n    n = len(s)\n    mid = n // 2\n    if n % 2 == 1:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2\n\ndef quartiles(values):\n    s = sorted(values)\n    half = len(s) // 2\n    return median(s[:half]), median(s[len(s) - half:])\n\ndef flagged(values):\n    q1, q3 = quartiles(values)\n    iqr = q3 - q1\n    return [x for x in sorted(values) if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]\n\nprint(flagged([40, 42, 41, 39, 95, 41, 40]))\nprint(flagged([12, 11, 13, 12, 30, 12, 11, 13, 12]))\nprint(flagged([5, 6, 7, 8, 9, 10, 11]))\nprint(flagged([12, 30]))", observed: '[95]\n[30]\n[]\n[]', label: 'Apply the 1.5 × IQR rule to four sets of runs' },
+      check: { prompt: 'Runs have Q1 = 40 and Q3 = 44. Which of 33, 49 and 51 does the rule flag?', choices: ['33 and 51', '33, 49 and 51', 'Only 51'], correct: 0,
+        explain: 'IQR = 4, so the fences are 40 − 6 = 34 and 44 + 6 = 50. 33 is below 34 and 51 is above 50. 49 is inside.' },
+      questions: [['Why can two runs never produce a flag with this rule?', 'With two runs each half holds one run, so Q1 is the smaller and Q3 the larger. Every run is a quartile, and nothing can lie outside the fences. A rule about the shape of the data needs enough data to have a shape.']],
+      source: ims('Box plots, quartiles, and the median', 'sec-boxplots')
+    },
+    {
+      id: 'compare-versions', title: 'Decide whether one version is faster',
+      prose: [
+        'Comparing two versions means comparing two spreads. A useful first check: is the difference between the medians larger than the IQR of each version? If it is not, the runs are consistent with no real difference, however the means or a single pair of runs look. This is a rule of thumb, not a test; the statistics book’s later chapters on randomization give ways to put a number on it.',
+        'Collect the runs fairly. Run many of each, and alternate the versions, old, new, old, new, so that a change in the machine during the measurement affects both alike. The program first pairs the runs one by one: a single pair could have shown the new version anywhere from 2 ms slower to 20 ms faster. Then it compares medians with IQRs, for the lesson’s two versions and for a version whose runs really are lower.',
+      ],
+      example: { code: "def median(values):\n    s = sorted(values)\n    n = len(s)\n    mid = n // 2\n    if n % 2 == 1:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2\n\ndef iqr(values):\n    s = sorted(values)\n    half = len(s) // 2\n    return median(s[len(s) - half:]) - median(s[:half])\n\nold = [12, 11, 13, 12, 30, 12, 11, 13, 12]\nnew = [11, 13, 9, 12, 10, 11, 12, 10, 11]\ndiffs = [old[i] - new[i] for i in range(len(old))]\nprint(min(diffs), max(diffs), sum(1 for d in diffs if d < 0))\nprint(median(old) - median(new), iqr(old), iqr(new))\nfaster = [11, 10, 10, 9, 10, 11, 10, 9, 10]\nprint(median(old) - median(faster), iqr(faster))", observed: '-2 20 2\n1 1.5 2.0\n2 1.0', label: 'Compare single runs, then medians and IQRs' },
+      check: { prompt: 'Version A has median 52 ms and IQR 6 ms; version B has median 50 ms and IQR 5 ms, both from 25 runs. What can you say?', choices: ['The runs do not show that B is faster: the difference, 2 ms, is smaller than either IQR', 'B is 2 ms faster', 'A is faster because its IQR is larger'], correct: 0,
+        explain: 'A 2 ms gap between medians is well inside the ordinary variation of each version. More runs, or a larger difference, would be needed before claiming B is faster.' },
+      questions: [['The faster version’s median is 2 ms lower than the old one’s, and its IQR is 1. Is the difference now larger than the spread?', 'Its runs 9, 9, 10, 10, 10, 10, 10, 11, 11 give Q1 = 9.5 and Q3 = 10.5, so its IQR is 1, and the old version’s is 1.5. A 2 ms difference is larger than both, so this time the runs do support the claim, though more runs would make it firmer.']],
+      source: ims('Robust statistics', 'robust-statistics')
+    },
+  ],
+  practice: outlierPractice.id,
+}
+
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
   intro: 'Use induction to prove how many probes a halving search can need, and compare that growth with a scan.',
@@ -993,7 +1077,7 @@ const bitwiseChapter = {
 
 export const discreteBook = {
   title: 'Discrete Mathematics',
-  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs, orderings, binary numbers and bitwise operations.',
+  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs, orderings, binary numbers, bitwise operations and noisy measurements.',
   start: 'Start with statements that are true or false. Every question can be worked on paper, and the Python examples are optional.',
-  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, binaryChapter, bitwiseChapter, growth]
+  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, binaryChapter, bitwiseChapter, spreadChapter, growth]
 }

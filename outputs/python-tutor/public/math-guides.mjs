@@ -106,6 +106,23 @@ export const mathGuides = {
         rows: [['items[:lo]', '[3, 8, 12, 15]', 'all < 21: True'], ['items[hi:]', '[30, 42]', 'all ≥ 21: True'], ['items[:0]', '[]', 'True, vacuously']] },
       practice: 'math-book-discrete-window'
     },
+    'python-sorted-middle': {
+      heading: 'Sort a list and read its middle',
+      label: 'Learn to sort a list and take its halves in Python',
+      lesson: 'lists-index',
+      objective: 'math-measurement-spread',
+      goal: 'Sort a copy of the runs, find the middle position with //, and cut the sorted list into a lower and an upper half.',
+      prose: [
+        'sorted(runs) returns a new list holding the same values in increasing order and leaves runs as it was. len(s) // 2 is the position of the middle item when the length is odd, and of the second of the two middle items when it is even, because positions start at 0.',
+        'A slice copies part of a list: s[:k] holds the first k items and s[len(s) - k:] the last k. With k = len(s) // 2, the two slices are the lower and upper halves, and for an odd length the middle item is in neither of them.'
+      ],
+      example: { code: 'runs = [12, 30, 11, 13, 12]\ns = sorted(runs)\nhalf = len(s) // 2\nprint(runs, s)\nprint(half, s[half])\nprint(s[:half], s[len(s) - half:])', observed: '[12, 30, 11, 13, 12] [11, 12, 12, 13, 30]\n2 12\n[11, 12] [13, 30]' },
+      prompt: 'Predict all three lines. Which position holds the middle value, and which halves leave it out?',
+      answer: 'sorted puts the runs in order without changing runs. There are 5 runs, so half = 5 // 2 = 2 and s[2] = 12 is the middle. The halves are the first two and the last two runs; the middle 12 is in neither.',
+      trace: { columns: ['Expression', 'Value'],
+        rows: [['sorted(runs)', '[11, 12, 12, 13, 30]'], ['len(s) // 2', '2'], ['s[2]', '12'], ['s[:2]', '[11, 12]'], ['s[5 - 2:]', '[13, 30]']] },
+      practice: 'math-book-discrete-flag-runs'
+    },
     'python-transitions': {
       heading: 'Follow a table of next states in Python',
       label: 'Learn to look up a next state in Python',
@@ -180,7 +197,8 @@ export const mathNavigation = {
       ['Know how a loop carries state through a dictionary. Here a queue and a dictionary of distances explore a graph.', 'python-transitions'],
       ['Be able to run breadth-first search with a queue. Here a queue of tasks with nothing left to wait for builds an order.', 'python-transitions'],
       ['Be able to find a remainder with % and count patterns with the product rule. Here a fixed number of bits makes every sum a remainder modulo 2ⁿ.', 'python-transitions'],
-      ['Be able to write numbers in binary and fill in a truth table. Here the truth table runs on every bit of a number at once.', 'python-conditions']
+      ['Be able to write numbers in binary and fill in a truth table. Here the truth table runs on every bit of a number at once.', 'python-conditions'],
+      ['Be able to sort a list and read the item in its middle. Here the middle of sorted timings, and of each half, summarises noisy measurements.', 'python-sorted-middle']
     ]
   }
 }

@@ -854,3 +854,47 @@ export const mathFigures = {
     draw: bitwiseFigure, key: 'Each row is a four-bit number with place values 8, 4, 2 and 1. Filled cells hold 1. The operator works on each column on its own, except a shift, which moves every bit sideways. Outlined result cells differ from a.',
     places: { lesson: ['math-bitwise'], parts: ['bit-truth-tables'] } }
 }
+
+// ---------- Discrete: summarise repeated timings ---------------------------------------------------
+export const spreadRuns = { old: [12, 11, 13, 12, 30, 12, 11, 13, 12], new: [11, 13, 9, 12, 10, 11, 12, 10, 11] }
+const middleOf = s => s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2
+// The first k runs of a version, with the fifth run of the old version replaced by `slow`.
+export function spreadSummary(values) {
+  const s = [...values].sort((a, b) => a - b), half = Math.floor(s.length / 2)
+  const median = middleOf(s), mean = s.reduce((t, x) => t + x, 0) / s.length
+  if (!half) return { sorted: s, median, mean, q1: null, q3: null, iqr: null, flagged: [] }
+  const q1 = middleOf(s.slice(0, half)), q3 = middleOf(s.slice(s.length - half)), iqr = q3 - q1
+  return { sorted: s, median, mean, q1, q3, iqr, flagged: s.filter(x => x < q1 - 1.5 * iqr || x > q3 + 1.5 * iqr) }
+}
+export function spreadTrace(k, slow) {
+  const old = spreadRuns.old.slice(0, k).map((x, i) => i === 4 ? slow : x), runs = spreadRuns.new.slice(0, k)
+  const a = spreadSummary(old), b = spreadSummary(runs), gap = a.median - b.median
+  const verdict = k === 1 ? 'single' : Math.abs(gap) > Math.max(a.iqr, b.iqr) ? 'larger' : 'within'
+  return { old: a, new: b, gap, verdict }
+}
+function spreadFigure(s) {
+  const t = spreadTrace(s.k, s.slow), px = v => 40 + (v - 8) * 8.4, rows = [['old', t.old, 44], ['new', t.new, 132]]
+  let body = line(px(8), 200, px(42), 200, 'study-axis') + [8, 12, 16, 20, 24, 28, 32, 36, 40].map(v => line(px(v), 200, px(v), 205, 'study-axis') + label(px(v), 218, v)).join('') + label(px(42), 234, 'ms', 'end', 'study-tick')
+  for (const [name, summary, y] of rows) {
+    body += label(30, y + 4, name, 'end', 'study-tick')
+    if (summary.iqr !== null) body += '<rect class="study-area" x="' + Number(px(summary.q1).toFixed(2)) + '" y="' + (y - 12) + '" width="' + Number(Math.max(1, px(summary.q3) - px(summary.q1)).toFixed(2)) + '" height="24" rx="2"/>'
+    body += line(px(summary.median), y - 16, px(summary.median), y + 16, 'study-rule')
+    const seen = {}
+    for (const v of summary.sorted) {
+      const n = seen[v] = (seen[v] ?? 0) + 1
+      body += dot(px(v), y + 22 + (n - 1) * 6, summary.flagged.includes(v) ? 'study-dot study-probe' : 'study-dot', 3)
+    }
+    body += '<polygon class="study-head" points="' + [[px(summary.mean), y - 20], [px(summary.mean) - 4, y - 27], [px(summary.mean) + 4, y - 27]].map(p => p.map(v => Number(v.toFixed(2))).join(',')).join(' ') + '"/>'
+  }
+  const describe = (name, x) => name + ': median ' + number(x.median) + ' ms, mean ' + number(x.mean) + ' ms' + (x.iqr === null ? ', no spread from one run' : ', IQR ' + number(x.iqr) + ' ms (Q1 ' + number(x.q1) + ', Q3 ' + number(x.q3) + ')') + (x.flagged.length ? ', flagged ' + x.flagged.join(' and ') : '') + '.'
+  const verdict = { single: 'With one run each there is no spread to compare against, so the difference could be noise in either direction.',
+    within: 'The medians differ by ' + number(Math.abs(t.gap)) + ' ms, no more than the wider IQR, so these runs do not show either version is faster.',
+    larger: 'The medians differ by ' + number(Math.abs(t.gap)) + ' ms, more than either IQR. That is worth taking seriously; more runs would make it firmer.' }[t.verdict]
+  return { plot: svg(340, 242, s.k + ' runs of each version, the old version’s fifth run at ' + s.slow + ' ms', body),
+    result: describe('Old', t.old) + ' ' + describe('New', t.new) + ' ' + verdict,
+    detail: '<p class="small">Sorted runs. Old: ' + t.old.sorted.join(', ') + '. New: ' + t.new.sorted.join(', ') + '.</p>' }
+}
+mathFigures.spread = { title: 'Summarise two sets of timings', prompt: 'Add runs one at a time and make the old version’s fifth run slower. Before each change, predict which of the median, the mean and the IQR will move. How many runs do you need before a difference means anything?',
+  controls: [slider('k', 'Runs of each version', 1, 9, 9), slider('slow', 'Old version’s fifth run (ms)', 12, 40, 30, 2)],
+  draw: spreadFigure, key: 'Each dot is one run, stacked where runs tie. The shaded box spans Q1 to Q3, the vertical line is the median and the small triangle marks the mean. An outlined dot is flagged by the 1.5 × IQR rule.',
+  places: { lesson: ['math-measurement-spread'], parts: ['middle-of-sorted'] } }
