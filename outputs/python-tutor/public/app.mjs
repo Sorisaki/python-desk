@@ -1155,6 +1155,14 @@ function focusRoute(oldURL) {
     }
     else if (detail === 'unlocks') main.querySelector('#roadmap-unlocks')?.focus()
     else if (detail && main.querySelector('#atlas-selected')) main.querySelector('#atlas-selected').focus()
+    // Choosing a star on a course's tree (#roadmap/sky/<course>/<lesson>) moves focus to that lesson's panel,
+    // as choosing a node on the whole map does, so its actions are the next Tab stop.
+    else if (location.hash.split('/').length > 3 && main.querySelector('#csky-selected')) {
+      const title = main.querySelector('#csky-selected')
+      const box = title.getBoundingClientRect()
+      title.focus({ preventScroll: true })
+      if (box.top < 56 || box.bottom > innerHeight - 56) title.scrollIntoView({ block: 'center' })
+    }
     else {
       main.querySelector('#roadmap-course-title')?.focus({ preventScroll: true })
       scrollTo(0, 0)

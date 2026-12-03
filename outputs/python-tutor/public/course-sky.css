@@ -1,0 +1,116 @@
+/* A course's constellation tree (#roadmap/sky/<course>). The picture is a night sky in both themes, like the map.
+   Leaf colours are the --leaf-* tokens from style.css. */
+.csky-heading { display: flex; align-items: end; justify-content: space-between; gap: .5rem 2rem; flex-wrap: wrap; }
+.csky-heading > div { max-width: 44rem; }
+.csky-count { margin: 0 0 .35rem; font-family: var(--mono, ui-monospace, monospace); font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.csky-count b { font: 500 2rem/1 var(--heading, Georgia, serif); color: var(--ink); margin-inline-end: .2rem; }
+
+/* Course tabs: quiet text with an emerald underline on the current course, no boxes. */
+.csky-toolbar { display: flex; align-items: center; padding-block: .25rem 0; }
+.csky-toolbar nav.csky-courses { flex: 1; display: flex; flex-wrap: wrap; gap: 0 .2rem; padding: 0; border: 0; background: none; }
+.csky-toolbar nav.csky-courses a {
+  min-height: 2.6rem; padding: .3rem .7rem; border: 0; border-radius: 0; background: none;
+  color: var(--sky-muted); font-size: .9rem; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent;
+}
+.csky-toolbar nav.csky-courses a:hover { color: var(--sky-ink); background: none; box-shadow: inset 0 -2px 0 var(--sky-line); }
+.csky-toolbar nav.csky-courses a[aria-current] { color: var(--sky-ink); font-weight: 650; background: none; box-shadow: inset 0 -2px 0 var(--leaf-bright); }
+.csky-toolbar nav.csky-courses .csky-whole { margin-inline-start: auto; color: var(--sky-gold); }
+
+.csky-grid { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
+.csky-landscape { min-width: 0; display: flex; flex-direction: column; background: #0f1a26; }
+.csky-chart { position: relative; flex: 1 0 auto; aspect-ratio: 1000 / 640; overflow: hidden; }
+/* The sky grows upward to match the side panel; the tree stays planted on the ground. */
+.csky-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+
+.csky-night { fill: #0f1a26; }
+.csky-specks circle { fill: var(--sky-speck); }
+.csky-ground { fill: url(#csky-wood); }
+.csky-horizon { fill: none; stroke: var(--leaf-deep); stroke-opacity: .55; stroke-width: 1.2; }
+.csky-root { fill: #2c1d14; }
+
+.csky-branch { fill: url(#csky-bark); }
+.csky-branch[data-kind="trunk"] { fill: url(#csky-bark); }
+.csky-branch[data-kind="twig"] { fill: #5a3c29; }
+
+.csky-leaf path { stroke: none; }
+.csky-rachis { fill: none !important; stroke: #3d5a3b; stroke-width: .8; }
+.csky-leaf[data-tone="0"] { fill: var(--leaf-deep); opacity: .85; }
+.csky-leaf[data-tone="1"] { fill: var(--leaf); opacity: .9; }
+.csky-leaf[data-tone="2"] { fill: var(--leaf-bright); opacity: .9; }
+.csky-leaf[data-tone="3"] { fill: #56b98c; }
+.csky-leaf[data-tone="amber"] { fill: var(--leaf-amber); opacity: .8; }
+
+.csky-line { fill: none; stroke: var(--sky-gold); stroke-opacity: .7; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.csky-line[data-rest] { stroke-opacity: .35; }
+
+.csky-label { font: 500 13px/1 Inter, system-ui, sans-serif; letter-spacing: .02em; fill: #8597a8; paint-order: stroke; stroke: #0f1a26; stroke-width: 4px; stroke-opacity: .85; stroke-linejoin: round; }
+.csky-label[data-state="started"] { fill: #b4c1cc; }
+.csky-label[data-state="lit"] { fill: var(--sky-gold); }
+
+.csky-star { cursor: pointer; outline: none; }
+.csky-hit { fill: transparent; }
+.csky-glow { fill: url(#csky-glow); pointer-events: none; }
+.csky-spike { stroke: #fff3d9; stroke-opacity: .55; stroke-width: .8; stroke-linecap: round; }
+.csky-core { fill: #f6dcb4; }
+.csky-star[data-level="open"] .csky-core { fill: #2b2219; stroke: #d9cbb4; stroke-opacity: .75; stroke-width: 1; }
+.csky-star:is([data-level="practised"], [data-level="recalled"]) .csky-core { fill: #fff6e6; }
+.csky-star[data-rest] .csky-core { fill: #ece3cf; }
+.csky-star[data-rest] .csky-spike { stroke: #e8dcc3; }
+.csky-next { fill: none; stroke: var(--sky-gold); stroke-width: 1.4; }
+.csky-ring { fill: none; stroke: transparent; stroke-width: 1.6; }
+.csky-star[aria-current] .csky-ring { stroke: var(--sky-focus); }
+.csky-star:hover .csky-ring { stroke: var(--leaf-light); stroke-opacity: .7; }
+.csky-star:focus-visible .csky-ring { stroke: var(--sky-focus); stroke-width: 2.4; }
+
+.csky-key { margin-top: auto !important; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0; padding: .7rem 1rem .8rem; list-style: none; color: var(--sky-muted); font-size: .8rem; border-top: 1px solid var(--sky-line); }
+.csky-key li { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
+.csky-key i { width: .5rem; height: .5rem; border-radius: 50%; background: #f6dcb4; }
+.csky-key [data-level="open"] i { background: #24313d; border: 1px solid #8a9aa8; }
+.csky-key [data-level="tried"] i { box-shadow: 0 0 0 .16rem var(--leaf-deep); }
+.csky-key [data-level="verified"] i { box-shadow: 0 0 0 .18rem var(--leaf), 0 0 .4rem #f3c99688; }
+.csky-key [data-level="practised"] i { background: #fff6e6; box-shadow: 0 0 0 .18rem var(--leaf-bright), 0 0 .55rem #f3c996aa; }
+.csky-key [data-level="recalled"] i { background: #fff6e6; box-shadow: 0 0 0 .2rem #56b98c, 0 0 .8rem #f3c996; }
+.csky-key [data-level="rest"] i { background: #ece3cf; box-shadow: 0 0 0 .18rem var(--leaf-amber); }
+
+.csky-side { display: flex; flex-direction: column; min-width: 0; background: var(--sky-panel); border-inline-start: 1px solid var(--sky-line); }
+.csky-side .csky-inspector { background: none; border: 0; border-radius: 0; }
+.csky-inspector h2 { font-size: clamp(1.5rem, 2.2vw, 2.1rem); }
+.csky-inspector .atlas-status:is([data-level="verified"], [data-level="practised"], [data-level="recalled"]) { color: var(--leaf-light); }
+.csky-inspector .atlas-status[data-level="open"]::before { content: '○ '; }
+.csky-inspector > p:not(.atlas-kicker, .atlas-status) { color: var(--sky-ink); font-size: .94rem; line-height: 1.55; }
+.csky-rest-note { border-inline-start: 2px solid var(--leaf-amber); padding: .45rem .75rem; margin: .8rem 0; background: color-mix(in srgb, var(--leaf-amber) 10%, transparent); border-radius: 0 .4rem .4rem 0; }
+.csky-quiet { align-self: center; font-size: .9rem; }
+.csky-next-line { color: var(--sky-muted); font-size: .86rem; }
+.csky-next-line strong { color: var(--sky-ink); font-weight: 600; }
+
+.csky-resting { margin-top: auto; padding: .9rem clamp(.9rem, 1.7vw, 1.55rem) 1.1rem; border-top: 1px solid var(--sky-line); font-size: .86rem; }
+.csky-resting h3 { margin: 0 0 .45rem; font: 600 .72rem/1.4 var(--mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--leaf-amber); }
+.csky-resting ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .35rem; }
+.csky-resting li { line-height: 1.35; }
+.csky-resting p { margin: .6rem 0 0; color: var(--sky-muted); font-size: .8rem; }
+
+.csky-list { margin: 0; padding: .8rem 1rem 1rem; border-top: 1px solid var(--sky-line); color: var(--sky-ink); }
+.csky-list summary { cursor: pointer; color: var(--sky-gold); font-size: .92rem; }
+.csky-list section { margin-top: .9rem; }
+.csky-list h3 { font-size: 1rem; margin: 0 0 .3rem; }
+.csky-list ul { margin: 0; padding: 0; list-style: none; columns: 2 18rem; }
+.csky-list li { break-inside: avoid; display: flex; justify-content: space-between; gap: .6rem; padding: .18rem 0; }
+.csky-list em { color: var(--sky-muted); font-style: normal; font-size: .85rem; white-space: nowrap; }
+.csky-list li[data-level="verified"] em, .csky-list li[data-level="practised"] em, .csky-list li[data-level="recalled"] em { color: var(--leaf-light); }
+.csky-list li[data-rest] em { color: var(--leaf-amber); }
+
+@media (max-width: 760px) {
+  .csky-grid { grid-template-columns: 1fr; }
+  .csky-side { border-inline-start: 0; border-top: 1px solid var(--sky-line); }
+  .csky-toolbar nav.csky-courses { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .csky-toolbar nav.csky-courses a { flex: none; }
+  /* Branch names are too small to read on a phone; the list below names every branch. */
+  .csky-labels { display: none; }
+  .csky-count b { font-size: 1.6rem; }
+}
+@media (forced-colors: active) {
+  .csky-backdrop, .csky-leaves, .csky-glow, .csky-spike { display: none; }
+  .csky-core { fill: CanvasText; }
+  .csky-branch { fill: GrayText; }
+  .csky-star[aria-current] .csky-ring, .csky-star:focus-visible .csky-ring { stroke: Highlight; }
+}

@@ -384,6 +384,7 @@ export function createAtlas({ main, escape }) {
       '<span class="atlas-kicker">Your study position</span><strong>' + escape(current.title) + (positionLabel ? ' · ' + escape(positionLabel) : '') +
       '</strong><div class="atlas-position-links">' + link('#roadmap/' + current.id, '← Journey', 'atlas-journey') + resume + link(mapURL('map', current.id), 'Locate on map', 'atlas-locate') + '</div></div></div></header>' +
       '<div class="atlas-shell"><div class="atlas-toolbar"><nav aria-label="Curriculum roadmap view">' +
+      '<a href="#roadmap/sky/' + escape(current.id) + '">Your tree</a>' +
       '<a href="' + mapURL('map', explicit && selected.id + (located ? '/' + located : '')) + '"' + (!index ? ' aria-current="page"' : '') + '>Map</a>' +
       '<a href="' + mapURL('index', explicit && selected.id + (located ? '/' + located : '')) + '"' + (index ? ' aria-current="page"' : '') + '>Index</a></nav>' +
       '<div class="atlas-search" role="search" aria-label="Curriculum"><label class="visually-hidden" for="atlas-query">Find a topic or lesson</label>' +

@@ -124,3 +124,9 @@ Measured contrast: dark ink on paper 14.6:1, muted on surface 9.6:1, gold on sur
 **Not observed.** Windows high contrast, a screen reader and a learner.
 
 **Idea to test.** Ask a new learner on Practice where they should type, without pointing. Keep the editor frame only if they find the editor at least as quickly as before.
+
+### Constellation tree · 2026-12-03
+
+**Observed in headless Chromium and verified by a check.** At the owner's request (issue #84), each course now has its own picture at `#roadmap/sky/<course>`: a walnut tree whose lessons are stars, with emerald leaves that open as each lesson lights and gold threads joining lit stars. The cross-course map stays as **Whole sky**. Brightness is derived from checkpoints and Practice passes, so storage is unchanged. Only practised stars rest, after a hold of 14 to 365 days that grows with each recall, and they fade to a floor and stop. The [handoff note](../../outputs/python-tutor/handoff-notes/2026-12-03-constellation-tree.md) has the model and files.
+
+**Idea to test.** Ask a learner with some resting stars what the page asks them to do next. Keep the dimming only if they name the next new lesson first and describe the resting stars as optional.
