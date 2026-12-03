@@ -114,13 +114,18 @@ jobs:
           mkdir -p "$HOME/.gemini/antigravity-cli"
           # API-key auth needs modelProvider plus GEMINI_API_KEY. File edits in the
           # workspace run automatically in auto mode; shell commands outside the
-          # allow list are soft-denied in headless mode.
+          # allow list are soft-denied in headless mode. Trial 2 (run 47179324568)
+          # stopped on its first turn because a read-only shell command was denied,
+          # so common read-only commands are allowed too. Network and git writes stay denied.
           cat > "$HOME/.gemini/antigravity-cli/settings.json" <<'JSON'
           {
             "modelProvider": "gemini",
             "agentMode": "auto",
             "permissions": {
-              "allow": ["command(node)", "command(git status)", "command(git diff)"],
+              "allow": ["command(node)", "command(git status)", "command(git diff)", "command(git log)", "command(git show)",
+                        "command(git ls-files)", "command(git grep)", "command(ls)", "command(cat)", "command(head)",
+                        "command(tail)", "command(wc)", "command(find)", "command(grep)", "command(rg)", "command(sed -n)",
+                        "command(pwd)", "command(echo)", "command(diff)", "command(sort)", "command(jq)"],
               "deny": ["command(git push)", "command(git commit)", "command(curl)", "command(wget)", "command(gh)"]
             }
           }
@@ -157,8 +162,9 @@ jobs:
           jq -r '.error // empty | tostring' /tmp/out/agy.json > /tmp/out/error.txt 2>/dev/null || true
           tail -c 4000 /tmp/out/agy-stderr.txt >> /tmp/out/error.txt
           echo "agy exit $CODE, status $(jq -r '.status // "unknown"' /tmp/out/agy.json 2>/dev/null), turns $(jq -r '.num_turns // "?"' /tmp/out/agy.json 2>/dev/null)"
-          # Soft-denied actions are reported on stderr; keep them visible in the run log.
-          grep -i 'denied' /tmp/out/agy-stderr.txt | head -20 || true
+          # Soft-denied actions and errors are reported on stderr and in .error; keep
+          # them visible in the run log, since artifacts are not readable from every sandbox.
+          head -c 4000 /tmp/out/error.txt || true
           [ "$CODE" -eq 0 ] && [ -s /tmp/out/summary.md ]
 
       - name: Package the change as a patch
