@@ -123,7 +123,10 @@ export function createRoadmap({ main, heading, escape, storage }) {
     const stamps = stores.flatMap(other => [...other.checkpoints(), ...other.results()].map(event => event.at))
       .concat(prefixes.flatMap(key => JSON.parse(storage.getItem(key + 'events') ?? '[]').map(event => event.at)))
     const days = weekDays(stamps, now)
-    const week = weekTally(stores.map(other => firstMoments(other.checkpoints())), now)
+    // Only checkpoints in the current curriculum count, so an answer to a retired version never inflates the week.
+    const currentItems = new Set(courses.flatMap(course => readCourseView(course, storage).evidence.flatMap(row =>
+      row.chapters.flatMap(chapter => chapter.blocks.map(({ block }) => contentKey(block.checkpoint))))))
+    const week = weekTally(stores.map(other => firstMoments(other.checkpoints().filter(event => currentItems.has(event.item)))), now)
     const studied = days.filter(Boolean).length
     const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
     const goal = nearestGoal(current, unitWord)

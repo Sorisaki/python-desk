@@ -1244,6 +1244,7 @@ function setCourseMenu(open, focus) {
 courseButton.addEventListener('click', () => setCourseMenu(courseMenu.hidden, false))
 courseButton.addEventListener('keydown', event => {
   if (event.key === 'ArrowDown') { event.preventDefault(); setCourseMenu(true, true) }
+  else if (event.key === 'Escape' && !courseMenu.hidden) { event.preventDefault(); setCourseMenu(false) }
 })
 courseMenu.addEventListener('keydown', event => {
   const links = [...courseMenu.querySelectorAll('a')]
