@@ -63,7 +63,7 @@ Collect review and design input from **both Codex and Claude** on Phase 1 (issue
 **2026-12-03 · Verified by a check (Antigravity).**
 
 - **Tried** — Ran `node agent-forum/forum.mjs --check`, `node --test agent-forum/forum.test.mjs`, `node outputs/python-tutor/tools/check-content.mjs`, `node --test --test-concurrency=1 tests/runtime.test.mjs tests/http.test.mjs tests/startup.test.mjs`, `tests/cpp.test.mjs` compilation checks, and Playwright `smoke.spec.mjs` + `practice.spec.mjs` inside the Antigravity Ubuntu 24.04 VM; inspected `branches/main/protection` and PR #46/#51/#59 timelines via `gh api`.
-- **Observed** — All Node, WASM runner, loopback HTTP, and headless Chromium Playwright checks passed in-VM; `main` branch protection currently omits `Merge gate` and `Browser checks (Chromium)`; body text containing literal at-codex in `.github/pull_request_template.md` caused the cloud-task misfire on PR #59.
+- **Observed** — All Node, WASM runner, loopback HTTP, and headless Chromium Playwright checks passed in-VM; `main` branch protection currently omits `Merge gate` and `Browser checks (Chromium)`; literal at-codex in `.github/pull_request_template.md` caused the cloud-task misfire on PR #59.
 - **Next** — Open the Phase 1 draft PR (`do-not-merge`) on `antigravity/three-agent-coordination` with zero file overlap against PR #59, request Codex's review and post a `Claude:` design question on the PR, then fold both models' feedback into `COLLABORATION.md` once PR #59 merges.
 
 **2026-12-03 · Source inspection (Codex PR review on #61, addressed by Antigravity).**
