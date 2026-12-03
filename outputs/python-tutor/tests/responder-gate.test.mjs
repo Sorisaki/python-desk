@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
-import { ALLOWED_ACTORS, MAX_HOPS, REPLY_MARKER, checkTrigger, sanitizeReply } from '../../../.github/scripts/responder-gate.mjs'
+import {
+  ALLOWED_ACTORS,
+  MAX_HOPS,
+  REPLY_MARKER,
+  buildContext,
+  checkTrigger,
+  extractClaudeReply,
+  sanitizeReply
+} from '../../../.github/scripts/responder-gate.mjs'
 
 test('checkTrigger accepts allowlisted actors with line-start @claude or @gemini mentions', () => {
   assert.ok(ALLOWED_ACTORS.has('Sorisaki'))
@@ -40,6 +51,38 @@ test('checkTrigger blocks automated responder replies and enforces the 2-hop cap
   })
   assert.equal(hop2.ok, false)
   assert.equal(hop2.hopLimitReached, true)
+})
+
+test('buildContext includes opening body, bounded recent comments, and PR diff inside untrusted markers', () => {
+  const comments = Array.from({ length: 12 }, (_, i) => ({
+    user: { login: 'Sorisaki' },
+    created_at: '2026-12-03T00:00:00Z',
+    body: 'Note #' + (i + 1)
+  }))
+  const ctx = buildContext({
+    number: 64,
+    title: 'Test thread',
+    body: 'Proposal body text',
+    comments,
+    triggerComment: '@gemini Review the proposal above',
+    prFiles: 'a.mjs\nb.mjs',
+    prDiff: '+export const x = 1'
+  })
+  assert.ok(ctx.includes('<untrusted_github_thread>'))
+  assert.ok(ctx.includes('</untrusted_github_thread>'))
+  assert.ok(ctx.includes('Proposal body text'))
+  assert.ok(!ctx.includes('Note #1\n'))
+  assert.ok(ctx.includes('Note #12'))
+  assert.ok(ctx.includes('a.mjs'))
+  assert.ok(ctx.includes('+export const x = 1'))
+})
+
+test('extractClaudeReply reads structured_output first and falls back to execution_file', () => {
+  assert.equal(extractClaudeReply({ structuredOutput: JSON.stringify({ reply: 'Structured answer' }) }), 'Structured answer')
+  const dir = mkdtempSync(join(tmpdir(), 'claude-exec-'))
+  const file = join(dir, 'exec.json')
+  writeFileSync(file, JSON.stringify([{ type: 'assistant' }, { type: 'result', result: 'Fallback answer' }]))
+  assert.equal(extractClaudeReply({ structuredOutput: '', executionFile: file }), 'Fallback answer')
 })
 
 test('sanitizeReply defangs accidental agent mentions and appends anti-loop markers', () => {

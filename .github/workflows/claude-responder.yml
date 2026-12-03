@@ -2,7 +2,10 @@
 # Triggers only when Sorisaki or chatgpt-codex-connector[bot] posts a comment
 # starting with `@claude` at the start of the comment (line-start trigger only,
 # never mid-sentence or inside backticks). Strictly read-only: contents: read,
-# no fork PR checkouts, no file edits or shell writes, and a 2-hop cap.
+# no fork PR checkouts, no file edits or shell writes, and replies are captured
+# via --json-schema and formatted/posted at the final boundary by the base-branch
+# responder-gate.mjs so anti-loop HTML markers and mention defanging are enforced
+# deterministically (never stripped by upstream comment sanitization).
 #
 # Owner setup: add CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) OR
 # ANTHROPIC_API_KEY under Settings -> Secrets and variables -> Actions.
@@ -54,21 +57,6 @@ jobs:
             echo "Skipping: neither CLAUDE_CODE_OAUTH_TOKEN nor ANTHROPIC_API_KEY is configured in repository secrets."
           fi
 
-      - name: Verify same-repo PR head (skip untrusted forks)
-        id: pr
-        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.has_auth == 'true' && github.event.issue.pull_request != null
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-        run: |
-          HEAD_REPO=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.repo.full_name // ""')
-          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
-            echo "safe=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping fork PR (${HEAD_REPO})."
-          else
-            echo "safe=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Post hop-limit escalation notice
         if: steps.gate.outputs.hop_limit == 'true'
         env:
@@ -81,21 +69,76 @@ jobs:
           _Agent: Claude (Tier 1 live responder · read-only)_
           <!-- responder-reply -->"
 
-      - name: Run Claude Code (read-only)
+      - name: Verify same-repo PR and build bounded thread context
+        id: context
+        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.has_auth == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          cp .github/scripts/responder-gate.mjs /tmp/responder-gate.mjs
+          if [ "$IS_PR" = "true" ]; then
+            HEAD_REPO=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.repo.full_name // ""')
+            if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+              echo "safe=false" >> "$GITHUB_OUTPUT"
+              echo "Skipping fork PR (${HEAD_REPO})."
+              exit 0
+            fi
+            HEAD_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.sha')
+            git fetch --depth=1 origin "$HEAD_SHA"
+            git checkout --detach "$HEAD_SHA"
+            gh pr diff "$ISSUE_NUMBER" --name-only > /tmp/pr-files.txt || true
+            gh pr diff "$ISSUE_NUMBER" | head -c 24000 > /tmp/pr-diff.txt || true
+          fi
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments?per_page=100" | jq 'add[-10:]' > /tmp/comments.json || echo '[]' > /tmp/comments.json
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+          mkdir -p .claude-query
+          COMMENTS_JSON_FILE=/tmp/comments.json \
+          PR_FILES_FILE=/tmp/pr-files.txt \
+          PR_DIFF_FILE=/tmp/pr-diff.txt \
+            node /tmp/responder-gate.mjs context > .claude-query/query-context.txt
+
+      - name: Run Claude Code (read-only, structured output only)
+        id: claude
         if: >-
           steps.gate.outputs.run == 'true' &&
           steps.gate.outputs.has_auth == 'true' &&
-          (github.event.issue.pull_request == null || steps.pr.outputs.safe == 'true')
+          steps.context.outputs.safe == 'true'
         uses: anthropics/claude-code-action@v1
         with:
-          trigger_phrase: "@claude"
           allowed_bots: "chatgpt-codex-connector[bot]"
           allow_fork_prs: "false"
           restrict_untrusted_prs: "true"
           github_token: ${{ github.token }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: >-
+            Read AGENTS.md, COLLABORATION.md, and .claude-query/query-context.txt (plus any referenced repo files as needed).
+            You are answering a Tier 1 read-only live query on GitHub for Sorisaki/python-desk.
+            Do not edit files, create branches, push commits, or post GitHub comments directly; return your concise Markdown answer in the required JSON schema's `reply` field so the workflow can sanitize and post it.
+            Cite concrete files/lines or checks where relevant, and never write literal at-mentions of codex, claude, or gemini.
           claude_args: >-
             --max-turns 8
             --disallowedTools "Edit,Write,MultiEdit,NotebookEdit,Bash"
-            --append-system-prompt "You are answering a Tier 1 read-only live query in Sorisaki/python-desk. Follow AGENTS.md and COLLABORATION.md. Do not edit files, create branches, or push commits. Never write literal at-mentions of codex, claude, or gemini in your reply (write at-codex, at-claude, or at-gemini if referring to them) so replies never bounce or loop. End your comment with '_Agent: Claude (Tier 1 live responder · read-only)_', '<!-- responder-reply -->', and '<!-- query-hop ${{ steps.gate.outputs.next_hop }}/2 -->'."
+            --json-schema '{"type":"object","properties":{"reply":{"type":"string"}},"required":["reply"]}'
+
+      - name: Sanitize and post reply comment
+        if: >-
+          steps.gate.outputs.run == 'true' &&
+          steps.gate.outputs.has_auth == 'true' &&
+          steps.context.outputs.safe == 'true' &&
+          steps.claude.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          CLAUDE_STRUCTURED_OUTPUT: ${{ steps.claude.outputs.structured_output }}
+          CLAUDE_EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+          RESPONDER_AGENT: Claude
+          NEXT_HOP: ${{ steps.gate.outputs.next_hop }}
+        run: |
+          node /tmp/responder-gate.mjs format Claude > /tmp/claude-reply.md
+          gh issue comment "$ISSUE_NUMBER" --body-file /tmp/claude-reply.md
