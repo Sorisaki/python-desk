@@ -136,6 +136,8 @@ test('askGemini makes one generateContent call with the key in a header and retu
   assert.deepEqual(body, buildGeminiRequest({ guide: 'RULES', context: 'THREAD' }))
   assert.match(body.contents[0].parts[0].text, /RULES[\s\S]*THREAD/)
   assert.equal(body.tools, undefined)
+  assert.equal(body.generationConfig.maxOutputTokens, 32768)
+  assert.equal(body.generationConfig.thinkingConfig.thinkingLevel, 'medium')
 })
 
 test('askGemini fails loudly on an API error or an empty answer, so nothing is posted', async () => {

@@ -155,7 +155,9 @@ export function buildGeminiRequest({ guide = '', context = '' }) {
   return {
     systemInstruction: { parts: [{ text: GEMINI_INSTRUCTIONS }] },
     contents: [{ role: 'user', parts: [{ text: String(guide) + '\n\n' + String(context) }] }],
-    generationConfig: { maxOutputTokens: 8192 }
+    // Gemini 4 thinking tokens share this cap; Google recommends at least 32,768.
+    // Medium thinking is accepted by every Gemini 4 model and suits a short answer.
+    generationConfig: { maxOutputTokens: 32768, thinkingConfig: { thinkingLevel: 'medium' } }
   }
 }
 
