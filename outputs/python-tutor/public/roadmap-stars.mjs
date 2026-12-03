@@ -60,13 +60,18 @@ export function tasksByLesson(bank = []) {
   return map
 }
 
-// Every star in a course, in course order, from the roadmap evidence rows.
-export function courseStars(evidence, events = [], bank = [], now = Date.now()) {
+// Every star in a course, in course order, from the roadmap evidence rows. `fresh(task)` says whether a task
+// can still give independent evidence. A star only rests while one of its tasks can: a review that could not
+// count would brighten nothing, so a lesson with no fresh tasks left keeps its full light.
+export function courseStars(evidence, events = [], bank = [], now = Date.now(), fresh = () => true) {
   const byLesson = tasksByLesson(bank)
+  const tasks = new Map(bank.map(task => [task.id, task]))
   return evidence.flatMap(row => row.chapters.flatMap(chapter => chapter.blocks.map(entry => {
-    const passes = lessonPasses(events, byLesson.get(entry.block.id) ?? new Set(), now)
+    const ids = byLesson.get(entry.block.id) ?? new Set()
+    const state = starState(entry, lessonPasses(events, ids, now), now)
+    const refreshable = [...ids].some(id => fresh(tasks.get(id)))
     return { id: entry.block.id, title: entry.block.objective, unit: row.unit, chapter: chapter.chapter, block: entry.block,
-      ...starState(entry, passes, now) }
+      ...state, ...(state.resting && !refreshable ? { glow: 1, resting: false } : {}) }
   })))
 }
 

@@ -6,6 +6,7 @@ import { applicationReadiness, mathPracticeURL, MATH_PREFIX, PYTHON_PREFIX, stra
 import { createAtlas } from './roadmap-atlas.mjs'
 import { atlasGraph, atlasProgress, roadmapCourses } from './roadmap-graph.mjs'
 import { courseStars } from './roadmap-stars.mjs'
+import { isFresh } from './model.mjs'
 import { courseSkyPage } from './roadmap-course-sky.mjs'
 import { tracks } from './tracks.mjs'
 import { blockState, courseGlyph, courseRing, currentStation, firstMoments, journeyStations, logbookEntries, nearestGoal, routeMap, routeStops,
@@ -233,9 +234,11 @@ export function createRoadmap({ main, heading, escape, storage }) {
     const track = tracks[view.id] ?? tracks.math
     const bank = track?.bank ?? []
     const events = JSON.parse(storage.getItem(view.prefix + 'events') ?? '[]')
-    const stars = courseStars(view.evidence, events, bank)
+    // Only a task the learner has not seen counts as independent evidence, so a refresh always offers one.
+    const fresh = task => Boolean(task) && isFresh(events, task)
+    const stars = courseStars(view.evidence, events, bank, Date.now(), fresh)
     const practiceHref = star => {
-      const task = bank.find(item => item.objective === star.id)
+      const task = bank.find(item => item.objective === star.id && fresh(item))
       return task && view.path + '#practice/' + [task.id, task.version, task.variant].join('@')
     }
     main.innerHTML = '<div class="csky" data-course="' + escape(view.id) + '">' + courseSkyPage({ view, stars, courses, selectedId, practiceHref, escape }) + '</div>'
