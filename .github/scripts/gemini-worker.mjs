@@ -14,6 +14,8 @@ export const OWNER = 'Sorisaki'
 // Paths the worker may never commit, whatever the issue says.
 // `.gemini/` is the CLI's own scratch folder; the rest come from AGENTS.md.
 const FORBIDDEN = [
+  // A name with a control character (newline, tab) can't be shown or checked reliably.
+  { test: p => /[\u0000-\u001f\u007f]/.test(p), why: 'control character in the file name' },
   { test: p => p.startsWith('.gemini/'), why: 'Gemini CLI scratch folder' },
   { test: p => p.startsWith('library/sources/'), why: 'local reference copies (AGENTS.md)' },
   { test: p => p === 'work' || p.startsWith('work/'), why: 'disposable build copies (AGENTS.md)' },
@@ -23,7 +25,9 @@ const FORBIDDEN = [
 ]
 
 export function checkPaths(files) {
-  const list = files.map(f => String(f).trim()).filter(Boolean)
+  // Names come from `git diff --name-only -z`: NUL-separated and never quoted,
+  // so a non-ASCII name like library/sources/café.pdf is checked as written.
+  const list = files.map(f => String(f)).filter(f => f.length > 0)
   const refused = []
   for (const file of list) {
     const rule = FORBIDDEN.find(r => r.test(file))
@@ -125,7 +129,7 @@ export function main(argv, env = process.env) {
     return 0
   }
   if (mode === 'check-paths') {
-    const result = checkPaths(readIf(arg).split('\n'))
+    const result = checkPaths(readIf(arg).split('\0'))
     writeOutput(env.GITHUB_OUTPUT, { ok: result.ok, empty: result.empty })
     if (result.empty) console.log('Gemini changed no files.')
     for (const line of result.refused) console.log('Refused: ' + line)

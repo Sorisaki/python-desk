@@ -132,7 +132,8 @@ jobs:
           [ -n "$GEMINI_ERROR" ] && printf '%s\n' "$GEMINI_ERROR" | head -c 4000 > /tmp/out/error.txt || true
           rm -rf .gemini gha-creds-*.json
           git add -A
-          git diff --cached --name-only > /tmp/out/files.txt
+          git diff --cached --name-only -z > /tmp/out/files.z
+          tr '\0' '\n' < /tmp/out/files.z > /tmp/out/files.txt
           git diff --cached --binary > /tmp/out/change.patch
           git diff --cached --stat | tail -1
 
@@ -196,7 +197,7 @@ jobs:
       - name: Check the changed paths
         id: paths
         if: steps.owner.outputs.held == 'true'
-        run: node /tmp/trusted/gemini-worker.mjs check-paths /tmp/out/files.txt
+        run: node /tmp/trusted/gemini-worker.mjs check-paths /tmp/out/files.z
 
       - name: Report a run with nothing to publish
         if: steps.owner.outputs.held == 'true' && steps.paths.outputs.ok != 'true'
@@ -208,7 +209,7 @@ jobs:
               echo "Gemini changed no files (outcome: $(cat /tmp/out/outcome.txt))."
             else
               echo "The patch touched files the worker may never commit, so it was dropped:"
-              node /tmp/trusted/gemini-worker.mjs check-paths /tmp/out/files.txt | sed -n 's/^Refused: /- /p'
+              node /tmp/trusted/gemini-worker.mjs check-paths /tmp/out/files.z | sed -n 's/^Refused: /- /p'
             fi
             echo
             echo "Gemini's last message and any error are in the run: ${RUN_URL}"

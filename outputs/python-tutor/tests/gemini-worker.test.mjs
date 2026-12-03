@@ -31,8 +31,24 @@ test('checkPaths refuses never-commit paths and the worker guard itself', () => 
   assert.equal(checkPaths(['workshop/notes.md']).ok, true)
 })
 
+test('check-paths reads a NUL-separated list, so non-ASCII and odd names are checked as written', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const { tmpdir } = await import('node:os')
+  const { main } = await import('../../../.github/scripts/gemini-worker.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'gemini-worker-'))
+  const list = join(dir, 'files.z')
+  const out = join(dir, 'out.txt')
+  writeFileSync(list, 'README.md\0library/sources/café.pdf\0')
+  main(['check-paths', list], { GITHUB_OUTPUT: out })
+  const { readFileSync } = await import('node:fs')
+  assert.match(readFileSync(out, 'utf8'), /^ok=false$/m)
+  assert.equal(checkPaths(['notes\nlibrary/sources/x.pdf']).ok, false)
+  assert.equal(checkPaths(['docs/café.md']).ok, true)
+})
+
 test('checkPaths reports an empty change instead of passing it', () => {
-  const result = checkPaths(['', '  '])
+  const result = checkPaths(''.split('\0'))
   assert.equal(result.ok, false)
   assert.equal(result.empty, true)
 })
