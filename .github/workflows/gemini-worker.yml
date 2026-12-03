@@ -7,7 +7,7 @@
 # files and run `node`, `git status` and `git diff`. Its edits leave the job only
 # as a patch artifact.
 # Job `publish` never runs model output. It checks the patch's paths, pushes a
-# `gemini/issue-<N>-<run>` branch, opens a draft PR that says `Closes #N`, moves the
+# `gemini/issue-<N>` branch (resuming it on a later round), opens or updates a draft PR that says `Closes #N`, moves the
 # issue label to `agent:claude`, and posts **Handoff → Claude** on the PR.
 #
 # Owner setup (once): secrets GEMINI_API_KEY (already used by the responder) and
@@ -72,6 +72,18 @@ jobs:
             node .github/scripts/gemini-worker.mjs brief > .gemini/brief.md
           cp .gemini/brief.md /tmp/out/brief.md
 
+      - name: Resume the task branch from an earlier round
+        run: |
+          # One branch per task (AGENTS.md): a later round builds on the first
+          # round and on Claude's fixes. The public repo needs no credentials to fetch.
+          BRANCH="gemini/issue-${ISSUE_NUMBER}"
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            git fetch -q --depth=1 origin "$BRANCH"
+            git checkout -q --detach FETCH_HEAD
+            echo "Resuming $BRANCH at $(git rev-parse --short HEAD)."
+          fi
+          git rev-parse HEAD > /tmp/out/base.txt
+
       - name: Check the API key
         id: key
         env:
@@ -132,9 +144,10 @@ jobs:
           [ -n "$GEMINI_ERROR" ] && printf '%s\n' "$GEMINI_ERROR" | head -c 4000 > /tmp/out/error.txt || true
           rm -rf .gemini gha-creds-*.json
           git add -A
-          git diff --cached --name-only -z > /tmp/out/files.z
+          # --no-renames lists both sides of a move, so a protected file can't be renamed away.
+          git diff --cached --no-renames --name-only -z > /tmp/out/files.z
           tr '\0' '\n' < /tmp/out/files.z > /tmp/out/files.txt
-          git diff --cached --binary > /tmp/out/change.patch
+          git diff --cached --no-renames --binary > /tmp/out/change.patch
           git diff --cached --stat | tail -1
 
       - name: Keep the patch for the publish job
@@ -226,17 +239,20 @@ jobs:
         id: push
         if: steps.owner.outputs.held == 'true'
         run: |
-          BRANCH="gemini/issue-${ISSUE_NUMBER}-${GITHUB_RUN_NUMBER}"
+          BRANCH="gemini/issue-${ISSUE_NUMBER}"
           git config user.name "Gemini worker"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$BRANCH"
+          # Apply on the exact commit Gemini started from. If the branch moved
+          # since, the plain (non-force) push below is rejected.
+          git fetch -q --depth=1 origin "$(cat /tmp/out/base.txt)"
+          git switch -q -c "$BRANCH" FETCH_HEAD
           git apply --index /tmp/out/change.patch
           git commit -q -F - <<EOF
           Gemini worker: issue #${ISSUE_NUMBER}
 
           Model: ${GEMINI_MODEL_USED}. Run: ${RUN_URL}
           EOF
-          git push -u origin "$BRANCH"
+          git push origin "HEAD:refs/heads/$BRANCH"
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
 
       - name: Open the draft PR and hand back to Claude
@@ -247,11 +263,19 @@ jobs:
           TITLE="Gemini worker: $(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}" --jq .title)"
           SUMMARY_FILE=/tmp/out/summary.md FILES_FILE=/tmp/out/files.txt \
             node /tmp/trusted/gemini-worker.mjs pr-body > /tmp/pr.md
-          PR=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" \
-            -f title="$TITLE" -f head="$BRANCH" -f base=main -F draft=true -F body=@/tmp/pr.md --jq .number)
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          PR=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${OWNER}:${BRANCH}" --jq '.[0].number // empty')
+          if [ -n "$PR" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR}" -F body=@/tmp/pr.md > /dev/null
+            WHAT="Updated"
+          else
+            PR=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" \
+              -f title="$TITLE" -f head="$BRANCH" -f base=main -F draft=true -F body=@/tmp/pr.md --jq .number)
+            WHAT="Opened"
+          fi
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" -f 'labels[]=needs-review' > /dev/null
           BRANCH="$BRANCH" node /tmp/trusted/gemini-worker.mjs handoff > /tmp/handoff.md
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@/tmp/handoff.md > /dev/null
           gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels/agent:gemini" > /dev/null || true
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels" -f 'labels[]=agent:claude' > /dev/null
-          echo "Opened PR #${PR} from ${BRANCH}." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "${WHAT} PR #${PR} from ${BRANCH}." | tee -a "$GITHUB_STEP_SUMMARY"

@@ -86,7 +86,7 @@ test('prBody closes the issue, lists files and defangs mentions and responder pr
 })
 
 test('handoffComment starts with the canonical handoff and carries the sweep footer', () => {
-  const comment = handoffComment({ number: 71, branch: 'gemini/issue-71-3', runUrl: 'u' })
+  const comment = handoffComment({ number: 71, branch: 'gemini/issue-71', runUrl: 'u' })
   assert.ok(comment.startsWith('**Handoff → Claude**'))
   assert.match(comment, /<!-- handoff to=claude issue=71 state=returned -->/)
 })
