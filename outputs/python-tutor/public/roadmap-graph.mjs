@@ -27,6 +27,7 @@ const anchors = {
 const courseNotes = {
   python: 'Start with expressions and loops, then build programs that test, search, group, and report on data.',
   cpp: 'Work with types, references, containers, and ownership in the C++ course. Compare how different languages express the same computation.',
+  c: 'Declare values with explicit types and sizes, store them in fixed arrays, and keep every index in bounds. Programs compile as C17 on this computer.',
   linear: 'Use vectors and linear transformations to describe forces, coordinates, and the way a display changes.',
   calculus: 'Estimate rates and recover accumulated change from samples of a moving system.',
   discrete: 'Use truth tables, loop invariants, and finite-state machines to reason about conditions, searches, and machines.',

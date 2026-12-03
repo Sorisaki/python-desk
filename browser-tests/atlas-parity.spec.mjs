@@ -33,7 +33,7 @@ async function inspector(page) {
 
 const filters = [
   { name: 'all topics', pathway: '', availability: 'all', count: 17 },
-  { name: 'kernel pathway plus planned', pathway: 'kernel', availability: 'planned', count: 7 },
+  { name: 'kernel pathway plus planned', pathway: 'kernel', availability: 'planned', count: 6 }, // C is a live course, so 6 planned remain
   { name: 'modeling pathway plus planned', pathway: 'modeling', availability: 'planned', count: 0 }
 ]
 

@@ -18,7 +18,7 @@ addEventListener('message', event => {
   close()
   active = id
   try {
-    const cpp = language === 'cpp'
+    const cpp = language === 'cpp' || language === 'c'
     const current = new Worker(cpp ? '/cpp/worker.mjs' : '/worker.mjs', { type: 'module' })
     worker = current
     current.onmessage = ({ data }) => {

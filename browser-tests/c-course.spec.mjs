@@ -1,0 +1,45 @@
+// The C course: every chapter 1 lesson compiles its example as C17 in the browser and prints
+// the observed output, each checkpoint explains its wrong answers, and a Practice task runs.
+import { test, expect } from './fixtures.mjs'
+
+// Lesson: [a line of its output, the correct checkpoint option, a phrase from the last wrong option's feedback].
+const lessons = {
+  'c-printf-types': ['7 3.000000 3.5', '67 E', 'code of E'],
+  'c-sizes': ['1 4 4 8', 'int32_t', '64 on most 64-bit Linux'],
+  'c-arrays': ['n=4 bytes=16', '0', 'once there is an initializer'],
+  'c-bounds': ['4294967295 -> -1', 'The size of an address', 'would measure one element']
+}
+
+for (const [lesson, [line, right, hint]] of Object.entries(lessons)) {
+  test(`${lesson}: the example compiles as C and the checkpoint explains a wrong answer`, async ({ page }) => {
+    await page.goto(`/c#learn/c-values-arrays@1/${lesson}`)
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: 'Run example', exact: true }).click()
+    const output = main.locator('pre.output').first()
+    await expect(output).toContainText(line, { timeout: 120_000 })
+    await expect(output).not.toContainText(/error|warning/i)
+
+    // Every wrong option is refused with its own explanation; then the right one is accepted.
+    const check = main.getByRole('button', { name: 'Check answer', exact: true })
+    const feedback = main.locator('#checkpoint-feedback')
+    const labels = (await main.locator('label:has(input[data-learn-answer])').allInnerTexts()).map(text => text.trim())
+    expect(labels).toContain(right)
+    for (const label of labels.filter(text => text !== right)) {
+      await main.getByRole('radio', { name: label, exact: true }).check()
+      await check.click()
+      await expect(feedback.locator('strong').first()).toHaveText('Try again')
+    }
+    await expect(feedback).toContainText(hint)
+    await main.getByRole('radio', { name: right, exact: true }).check()
+    await check.click()
+    await expect(feedback.locator('strong').first()).toHaveText('Correct')
+  })
+}
+
+test('the course menu offers C, and the roadmap shows C as a course rather than a planned area', async ({ page }) => {
+  await page.goto('/c#learn')
+  await expect(page.locator('#desk-course')).toHaveValue('/c#learn')
+  await expect(page.locator('#active-course')).toHaveText('Studying C')
+  await page.goto('/c#roadmap')
+  await expect(page.getByRole('main')).not.toContainText('Planned area: C')
+})

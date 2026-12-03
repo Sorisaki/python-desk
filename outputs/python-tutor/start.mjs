@@ -22,16 +22,16 @@ const type = {
   '.json': 'application/json', '.wasm': 'application/wasm', '.zip': 'application/zip', '.tar': 'application/x-tar'
 }
 const appFiles = new Map([
-  ...['/', '/cpp', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
+  ...['/', '/cpp', '/c', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
   ['/app.mjs', 'public/app.mjs'], ['/style.css', 'public/style.css'], ['/theme.js', 'public/theme.js'],
   ['/roadmap.css', 'public/roadmap.css'], ['/roadmap-atlas.mjs', 'public/roadmap-atlas.mjs'], ['/roadmap-graph.mjs', 'public/roadmap-graph.mjs'],
   ['/roadmap-solar.mjs', 'public/roadmap-solar.mjs'], ['/roadmap-sky.mjs', 'public/roadmap-sky.mjs'],
   ['/roadmap-locate.mjs', 'public/roadmap-locate.mjs'],
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
   ['/runner-client.mjs', 'public/runner-client.mjs'],
-  ['/learn.mjs', 'public/learn.mjs'], ...['lesson-notes', 'lesson-notes-python', 'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']), ['/learn-model.mjs', 'public/learn-model.mjs'],
+  ['/learn.mjs', 'public/learn.mjs'], ...['lesson-notes', 'lesson-notes-python', 'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-c'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']), ['/learn-model.mjs', 'public/learn-model.mjs'],
   ['/curriculum.mjs', 'public/curriculum.mjs'], ['/course.mjs', 'public/course.mjs'],
-  ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'],
+  ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'], ['/c-course.mjs', 'public/c-course.mjs'],
   ...['studio-defs', 'extensions', 'bridges', 'tracks', 'python-practical', 'cpp-practical', 'cpp-bridge-tallies', 'python-combine', 'python-study',
     'python-textbook', 'python-textbook-data', 'python-textbook-fundamentals', 'python-textbook-programs', 'python-textbook-records',
     'python-algorithms', 'python-structures', 'python-streams', 'python-cs-defs', 'python-textbook-cs', 'python-textbook-streams',
