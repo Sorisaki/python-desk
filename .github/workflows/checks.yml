@@ -77,5 +77,8 @@ jobs:
           if (-not $ready) { taskkill /PID $launcher.Id /T /F | Out-Null; Write-Host 'The launcher never served the app at http://127.0.0.1:4317'; exit 1 }
           .\windows\node.exe start.mjs --stop
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          taskkill /PID $launcher.Id /T /F 2>$null | Out-Null
+          # The launcher window usually exits on its own once --stop closes the app, so taskkill may
+          # find nothing; that is not a failure. Without the explicit exit, its non-zero code failed the step.
+          if (-not $launcher.HasExited) { taskkill /PID $launcher.Id /T /F 2>$null | Out-Null }
           Write-Host 'The launcher served the app and --stop closed it.'
+          exit 0
