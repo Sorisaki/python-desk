@@ -1,0 +1,101 @@
+# Tier 1 instant read-only feedback from Claude on issues and PRs.
+# Triggers only when Sorisaki or chatgpt-codex-connector[bot] posts a comment
+# starting with `@claude` at the start of the comment (line-start trigger only,
+# never mid-sentence or inside backticks). Strictly read-only: contents: read,
+# no fork PR checkouts, no file edits or shell writes, and a 2-hop cap.
+#
+# Owner setup: add CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) OR
+# ANTHROPIC_API_KEY under Settings -> Secrets and variables -> Actions.
+name: Claude live responder
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: claude-responder-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  respond:
+    name: Claude Tier 1 reply
+    if: >-
+      (github.actor == 'Sorisaki' || github.actor == 'chatgpt-codex-connector[bot]') &&
+      startsWith(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout base repository (read-only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check trigger, hop limit, and credentials
+        id: gate
+        env:
+          COMMENT_ACTOR: ${{ github.actor }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          node .github/scripts/responder-gate.mjs check claude
+          if [ "$HAS_OAUTH" = "true" ] || [ "$HAS_API_KEY" = "true" ]; then
+            echo "has_auth=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_auth=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping: neither CLAUDE_CODE_OAUTH_TOKEN nor ANTHROPIC_API_KEY is configured in repository secrets."
+          fi
+
+      - name: Verify same-repo PR head (skip untrusted forks)
+        id: pr
+        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.has_auth == 'true' && github.event.issue.pull_request != null
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          HEAD_REPO=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${ISSUE_NUMBER}" --jq '.head.repo.full_name // ""')
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "safe=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping fork PR (${HEAD_REPO})."
+          else
+            echo "safe=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Post hop-limit escalation notice
+        if: steps.gate.outputs.hop_limit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "Tier 1 live query hop limit (2/2) reached on this thread. Summarize the open positions and label \`agent:jordan\` if an owner decision is needed.
+
+          ---
+          _Agent: Claude (Tier 1 live responder · read-only)_
+          <!-- responder-reply -->"
+
+      - name: Run Claude Code (read-only)
+        if: >-
+          steps.gate.outputs.run == 'true' &&
+          steps.gate.outputs.has_auth == 'true' &&
+          (github.event.issue.pull_request == null || steps.pr.outputs.safe == 'true')
+        uses: anthropics/claude-code-action@v1
+        with:
+          trigger_phrase: "@claude"
+          allowed_bots: "chatgpt-codex-connector[bot]"
+          allow_fork_prs: "false"
+          restrict_untrusted_prs: "true"
+          github_token: ${{ github.token }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: >-
+            --max-turns 8
+            --disallowedTools "Edit,Write,MultiEdit,NotebookEdit,Bash"
+            --append-system-prompt "You are answering a Tier 1 read-only live query in Sorisaki/python-desk. Follow AGENTS.md and COLLABORATION.md. Do not edit files, create branches, or push commits. Never write literal at-mentions of codex, claude, or gemini in your reply (write at-codex, at-claude, or at-gemini if referring to them) so replies never bounce or loop. End your comment with '_Agent: Claude (Tier 1 live responder · read-only)_', '<!-- responder-reply -->', and '<!-- query-hop ${{ steps.gate.outputs.next_hop }}/2 -->'."

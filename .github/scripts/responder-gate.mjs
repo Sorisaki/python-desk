@@ -1,0 +1,94 @@
+// Gate and reply-sanitization helpers for Tier 1 live GitHub Actions responders
+// (.github/workflows/claude-responder.yml and .github/workflows/gemini-responder.yml).
+// Enforces strict actor allowlisting, line-start triggers, hop-count caps, and
+// mention defanging so read-only replies never bounce or trigger agent loops.
+import { appendFileSync, readFileSync } from 'node:fs'
+import { basename } from 'node:path'
+
+export const ALLOWED_ACTORS = new Set(['Sorisaki', 'chatgpt-codex-connector[bot]'])
+export const MAX_HOPS = 2
+export const REPLY_MARKER = '<!-- responder-reply -->'
+
+export function checkTrigger({ target, actor, body }) {
+  const normalizedTarget = String(target ?? '').toLowerCase()
+  if (!['claude', 'gemini'].includes(normalizedTarget)) {
+    return { ok: false, reason: 'invalid target' }
+  }
+  if (!ALLOWED_ACTORS.has(String(actor ?? ''))) {
+    return { ok: false, reason: 'actor not allowlisted' }
+  }
+  const text = String(body ?? '')
+  if (text.includes(REPLY_MARKER)) {
+    return { ok: false, reason: 'ignoring automated responder reply' }
+  }
+  const trimmed = text.trimStart()
+  const prefix = new RegExp('^@' + normalizedTarget + '(?:\\s+([\\s\\S]*)|$)', 'i')
+  const match = trimmed.match(prefix)
+  if (!match) {
+    return { ok: false, reason: 'missing line-start @' + normalizedTarget + ' trigger' }
+  }
+  const hopMatch = text.match(/<!--\s*query-hop\s+(\d+)\s*\/\s*(\d+)\s*-->/i)
+  const currentHop = hopMatch ? Number(hopMatch[1]) : 0
+  if (currentHop >= MAX_HOPS) {
+    return { ok: false, hopLimitReached: true, currentHop, reason: 'hop limit reached (' + currentHop + '/' + MAX_HOPS + ')' }
+  }
+  const question = (match[1] ?? '').trim()
+  return {
+    ok: true,
+    nextHop: currentHop + 1,
+    question: question || 'Review this thread and share concise feedback based on AGENTS.md and COLLABORATION.md.'
+  }
+}
+
+// Neutralize accidental raw agent mentions (including inside backticks) so a read-only
+// responder reply can never bounce the Codex cloud-task bot or trigger another responder.
+export function sanitizeReply(text, { agent, nextHop = 1 }) {
+  const cleaned = String(text ?? '')
+    .trim()
+    .replace(/@(codex|claude|gemini)\b/gi, 'at-$1')
+  const body = cleaned || 'No response text was produced. Check the workflow run log for details.'
+  return [
+    body,
+    '',
+    '---',
+    '_Agent: ' + agent + ' (Tier 1 live responder · read-only)_',
+    REPLY_MARKER,
+    '<!-- query-hop ' + nextHop + '/' + MAX_HOPS + ' -->'
+  ].join('\n')
+}
+
+function writeOutput(file, pairs) {
+  const lines = Object.entries(pairs).map(([k, v]) => k + '=' + String(v).replace(/\r?\n/g, ' '))
+  if (file) appendFileSync(file, lines.join('\n') + '\n')
+  else console.log(lines.join('\n'))
+}
+
+export function main(argv, env = process.env) {
+  const [mode, arg] = argv
+  if (mode === 'check') {
+    const result = checkTrigger({ target: arg, actor: env.COMMENT_ACTOR, body: env.COMMENT_BODY })
+    writeOutput(env.GITHUB_OUTPUT, {
+      run: result.ok ? 'true' : 'false',
+      hop_limit: result.hopLimitReached ? 'true' : 'false',
+      next_hop: result.nextHop ?? MAX_HOPS,
+      reason: result.reason ?? 'ok'
+    })
+    console.log(result.ok ? 'Trigger accepted (hop ' + result.nextHop + '/' + MAX_HOPS + ').' : 'Skipped: ' + result.reason)
+    return 0
+  }
+  if (mode === 'format') {
+    const raw = env.REPLY_FILE ? readFileSync(env.REPLY_FILE, 'utf8') : (env.REPLY_TEXT ?? '')
+    const formatted = sanitizeReply(raw, {
+      agent: env.RESPONDER_AGENT ?? arg ?? 'Agent',
+      nextHop: Number(env.NEXT_HOP ?? 1)
+    })
+    process.stdout.write(formatted + '\n')
+    return 0
+  }
+  console.error('Usage: node .github/scripts/responder-gate.mjs <check <claude|gemini> | format <AgentName>>')
+  return 2
+}
+
+if (process.argv[1] && import.meta.url.endsWith(basename(process.argv[1]))) {
+  process.exitCode = main(process.argv.slice(2))
+}
