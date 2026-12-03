@@ -106,7 +106,9 @@ jobs:
       - name: Install Antigravity CLI
         if: steps.key.outputs.ok == 'true'
         run: |
-          curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --skip-aliases
+          # The installer takes only --dir and --help (first trial, run 47176547423).
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/agy" --version | tee /tmp/out/agy-version.txt
           mkdir -p "$HOME/.gemini/antigravity-cli"
