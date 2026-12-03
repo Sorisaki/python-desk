@@ -3,37 +3,38 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import test from 'node:test'
-import { findPlugin, profileFlags, refusal, splitArgs, targetCwd, withPath } from '../../../tools/codex-plugin.mjs'
+import { companionArgs, findPlugin, parseArgs, profileFlags, withPath } from '../../../tools/codex-plugin.mjs'
 
-test('plugin wrapper keeps its own options and passes the rest to the companion', () => {
-  const { own, rest } = splitArgs(['task', '--profile', 'deep', '-C', 'wt', '--write', 'find the leak'])
-  assert.deepEqual(own, { profile: 'deep' })
-  assert.deepEqual(rest, ['task', '-C', 'wt', '--write', 'find the leak'])
-  assert.throws(() => splitArgs([]), /companion command/)
-  assert.throws(() => splitArgs(['task', '--profile']), /missing value/)
-  const here = process.cwd()
-  assert.equal(targetCwd(rest, here), join(here, 'wt'))
-  assert.equal(targetCwd(['status'], here), here)
-  assert.equal(targetCwd(['stop', '-C wt'], here), join(here, 'wt'))
-  assert.equal(targetCwd(['stop', '-C', 'a', '--cwd=wt'], here), join(here, 'wt'))
+test('plugin wrapper accepts only its closed set of commands and options', () => {
+  assert.deepEqual(parseArgs(['ask', '--dir', 'wt', '--profile', 'deep', '--prompt', 'why does it fail', '--resume']),
+    { command: 'ask', dir: 'wt', profile: 'deep', prompt: 'why does it fail', resume: true })
+  for (const argv of [['task', '--write'], ['transfer'], ['setup', '--enable-review-gate'], ['ask', '--dir', 'wt', '--write', '--prompt', 'x'],
+    ['ask', '--dir', 'wt', '-C', 'x', '--prompt', 'x'], ['review', '--cwd=x'], ['review', '--focus', 'x'], ['constructor'], []])
+    assert.throws(() => parseArgs(argv), /does not take|must be one of/, argv.join(' '))
+  assert.throws(() => parseArgs(['ask', '--dir', 'wt']), /exactly one/)
+  assert.throws(() => parseArgs(['ask', '--brief', 'b.md', '--prompt', 'x']), /exactly one/)
+  assert.throws(() => parseArgs(['challenge', '--dir', 'wt']), /needs --focus/)
+  assert.throws(() => parseArgs(['review', '--base']), /missing value/)
+})
+
+test('plugin wrapper builds read-only companion arguments with free text after --', () => {
+  const p = ['--model', 'gpt-6.2-sol']
+  assert.deepEqual(companionArgs({ command: 'review', dir: 'W' }, p), ['review', '--wait', '--base', 'origin/main', '--cwd', 'W', '--model', 'gpt-6.2-sol'])
+  assert.deepEqual(companionArgs({ command: 'challenge', dir: 'W', base: 'origin/x', focus: '--write everything' }),
+    ['adversarial-review', '--wait', '--base', 'origin/x', '--cwd', 'W', '--', '--write everything'])
+  assert.deepEqual(companionArgs({ command: 'ask', dir: 'W', prompt: '--write -C C:\\main' }), ['task', '--cwd', 'W', '--fresh', '--', '--write -C C:\\main'])
+  assert.deepEqual(companionArgs({ command: 'ask', dir: 'W', brief: 'B', resume: true }), ['task', '--cwd', 'W', '--resume-last', '--prompt-file', 'B'])
+  assert.deepEqual(companionArgs({ command: 'result', dir: 'W', job: 'task-1' }), ['result', '--cwd', 'W', '--', 'task-1'])
+  for (const command of ['setup', 'status', 'result', 'review', 'challenge', 'ask']) {
+    const args = companionArgs({ command, dir: 'W', focus: '--write', prompt: '--write' }), end = args.indexOf('--')
+    assert.ok(!args.slice(0, end < 0 ? undefined : end).some(a => /write|review-gate/.test(a)), command)
+  }
 })
 
 test('plugin wrapper turns a Codex profile file into model and effort flags', () => {
-  assert.deepEqual(profileFlags('model = "gpt-6.2-sol"\nmodel_reasoning_effort = "medium"\n'), ['--model', 'gpt-6.2-sol', '--effort', 'medium'])
+  assert.deepEqual(profileFlags('model = "gpt-6.2-sol"\nmodel_reasoning_effort = "medium"\n', 'ask'), ['--model', 'gpt-6.2-sol', '--effort', 'medium'])
   assert.deepEqual(profileFlags('model = "gpt-6.2-sol"\nmodel_reasoning_effort = "high"', 'review'), ['--model', 'gpt-6.2-sol'])
-  assert.deepEqual(profileFlags('# chore\nmodel="gpt-6-luna"'), ['--model', 'gpt-6-luna'])
-  assert.throws(() => profileFlags('model_reasoning_effort = "low"'), /no model/)
-})
-
-test('plugin wrapper keeps Codex read-only, the review gate off, and unused commands out', () => {
-  for (const args of [['task', '--write', 'fix it'], ['task', '--write=true', 'x'], ['task', '-write', 'x'], ['task', '--write fix it']])
-    assert.match(refusal(args), /read-only/, args.join(' '))
-  assert.match(refusal(['setup', '--enable-review-gate']), /review gate/)
-  assert.match(refusal(['setup', '--enable-review-gate=true']), /review gate/)
-  assert.match(refusal(['transfer']), /unknown or unused/)
-  assert.equal(refusal(['task', '--resume-last', 'try the second idea']), '')
-  assert.equal(refusal(['review', '--base', 'origin/main']), '')
-  assert.equal(refusal(['stop', '-C', 'wt']), '')
+  assert.throws(() => profileFlags('model_reasoning_effort = "low"', 'ask'), /no model/)
 })
 
 test('plugin wrapper puts bundled node and codex first on PATH, keeping the variable name', () => {

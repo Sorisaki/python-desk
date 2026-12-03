@@ -138,25 +138,25 @@ It sits beside the dispatcher, not in place of it:
 | --- | --- | --- |
 | Codex does a volume half and pushes it | [tools/codex-dispatch.mjs](tools/codex-dispatch.mjs) | The plugin has no scope allowlist, acceptance checks, commit, push or run ledger. |
 | Review of a Claude PR | `@codex review` on GitHub | Costs Claude nothing and leaves the review on the PR. |
-| **Investigate then decide**: a reproduction or a cause hunt with no commit | Plugin `task`, then `result` | Codex reports and changes nothing, so there is no scope check or worktree cleanup to pay for. An experiment that must change files goes through the dispatcher with `--no-push`. |
-| A follow-up to that investigation | Plugin `task --resume-last` | Codex keeps its earlier context instead of re-reading the repo from a fresh brief. |
-| A design challenge before a branch goes up, or on a kept dispatcher worktree | Plugin `adversarial-review --base origin/main <focus>` | Takes focus text, which `@codex review` doesn't, and catches problems before CI wakes a thread. |
+| **Investigate then decide**: a reproduction or a cause hunt with no commit | `ask`, then `result` | Codex reports and changes nothing, so there is no scope check or worktree cleanup to pay for. An experiment that must change files goes through the dispatcher with `--no-push`. |
+| A follow-up to that investigation | `ask --resume` | Codex keeps its earlier context instead of re-reading the repo from a fresh brief. |
+| A design challenge before a branch goes up, or on a kept dispatcher worktree | `challenge --focus "<what to question>"` | Takes focus text, which `@codex review` doesn't, and catches problems before CI wakes a thread. |
 
-The plugin's slash commands call a bare `node` and `codex`, and the PC has neither in a usable form, so sessions call the plugin's companion script through [tools/codex-plugin.mjs](tools/codex-plugin.mjs). It puts the repo's `windows\node.exe` and the Codex app's `codex.exe` first on PATH, turns `--profile <name>` into the plugin's `--model` and `--effort` flags, and keeps Codex read-only: it refuses `--write` in every spelling the companion accepts, the review gate, and the commands this repo doesn't use. Work that changes files goes through the dispatcher, which already checks scope and runs the checks before it commits, so there is one write path to trust instead of two. `stop` shuts down the plugin's shared runtime for a folder.
+The plugin's slash commands call a bare `node` and `codex`, and the PC has neither in a usable form, so sessions run the plugin through [tools/codex-plugin.mjs](tools/codex-plugin.mjs). It offers a closed set of commands and builds the plugin's arguments itself, so nothing the caller types reaches the plugin as an option. There is no write mode: work that changes files goes through the dispatcher, which checks scope and runs the checks before it commits, so there is one write path to trust. The review gate and session transfer are left out too. The wrapper puts the repo's `windows\node.exe` and the Codex app's `codex.exe` first on PATH, turns `--profile <name>` into the plugin's model and effort, and adds a row to `codex-runs.csv` for each `review`, `challenge` and `ask`.
 
 ```
-<repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs task --profile deep -C ..\pythondesk-<task> --prompt-file brief.md
-<repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs task --resume-last -C ..\pythondesk-<task> "try the second hypothesis"
-<repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs adversarial-review --wait --base origin/main --profile review -C ..\pythondesk-<task> question the retry design
+N = <repo>\outputs\python-tutor\windows\node.exe
+N tools\codex-plugin.mjs ask --dir ..\pythondesk-<task> --profile deep --brief brief.md
+N tools\codex-plugin.mjs ask --dir ..\pythondesk-<task> --resume --prompt "try the second hypothesis"
+N tools\codex-plugin.mjs challenge --dir ..\pythondesk-<task> --profile review --focus "question the retry design"
+N tools\codex-plugin.mjs stop --dir ..\pythondesk-<task>
 ```
 
 - Run it in a worktree, as for the dispatcher. A brief still ends with "No GitHub writes. Report in your final message only."
-- The plugin keeps a shared Codex runtime running for the folder, which holds the worktree open. Run `tools\codex-plugin.mjs stop -C <worktree>` before `git worktree remove`.
+- The plugin keeps a shared Codex runtime running for the folder, which holds the worktree open. Run `stop --dir <worktree>` before `git worktree remove`. It keeps finished jobs, so `result` and `ask --resume` still work if the worktree stays.
 - `status` shows run times but no token counts. Read Codex usage on the ChatGPT plan's usage page.
-- Leave the review gate off (`setup --enable-review-gate`). It runs a Codex review on every Claude stop and can loop both agents until a plan runs out.
-- `transfer` moves a local Claude Code session into a Codex thread. It doesn't apply to cloud threads.
-- One-time install, by the owner in a terminal on the PC: `claude plugin marketplace add openai/codex-plugin-cc`, then `claude plugin install codex@openai-codex`. A Remote Control session can't do it (see [What works today](#what-works-today-and-the-workarounds)). Then `tools\codex-plugin.mjs setup --json` should report node, codex and auth as ready.
-- First run on the PC, 2026-12-03, plugin 1.0.6 with codex-cli 0.171.0-alpha.13.2 (the app's copy, so the PATH fix works): `setup` ready in 2 s; `review --base origin/main --profile review` on this branch took 146 s and found two real P1 bugs in the wrapper's guard and docs that Claude's own pass missed; a read-only `task --profile chore` answered in 17 s.
+- One-time install, by the owner in a terminal on the PC: `claude plugin marketplace add openai/codex-plugin-cc`, then `claude plugin install codex@openai-codex`. A Remote Control session can't do it (see [What works today](#what-works-today-and-the-workarounds)). Then `N tools\codex-plugin.mjs setup` should report node, codex and auth as ready.
+- Measured on the PC, 2026-12-03, plugin 1.0.6 with codex-cli 0.171.0-alpha.13.2 (the app's copy, so the PATH fix works): `setup` ready in 2 s; a branch review took 146 s and then 157 s; a short read-only task answered in 17 s. Two review rounds found real holes in an earlier version of this wrapper that forwarded the caller's arguments and tried to guard writes. Each fix exposed another spelling, which is why the wrapper now builds the arguments itself and has no write mode.
 
 ## Setting up Codex for this repo
 
@@ -181,7 +181,7 @@ Both agents can do almost everything here. Route by what each does best and by w
 | Refactors, renames and bulk edits across many files | Codex | High token volume, low judgement |
 | Chasing a failing test or CI job to its cause | Codex | Long run-test-edit loops |
 | Hard problems: an unexplained failure, a tricky algorithm, a design with trade-offs | Codex owns the investigation or experiment (`deep`), Claude makes the final call | Codex may solve it better, and a first pass on the ChatGPT plan is cheap for Claude through the [plugin](#codex-plugin) |
-| A second opinion before Claude settles a hard call | Codex (plugin `adversarial-review`) | Two models catch different mistakes; one command for Claude |
+| A second opinion before Claude settles a hard call | Codex (plugin `challenge`) | Two models catch different mistakes; one command for Claude |
 | Checks on the owner's PC: Windows runtimes, a real browser, Edge | Codex CLI on the PC | Cloud agents can't reach the PC's loopback app |
 | Review | The agent that didn't write the PR | Two models catch different mistakes |
 
