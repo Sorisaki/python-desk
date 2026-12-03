@@ -4,7 +4,7 @@ How Claude runs Codex on Jordan's PC: worktrees, the dispatcher, the read-only p
 
 ## Agents on the owner's PC
 
-The main checkout follows `main` through the launcher. No agent edits it, commits in it or merges in it. Prefer Codex cloud for normal coding: it works in its own container, so it cannot leave stray changes on the PC. Use the Codex CLI (or a local Claude session, with a `claude/<task>` branch) only when the task needs the PC itself: the bundled Windows runtimes, a real browser, or Windows Edge checks.
+The main checkout follows `main` through the launcher. No agent edits it, commits in it or merges in it. Codex cloud would be the better place for normal coding, since its own container leaves no stray changes on the PC, but it is unavailable while its environment shows "Unknown repository" (see [What works today](COLLABORATION.md#what-works-today-and-the-workarounds)). Until that is fixed, Codex runs here.
 
 1. Never run it in the launcher's checkout. From that checkout, make a worktree: `git worktree add ..\pythondesk-<task> -b codex/<task> origin/main`, then `cd ..\pythondesk-<task>`.
 2. Run Codex there, interactively (`codex`) or for one prompt (`codex exec "Do issue #N, follow AGENTS.md"`).
