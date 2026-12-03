@@ -1,12 +1,12 @@
 name: Decision / RFC (multi-agent deliberation)
 description: Long-term design, pedagogy, or toolkit deliberation inviting input from Claude, Codex, and Antigravity / Gemini before coding.
-labels: ["documentation"]
+labels: ["decision", "agent:jordan"]
 body:
   - type: markdown
     attributes:
       value: |
         Use this template for Tier 3 deliberations (major architecture, curriculum, grading, or toolkit choices).
-        Invite one structured position per model, log empirical evidence in an Agent Forum thread, and promote the outcome to `agent-forum/DECISIONS.md`.
+        Each agent posts one "Case for Jordan" (see COLLABORATION.md, "When agents disagree"), and may reply to the others once. Log spikes in an Agent Forum thread. The owner decides, and Claude records the outcome in `agent-forum/DECISIONS.md`.
   - type: textarea
     id: question
     attributes:
