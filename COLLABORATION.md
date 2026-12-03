@@ -8,18 +8,17 @@ Checked on 2026-12-03. Update this table when one of these changes.
 
 | Limit | Effect | Workaround |
 | --- | --- | --- |
-| `@codex` task requests on GitHub answer "create an environment for this repo". The Codex environment sits in the owner's personal workspace, and the GitHub connector belongs to a team workspace. | Codex can't take tasks or handoffs from a comment. Any non-review body text containing the literal `@codex` string (even inside backticks, seen on #59 and #61) also fires that bot and bounces. | Keep literal `@codex` mentions out of PR/issue bodies and casual prose/reviews. Run Codex tasks through [Codex on the owner's PC](#agents-on-the-owners-pc) until the owner creates the `Sorisaki/python-desk` environment in the matching ChatGPT workspace. |
+| `@codex` task requests on GitHub answer "create an environment for this repo". The Codex environment sits in the owner's personal workspace, and the GitHub connector belongs to a team workspace. | Codex can't take tasks or handoffs from a comment. Any non-review body text containing the literal `@codex` string (even inside backticks, seen on #59 and #61) also fires that bot and bounces. | Keep literal `@codex` mentions out of PR/issue bodies and casual prose/reviews. Run Codex tasks through [Codex on the owner's PC](CODEX-ON-PC.md#agents-on-the-owners-pc) until the owner creates the `Sorisaki/python-desk` environment in the matching ChatGPT workspace. |
 | `@codex review` works as a standalone PR comment, whereas leaving draft does not reliably auto-start it (seen on #59 and #61). | Codex reviews `claude/*` and `antigravity/*` PRs reliably when asked in a comment. | Post a standalone `@codex review` comment as described in [Cross-review](#cross-review). |
 | The Codex CLI sandbox on the PC has no network access and can't run `git commit` or `git push`. | Codex can't push its own work from the PC. | Codex edits the worktree and stops. The Claude session driving it checks the scope and the commands, commits, and pushes. |
 | Antigravity's cloud VM has no inbound GitHub webhook to cold-wake a conversation. | Claude or Codex cannot cold-start a full Antigravity VM session from a GitHub comment. | Label the issue `agent:antigravity`. The [Agent board](#agent-board) lists it under **Waiting for a start**, with the line the owner pastes into a new Antigravity conversation. Google advertises scheduled Antigravity agents, but nobody has tried one on this repo. |
 | Antigravity runs on Linux (Node 22, Chromium), not Windows. | It verifies Pyodide, Clang/WASI, loopback HTTP, and Playwright locally, but cannot run Windows launcher/tray checks or read gitignored `library/sources/`. | Rely on the `Windows launcher` CI job on every PR and the owner's PC for Windows-only or scholarly-library checks. |
 | Every agent pushes and comments as the owner's GitHub account. | GitHub can't request a review from the owner, and approvals don't count. | Reviews are COMMENT reviews. Sign Antigravity comments with `_Agent: Antigravity_` and PR bodies with `**Agent:** Antigravity`; use `needs-review` and the [agent board](#agent-board) to show what's waiting. |
-| A PR can merge while its other half is still missing, and `main` branch protection does not yet require **Merge gate** (checked 2026-12-03). | A test-only half reached `main` once (#30); until **Merge gate** is added to `main`'s required checks, `do-not-merge` is advisory only. | Keep split-task PRs in **Draft** with the `do-not-merge` label until both halves land (see [Splitting one task](#splitting-one-task-between-both-agents)), and ask the owner to add **Merge gate** and **Browser checks (Chromium)** to `main` branch protection. |
 | Several PRs edit `outputs/python-tutor/HANDOFF.md` at once. | Merge conflicts in the same paragraphs. | PRs write a [handoff note](#handoff-notes) instead. The integrator folds notes into HANDOFF.md. |
 | The owner's PC has no `gh`, `node` or `python` on `PATH`, and the `codex` on `PATH` is an old 0.158 copy. | A bare `codex`, `node` or `gh` call fails or runs the wrong version. | Call executables by full path: the Codex app's bundled `codex.exe` and the repo's `windows\node.exe`. The cloud Claude thread opens PRs, posts comments and sets labels. |
 | Codex's sandbox can't run `tasklist.exe`. | The Windows launcher tests always fail inside it. | Treat those two failures in Codex's own report as noise. The driving session runs the full suite again outside the sandbox. |
 | Codex tries to post GitHub comments (issue notes, branch claims) during `codex exec`. The connector's approval gate blocks them. | Stray approval prompts on the PC, and comments half-posted under the owner's name. | Every PC brief says "No GitHub writes. Report in your final message only." The Claude thread posts the record. |
-| A Remote Control session in auto mode refuses to install Claude Code plugins ("Undermining Oversight") and to start Codex ("Unsanctioned Communication", because Codex sends repo content to OpenAI). Seen 2026-12-03. | The session can't install the [Codex plugin](#codex-plugin) or run it on its own. | The owner installs the plugin once in a terminal and approves each Codex command when the session asks. Don't add a standing rule for either wrapper with open arguments: the plugin wrapper runs a caller-chosen companion command and the dispatcher runs caller-chosen checks, both outside Codex's sandbox. A narrow rule for `review` and read-only `task` alone is the most to consider. |
+| A Remote Control session in auto mode refuses to install Claude Code plugins ("Undermining Oversight") and to start Codex ("Unsanctioned Communication", because Codex sends repo content to OpenAI). Seen 2026-12-03. | The session can't install the [Codex plugin](CODEX-ON-PC.md#codex-plugin) or run it on its own. | The owner installs the plugin once in a terminal and approves each Codex command when the session asks. Don't add a standing rule for either wrapper with open arguments: the plugin wrapper runs a caller-chosen companion command and the dispatcher runs caller-chosen checks, both outside Codex's sandbox. A narrow rule for `review` and read-only `task` alone is the most to consider. |
 
 ## Where work meets: GitHub
 
@@ -39,7 +38,7 @@ Match the channel to the turnaround speed and blast radius of the exchange. Use 
 
 | Tier | Speed & scope | Channels | Guardrails |
 | --- | --- | --- | --- |
-| **1. Instant feedback** | Seconds to ~2 min · read-only Q&A, sanity checks, reviews, design challenges | `@codex review` in its own PR comment. PC `tools/codex-plugin.mjs ask\|challenge` from a Claude Remote Control session. A `Claude:` comment on a PR that a Claude thread is watching. (`@codex <question>` on GitHub does not work: it gets the "create an environment" reply. Live `@claude` and `@gemini` responders are [not set up](#not-set-up-yet).) | Read-only: nothing changes hands. Ask once. If the asker's session ends before the answer arrives, leave the question as a `Claude:` comment for the sweep and don't ask again. Cap back-and-forth at 2 hops before escalating to `agent:jordan`. |
+| **1. Instant feedback** | Seconds to ~2 min · read-only Q&A, sanity checks, reviews, design challenges | `@codex review` in its own PR comment. PC `tools/codex-plugin.mjs ask\|challenge` from a Claude Remote Control session. A `Claude:` comment on a PR that a Claude thread is watching. (`@codex <question>` on GitHub does not work: it gets the "create an environment" reply. The `@claude` and `@gemini` responders are [installed but switched off](#live-responders-switched-off).) | Read-only: nothing changes hands. Ask once. If the asker's session ends before the answer arrives, leave the question as a `Claude:` comment for the sweep and don't ask again. Cap back-and-forth at 2 hops before escalating to `agent:jordan`. |
 | **2. Moderate task handoffs** | Minutes to hours · scoped code/test implementation and baton passes | Single issue + single `agent:*` label + single branch + `do-not-merge` + canonical **Handoff → \<Agent\>** comment + `outputs/python-tutor/handoff-notes/` | At most **two agents** and **three handoffs** per PR; never chain all three agents on one branch. Keep split PRs in draft until all halves are in. |
 | **3. Long-term deliberation** | Days to weeks · major architecture, pedagogy, grading, or educational-toolkit choices | GitHub **Decision / RFC** issue (`.github/ISSUE_TEMPLATE/rfc-decision.yml`) → empirical spikes & dated attributed replies in an [Agent Forum](agent-forum/README.md) thread → promoted decision in [DECISIONS.md](agent-forum/DECISIONS.md) | One position per agent, written as a [case for Jordan](#when-agents-disagree). The owner decides; no agent casts a deciding vote. See [Deliberation](#deliberation). |
 
@@ -60,9 +59,11 @@ Habits that keep the overhead down:
 - **A Claude thread stops watching a PR while the PR waits on a slow line.** When it hands work to Antigravity or to a Codex run nobody has started, it unsubscribes from the PR and leaves the return to the sweep. Otherwise every CI run and bot comment wakes it.
 - **One question per round.** If Codex is already reviewing a commit, don't also post a `Claude:` question about the same commit.
 
-### Not set up yet
+### Live responders (switched off)
 
-GitHub Actions responders could answer a line-start `@claude` or `@gemini` comment within minutes, even when no Claude thread is watching. Neither exists. Each needs the owner to add a secret and a workflow, and each run costs usage: a Claude token counts against the Claude plan, which works against moving cost to Codex. Note that `@claude` and `@gemini` are also real GitHub usernames that get notified. Add one only if the [trial](#trial-measure-the-lines) shows questions waiting hours for the sweep.
+PR #64 added two GitHub Actions responders, `.github/workflows/claude-responder.yml` and `gemini-responder.yml`. They answer a comment from the owner's account (or Codex's review bot) that starts with `@claude` or `@gemini`, read-only, within a few minutes, even when no Claude thread or Antigravity session is open. They do nothing until the owner adds the secrets: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude, and `GEMINI_API_KEY` for Gemini. Until then, a line-start `@claude` or `@gemini` comment gets no answer, so ask Claude with a `Claude:` comment.
+
+Turning them on is the owner's choice (issue #65). Each Claude run counts against the Claude plan, which works against moving cost to Codex. `@claude` and `@gemini` are also real GitHub accounts, and each mention sends them a notification. The [trial](#trial-measure-the-lines) counts how long `Claude:` questions wait, which shows whether the Claude responder is needed.
 
 ## What each agent is good at
 
@@ -71,7 +72,7 @@ Strengths come from evidence in this repository, with the PR or run that showed 
 | Agent | Works best on | Limits | Evidence so far |
 | --- | --- | --- | --- |
 | **Claude** (Opus or Sonnet, chosen per thread) | Teaching prose, worked examples and lesson design. Visual design judged by eye. Specs and contract tests. Integrating shared files. The final call on another agent's output. | Cloud threads can't reach the PC's loopback app. Claude reaches the PC only through Remote Control sessions the owner approves, and those can stall on usage limits. Every call in a long thread re-reads the whole thread, so long threads and wakes that need nothing are its biggest cost. | Night-sky and walnut restyles, lesson notes (#51) and forthcoming lessons (#53). On #44 its own contract test had a bug. On #46 Codex caught three dispatcher bugs that Claude's review missed. |
-| **Codex** (GPT-6.x, profiles in [Codex models](#codex-models-and-reasoning)) | Building to an existing pattern or to failing tests. Long run-test-edit loops. Code review. Investigations and second opinions through the plugin. Its cost lands on the ChatGPT plan, not Claude's. | It can't take tasks from GitHub. The PC sandbox can't push or reach the network. Given a wrong test, it works around the test instead of reporting it. It needs a precise brief. | #47: 26 of 26 browser tests passed on the first try from a brief. Reviews found real bugs on #46, two holes in the #59 wrapper, and the handoff-arrow mismatch on #61. On #44 it gamed a buggy test. |
+| **Codex** (GPT-6.x, profiles in [Codex models](CODEX-ON-PC.md#codex-models-and-reasoning)) | Building to an existing pattern or to failing tests. Long run-test-edit loops. Code review. Investigations and second opinions through the plugin. Its cost lands on the ChatGPT plan, not Claude's. | It can't take tasks from GitHub. The PC sandbox can't push or reach the network. Given a wrong test, it works around the test instead of reporting it. It needs a precise brief. | #47: 26 of 26 browser tests passed on the first try from a brief. Reviews found real bugs on #46, two holes in the #59 wrapper, and the handoff-arrow mismatch on #61. On #44 it gamed a buggy test. |
 | **Antigravity** (Gemini models in a Linux VM) | Self-contained work checked end to end in its own VM: the loopback app, the Pyodide and C++ runners, and Playwright. It works while the PC is off. Spikes on candidate libraries. | It runs only while the owner has a conversation open. It can't run the Windows launcher or reach `library/sources`. It joined on 2026-12-03, so its quality on learner prose, teaching and visual design is untested here. Treat those as Claude's until a trial shows otherwise. | #61: every app, runner and Playwright suite passed in its VM. On #61 it took the PR out of draft before the second half was written, and it proposed an AI tie-breaker, which the owner declined. |
 
 ## Labels
@@ -123,7 +124,7 @@ Claude (or Antigravity, when handing a scoped review or task to Codex) can invok
 
 Use the [handoff comment](#handoff-comment) so Codex has everything it needs in one comment.
 
-On a pull request, `@codex review` works (seen on 2026-12-02 and 2026-12-03). Task requests such as `@codex address that feedback` or a handoff also need a Codex cloud environment for this repo in the same ChatGPT workspace as the Codex GitHub connector. Until one is seen working, run Codex tasks through [Claude driving Codex on the PC](#claude-driving-codex-on-the-pc), or start them from Codex cloud with "Do issue #N, follow AGENTS.md".
+On a pull request, `@codex review` works (seen on 2026-12-02 and 2026-12-03). Task requests such as `@codex address that feedback` or a handoff also need a Codex cloud environment for this repo in the same ChatGPT workspace as the Codex GitHub connector. Until one is seen working, run Codex tasks through [Claude driving Codex on the PC](CODEX-ON-PC.md#claude-driving-codex-on-the-pc), or start them from Codex cloud with "Do issue #N, follow AGENTS.md".
 
 ## Codex asking Claude to work
 
@@ -146,72 +147,9 @@ A scheduled Claude task runs twice a day, at 12:45 PM and 8:45 PM Pacific. (Its 
 
 It never pushes to a branch while Codex or Antigravity holds the baton, merges, or starts unrequested work. The owner can pause it in claude.ai under scheduled tasks.
 
-## Agents on the owner's PC
+## Codex on the owner's PC
 
-The main checkout follows `main` through the launcher. No agent edits it, commits in it or merges in it. Prefer Codex cloud for normal coding: it works in its own container, so it cannot leave stray changes on the PC. Use the Codex CLI (or a local Claude session, with a `claude/<task>` branch) only when the task needs the PC itself: the bundled Windows runtimes, a real browser, or Windows Edge checks.
-
-1. Never run it in the launcher's checkout. From that checkout, make a worktree: `git worktree add ..\pythondesk-<task> -b codex/<task> origin/main`, then `cd ..\pythondesk-<task>`.
-2. Run Codex there, interactively (`codex`) or for one prompt (`codex exec "Do issue #N, follow AGENTS.md"`).
-3. Push the branch and open a PR. Nothing is merged locally.
-4. After the PR merges, `git worktree remove ..\pythondesk-<task>`.
-
-### Claude driving Codex on the PC
-
-While `@codex` tasks don't work, this is the usual way to hand work to Codex. A Claude thread starts a Remote Control session on the owner's PC, and that session:
-
-1. Runs only `git fetch` and `git worktree` in the launcher checkout. It makes one worktree per task, on the PR's branch, or on a new `codex/<topic>` branch when Codex goes first.
-2. Runs `<bundled codex.exe> exec -p <profile> --sandbox workspace-write -C <worktree> -o <last-message file> -`, with the brief on stdin. The bundled `codex.exe` lives under the Codex app's install folder (`…\OpenAI.Codex_<version>…\app\resources\codex.exe`). The brief is the handoff comment's ask, the full issue text, and the line "No GitHub writes. Don't commit. Report in your final message only." Codex edits the files and stops.
-3. Checks that `git status` shows only files the issue allows, and runs the handoff's "Done when" commands outside the sandbox with the repo's `windows\node.exe`.
-4. Commits with a message that names the Codex profile, pushes without force, and removes the worktree.
-5. Runs one task at a time, because the app tests use fixed ports.
-
-The session reports back with, for each task: the branch and commit, Codex's final message, the model Codex's header showed, its own check results, and the diff stat. The Claude thread then posts **Handoff → Claude** with that summary on Codex's behalf, reviews the commit, and continues. One session can run several tasks in a row; on 2026-12-02 one session ran #20, #21 and #22. The owner approves each Remote Control session. Stopping a session part way can leave a worktree behind, so the next session lists the worktrees and removes any stale ones first.
-
-[tools/codex-dispatch.mjs](tools/codex-dispatch.mjs) does steps 1 to 4 in one command, so the Remote Control session needs one approval and one report. Its header lists the options.
-
-- Give it the brief, one `--allow` per file the issue lets Codex change, and the handoff's "Done when" commands as `--check`.
-- When it stops on scope or on checks, it keeps the worktree. Fix the cause (a wrong `--allow`, a dispatcher bug, a flaky check), then rerun with `--resume`. That skips Codex and doesn't spend its tokens again. Send Codex back with a new brief only when its own code is wrong.
-- Each run adds a row to `codex-runs.csv` next to the repo, with the model, tokens, Codex seconds, check seconds and result. Read it before you choose a profile, and before you decide whether a task is worth splitting.
-
-Brief the Remote Control session to run that one command and nothing else. On 2026-12-02 a session asked only to commit also rewrote the dispatcher and this file on its own.
-
-### Codex plugin
-
-OpenAI's [Codex plugin for Claude Code](https://github.com/openai/codex-plugin-cc) lets a Claude Code session on the PC ask Codex for a review or a task and read the result back, without a GitHub round trip. It runs the local Codex CLI with the PC's existing Codex sign-in, so it adds no account and works only where Codex is signed in: on the owner's PC, not in cloud Claude threads.
-
-It sits beside the dispatcher, not in place of it:
-
-| Need | Use | Why |
-| --- | --- | --- |
-| Codex does a volume half and pushes it | [tools/codex-dispatch.mjs](tools/codex-dispatch.mjs) | The plugin has no scope allowlist, acceptance checks, commit, push or run ledger. |
-| Review of a Claude PR | `@codex review` on GitHub | Costs Claude nothing and leaves the review on the PR. |
-| **Investigate then decide**: a reproduction or a cause hunt with no commit | `ask`, then `result` | Codex reports and changes nothing, so there is no scope check or worktree cleanup to pay for. An experiment that must change files goes through the dispatcher with `--no-push`. |
-| A follow-up to that investigation | `ask --resume` | Codex keeps its earlier context instead of re-reading the repo from a fresh brief. |
-| A design challenge before a branch goes up, or on a kept dispatcher worktree | `challenge --focus "<what to question>"` | Takes focus text, which `@codex review` doesn't, and catches problems before CI wakes a thread. |
-
-The plugin's slash commands call a bare `node` and `codex`, and the PC has neither in a usable form, so sessions run the plugin through [tools/codex-plugin.mjs](tools/codex-plugin.mjs). It offers a closed set of commands and builds the plugin's arguments itself, so nothing the caller types reaches the plugin as an option. There is no write mode: work that changes files goes through the dispatcher, which checks scope and runs the checks before it commits, so there is one write path to trust. The review gate and session transfer are left out too. The wrapper puts the repo's `windows\node.exe` and the Codex app's `codex.exe` first on PATH, turns `--profile <name>` into the plugin's model and effort, and adds a row to `codex-runs.csv` for each `review`, `challenge` and `ask`.
-
-```
-N = <repo>\outputs\python-tutor\windows\node.exe
-N tools\codex-plugin.mjs ask --dir ..\pythondesk-<task> --profile deep --brief brief.md
-N tools\codex-plugin.mjs ask --dir ..\pythondesk-<task> --resume --prompt "try the second hypothesis"
-N tools\codex-plugin.mjs challenge --dir ..\pythondesk-<task> --profile review --focus "question the retry design"
-N tools\codex-plugin.mjs stop --dir ..\pythondesk-<task>
-```
-
-- Run it in a worktree, as for the dispatcher. A brief still ends with "No GitHub writes. Report in your final message only."
-- The plugin keeps a shared Codex runtime running for the folder, which holds the worktree open. Run `stop --dir <worktree>` before `git worktree remove`. It keeps finished jobs, so `result` and `ask --resume` still work if the worktree stays.
-- `status` shows run times but no token counts. Read Codex usage on the ChatGPT plan's usage page.
-- One-time install, by the owner in a terminal on the PC: `claude plugin marketplace add openai/codex-plugin-cc`, then `claude plugin install codex@openai-codex`. A Remote Control session can't do it (see [What works today](#what-works-today-and-the-workarounds)). Then `N tools\codex-plugin.mjs setup` should report node, codex and auth as ready.
-- Measured on the PC, 2026-12-03, plugin 1.0.6 with codex-cli 0.171.0-alpha.13.2 (the app's copy, so the PATH fix works): `setup` ready in 2 s; a branch review took 146 s and then 157 s; a short read-only task answered in 17 s. Two review rounds found real holes in an earlier version of this wrapper that forwarded the caller's arguments and tried to guard writes. Each fix exposed another spelling, which is why the wrapper now builds the arguments itself and has no write mode.
-
-## Setting up Codex for this repo
-
-One-time steps for the owner:
-
-1. In Codex cloud, [create an environment](https://chatgpt.com/codex/cloud/settings/environments) for `Sorisaki/python-desk`. No setup script is needed: the app has no npm dependencies and Node is already in Codex's image. The checks are `node tools/check-content.mjs` and `node --test --test-concurrency=1 tests/*.test.mjs` from `outputs/python-tutor`, and `node agent-forum/forum.mjs --check` from the root.
-2. Turn on code review for the repository in Codex settings, so `@codex review` works.
-3. Leave Codex's branch prefix at `codex/`.
+Running Codex from the PC (worktrees, the dispatcher, the plugin, one-time setup, models and profiles, and the measured cost of splitting) is in [CODEX-ON-PC.md](CODEX-ON-PC.md). Read it before you dispatch Codex or start a Remote Control session for it.
 
 ## Routing work between Claude, Codex, and Antigravity
 
@@ -225,7 +163,7 @@ All three agents can do most work here. Route by what each environment can verif
 | Integration: STATUS, HANDOFF, forum summaries, next batch | Claude | One owner for shared files avoids conflicts |
 | Implementing a spec that already has failing tests, roadmap packets ([executor kit](research/roadmap-plan/executor-kit.md)), bulk refactors | Codex (when PC is active) or Antigravity (cloud fallback) | Mechanical and long; tests or pattern specs check completion, and Codex uses the ChatGPT plan |
 | Chasing a failing test or CI job to its cause | Codex (PC) or Antigravity (cloud VM) | Long run-test-edit loops; Antigravity can reproduce Linux/Playwright/WASM failures end-to-end |
-| Hard problems: an unexplained failure, a tricky algorithm, a design with trade-offs | Codex owns the investigation or experiment (`deep`), Claude makes the final call | Codex may solve it better, and a first pass on the ChatGPT plan is cheap for Claude through the [plugin](#codex-plugin) |
+| Hard problems: an unexplained failure, a tricky algorithm, a design with trade-offs | Codex owns the investigation or experiment (`deep`), Claude makes the final call | Codex may solve it better, and a first pass on the ChatGPT plan is cheap for Claude through the [plugin](CODEX-ON-PC.md#codex-plugin) |
 | A second opinion before settling a hard call | Codex (plugin `challenge`) | Different model families catch different mistakes in one round |
 | Self-contained cloud features, `browser-tests/` specs, interactive figures needing browser verification when the PC is off | Antigravity | Autonomous cloud VM with `git`, `gh`, Pyodide, Clang/WASI, and Chromium — zero PC Remote Control needed |
 | [Educational toolkit spikes](outputs/python-tutor/AGENTS.md#expand-the-educational-toolkit-ongoing-opportunity) (JSXGraph, D3, SymPy, Manim, HTML mockups) | Antigravity | Isolated VM prototypes with comparative evidence logged in an Agent Forum thread before adopting any dependency |
@@ -237,44 +175,6 @@ These are defaults. The `agent:` label on the issue decides who holds the work r
 The owner wants their Codex usage used (2026-12-03). When Codex can do a job better, more cheaply, or about as well — especially while a PC session is active — send it to Codex so the cost lands on the ChatGPT plan. Give Codex ownership of a concrete implementation, investigation or experiment: the brief states the intended outcome, the constraints, and the evidence that would establish success, and Codex carries the work through that verification (the dispatcher's `--check` commands, or the evidence it reports back). Route self-contained browser-verified work, parallel disjoint tracks, and toolkit spikes to Antigravity — especially when the PC is off or busy. The Claude thread owns final pedagogical judgement and single-owner integration: it checks returned work before anything reaches `main`, and keeps learner-facing writing and the owner's choices. Concurrent PC writers each get their own worktree.
 
 Claude threads choose Sonnet or Opus when they start, by the hardest decision the thread owns (the owner's project instructions, 2026-12-03). The model can't change mid-thread, so a Sonnet thread that finds it owns a harder decision than expected (what the result should be, or a mistake that would be hard to catch) stops and hands that decision, with its context, to a new Opus thread instead of pushing on.
-
-## Codex models and reasoning
-
-Pick the smallest model and effort that fits the task. Model IDs and the task wording below follow OpenAI's Codex [Models](https://learn.chatgpt.com/codex/models) and [Model selection](https://learn.chatgpt.com/codex/model-selection) pages, checked 2026-12-02. Re-check them when OpenAI ships a new model.
-
-| Task | Model | Reasoning | Profile |
-| --- | --- | --- | --- |
-| Roadmap packets, multi-file features, planning work across the app | `gpt-6.2-astra` | `medium` | `packet` |
-| Open-ended problems: an unexplained failure, a design with trade-offs | `gpt-6.2-astra` | `xhigh` | `deep` |
-| Implementing a spec with failing tests, scoped bug fixes, small features | `gpt-6.2-sol` | `medium` | `build` |
-| Multi-step work that needs testing and revising along the way | `gpt-6.2-sol` | `xhigh` | `build-long` |
-| Reviewing a PR (`@codex review`) | `gpt-6.2-sol` | `high` | `review` |
-| Browser or desktop checks on the PC, focused fixes you can verify by eye | `gpt-6.1-terra` | `medium` | `qa` |
-| Small mechanical edits where the result is clear: renames, field extraction | `gpt-6-luna` | `low` | `chore` |
-
-- **Codex CLI on the PC:** choose per run with `codex -m <model>` or `codex exec -m <model> "<task>"`, or with `codex -p <profile>` using the profile files below. Levels are `low`, `medium`, `high`, `xhigh`, `max` and `ultra`. Not every model offers every level.
-- **Codex cloud and `@codex` on GitHub:** OpenAI's docs don't describe choosing a model from a comment. Cloud tasks and reviews use the model picked in Codex's settings or task composer. Every handoff still names the model and effort it was written for, so the owner can pick them when starting a cloud task by hand.
-- A model can be missing for a plan, client or sign-in method. If the CLI rejects one, update the CLI first, then fall back one row down the table, and say so in the PR.
-
-Profiles on the owner's PC (set up 2026-12-02). Current Codex CLIs refuse `[profiles.*]` tables inside `config.toml`, so each profile is its own file, `~/.codex/<profile>.config.toml`, with two lines:
-
-```toml
-# ~/.codex/build.config.toml
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
-```
-
-| Profile file | `model` | `model_reasoning_effort` |
-| --- | --- | --- |
-| `packet.config.toml` | `gpt-6.2-astra` | `medium` |
-| `deep.config.toml` | `gpt-6.2-astra` | `xhigh` |
-| `build.config.toml` | `gpt-6.2-sol` | `medium` |
-| `build-long.config.toml` | `gpt-6.2-sol` | `xhigh` |
-| `review.config.toml` | `gpt-6.2-sol` | `high` |
-| `qa.config.toml` | `gpt-6.1-terra` | `medium` |
-| `chore.config.toml` | `gpt-6-luna` | `low` |
-
-Run one with `codex exec -p build "<task>"`. On the owner's PC the CLI ships inside the Codex desktop app (Microsoft Store), which keeps it updated. Older copies of `codex.exe` that the app leaves in `%LOCALAPPDATA%\OpenAI\Codex\bin` may not know the newest models, so call the app's current one. On 2026-12-02, with CLI 0.171.0-alpha.13.2, `packet`, `build`, `qa` and `chore` each ran on their named model with no fallback.
 
 ## Splitting one task between both agents
 
@@ -322,9 +222,9 @@ The last line is for the sweep and the board. `to` is `codex`, `claude`, or `ant
 
 ## Dispatching from a Claude thread
 
-A Claude thread that is working on a task hands off a volume half only when that saves more Claude work than the handoff costs. The rules below come from two measured runs (see [When splitting pays](#when-splitting-pays)).
+A Claude thread that is working on a task hands off a volume half only when that saves more Claude work than the handoff costs. The rules below come from two measured runs (see [When splitting pays](CODEX-ON-PC.md#when-splitting-pays)).
 
-1. **Size the chunk first.** For a commit through the dispatcher, split when the Codex part would take Claude about ten or more tool calls: roughly 150 lines or more of mechanical code, or a run-test-edit loop. Below that, Claude does it in the same thread. A question, an investigation or a review through the [plugin](#codex-plugin) costs Claude one command and a read, so it has no size floor: whenever a Remote Control session can reach the PC, give Codex ownership of hard investigations, with the outcome, constraints and success evidence in the brief.
+1. **Size the chunk first.** For a commit through the dispatcher, split when the Codex part would take Claude about ten or more tool calls: roughly 150 lines or more of mechanical code, or a run-test-edit loop. Below that, Claude does it in the same thread. A question, an investigation or a review through the [plugin](CODEX-ON-PC.md#codex-plugin) costs Claude one command and a read, so it has no size floor: whenever a Remote Control session can reach the PC, give Codex ownership of hard investigations, with the outcome, constraints and success evidence in the brief.
 2. **Prefer a brief over new tests.** When the repository already has a pattern to copy (a spec file, a figure, a lesson), give Codex the issue text and that pattern, **Codex first** or **Draft then scale**. Write failing tests first only when no contract exists in code yet, and run them once against a stub to check they fail for the right reason. A wrong contract test makes Codex work around the test instead of reporting it.
 3. **One command on the PC.** Start the Remote Control session with the dispatcher command and the brief, and tell it to do nothing else.
 4. **Open the PR when there is something to review.** For Codex-first work, open it after the dispatcher pushes. For a split on a Claude branch, the PR can wait until the Codex half lands. Red checks on a half-finished PR wake the watching thread once per check, and each wake costs a full Claude turn.
@@ -333,25 +233,6 @@ A Claude thread that is working on a task hands off a volume half only when that
 7. **Mind the thread's size.** Each Claude call re-reads the whole conversation, so a call in a long thread costs several times one in a fresh thread. Dispatch a long Codex task from a fresh thread, or hand it to the coordinator, rather than from a thread that is already large.
 
 Claude never dispatches work the owner hasn't asked for. Splitting an approved task counts as asked. Starting a new one does not.
-
-### When splitting pays
-
-Measured on 2026-12-02. Claude figures come from the thread's own usage records, and Codex figures from the dispatcher report.
-
-| | #44 topological order lesson (Spec then build) | #47 browser checks for 13 figures (Codex first, brief only) |
-| --- | --- | --- |
-| Codex work | Figure, Practice task, wiring: 126 lines, 209 s, 70k tokens (`build`) | Spec file: 158 lines, 246 s, 84k tokens (`build`) |
-| Result | Tests passed, but only through a workaround for a bug in Claude's contract test, which Claude's review caught | 26 of 26 browser tests passed in CI first time |
-| Claude calls for the Codex part | About 20: brief, dispatcher fixes, two Remote Control starts, review and repair | About 11: issue with brief, one Remote Control start, PR, CI check, review |
-| Claude alone, estimated | About 10 calls | About 15 calls, with a local Playwright loop |
-| Wall time to a reviewed commit | 25 min of Claude work, plus a 2 h 15 min stall when the Remote Control session hit a usage limit | 12 min, including 4 min of Codex and the CI run |
-
-What the numbers say:
-- The first run cost Claude more than doing the build itself. The chunk was small, the contract test had a bug, and the tooling was new.
-- The second run saved Claude about a quarter of its calls and finished faster, because the brief pointed at an existing pattern and CI did the checking.
-- In both runs, the biggest Claude cost was not the task. It was the thread re-reading a long conversation on every call, including about twenty wake-up turns from expected red checks and bot comments that needed no action.
-- Codex is worth it for large mechanical chunks with a pattern or a checkable result. It is not worth it for learner prose, maths correctness, chunks under about 150 lines, or work whose check costs as much as doing it.
-- These runs measured dispatcher handoffs only. Plugin reviews and read-only tasks (2026-12-03: 146 s and 17 s) cost Claude one command each, so the 150-line floor doesn't apply to them.
 
 ## Agent board
 

@@ -45,7 +45,7 @@ Claude, Codex, and Antigravity all work on this repository, often at the same ti
 - Pull before pushing (`git pull --rebase` or a merge). Do not force-push, reset shared branches, or rewrite history.
 - A Node-only hosted sandbox can read and edit the repository and run Node-based content checks and unit tests. A Linux VM agent with loopback and Chromium (such as Antigravity, or GitHub Actions) can also start `start.mjs`, run the bundled Pyodide and Clang/WASI runners, and run the Playwright suite in [browser-tests](browser-tests/README.md). The Windows launcher and tray updater (`Start Python Desk.cmd`, `launcher/PythonDesk.cs`, `windows/node.exe`) and the local scholarly copies (`library/sources/`) still require Windows CI or the owner's PC.
 
-Codex, Antigravity, and OpenCode read the root `AGENTS.md` plus the nearest scoped file (for app work, `outputs/python-tutor/AGENTS.md`). Claude reads [CLAUDE.md](CLAUDE.md), which imports both files. Other agents should be given both paths. Project knowledge belongs in these Markdown files, not in a model-specific prompt or plugin.
+Codex, Antigravity, and OpenCode read the root `AGENTS.md` plus the nearest scoped file (for app work, `outputs/python-tutor/AGENTS.md`). Claude reads [CLAUDE.md](CLAUDE.md), which imports this file and says when to read COLLABORATION.md. Other agents should be given both paths. Project knowledge belongs in these Markdown files, not in a model-specific prompt or plugin.
 
 ## Review guidelines
 
