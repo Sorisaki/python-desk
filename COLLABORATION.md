@@ -189,6 +189,8 @@ These are defaults. The `agent:` label on the issue decides who holds the work r
 
 The owner wants his Codex usage used (2026-12-03). When Codex can do a job better, more cheaply, or about as well, send it to Codex so the cost lands on the ChatGPT plan. Give Codex ownership of a concrete implementation, investigation or experiment: the brief states the intended outcome, the constraints, and the evidence that would establish success, and Codex carries the work through that verification (the dispatcher's `--check` commands, or the evidence it reports back). The Claude thread owns the final judgement and the integration: it checks what Codex returns before anything reaches a PR, and keeps learner-facing writing and the owner's choices. Concurrent writers each get their own worktree.
 
+Claude threads choose Sonnet or Opus when they start, by the hardest decision the thread owns (the owner's project instructions, 2026-12-03). The model can't change mid-thread, so a Sonnet thread that finds it owns a harder decision than expected (what the result should be, or a mistake that would be hard to catch) stops and hands that decision, with its context, to a new Opus thread instead of pushing on.
+
 ## Codex models and reasoning
 
 Pick the smallest model and effort that fits the task. Model IDs and the task wording below follow OpenAI's Codex [Models](https://learn.chatgpt.com/codex/models) and [Model selection](https://learn.chatgpt.com/codex/model-selection) pages, checked 2026-12-02. Re-check them when OpenAI ships a new model.
