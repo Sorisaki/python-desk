@@ -21,6 +21,8 @@ test('stars, the list and the panel agree, and the switcher moves between course
   await third.focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('#csky-selected')).toHaveText(title)
+  // Focus moves to the chosen lesson's panel, so its actions are the next Tab stop.
+  await expect(page.locator('#csky-selected')).toBeFocused()
   await expect(page.locator('a.csky-star[aria-current="location"]')).toHaveCount(1)
   await expect(page.locator('.csky-inspector .atlas-status')).toContainText('Not started')
 
