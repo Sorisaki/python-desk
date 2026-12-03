@@ -10,6 +10,7 @@ import { pythonStructures } from '../public/python-structures.mjs'
 import { pythonStreams } from '../public/python-streams.mjs'
 import { listStateBank, listStateSkill } from '../public/python-list-state.mjs'
 import { tracks } from '../public/tracks.mjs'
+import { cBank, cSkill } from '../public/c-course.mjs'
 import { DAY, DEFAULTS, isFresh, recommend, recordGrade, schedule, summarize } from '../public/model.mjs'
 
 const anchor = Date.UTC(2030, 0, 1)
@@ -18,7 +19,7 @@ const pass = { results: [{ ok: true }] }
 const miss = { results: [{ ok: false, category: 'return' }] }
 
 for (const { skills, bank } of [pythonPractical, cppPractical, pythonCombine, pythonAlgorithms, pythonStructures, pythonStreams,
-  { skills: [listStateSkill], bank: listStateBank }]) {
+  { skills: [listStateSkill], bank: listStateBank }, { skills: [cSkill], bank: cBank }]) {
   for (const skill of skills) {
     test(`${skill.title}: three fresh due reviews, a shorter retry gap, and a refresher`, () => {
       const original = bank.find(task => task.skill === skill.id && task.kind === 'independent')

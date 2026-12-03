@@ -145,6 +145,14 @@ export const cBank = [
       'Reject negative indexes and indexes of n or more before reading. Check the sign first, because converting a negative long to size_t wraps it to a huge value.',
       drive('long i = 0;\nint fallback = 0;\nscanf("%ld %d", &i, &fallback);\n' + readArray + 'printf("%d\\n", value_at(values, n, i, fallback));'),
       'return values[i];')),
+  task('delayed', 'Print the average of two whole numbers', ['Make one operand a double before dividing, for example by dividing by 2.0.', 'Print with %.1f for one digit after the point.'],
+    functionTask('c-printf-average', printfTypes.id,
+      'Complete print_average(a, b): print the average of the ints a and b with exactly one digit after the point, followed by a new line. 3 and 4 print 3.5, and 2 and 2 print 2.0. The runner reads a and b and calls your function.',
+      [], 'void print_average(int a, int b)', 'printf("%.1f\\n", (a + b) / 2.0);',
+      [['3 4', '3.5', 'A half'], ['2 2', '2.0', 'Equal values'], ['-3 0', '-1.5', 'A negative average'], ['0 7', '3.5', 'Zero and odd']],
+      'Dividing by 2.0 makes the division a double division, so the half survives. (a + b) / 2 would divide whole numbers and drop it.',
+      drive('int a = 0, b = 0;\nscanf("%d %d", &a, &b);\nprint_average(a, b);'),
+      'printf("%.1f\\n", (double)((a + b) / 2));')),
   task('delayed', 'Pack a colour into one exact-width number', ['Shift red left by 16 and green left by 8, then combine the three parts with |.', 'Convert each part to uint32_t before shifting so the arithmetic happens in 32 unsigned bits.'],
     functionTask('c-sizes-pack', sizes.id,
       'Complete pack_rgb(r, g, b): return one uint32_t holding red in bits 16 to 23, green in bits 8 to 15 and blue in bits 0 to 7, as in the bitwise lesson. The runner reads three numbers from 0 to 255 and prints your result in hexadecimal.',
@@ -173,7 +181,7 @@ export const cBank = [
 const quizTask = functionTask('q-c-first-index', bounds.id,
   'Complete first_index(values, n, target): return the index of the first element equal to target, or n when no element matches. The runner reads target, n and n integers.',
   [], 'size_t first_index(const int values[], size_t n, int target)', 'for (size_t i = 0; i < n; i++) {\n    if (values[i] == target) return i;\n}\nreturn n;',
-  [['8 4 3 8 1 8', 1, 'Two matches'], ['5 3 1 2 3', 3, 'No match'], ['2 0', 0, 'Empty array']],
+  [['8 4 3 8 1 8', 1, 'Two matches'], ['3 3 3 8 3', 0, 'A match at index 0'], ['5 3 1 2 3', 3, 'No match'], ['2 0', 0, 'Empty array']],
   'Return as soon as an element matches. After the loop every index has been checked, so return n.',
   drive('int target = 0;\nscanf("%d", &target);\n' + readArray + 'printf("%zu\\n", first_index(values, n, target));'), 'return n;')
 

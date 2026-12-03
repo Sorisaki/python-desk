@@ -52,7 +52,7 @@ test('every lesson example compiles as C without warnings and prints its observe
 })
 
 test('every C exercise accepts its solution and refuses its starter', async () => {
-  assert.equal(codeTasks.length, 8)
+  assert.equal(codeTasks.length, 9)
   for (const task of codeTasks) {
     assert.ok(passes(await executeC(task.solution, task.tests, task.execution)), task.id + ' solution')
     assert.ok(!passes(await executeC(task.starter, task.tests, task.execution)), task.id + ' starter')
@@ -70,6 +70,8 @@ test('C exercises refuse the mistakes their hints warn about', async () => {
     ['c-bounds-value-at', 'if (i < 0 || (size_t)i > n) return fallback;\nreturn values[i];', 'one past the end allowed'],
     ['c-sizes-pack', 'return ((uint32_t)r << 8) | ((uint32_t)g << 16) | (uint32_t)b;', 'red and green swapped'],
     ['c-sizes-saturate', 'long long sum = (long long)a + b;\nreturn sum > INT_MAX ? INT_MAX : (int)sum;', 'only the top clamped'],
+    ['q-c-first-index', 'for (size_t i = 1; i < n; i++) {\n    if (values[i] == target) return i;\n}\nreturn n;', 'search starts at 1'],
+    ['c-printf-average', 'printf("%f\\n", (a + b) / 2.0);', '%f prints six decimals'],
     ['c-bounds-rotate', 'int first = values[0];\nfor (size_t i = 0; i < n - 1; i++) values[i] = values[i + 1];\nvalues[n - 1] = first;', 'n − 1 with n = 0'],
   ]
   for (const [id, body, name] of mistakes) {
