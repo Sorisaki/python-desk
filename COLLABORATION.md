@@ -4,7 +4,7 @@ Claude (in claude.ai project threads) and ChatGPT Codex (cloud tasks, or the CLI
 
 ## What works today, and the workarounds
 
-Checked on 2026-12-02. Update this table when one of these changes.
+Checked on 2026-12-02, last row 2026-12-03. Update this table when one of these changes.
 
 | Limit | Effect | Workaround |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Checked on 2026-12-02. Update this table when one of these changes.
 | The owner's PC has no `gh`, `node` or `python` on `PATH`, and the `codex` on `PATH` is an old 0.158 copy. | A bare `codex`, `node` or `gh` call fails or runs the wrong version. | Call executables by full path: the Codex app's bundled `codex.exe` and the repo's `windows\node.exe`. The cloud Claude thread opens PRs, posts comments and sets labels. |
 | Codex's sandbox can't run `tasklist.exe`. | The Windows launcher tests always fail inside it. | Treat those two failures in Codex's own report as noise. The driving session runs the full suite again outside the sandbox. |
 | Codex tries to post GitHub comments (issue notes, branch claims) during `codex exec`. The connector's approval gate blocks them. | Stray approval prompts on the PC, and comments half-posted under the owner's name. | Every PC brief says "No GitHub writes. Report in your final message only." The Claude thread posts the record. |
+| A Remote Control session in auto mode refuses to install Claude Code plugins ("Undermining Oversight") and to start Codex ("Unsanctioned Communication", because Codex sends repo content to OpenAI). Seen 2026-12-03. | The session can't install the [Codex plugin](#codex-plugin) or run it on its own. | The owner installs the plugin once in a terminal, and approves the Codex command when the session asks, or adds a permission rule for `tools\codex-plugin.mjs` and `tools\codex-dispatch.mjs`. |
 
 ## Where work meets: GitHub
 
@@ -126,6 +127,34 @@ The session reports back with, for each task: the branch and commit, Codex's fin
 - Each run adds a row to `codex-runs.csv` next to the repo, with the model, tokens, Codex seconds, check seconds and result. Read it before you choose a profile, and before you decide whether a task is worth splitting.
 
 Brief the Remote Control session to run that one command and nothing else. On 2026-12-02 a session asked only to commit also rewrote the dispatcher and this file on its own.
+
+### Codex plugin
+
+OpenAI's [Codex plugin for Claude Code](https://github.com/openai/codex-plugin-cc) lets a Claude Code session on the PC ask Codex for a review or a task and read the result back, without a GitHub round trip. It runs the local Codex CLI with the PC's existing Codex sign-in, so it adds no account and works only where Codex is signed in: on the owner's PC, not in cloud Claude threads.
+
+It sits beside the dispatcher, not in place of it:
+
+| Need | Use | Why |
+| --- | --- | --- |
+| Codex does a volume half and pushes it | [tools/codex-dispatch.mjs](tools/codex-dispatch.mjs) | The plugin has no scope allowlist, acceptance checks, commit, push or run ledger. |
+| Review of a Claude PR | `@codex review` on GitHub | Costs Claude nothing and leaves the review on the PR. |
+| **Investigate then decide**: a reproduction or a cause hunt with no commit | Plugin `task` (read-only), then `result` | Codex reports and changes nothing, so there is no scope check or worktree cleanup to pay for. |
+| A follow-up to that investigation | Plugin `task --resume-last` | Codex keeps its earlier context instead of re-reading the repo from a fresh brief. |
+| A design challenge before a branch goes up, or on a kept dispatcher worktree | Plugin `adversarial-review --base origin/main <focus>` | Takes focus text, which `@codex review` doesn't, and catches problems before CI wakes a thread. |
+
+The plugin's slash commands call a bare `node` and `codex`, and the PC has neither in a usable form, so sessions call the plugin's companion script through [tools/codex-plugin.mjs](tools/codex-plugin.mjs). It puts the repo's `windows\node.exe` and the Codex app's `codex.exe` first on PATH, turns `--profile <name>` into the plugin's `--model` and `--effort` flags, and refuses two things: `task --write` in the launcher checkout, and the review gate.
+
+```
+<repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs task --profile deep -C ..\pythondesk-<task> --prompt-file brief.md
+<repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs task --resume-last -C ..\pythondesk-<task> "try the second hypothesis"
+<repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs adversarial-review --wait --base origin/main --profile review -C ..\pythondesk-<task> question the retry design
+```
+
+- Run it in a worktree, as for the dispatcher. A brief still ends with "No GitHub writes. Report in your final message only."
+- Leave the review gate off (`setup --enable-review-gate`). It runs a Codex review on every Claude stop and can loop both agents until a plan runs out.
+- `transfer` moves a local Claude Code session into a Codex thread. It doesn't apply to cloud threads.
+- One-time install, by the owner in a terminal on the PC: `claude plugin marketplace add openai/codex-plugin-cc`, then `claude plugin install codex@openai-codex`. A Remote Control session can't do it (see [What works today](#what-works-today-and-the-workarounds)). Then `tools\codex-plugin.mjs setup --json` should report node, codex and auth as ready.
+- Not yet measured. The first runs should add their seconds and tokens to [When splitting pays](#when-splitting-pays) before this becomes a default.
 
 ## Setting up Codex for this repo
 
