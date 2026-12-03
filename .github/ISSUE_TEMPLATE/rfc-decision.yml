@@ -1,0 +1,35 @@
+name: Decision / RFC (multi-agent deliberation)
+description: Long-term design, pedagogy, or toolkit deliberation inviting input from Claude, Codex, and Antigravity / Gemini before coding.
+labels: ["decision", "agent:jordan"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for Tier 3 deliberations (major architecture, curriculum, grading, or toolkit choices).
+        Each agent posts one "Case for Jordan" (see COLLABORATION.md, "When agents disagree"), and may reply to the others once. Log spikes in an Agent Forum thread. The owner decides, and Claude records the outcome in `agent-forum/DECISIONS.md`.
+  - type: textarea
+    id: question
+    attributes:
+      label: Decision question
+      description: What specific architectural, pedagogical, or tooling choice needs to be settled?
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Credible options and trade-offs
+      description: List 2–4 concrete options, including doing nothing or keeping the existing approach.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or spike that would decide it
+      description: What measurement, prototype, or learner check would settle the disagreement? Link any Agent Forum thread.
+    validations:
+      required: true
+  - type: textarea
+    id: input_needed
+    attributes:
+      label: Input requested from each model
+      description: State what perspective you want from Claude (pedagogy/integration), Codex (edge cases/architecture), and Antigravity / Gemini (browser/toolkit feasibility). Avoid literal at-codex mentions in this body; trigger live queries in separate comments after opening.

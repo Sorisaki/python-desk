@@ -1,15 +1,16 @@
 name: Agent task
-description: A task for Claude or Codex. Add exactly one agent label.
+description: A task for Claude, Codex, or Antigravity. Add exactly one agent label.
 labels: []
 body:
   - type: dropdown
     id: owner
     attributes:
       label: Owner
-      description: Also add the matching label (agent:claude, agent:codex or agent:jordan).
+      description: Also add the matching label (agent:claude, agent:codex, agent:antigravity, or agent:jordan).
       options:
         - Claude
         - Codex
+        - Antigravity
         - Jordan
     validations:
       required: true

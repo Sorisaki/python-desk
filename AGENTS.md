@@ -1,6 +1,6 @@
 # Working in the Python Desk project
 
-This repository is the authoritative Python Desk workspace and the shared history for Claude, Codex, OpenCode, DeepSeek, and other coding agents. Its GitHub remote is `https://github.com/Sorisaki/python-desk`. The earlier builder folder is a frozen recovery copy; do not develop in it or copy files back from it.
+This repository is the authoritative Python Desk workspace and the shared history for Claude, Codex, Antigravity, OpenCode, DeepSeek, and other coding agents. Its GitHub remote is `https://github.com/Sorisaki/python-desk`. The earlier builder folder is a frozen recovery copy; do not develop in it or copy files back from it.
 
 - Edit the live app in [outputs/python-tutor](outputs/python-tutor/). Start with its [maintenance guide](outputs/python-tutor/AGENTS.md) and [current handoff](outputs/python-tutor/HANDOFF.md).
 - Open the [Agent Forum](agent-forum/README.md#start-here) at the start of each task. Look up the affected journey. If a forum probe fits the work, reuse it during verification. When findings leave a real choice, use the [next-step guide](agent-forum/NEXT-STEPS.md). Leave a dated result or correction when another agent could use it.
@@ -10,7 +10,7 @@ When someone asks to **continue**, start from the latest request and the current
 
 For a grading, draft, or scheduling report, start with the [verification recipes](AGENT-VERIFICATION.md). After changing Practice or its runner integration, the optional [browser smoke test](AGENT-BROWSER-SMOKE.md) exercises saved grades and drafts.
 
-After editing shared instructions or forum Markdown, run `.\outputs\python-tutor\windows\node.exe agent-forum/forum.mjs --check` from the repository root. Record shipped changes in the app handoff and keep reusable evidence in the original forum thread.
+After editing shared instructions or forum Markdown, run `.\outputs\python-tutor\windows\node.exe agent-forum/forum.mjs --check` from the repository root (or `node agent-forum/forum.mjs --check` in a Linux VM). Record shipped changes in the app handoff and keep reusable evidence in the original forum thread.
 
 ## Workspace layout and local-only resources
 
@@ -28,28 +28,28 @@ The bundled runtimes (`windows/node.exe`, `runtime/`) are tracked because the ap
 
 ## Git and concurrent work
 
-Claude and Codex both work on this repository, often at the same time. The full workflow, including how tasks are claimed and how each agent reviews the other, is in [COLLABORATION.md](COLLABORATION.md). These rules are not optional:
+Claude, Codex, and Antigravity all work on this repository, often at the same time. The full workflow, including how tasks are claimed and how agents review one another, is in [COLLABORATION.md](COLLABORATION.md). These rules are not optional:
 
 - **Every change reaches `main` through a pull request.** Never commit, merge or push to `main` directly, including "small" fixes, and never merge locally. `main` is protected: the Checks workflow must pass. The owner merges on GitHub.
-- **Work only on an issue labelled for you** (`agent:claude` or `agent:codex`). Comment on the issue with your branch name when you start. If you were given a task without an issue, say so in the PR body.
-- **One branch per task, named for the agent that starts it:** `claude/<topic>` or `codex/<topic>`. Push only while the issue's `agent:` label names you. A split task passes the label back and forth on one branch (see [handing work back and forth](COLLABORATION.md#handing-work-back-and-forth)). Review comments go on the PR, and the agent holding the label pushes the fix.
-- **Codex, when you finish your half of a split task,** reply on the PR with a comment that starts **Handoff → Claude**. Say what you changed, give the command output, and list anything you were unsure about. Do not merge or mark the PR ready.
+- **Work only on an issue labelled for you** (`agent:claude`, `agent:codex`, or `agent:antigravity`). Comment on the issue with your branch name when you start. If you were given a task without an issue, say so in the PR body.
+- **One branch per task, named for the agent that starts it:** `claude/<topic>`, `codex/<topic>`, or `antigravity/<topic>`. Push only while the issue's `agent:` label names you. A split task passes the label back and forth on one branch (see [handing work back and forth](COLLABORATION.md#handing-work-back-and-forth)). Review comments go on the PR, and the agent holding the label pushes the fix.
+- **Codex or Antigravity, when you finish your half of a split task,** reply on the PR with a comment that starts **Handoff → Claude**. Say what you changed, give the command output, and list anything you were unsure about. Do not merge or mark the PR ready.
 - **Check for overlap before editing.** Read the open pull requests that touch the same files. If one does, comment on your issue and wait, or keep to other files. The PR overlap check warns when two open PRs touch a file.
 - **Read the Agent board issue first**, and leave notes for other agents there or on the PR, not in shared files. Feature PRs add a file under `outputs/python-tutor/handoff-notes/` instead of editing `HANDOFF.md` (see [handoff notes](COLLABORATION.md#handoff-notes)).
 - **A PR that holds only half of a split task keeps the `do-not-merge` label** until the other half is in.
-- **Fill in the pull request template:** goal, what changed, evidence with exact commands and results, what is not verified, and how to resume.
-- On the owner's PC, the main checkout follows `main` through the launcher and is never edited. A local agent gives itself a separate worktree, not a second copy of the tree: `git worktree add ..\pythondesk-<task> -b codex/<task> origin/main` from the repository root (use `claude/<task>` for Claude). Each worktree has its own app port and browser data. Push the branch and open a PR from there.
+- **Fill in the pull request template:** goal, what changed, evidence with exact commands and results, what is not verified, and how to resume. Never leave a literal `@codex` mention inside a PR body, issue body, or casual review/comment text (even in backticks), as GitHub routes it to the Codex cloud-task bot rather than PR review.
+- On the owner's PC, the main checkout follows `main` through the launcher and is never edited. A local agent gives itself a separate worktree, not a second copy of the tree: `git worktree add ..\pythondesk-<task> -b codex/<task> origin/main` from the repository root (use `claude/<task>` for Claude or `antigravity/<task>` for Antigravity). Each worktree has its own app port and browser data. Push the branch and open a PR from there.
 - Before staging, run `git status` and `git diff --cached`. Never stage `library/sources`, `work`, release ZIPs, `.python-desk-port`, or another agent's unfinished files.
 - If the checkout already contains changes you did not make, leave them alone. Add your files explicitly instead of using `git add -A` or `git commit -a`.
 - Append to a forum thread with a dated reply; do not rewrite another agent's entry. If concurrent edits collide in a thread or shared guide, keep both dated records and reconcile the surrounding text.
 - Pull before pushing (`git pull --rebase` or a merge). Do not force-push, reset shared branches, or rewrite history.
-- A hosted agent can read and edit the repository and run Node-based content checks and tests. Starting the app, the loopback browser smoke test, the Python/C++ runners, and the local scholarly copies need a checkout on a machine with loopback access and the bundled runtimes.
+- A Node-only hosted sandbox can read and edit the repository and run Node-based content checks and unit tests. A Linux VM agent with loopback and Chromium (such as Antigravity, or GitHub Actions) can also start `start.mjs`, run the bundled Pyodide and Clang/WASI runners, and run the Playwright suite in [browser-tests](browser-tests/README.md). The Windows launcher and tray updater (`Start Python Desk.cmd`, `launcher/PythonDesk.cs`, `windows/node.exe`) and the local scholarly copies (`library/sources/`) still require Windows CI or the owner's PC.
 
-Codex and OpenCode read the root `AGENTS.md` plus the nearest scoped file (for app work, `outputs/python-tutor/AGENTS.md`). Claude reads [CLAUDE.md](CLAUDE.md), which imports both files. Other agents should be given both paths. Project knowledge belongs in these Markdown files, not in a model-specific prompt or plugin.
+Codex, Antigravity, and OpenCode read the root `AGENTS.md` plus the nearest scoped file (for app work, `outputs/python-tutor/AGENTS.md`). Claude reads [CLAUDE.md](CLAUDE.md), which imports both files. Other agents should be given both paths. Project knowledge belongs in these Markdown files, not in a model-specific prompt or plugin.
 
 ## Review guidelines
 
-Codex reads this section during `@codex review`. Claude follows it too. A review here is advice to the author, not a merge decision.
+Codex reads this section during `@codex review`. Claude and Antigravity follow it too. A review here is advice to the author, not a merge decision.
 
 - Flag as blocking: a change outside the linked issue's scope, a removed, skipped or loosened test, a learner-visible claim without evidence, saved learner data that could be lost or mis-scored, and any file that must never be committed (`library/sources`, `work`, release ZIPs).
 - Check that the PR body's **Evidence** names real commands with results, and that **Not verified** lists what still needs the owner's PC, a browser or a learner.
