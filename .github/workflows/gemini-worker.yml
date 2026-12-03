@@ -12,9 +12,11 @@
 #
 # Owner setup (once): secrets GEMINI_API_KEY (already used by the responder) and
 # AGENT_PUSH_TOKEN, a fine-grained token for this repository only with Contents,
-# Pull requests, Issues and Workflows set to read and write. The token is needed
-# because pushes and PRs made with the default GITHUB_TOKEN don't start the
-# required PR checks, and it can't change files under .github/workflows.
+# Pull requests and Issues set to read and write (no Workflows permission). The token
+# is needed because pushes and PRs made with the default GITHUB_TOKEN don't start
+# the required PR checks. Changes to .github/workflows/ or .github/actions/ are never
+# pushed: a workflow on a PR branch runs with the secrets before review, so their
+# diff goes to Claude in the handoff comment instead.
 # Optional repository variable GEMINI_WORKER_MODEL overrides the model.
 name: Gemini worker
 
@@ -66,7 +68,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}" > /tmp/issue.json
-          gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments?per_page=100" > /tmp/comments.json
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments?per_page=100" | jq 'add // []' > /tmp/comments.json
           mkdir -p .gemini /tmp/out
           ISSUE_JSON_FILE=/tmp/issue.json COMMENTS_JSON_FILE=/tmp/comments.json \
             node .github/scripts/gemini-worker.mjs brief > .gemini/brief.md
@@ -147,7 +149,8 @@ jobs:
           # --no-renames lists both sides of a move, so a protected file can't be renamed away.
           git diff --cached --no-renames --name-only -z > /tmp/out/files.z
           tr '\0' '\n' < /tmp/out/files.z > /tmp/out/files.txt
-          git diff --cached --no-renames --binary > /tmp/out/change.patch
+          git diff --cached --no-renames --binary -- . ':(exclude).github/workflows' ':(exclude).github/actions' > /tmp/out/change.patch
+          git diff --cached --no-renames -- .github/workflows .github/actions > /tmp/out/held.patch
           git diff --cached --stat | tail -1
 
       - name: Keep the patch for the publish job
@@ -246,7 +249,12 @@ jobs:
           # since, the plain (non-force) push below is rejected.
           git fetch -q --depth=1 origin "$(cat /tmp/out/base.txt)"
           git switch -q -c "$BRANCH" FETCH_HEAD
-          git apply --index /tmp/out/change.patch
+          if [ -s /tmp/out/change.patch ]; then git apply --index /tmp/out/change.patch; fi
+          if git diff --cached --quiet; then
+            # Only held-back workflow changes: nothing to push. The handoff goes on the issue.
+            echo "branch=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git commit -q -F - <<EOF
           Gemini worker: issue #${ISSUE_NUMBER}
 
@@ -255,8 +263,16 @@ jobs:
           git push origin "HEAD:refs/heads/$BRANCH"
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
 
+      - name: Hand back on the issue when only workflow changes came back
+        if: steps.owner.outputs.held == 'true' && steps.push.outputs.branch == ''
+        run: |
+          BRANCH= HELD_PATCH_FILE=/tmp/out/held.patch node /tmp/trusted/gemini-worker.mjs handoff > /tmp/handoff.md
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments" -F body=@/tmp/handoff.md > /dev/null
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels/agent:gemini" > /dev/null || true
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels" -f 'labels[]=agent:claude' > /dev/null
+
       - name: Open the draft PR and hand back to Claude
-        if: steps.owner.outputs.held == 'true'
+        if: steps.owner.outputs.held == 'true' && steps.push.outputs.branch != ''
         env:
           BRANCH: ${{ steps.push.outputs.branch }}
         run: |
@@ -274,7 +290,7 @@ jobs:
             WHAT="Opened"
           fi
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" -f 'labels[]=needs-review' > /dev/null
-          BRANCH="$BRANCH" node /tmp/trusted/gemini-worker.mjs handoff > /tmp/handoff.md
+          BRANCH="$BRANCH" HELD_PATCH_FILE=/tmp/out/held.patch node /tmp/trusted/gemini-worker.mjs handoff > /tmp/handoff.md
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@/tmp/handoff.md > /dev/null
           gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels/agent:gemini" > /dev/null || true
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels" -f 'labels[]=agent:claude' > /dev/null

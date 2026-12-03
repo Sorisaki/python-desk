@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  isHeldBack,
   buildBrief,
   checkPaths,
   handoffComment,
@@ -89,4 +90,19 @@ test('handoffComment starts with the canonical handoff and carries the sweep foo
   const comment = handoffComment({ number: 71, branch: 'gemini/issue-71', runUrl: 'u' })
   assert.ok(comment.startsWith('**Handoff → Claude**'))
   assert.match(comment, /<!-- handoff to=claude issue=71 state=returned -->/)
+})
+
+test('workflow and action changes are held back and returned as a fenced diff', () => {
+  assert.equal(isHeldBack('.github/workflows/checks.yml'), true)
+  assert.equal(isHeldBack('.github/actions/setup/action.yml'), true)
+  assert.equal(isHeldBack('.github/scripts/agent-board.mjs'), false)
+  const held = 'diff --git a/.github/workflows/x.yml\n+  run: echo ```hi``` @codex\n'
+  const comment = handoffComment({ number: 70, branch: 'gemini/issue-70', runUrl: 'u', heldBack: held })
+  assert.match(comment, /Workflow changes held back/)
+  assert.match(comment, /^````diff$/m)
+  assert.doesNotMatch(comment, /@codex/)
+  assert.ok(comment.trimEnd().endsWith('<!-- handoff to=claude issue=70 state=returned -->'))
+  const none = handoffComment({ number: 70, branch: '', runUrl: 'u', heldBack: held })
+  assert.match(none, /Nothing was pushed/)
+  assert.doesNotMatch(handoffComment({ number: 70, branch: 'b', runUrl: 'u' }), /held back/)
 })

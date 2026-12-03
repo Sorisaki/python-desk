@@ -24,6 +24,12 @@ const FORBIDDEN = [
   { test: p => p === '.github/workflows/gemini-worker.yml' || p === '.github/scripts/gemini-worker.mjs', why: 'the worker may not rewrite its own guard' }
 ]
 
+// Workflow and composite-action files run on the PR branch with the repository's
+// secrets before anyone reviews them, so the worker never pushes them. Their diff
+// goes to Claude in the handoff comment instead (see heldBack in handoffComment).
+export const HELD_BACK = ['.github/workflows/', '.github/actions/']
+export const isHeldBack = p => HELD_BACK.some(prefix => String(p).startsWith(prefix))
+
 export function checkPaths(files) {
   // Names come from `git diff --name-only -z`: NUL-separated and never quoted,
   // so a non-ASCII name like library/sources/café.pdf is checked as written.
@@ -99,16 +105,31 @@ export function prBody({ number, summary, files, runUrl, model }) {
   ].join('\n')
 }
 
-export function handoffComment({ number, branch, runUrl }) {
-  return [
+export function handoffComment({ number, branch, runUrl, heldBack = '' }) {
+  const lines = [
     '**Handoff → Claude**',
     '',
-    '- Issue: #' + number + ' · Branch: `' + branch + '`.',
-    "- The Gemini worker's report and changed files are in the PR body. Run: " + runUrl,
-    '- Claude: review against the issue scope, then fix, hand back, or ask Jordan.',
-    '',
-    '<!-- handoff to=claude issue=' + number + ' state=returned -->'
-  ].join('\n')
+    branch
+      ? '- Issue: #' + number + ' · Branch: `' + branch + '`.'
+      : '- Issue: #' + number + '. Nothing was pushed: every change Gemini made is in the held-back diff below.',
+    "- The Gemini worker's report and changed files are in the PR body, or in the run when there is no PR. Run: " + runUrl,
+    '- Claude: review against the issue scope, then fix, hand back, or ask Jordan.'
+  ]
+  const held = String(heldBack ?? '')
+  if (held.trim()) {
+    const longest = Math.max(2, ...(held.match(/`+/g) ?? []).map(run => run.length))
+    const fence = '`'.repeat(longest + 1)
+    lines.push(
+      '',
+      '**Workflow changes held back.** Gemini also changed files under `.github/workflows/` or `.github/actions/`. They are not on the branch, because a workflow on a PR branch runs with the repository secrets before review. Claude: read this diff line by line and, if it is right, commit it to the branch yourself.',
+      '',
+      fence + 'diff',
+      truncate(held.replace(/@(codex|claude|gemini)\b/gi, 'at-$1'), 40000),
+      fence
+    )
+  }
+  lines.push('', '<!-- handoff to=claude issue=' + number + ' state=returned -->')
+  return lines.join('\n')
 }
 
 function writeOutput(file, pairs) {
@@ -147,7 +168,12 @@ export function main(argv, env = process.env) {
     return 0
   }
   if (mode === 'handoff') {
-    process.stdout.write(handoffComment({ number: env.ISSUE_NUMBER, branch: env.BRANCH, runUrl: env.RUN_URL ?? '' }) + '\n')
+    process.stdout.write(handoffComment({
+      number: env.ISSUE_NUMBER,
+      branch: env.BRANCH ?? '',
+      runUrl: env.RUN_URL ?? '',
+      heldBack: readIf(env.HELD_PATCH_FILE)
+    }) + '\n')
     return 0
   }
   console.error('Usage: node .github/scripts/gemini-worker.mjs <brief | check-paths <file> | pr-body | handoff>')
