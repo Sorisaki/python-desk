@@ -157,6 +157,17 @@ export function main(argv, env = process.env) {
     if (result.ok) console.log('Paths allowed: ' + result.files.join(', '))
     return 0
   }
+  if (mode === 'check-applied') {
+    // Hard gate in the publish job: the names come from the index after the patch
+    // is applied there, not from the work job's own list, which model-run code
+    // could have rewritten. Held-back paths must not be in the commit either.
+    const names = readIf(arg).split('\0')
+    const result = checkPaths(names)
+    const held = result.files.filter(isHeldBack)
+    for (const line of result.refused) console.log('Refused: ' + line)
+    for (const file of held) console.log('Refused: ' + file + ' (workflow files are never pushed)')
+    return result.ok && held.length === 0 ? 0 : 1
+  }
   if (mode === 'pr-body') {
     process.stdout.write(prBody({
       number: env.ISSUE_NUMBER,
@@ -176,7 +187,7 @@ export function main(argv, env = process.env) {
     }) + '\n')
     return 0
   }
-  console.error('Usage: node .github/scripts/gemini-worker.mjs <brief | check-paths <file> | pr-body | handoff>')
+  console.error('Usage: node .github/scripts/gemini-worker.mjs <brief | check-paths <file> | check-applied <file> | pr-body | handoff>')
   return 2
 }
 

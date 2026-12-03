@@ -106,3 +106,22 @@ test('workflow and action changes are held back and returned as a fenced diff', 
   assert.match(none, /Nothing was pushed/)
   assert.doesNotMatch(handoffComment({ number: 70, branch: 'b', runUrl: 'u' }), /held back/)
 })
+
+test('check-applied fails on forbidden or held-back paths in the real index list', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const { tmpdir } = await import('node:os')
+  const { main } = await import('../../../.github/scripts/gemini-worker.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'gemini-applied-'))
+  const write = (name, text) => { const f = join(dir, name); writeFileSync(f, text); return f }
+  const log = console.log
+  console.log = () => {}
+  try {
+    assert.equal(main(['check-applied', write('ok.z', 'README.md\0.github/scripts/x.mjs\0')]), 0)
+    assert.equal(main(['check-applied', write('src.z', 'README.md\0library/sources/café.pdf\0')]), 1)
+    assert.equal(main(['check-applied', write('wf.z', 'README.md\0.github/workflows/checks.yml\0')]), 1)
+    assert.equal(main(['check-applied', write('empty.z', '')]), 1)
+  } finally {
+    console.log = log
+  }
+})

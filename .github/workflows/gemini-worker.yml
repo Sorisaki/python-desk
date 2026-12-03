@@ -275,6 +275,9 @@ jobs:
             echo "branch=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # Re-check what will actually be committed, from this job's own index.
+          git diff --cached --no-renames --name-only -z > /tmp/applied.z
+          node /tmp/trusted/gemini-worker.mjs check-applied /tmp/applied.z
           git commit -q -F - <<EOF
           Gemini worker: issue #${ISSUE_NUMBER}
 
@@ -310,6 +313,10 @@ jobs:
             WHAT="Opened"
           fi
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" -f 'labels[]=needs-review' > /dev/null
+          if [ -s /tmp/out/held.patch ]; then
+            # Part of the task waits in the handoff comment, so the PR can't merge yet.
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" -f 'labels[]=do-not-merge' > /dev/null
+          fi
           BRANCH="$BRANCH" HELD_PATCH_FILE=/tmp/out/held.patch node /tmp/trusted/gemini-worker.mjs handoff > /tmp/handoff.md
           gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@/tmp/handoff.md > /dev/null
           gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels/agent:gemini" > /dev/null || true
