@@ -1,8 +1,11 @@
-# Publishes a tested Windows release after every green merge to main, so the
-# Python Desk launcher (outputs/python-tutor/launcher) always finds the current
-# version. Each release gets the next patch tag (v0.1.0, v0.1.1, ...). Pushing
-# a v* tag by hand still works; pull requests that touch this file or the
-# launcher build and smoke-test without publishing.
+# Publishes a tested Windows release after a green merge to main when at least
+# one packaged app file changed since the latest vX.Y.Z tag (see
+# .github/scripts/release-gate.mjs), so the Python Desk launcher
+# (outputs/python-tutor/launcher) always finds the current version without
+# cutting empty releases on docs or tooling merges. Each release gets the next
+# patch tag (v0.1.0, v0.1.1, ...). Pushing a v* tag by hand still works; pull
+# requests that touch this file, the gate script or the launcher build and
+# smoke-test without publishing.
 name: Windows release
 
 on:
@@ -13,7 +16,7 @@ on:
   push:
     tags: ['v*']
   pull_request:
-    paths: ['.github/workflows/release.yml', 'outputs/python-tutor/launcher/**']
+    paths: ['.github/workflows/release.yml', '.github/scripts/release-gate.mjs', 'outputs/python-tutor/launcher/**']
   workflow_dispatch:
 
 permissions:
@@ -31,45 +34,30 @@ jobs:
     outputs:
       sha: ${{ steps.pick.outputs.sha }}
       tag: ${{ steps.pick.outputs.tag }}
+      should_build: ${{ steps.pick.outputs.should_build }}
+      decision: ${{ steps.pick.outputs.decision }}
+      dry_run_decision: ${{ steps.pick.outputs.dry_run_decision }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - id: pick
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          if [ "$EVENT" = workflow_run ]; then
-            sha="$RUN_SHA"
-            tags=$(gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[] | .name + " " + .commit.sha')
-            if echo "$tags" | grep -q " $sha\$"; then
-              echo "$sha is already released; nothing to publish."
-              tag=''
-            else
-              latest=$(echo "$tags" | awk '{print $1}' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
-              if [ -z "$latest" ]; then tag=v0.1.0
-              else
-                IFS=. read -r major minor patch <<< "${latest#v}"; tag="v$major.$minor.$((patch + 1))"
-                # Checks runs can finish out of order: only a commit after the last release may be released.
-                released=$(echo "$tags" | awk -v t="$latest" '$1 == t {print $2}')
-                status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$released...$sha" --jq .status)
-                if [ "$status" != ahead ]; then
-                  echo "$sha is $status relative to $latest; a newer release already covers it."
-                  tag=''
-                fi
-              fi
-            fi
-          elif [ "$EVENT" = push ]; then
-            sha="$GITHUB_SHA"; tag="$GITHUB_REF_NAME"
-          else
-            sha="$GITHUB_SHA"; tag=''
-          fi
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Commit $sha, tag ${tag:-none (build only)}" >> "$GITHUB_STEP_SUMMARY"
+          HEAD_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: node .github/scripts/release-gate.mjs --github-action
 
   build:
     name: Build and smoke-test Windows ZIP and launcher
     needs: version
+    if: needs.version.outputs.should_build == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
