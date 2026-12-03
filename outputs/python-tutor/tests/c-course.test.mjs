@@ -1,15 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { executeC, executeCpp } from '../runtime/cpp/engine.mjs'
-import { cBank, cChapter, cCourse, cSkill } from '../public/c-course.mjs'
+import { cChapter, cCourse, cPointerChapter, cPointerSkill, cSkill, cTrack } from '../public/c-course.mjs'
+import { memoryTrace, memoryTypes, cFigures } from '../public/c-figures.mjs'
+import { lessonFigures } from '../public/study-figures.mjs'
 import { tracks } from '../public/tracks.mjs'
 import { lessonNotes } from '../public/lesson-notes.mjs'
 import { atlasGraph, roadmapCourses } from '../public/roadmap-graph.mjs'
 import { lessonAudit } from '../tools/lesson-audit.mjs'
 import { liveCoverage } from '../tools/prerequisite-coverage.mjs'
 
-const blocks = Object.fromEntries(cChapter.blocks.map(block => [block.id, block]))
-const codeTasks = [...cBank.filter(task => task.tests), ...cCourse.quizzes.flatMap(quiz => quiz.items).filter(item => item.kind === 'code')]
+const chapters = [cChapter, cPointerChapter]
+const allBlocks = chapters.flatMap(chapter => chapter.blocks)
+const blocks = Object.fromEntries(allBlocks.map(block => [block.id, block]))
+const codeTasks = [...cTrack.bank.filter(task => task.tests), ...cCourse.quizzes.flatMap(quiz => quiz.items).filter(item => item.kind === 'code')]
 const passes = result => result.results?.every(row => row.ok)
 
 test('the engine compiles C as C17 and keeps C++ as the default', async () => {
@@ -27,23 +31,25 @@ test('the engine compiles C as C17 and keeps C++ as the default', async () => {
 test('the C track is a live course on the roadmap, with notes and the C bar', () => {
   assert.equal(tracks.c.language, 'C')
   assert.equal(tracks.c.course, cCourse)
-  assert.deepEqual(tracks.c.skills.map(skill => skill.id), [cSkill.id])
+  assert.deepEqual(tracks.c.skills.map(skill => skill.id), [cSkill.id, cPointerSkill.id])
+  assert.deepEqual(cPointerSkill.requires, [cSkill.id])
+  assert.deepEqual(cCourse.units[0].members, [cSkill.id, cPointerSkill.id])
   const descriptor = roadmapCourses().find(course => course.id === 'c')
   assert.equal(descriptor.path, '/c')
   assert.equal(descriptor.prefix, 'python-desk.c.v1.')
   const node = atlasGraph(roadmapCourses()).byId.get('c')
   assert.equal(node.kind, 'course')
   assert.doesNotMatch(node.description, /Explore the units/)
-  for (const block of cChapter.blocks) assert.ok(lessonNotes[block.id]?.key && lessonNotes[block.id].pitfall, block.id)
+  for (const block of allBlocks) assert.ok(lessonNotes[block.id]?.key && lessonNotes[block.id].pitfall, block.id)
   const rows = lessonAudit().lessons.filter(row => row.scope === 'c')
-  assert.equal(rows.length, 4)
+  assert.equal(rows.length, 8)
   for (const row of rows) assert.deepEqual(row.missing, [], row.id)
   const area = liveCoverage().areas.find(entry => entry.id === 'c')
   assert.ok(area.live && area.ready)
 })
 
 test('every lesson example compiles as C without warnings and prints its observed output', async () => {
-  for (const block of cChapter.blocks) {
+  for (const block of allBlocks) {
     const result = await executeC(block.example.code)
     assert.equal(result.error, '', block.id)
     assert.equal(result.output.trim(), block.example.observed, block.id)
@@ -52,7 +58,7 @@ test('every lesson example compiles as C without warnings and prints its observe
 })
 
 test('every C exercise accepts its solution and refuses its starter', async () => {
-  assert.equal(codeTasks.length, 9)
+  assert.equal(codeTasks.length, 17)
   for (const task of codeTasks) {
     assert.ok(passes(await executeC(task.solution, task.tests, task.execution)), task.id + ' solution')
     assert.ok(!passes(await executeC(task.starter, task.tests, task.execution)), task.id + ' starter')
@@ -73,6 +79,14 @@ test('C exercises refuse the mistakes their hints warn about', async () => {
     ['q-c-first-index', 'for (size_t i = 1; i < n; i++) {\n    if (values[i] == target) return i;\n}\nreturn n;', 'search starts at 1'],
     ['c-printf-average', 'printf("%f\\n", (a + b) / 2.0);', '%f prints six decimals'],
     ['c-bounds-rotate', 'int first = values[0];\nfor (size_t i = 0; i < n - 1; i++) values[i] = values[i + 1];\nvalues[n - 1] = first;', 'n − 1 with n = 0'],
+    ['c-pointer-clamp', 'if (*value < lo) value = &lo;\nelse if (*value > hi) value = &hi;', 'assigns the pointer, not through it'],
+    ['c-pointer-min-max', '*lo = 0;\n*hi = 0;\nfor (size_t i = 0; i < n; i++) {\n    if (values[i] < *lo) *lo = values[i];\n    if (values[i] > *hi) *hi = values[i];\n}', 'results start at 0'],
+    ['c-pointer-split-minutes', '*hours = total / 60;\n*minutes = total % 60;\nreturn total >= 0;', 'writes before refusing'],
+    ['c-pointer-find', 'for (const int *p = begin; p < end; p++) {\n    if (*p == target) return p;\n}\nreturn NULL;', 'NULL instead of end'],
+    ['c-pointer-reverse', 'while (begin < end) {\n    int t = *begin;\n    *begin = *(end - 1);\n    *(end - 1) = t;\n    begin++;\n}', 'end never moves'],
+    ['c-lifetime-copy', 'return (int *)values;', 'returns the original, not a copy'],
+    ['c-lifetime-totals', 'if (n == 0) return NULL;\nint *totals = malloc(n * sizeof *totals);\nif (totals == NULL) return NULL;\nfor (size_t i = 0; i < n; i++) totals[i] = values[i];\nreturn totals;', 'no running sum'],
+    ['q-c-count-between', 'size_t count = 0;\nfor (const int *p = begin; p < end; p++) {\n    if (*p > lo && *p < hi) count++;\n}\nreturn count;', 'exclusive bounds'],
   ]
   for (const [id, body, name] of mistakes) {
     const answer = swap(id, body)
@@ -113,14 +127,69 @@ test('trace tables and answers agree with independent calculations', () => {
   }
   assert.equal(2 ** 32 - 1, 4294967295)
   // Quiz answers.
-  const quiz = Object.fromEntries(cChapter.quiz.items.map(item => [item.id, item]))
+  const quiz = Object.fromEntries(chapters.flatMap(chapter => chapter.quiz.items).map(item => [item.id, item]))
   assert.equal(quiz['q-c-int-division'].solution, String(Math.trunc(7 / 2) * 2))
   assert.equal(quiz['q-c-uint8-down'].solution, String(((3 - 5) % 256 + 256) % 256))
   assert.equal(quiz['q-c-array-bytes'].solution, String(6 * 8))
-  // Every block is measured by the chapter quiz, and every checkpoint explains each wrong option.
-  for (const block of cChapter.blocks) {
-    assert.ok(cChapter.quiz.items.some(item => item.objective === block.id), block.id)
+  assert.equal(quiz['q-c-deref-after'].solution, String(4 * 3 + 1))
+  assert.equal(quiz['q-c-pointer-distance'].solution, String(7 - 2))
+  // Every block is measured by its chapter quiz, and every checkpoint explains each wrong option.
+  for (const chapter of chapters) for (const block of chapter.blocks) {
+    assert.ok(chapter.quiz.items.some(item => item.objective === block.id), block.id)
     const { options, correct, mistakes } = block.checkpoint
     for (let i = 0; i < options.length; i++) if (i !== correct) assert.ok(mistakes[i], block.id + ' option ' + i)
   }
+})
+
+test('chapter 2 trace tables agree with a model of the memory they describe', () => {
+  // Pointer to count: every write through p or q lands in count, and both keep pointing to it.
+  let count = 5
+  const address = blocks['c-pointer-address'].teaching.rows
+  assert.deepEqual(address[0], ['int *p = &count;', String(count), 'count', '—', String(count)])
+  count = count + 1
+  assert.deepEqual(address[1].slice(1, 3), [String(count), 'count'])
+  assert.deepEqual(address[2].slice(1, 4), [String(count), 'count', 'count'])
+  count = 10
+  assert.deepEqual(address[3], ['*q = 10;', '10', 'count', 'count', '10'])
+  // Copies versus addresses, and an out-parameter call that refuses without writing.
+  const params = blocks['c-pointer-params'].teaching.rows
+  assert.match(params[0][2], /^x = 1, y = 2$/)
+  assert.match(params[1][2], /^x = 2, y = 1$/)
+  assert.ok(params[2][1].includes('17 / 5 = ' + Math.trunc(17 / 5)) && params[2][1].includes('17 % 5 = ' + 17 % 5))
+  assert.equal(params[3][2], 'returns 0; boxes = ' + Math.trunc(17 / 5) + ', left = ' + 17 % 5)
+  // Walking data with a pointer: distance in elements, bytes for 4-byte ints, value and running total.
+  const data = [3, 1, 4, 1, 5]
+  let total = 0
+  const walk = blocks['c-pointer-arithmetic'].teaching.rows
+  data.forEach((value, i) => {
+    total += value
+    assert.deepEqual(walk[i], [String(i), String(4 * i), String(value), String(total)])
+  })
+  assert.deepEqual(walk[5].slice(0, 2), [data.length + ' (end)', String(4 * data.length)])
+  assert.equal(blocks['c-pointer-arithmetic'].example.observed.split('\n')[0], String(total))
+  // The checkpoint: double *p = v + 1, then p + 2, in 8-byte elements.
+  const check = blocks['c-pointer-arithmetic'].checkpoint
+  assert.equal(check.options[check.correct], String((1 + 2) * 8))
+  // Squares made on the heap.
+  assert.equal(blocks['c-lifetime'].teaching.rows[0][2], [0, 1, 2, 3].map(i => i * i).join(' ') + ', owned by main')
+})
+
+test('the memory figure places data + i at i × sizeof bytes and names the one-past-the-end slot', () => {
+  for (let type = 0; type < memoryTypes.length; type++) {
+    const { size } = memoryTypes[type]
+    // Step a byte address one element at a time, independently of the trace's multiplication.
+    let address = 0x1000 - size
+    for (let i = -1; i <= 5; i++) {
+      const t = memoryTrace(type, i)
+      assert.equal(t.address, address, type + ' ' + i)
+      assert.equal(t.status, i < 0 || i > 4 ? 'outside' : i === 4 ? 'end' : 'element')
+      const { result } = cFigures.memory.draw({ type, i })
+      assert.ok(result.includes('0x' + address.toString(16).padStart(4, '0')), result)
+      if (t.status === 'element') assert.ok(result.endsWith('data[' + i + '] = ' + memoryTypes[type].values[i] + '.'), result)
+      address += size
+    }
+  }
+  assert.match(cFigures.memory.draw({ type: 2, i: 3 }).result, /^data \+ 3 is 3 × 8 = 24 bytes past data, at address 0x1018\. \*\(data \+ 3\) is data\[3\] = 3\.75\./)
+  assert.match(cFigures.memory.draw({ type: 0, i: 4 }).result, /one past the end/)
+  for (const id of ['c-arrays', 'c-bounds', 'c-pointer-arithmetic']) assert.match(lessonFigures(id), /data-study-figure="memory"/)
 })

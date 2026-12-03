@@ -32,7 +32,7 @@ const appFiles = new Map([
   ['/runner-client.mjs', 'public/runner-client.mjs'],
   ['/learn.mjs', 'public/learn.mjs'], ...['lesson-notes', 'lesson-notes-python', 'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-c'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']), ['/learn-model.mjs', 'public/learn-model.mjs'],
   ['/curriculum.mjs', 'public/curriculum.mjs'], ['/course.mjs', 'public/course.mjs'],
-  ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'], ['/c-course.mjs', 'public/c-course.mjs'],
+  ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'], ['/c-course.mjs', 'public/c-course.mjs'], ['/c-figures.mjs', 'public/c-figures.mjs'],
   ...['studio-defs', 'extensions', 'bridges', 'tracks', 'python-practical', 'cpp-practical', 'cpp-bridge-tallies', 'python-combine', 'python-study',
     'python-textbook', 'python-textbook-data', 'python-textbook-fundamentals', 'python-textbook-programs', 'python-textbook-records',
     'python-algorithms', 'python-structures', 'python-streams', 'python-cs-defs', 'python-textbook-cs', 'python-textbook-streams',
