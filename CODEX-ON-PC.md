@@ -55,7 +55,7 @@ N tools\codex-plugin.mjs challenge --dir ..\pythondesk-<task> --profile review -
 N tools\codex-plugin.mjs stop --dir ..\pythondesk-<task>
 ```
 
-- Run it in a worktree, as for the dispatcher. A brief still ends with "No GitHub writes. Report in your final message only."
+- Run it in a worktree on the PR's branch, made after `git fetch`, as for the dispatcher. The launcher's checkout can lag `origin/main` by many commits (26 on 2026-12-03), so the wrapper may not exist there. A brief still ends with "No GitHub writes. Report in your final message only."
 - The plugin keeps a shared Codex runtime running for the folder, which holds the worktree open. Run `stop --dir <worktree>` before `git worktree remove`. It keeps finished jobs, so `result` and `ask --resume` still work if the worktree stays.
 - `status` shows run times but no token counts. Read Codex usage on the ChatGPT plan's usage page.
 - One-time install, by the owner in a terminal on the PC: `claude plugin marketplace add openai/codex-plugin-cc`, then `claude plugin install codex@openai-codex`. A Remote Control session can't do it (see [What works today](COLLABORATION.md#what-works-today-and-the-workarounds)). Then `N tools\codex-plugin.mjs setup` should report node, codex and auth as ready.
