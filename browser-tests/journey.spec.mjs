@@ -90,6 +90,10 @@ test('legacy atlas and results addresses keep their destinations, Escape closes 
     await expect(page.locator('.atlas-inspector')).toHaveCount(1)
     await expect(page.locator('#atlas-selected')).toContainText('Algorithms')
   }
+  for (const mode of ['map', 'index']) {
+    await page.goto('/#roadmap/' + mode + '/unlocks')
+    await expect(page.locator('#roadmap-unlocks')).toBeFocused()
+  }
   await page.goto('/cpp#progress')
   await expect(page).toHaveTitle(/^Results and evidence · C\+\+/)
   await page.goto('/#today')
@@ -107,4 +111,22 @@ test('legacy atlas and results addresses keep their destinations, Escape closes 
   await page.setViewportSize({ width: 844, height: 390 })
   await expect(page.locator('.journey-route-wide')).toBeVisible()
   await expect(page.locator('.journey-route-vertical')).toBeHidden()
+})
+
+test('a first quiz score in one Maths strand is not counted in another', async ({ page }) => {
+  await page.goto('/math#today')
+  await page.evaluate(async () => {
+    const { tracks } = await import('/tracks.mjs')
+    const descriptor = Object.values(tracks).find(track => track.course?.units?.some(unit => unit.id === 'math-unit-linear'))
+    const course = descriptor.course
+    const unit = course.units.find(unit => unit.id === 'math-unit-linear')
+    const quiz = unit.quiz ?? unit.members.map(id => course.findChapter(id)).find(chapter => chapter?.quiz).quiz
+    localStorage.setItem('python-desk.math.v1.learn.results', JSON.stringify([{ id: 'r1', quiz: quiz.id, version: quiz.version, kind: 'first', score: 3, total: 4, at: new Date().toISOString() }]))
+  })
+  await page.goto('/math#roadmap/calculus')
+  await page.reload()
+  await expect(page.locator('.journey-tally dd').nth(3)).toHaveText('0')
+  await page.goto('/math#roadmap/linear')
+  await page.reload()
+  await expect(page.locator('.journey-tally dd').nth(3)).toHaveText('1')
 })

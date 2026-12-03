@@ -200,7 +200,9 @@ export function createRoadmap({ main, heading, escape, storage }) {
       (stops.length ? routeMap(stops, { current: stopHere, selected: stops === stations ? selected : null, href: stopHref, escape, unitWord: stopWord }) +
         routeMap(stops, { current: stopHere, selected: stops === stations ? selected : null, href: stopHref, escape, unitWord: stopWord, vertical: true }) : '') + detail + '</section>'
     const log = logbookEntries(view, checkpoints, store.results())
-    const firstScores = store.results().filter(result => result.kind === 'first').length
+    // Maths strands share one store, so count only first scores on this course's own quizzes.
+    const quizKeys = new Set(view.evidence.flatMap(row => [row.unit.quiz, ...row.chapters.map(({ chapter }) => chapter.quiz)]).filter(Boolean).map(contentKey))
+    const firstScores = store.results().filter(result => result.kind === 'first' && quizKeys.has(contentKey({ id: result.quiz, version: result.version }))).length
     const logbook = '<section class="journey-card journey-logbook" aria-labelledby="journey-log-title"><p class="journey-kicker">Logbook</p>' +
       '<h2 id="journey-log-title">What you’ve shown</h2><dl class="journey-tally">' +
       [[correct, 'verified correct'], [tried, 'checkpoints tried'], [completed, unitWord + 's complete'], [firstScores, 'first quiz scores']]
@@ -243,7 +245,9 @@ export function createRoadmap({ main, heading, escape, storage }) {
       return view
     }
     // A bare #roadmap opens the Journey for the course being studied; #roadmap/<course>[/<unit>] opens that course's Journey.
-    const current = courseView(key || fallback) ?? (!key ? courseView(courses[0].id) : undefined)
+    // The atlas once held application readiness at #roadmap/map/unlocks and #roadmap/index/unlocks; those now open Bridges on Journey.
+    const legacyUnlocks = (key === 'map' || key === 'index') && detail === 'unlocks'
+    const current = courseView(legacyUnlocks || !key ? fallback : key) ?? (!key || legacyUnlocks ? courseView(courses[0].id) : undefined)
     if (!current) return atlas.render({ mode: key === 'index' || (key === 'system' && detail === 'algorithms') ? key : 'map', key: detail,
       fallback, located, courses, courseView })
     const stations = journeyStations(current.evidence)
