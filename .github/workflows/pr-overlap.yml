@@ -10,6 +10,11 @@ permissions:
   contents: read
   pull-requests: read
 
+# Opening a PR with labels fires several events at once; keep only the latest run.
+concurrency:
+  group: pr-overlap-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   overlap:
     name: Overlap with other open PRs

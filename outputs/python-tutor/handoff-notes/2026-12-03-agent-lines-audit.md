@@ -1,0 +1,4 @@
+- **Goal** — Make the agent communication lines cheaper and accurate after a parallel Claude and Antigravity audit (issue #65).
+- **In place** — CLAUDE.md imports only AGENTS.md and says when to read COLLABORATION.md. Codex-on-the-PC detail moved to CODEX-ON-PC.md. COLLABORATION.md states the real responder, Merge gate, Codex cloud ("Unknown repository", fix parked) and Remote Control plugin limits, and keeps `needs-review` for "waiting on Claude". Merge gate and PR overlap keep only the latest run per PR. The responders' hop-limit notice needs a secret to post.
+- **Evidence** — `node agent-forum/forum.mjs --check` passed; workflow YAML parses; CI on the PR.
+- **Resume with** — Jordan's choices on #65: responders (leave off or remove), a free board Action plus a handoff-notes fold, and CI sharding plus release gating.

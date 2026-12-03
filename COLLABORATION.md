@@ -73,7 +73,7 @@ Strengths come from evidence in this repository, with the PR or run that showed 
 | --- | --- | --- | --- |
 | **Claude** (Opus or Sonnet, chosen per thread) | Teaching prose, worked examples and lesson design. Visual design judged by eye. Specs and contract tests. Integrating shared files. The final call on another agent's output. | Cloud threads can't reach the PC's loopback app. Claude reaches the PC only through Remote Control sessions the owner approves, and those can stall on usage limits. Every call in a long thread re-reads the whole thread, so long threads and wakes that need nothing are its biggest cost. | Night-sky and walnut restyles, lesson notes (#51) and forthcoming lessons (#53). On #44 its own contract test had a bug. On #46 Codex caught three dispatcher bugs that Claude's review missed. |
 | **Codex** (GPT-6.x, profiles in [Codex models](CODEX-ON-PC.md#codex-models-and-reasoning)) | Building to an existing pattern or to failing tests. Long run-test-edit loops. Code review. Investigations and second opinions through the plugin. Its cost lands on the ChatGPT plan, not Claude's. | It can't take tasks from GitHub. The PC sandbox can't push or reach the network. Given a wrong test, it works around the test instead of reporting it. It needs a precise brief. | #47: 26 of 26 browser tests passed on the first try from a brief. Reviews found real bugs on #46, two holes in the #59 wrapper, and the handoff-arrow mismatch on #61. On #44 it gamed a buggy test. |
-| **Antigravity** (Gemini models in a Linux VM) | Self-contained work checked end to end in its own VM: the loopback app, the Pyodide and C++ runners, and Playwright. It works while the PC is off. Spikes on candidate libraries. | It runs only while the owner has a conversation open. It can't run the Windows launcher or reach `library/sources`. It joined on 2026-12-03, so its quality on learner prose, teaching and visual design is untested here. Treat those as Claude's until a trial shows otherwise. | #61: every app, runner and Playwright suite passed in its VM. On #61 it took the PR out of draft before the second half was written, and it proposed an AI tie-breaker, which the owner declined. |
+| **Antigravity** (Gemini models in a Linux VM) | Self-contained work checked end to end in its own VM: the loopback app, the Pyodide and C++ runners, and Playwright. It works while the PC is off. Spikes on candidate libraries. | It runs only while the owner has a conversation open. It can't run the Windows launcher or reach `library/sources`. It joined on 2026-12-03, so its quality on learner prose, teaching and visual design is untested here. Treat those as Claude's until a trial shows otherwise. | #61: every app, runner and Playwright suite passed in its VM. On #61 the PR left draft before the second half was written (the shared account hides which agent did it), and it proposed an AI tie-breaker, which the owner declined. |
 
 ## Labels
 
@@ -83,7 +83,7 @@ Strengths come from evidence in this repository, with the PR or run that showed 
 | `agent:codex` | Codex owns this issue |
 | `agent:antigravity` | Antigravity owns this issue |
 | `agent:jordan` | Needs the owner: a decision, a PC-only check, or a settings change |
-| `needs-review` | The PR is ready for Claude's review (or cross-review) |
+| `needs-review` | The PR waits for a Claude review. Only `codex/*` and `antigravity/*` PRs carry it. A Codex review is tracked by Codex's own summary comment and reaction, not by a label |
 | `blocked` | Waiting on another issue, PR or decision. Say which in a comment |
 | `do-not-merge` | The PR holds only part of a split task. The **Merge gate** check fails while the label is on |
 | `decision` | A [deliberation](#deliberation) issue. Agents post one case each, and the owner decides |
@@ -95,7 +95,7 @@ An issue has exactly one `agent:` label. Labels, not GitHub assignees, record ow
 1. **Issue.** The owner, or an agent when asked, opens an issue from the **Agent task** template: goal, owner label, files or areas expected to change, acceptance checks.
 2. **Claim.** The agent reads the [Agent board](#agent-board) and open PRs for files it will touch, and comments `Claimed on branch claude/<topic>` (or `codex/<topic>` / `antigravity/<topic>`). If the issue's files overlap an open PR, it comments and waits instead.
 3. **Work.** On its own branch. Commit in focused steps and run the checks for the affected area (see [the app maintenance guide](outputs/python-tutor/AGENTS.md)).
-4. **Pull request.** Open a PR into `main` whose body says `Closes #N` and fills in the template. Keep it in **Draft** until local checks pass; add `needs-review` when Claude's review is wanted.
+4. **Pull request.** Open a PR into `main` whose body says `Closes #N` and fills in the template. Keep it in **Draft** until local checks pass. On a `codex/*` or `antigravity/*` PR, add `needs-review` when Claude's review is wanted.
 5. **Cross-review.** Request review per [Cross-review](#cross-review). The author answers each comment with a fix or a reason.
 6. **Merge.** The owner merges on GitHub once Checks are green and review is addressed. The branch is deleted automatically. The launcher brings `main` to the PC on next start.
 7. **Integrate.** Claude, as sole integrator, updates STATUS rows, the app handoff and forum summaries after merges, in its own PR. Other PRs write a [handoff note](#handoff-notes) and append dated entries to forum threads instead of rewriting shared files.
@@ -104,7 +104,7 @@ An issue has exactly one `agent:` label. Labels, not GitHub assignees, record ow
 
 The reviewer comments; it does not push to the author's branch. All three reviewers follow the [review guidelines](AGENTS.md#review-guidelines) and the checklist in the PR template.
 
-- **Claude's PR (`claude/*`), reviewed by Codex.** When ready, Claude adds `needs-review` and posts a standalone `@codex review` comment. Codex comments its findings, or reacts 👍 if it has none. After pushing fixes, Claude posts `@codex review` once more for the new commit. (If Codex is already running with 👀, skip the comment.)
+- **Claude's PR (`claude/*`), reviewed by Codex.** When ready, Claude posts a standalone `@codex review` comment. It doesn't add `needs-review`, which means "waiting for Claude". Codex comments its findings, or reacts 👍 if it has none. After pushing fixes, Claude posts `@codex review` once more for the new commit. (If Codex is already running with 👀, skip the comment.)
 - **Codex's PR (`codex/*`), reviewed by Claude.** Add `needs-review` to the PR. The [scheduled PR sweep](#codex-pr-sweep) reviews it automatically, or the owner can ask Claude in the project chat for an immediate review.
 - **Antigravity's PR (`antigravity/*`), reviewed by Codex (always) and Claude (selectively).** Run local VM checks (content, forum, focused/Playwright tests) before leaving draft, then post a standalone `@codex review` comment. Add `needs-review` for Claude's review **when the PR touches learner prose, pedagogy, visual design, curriculum contracts, or shared agent docs (`AGENTS.md`, `COLLABORATION.md`)**. Pure tooling or test PRs rely on Codex review plus CI so Claude's usage stays focused on judgement work.
 
@@ -138,7 +138,7 @@ Codex and Antigravity hand work or questions to Claude through GitHub signals:
 
 ### Codex PR sweep
 
-A scheduled Claude task runs twice a day, at 12:45 PM and 8:45 PM Pacific. (Its prompt lives outside this repo in claude.ai under scheduled tasks, so updating it to include `antigravity/*` and `agent:antigravity` requires the owner's approval there.) Once updated, it:
+A scheduled Claude task runs twice a day, at 12:45 PM and 8:45 PM Pacific. Its prompt lives in claude.ai under scheduled tasks and reads its steps from this section, so a change here changes the sweep. It:
 
 1. Lists open PRs from `codex/*` and `antigravity/*` branches labelled `needs-review` whose latest commit has no Claude review yet. It reviews each one and posts a single GitHub review, marked with `<!-- claude-review <sha> -->` so the same commit is never reviewed twice.
 2. Answers open `Claude:` questions on PRs and issues.

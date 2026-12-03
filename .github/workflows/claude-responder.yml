@@ -58,7 +58,7 @@ jobs:
           fi
 
       - name: Post hop-limit escalation notice
-        if: steps.gate.outputs.hop_limit == 'true'
+        if: steps.gate.outputs.hop_limit == 'true' && steps.gate.outputs.has_auth == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
