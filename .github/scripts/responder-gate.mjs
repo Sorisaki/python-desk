@@ -151,13 +151,13 @@ export const GEMINI_INSTRUCTIONS = [
   'Output only the reply body in Markdown.'
 ].join(' ')
 
-export function buildGeminiRequest({ guide = '', context = '' }) {
+export function buildGeminiRequest({ guide = '', context = '', thinkingLevel = 'high' }) {
   return {
     systemInstruction: { parts: [{ text: GEMINI_INSTRUCTIONS }] },
     contents: [{ role: 'user', parts: [{ text: String(guide) + '\n\n' + String(context) }] }],
-    // Gemini 4 thinking tokens share this cap; Google recommends at least 32,768.
-    // Medium thinking is accepted by every Gemini 4 model and suits a short answer.
-    generationConfig: { maxOutputTokens: 32768, thinkingConfig: { thinkingLevel: 'medium' } }
+    // Gemini 4 thinking tokens share this cap, so give it the models' full 65,536.
+    // High is Hydrogen's default and is accepted by every Gemini 4 model.
+    generationConfig: { maxOutputTokens: 65536, thinkingConfig: { thinkingLevel } }
   }
 }
 
@@ -167,12 +167,12 @@ export function extractGeminiText(json) {
   return parts.filter(p => typeof p?.text === 'string' && !p.thought).map(p => p.text).join('').trim()
 }
 
-export async function askGemini({ model, apiKey, guide, context, fetchImpl = fetch, timeoutMs = 120000 }) {
+export async function askGemini({ model, apiKey, guide, context, thinkingLevel = 'high', fetchImpl = fetch, timeoutMs = 300000 }) {
   if (!model || !apiKey) throw new Error('Gemini model and API key are required')
   const res = await fetchImpl(GEMINI_API_BASE + encodeURIComponent(model) + ':generateContent', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify(buildGeminiRequest({ guide, context })),
+    body: JSON.stringify(buildGeminiRequest({ guide, context, thinkingLevel })),
     signal: AbortSignal.timeout(timeoutMs)
   })
   const text = await res.text()
@@ -242,6 +242,7 @@ export function main(argv, env = process.env) {
     return askGemini({
       model: env.GEMINI_MODEL,
       apiKey: env.GEMINI_API_KEY,
+      thinkingLevel: env.GEMINI_THINKING || 'high',
       guide: readAll(env.GUIDE_FILES),
       context: env.CONTEXT_FILE ? readFileSync(env.CONTEXT_FILE, 'utf8') : ''
     }).then(reply => { process.stdout.write(reply + '\n'); return 0 },

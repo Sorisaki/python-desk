@@ -111,9 +111,25 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_THINKING: ${{ vars.GEMINI_THINKING || 'high' }}
           GUIDE_FILES: /tmp/AGENTS.md:/tmp/COLLABORATION.md
           CONTEXT_FILE: .gemini/query-context.txt
-        run: node /tmp/responder-gate.mjs gemini > /tmp/gemini-answer.md
+        run: node /tmp/responder-gate.mjs gemini > /tmp/gemini-answer.md 2> /tmp/gemini-error.txt
+
+      # Say so on the thread when Gemini gives no answer, so a question never
+      # vanishes silently. The API error text never contains the key.
+      - name: Post a notice when Gemini could not answer
+        if: >-
+          failure() &&
+          steps.gemini.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          REASON=$(head -c 400 /tmp/gemini-error.txt | tr '\n' ' ' | sed 's/@/at-/g')
+          printf 'Gemini could not answer this one: %s\n\nAsk again, or ask Claude. [Run log](%s)\n\n---\n_Agent: Gemini (Tier 1 live responder · read-only)_\n<!-- responder-reply -->\n' "$REASON" "$RUN_URL" > /tmp/gemini-failed.md
+          gh issue comment "$ISSUE_NUMBER" --body-file /tmp/gemini-failed.md
 
       - name: Sanitize and post reply comment
         if: >-
