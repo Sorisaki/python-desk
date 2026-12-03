@@ -278,26 +278,6 @@ export function atlasLessonMap({ unit, chapters }, { path, resumeHref }, escape,
 }
 
 // One compact card per course: its progress and a single link to continue, so every course is one step away.
-export function atlasCourseRail(courses, evidence, courseView, selectedId, escape, mode = 'map') {
-  const cards = courses.map(course => {
-    const progress = evidence.get(course.id)
-    const data = courseView(course.id)
-    if (!progress || !data) return ''
-    const [href, label] = data.resumeHref ? [data.resumeHref, 'Resume'] : data.next ?
-      [data.nextHref, data.draftAtNext ? 'Resume checkpoint' : progress.tried ? 'Study next' : 'Start'] : ['#roadmap/' + course.id, 'Review course']
-    const node = { id: course.id, title: course.title }
-    return '<li data-family="' + escape(data.family ?? '') + '" data-rail="' + escape(course.id) + '" data-state="' + progress.status + '">' +
-      '<a class="atlas-rail-name" href="' + mapURL(mode, node.id) + '"' + (selectedId === node.id ? ' aria-current="location"' : '') + '>' +
-      escape(node.title) + '</a><span class="atlas-rail-state">' + (progress.status === 'complete' ? '✓ ' + names.complete : '') + '</span>' +
-      '<svg class="atlas-rail-meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="atlas-rail-track" width="100" height="4" rx="2"/>' +
-      '<rect class="atlas-rail-tried" width="' + arcLength(progress.tried, progress.total) + '" height="4" rx="2"/>' +
-      '<rect class="atlas-rail-correct" width="' + arcLength(progress.correct, progress.total) + '" height="4" rx="2"/></svg>' +
-      '<span class="atlas-rail-count">' + progress.tried + '/' + progress.total + ' tried' + (progress.correct ? ' · <b>' + progress.correct + ' verified</b>' : '') + '</span>' +
-      '<a class="atlas-rail-go" href="' + escape(href) + '" aria-label="' + escape(label + ' ' + node.title) + '">' + escape(label) + '</a></li>'
-  }).join('')
-  return cards ? '<nav class="atlas-rail" aria-label="Your courses"><ul role="list">' + cards + '</ul></nav>' : ''
-}
-
 export function createAtlas({ main, escape }) {
   const camera = {}
   let backdrop = null
@@ -329,7 +309,7 @@ export function createAtlas({ main, escape }) {
     backdrop = null
   }
 
-  function render({ mode: requested, key, fallback, located: requestedLesson, courses, courseView, readiness }) {
+  function render({ mode: requested, key, fallback, located: requestedLesson, courses, courseView }) {
     // The router normally retires the previous view first; releasing it here as well keeps a direct re-render safe.
     dispose()
     const live = camera.live
@@ -351,7 +331,7 @@ export function createAtlas({ main, escape }) {
     const next = course.next
     const positionLabel = course.activeUnit?.title ?? next?.unit.title ?? ''
     const resume = course.resumeHref ? link(course.resumeHref, 'Resume lesson', 'atlas-resume button primary') : next ?
-      link(course.nextHref, 'Start studying', 'atlas-resume') : link('#roadmap/' + current.id, 'Open course progress', 'atlas-resume')
+      link(course.nextHref, 'Start studying', 'atlas-resume') : link('#roadmap/' + current.id, 'Open your Journey', 'atlas-resume')
     const evidence = new Map(graph.nodes.map(node => {
       const data = courseView(node.courseId ?? node.id)
       return [node.id, atlasProgress(data?.evidence ?? [], node, data?.activeUnit?.id)]
@@ -402,7 +382,7 @@ export function createAtlas({ main, escape }) {
 
     main.innerHTML = heading + '<div class="atlas-position"><span class="atlas-position-star" aria-hidden="true">✦</span><div>' +
       '<span class="atlas-kicker">Your study position</span><strong>' + escape(current.title) + (positionLabel ? ' · ' + escape(positionLabel) : '') +
-      '</strong><div class="atlas-position-links">' + resume + link(mapURL('map', current.id), 'Locate on map', 'atlas-locate') + '</div></div></div></header>' +
+      '</strong><div class="atlas-position-links">' + link('#roadmap/' + current.id, '← Journey', 'atlas-journey') + resume + link(mapURL('map', current.id), 'Locate on map', 'atlas-locate') + '</div></div></div></header>' +
       '<div class="atlas-shell"><div class="atlas-toolbar"><nav aria-label="Curriculum roadmap view">' +
       '<a href="' + mapURL('map', explicit && selected.id + (located ? '/' + located : '')) + '"' + (!index ? ' aria-current="page"' : '') + '>Map</a>' +
       '<a href="' + mapURL('index', explicit && selected.id + (located ? '/' + located : '')) + '"' + (index ? ' aria-current="page"' : '') + '>Index</a></nav>' +
@@ -413,7 +393,6 @@ export function createAtlas({ main, escape }) {
       Object.entries(pathways).map(([id, data]) => '<option value="' + id + '">' + escape(data.title) + '</option>').join('') + '</select></label>' +
       '<label><span class="visually-hidden">Filter by availability</span><select id="atlas-availability"><option value="all">All content</option>' +
       '<option value="available">Study now</option><option value="planned">Planned areas</option></select></label></div></div>' +
-      atlasCourseRail(courses, evidence, id => ({ ...courseView(id), family: graph.byId.get(id)?.family }), selected.id, escape, mode) +
       '<div class="atlas-grid"><div class="atlas-landscape">' + overview +
       '<p class="atlas-filter-count" role="status" hidden></p><div class="atlas-key">' + legend +
       (!index ? '<p class="atlas-chart-caption" id="atlas-map-help">Drag to pan · <span class="atlas-mouse-help">Ctrl + scroll to zoom</span><span class="atlas-touch-help">Pinch to zoom</span>' +
@@ -431,11 +410,9 @@ export function createAtlas({ main, escape }) {
         (status.total ? '<progress value="' + status.tried + '" max="' + status.total + '" aria-label="Checkpoints tried for ' + escape(selected.title) + '"></progress>' : '') +
         '<p>' + status.correct + ' verified correct' + (!featured ? ' · ' + status.completed + '/' + status.units + ' units complete' : '') + '</p></div>') +
       (action ? '<div class="atlas-panel-actions">' + lessonMapButton + action + recommendation + '</div>' : '') + details +
-      (['python', ...strands.map(strand => strand.id)].includes(selected.id) ? link(mapURL(mode, 'unlocks'), 'Check application readiness ↓', 'atlas-readiness-link') : '') +
-      '</aside></div>' + lessonMap + '</div>' +
-      '<section class="atlas-applications" aria-labelledby="roadmap-unlocks"><header><p class="atlas-kicker">Cross-course applications</p>' +
-      '<h2 id="roadmap-unlocks" tabindex="-1">Put two subjects to work</h2><p>These optional assessments require a Maths result and independent Python evidence.</p></header>' +
-      '<div>' + readiness + '</div></section>'
+      (['python', ...strands.map(strand => strand.id)].includes(selected.id) ? link('#roadmap/' + selected.id + '/unlocks', 'Check application readiness →', 'atlas-readiness-link') : '') +
+      '</aside></div>' + lessonMap + '</div>'
+
 
     const pathSelect = main.querySelector('#atlas-pathway')
     const availabilitySelect = main.querySelector('#atlas-availability')

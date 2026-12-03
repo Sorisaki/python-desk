@@ -104,4 +104,7 @@ test('sanitizeReply marks Claude replies with the sweep answer marker, and only 
   assert.doesNotMatch(gemini, /claude-answer/)
   const noId = sanitizeReply('Answer', { agent: 'Claude', nextHop: 1, answerFor: 'x' })
   assert.doesNotMatch(noId, /claude-answer/)
+  const empty = sanitizeReply('  ', { agent: 'Claude', nextHop: 1, answerFor: '7371224762' })
+  assert.doesNotMatch(empty, /claude-answer/)
+  assert.match(empty, /No response text was produced/)
 })

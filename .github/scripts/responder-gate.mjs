@@ -122,7 +122,8 @@ export function sanitizeReply(text, { agent, nextHop = 1, answerFor = '' }) {
     .trim()
     .replace(/@(codex|claude|gemini)\b/gi, 'at-$1')
   const body = cleaned || 'No response text was produced. Check the workflow run log for details.'
-  const marker = String(agent).toLowerCase() === 'claude' && /^\d+$/.test(String(answerFor))
+  // No marker on the empty-reply fallback: the question stays open for the sweep.
+  const marker = cleaned && String(agent).toLowerCase() === 'claude' && /^\d+$/.test(String(answerFor))
     ? ['<!-- claude-answer ' + answerFor + ' -->']
     : []
   return [
