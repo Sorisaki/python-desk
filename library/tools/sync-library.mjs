@@ -309,9 +309,15 @@ async function syncTarArchive(r) {
     const extractDir = join(stage, 'out')
     mkdirSync(extractDir, { recursive: true })
     const tarBin = process.platform === 'win32' ? 'tar.exe' : 'tar'
-    execFileSync(tarBin, ['-xf', archivePath, '-C', extractDir], { stdio: 'pipe' })
-    const topDirs = readdirSync(extractDir).filter(name => statSync(join(extractDir, name)).isDirectory())
-    const srcRoot = topDirs.length === 1 ? join(extractDir, topDirs[0]) : extractDir
+    // Extract only the included paths. Unpacking a whole source tree (the Linux
+    // kernel) fails on Windows over symlinks and names that differ only by case.
+    if (includes.some(p => p.includes('*'))) throw new Error(`${r.id}: wildcard include patterns are not supported for tar archives`)
+    const listing = execFileSync(tarBin, ['-tf', archivePath], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 30 }).toString('utf8')
+    const tops = new Set(listing.split(/\r?\n/).filter(Boolean).map(l => l.split('/')[0]))
+    const top = tops.size === 1 ? [...tops][0] : null
+    const members = includes.map(p => top ? `${top}/${p}` : p)
+    execFileSync(tarBin, ['-xf', archivePath, '-C', extractDir, ...members], { stdio: 'pipe' })
+    const srcRoot = top ? join(extractDir, top) : extractDir
 
     rmSync(destDir, { recursive: true, force: true })
     mkdirSync(destDir, { recursive: true })
