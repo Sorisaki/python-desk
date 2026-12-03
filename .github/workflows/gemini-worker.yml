@@ -1,0 +1,235 @@
+# Unattended Gemini worker: Claude hands Gemini a scoped coding task with one
+# action, adding the `agent:gemini` label to an issue. No human relay and no
+# Antigravity session are needed. See COLLABORATION.md#gemini-worker.
+#
+# Job `work` runs Gemini CLI on a fresh checkout of main with read-only GitHub
+# permissions and no write token anywhere in the job. Gemini may read and edit
+# files and run `node`, `git status` and `git diff`. Its edits leave the job only
+# as a patch artifact.
+# Job `publish` never runs model output. It checks the patch's paths, pushes a
+# `gemini/issue-<N>-<run>` branch, opens a draft PR that says `Closes #N`, moves the
+# issue label to `agent:claude`, and posts **Handoff → Claude** on the PR.
+#
+# Owner setup (once): secrets GEMINI_API_KEY (already used by the responder) and
+# AGENT_PUSH_TOKEN, a fine-grained token for this repository only with Contents,
+# Pull requests, Issues and Workflows set to read and write. The token is needed
+# because pushes and PRs made with the default GITHUB_TOKEN don't start the
+# required PR checks, and it can't change files under .github/workflows.
+# Optional repository variable GEMINI_WORKER_MODEL overrides the model.
+name: Gemini worker
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to work on
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: gemini-worker-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+env:
+  ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}
+  GEMINI_MODEL_USED: ${{ vars.GEMINI_WORKER_MODEL || 'gemini-3.8-flash' }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  work:
+    name: Gemini does the task
+    if: >-
+      github.actor == 'Sorisaki' &&
+      (github.event_name == 'workflow_dispatch' || github.event.label.name == 'agent:gemini')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - name: Check out main (no stored credentials)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Write the brief from the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}" > /tmp/issue.json
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments?per_page=100" > /tmp/comments.json
+          mkdir -p .gemini /tmp/out
+          ISSUE_JSON_FILE=/tmp/issue.json COMMENTS_JSON_FILE=/tmp/comments.json \
+            node .github/scripts/gemini-worker.mjs brief > .gemini/brief.md
+          cp .gemini/brief.md /tmp/out/brief.md
+
+      - name: Check the API key
+        id: key
+        env:
+          HAS_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+        run: |
+          echo "ok=$HAS_KEY" >> "$GITHUB_OUTPUT"
+          [ "$HAS_KEY" = "true" ] || echo "GEMINI_API_KEY is not set. Nothing to do."
+
+      - name: Run Gemini CLI
+        id: gemini
+        if: steps.key.outputs.ok == 'true'
+        continue-on-error: true
+        uses: google-github-actions/run-gemini-cli@v0.1.22
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_cli_version: '0.70.0'
+          gemini_model: ${{ env.GEMINI_MODEL_USED }}
+          settings: |-
+            {
+              "model": { "maxSessionTurns": 120 },
+              "tools": {
+                "core": [
+                  "read_file", "read_many_files", "list_directory", "glob", "grep_search",
+                  "write_file", "replace",
+                  "run_shell_command(node)",
+                  "run_shell_command(git status)",
+                  "run_shell_command(git diff)"
+                ]
+              }
+            }
+          prompt: >-
+            You are the Gemini worker for the Sorisaki/python-desk repository, running unattended in GitHub Actions.
+            Your task is in .gemini/brief.md. First read AGENTS.md, then outputs/python-tutor/AGENTS.md when the task touches the app,
+            then every file the brief names. Do exactly the brief's Scope: no other files, nothing under Not in scope.
+            Never remove, skip or loosen a test. Never edit .gemini/, library/sources/, work/ or release ZIPs.
+            Write a handoff note under outputs/python-tutor/handoff-notes/ only if the brief asks for one.
+            You cannot commit, push or reach GitHub; the workflow does that after you stop.
+            Run each command in the brief's Done when section with node and fix failures until they pass, or until you see that
+            passing needs a change outside the scope. In that case stop and say so.
+            Your final message becomes the PR's evidence. Write it in Markdown with three headings:
+            "What I changed" (each file and why), "Commands and results" (each exact command and its last lines of output, pass or fail),
+            and "Unsure about" (anything you guessed, could not run, or think Claude should check).
+            Never write an at-sign before codex, claude or gemini.
+
+      - name: Package the change as a patch
+        id: patch
+        if: always()
+        env:
+          SUMMARY: ${{ steps.gemini.outputs.summary }}
+          GEMINI_ERROR: ${{ steps.gemini.outputs.error }}
+          OUTCOME: ${{ steps.gemini.outcome }}
+        run: |
+          mkdir -p /tmp/out
+          printf '%s\n' "$SUMMARY" > /tmp/out/summary.md
+          printf '%s\n' "$OUTCOME" > /tmp/out/outcome.txt
+          [ -n "$GEMINI_ERROR" ] && printf '%s\n' "$GEMINI_ERROR" | head -c 4000 > /tmp/out/error.txt || true
+          rm -rf .gemini gha-creds-*.json
+          git add -A
+          git diff --cached --name-only > /tmp/out/files.txt
+          git diff --cached --binary > /tmp/out/change.patch
+          git diff --cached --stat | tail -1
+
+      - name: Keep the patch for the publish job
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-worker-${{ github.run_id }}
+          path: /tmp/out
+          retention-days: 14
+
+  publish:
+    name: Open the PR and hand back to Claude
+    needs: work
+    if: always() && needs.work.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    env:
+      GH_TOKEN: ${{ secrets.AGENT_PUSH_TOKEN }}
+    steps:
+      - name: Check the push token
+        env:
+          HAS_TOKEN: ${{ secrets.AGENT_PUSH_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::error::AGENT_PUSH_TOKEN is not set, so the worker can't push or open a PR. See COLLABORATION.md#gemini-worker."
+            exit 1
+          fi
+
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          token: ${{ secrets.AGENT_PUSH_TOKEN }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: gemini-worker-${{ github.run_id }}
+          path: /tmp/out
+
+      - name: Check the changed paths
+        id: paths
+        run: node .github/scripts/gemini-worker.mjs check-paths /tmp/out/files.txt
+
+      - name: Report a run with nothing to publish
+        if: steps.paths.outputs.ok != 'true'
+        run: |
+          {
+            echo "**Gemini worker: nothing published**"
+            echo
+            if [ "${{ steps.paths.outputs.empty }}" = "true" ]; then
+              echo "Gemini changed no files (outcome: $(cat /tmp/out/outcome.txt))."
+            else
+              echo "The patch touched files the worker may never commit, so it was dropped:"
+              node .github/scripts/gemini-worker.mjs check-paths /tmp/out/files.txt | sed -n 's/^Refused: /- /p'
+            fi
+            echo
+            echo "Gemini's last message and any error are in the run: ${RUN_URL}"
+            echo "The issue goes back to Claude."
+            echo
+            echo "<!-- handoff to=claude issue=${ISSUE_NUMBER} state=returned -->"
+          } > /tmp/note.md
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/comments" -F body=@/tmp/note.md > /dev/null
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels/agent:gemini" > /dev/null || true
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels" -f 'labels[]=agent:claude' > /dev/null
+          exit 1
+
+      - name: Commit and push the branch
+        id: push
+        run: |
+          BRANCH="gemini/issue-${ISSUE_NUMBER}-${GITHUB_RUN_NUMBER}"
+          git config user.name "Gemini worker"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git apply --index /tmp/out/change.patch
+          git commit -q -F - <<EOF
+          Gemini worker: issue #${ISSUE_NUMBER}
+
+          Model: ${GEMINI_MODEL_USED}. Run: ${RUN_URL}
+          EOF
+          git push -u origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Open the draft PR and hand back to Claude
+        env:
+          BRANCH: ${{ steps.push.outputs.branch }}
+        run: |
+          TITLE="Gemini worker: $(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}" --jq .title)"
+          SUMMARY_FILE=/tmp/out/summary.md FILES_FILE=/tmp/out/files.txt \
+            node .github/scripts/gemini-worker.mjs pr-body > /tmp/pr.md
+          PR=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" \
+            -f title="$TITLE" -f head="$BRANCH" -f base=main -F draft=true -F body=@/tmp/pr.md --jq .number)
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/labels" -f 'labels[]=needs-review' > /dev/null
+          BRANCH="$BRANCH" node .github/scripts/gemini-worker.mjs handoff > /tmp/handoff.md
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@/tmp/handoff.md > /dev/null
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels/agent:gemini" > /dev/null || true
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/labels" -f 'labels[]=agent:claude' > /dev/null
+          echo "Opened PR #${PR} from ${BRANCH}." | tee -a "$GITHUB_STEP_SUMMARY"

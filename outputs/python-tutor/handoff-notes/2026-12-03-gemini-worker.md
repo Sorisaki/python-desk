@@ -1,0 +1,4 @@
+- **Goal:** Let Claude hand a scoped coding task to a Gemini agent with one action and no human relay (Jordan, 2026-12-03).
+- **In place:** `.github/workflows/gemini-worker.yml` (label `agent:gemini` starts it), `.github/scripts/gemini-worker.mjs` (brief, path guard, PR body, handoff), `outputs/python-tutor/tests/gemini-worker.test.mjs`, the Gemini worker section in COLLABORATION.md, one line in AGENTS.md. Jules was rejected because Google shuts it down on 2026-12-31.
+- **Evidence:** `node --test outputs/python-tutor/tests/gemini-worker.test.mjs` 6/6 pass; forum check passes. No live run yet: `issues` workflows run from `main`, and the `AGENT_PUSH_TOKEN` secret doesn't exist yet.
+- **Resume with:** after merge and the secret, label issue #70 `agent:gemini` (removing `agent:antigravity`), then review the draft PR it opens and record the trial in the three-agent coordination forum thread.

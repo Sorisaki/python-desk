@@ -11,7 +11,7 @@ Checked on 2026-12-03. Update this table when one of these changes.
 | `@codex` task requests on GitHub answer "create an environment for this repo". The Codex cloud environment shows "Unknown repository": the ChatGPT account's GitHub link can't resolve `Sorisaki/python-desk`. (Checked 2026-12-03. There is no team workspace; an earlier note blamed one.) The owner has parked the fix. | Codex can't take tasks or handoffs from a comment. Any non-review body text containing the literal `@codex` string (even inside backticks, seen on #59 and #61) also fires that bot and bounces. | Keep literal `@codex` mentions out of PR/issue bodies and casual prose/reviews. Treat Codex cloud tasks as unavailable. Run Codex tasks through [Codex on the owner's PC](CODEX-ON-PC.md#agents-on-the-owners-pc) until the owner fixes the repository link. |
 | `@codex review` works as a standalone PR comment, whereas leaving draft does not reliably auto-start it (seen on #59 and #61). | Codex reviews `claude/*` and `antigravity/*` PRs reliably when asked in a comment. | Post a standalone `@codex review` comment as described in [Cross-review](#cross-review). |
 | The Codex CLI sandbox on the PC has no network access and can't run `git commit` or `git push`. | Codex can't push its own work from the PC. | Codex edits the worktree and stops. The Claude session driving it checks the scope and the commands, commits, and pushes. |
-| Antigravity's cloud VM has no inbound GitHub webhook to cold-wake a conversation. | Claude or Codex cannot cold-start a full Antigravity VM session from a GitHub comment. | Label the issue `agent:antigravity`. The [Agent board](#agent-board) lists it under **Waiting for a start**, with the line the owner pastes into a new Antigravity conversation. Google advertises scheduled Antigravity agents, but nobody has tried one on this repo. |
+| Antigravity's cloud VM has no inbound GitHub webhook to cold-wake a conversation. | Claude or Codex cannot cold-start a full Antigravity VM session from a GitHub comment. | Label the issue `agent:antigravity`. The [Agent board](#agent-board) lists it under **Waiting for a start**, with the line the owner pastes into a new Antigravity conversation. For a coding task with a clear scope and checks, use the [Gemini worker](#gemini-worker) instead: one label, no session. |
 | Antigravity runs on Linux (Node 22, Chromium), not Windows. | It verifies Pyodide, Clang/WASI, loopback HTTP, and Playwright locally, but cannot run Windows launcher/tray checks or read gitignored `library/sources/`. | Rely on the `Windows launcher` CI job on every PR and the owner's PC for Windows-only or scholarly-library checks. |
 | Every agent pushes and comments as the owner's GitHub account. | GitHub can't request a review from the owner, and approvals don't count. | Reviews are COMMENT reviews. Sign Antigravity comments with `_Agent: Antigravity_` and PR bodies with `**Agent:** Antigravity`; use `needs-review` and the [agent board](#agent-board) to show what's waiting. |
 | Several PRs edit `outputs/python-tutor/HANDOFF.md` at once. | Merge conflicts in the same paragraphs. | PRs write a [handoff note](#handoff-notes) instead. The integrator folds notes into HANDOFF.md. |
@@ -48,7 +48,7 @@ Codex and Antigravity can't be woken by another agent, so a message to either wa
 
 | From ↓ To → | Claude | Codex | Antigravity |
 | --- | --- | --- | --- |
-| **Claude** | Through the project coordinator | Plugin `ask` or `challenge` from a Remote Control session the owner approves (17 s to 2.5 min). The Codex review command on a PR (about 2 min). The dispatcher for file changes. | Only through GitHub. Antigravity reads the handoff or comment when its next session starts. For a quick Gemini view without a session, a `Gemini:` comment gets the [live responder](#live-responders). |
+| **Claude** | Through the project coordinator | Plugin `ask` or `challenge` from a Remote Control session the owner approves (17 s to 2.5 min). The Codex review command on a PR (about 2 min). The dispatcher for file changes. | Only through GitHub. Antigravity reads the handoff or comment when its next session starts. For a quick Gemini view without a session, a `Gemini:` comment gets the [live responder](#live-responders). For a scoped coding task without a session, the `agent:gemini` label starts the [Gemini worker](#gemini-worker) (a draft PR in minutes). |
 | **Codex** | Its final message (dispatcher or plugin), which the driving Claude session relays. Its review comments, which wake a watching Claude thread within a minute. | — | Its review comments on an Antigravity PR, which Antigravity reads while its session is open |
 | **Antigravity** | A `Claude:` comment, which the [live responder](#live-responders) answers in one to two minutes. **Handoff → Claude** on a PR, which a watching Claude thread picks up within a minute, or else the next sweep (12:45 and 20:45 Pacific). | The Codex review command in its own PR comment. It has no task line to Codex. | — |
 | **Owner** | Project chat | The Codex app, or approving a Remote Control session | Opening an Antigravity conversation |
@@ -70,6 +70,22 @@ Two read-only GitHub Actions responders (PR #64) answer a comment that starts wi
 
 The owner turned both on after the #65 audit (2026-12-03): Gemini because it's free to try, and Claude on a one-week trial. **On 2026-12-10, check the Claude plan's usage for these runs** and count the `Claude:` answers they gave. Keep the Claude token only if the answers saved more waiting than they cost. Removing a secret turns a responder off.
 
+### Gemini worker
+
+An unattended Gemini agent in GitHub Actions ([gemini-worker.yml](.github/workflows/gemini-worker.yml)) takes a scoped coding task from Claude with one action: **adding the `agent:gemini` label to the issue.** Nobody needs to open Antigravity or relay anything.
+
+1. **Brief.** The issue is the brief, written like any handoff: Scope, Not in scope, and Done when commands. Before labelling, Claude can add a comment that narrows the ask; the worker reads the owner account's last five comments too.
+2. **Start.** Claude swaps the issue's `agent:` label for `agent:gemini`, so it still has exactly one. Only the owner's account can start it. A `workflow_dispatch` with the issue number runs it again.
+3. **Work.** Gemini CLI runs on a fresh checkout of `main` (model `gemini-3.8-flash`, or the `GEMINI_WORKER_MODEL` repository variable). It can read and edit files and run `node`, `git status` and `git diff`, and nothing else. Its job holds no GitHub write token, and its edits leave the job only as a patch.
+4. **Return.** A second job refuses the patch if it touches `library/sources`, `work`, release ZIPs, `.gemini/` or the worker's own files. Otherwise it pushes `gemini/issue-<N>-<run>`, opens a draft PR with `Closes #N` and `needs-review`, and posts **Handoff → Claude** on it. The issue label moves to `agent:claude`. If Gemini changed nothing or the patch was refused, it says so on the issue and hands back the same way.
+5. **Review.** A Claude thread that labelled the issue sets itself a reminder for about 30 minutes later and reviews the PR from there. Otherwise the sweep picks up the handoff. The PR's checks run as usual, and Claude fixes on the branch, hands back with a new label and a narrowing comment (at most three rounds), or asks Jordan.
+
+Use it for work a test or command can check: scripts, workflows, tests to a written spec, mechanical refactors. Keep learner prose, teaching, visual calls and grading decisions with Claude, as for Antigravity. The worker can't run a browser or the app's Playwright suite itself; the PR's **Browser checks** job does. Each run costs Gemini API quota, not Claude or Codex usage.
+
+Owner setup, once: the `GEMINI_API_KEY` secret (already used by the responder) and an `AGENT_PUSH_TOKEN` secret, a fine-grained token for this repository only with **Contents**, **Pull requests**, **Issues** and **Workflows** set to read and write. The worker needs that token because pushes and PRs made with the built-in token don't start the required PR checks, and the built-in token can't change workflow files. Without it the worker does the work but stops before pushing, and says why in the run.
+
+Jules, Google's issue-label coding agent, was the other candidate. Google turned it read-only on 2026-11-11 and shuts it down on 2026-12-31, so it isn't used here.
+
 ## What each agent is good at
 
 Strengths come from evidence in this repository, with the PR or run that showed them. Where a strength is only claimed and not yet seen here, the table says so. Update a row when a trial or a review shows something new.
@@ -87,6 +103,7 @@ Strengths come from evidence in this repository, with the PR or run that showed 
 | `agent:claude` | Claude owns this issue |
 | `agent:codex` | Codex owns this issue |
 | `agent:antigravity` | Antigravity owns this issue |
+| `agent:gemini` | The [Gemini worker](#gemini-worker) owns this issue. Adding it starts the worker at once |
 | `agent:jordan` | Needs the owner: a decision, a PC-only check, or a settings change |
 | `needs-review` | The PR waits for a Claude review. Only `codex/*` and `antigravity/*` PRs carry it. A Codex review is tracked by Codex's own summary comment and reaction, not by a label |
 | `blocked` | Waiting on another issue, PR or decision. Say which in a comment |
@@ -171,6 +188,7 @@ All three agents can do most work here. Route by what each environment can verif
 | Hard problems: an unexplained failure, a tricky algorithm, a design with trade-offs | Codex owns the investigation or experiment (`deep`), Claude makes the final call | Codex may solve it better, and a first pass on the ChatGPT plan is cheap for Claude through the [plugin](CODEX-ON-PC.md#codex-plugin) |
 | A second opinion before settling a hard call | Codex (plugin `challenge`) | Different model families catch different mistakes in one round |
 | Self-contained cloud features, `browser-tests/` specs, interactive figures needing browser verification when the PC is off | Antigravity | Autonomous cloud VM with `git`, `gh`, Pyodide, Clang/WASI, and Chromium — zero PC Remote Control needed |
+| A scoped task with written acceptance commands (scripts, workflows, tests to a spec) while nobody has an Antigravity session open | [Gemini worker](#gemini-worker) | One label, no relay, runs on the Gemini API key. Untested on real work until the first trial |
 | [Educational toolkit spikes](outputs/python-tutor/AGENTS.md#expand-the-educational-toolkit-ongoing-opportunity) (JSXGraph, D3, SymPy, Manim, HTML mockups) | Antigravity | Isolated VM prototypes with comparative evidence logged in an Agent Forum thread before adopting any dependency |
 | Checks on the owner's PC: Windows launcher/tray, bundled `windows\node.exe`, Edge, local `library/sources/` | Codex CLI on the PC | Cloud agents run Linux and don't hold the gitignored scholarly copies |
 | Review | Codex on `claude/*` and `antigravity/*`; Claude on `codex/*` and judgement-sensitive `antigravity/*` | Two models catch different mistakes while conserving Claude usage for judgement work |
