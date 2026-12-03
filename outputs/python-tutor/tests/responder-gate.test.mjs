@@ -148,3 +148,22 @@ test('askGemini fails loudly on an API error or an empty answer, so nothing is p
   await assert.rejects(askGemini({ model: 'gemini-4-x', apiKey: 'k', guide: '', context: '', fetchImpl: empty }), /no reply text \(finishReason SAFETY\)/)
   assert.equal(extractGeminiText(null), '')
 })
+
+test('askGemini retries a busy or rate-limited model, then gives up with the try count', async () => {
+  const waits = []
+  const sleep = async ms => { waits.push(ms) }
+  let n = 0
+  const busyOnce = async () => (++n === 1)
+    ? new Response(JSON.stringify({ error: { message: 'high demand' } }), { status: 503 })
+    : new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] }), { status: 200 })
+  assert.equal(await askGemini({ model: 'm', apiKey: 'k', guide: '', context: '', fetchImpl: busyOnce, sleep, retryDelaysMs: [5, 10] }), 'ok')
+  assert.deepEqual(waits, [5])
+  let calls = 0
+  const alwaysBusy = async () => { calls++; return new Response(JSON.stringify({ error: { message: 'quota' } }), { status: 429 }) }
+  await assert.rejects(askGemini({ model: 'm', apiKey: 'k', guide: '', context: '', fetchImpl: alwaysBusy, sleep, retryDelaysMs: [5, 10] }), /429 for m \(after 3 tries\): quota/)
+  assert.equal(calls, 3)
+  let notFoundCalls = 0
+  const notFound = async () => { notFoundCalls++; return new Response('{}', { status: 404 }) }
+  await assert.rejects(askGemini({ model: 'm', apiKey: 'k', guide: '', context: '', fetchImpl: notFound, sleep }))
+  assert.equal(notFoundCalls, 1)
+})

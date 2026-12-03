@@ -167,23 +167,34 @@ export function extractGeminiText(json) {
   return parts.filter(p => typeof p?.text === 'string' && !p.thought).map(p => p.text).join('').trim()
 }
 
-export async function askGemini({ model, apiKey, guide, context, thinkingLevel = 'high', fetchImpl = fetch, timeoutMs = 300000 }) {
+// Busy (503) and rate-limited (429) answers are usually brief, so try a few times.
+export const GEMINI_RETRY_DELAYS_MS = [15000, 45000]
+
+export async function askGemini({ model, apiKey, guide, context, thinkingLevel = 'high', fetchImpl = fetch, timeoutMs = 300000, retryDelaysMs = GEMINI_RETRY_DELAYS_MS, sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
   if (!model || !apiKey) throw new Error('Gemini model and API key are required')
-  const res = await fetchImpl(GEMINI_API_BASE + encodeURIComponent(model) + ':generateContent', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify(buildGeminiRequest({ guide, context, thinkingLevel })),
-    signal: AbortSignal.timeout(timeoutMs)
-  })
-  const text = await res.text()
-  let json = null
-  try { json = JSON.parse(text) } catch {}
-  if (!res.ok) {
-    throw new Error('Gemini API ' + res.status + ' for ' + model + ': ' + (json?.error?.message ?? text.slice(0, 500)))
+  const body = JSON.stringify(buildGeminiRequest({ guide, context, thinkingLevel }))
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetchImpl(GEMINI_API_BASE + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body,
+      signal: AbortSignal.timeout(timeoutMs)
+    })
+    const text = await res.text()
+    let json = null
+    try { json = JSON.parse(text) } catch {}
+    if (!res.ok) {
+      if ((res.status === 503 || res.status === 429) && attempt < retryDelaysMs.length) {
+        await sleep(retryDelaysMs[attempt])
+        continue
+      }
+      const tries = attempt > 0 ? ' (after ' + (attempt + 1) + ' tries)' : ''
+      throw new Error('Gemini API ' + res.status + ' for ' + model + tries + ': ' + (json?.error?.message ?? text.slice(0, 500)))
+    }
+    const reply = extractGeminiText(json)
+    if (!reply) throw new Error('Gemini API returned no reply text (finishReason ' + (json?.candidates?.[0]?.finishReason ?? 'none') + ')')
+    return reply
   }
-  const reply = extractGeminiText(json)
-  if (!reply) throw new Error('Gemini API returned no reply text (finishReason ' + (json?.candidates?.[0]?.finishReason ?? 'none') + ')')
-  return reply
 }
 
 function writeOutput(file, pairs) {
