@@ -10,6 +10,11 @@ on:
 
 permissions: {}
 
+# Opening a PR with labels fires several events at once; keep only the latest run.
+concurrency:
+  group: merge-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   gate:
     name: Merge gate

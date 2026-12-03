@@ -3,7 +3,8 @@
 Claude follows the same rules as every other agent here. They live in one place so the agents never disagree:
 
 @AGENTS.md
-@COLLABORATION.md
+
+Read [COLLABORATION.md](COLLABORATION.md) before you claim an issue, open or review a pull request, hand work to Codex or Antigravity, or answer a `Claude:` question. It is not imported here because most threads write lessons and never need it, and an import would load all of it into every call. Read [CODEX-ON-PC.md](CODEX-ON-PC.md) before you dispatch Codex on the owner's PC.
 
 For work in the app, also read `outputs/python-tutor/AGENTS.md` and `outputs/python-tutor/HANDOFF.md`.
 
