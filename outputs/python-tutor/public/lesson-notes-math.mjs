@@ -128,5 +128,10 @@ export const mathNotes = {
     key: 'n bits hold 2ⁿ patterns, so fixed-width arithmetic is arithmetic **modulo 2ⁿ**. Two’s complement reads a pattern with leading bit 1 as its unsigned value minus 2ⁿ.',
     terms: [['bit', 'a binary digit, 0 or 1'], ['byte', '8 bits, holding 0 to 255 unsigned or −128 to 127 signed'], ['two’s complement', 'the signed reading in which −x is stored as the pattern of 2ⁿ − x'], ['overflow', 'a result outside the range, which keeps only its low n bits']],
     pitfall: 'Expecting the machine to stop or report an error at the top of the range. Fixed-width values wrap around silently, and Python hides this because its own integers never overflow.'
+  },
+  'math-bitwise': {
+    key: 'Bitwise operators apply a truth table to **each bit position** on its own. A mask marks positions: `| mask` sets them, `& ~mask` clears them, `^ mask` flips them and `& mask` tests them. `<< k` and `>> k` multiply and divide by 2ᵏ.',
+    terms: [['mask', 'a number chosen for where its 1s are'], ['flag', 'one bit that records a yes-or-no setting'], ['exclusive or', '^, which is 1 where two bits differ'], ['field', 'a run of neighbouring bits that holds a small number']],
+    pitfall: 'Writing `x & mask == 0` in C. Python reads it as `(x & mask) == 0`, but in C `==` binds tighter than `&`, so it means `x & (mask == 0)`. Put the parentheses in yourself in both languages.'
   }
 }

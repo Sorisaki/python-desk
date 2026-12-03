@@ -380,3 +380,34 @@ test('the bit-pattern figure agrees with a counter that steps and wraps one at a
   assert.match(figure.draw({ width: 2, x: 9, add: 0 }).result, /9 does not fit in 2 bits/)
   assert.match(lessonFigures('math-binary-representation'), /data-study-figure="bits"/)
 })
+
+test('the bitwise figure agrees with column-by-column truth tables and repeated doubling', async () => {
+  const { bitwiseTrace, mathFigures: catalog } = await import('../public/math-figures.mjs')
+  const bitsOf = n => Array.from({ length: 4 }, (_, i) => Math.floor(n / 2 ** (3 - i)) % 2)
+  const valueOf = bits => bits.reduce((total, bit) => total * 2 + bit, 0)
+  const rules = [(p, q) => p * q, (p, q) => Math.max(p, q), (p, q) => (p + q) % 2, (p, q) => p * (1 - q)]
+  for (let a = 0; a < 16; a++) {
+    for (let b = 0; b < 16; b++) {
+      rules.forEach((rule, op) => {
+        const want = valueOf(bitsOf(a).map((bit, i) => rule(bit, bitsOf(b)[i])))
+        const t = bitwiseTrace(op, a, b)
+        assert.equal(t.result, want, op + ' ' + a + ' ' + b)
+        assert.equal(t.changed, bitsOf(a).filter((bit, i) => bit !== bitsOf(want)[i]).length)
+      })
+      // Shifts: double or halve b times, one step at a time, dropping what leaves four bits.
+      let left = a, right = a, fell = 0
+      for (let i = 0; i < b; i++) { left = left * 2; if (right % 2) fell += 2 ** i; right = (right - right % 2) / 2 }
+      assert.equal(bitwiseTrace(4, a, b).result, left % 16)
+      assert.equal(bitwiseTrace(4, a, b).lost, Math.floor(left / 16))
+      assert.equal(bitwiseTrace(5, a, b).result, right)
+      assert.equal(bitwiseTrace(5, a, b).lost, fell)
+    }
+  }
+  const figure = catalog.bitwise
+  assert.deepEqual(figure.places, { lesson: ['math-bitwise'], parts: ['bit-truth-tables'] })
+  assert.deepEqual(controlList(figure).map(c => c.key), ['op', 'a', 'b'])
+  assert.match(figure.draw({ op: 0, a: 12, b: 10 }).result, /^1100 & 1010 = 1000 = 8\./)
+  assert.match(figure.draw({ op: 4, a: 12, b: 1 }).result, /bits worth 16 fell off the top, so only 8 = 24 mod 16 is kept/)
+  assert.match(figure.draw({ op: 5, a: 13, b: 2 }).result, /13 \/\/ 4 = 3\. The low bits, worth 1, fell off the bottom/)
+  assert.match(lessonFigures('math-bitwise'), /data-study-figure="bitwise"/)
+})
