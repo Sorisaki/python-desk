@@ -52,6 +52,9 @@ jobs:
     permissions:
       contents: read
       issues: read
+    # Set before Gemini runs, so nothing Gemini does can change it (unlike files in /tmp/out).
+    outputs:
+      base: ${{ steps.resume.outputs.base }}
     steps:
       - name: Check out main (no stored credentials)
         uses: actions/checkout@v4
@@ -76,6 +79,7 @@ jobs:
           cp .gemini/brief.md /tmp/out/brief.md
 
       - name: Resume the task branch from an earlier round
+        id: resume
         run: |
           # One branch per task (AGENTS.md): a later round builds on the first
           # round and on Claude's fixes. The public repo needs no credentials to fetch.
@@ -85,7 +89,7 @@ jobs:
             git checkout -q --detach FETCH_HEAD
             echo "Resuming $BRANCH at $(git rev-parse --short HEAD)."
           fi
-          git rev-parse HEAD > /tmp/out/base.txt
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Check the API key
         id: key
@@ -261,13 +265,27 @@ jobs:
       - name: Commit and push the branch
         id: push
         if: steps.owner.outputs.held == 'true'
+        env:
+          BASE_SHA: ${{ needs.work.outputs.base }}
         run: |
           BRANCH="gemini/issue-${ISSUE_NUMBER}"
           git config user.name "Gemini worker"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Apply on the exact commit Gemini started from. If the branch moved
           # since, the plain (non-force) push below is rejected.
-          git fetch -q --depth=1 origin "$(cat /tmp/out/base.txt)"
+          # The base comes from a job output set before Gemini ran. Check it again
+          # against the repository: it must be the task branch's head, or a commit
+          # on main (main may have moved on while Gemini worked).
+          BASE="$BASE_SHA"
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Bad base commit."; exit 1; }
+          TASK_HEAD=$(git ls-remote --heads origin "$BRANCH" | cut -f1)
+          if [ -n "$TASK_HEAD" ]; then
+            [ "$BASE" = "$TASK_HEAD" ] || { echo "::error::$BRANCH moved while Gemini worked; run again."; exit 1; }
+          else
+            STATUS=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE}...main" --jq .status)
+            case "$STATUS" in ahead|identical) ;; *) echo "::error::Base $BASE is not on main ($STATUS)."; exit 1 ;; esac
+          fi
+          git fetch -q --depth=1 origin "$BASE"
           git switch -q -c "$BRANCH" FETCH_HEAD
           if [ -s /tmp/out/change.patch ]; then git apply --index /tmp/out/change.patch; fi
           if git diff --cached --quiet; then
