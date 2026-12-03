@@ -66,7 +66,7 @@ export function checkArgv(command, cwd, node) {
 }
 
 // Listing WindowsApps needs rights a normal user lacks (EPERM), so ask PowerShell where the Codex app lives.
-function findCodex() {
+export function findCodex() {
   const root = 'C:\\Program Files\\WindowsApps'
   let apps = []
   try { apps = readdirSync(root).filter(d => d.startsWith('OpenAI.Codex_')).sort().reverse().map(d => join(root, d)) } catch {}
