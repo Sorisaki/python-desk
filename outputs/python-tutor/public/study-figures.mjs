@@ -3,6 +3,7 @@
 // lesson and textbook renderers ask for the figures of a block or part instead of naming them.
 import { number, pair, path, line, label, dot, svg, figureMarkup, bindFigure, controlList } from './figure-kit.mjs'
 import { mathFigures } from './math-figures.mjs'
+import { cFigures } from './c-figures.mjs'
 
 export function crateTrace(visits, reset) {
   let total = 0
@@ -108,7 +109,8 @@ const figures = {
     controls:[slider('time','Elapsed time (s)',0,5,0,0.5), choice('model','Between samples',['Connect with a straight line','Hold the earlier velocity'])],
     draw:s => cart(s.time, s.model), key:'Dots are measured velocities. The dashed line marks the selected time. Shaded area below zero moves the cart left; area above zero moves it right.',
     places:{ lesson:['math-signed-accumulation'], parts:['choose-an-interpolation', 'physics-samples'] } },
-  ...mathFigures
+  ...mathFigures,
+  ...cFigures
 }
 
 export const figureCatalog = figures
