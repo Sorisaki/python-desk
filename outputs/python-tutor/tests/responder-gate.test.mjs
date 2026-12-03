@@ -5,13 +5,18 @@ import { join } from 'node:path'
 import test from 'node:test'
 import {
   ALLOWED_ACTORS,
+  HOP_RESET_MARKER,
   MAX_HOPS,
   REPLY_MARKER,
   buildContext,
   checkTrigger,
+  computeThreadHop,
   extractClaudeReply,
+  needsCollaborationGuide,
   sanitizeReply,
+  selectGuideFiles,
   askGemini,
+  askGeminiDetailed,
   buildGeminiRequest,
   extractGeminiText,
   GEMINI_API_BASE
@@ -167,3 +172,116 @@ test('askGemini retries a busy or rate-limited model, then gives up with the try
   await assert.rejects(askGemini({ model: 'm', apiKey: 'k', guide: '', context: '', fetchImpl: notFound, sleep }))
   assert.equal(notFoundCalls, 1)
 })
+
+test('computeThreadHop enforces the 2-hop cap from thread history and resets on non-query comments or stale gaps', () => {
+  const now = Date.parse('2026-12-03T19:00:00Z')
+  const recent = '2026-12-03T18:55:00Z'
+  const old = '2026-12-03T08:00:00Z'
+  const exchange = [
+    { id: 1, created_at: recent, body: 'Claude: first question' },
+    { id: 2, created_at: recent, body: 'Answer 1\n' + REPLY_MARKER + '\n<!-- query-hop 1/2 -->' },
+    { id: 3, created_at: recent, body: 'Gemini: second question' },
+    { id: 4, created_at: recent, body: 'Answer 2\n' + REPLY_MARKER + '\n<!-- query-hop 2/2 -->' },
+    { id: 5, created_at: recent, body: 'Claude: third question' }
+  ]
+  assert.equal(computeThreadHop(exchange.slice(0, 3), { triggerCommentId: 3, nowMs: now }), 1)
+  const hop2 = checkTrigger({ target: 'gemini', actor: 'Sorisaki', body: 'Gemini: second question', comments: exchange.slice(0, 3), triggerCommentId: 3, nowMs: now })
+  assert.equal(hop2.ok, true)
+  assert.equal(hop2.nextHop, 2)
+
+  const hop3 = checkTrigger({ target: 'claude', actor: 'Sorisaki', body: 'Claude: third question', comments: exchange, triggerCommentId: 5, nowMs: now })
+  assert.equal(hop3.ok, false)
+  assert.equal(hop3.hopLimitReached, true)
+  assert.equal(hop3.currentHop, 2)
+
+  // A failure notice without query-hop neither burns nor resets the hop count.
+  const afterFailure = [
+    { id: 1, created_at: recent, body: 'Gemini: first question' },
+    { id: 2, created_at: recent, body: 'Gemini could not answer: 503\n' + REPLY_MARKER },
+    { id: 3, created_at: recent, body: 'Gemini: retry question' }
+  ]
+  assert.equal(computeThreadHop(afterFailure, { triggerCommentId: 3, nowMs: now }), 0)
+
+  // A substantive non-query comment or explicit reset-hops starts a fresh exchange.
+  const afterHuman = [...exchange, { id: 6, created_at: recent, body: 'Pushed commit abc1234 with the fix.' }, { id: 7, created_at: recent, body: 'Claude: fresh question' }]
+  assert.equal(computeThreadHop(afterHuman, { triggerCommentId: 7, nowMs: now }), 0)
+
+  const afterReset = [...exchange, { id: 6, created_at: recent, body: 'Claude: retry ' + HOP_RESET_MARKER }, { id: 7, created_at: recent, body: 'Claude: after reset' }]
+  assert.equal(computeThreadHop(afterReset, { triggerCommentId: 7, nowMs: now }), 0)
+
+  // An exchange older than 6 hours resets automatically.
+  const stale = [{ id: 1, created_at: old, body: 'Old answer\n' + REPLY_MARKER + '\n<!-- query-hop 2/2 -->' }]
+  assert.equal(computeThreadHop(stale, { nowMs: now }), 0)
+})
+
+test('buildContext deduplicates the triggering comment when triggerCommentId is provided', () => {
+  const comments = [
+    { id: 10, user: { login: 'Sorisaki' }, created_at: '2026-12-03T18:00:00Z', body: 'Earlier note' },
+    { id: 11, user: { login: 'Sorisaki' }, created_at: '2026-12-03T18:01:00Z', body: 'Gemini: Unique query text' }
+  ]
+  const ctx = buildContext({ number: 77, title: 'Decision', body: 'Body', comments, triggerComment: 'Gemini: Unique query text', triggerCommentId: 11 })
+  assert.equal(ctx.split('Unique query text').length - 1, 1)
+  assert.ok(ctx.includes('Earlier note'))
+})
+
+test('selectGuideFiles includes COLLABORATION.md only when coordination topics appear', () => {
+  assert.equal(needsCollaborationGuide('Check audio pitch stop behavior on physics-motion.mjs'), false)
+  assert.equal(needsCollaborationGuide('Which file defines the live responder trigger prefixes?'), true)
+  assert.deepEqual(
+    selectGuideFiles({ required: ['/tmp/AGENTS.md'], optional: ['/tmp/COLLABORATION.md'], context: 'Physics audio figure question' }),
+    ['/tmp/AGENTS.md']
+  )
+  assert.deepEqual(
+    selectGuideFiles({ required: ['/tmp/AGENTS.md'], optional: ['/tmp/COLLABORATION.md'], context: 'Question about handoff and sweep rules' }),
+    ['/tmp/AGENTS.md', '/tmp/COLLABORATION.md']
+  )
+  assert.deepEqual(
+    selectGuideFiles({ required: ['/tmp/AGENTS.md'], optional: ['/tmp/COLLABORATION.md'], context: 'Ordinary question', includeAll: true }),
+    ['/tmp/AGENTS.md', '/tmp/COLLABORATION.md']
+  )
+})
+
+test('askGeminiDetailed captures usageMetadata, modelVersion, Retry-After waits, and error telemetry', async () => {
+  const waits = []
+  const retries = []
+  let n = 0
+  const fetchImpl = async () => {
+    n++
+    if (n === 1) {
+      return new Response(JSON.stringify({ error: { message: 'busy' } }), { status: 503, headers: { 'retry-after': '7' } })
+    }
+    return new Response(JSON.stringify({
+      modelVersion: 'gemini-4-hydrogen-001',
+      candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'thinking...', thought: true }, { text: 'Answer' }] } }],
+      usageMetadata: { promptTokenCount: 1200, candidatesTokenCount: 80, thoughtsTokenCount: 450, totalTokenCount: 1730 }
+    }), { status: 200 })
+  }
+  const { reply, telemetry } = await askGeminiDetailed({
+    model: 'gemini-4-hydrogen',
+    apiKey: 'k',
+    guide: 'G',
+    context: 'C',
+    thinkingLevel: 'high',
+    fetchImpl,
+    sleep: async ms => { waits.push(ms) },
+    onRetry: info => { retries.push(info) },
+    retryDelaysMs: [15000, 45000]
+  })
+  assert.equal(reply, 'Answer')
+  assert.deepEqual(waits, [7000])
+  assert.equal(retries.length, 1)
+  assert.equal(telemetry.model_version, 'gemini-4-hydrogen-001')
+  assert.equal(telemetry.attempts, 2)
+  assert.deepEqual(telemetry.retry_statuses, [503, 200])
+  assert.equal(telemetry.finish_reason, 'STOP')
+  assert.equal(telemetry.tokens.input, 1200)
+  assert.equal(telemetry.tokens.thoughts, 450)
+  assert.equal(telemetry.tokens.total, 1730)
+
+  const emptyResp = async () => new Response(JSON.stringify({ candidates: [{ finishReason: 'MAX_TOKENS' }], usageMetadata: { thoughtsTokenCount: 65536 } }), { status: 200 })
+  await assert.rejects(
+    askGeminiDetailed({ model: 'm', apiKey: 'k', fetchImpl: emptyResp }),
+    err => err.telemetry?.error_code === 'empty_reply' && err.telemetry?.finish_reason === 'MAX_TOKENS' && err.telemetry?.tokens?.thoughts === 65536
+  )
+})
+

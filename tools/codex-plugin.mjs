@@ -17,14 +17,14 @@ import { spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, delimiter, dirname, join, resolve } from 'node:path'
-import { findCodex, ledgerRow, openLedger } from './codex-dispatch.mjs'
+import { findCodex, detectIssueNumber, ledgerRow, openLedger } from './codex-dispatch.mjs'
 
 // Option name → takes a value. Each command accepts only its own options.
-const options = { dir: true, base: true, profile: true, focus: true, brief: true, prompt: true, job: true, resume: false }
+const options = { dir: true, base: true, profile: true, focus: true, brief: true, prompt: true, job: true, issue: true, resume: false }
 const allowed = {
   setup: [], status: ['dir'], result: ['dir', 'job'], stop: ['dir'],
-  review: ['dir', 'base', 'profile'], challenge: ['dir', 'base', 'profile', 'focus'],
-  ask: ['dir', 'profile', 'brief', 'prompt', 'resume']
+  review: ['dir', 'base', 'profile', 'issue'], challenge: ['dir', 'base', 'profile', 'focus', 'issue'],
+  ask: ['dir', 'profile', 'brief', 'prompt', 'resume', 'issue']
 }
 
 export function parseArgs(argv) {
@@ -44,10 +44,15 @@ export function parseArgs(argv) {
 }
 
 // model and model_reasoning_effort from a two-line profile file. Reviews take a model but no effort.
-export function profileFlags(toml, command) {
-  const read = key => toml.match(new RegExp('^\\s*' + key + '\\s*=\\s*"([^"]+)"', 'm'))?.[1]
+export function parseProfile(toml) {
+  const read = key => toml.match(new RegExp('^\\s*' + key + '\\s*=\\s*"([^"]+)"', 'm'))?.[1] ?? ''
   const model = read('model'), effort = read('model_reasoning_effort')
   if (!model) throw new Error('profile has no model line')
+  return { model, effort }
+}
+
+export function profileFlags(toml, command) {
+  const { model, effort } = parseProfile(toml)
   return ['--model', model, ...(effort && command === 'ask' ? ['--effort', effort] : [])]
 }
 
@@ -89,7 +94,9 @@ export function main(argv) {
   const opts = parseArgs(argv), started = Date.now()
   opts.dir = resolve(opts.dir ?? '.')
   if (opts.brief) opts.brief = resolve(opts.brief)
-  const profile = opts.profile ? profileFlags(readFileSync(join(homedir(), '.codex', opts.profile + '.config.toml'), 'utf8'), opts.command) : []
+  const profileToml = opts.profile ? readFileSync(join(homedir(), '.codex', opts.profile + '.config.toml'), 'utf8') : ''
+  const profileMeta = profileToml ? parseProfile(profileToml) : { model: 'default', effort: '' }
+  const profile = profileToml ? profileFlags(profileToml, opts.command) : []
   const plugin = findPlugin(), codex = findCodex()
   const env = withPath({ ...process.env, CLAUDE_PLUGIN_ROOT: plugin }, [dirname(process.execPath), dirname(codex)])
   // Without a session id the plugin's SessionEnd hook stops the runtime but keeps finished jobs for result and --resume.
@@ -104,11 +111,23 @@ export function main(argv) {
     const common = git('rev-parse', '--path-format=absolute', '--git-common-dir')
     if (common) {
       const ledger = join(dirname(dirname(common)), 'codex-runs.csv'), seconds = Math.round((Date.now() - started) / 1000)
-      // Reviews pass no effort, so the model's own default applies.
-      const effort = profile.includes('--effort') ? profile[profile.indexOf('--effort') + 1] : 'default'
+      // Reviews pass no effort, so the model's own default applies; record the profile's nominal effort for audit visibility.
+      const effort = profile.includes('--effort')
+        ? profile[profile.indexOf('--effort') + 1]
+        : (profileMeta.effort ? 'default (profile:' + profileMeta.effort + ')' : 'default')
+      const briefText = opts.brief && existsSync(opts.brief) ? readFileSync(opts.brief, 'utf8') : ''
+      const issue = detectIssueNumber(opts.issue, opts.brief ?? '', briefText || opts.focus || opts.prompt || '')
+      const commitSha = git('rev-parse', '--short', 'HEAD')
+      const commandName = 'plugin-' + opts.command + (opts.resume ? '-resume' : '')
+      const promptRef = opts.brief
+        ? basename(opts.brief)
+        : String(opts.focus ?? opts.prompt ?? '').replace(/\s+/g, ' ').trim().slice(0, 60)
       openLedger(ledger)
-      appendFileSync(ledger, ledgerRow([new Date().toISOString(), git('rev-parse', '--abbrev-ref', 'HEAD'), opts.profile ?? 'default',
-        profile[1] ?? 'default', 'not shown', seconds, '', seconds, 'plugin ' + opts.command + ', exit ' + status, '', '', effort]))
+      appendFileSync(ledger, ledgerRow([
+        new Date().toISOString(), git('rev-parse', '--abbrev-ref', 'HEAD'), opts.profile ?? 'default',
+        profileMeta.model, 'not shown', seconds, '', seconds, 'plugin ' + opts.command + ', exit ' + status,
+        '', '', effort, issue, commitSha, commandName, status, status === 0 ? '' : 'plugin', '', promptRef
+      ]))
     }
   }
   return status

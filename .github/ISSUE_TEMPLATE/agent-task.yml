@@ -6,11 +6,12 @@ body:
     id: owner
     attributes:
       label: Owner
-      description: Also add the matching label (agent:claude, agent:codex, agent:antigravity, or agent:jordan).
+      description: Also add the matching label (agent:claude, agent:codex, agent:antigravity, agent:gemini, or agent:jordan).
       options:
         - Claude
         - Codex
         - Antigravity
+        - Gemini worker
         - Jordan
     validations:
       required: true
