@@ -92,9 +92,10 @@ test('C exercises refuse the mistakes their hints warn about', async () => {
     ['c-string-copy-bounded', 'size_t n = 0;\nwhile (src[n] != \'\\0\') n++;\nsize_t keep = n < size ? n : size;\nfor (size_t i = 0; i < keep; i++) dst[i] = src[i];\nif (keep < size) dst[keep] = \'\\0\';\nreturn n;', 'no room kept for the terminator'],
     ['c-string-copy-bounded', 'size_t n = 0;\nwhile (src[n] != \'\\0\') n++;\nsize_t keep = n < size - 1 ? n : size - 1;\nfor (size_t i = 0; i < keep; i++) dst[i] = src[i];\ndst[keep] = \'\\0\';\nreturn keep;', 'returns what was written'],
     ['c-string-same', 'return strcmp(a, b) == 1;', 'strcmp read as true for equal'],
-    ['c-parse-reading', 'char extra;\nreturn sscanf(line, "%15s %ld %c", out->label, &out->amount, &extra) == 2;', 'writes into the record before refusing'],
-    ['c-parse-reading', 'struct reading r;\nif (sscanf(line, "%15s %ld", r.label, &r.amount) != 2) return 0;\n*out = r;\nreturn 1;', 'no check for trailing text'],
-    ['c-stream-total', 'char line[128];\nlong total = 0;\nint bad[64];\nsize_t bad_count = 0;\nint number = 0;\nwhile (fgets(line, sizeof line, in) != NULL) {\n    char label[16];\n    long amount;\n    char extra;\n    char first;\n    if (sscanf(line, " %c", &first) != 1) continue;\n    number++;\n    if (sscanf(line, "%15s %ld %c", label, &amount, &extra) == 2) total += amount;\n    else bad[bad_count++] = number;\n}\nprintf("total %ld\\n", total);\nprintf("bad:");\nif (bad_count == 0) printf(" none");\nfor (size_t k = 0; k < bad_count; k++) printf(" %d", bad[k]);\nprintf("\\n");', 'blank lines not numbered'],
+    ['c-parse-reading', 'char word[17];\nchar extra;\nif (sscanf(line, "%16s %ld %c", word, &out->amount, &extra) != 2 || strlen(word) > 15) return 0;\nsnprintf(out->label, sizeof out->label, "%s", word);\nreturn 1;', 'writes into the record before refusing'],
+    ['c-parse-reading', 'struct reading r;\nchar word[17];\nif (sscanf(line, "%16s %ld", word, &r.amount) != 2 || strlen(word) > 15) return 0;\nsnprintf(r.label, sizeof r.label, "%s", word);\n*out = r;\nreturn 1;', 'no check for trailing text'],
+    ['c-parse-reading', 'struct reading r;\nchar extra;\nif (sscanf(line, "%15s %ld %c", r.label, &r.amount, &extra) != 2) return 0;\n*out = r;\nreturn 1;', 'the field width cuts a long label'],
+    ['c-stream-total', 'char line[128];\nlong total = 0;\nint bad[64];\nsize_t bad_count = 0;\nint number = 0;\nwhile (fgets(line, sizeof line, in) != NULL) {\n    char word[17];\n    long amount;\n    char extra;\n    char first;\n    if (sscanf(line, " %c", &first) != 1) continue;\n    number++;\n    if (sscanf(line, "%16s %ld %c", word, &amount, &extra) == 2 && strlen(word) <= 15) total += amount;\n    else bad[bad_count++] = number;\n}\nprintf("total %ld\\n", total);\nprintf("bad:");\nif (bad_count == 0) printf(" none");\nfor (size_t k = 0; k < bad_count; k++) printf(" %d", bad[k]);\nprintf("\\n");', 'blank lines not numbered'],
     ['q-c-count-words', 'size_t words = 0;\nfor (size_t i = 0; s[i] != \'\\0\'; i++) {\n    if (s[i] == \' \') words++;\n}\nreturn words + 1;', 'counts spaces plus one'],
     ['q-c-count-between', 'size_t count = 0;\nfor (const int *p = begin; p < end; p++) {\n    if (*p > lo && *p < hi) count++;\n}\nreturn count;', 'exclusive bounds'],
   ]
@@ -216,9 +217,9 @@ test('chapter 3 trace tables agree with C string and sscanf rules', () => {
   assert.equal(copy[4][1], "'O' (" + 'O'.charCodeAt(0) + ") with 'b' (" + 'b'.charCodeAt(0) + ')')
   const check = blocks['c-string-copy'].checkpoint
   assert.equal(check.options[check.correct], '"' + 'pine'.slice(0, 3) + '" and ' + 'pine'.length)
-  // A model of "%15s %ld %c": a word, then an optional sign and digits, then any non-space char.
+  // A model of "%16s %ld %c": a word of up to 16 chars, then an optional sign and digits, then any non-space char.
   const scan = line => {
-    const word = line.match(/^\s*(\S{1,15})/)
+    const word = line.match(/^\s*(\S{1,16})/)
     if (!word) return 0
     const rest = line.slice(word[0].length)
     if (/^\S/.test(rest)) return 1
@@ -226,13 +227,18 @@ test('chapter 3 trace tables agree with C string and sscanf rules', () => {
     if (!number) return 1
     return /\S/.test(rest.slice(number[0].length)) ? 3 : 2
   }
+  // The parser also refuses a word of 16 chars, which only a label that is too long can fill.
+  const accepts = line => scan(line) === 2 && line.trim().split(/\s+/)[0].length <= 15
   for (const row of blocks['c-parse-record'].teaching.rows) {
     const line = row[0].slice(1, -1)
     assert.equal(row[4], String(scan(line)), line)
-    assert.equal(row[5].startsWith('yes'), scan(line) === 2)
+    assert.equal(row[5].startsWith('yes'), accepts(line))
   }
   assert.equal(blocks['c-parse-record'].checkpoint.options[0], String(scan('bay 12 ')))
   assert.equal(scan('abcdefghijklmnopqrst 4'), 1)
+  assert.equal(scan('abcdefghijklmno7'), 1)
+  assert.equal(accepts('abcdefghijklmnop 4'), false)
+  assert.equal(accepts('abcdefghijklmno 4'), true)
   const quiz = Object.fromEntries(cStringChapter.quiz.items.map(item => [item.id, item]))
   assert.equal(quiz['q-c-sscanf-count'].solution, String(scan('oak 4.5')))
   assert.equal(quiz['q-c-sizeof-literal'].solution, String('pine'.length + 1))
@@ -241,7 +247,7 @@ test('chapter 3 trace tables agree with C string and sscanf rules', () => {
   const totals = new Map(), bad = []
   lines.forEach((line, i) => {
     if (!line.trim()) return
-    if (scan(line) !== 2) return void bad.push(i + 1)
+    if (!accepts(line)) return void bad.push(i + 1)
     const [label, amount] = line.trim().split(/\s+/)
     totals.set(label, (totals.get(label) ?? 0) + Number(amount))
   })

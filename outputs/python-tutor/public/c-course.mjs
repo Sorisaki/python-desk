@@ -389,8 +389,11 @@ const parserSource = String.raw`struct reading {
 
 int parse_reading(const char *line, struct reading *out) {
     struct reading r;
+    char word[17];
     char extra;
-    if (sscanf(line, "%15s %ld %c", r.label, &r.amount, &extra) != 2) return 0;
+    if (sscanf(line, "%16s %ld %c", word, &r.amount, &extra) != 2) return 0;
+    if (strlen(word) > 15) return 0;
+    snprintf(r.label, sizeof r.label, "%s", word);
     *out = r;
     return 1;
 }`
@@ -461,27 +464,28 @@ int main(void) {
 const parseRecord = {
   ...block('c-parse-record', 'Turn one line into a typed record', [
     'A program that reads text must turn each line into values it can compute with, and refuse the lines it cannot. (If you took the Python course, this is its parsing lesson in C.) A line such as "Mesa -2" should become a label and a number the program can add, and anything else should be refused. A struct groups the two fields into one record: struct reading has a label of up to 15 chars plus its terminator, and a long amount. r.label names a field of a struct, and out->amount names a field through a pointer to a struct, short for (*out).amount.',
-    'sscanf reads from a string the way scanf reads from input, and returns how many conversions succeeded. "%15s %ld %c" asks for a word of at most 15 chars, then a whole number, then any further char that is not white space. A good line fills exactly the first two, so the parser accepts a return value of 2 and nothing else. "Mesa" gives 1. "Mesa 3.5" gives 3, because %ld stops at the point and %c then reads it. "Mesa 3 extra" also gives 3. A label longer than 15 chars is cut at 15, and its remaining chars are not a number, so %ld fails and the line is refused instead of truncated.',
+    'sscanf reads from a string the way scanf reads from input, and returns how many conversions succeeded. "%16s %ld %c" asks for a word of at most 16 chars, then a whole number, then any further char that is not white space. A good line fills exactly the first two, so the parser accepts a return value of 2 and nothing else. "Mesa" gives 1. "Mesa 3.5" gives 3, because %ld stops at the point and %c then reads it. "Mesa 3 extra" also gives 3.',
+    'The width in %16s is a limit, not a boundary: sscanf stops after 16 chars even in the middle of a word, and the space after it in the format also matches no white space at all. A parser that read the label with %15s would split "abcdefghijklmno7" into the label abcdefghijklmno and the amount 7, and accept a line that holds no amount. So the parser reads one char more than a label may hold, into char word[17], and refuses the line when strlen(word) is more than 15. A word of 15 chars or fewer stopped at white space or at the end, so it is the whole label, and snprintf then copies it into r.label.',
     'The parser fills a local struct first and copies it to *out only on success. A refused line therefore never leaves a half-written record in the caller’s variable. Assigning one struct to another copies every field, arrays inside it included, which is the one way C lets you copy an array with =.',
-    'The program parses the same four lines as the Python lesson and adds 5 to each accepted amount.'
-  ], { code: '#include <stdio.h>\n\n' + parserSource + String.raw`
+    'The program parses the same four lines as the Python lesson, then a line whose label has 16 chars, and adds 5 to each accepted amount.'
+  ], { code: '#include <stdio.h>\n#include <string.h>\n\n' + parserSource + String.raw`
 
 int main(void) {
-    const char *lines[] = {"  Mesa   -2  ", "Mesa", "Mesa 3.5", "Mesa 3 extra"};
-    for (size_t i = 0; i < 4; i++) {
+    const char *lines[] = {"  Mesa   -2  ", "Mesa", "Mesa 3.5", "Mesa 3 extra", "abcdefghijklmnop 4"};
+    for (size_t i = 0; i < 5; i++) {
         struct reading r = {"none", 0};
         if (parse_reading(lines[i], &r)) printf("%s %ld\n", r.label, r.amount + 5);
         else printf("refused: %s (r.label is still %s)\n", lines[i], r.label);
     }
     return 0;
-}`, observed: 'Mesa 3\nrefused: Mesa (r.label is still none)\nrefused: Mesa 3.5 (r.label is still none)\nrefused: Mesa 3 extra (r.label is still none)' },
-  { ...choice('cp-c-parse-record', 'c-parse-record', 'With the format "%15s %ld %c", what does sscanf return for the line "bay 12 "?', ['2', '3', '1'], 0,
-    'bay fills %15s and 12 fills %ld. %c skips the trailing space, finds the end of the string and fails, so two conversions succeeded and the line is accepted.'),
+}`, observed: 'Mesa 3\nrefused: Mesa (r.label is still none)\nrefused: Mesa 3.5 (r.label is still none)\nrefused: Mesa 3 extra (r.label is still none)\nrefused: abcdefghijklmnop 4 (r.label is still none)' },
+  { ...choice('cp-c-parse-record', 'c-parse-record', 'With the format "%16s %ld %c", what does sscanf return for the line "bay 12 "?', ['2', '3', '1'], 0,
+    'bay fills %16s and 12 fills %ld. %c skips the trailing space, finds the end of the string and fails, so two conversions succeeded and the line is accepted.'),
     mistakes: { 1: 'The space in the format skips white space before %c, and after it there is nothing left. %c succeeds only when a non-space char follows the number.', 2: '12 is a whole number, so %ld succeeds. Only the third conversion fails.' } }),
   teaching: {
-    predict: 'Predict what sscanf returns for each of the four lines before running, and which lines the parser accepts. What does r.label hold after a refused line?',
-    columns: ['Line', '%15s', '%ld', '%c', 'sscanf returns', 'Accepted?'],
-    rows: [['"  Mesa   -2  "', 'Mesa', '-2', 'fails: end of line', '2', 'yes, amount + 5 = 3'], ['"Mesa"', 'Mesa', 'fails: end of line', 'not tried', '1', 'no'], ['"Mesa 3.5"', 'Mesa', '3', '.', '3', 'no'], ['"Mesa 3 extra"', 'Mesa', '3', 'e', '3', 'no']],
+    predict: 'Predict what sscanf returns for each of the five lines before running, and which lines the parser accepts. What does r.label hold after a refused line?',
+    columns: ['Line', '%16s', '%ld', '%c', 'sscanf returns', 'Accepted?'],
+    rows: [['"  Mesa   -2  "', 'Mesa', '-2', 'fails: end of line', '2', 'yes, amount + 5 = 3'], ['"Mesa"', 'Mesa', 'fails: end of line', 'not tried', '1', 'no'], ['"Mesa 3.5"', 'Mesa', '3', '.', '3', 'no'], ['"Mesa 3 extra"', 'Mesa', '3', 'e', '3', 'no'], ['"abcdefghijklmnop 4"', 'abcdefghijklmnop, 16 chars', '4', 'fails: end of line', '2', 'no: strlen is 16']],
     reflection: { question: 'Python’s int("3.5") raises ValueError, but %ld happily reads 3 from "3.5". What does the C parser rely on to refuse that line, and what would happen without the %c?',
       answer: '%ld reads as much of a number as it can and stops, so on its own it would accept "Mesa 3.5" as 3 and lose the .5 silently. The extra %c is what notices that the line did not end after the number. Every parser built on scanf needs a check like it, or an end pointer from strtol, to tell "a number" from "starts with a number".' }
   }
@@ -590,18 +594,18 @@ export const cStringBank = [
       [['oak\noak', 1, 'Same text'], ['oak\noaks', 0, 'A prefix is not equal'], ['Oak\noak', 0, 'Case matters'], ['\n', 1, 'Two empty strings'], ['bay\nbat', 0, 'Last char differs']],
       'strcmp compares the text and returns 0 when it matches. == would only be true if a and b were the same array.',
       lineDriver(readLine('a') + readLine('b') + 'printf("%d\\n", same_text(a, b));'), 'return a == b;')),
-  stringTask('delayed', 'Parse a reading without touching the record on failure', ['Use sscanf with "%15s %ld %c" into a local struct and accept only a return value of 2.', 'Copy the local struct to *out only after the line is accepted.'],
+  stringTask('delayed', 'Parse a reading without touching the record on failure', ['Read the label with %16s into char word[17], so a label that is too long fills all 16 chars instead of being cut. Accept only a return value of 2 and strlen(word) <= 15.', 'Fill a local struct, copying word into its label with snprintf, and copy the struct to *out only after the line is accepted.'],
     functionTask('c-parse-reading', parseRecord.id,
       'Complete parse_reading(line, out). Accept a line holding exactly a label of 1 to 15 chars with no spaces and a whole number, separated by white space: store them in *out and return 1. For any other line return 0 and leave *out unchanged. The runner fills its record with none and −1 first, then prints your return value, the label and the amount.',
-      [], readingStruct + 'int parse_reading(const char *line, struct reading *out)', 'struct reading r;\nchar extra;\nif (sscanf(line, "%15s %ld %c", r.label, &r.amount, &extra) != 2) return 0;\n*out = r;\nreturn 1;',
-      [['Mesa -2', '1 Mesa -2', 'A good line'], ['  bay   7  ', '1 bay 7', 'Extra white space'], ['Mesa', '0 none -1', 'No amount'], ['Mesa 3.5', '0 none -1', 'Not a whole number'], ['Mesa 3 extra', '0 none -1', 'A third field'], ['', '0 none -1', 'Blank'], ['abcdefghijklmnopqrst 4', '0 none -1', 'Label too long']],
-      'The %c catches anything after the number, and the local struct keeps a refused line from changing *out.',
+      ['string.h'], readingStruct + 'int parse_reading(const char *line, struct reading *out)', 'struct reading r;\nchar word[17];\nchar extra;\nif (sscanf(line, "%16s %ld %c", word, &r.amount, &extra) != 2) return 0;\nif (strlen(word) > 15) return 0;\nsnprintf(r.label, sizeof r.label, "%s", word);\n*out = r;\nreturn 1;',
+      [['Mesa -2', '1 Mesa -2', 'A good line'], ['  bay   7  ', '1 bay 7', 'Extra white space'], ['Mesa', '0 none -1', 'No amount'], ['Mesa 3.5', '0 none -1', 'Not a whole number'], ['Mesa 3 extra', '0 none -1', 'A third field'], ['', '0 none -1', 'Blank'], ['abcdefghijklmnopqrst 4', '0 none -1', 'Label too long'], ['abcdefghijklmno7', '0 none -1', 'A long label ending in a digit'], ['abcdefghijklmnop 4', '0 none -1', 'A label of 16 chars'], ['abcdefghijklmno 4', '1 abcdefghijklmno 4', 'A label of 15 chars']],
+      'Reading one char more than a label may hold shows when it is too long, the %c catches anything after the number, and the local struct keeps a refused line from changing *out.',
       lineDriver(readLine('line') + 'struct reading r = {"none", -1};\nint ok = parse_reading(line, &r);\nprintf("%d %s %ld\\n", ok, r.label, r.amount);'),
       'return 0;')),
-  stringTask('transfer', 'Report a total and the malformed lines in one pass', ['Read with while (fgets(line, sizeof line, in) != NULL) and count lines from 1.', 'Skip a line when sscanf(line, " %c", &first) != 1. Otherwise parse "%15s %ld %c" and accept exactly 2.'],
+  stringTask('transfer', 'Report a total and the malformed lines in one pass', ['Read with while (fgets(line, sizeof line, in) != NULL) and count lines from 1.', 'Skip a line when sscanf(line, " %c", &first) != 1. Otherwise parse "%16s %ld %c" into char word[17] and accept exactly 2 with strlen(word) <= 15.'],
     functionTask('c-stream-total', streamReport.id,
       'Complete report(in): read every line from in with fgets. Number lines from 1. Skip blank lines. For a line holding exactly a label and a whole number, add the number to a total. Otherwise record the line number. Then print "total " and the total on one line, and "bad:" followed by each recorded number, or "bad: none". Lines are shorter than 100 chars and there are at most 50.',
-      [], 'void report(FILE *in)', String.raw`char line[128];
+      ['string.h'], 'void report(FILE *in)', String.raw`char line[128];
 long total = 0;
 int bad[64];
 size_t bad_count = 0;
@@ -610,10 +614,10 @@ while (fgets(line, sizeof line, in) != NULL) {
     number++;
     char first;
     if (sscanf(line, " %c", &first) != 1) continue;
-    char label[16];
+    char word[17];
     long amount;
     char extra;
-    if (sscanf(line, "%15s %ld %c", label, &amount, &extra) == 2) total += amount;
+    if (sscanf(line, "%16s %ld %c", word, &amount, &extra) == 2 && strlen(word) <= 15) total += amount;
     else bad[bad_count++] = number;
 }
 printf("total %ld\n", total);
@@ -621,7 +625,7 @@ printf("bad:");
 if (bad_count == 0) printf(" none");
 for (size_t k = 0; k < bad_count; k++) printf(" %d", bad[k]);
 printf("\n");`,
-      [['oak 3\n\noak ?\nbay 0\noak -3', 'total 0 bad: 3', 'The Python report’s input'], ['a 1\nb 2', 'total 3 bad: none', 'All good'], ['', 'total 0 bad: none', 'No input'], ['x\n  \ny 2 2\nz 5', 'total 5 bad: 1 3', 'Missing and extra fields'], ['p 1.5\nq 4', 'total 4 bad: 1', 'A fraction']],
+      [['oak 3\n\noak ?\nbay 0\noak -3', 'total 0 bad: 3', 'The Python report’s input'], ['a 1\nb 2', 'total 3 bad: none', 'All good'], ['', 'total 0 bad: none', 'No input'], ['x\n  \ny 2 2\nz 5', 'total 5 bad: 1 3', 'Missing and extra fields'], ['p 1.5\nq 4', 'total 4 bad: 1', 'A fraction'], ['abcdefghijklmno7\nok 2', 'total 2 bad: 1', 'A long label ending in a digit']],
       'One loop reads, numbers, skips, parses and records. The blank test comes first so a blank line still uses up its number but is never reported.',
       drive('report(stdin);'), 'printf("total 0\\nbad: none\\n");'))
 ]
@@ -637,8 +641,8 @@ export const cStringChapter = chapter(cStringSkill, [strings, stringCopy, parseR
   short('q-c-sizeof-literal', strings.id, 'What does printf("%zu", sizeof "pine"); print?', 5, 'The literal holds p, i, n, e and the terminator, five chars.'),
   choice('q-c-compare-strings', stringCopy.id, 'Two different arrays a and b hold the same text. Which test is true?', ['strcmp(a, b) == 0', 'a == b', 'strcmp(a, b) == 1'], 0,
     'strcmp returns 0 for equal text. a == b compares addresses, and the arrays are different, so it is false.'),
-  short('q-c-sscanf-count', parseRecord.id, 'char label[16]; long amount; char extra; What does sscanf("oak 4.5", "%15s %ld %c", label, &amount, &extra) return?', 3,
-    'oak fills %15s, 4 fills %ld and stops at the point, and %c reads the point. Three conversions succeed, so a parser that accepts only 2 refuses the line.'),
+  short('q-c-sscanf-count', parseRecord.id, 'char word[17]; long amount; char extra; What does sscanf("oak 4.5", "%16s %ld %c", word, &amount, &extra) return?', 3,
+    'oak fills %16s, 4 fills %ld and stops at the point, and %c reads the point. Three conversions succeed, so a parser that accepts only 2 refuses the line.'),
   choice('q-c-fgets-no-newline', streamReport.id, 'fgets(line, sizeof line, stdin) returns a line that does not end in \\n. Which explains it?', ['The line was longer than the buffer, or it is the last line and the input ends without a new line', 'The line was blank', 'The input has ended and line holds nothing'], 0,
     'fgets keeps the \\n when the whole line fits. Without it, either the buffer filled first or the input ended. At the end of input with nothing read, fgets returns NULL instead.'),
   stringQuizTask

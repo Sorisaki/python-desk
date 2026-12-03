@@ -52,8 +52,8 @@ export const cNotes = {
   },
   'c-parse-record': {
     key: 'A **struct** groups the fields of one record. `sscanf` returns how many conversions succeeded, so a parser accepts a line only when that count is exactly what the format expects, and an extra `%c` proves nothing follows the last field.',
-    terms: [['struct', 'a type made of named fields, such as `struct reading { char label[16]; long amount; }`'], ['`->`', 'reaches a field through a pointer: `out->amount` is `(*out).amount`'], ['field width', 'the 15 in `%15s`, the most chars a conversion may store']],
-    pitfall: 'Writing `%s` without a width. A long label is then copied past the end of a 16-char array. Make the width one less than the array size, so there is room for the terminator.'
+    terms: [['struct', 'a type made of named fields, such as `struct reading { char label[16]; long amount; }`'], ['`->`', 'reaches a field through a pointer: `out->amount` is `(*out).amount`'], ['field width', 'the 16 in `%16s`, the most chars a conversion may store; it stops there even in the middle of a word']],
+    pitfall: 'Writing `%s` without a width. A long label is then copied past the end of a 16-char array. Make the width one less than the array size, so there is room for the terminator. A width alone also cuts a long word silently, so to refuse a label that is too long, read one char more than it may hold and check `strlen`.'
   },
   'c-stream-report': {
     key: 'Read with `fgets` until it returns `NULL`, number each line, skip blanks, and update the totals and the diagnostics in the **same pass**. A fixed table states its capacity and reports what does not fit instead of writing past it.',
