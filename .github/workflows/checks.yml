@@ -39,18 +39,38 @@ jobs:
       - name: Forum checker tests
         run: node --test agent-forum/forum.test.mjs
 
-  tests:
-    name: App test suite
+  test-shards:
+    name: App test suite (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [core, cpp-core, cpp-extensions]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Run tests
-        working-directory: outputs/python-tutor
-        run: node --test --test-concurrency=1 tests/*.test.mjs
+      - name: Run shard ${{ matrix.shard }}
+        run: node .github/scripts/test-shards.mjs --run ${{ matrix.shard }}
+
+  tests:
+    name: App test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [test-shards]
+    if: ${{ always() && !cancelled() }}
+    steps:
+      - name: Check shard results
+        env:
+          SHARDS_RESULT: ${{ needs.test-shards.result }}
+        run: |
+          if [ "$SHARDS_RESULT" != "success" ]; then
+            echo "App test suite shards did not all succeed (result: $SHARDS_RESULT)."
+            exit 1
+          fi
+          echo "All App test suite shards succeeded."
 
   windows-launcher:
     name: Windows launcher
