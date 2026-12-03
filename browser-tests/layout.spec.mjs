@@ -4,7 +4,9 @@ import { test, expect, horizontalOverflow, capture } from './fixtures.mjs'
 
 const views = [
   ['today', '/'],
+  ['journey', '/#roadmap'],
   ['progress', '/#progress'],
+  ['math-journey', '/math#roadmap/calculus'],
   ['map', '/#roadmap/map'],
   ['index', '/#roadmap/index'],
   ['lesson', '/#learn/expressions@1/expressions-values'],

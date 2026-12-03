@@ -237,7 +237,6 @@ a.orrery-planet:is([data-located], [data-arrived], [data-pressed]) > .atlas-reti
 .atlas-lesson-blocks a:is(:hover, :focus-visible) .atlas-lesson-title { text-decoration: underline; }
 .atlas-lesson-state { color: var(--atlas-muted); font-size: .8rem; }
 .atlas-lesson-blocks [data-checkpoint="correct"] :is(.atlas-lesson-state, .atlas-lesson-marker) { color: var(--atlas-mint); }
-.atlas-applications { margin-top: 1.7rem; }
 .atlas-sky-canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .atlas-chart:not([data-sky="gl"]) .atlas-sky-canvas { display: none; }
 .atlas-chart[data-sky="gl"] { background: #0c141d; }
@@ -302,12 +301,6 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
   .atlas-reticle { stroke: Highlight; }
   .atlas-shell .atlas-lesson-blocks a[data-located] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
-.atlas-applications h2 { font: 500 clamp(1.55rem, 2.7vw, 2.2rem)/1.15 var(--heading); }
-.atlas-applications header > p:last-child { margin-top: .3rem; color: var(--muted); }
-.atlas-applications > div { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; }
-.atlas-applications progress { accent-color: var(--moss); }
-.roadmap-back { font-weight: 700; }
-.roadmap-unit[data-complete] .roadmap-unit-position { background: var(--route-wash); border-color: var(--route-ink); }
 
 @media (max-width: 78rem) { .atlas-grid { grid-template-columns: minmax(0, 1fr) 16.5rem; } }
 @media (max-width: 90rem) {
@@ -337,7 +330,6 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
     border: 0;
     border-inline-start: 1px dashed var(--atlas-control);
   }
-  .atlas-applications > div { grid-template-columns: minmax(0,1fr); gap: 0; }
 }
 @media (max-width: 33rem) {
   .atlas-svg { min-height: 16.5rem; }
@@ -377,43 +369,10 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
   @keyframes atlas-beacon { 0% { opacity: .7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(2.1); } }
 }
 
-/* Your courses: one card per course with progress and one link to continue. */
-.atlas-rail { padding: .7rem clamp(.7rem, 1.35vw, 1.15rem); background: #132029; border-bottom: 1px solid var(--atlas-line); }
-.atlas-rail ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; }
-.atlas-rail li {
-  --atlas-node: var(--atlas-gold); position: relative; display: flex; flex-direction: column; align-items: start;
-  gap: .1rem .5rem; padding: .5rem .65rem .45rem; background: #172632; border: 1px solid var(--atlas-line);
-  border-inline-start: 3px solid var(--atlas-node); border-radius: .45rem;
-}
-.atlas-rail li:has(.atlas-rail-name[aria-current]) { background: #20313f; border-color: #6f8296; border-inline-start-color: var(--atlas-node); }
-.atlas-rail .atlas-rail-name { color: var(--atlas-ink); font-weight: 700; text-decoration: none; line-height: 1.25; }
-.atlas-rail .atlas-rail-state:empty { display: none; }
-.atlas-rail .atlas-rail-name:hover { color: var(--sky-gold-hover); text-decoration: underline; }
-.atlas-rail .atlas-rail-name[aria-current] { color: var(--atlas-node); }
-.atlas-rail-state { color: var(--atlas-mint); font-size: .75rem; }
-.atlas-rail li[data-state="complete"] .atlas-rail-state { color: var(--atlas-mint); }
-.atlas-rail-meter { display: block; width: 100%; height: .3rem; margin: .25rem 0 .1rem; }
-.atlas-rail-track { fill: var(--sky-muted); opacity: .16; }
-.atlas-rail-tried { fill: var(--atlas-gold); }
-.atlas-rail-correct { fill: var(--atlas-mint); }
-.atlas-rail-count { color: var(--atlas-muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
-.atlas-rail-count b { color: var(--atlas-mint); font-weight: 600; white-space: nowrap; }
-.atlas-rail .atlas-rail-go { justify-self: start; margin-top: auto; font-size: .84rem; font-weight: 650; white-space: nowrap; padding: .3rem 0 .1rem; }
-.atlas-rail .atlas-rail-go::after { content: ' →'; }
-@media (max-width: 78rem) { .atlas-rail ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 33rem) {
-  /* One swipeable row keeps the map near the top of a phone screen; the third card peeks in as a cue. */
-  .atlas-rail { padding-inline: 0; }
-  .atlas-rail ul { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 9.6rem; gap: .4rem; overflow-x: auto;
-    padding: 0 .7rem .3rem; scroll-snap-type: x proximity; scroll-padding-inline: .7rem; overscroll-behavior-x: contain; }
-  .atlas-rail li { padding: .45rem .55rem .4rem; scroll-snap-align: start; }
-}
 @media (forced-colors: active) {
-  .atlas-progress-track, .atlas-rail-track { stroke: GrayText; fill: GrayText; }
+  .atlas-progress-track { stroke: GrayText; fill: GrayText; }
   .atlas-progress-tried, .atlas-progress-correct { stroke: Highlight; }
-  .atlas-rail-tried, .atlas-rail-correct { fill: Highlight; }
   .atlas-beacon { stroke: Highlight; animation: none; }
-  .atlas-rail li { border-color: CanvasText; }
 }
 
 /* Walnut desk (see the Walnut desk block in style.css) ------------------------------------------------------
@@ -431,8 +390,6 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
 .atlas-inspector { border-radius: 0 0 .55rem 0; }
 .atlas-lesson-map { border-radius: 0 0 .55rem .55rem; }
 .atlas-toolbar nav a[aria-current],
-.atlas-rail li:has(.atlas-rail-name[aria-current]) { background: var(--walnut-here); border-color: var(--walnut-light); }
-.atlas-rail li:has(.atlas-rail-name[aria-current]) { border-inline-start-color: var(--atlas-node); }
 .atlas-index a[aria-current],
 .atlas-shell .atlas-lesson-blocks a:is([aria-current], [data-located]) { background: var(--walnut-here); }
 .atlas-shell .atlas-lesson-blocks a[aria-current] .atlas-lesson-marker,
