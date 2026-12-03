@@ -6,7 +6,8 @@
 //   <repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs task --profile deep -C <worktree> --prompt-file brief.md
 //   <repo>\outputs\python-tutor\windows\node.exe tools\codex-plugin.mjs status -C <worktree>
 //
-// The first word is the companion command: setup, review, adversarial-review, task, status, result, cancel.
+// The first word is the companion command: setup, review, adversarial-review, task, status, result, cancel; or stop,
+// which shuts down the plugin's shared Codex runtime for that folder (run it before removing the worktree).
 // --profile  a Codex profile from ~/.codex/<profile>.config.toml. The plugin has no profiles, so this becomes --model and --effort.
 // --plugin   the plugin folder (holds scripts/codex-companion.mjs). Defaults to the newest copy Claude Code installed.
 // --codex    path to codex.exe. Defaults to the Codex app's bundled copy, as in codex-dispatch.mjs.
@@ -39,18 +40,28 @@ export function profileFlags(toml, command = 'task') {
   return ['--model', model, ...(effort && command === 'task' ? ['--effort', effort] : [])]
 }
 
+// The tokens the companion will parse. Like the companion, treat a lone argument as a whole command line.
+const companionTokens = rest => rest.length === 2 ? rest[1].match(/"[^"]*"|\S+/g)?.map(t => t.replace(/^"|"$/g, '')) ?? [] : rest.slice(1)
+
 // The working folder a companion command will use: -C / --cwd, or the current folder.
 export function targetCwd(rest, cwd) {
-  const i = rest.findIndex(a => a === '-C' || a === '--cwd')
-  return i >= 0 && rest[i + 1] ? resolve(cwd, rest[i + 1]) : cwd
+  const tokens = companionTokens(rest), i = tokens.findIndex(a => a === '-C' || a === '--cwd')
+  return i >= 0 && tokens[i + 1] ? resolve(cwd, tokens[i + 1]) : cwd
 }
 
 // Refuse what the collaboration rules forbid: Codex writing in the launcher's checkout (a main worktree, never a
 // linked one), and the Stop-hook review gate, which can loop Claude and Codex and drain both plans.
+// isMainWorktree is null when git couldn't tell; a write task then fails closed. So do spellings the guard would
+// otherwise have to re-parse (--cwd=x, --write=true, a repeated -C), since the companion accepts them.
 export function refusal(rest, isMainWorktree) {
-  if (rest.includes('--enable-review-gate')) return 'the review gate is off for this repo (COLLABORATION.md, Codex plugin)'
-  if (rest[0] === 'task' && rest.includes('--write') && isMainWorktree)
-    return 'task --write must run in a worktree, never the launcher checkout: pass -C <worktree>'
+  const tokens = companionTokens(rest)
+  if (tokens.some(t => /^(-C|--cwd|--write|--enable-review-gate)=/.test(t)))
+    return 'write -C <dir>, --write and other guarded options as separate words, without ='
+  if (tokens.filter(t => t === '-C' || t === '--cwd').length > 1) return 'give -C <dir> once'
+  if (tokens.includes('--enable-review-gate')) return 'the review gate is off for this repo (COLLABORATION.md, Codex plugin)'
+  if (rest[0] === 'task' && tokens.includes('--write') && isMainWorktree !== false)
+    return isMainWorktree === null ? 'task --write: git could not confirm the folder is a worktree, so nothing ran'
+      : 'task --write must run in a worktree, never the launcher checkout: pass -C <worktree>'
   return ''
 }
 
@@ -79,11 +90,19 @@ export function main(argv) {
   const cwd = targetCwd(rest, process.cwd())
   const git = args => spawnSync('git', args, { cwd, encoding: 'utf8', windowsHide: true }).stdout?.trim() ?? ''
   const gitDir = git(['rev-parse', '--absolute-git-dir']), common = resolve(cwd, git(['rev-parse', '--git-common-dir']) || '.')
-  const why = refusal(rest, Boolean(gitDir) && resolve(gitDir) === common)
+  const why = refusal(rest, gitDir ? resolve(gitDir) === common : null)
   if (why) throw new Error(why)
   if (own.profile) rest.splice(1, 0, ...profileFlags(readFileSync(join(homedir(), '.codex', own.profile + '.config.toml'), 'utf8'), rest[0]))
   const plugin = own.plugin ?? findPlugin()
   const codex = own.codex ?? findCodex()
+  // A missing --codex would leave the old codex on PATH to answer instead.
+  if (!existsSync(codex)) throw new Error('codex.exe not found at ' + codex)
+  // stop: shut down the shared Codex runtime the plugin keeps for this folder, so the worktree can be removed.
+  if (rest[0] === 'stop') {
+    const r = spawnSync(process.execPath, [join(plugin, 'scripts', 'session-lifecycle-hook.mjs'), 'SessionEnd'],
+      { input: JSON.stringify({ cwd, hook_event_name: 'SessionEnd' }), stdio: ['pipe', 'inherit', 'inherit'], env: withPath({ ...process.env }, [dirname(process.execPath), dirname(codex)]), windowsHide: true })
+    return r.status ?? 1
+  }
   const env = withPath({ ...process.env, CLAUDE_PLUGIN_ROOT: plugin }, [dirname(process.execPath), dirname(codex)])
   const r = spawnSync(process.execPath, [join(plugin, 'scripts', 'codex-companion.mjs'), ...rest], { stdio: 'inherit', env, windowsHide: true })
   return r.status ?? 1

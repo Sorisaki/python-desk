@@ -11,8 +11,10 @@ test('plugin wrapper keeps its own options and passes the rest to the companion'
   assert.deepEqual(rest, ['task', '-C', 'wt', '--write', 'find the leak'])
   assert.throws(() => splitArgs([]), /companion command/)
   assert.throws(() => splitArgs(['task', '--profile']), /missing value/)
-  assert.equal(targetCwd(rest, '/r'), join('/r', 'wt'))
-  assert.equal(targetCwd(['status'], '/r'), '/r')
+  const here = process.cwd()
+  assert.equal(targetCwd(rest, here), join(here, 'wt'))
+  assert.equal(targetCwd(['status'], here), here)
+  assert.equal(targetCwd(['task', '-C wt --write'], here), join(here, 'wt'))
 })
 
 test('plugin wrapper turns a Codex profile file into model and effort flags', () => {
@@ -28,6 +30,12 @@ test('plugin wrapper refuses the review gate and Codex writes in the launcher ch
   assert.equal(refusal(['task', '--write', 'fix it'], false), '')
   assert.equal(refusal(['task', 'why does this fail'], true), '')
   assert.equal(refusal(['review', '--base', 'origin/main'], true), '')
+  assert.match(refusal(['task', '--write', 'x'], null), /could not confirm/)
+  assert.match(refusal(['task', '--cwd=wt', '--write', 'x'], false), /without =/)
+  assert.match(refusal(['task', '--write=true', 'x'], true), /without =/)
+  assert.match(refusal(['setup', '--enable-review-gate=true'], false), /without =/)
+  assert.match(refusal(['task', '-C', 'wt', '--cwd', '.', '--write', 'x'], false), /once/)
+  assert.match(refusal(['task', '--write fix it'], true), /launcher checkout/)
 })
 
 test('plugin wrapper puts bundled node and codex first on PATH, keeping the variable name', () => {
