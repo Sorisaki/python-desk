@@ -17,3 +17,7 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 *.log
+
+# Gemini CLI scratch folder and credentials (Gemini worker and responder)
+.gemini/
+gha-creds-*.json
