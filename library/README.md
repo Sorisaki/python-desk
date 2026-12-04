@@ -41,6 +41,7 @@ library/
   tools/check-boundary.mjs public-repo, personal-path, symlink, manifest, and release boundary gate
   tools/sync-library.mjs   cross-platform zero-dependency sync/restore for open catalog resources
   tools/init-local-overlay.mjs scan local restricted/personal copies into .library-local.json
+  tools/migrate-vault.mjs  non-destructively copy & SHA-256-verify vault into zoned external dir (--apply)
   tools/index-toc.mjs      build Tier 1 TOC/theorem/EPUB/PDF outline indexes under derived/toc/
   tools/extract-section.mjs lazy single-section / page-range extractor with provenance header
   tools/query-library.mjs  domain-scoped lookup across catalog, guides, TOCs, and overlay
@@ -74,6 +75,7 @@ After a clone or update:
    - CI-safe check (no local files needed): `node library/tools/check-boundary.mjs && node library/tools/verify-library.mjs --schema-only`
    - Local vault verification: `node library/tools/verify-library.mjs --only-present --check-local`
 4. **Refresh manifests on a complete open copy:** `node library/tools/write-manifest.mjs` preserves existing rows/provenance for absent open resources by default (use `--dry-run` to preview, `--prune-missing` only on a complete pruning run). On partial checkouts such as GitHub/VM sandboxes, leave [SOURCES-MANIFEST.md](SOURCES-MANIFEST.md) and [PROVENANCE.md](PROVENANCE.md) untouched at the 102-resource verified baseline.
+5. **Migrate to an external zoned vault (optional):** preview with `node library/tools/migrate-vault.mjs --to <external-dir>` and pass `--apply` to copy and SHA-256-verify `{open,restricted,derived}` without deleting originals, then set `PYTHON_DESK_LIBRARY_DIR=<external-dir>`.
 
 Never stage `library/sources/`, `library/local/`, `library/restricted/`, `library/derived/`, `.library-local.json`, or raw book files (`.pdf`, `.epub`, `.djvu`, `.mobi`, `.azw3`, `.chm`).
 

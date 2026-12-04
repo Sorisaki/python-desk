@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import {
   existsSync,
   mkdirSync,
@@ -14,6 +15,7 @@ import test from 'node:test'
 import { initLocalOverlay } from '../../../library/tools/init-local-overlay.mjs'
 import { getPublicOpenResources, loadLocalOverlay, loadRegistry } from '../../../library/tools/lib/registry.mjs'
 import { detectGitWorktreeMainRoot, parseVaultArg, resolveVault, safeResolveInside } from '../../../library/tools/lib/vault.mjs'
+import { migrateVault } from '../../../library/tools/migrate-vault.mjs'
 import { verifyLibrary } from '../../../library/tools/verify-library.mjs'
 import { generateManifestAndProvenance } from '../../../library/tools/write-manifest.mjs'
 
@@ -407,3 +409,100 @@ test('init-local-overlay.mjs defaults to dry-run and --apply writes valid overla
   assert.equal(verification.ok, true, verification.errors.join('\n'))
   assert.equal(verification.stats.localChecked, 2)
 })
+
+test('migrate-vault.mjs defaults to dry-run and --apply copies with SHA-256 parity without deleting originals', (t) => {
+  const root = makeTempDir(t, 'pd-migrate-')
+  const fakeRepo = join(root, 'repo')
+  const sourcesDir = join(fakeRepo, 'library', 'sources')
+  const siblingRestricted = join(fakeRepo, 'library', 'restricted')
+  const destRoot = join(root, 'external-vault')
+
+  mkdirSync(join(sourcesDir, 'open-present'), { recursive: true })
+  mkdirSync(join(sourcesDir, 'personal-book'), { recursive: true })
+  mkdirSync(join(siblingRestricted, 'restricted-book'), { recursive: true })
+
+  const openPayload = '# Migrated Open Content\n'
+  const personalPayload = '%PDF-1.4\n%%personal-migrated'
+  const restrictedPayload = '%PDF-1.4\n%%restricted-migrated'
+  writeFileSync(join(sourcesDir, 'open-present', 'readme.md'), openPayload)
+  writeFileSync(join(sourcesDir, 'personal-book', 'notes.pdf'), personalPayload)
+  writeFileSync(join(siblingRestricted, 'restricted-book', 'book.pdf'), restrictedPayload)
+
+  const sourceVault = resolveVault({ repoRoot: fakeRepo, argv: [], env: {} })
+  assert.equal(sourceVault.layout, 'flat-legacy')
+  const catalog = makeSampleCatalog()
+
+  // Seed legacy overlay where personal-book had zone: 'open' inside flat library/sources
+  writeFileSync(sourceVault.overlayFile, JSON.stringify({
+    version: 1,
+    localCopies: {
+      'personal-book': { zone: 'open', paths: ['personal-book/notes.pdf'] },
+      'restricted-book': { zone: 'restricted', paths: ['restricted-book/book.pdf'] }
+    },
+    privateResources: []
+  }))
+
+  // 1. Default dry-run performs zero writes and leaves destRoot uncreated
+  const dry = migrateVault({ sourceVault, toDir: destRoot, catalogResources: catalog })
+  assert.equal(dry.dryRun, true)
+  assert.equal(dry.applied, false)
+  assert.equal(existsSync(destRoot), false)
+  assert.equal(dry.stats.openFiles, 1)
+  assert.equal(dry.stats.restrictedFiles, 2)
+
+  // 2. --apply copies to zoned {open,restricted,derived} with exact SHA-256 parity and preserves originals
+  const applied = migrateVault({ sourceVault, toDir: destRoot, apply: true, catalogResources: catalog })
+  assert.equal(applied.dryRun, false)
+  assert.equal(applied.applied, true)
+  assert.equal(applied.stats.copiedFiles, 3)
+  assert.equal(applied.stats.verifiedFiles, 3)
+  assert.equal(applied.overlayWritten, true)
+
+  const sha = (buf) => createHash('sha256').update(buf).digest('hex')
+  const dstOpen = join(destRoot, 'open', 'open-present', 'readme.md')
+  const dstPersonal = join(destRoot, 'restricted', 'personal-book', 'notes.pdf')
+  const dstRestricted = join(destRoot, 'restricted', 'restricted-book', 'book.pdf')
+  assert.equal(sha(readFileSync(dstOpen)), sha(readFileSync(join(sourcesDir, 'open-present', 'readme.md'))))
+  assert.equal(sha(readFileSync(dstPersonal)), sha(readFileSync(join(sourcesDir, 'personal-book', 'notes.pdf'))))
+  assert.equal(sha(readFileSync(dstRestricted)), sha(readFileSync(join(siblingRestricted, 'restricted-book', 'book.pdf'))))
+
+  // Originals remain untouched
+  assert.equal(readFileSync(join(sourcesDir, 'open-present', 'readme.md'), 'utf8'), openPayload)
+  assert.equal(readFileSync(join(sourcesDir, 'personal-book', 'notes.pdf'), 'utf8'), personalPayload)
+  assert.equal(readFileSync(join(siblingRestricted, 'restricted-book', 'book.pdf'), 'utf8'), restrictedPayload)
+
+  // Migrated vault resolves as zoned and passes verifyLibrary --check-local
+  const destVault = resolveVault({ vaultDir: destRoot })
+  assert.equal(destVault.layout, 'zoned')
+  const migratedOverlay = JSON.parse(readFileSync(destVault.overlayFile, 'utf8'))
+  assert.equal(migratedOverlay.localCopies['personal-book'].zone, 'restricted')
+  assert.equal(migratedOverlay.localCopies['personal-book'].zoneDir, undefined)
+  const verified = verifyLibrary({
+    vault: destVault,
+    catalogResources: catalog,
+    onlyPresent: true,
+    checkLocal: true
+  })
+  assert.equal(verified.ok, true, verified.errors.join('\n'))
+  assert.equal(verified.stats.localChecked, 2)
+
+  // 3. Re-running --apply is idempotent (skips identical files without re-copying)
+  const rerun = migrateVault({ sourceVault, toDir: destRoot, apply: true, catalogResources: catalog })
+  assert.equal(rerun.stats.copiedFiles, 0)
+  assert.equal(rerun.stats.skippedIdenticalFiles, 3)
+
+  // 4. Modified destination conflicts unless --force is passed
+  writeFileSync(dstOpen, '# Tampered copy\n')
+  assert.throws(() => migrateVault({ sourceVault, toDir: destRoot, apply: true, catalogResources: catalog }), /differs/)
+  const forced = migrateVault({ sourceVault, toDir: destRoot, apply: true, force: true, catalogResources: catalog })
+  assert.equal(forced.stats.copiedFiles, 1)
+  assert.equal(readFileSync(dstOpen, 'utf8'), openPayload)
+
+  // 5. Rejects destination inside repo/source vault and rejects symlinks
+  assert.throws(() => migrateVault({ sourceVault, toDir: join(fakeRepo, 'nested-vault'), catalogResources: catalog }), /outside source vault/)
+  const outside = makeTempDir(t, 'pd-migrate-sym-')
+  writeFileSync(join(outside, 'leak.txt'), 'leak')
+  symlinkSync(outside, join(sourcesDir, 'open-present', 'bad-link'))
+  assert.throws(() => migrateVault({ sourceVault, toDir: join(root, 'dest-sym'), catalogResources: catalog }), /symlink/)
+})
+
