@@ -39,5 +39,25 @@ export const cNotes = {
     key: 'Every object has a **lifetime**. Locals end when their function returns, `static` variables last the whole program, and memory from `malloc` lasts until its owner calls `free` exactly once. A pointer that outlives its object **dangles**.',
     terms: [['automatic storage', 'locals, created when a function runs and destroyed when it returns'], ['heap', 'memory from `malloc` that lives until it is passed to `free`'], ['dangling pointer', 'a pointer that still holds an address whose object no longer exists'], ['owner', 'the part of the program responsible for freeing a block of heap memory']],
     pitfall: 'Asking `malloc` for `n` bytes when you need `n` ints. `malloc(n)` gives too little room, and writing `n` ints overruns it, often without any visible error. Write `malloc(n * sizeof *p)` so the size follows the pointer’s type.'
+  },
+  'c-strings': {
+    key: 'A C string is a char array that ends at the **terminator** `\'\\0\'`. `strlen` counts the chars before it; `sizeof` measures the whole array. A string needs one more char than its length.',
+    terms: [['terminator', 'the char with code 0 that marks where a string ends'], ['`strlen`', 'counts the chars before the terminator by reading them all'], ['string literal', 'text in double quotes, stored as a char array with a terminator added']],
+    pitfall: 'Sizing a buffer for the visible text only. `char code[3] = "oak";` compiles in C but leaves no room for the terminator, so `strlen(code)` and `printf("%s", code)` keep reading past the end of the array.'
+  },
+  'c-string-copy': {
+    key: 'Copy text with `snprintf(dst, sizeof dst, "%s", src)`: it never writes past the buffer, always terminates, and returns the length it **needed**. Compare text with `strcmp(a, b) == 0`; `a == b` compares addresses.',
+    terms: [['truncation', 'text cut short because the destination was too small'], ['`strcmp`', 'compares two strings char by char; returns 0, a negative or a positive number'], ['lexicographic order', 'dictionary order by char code, so capitals come before lower-case letters']],
+    pitfall: 'Writing `if (strcmp(a, b))` to mean "they match". `strcmp` returns 0 for equal strings, so that test is true when they **differ**. Write the comparison out: `strcmp(a, b) == 0`.'
+  },
+  'c-parse-record': {
+    key: 'A **struct** groups the fields of one record. `sscanf` returns how many conversions succeeded, so a parser accepts a line only when that count is exactly what the format expects, and an extra `%c` proves nothing follows the last field.',
+    terms: [['struct', 'a type made of named fields, such as `struct reading { char label[16]; long amount; }`'], ['`->`', 'reaches a field through a pointer: `out->amount` is `(*out).amount`'], ['field width', 'the 16 in `%16s`, the most chars a conversion may store; it stops there even in the middle of a word']],
+    pitfall: 'Writing `%s` without a width. A long label is then copied past the end of a 16-char array. Make the width one less than the array size, so there is room for the terminator. A width alone also cuts a long word silently, so to refuse a label that is too long, read one char more than it may hold and check `strlen`.'
+  },
+  'c-stream-report': {
+    key: 'Read with `fgets` until it returns `NULL`, number each line, skip blanks, and update the totals and the diagnostics in the **same pass**. A fixed table states its capacity and reports what does not fit instead of writing past it.',
+    terms: [['`fgets`', 'reads one line, `\'\\n\'` included, into a buffer of a given size; returns `NULL` at the end of input'], ['diagnostic', 'a record of an input problem, here the number of a malformed line'], ['capacity', 'how many rows a fixed table can hold']],
+    pitfall: 'Testing `feof(stdin)` before each read, as in `while (!feof(stdin))`. End of input is only known after a read fails, so that loop runs once too often with a stale line. Test the value `fgets` returns.'
   }
 }

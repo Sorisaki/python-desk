@@ -1,4 +1,4 @@
-// The C course: every lesson in chapters 1 and 2 compiles its example as C17 in the browser and prints
+// The C course: every lesson in chapters 1 to 3 compiles its example as C17 in the browser and prints
 // the observed output, each checkpoint explains its wrong answers, and a Practice task runs.
 import { test, expect } from './fixtures.mjs'
 
@@ -11,9 +11,14 @@ const lessons = {
   'c-pointer-address': ['10 10 1', 'a is 3 and b is 1', 'goes to the one object'],
   'c-pointer-params': ['0 3 2', 'reset(&k);', 'nothing to follow'],
   'c-pointer-arithmetic': ['4 1 5', '24', 'already starts one element'],
-  'c-lifetime': ['0 1 4 9', 'One that returns memory from malloc that it has not freed', 'no longer belongs to the program']
+  'c-lifetime': ['0 1 4 9', 'One that returns memory from malloc that it has not freed', 'no longer belongs to the program'],
+  'c-strings': ['o=111', '10 and 3', 'strlen stops at the terminator'],
+  'c-string-copy': ['stati 7 1', '"pin" and 4', 'length of the full text'],
+  'c-parse-record': ['r.label is still none', '2', 'Only the third conversion fails'],
+  'c-stream-report': ['bad: 3', '3 only', 'A total of zero is not an error']
 }
-const chapterOf = lesson => /^c-(pointer|lifetime)/.test(lesson) ? 'c-pointers-memory' : 'c-values-arrays'
+const chapterOf = lesson => /^c-(pointer|lifetime)/.test(lesson) ? 'c-pointers-memory'
+  : /^c-(string|parse|stream)/.test(lesson) ? 'c-strings-records' : 'c-values-arrays'
 
 for (const [lesson, [line, right, hint]] of Object.entries(lessons)) {
   test(`${lesson}: the example compiles as C and the checkpoint explains a wrong answer`, async ({ page }) => {
@@ -60,4 +65,13 @@ test('the memory figure moves data + i by whole elements and marks one past the 
   await figure.locator('input[data-key="i"]').fill('4')
   await expect(figure.locator('.study-readout')).toContainText('one past the end')
   await expect(figure.locator('svg')).toHaveAttribute('aria-label', /data \+ 4 marked/)
+})
+
+test('the string figure contrasts a bounded copy with strcpy past the end of the buffer', async ({ page }) => {
+  await page.goto('/c#learn/c-strings-records@1/c-string-copy')
+  const figure = page.locator('[data-study-figure="string"]')
+  await figure.locator('select[data-key="text"]').selectOption({ label: '"station"' })
+  await expect(figure.locator('.study-readout')).toContainText('cut to "sta": 7 ≥ 4 tells the caller')
+  await figure.locator('select[data-key="mode"]').selectOption({ index: 1 })
+  await expect(figure.locator('.study-readout')).toContainText('4 chars land past the end of buf')
 })
