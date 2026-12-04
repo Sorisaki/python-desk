@@ -6,7 +6,7 @@
 // Usage (from the repository root):
 //   node library/tools/sync-library.mjs --missing
 //   node library/tools/sync-library.mjs --id think-stats-3e,levin-discrete-math
-//   node library/tools/sync-library.mjs --missing --dry-run
+//   node library/tools/sync-library.mjs --missing --dry-run [--vault <dir>]
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import {
@@ -18,15 +18,21 @@ import { dirname, extname, join, normalize, relative, resolve, sep } from 'node:
 import { fileURLToPath } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 import { resources } from '../catalog.mjs'
-
-const libraryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const sourcesRoot = join(libraryRoot, 'sources')
+import { getPublicOpenResources } from './lib/registry.mjs'
+import { resolveVault, safeResolveInside } from './lib/vault.mjs'
 
 const args = process.argv.slice(2)
 const flag = name => args.includes(name)
 const option = name => {
-  const i = args.indexOf(name)
-  return i >= 0 ? args[i + 1] : null
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === name) {
+      const next = args[i + 1]
+      if (!next || next.startsWith('--')) throw new Error(`${name} requires a value`)
+      return next
+    }
+    if (args[i].startsWith(`${name}=`)) return args[i].slice(name.length + 1)
+  }
+  return null
 }
 
 const dryRun = flag('--dry-run')
@@ -36,11 +42,30 @@ const idArg = option('--id')
 const wantedIds = idArg ? new Set(idArg.split(',').map(s => s.trim()).filter(Boolean)) : null
 
 if (!onlyMissing && !wantedIds) {
-  console.error('Usage: node library/tools/sync-library.mjs --missing | --id a,b [--dry-run] [--force]')
+  console.error('Usage: node library/tools/sync-library.mjs --missing | --id a,b [--dry-run] [--force] [--vault <dir>]')
   process.exit(1)
 }
 
-const isPresent = r => r.paths.length > 0 && r.paths.every(p => existsSync(join(sourcesRoot, p)))
+const vault = resolveVault({ argv: args })
+const sourcesRoot = vault.openDir
+const openResources = getPublicOpenResources(resources)
+
+if (wantedIds) {
+  const byId = new Map(resources.map(r => [r.id, r]))
+  for (const id of wantedIds) {
+    const entry = byId.get(id)
+    if (!entry) {
+      console.error(`Unknown catalog resource ID: ${id}`)
+      process.exit(1)
+    }
+    if (entry.access !== 'open') {
+      console.error(`${id} has access "${entry.access}"; sync-library.mjs only manages open resources in openDir (register local copies in .library-local.json).`)
+      process.exit(1)
+    }
+  }
+}
+
+const isPresent = r => r.paths.length > 0 && r.paths.every(p => existsSync(safeResolveInside(sourcesRoot, p)))
 
 // Minimal pure-Node ZIP extractor (stored + deflate) with path-traversal guard.
 function extractZipFiltered(buffer, destDir, keepEntry) {
@@ -113,7 +138,7 @@ async function fetchBuffer(url) {
 function removePruned(baseDir, pruneList = []) {
   const removed = []
   for (const rel of pruneList) {
-    const target = join(baseDir, rel)
+    const target = safeResolveInside(baseDir, rel)
     if (existsSync(target)) {
       rmSync(target, { recursive: true, force: true })
       removed.push(rel)
@@ -180,7 +205,7 @@ async function syncGitHubRepo(r) {
   const slug = m[1]
   const sha = r.acquired.commit
   const archiveUrl = `https://codeload.github.com/${slug}/tar.gz/${sha}`
-  const destDir = join(sourcesRoot, r.id)
+  const destDir = safeResolveInside(sourcesRoot, r.id)
   const includes = r.acquired.include || r.paths.map(p => p === r.id ? '.' : (p.startsWith(r.id + '/') ? p.slice(r.id.length + 1) : p))
 
   const stage = mkdtempSync(join(tmpdir(), 'pd-lib-'))
@@ -208,7 +233,7 @@ async function syncGitHubRepo(r) {
       const matches = matchGlobEntry(repoRoot, pat)
       if (!matches.length) throw new Error(`${r.id}: path not found in ${slug}@${sha}: ${pat}`)
       for (const rel of matches) {
-        copyFiltered(join(repoRoot, rel), join(destDir, rel))
+        copyFiltered(safeResolveInside(repoRoot, rel), safeResolveInside(destDir, rel))
         copied.push(rel)
       }
     }
@@ -226,7 +251,7 @@ async function syncGitHubRepo(r) {
       ...(removedByExt ? [`pruned-extensions: ${(r.acquired.pruneExtensions || []).join(', ')} (${removedByExt} files)`] : []),
       'note: selected paths only; no dependency tree, history, build output, or symbolic links'
     ].join('\n') + '\n'
-    writeFileSync(join(destDir, 'PROVENANCE.txt'), prov, 'utf8')
+    writeFileSync(safeResolveInside(destDir, 'PROVENANCE.txt'), prov, 'utf8')
   } finally {
     rmSync(stage, { recursive: true, force: true })
   }
@@ -241,7 +266,7 @@ function ocwKeepPrefixes(r) {
 }
 
 async function syncOcwZip(r) {
-  const destDir = join(sourcesRoot, r.id)
+  const destDir = safeResolveInside(sourcesRoot, r.id)
   const buf = await fetchBuffer(r.acquired.from)
   const sha256 = createHash('sha256').update(buf).digest('hex')
   rmSync(destDir, { recursive: true, force: true })
@@ -267,11 +292,11 @@ async function syncOcwZip(r) {
     ...(removedPaths.length ? [`pruned: ${removedPaths.join(', ')}`] : []),
     `note: OCW course archive pruned to ${keepPrefixes.join(', ')} without media, caption, or site-scaffolding binaries`
   ].join('\n') + '\n'
-  writeFileSync(join(destDir, 'PROVENANCE.txt'), prov, 'utf8')
+  writeFileSync(safeResolveInside(destDir, 'PROVENANCE.txt'), prov, 'utf8')
 }
 
 async function syncZipArchive(r) {
-  const destDir = join(sourcesRoot, r.id)
+  const destDir = safeResolveInside(sourcesRoot, r.id)
   const buf = await fetchBuffer(r.acquired.from)
   const sha256 = createHash('sha256').update(buf).digest('hex')
   const stage = mkdtempSync(join(tmpdir(), 'pd-zip-'))
@@ -290,14 +315,14 @@ async function syncZipArchive(r) {
       `retained-files: ${kept}`,
       'note: extracted archive without symbolic links'
     ].join('\n') + '\n'
-    writeFileSync(join(destDir, 'PROVENANCE.txt'), prov, 'utf8')
+    writeFileSync(safeResolveInside(destDir, 'PROVENANCE.txt'), prov, 'utf8')
   } finally {
     rmSync(stage, { recursive: true, force: true })
   }
 }
 
 async function syncTarArchive(r) {
-  const destDir = join(sourcesRoot, r.id)
+  const destDir = safeResolveInside(sourcesRoot, r.id)
   const includes = r.acquired.include || r.paths.map(p => p.startsWith(r.id + '/') ? p.slice(r.id.length + 1) : p)
   const stage = mkdtempSync(join(tmpdir(), 'pd-tar-'))
   try {
@@ -326,7 +351,7 @@ async function syncTarArchive(r) {
       const matches = matchGlobEntry(srcRoot, pat)
       if (!matches.length) throw new Error(`${r.id}: path not found in archive: ${pat}`)
       for (const rel of matches) {
-        copyFiltered(join(srcRoot, rel), join(destDir, rel))
+        copyFiltered(safeResolveInside(srcRoot, rel), safeResolveInside(destDir, rel))
         copied.push(rel)
       }
     }
@@ -337,16 +362,16 @@ async function syncTarArchive(r) {
       `included: ${copied.join(', ')}`,
       'note: selected paths only; no symbolic links'
     ].join('\n') + '\n'
-    writeFileSync(join(destDir, 'PROVENANCE.txt'), prov, 'utf8')
+    writeFileSync(safeResolveInside(destDir, 'PROVENANCE.txt'), prov, 'utf8')
   } finally {
     rmSync(stage, { recursive: true, force: true })
   }
 }
 
 async function syncSingleFile(r) {
-  const destDir = join(sourcesRoot, r.id)
+  const destDir = safeResolveInside(sourcesRoot, r.id)
   const relPath = r.paths[0]
-  const destFile = join(sourcesRoot, relPath)
+  const destFile = safeResolveInside(sourcesRoot, relPath)
   const buf = await fetchBuffer(r.acquired.from)
   if (extname(destFile).toLowerCase() === '.pdf') {
     const magic = buf.subarray(0, 5).toString('latin1')
@@ -362,7 +387,7 @@ async function syncSingleFile(r) {
     `bytes: ${buf.length}`,
     `sha256: ${sha256}`
   ].join('\n') + '\n'
-  writeFileSync(join(destDir, 'PROVENANCE.txt'), prov, 'utf8')
+  writeFileSync(safeResolveInside(destDir, 'PROVENANCE.txt'), prov, 'utf8')
 }
 
 function detectMode(r) {
@@ -376,7 +401,7 @@ function detectMode(r) {
   return 'manual'
 }
 
-const targets = resources.filter(r => {
+const targets = openResources.filter(r => {
   if (r.acquired === false) return false
   if (wantedIds) return wantedIds.has(r.id)
   if (onlyMissing) return force || !isPresent(r)

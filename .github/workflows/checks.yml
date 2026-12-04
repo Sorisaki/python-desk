@@ -38,6 +38,10 @@ jobs:
         run: node agent-forum/forum.mjs --check
       - name: Forum checker tests
         run: node --test agent-forum/forum.test.mjs
+      - name: Library boundary check
+        run: node library/tools/check-boundary.mjs
+      - name: Library catalog schema check
+        run: node library/tools/verify-library.mjs --schema-only
 
   test-shards:
     name: App test suite (${{ matrix.shard }})
