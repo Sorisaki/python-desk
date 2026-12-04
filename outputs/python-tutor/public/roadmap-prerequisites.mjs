@@ -71,7 +71,7 @@ export const areaPrerequisites = [
   { id: 'performance', runtime: 'Python timings in the browser vary a lot. Teach counting work first and measuring with repeated runs second.',
     needs: [
       { need: 'Count the work an algorithm does as the input grows', lessons: ['py-search-cost', 'py-sort-work', 'math-recurrence'] },
-      { need: 'Summarise repeated measurements with a median and spread', gap: 'math-measurement-spread' },
+      { need: 'Summarise repeated measurements with a median and spread', lessons: ['math-measurement-spread'] },
       { need: 'Explain what a cache and memory layout change', area: 'architecture' }
     ] },
   { id: 'kernel', runtime: 'Source reading and documentation work only. Runtime changes need an isolated VM, never the learner’s host.',
@@ -83,7 +83,7 @@ export const areaPrerequisites = [
   { id: 'distributed', runtime: 'Lost replies and retries can be simulated deterministically in Python.',
     needs: [
       { need: 'Use process and socket vocabulary', area: 'os' },
-      { need: 'Summarise repeated measurements with a median and spread', gap: 'math-measurement-spread' },
+      { need: 'Summarise repeated measurements with a median and spread', lessons: ['math-measurement-spread'] },
       { need: 'Search a graph of connected machines', lessons: ['math-graphs'] }
     ] }
 ]

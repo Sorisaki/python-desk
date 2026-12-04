@@ -32,11 +32,20 @@ test('the coverage check catches a broken ID, a filled gap, a live course with g
   const missing = new Set(blocks)
   missing.delete('cpp-values-divide')
   assert.ok(prerequisiteCoverage(missing).problems.some(problem => problem.includes('cpp-values-divide does not exist')))
-  const [gap] = Object.keys(plannedBlocks).filter(id => !blocks.has(id))
-  const filled = new Set([...blocks, gap])
-  assert.ok(prerequisiteCoverage(filled).problems.some(problem => problem.includes('Move it from gap to lessons')))
-  const gapped = prerequisiteCoverage(blocks).areas.find(area => area.gaps.length)
-  assert.ok(prerequisiteCoverage(blocks, [gapped.id]).problems.some(problem => problem.startsWith(gapped.id + ' is live but still has gaps')))
+  // Every planned block may already be live, so reopen the last one as a gap while checking gap handling.
+  const gap = Object.keys(plannedBlocks).at(-1)
+  const reopened = areaPrerequisites.flatMap(area => area.needs.filter(entry => entry.lessons?.includes(gap)))
+  for (const entry of reopened) { entry.gap = gap; delete entry.lessons }
+  try {
+    const open = new Set([...blocks].filter(id => id !== gap))
+    assert.deepEqual(prerequisiteCoverage(open).problems, [])
+    assert.equal(prerequisiteCoverage(open).next.id, gap)
+    assert.ok(prerequisiteCoverage(new Set([...open, gap])).problems.some(problem => problem.includes('Move it from gap to lessons')))
+    const gapped = prerequisiteCoverage(open).areas.find(area => area.gaps.length)
+    assert.ok(prerequisiteCoverage(open, [gapped.id]).problems.some(problem => problem.startsWith(gapped.id + ' is live but still has gaps')))
+  } finally {
+    for (const entry of reopened) { entry.lessons = [gap]; delete entry.gap }
+  }
   // Systems needs Shell and C, so it cannot go live before them.
   assert.ok(prerequisiteCoverage(blocks, ['systems']).problems.some(problem => problem === 'systems is live before the areas it needs: shell, c'))
   assert.ok(!prerequisiteCoverage(blocks, ['shell', 'systems']).problems.some(problem => problem.includes('needs: shell')))
@@ -52,5 +61,6 @@ test('the coverage check catches a broken ID, a filled gap, a live course with g
 test('the next block to build is the first unfilled planned block', () => {
   const report = liveCoverage()
   const first = Object.keys(plannedBlocks).find(id => report.areas.some(area => area.gaps.includes(id)))
-  assert.equal(report.next.id, first)
+  // Once every planned block is live there is nothing left to build, and the report says so.
+  assert.equal(report.next?.id, first)
 })

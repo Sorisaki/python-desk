@@ -36,7 +36,7 @@ Then run `node tools/lesson-audit.mjs --lesson <id>` and `node tools/prerequisit
 | 3 ✓ | Discrete block `math-bitwise`: and, or, xor, not per bit, masks, shifts | architecture | Builds on truth tables and step 2 |
 | 4 ✓ | **C course, chapter 1**: values and arrays with explicit sizes, `sizeof`, fixed-width integer wrap, arrays and bounds | promotes the C star | The bundled Clang already compiles C17 to WASI, so lessons run offline. Needs a C mode in the runner and a new track: a good Spec then build split with Codex |
 | 5 ✓ | C chapter 2 ✓: pointers, addresses and lifetime; chapter 3 ✓: strings and parsing a record, porting the Python stream report | C | The knowledge map's first userspace project |
-| 6 | Discrete or a new Statistics block `math-measurement-spread`: median, spread and outliers in repeated timings | performance, distributed | Needed before any measured performance claim |
+| 6 ✓ | Discrete block `math-measurement-spread` (2026-12-03, with a `python-sorted-middle` bridge): median, spread and outliers in repeated timings | performance, distributed | Needed before any measured performance claim |
 | 7 | Shell & Git | shell | Every entry need is met, but the app has no shell sandbox. Lessons would simulate pipelines and diffs on recorded output. Needs an owner decision on that approach |
 
 Architecture, systems, OS, concurrency, kernel and distributed systems wait on C and Shell. Concurrency is closest: four of its five needs are met already, and the last is one scheduling model from OS.

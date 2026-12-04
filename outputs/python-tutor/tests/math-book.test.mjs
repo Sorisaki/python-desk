@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 38)
+  assert.equal(runs, 42)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
@@ -610,6 +610,71 @@ test('the bit-field exercise accepts an alternative and rejects plausible mistak
     'mask before shifting': 'def field(word, low, width):\n    return (word & ((1 << width) - 1)) >> low',
     'no mask': 'def field(word, low, width):\n    return word >> low',
     'shift the wrong way': 'def field(word, low, width):\n    return (word << low) & ((1 << width) - 1)',
+  }
+  for (const answer of [entry.solution, alternative]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), 'accepted')
+  for (const [name, answer] of Object.entries(mistakes)) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), 'rejects: ' + name)
+  assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), 'starter')
+})
+
+// Independent summaries for repeated timings: count positions instead of slicing, and compare against hand-checked values.
+const rankOf = (values, k) => [...values].sort((a, b) => a - b)[k]
+const medianOf = values => values.length % 2 ? rankOf(values, (values.length - 1) / 2) : (rankOf(values, values.length / 2 - 1) + rankOf(values, values.length / 2)) / 2
+const quartilesOf = values => {
+  const s = [...values].sort((a, b) => a - b), h = Math.floor(s.length / 2)
+  return [medianOf(s.filter((_, i) => i < h)), medianOf(s.filter((_, i) => i >= s.length - h))]
+}
+
+test('the measurement chapter and lesson agree with independent medians and quartiles', () => {
+  const chapter = mathBooks.discrete.chapters.find(entry => entry.id === 'math-measurement-spread')
+  assert.deepEqual(chapter.parts.map(part => part.id), ['middle-of-sorted', 'quartiles-iqr', 'flag-outliers', 'compare-versions'])
+  assert.equal(mathBooks.discrete.chapters.at(-1).id, 'math-halving-probes', 'the supplement stays last')
+  const old = [12, 11, 13, 12, 30, 12, 11, 13, 12], fresh = [11, 13, 9, 12, 10, 11, 12, 10, 11]
+  const block = strands[2].blocks.find(entry => entry.id === 'math-measurement-spread')
+  const rows = Object.fromEntries(block.teaching.rows.map(row => [row[0], row.slice(1)]))
+  for (const [i, runs] of [old, fresh].entries()) {
+    const [q1, q3] = quartilesOf(runs), iqr = q3 - q1
+    assert.equal(rows['Sorted runs'][i], [...runs].sort((a, b) => a - b).join(' '))
+    assert.equal(rows.Median[i], String(medianOf(runs)))
+    assert.equal(rows['Q1 and Q3'][i], q1 + ' and ' + q3)
+    assert.equal(rows.IQR[i], String(iqr))
+    assert.equal(rows['Outlier fences'][i], (q1 - 1.5 * iqr) + ' to ' + (q3 + 1.5 * iqr))
+    const flagged = runs.filter(x => x < q1 - 1.5 * iqr || x > q3 + 1.5 * iqr)
+    assert.equal(rows.Flagged[i], flagged.length ? flagged.join(', ') : 'none')
+    assert.equal(rows.Mean[i], String(runs.reduce((t, x) => t + x, 0) / runs.length))
+  }
+  // Checkpoints and the reading prompt.
+  assert.equal(medianOf([8, 9, 9, 10, 40]), 9)
+  assert.equal((8 + 9 + 9 + 10 + 40) / 5, 15.2)
+  assert.equal(medianOf([8, 3, 6, 10]), 7)
+  assert.deepEqual(quartilesOf([20, 21, 21, 22, 24, 25, 40]), [21, 25])
+  assert.deepEqual([33, 49, 51].filter(x => x < 40 - 6 || x > 44 + 6), [33, 51])
+  const query = [40, 42, 41, 39, 95, 41, 40]
+  assert.equal(medianOf(query), 41)
+  assert.deepEqual(quartilesOf(query), [40, 42])
+  // The single-pair differences range from −2 to 20, and the faster version's IQR is 1.
+  const diffs = old.map((x, i) => x - fresh[i])
+  assert.deepEqual([Math.min(...diffs), Math.max(...diffs)], [-2, 20])
+  const faster = [11, 10, 10, 9, 10, 11, 10, 9, 10], [f1, f3] = quartilesOf(faster)
+  assert.equal(f3 - f1, 1)
+  assert.equal(medianOf(old) - medianOf(faster), 2)
+})
+
+test('the flag-runs exercise accepts an alternative and rejects plausible mistakes', async () => {
+  const run = await runPython
+  const entry = tracks.math.bank.find(task => task.id === 'math-book-discrete-flag-runs')
+  assert.ok(entry?.optional && entry.kind === 'independent')
+  assert.equal(entry.objective, 'math-measurement-spread')
+  assert.equal(mathBooks.discrete.chapters.find(c => c.id === 'math-measurement-spread').practice, entry.id)
+  for (const { args: [times], want, label } of entry.tests) {
+    const [q1, q3] = quartilesOf(times), iqr = q3 - q1
+    assert.deepEqual(want, [...times].sort((a, b) => a - b).filter(x => x < q1 - 1.5 * iqr || x > q3 + 1.5 * iqr), label)
+  }
+  const alternative = 'def flagged(times):\n    s = sorted(times)\n    h = len(s) // 2\n    def mid(v):\n        return (v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2\n    q1, q3 = mid(s[:h]), mid(s[-h:])\n    w = 1.5 * (q3 - q1)\n    return [x for x in s if not q1 - w <= x <= q3 + w]'
+  const mistakes = {
+    'no sorting': 'def flagged(times):\n    def median(v):\n        n = len(v)\n        return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2\n    h = len(times) // 2\n    q1, q3 = median(times[:h]), median(times[len(times) - h:])\n    iqr = q3 - q1\n    return [x for x in times if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]',
+    'middle value in both halves': 'def flagged(times):\n    def median(v):\n        n = len(v)\n        return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2\n    s = sorted(times)\n    h = (len(s) + 1) // 2\n    q1, q3 = median(s[:h]), median(s[len(s) - h:])\n    iqr = q3 - q1\n    return [x for x in s if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]',
+    'upper fence only': 'def flagged(times):\n    def median(v):\n        n = len(v)\n        return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2\n    s = sorted(times)\n    h = len(s) // 2\n    q1, q3 = median(s[:h]), median(s[len(s) - h:])\n    return [x for x in s if x > q3 + 1.5 * (q3 - q1)]',
+    'fences from the median': 'def flagged(times):\n    s = sorted(times)\n    n = len(s)\n    m = s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2\n    return [x for x in s if abs(x - m) > 3]',
   }
   for (const answer of [entry.solution, alternative]) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), 'accepted')
   for (const [name, answer] of Object.entries(mistakes)) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), 'rejects: ' + name)

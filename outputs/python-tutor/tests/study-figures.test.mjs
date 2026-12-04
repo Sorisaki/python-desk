@@ -411,3 +411,27 @@ test('the bitwise figure agrees with column-by-column truth tables and repeated 
   assert.match(figure.draw({ op: 5, a: 13, b: 2 }).result, /13 \/\/ 4 = 3\. The low bits, worth 1, fell off the bottom/)
   assert.match(lessonFigures('math-bitwise'), /data-study-figure="bitwise"/)
 })
+
+test('the spread figure matches independent medians, quartiles and the lesson verdict', async () => {
+  const { spreadTrace, spreadRuns, mathFigures: catalog } = await import('../public/math-figures.mjs')
+  const sorted = v => [...v].sort((a, b) => a - b)
+  const mid = s => s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2
+  for (let k = 1; k <= 9; k++) for (let slow = 12; slow <= 40; slow += 2) {
+    const old = spreadRuns.old.slice(0, k).map((x, i) => i === 4 ? slow : x)
+    const t = spreadTrace(k, slow)
+    assert.equal(t.old.median, mid(sorted(old)))
+    assert.equal(t.old.mean * k, old.reduce((a, b) => a + b, 0))
+    const h = Math.floor(k / 2)
+    if (h) {
+      const s = sorted(old), q1 = mid(s.slice(0, h)), q3 = mid(s.slice(k - h))
+      assert.deepEqual([t.old.q1, t.old.q3], [q1, q3])
+      assert.deepEqual(t.old.flagged, s.filter(x => x < q1 - 1.5 * (q3 - q1) || x > q3 + 1.5 * (q3 - q1)))
+    } else assert.equal(t.old.iqr, null)
+    assert.equal(t.verdict, k === 1 ? 'single' : Math.abs(t.gap) > Math.max(t.old.iqr, t.new.iqr) ? 'larger' : 'within')
+  }
+  // The full lesson data: the median ignores the slow run, the mean does not.
+  assert.equal(spreadTrace(9, 12).old.median, spreadTrace(9, 40).old.median)
+  assert.ok(spreadTrace(9, 40).old.mean > spreadTrace(9, 12).old.mean)
+  assert.match(catalog.spread.draw({ k: 9, slow: 30 }).result, /^Old: median 12 ms, mean 14 ms, IQR 1\.5 ms \(Q1 11\.5, Q3 13\), flagged 30\./)
+  assert.match(lessonFigures('math-measurement-spread'), /data-study-figure="spread"/)
+})

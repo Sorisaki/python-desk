@@ -10,7 +10,8 @@ const lessons = {
   bfs: ['math-graphs', 'Search a graph breadth first'],
   topo: ['math-topological-order', 'Take build tasks from the queue'],
   bits: ['math-binary-representation', 'Wrap around a circle of bit patterns'],
-  bitwise: ['math-bitwise', 'Combine two numbers bit by bit']
+  bitwise: ['math-bitwise', 'Combine two numbers bit by bit'],
+  spread: ['math-measurement-spread', 'Summarise two sets of timings']
 }
 const routes = lesson => [`/math#learn/math-discrete@1/${lesson}`, `/math#math-reading/discrete/${lesson}`]
 
@@ -143,3 +144,15 @@ for (const route of [`/math#learn/math-discrete@1/${lessons.bitwise[0]}`, `/math
     await expect(figure.locator('.study-readout')).toContainText('fell off the top')
   })
 }
+
+for (const route of routes(lessons.spread[0])) {
+  test(`spread figure at ${route}: the median ignores a slow run and one run each shows no spread`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.spread[1])
+    await expect(figure.locator('.study-readout')).toContainText('Old: median 12 ms, mean 14 ms, IQR 1.5 ms (Q1 11.5, Q3 13), flagged 30.')
+    await slide(figure, 'Old version’s fifth run (ms)', 40)
+    await expect(figure.locator('.study-readout')).toContainText('Old: median 12 ms, mean 15.11 ms')
+    await slide(figure, 'Runs of each version', 1)
+    await expect(figure.locator('.study-readout')).toContainText('With one run each there is no spread to compare against')
+  })
+}
+
