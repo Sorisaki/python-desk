@@ -135,7 +135,7 @@ export const mathNotes = {
     pitfall: 'Writing `x & mask == 0` in C. Python reads it as `(x & mask) == 0`, but in C `==` binds tighter than `&`, so it means `x & (mask == 0)`. Put the parentheses in yourself in both languages.'
   },
   'math-measurement-spread': {
-    key: 'One timing is one draw from a spread. Summarise repeated runs with the **median** and the **interquartile range**, which one extreme run barely moves, and treat a difference between two versions as real only when it is larger than their spreads.',
+    key: 'One timing is one draw from a spread. Summarise repeated runs with the **median** and the **interquartile range**, which one extreme run barely moves, and judge the size of a difference between two versions against their spreads. Whether a difference is real also depends on how many runs there are, which needs a test.',
     terms: [['median', 'the middle value of the sorted runs, or the average of the two middle values'], ['quartiles', 'Q1 and Q3, here the medians of the lower and upper halves of the sorted runs'], ['IQR', 'Q3 − Q1, the width of the middle half of the runs'], ['robust', 'barely changed by a few extreme values'], ['outlier fence', 'Q1 − 1.5 × IQR or Q3 + 1.5 × IQR; runs beyond it are flagged']],
     pitfall: 'Deleting the runs the rule flags and reporting what is left. A flag asks why a run was different; it does not say the run was wrong. Report how many runs were flagged, and keep them unless you find a cause that does not apply to real use.'
   }

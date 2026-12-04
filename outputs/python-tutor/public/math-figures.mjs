@@ -888,13 +888,13 @@ function spreadFigure(s) {
   }
   const describe = (name, x) => name + ': median ' + number(x.median) + ' ms, mean ' + number(x.mean) + ' ms' + (x.iqr === null ? ', no spread from one run' : ', IQR ' + number(x.iqr) + ' ms (Q1 ' + number(x.q1) + ', Q3 ' + number(x.q3) + ')') + (x.flagged.length ? ', flagged ' + x.flagged.join(' and ') : '') + '.'
   const verdict = { single: 'With one run each there is no spread to compare against, so the difference could be noise in either direction.',
-    within: 'The medians differ by ' + number(Math.abs(t.gap)) + ' ms, no more than the wider IQR, so these runs do not show either version is faster.',
-    larger: 'The medians differ by ' + number(Math.abs(t.gap)) + ' ms, more than either IQR. That is worth taking seriously; more runs would make it firmer.' }[t.verdict]
+    within: 'The medians differ by ' + number(Math.abs(t.gap)) + ' ms, no more than the wider IQR: small next to how much single runs vary. Whether it is more than chance also depends on the number of runs, which needs a test.',
+    larger: 'The medians differ by ' + number(Math.abs(t.gap)) + ' ms, more than either IQR: a typical run of one version beats a typical run of the other by more than runs usually vary. Whether it is more than chance also depends on the number of runs, which needs a test.' }[t.verdict]
   return { plot: svg(340, 242, s.k + ' runs of each version, the old version’s fifth run at ' + s.slow + ' ms', body),
     result: describe('Old', t.old) + ' ' + describe('New', t.new) + ' ' + verdict,
     detail: '<p class="small">Sorted runs. Old: ' + t.old.sorted.join(', ') + '. New: ' + t.new.sorted.join(', ') + '.</p>' }
 }
-mathFigures.spread = { title: 'Summarise two sets of timings', prompt: 'Add runs one at a time and make the old version’s fifth run slower. Before each change, predict which of the median, the mean and the IQR will move. How many runs do you need before a difference means anything?',
+mathFigures.spread = { title: 'Summarise two sets of timings', prompt: 'Add runs one at a time and make the old version’s fifth run slower. Before each change, predict which of the median, the mean and the IQR will move. How do the medians and IQRs settle as runs are added?',
   controls: [slider('k', 'Runs of each version', 1, 9, 9), slider('slow', 'Old version’s fifth run (ms)', 12, 40, 30, 2)],
   draw: spreadFigure, key: 'Each dot is one run, stacked where runs tie. The shaded box spans Q1 to Q3, the vertical line is the median and the small triangle marks the mean. An outlined dot is flagged by the 1.5 × IQR rule.',
   places: { lesson: ['math-measurement-spread'], parts: ['middle-of-sorted'] } }
