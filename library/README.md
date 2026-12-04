@@ -31,7 +31,6 @@ library/
   PROVENANCE.md            upstream repository/archive, commit, date, and pruning per resource
   SOURCES-MANIFEST.md      per-resource file count, bytes, and tree SHA-256
   sources/<id>/...         acquired material, one directory per resource (local only)
-  tools/fetch-repo.ps1     pin a GitHub repository to a commit and copy selected paths (Windows)
   tools/sync-library.mjs   cross-platform zero-dependency sync/restore from catalog.mjs
   tools/find-open-copy.mjs query OpenAlex for a lawful open copy
   tools/pdf-text.mjs       read a PDF without external dependencies
@@ -135,7 +134,7 @@ Rules that follow from this:
 2. Read enough of the source to state its distinctive contribution and its limits. Do not record a resource from a title or an abstract alone.
 3. Establish the licence from the document itself: a licence file, a copyright page, or a publisher statement. Record the evidence sentence in the record. "It is on the web" is not evidence.
 4. Acquire the smallest useful form: source Markdown, LaTeX, PreTeXt, CNXML, Quarto, or RST before rendered HTML; one PDF rather than a site mirror; selected chapters rather than a whole book when only a part is relevant.
-5. For a repository, pin the exact commit SHA in `catalog.mjs` (`acquired.commit`, `acquired.include`, and any `acquired.prune`/`pruneExtensions`) and fetch it with `sync-library.mjs --id <id>` (or `fetch-repo.ps1` on Windows), which writes `PROVENANCE.txt` automatically.
+5. For a repository, pin the exact commit SHA in `catalog.mjs` (`acquired.commit`, `acquired.include`, and any `acquired.prune`/`pruneExtensions`) and fetch it with `sync-library.mjs --id <id>`, which writes `PROVENANCE.txt` automatically.
 6. Record `topics`, `use`, `limits`, and `review` in the catalog. Keep `use` to what the resource actually enables.
 7. Run the validator (`verify-library.mjs`) and manifest generator (`write-manifest.mjs`).
 
