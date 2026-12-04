@@ -288,6 +288,11 @@ test('index-toc.mjs writes derived TOC JSON across formats, handles EPUB and PDF
 
   const forced = indexResources({ vault, catalogResources: catalog, ids: ['sample-texts'], force: true, pdfTools })
   assert.equal(forced.results[0].status, 'indexed')
+
+  const domainScoped = indexResources({ vault, catalogResources: catalog, domain: 'pure-math,cryptography', dryRun: true, pdfTools })
+  assert.deepEqual(domainScoped.results.map((r) => r.id).sort(), ['crypto-monograph', 'sample-texts'])
+
+  assert.throws(() => indexResources({ vault, catalogResources: catalog, domain: 'nonexistent-domain', dryRun: true }), /Invalid --domain/)
 })
 
 test('extract-section.mjs extracts sections across Markdown/LaTeX/ipynb/EPUB/PDF with provenance header and safety checks', (t) => {

@@ -14,10 +14,13 @@ import {
 } from 'node:fs'
 import { basename, dirname, extname, join, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DOMAINS } from '../catalog.mjs'
 import { inspectPdfOutline } from './lib/pdf.mjs'
 import { loadRegistry } from './lib/registry.mjs'
 import { safeResolveInside } from './lib/vault.mjs'
 import { readZipEntry } from './lib/zip.mjs'
+
+const DOMAIN_SET = new Set(DOMAINS)
 
 const SKIP_BINARY_EXTENSIONS = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.eps', '.ico', '.bmp', '.tif', '.tiff',
@@ -680,7 +683,21 @@ export function indexResources (options = {}) {
   const argv = options.argv ?? []
   const dryRun = options.dryRun ?? argv.includes('--dry-run')
   const force = options.force ?? argv.includes('--force')
-  const domain = options.domain ?? parseOption(argv, '--domain')
+  const rawDomain = options.domain ?? parseOption(argv, '--domain')
+  const domains = rawDomain
+    ? (Array.isArray(rawDomain) ? rawDomain : String(rawDomain).split(','))
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : null
+  if (domains) {
+    for (const d of domains) {
+      if (!DOMAIN_SET.has(d)) {
+        throw new Error(`Invalid --domain "${d}". Valid domains: ${DOMAINS.join(', ')}`)
+      }
+    }
+  }
+  const domainSet = domains && domains.length ? new Set(domains) : null
+
   const idList = options.ids ?? (() => {
     const raw = parseOption(argv, '--id')
     return raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : null
@@ -703,12 +720,11 @@ export function indexResources (options = {}) {
       if (!r) throw new Error(`Unknown resource ID: ${id}`)
       targets.push(r)
     }
-  } else if (all || domain) {
+  } else if (all || domainSet) {
     targets = resources.filter((r) => {
-      if (domain && r.domain !== domain && !(r.secondaryDomains || []).includes(domain)) {
-        return false
-      }
-      return true
+      if (!domainSet) return true
+      if (domainSet.has(r.domain)) return true
+      return (r.secondaryDomains || []).some((sd) => domainSet.has(sd))
     })
   } else {
     throw new Error('Specify --id <a,b> or --all (optionally with --domain <domain>)')
