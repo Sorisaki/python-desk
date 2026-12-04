@@ -2134,15 +2134,15 @@ export const resources = [
     title: 'Number Theory: In Context and Interactive (2024/6 edition)',
     creators: ['Karl-Dieter Crisman'],
     year: 2024,
-    kind: 'interactive textbook (PreTeXt HTML and PDF)',
+    kind: 'interactive textbook (PDF, with chapter text extracted)',
     url: 'https://math.gordon.edu/ntic/',
-    acquired: false,
-    license: { id: 'CC-BY-ND-4.0', name: 'Creative Commons Attribution-NoDerivatives 4.0 International', url: 'https://creativecommons.org/licenses/by-nd/4.0/', evidence: 'AIM Open Textbook page: "Creative Commons-Attribution-No Derivatives 4.0 International License", current edition June 2024, "Source available: PreTeXt source". 2017/1 colophon: "This work is (currently) licensed under a Creative Commons Attribution-NoDerivatives 4.0 International License."' },
-    paths: [],
+    acquired: { from: 'owner-supplied browser print of https://math.gordon.edu/ntic/nticoneside.pdf', at: '2026-12-04' },
+    license: { id: 'CC-BY-ND-4.0', name: 'Creative Commons Attribution-NoDerivatives 4.0 International', url: 'https://creativecommons.org/licenses/by-nd/4.0/', evidence: 'Front matter of the 2024/6 edition: "The text (and most images) is (currently) licensed under a Creative Commons Attribution-NoDerivatives 4.0 International License." It adds that several images are under non-commercial licences.' },
+    paths: ['crisman-ntic/ntic-print-2026-12-03.pdf', 'crisman-ntic/text', 'crisman-ntic/INDEX.md'],
     topics: ['maths', 'number-theory', 'cryptography', 'pedagogy'],
-    use: 'Shows how an interactive number theory book puts a runnable cell beside each idea, and how it reaches RSA and Diffie-Hellman from congruences and primitive roots. Use it as a model for the experiment-then-prove rhythm of each block.',
-    limits: 'No direct PDF or source repository link was found on the landing page, so the record is reference-only until someone downloads the PDF by hand. NoDerivatives: quote verbatim, do not adapt. Sage cells, not Python.',
-    review: 'not read'
+    use: 'An interactive number theory course that puts a runnable cell beside each idea and reaches RSA and Diffie-Hellman from congruences and primitive roots. Chapters 2 (division, Euclid, Bezout), 4-6 (congruence, CRT, primes), 9-10 (Euler, primitive roots), 11 (ciphers, key exchange, RSA and its weaknesses, including the cycling attack) and 12 (primality tests and factoring) map onto the planned strand; INDEX.md lists each section with the block it informs.',
+    limits: 'The local PDF is a browser print with a header and footer on every page, so its page numbers differ from the book; the original is at https://math.gordon.edu/ntic/nticoneside.pdf. Text files come from that print. Code is SageMath (^ is power). NoDerivatives: quote verbatim with attribution; do not adapt the prose into lessons in the public repository.',
+    review: 'sampled'
   },
   {
     id: 'rosulek-joy-of-crypto',
@@ -2381,8 +2381,23 @@ export const resources = [
     paths: [],
     topics: ['number-theory', 'cryptography', 'maths'],
     use: 'The standard undergraduate text that builds cryptography from number theory, at exactly the strand\'s level: discrete logs and Diffie-Hellman, integer factorisation and RSA, primality testing, and the attacks on each, with worked numeric examples. The best single book for checking Parts C to E.',
-    limits: 'Paid textbook; no local copy. Listed under Number Theory and Cryptography in library/OWNER-WISHLIST.md.',
+    limits: 'Paid textbook; no local copy. The owner supplied the 1st edition (hoffstein-pipher-silverman-1e), which covers everything the strand needs; the 2nd edition is optional.',
     review: 'not read'
+  },
+  {
+    id: 'hoffstein-pipher-silverman-1e',
+    title: 'An Introduction to Mathematical Cryptography (1st edition)',
+    creators: ['Jeffrey Hoffstein', 'Jill Pipher', 'Joseph H. Silverman'],
+    year: 2008,
+    kind: 'textbook (PDF, with chapter text extracted); owner-supplied',
+    url: 'https://doi.org/10.1007/978-0-387-77994-2',
+    acquired: { from: 'owner-supplied PDF (personal study copy)', at: '2026-12-04' },
+    license: { id: 'publisher-all-rights-reserved', name: 'Springer, all rights reserved; owner\'s personal study copy', url: 'https://doi.org/10.1007/978-0-387-77994-2', evidence: 'Copyright page: "(c) 2008 Springer Science+Business Media, LLC. All rights reserved." ISBN 978-0-387-77993-5. Supplied by the owner for personal study on 2026-12-04.' },
+    paths: ['hoffstein-pipher-silverman-1e/book.pdf', 'hoffstein-pipher-silverman-1e/text', 'hoffstein-pipher-silverman-1e/INDEX.md'],
+    topics: ['number-theory', 'cryptography', 'maths'],
+    use: 'The main reference for the strand\'s Parts C to E: divisibility and Euclid (1.2), modular arithmetic and fast powering (1.3), primes and primitive roots (1.4-1.5), discrete logs and Diffie-Hellman (2.2-2.3), collision algorithms and Pohlig-Hellman as attacks (2.7, 2.9), CRT (2.8), Euler and RSA (3.1-3.2), implementation attacks including man in the middle, the RSA oracle and the common-modulus attack via Bezout (3.3), primality testing (3.4), and Pollard p - 1 and difference-of-squares factoring (3.5-3.6). INDEX.md maps each section to a planned block, with book page = PDF page - 15.',
+    limits: 'Commercial book held for the owner\'s personal study only: never commit, upload or share the PDF or text files, and do not copy passages into lessons in the public repository. Cite section and page. The 2nd edition (2014) adds material; see hoffstein-pipher-silverman-2e.',
+    review: 'sampled'
   },
   {
     id: 'silverman-friendly-nt-4e',
