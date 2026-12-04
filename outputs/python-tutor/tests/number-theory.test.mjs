@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mathBooks, strands } from '../public/math-model.mjs'
 import { tracks } from '../public/tracks.mjs'
-import { divisorPairs, extendedRows, squareCuts, squareDivisions, mathFigures } from '../public/math-figures.mjs'
+import { divisorPairs, extendedRows, nearestRootTwo, squareCuts, squareDivisions, mathFigures } from '../public/math-figures.mjs'
 import { lessonFigures, partFigures } from '../public/study-figures.mjs'
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
@@ -171,4 +171,44 @@ test('the three figures agree with independent models and sit on their lessons',
   for (const [id, block] of [['divisors', 'nt-divisibility'], ['squares', 'nt-gcd-euclid'], ['bezout', 'nt-bezout']])
     assert.match(lessonFigures(block), new RegExp('data-study-figure="' + id + '"'))
   assert.match(partFigures('worst-case'), /data-study-figure="squares"/)
+})
+
+// Discrete gap block before Part B: proof by contradiction.
+test('the proof-by-contradiction block, its practice and its figure agree with independent checks', async () => {
+  const run = await runPython
+  const discrete = strands.find(entry => entry.id === 'discrete')
+  const block = discrete.blocks.find(entry => entry.id === 'math-proof-contradiction')
+  assert.ok(block, 'block registered in Discrete')
+  assert.equal(run(block.example.code).output.trim(), block.example.observed)
+  // Near misses p² − 2q² = ±1 up to q = 1000, found by brute force, and no exact solution.
+  const near = []
+  for (let q = 1; q <= 1000; q++) for (let p = Math.floor(q * 1.41); p <= Math.ceil(q * 1.42); p++) {
+    assert.notEqual(p * p, 2 * q * q)
+    if (Math.abs(p * p - 2 * q * q) === 1) near.push('(' + p + ', ' + q + ')')
+  }
+  assert.equal(block.example.observed.split('\n')[0], '[' + near.join(', ') + ']')
+  const entry = task('math-book-discrete-prime-divisor')
+  assert.ok(entry?.optional && entry.kind === 'independent' && entry.objective === 'math-proof-contradiction')
+  for (const { args: [n], want } of entry.tests) {
+    let d = 2
+    while (n % d) d++
+    assert.equal(want, d, 'smallest divisor of ' + n)
+  }
+  assert.ok(run(entry.solution, entry.tests).results?.every(row => row.ok))
+  assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok))
+  assert.ok(run('def smallest_prime_divisor(n):\n    d = 2\n    while n % d:\n        d += 1\n    return d', entry.tests).results?.every(row => row.ok), 'alternative')
+  for (const [name, answer] of Object.entries({
+    'misses the square root': 'import math\n\ndef smallest_prime_divisor(n):\n    for d in range(2, math.isqrt(n)):\n        if n % d == 0:\n            return d\n    return n',
+    'starts at 1': 'def smallest_prime_divisor(n):\n    for d in range(1, n + 1):\n        if n % d == 0:\n            return d',
+    'largest instead': 'def smallest_prime_divisor(n):\n    for d in range(n - 1, 1, -1):\n        if n % d == 0:\n            return d\n    return n'
+  })) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), 'rejects: ' + name)
+  for (let q = 1; q <= 30; q++) {
+    const { p, miss } = nearestRootTwo(q)
+    let best = 0
+    for (let c = 0; c <= 2 * q; c++) if (Math.abs(c * c - 2 * q * q) < Math.abs(best * best - 2 * q * q)) best = c
+    assert.equal(p, best, 'closest p for q = ' + q)
+    assert.notEqual(miss, 0)
+  }
+  assert.deepEqual(mathFigures.rootTwo.places, { lesson: ['math-proof-contradiction'], parts: ['root-two'] })
+  assert.match(lessonFigures('math-proof-contradiction'), /data-study-figure="rootTwo"/)
 })

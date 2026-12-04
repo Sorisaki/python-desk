@@ -564,6 +564,90 @@ const spreadChapter = {
   practice: outlierPractice.id,
 }
 
+// ---------- Prove a statement by contradiction ---------------------------------------------------
+const bop = chapter => ['Richard Hammack, Book of Proof, 3rd ed. · ' + chapter, 'https://richardhammack.github.io/BookOfProof/']
+const mcsProof = section => ['Lehman, Leighton and Meyer, Mathematics for Computer Science (MIT 6.042J) · ' + section, 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/']
+export const primeDivisorPractice = { ...codingTask('math-book-discrete-prime-divisor', skill, 'math-proof-contradiction', 'independent',
+  'Find the smallest prime divisor',
+  'The smallest-counterexample proof shows that every whole number n ≥ 2 has a prime divisor. Implement smallest_prime_divisor(n) for n ≥ 2: return the smallest d ≥ 2 that divides n. Try d only up to math.isqrt(n); if none divides n, n itself is prime.',
+  'def smallest_prime_divisor(n):\n    pass',
+  [
+    'import math',
+    '',
+    'def smallest_prime_divisor(n):',
+    '    for d in range(2, math.isqrt(n) + 1):',
+    '        if n % d == 0:',
+    '            return d',
+    '    return n',
+  ].join('\n'),
+  [
+    ['smallest_prime_divisor', [2], 2, 'The smallest prime', 'The loop is empty, so 2 is its own prime divisor.'],
+    ['smallest_prime_divisor', [9], 3, 'A square of a prime', 'math.isqrt(9) is 3, so d = 3 must be tried.'],
+    ['smallest_prime_divisor', [97], 97, 'A prime', 'Nothing from 2 to 9 divides 97.'],
+    ['smallest_prime_divisor', [91], 7, 'A product that looks prime', '91 = 7 × 13.'],
+    ['smallest_prime_divisor', [1001], 7, 'One thousand and one', '1001 = 7 × 11 × 13.'],
+    ['smallest_prime_divisor', [289], 17, 'Seventeen squared', 'The only candidate is 17 itself, the square root.'],
+    ['smallest_prime_divisor', [1024], 2, 'A power of two', '2 divides it, so stop at once.'],
+  ],
+  ['Loop d from 2 to math.isqrt(n) and return the first d that divides n.', 'The first divisor found is prime: a smaller prime divisor of it would also divide n and would have been found first.'],
+  'Stopping the range at math.isqrt(n) instead of math.isqrt(n) + 1 calls 9 and 289 prime. The first divisor found is always prime, which is the smallest-counterexample argument run as a loop.'), optional: true }
+
+const contradictionChapter = {
+  id: 'math-proof-contradiction', title: 'Prove a statement by contradiction', lesson: 'math-proof-contradiction',
+  intro: 'Negate a statement correctly, reach a contradiction from the negation, prove that √2 is irrational, and argue from the smallest counterexample.',
+  before: 'Read Prove a statement for every n first, and know that a ∣ b means b is a whole-number multiple of a, from Decide when one number divides another.',
+  parts: [
+    {
+      id: 'negate-the-claim', title: 'Write the negation first',
+      prose: [
+        'A proof by contradiction starts from the negation, so a wrong negation wastes the whole proof. “For every” becomes “for some … not”, “there is” becomes “for every … not”, and “P and Q” becomes “not P or not Q”, as De Morgan’s laws say.',
+        'A program can test a “for every” statement only on the cases it tries. Finding one failure disproves it. Finding none proves nothing about the cases left out.',
+      ],
+      table: { caption: 'Statements and their negations', columns: ['Statement', 'Negation'],
+        rows: [['Every n ≥ 2 has a prime divisor', 'Some n ≥ 2 has no prime divisor'], ['No fraction p/q equals √2', 'Some fraction p/q equals √2'], ['There is a largest prime', 'Every prime has a larger prime'], ['n is even and n > 4', 'n is odd or n ≤ 4']] },
+      check: { prompt: 'What is the negation of “every list of primes leaves some prime out”?', choices: ['Some list of primes contains every prime', 'No list of primes leaves a prime out', 'Every list of primes contains every prime'], correct: 0,
+        explain: '“Every … leaves some out” fails exactly when one list leaves nothing out, that is, contains every prime. Part B of Number Theory assumes exactly this to prove there are infinitely many primes.' },
+      questions: [['Negate “for every ε > 0 there is an N with |aₙ − L| < ε for all n ≥ N”.', 'There is some ε > 0 such that for every N there is an n ≥ N with |aₙ − L| ≥ ε. Each quantifier flips and the final inequality is negated.']],
+      source: bop('Chapter 2, Logic: negating statements')
+    },
+    {
+      id: 'root-two', title: 'Prove that √2 is irrational',
+      prose: [
+        'The proof needs one fact about parity: if p² is even then p is even. Its contrapositive is easier to see. If p is odd, p = 2m + 1, then p² = 4m² + 4m + 1 is odd. The same fact holds for 3: the square of a number leaving remainder 1 or 2 on division by 3 leaves remainder 1.',
+        'Assume √2 = p/q in lowest terms. Then p² = 2q², so p is even, p = 2r, so q² = 2r² and q is even. A fraction in lowest terms cannot have both parts even, so the assumption fails. The step “in lowest terms” is what makes the contradiction possible, and it is always allowed, because any fraction can be reduced by its gcd.',
+      ],
+      example: {
+        code: ['for n in range(8):', '    print(n, n % 2, n * n % 2, n % 3, n * n % 3)'].join('\n'),
+        observed: '0 0 0 0 0\n1 1 1 1 1\n2 0 0 2 1\n3 1 1 0 0\n4 0 0 1 1\n5 1 1 2 1\n6 0 0 0 0\n7 1 1 1 1',
+        label: 'Compare the remainder of n with the remainder of n²',
+      },
+      questions: [['Where does the same proof break if you try it on √4?', 'p² = 4q² makes p even, p = 2r, and then q² = r². That says nothing about q being even, so there is no contradiction, and indeed √4 = 2/1.']],
+      source: bop('Chapter 6, Proof by Contradiction')
+    },
+    {
+      id: 'smallest-counterexample', title: 'Argue from the smallest counterexample',
+      prose: [
+        'The well-ordering principle says every non-empty set of positive whole numbers has a smallest member. So if a claim about whole numbers fails anywhere, there is a first place where it fails. A proof assumes such a place, n, exists, uses that the claim holds for every smaller number, and shows it holds at n too.',
+        'This is induction seen from the other side. For the prime-divisor claim, the smallest failure n cannot be prime, so n = a × b with 1 < a < n, and a has a prime divisor p because a is smaller than n. Divisibility chains, so p ∣ n. The loop in the program finds that p: the first d ≥ 2 that divides n is always prime, because any smaller prime divisor of d would also divide n and would have been found first.',
+      ],
+      example: {
+        code: ['import math', '', 'def smallest_divisor(n):', '    for d in range(2, math.isqrt(n) + 1):', '        if n % d == 0:', '            return d', '    return n', '', 'for n in [2, 15, 49, 91, 97, 1001]:', '    print(n, smallest_divisor(n))'].join('\n'),
+        observed: '2 2\n15 3\n49 7\n91 7\n97 97\n1001 7',
+        label: 'Find the smallest divisor above 1, which is always prime',
+      },
+      margin: {
+        title: 'Well-ordering and induction',
+        text: 'Mathematics for Computer Science treats the well-ordering principle as an equivalent form of induction: a well-ordering proof that a claim has no smallest counterexample can be rewritten as an induction proof, and the other way round. Use whichever makes the argument shorter.',
+        source: mcsProof('Chapter 2, The Well Ordering Principle')
+      },
+      check: { prompt: 'In the prime-divisor proof, why does a have a prime divisor?', choices: ['Because a is smaller than n, the smallest number without one', 'Because a divides n', 'Because every number has a prime divisor'], correct: 0,
+        explain: 'n was chosen as the smallest number with no prime divisor, so every number from 2 up to n − 1, including a, has one. The third choice is the statement being proved, so using it would be circular.' },
+      questions: [['Prove by smallest counterexample that every n ≥ 1 can be written as a sum of distinct powers of 2.', 'Take the smallest n that cannot. Let 2ᵏ be the largest power of 2 with 2ᵏ ≤ n. If n = 2ᵏ, done. Otherwise m = n − 2ᵏ is smaller than n and smaller than 2ᵏ, so m is a sum of distinct powers of 2, all below 2ᵏ. Adding 2ᵏ gives n, a contradiction.']]
+    },
+  ],
+  practice: primeDivisorPractice.id,
+}
+
 const growth = {
   id: 'math-halving-probes', title: 'Count the work a halving search does', lesson: 'math-loop-invariant',
   intro: 'Use induction to prove how many probes a halving search can need, and compare that growth with a scan.',
@@ -1078,7 +1162,7 @@ const bitwiseChapter = {
 
 export const discreteBook = {
   title: 'Discrete Mathematics',
-  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs, orderings, binary numbers, bitwise operations and noisy measurements.',
+  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs, orderings, binary numbers, bitwise operations, noisy measurements and proof by contradiction.',
   start: 'Start with statements that are true or false. Every question can be worked on paper, and the Python examples are optional.',
-  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, binaryChapter, bitwiseChapter, spreadChapter, growth]
+  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, binaryChapter, bitwiseChapter, spreadChapter, contradictionChapter, growth]
 }
