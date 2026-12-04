@@ -2,7 +2,7 @@
 
 This list collects every high-value book, handbook, and research paper that the automated pass could not lawfully acquire on its own—either because the publisher holds commercial copyright, because a journal sits behind a paywall, or because an open-access / free-for-educators host returned HTTP `403` to automated downloads and requires a human browser session.
 
-All 35 reference-only entries are already registered in [`catalog.mjs`](catalog.mjs) with `acquired: false`. Nothing here is required to run Python Desk, and **nothing placed under `library/sources/` is ever committed to Git or redistributed** (see [Version control and the local copy](README.md#version-control-and-the-local-copy)).
+All 42 reference-only entries are already registered in [`catalog.mjs`](catalog.mjs) with `acquired: false`. Nothing here is required to run Python Desk, and **nothing placed under `library/sources/` is ever committed to Git or redistributed** (see [Version control and the local copy](README.md#version-control-and-the-local-copy)).
 
 ---
 
@@ -81,6 +81,21 @@ Useful later when expanding Physics to upper-division depth or adding a Compiler
 | `taylor-classical-mechanics` | *Classical Mechanics* (John R. Taylor, 2005) | ISBN `978-1-891389-22-1` · [University Science Books](https://uscibooks.aip.org/books/classical-mechanics/) | Upper-division mechanics, coupled oscillations, non-inertial frames, and numerical ODEs beyond `openstax-university-physics` and `mit-8.01sc`. |
 | `griffiths-electrodynamics-5e` | *Introduction to Electrodynamics* (David J. Griffiths, 5th ed., 2023) | ISBN `978-1-009-39775-9` · [Cambridge University Press](https://www.cambridge.org/highereducation/books/introduction-to-electrodynamics/3AB220820DBB628E5A43D52C4B011ED4) | Deepening E&M conceptual clarity and checking edge cases across `physics-electric-fields`, `physics-circuits`, `physics-magnetic-fields`, and `physics-induction`. |
 | `cooper-torczon-compilers-3e` | *Engineering a Compiler* (Keith D. Cooper & Linda Torczon, 3rd ed., 2022) | ISBN `978-0-12-815412-0` · [Elsevier](https://www.elsevier.com/books/engineering-a-compiler/cooper/978-0-12-815412-0) | SSA, dataflow analysis, instruction scheduling, and register allocation extending our open compiler texts (`crafting-interpreters` and `essentials-of-compilation`). |
+
+---
+
+## Number Theory and Cryptography
+
+Added 2026-12-04 for the planned strand in [number-theory-crypto.md](../research/roadmap-plan/number-theory-crypto.md). The open texts it needs are already catalogued and restore with `sync-library.mjs`. These are the items only the owner can get, best first:
+
+| Catalog ID | Title & Author(s) | Edition / ISBN / URL | Why it matters |
+| --- | --- | --- | --- |
+| `crisman-ntic` | *Number Theory: In Context and Interactive* (Karl-Dieter Crisman, 2024/6 edition) | Free: [math.gordon.edu/ntic](https://math.gordon.edu/ntic/) | **Free, CC BY-ND 4.0.** No direct PDF link could be found automatically. Save the PDF from the site to `library/sources/crisman-ntic/` and the record can switch to acquired. |
+| `hoffstein-pipher-silverman-2e` | *An Introduction to Mathematical Cryptography* (Hoffstein, Pipher & Silverman, 2nd ed., 2014) | ISBN `978-1-4939-1710-5` · [Springer](https://link.springer.com/978-1-4939-1710-5) | **Buy this first.** The standard undergraduate text that builds Diffie–Hellman, RSA, primality testing and their attacks from number theory, at exactly the strand's level. |
+| `zazkis-campbell-1996-divisibility` | *Divisibility and Multiplicative Structure of Natural Numbers* (Zazkis & Campbell, 1996) | JRME 27(5), 540–563 (JSTOR or NCTM access) | The founding study of how learners reason about divisibility. The plan's structural checkpoints rest on it. |
+| `silverman-friendly-nt-4e` | *A Friendly Introduction to Number Theory* (Joseph H. Silverman, 4th ed., 2012) | ISBN `978-0-321-81619-1` · [author page](https://www.math.brown.edu/~jhs/frint.html) | A first course taught by experiment, conjecture and proof, with RSA and successive squaring. The model for learner-facing tone. |
+| `paar-pelzl-guneysu-2e` | *Understanding Cryptography* (Paar, Pelzl & Güneysu, 2nd ed., 2024) | [Springer](https://link.springer.com/978-3-662-69006-2) | Current and engineering-minded, including post-quantum algorithms. Grounds the strand's closing note on what replaces RSA and DH. |
+| `katz-lindell-3e` | *Introduction to Modern Cryptography* (Katz & Lindell, 3rd ed., 2020) | ISBN `978-0-8153-5436-9` · [author page](https://www.cs.umd.edu/~jkatz/imc.html) | The reference for what "secure" means and why textbook RSA falls short. Graduate-leaning; lowest priority here. |
 
 ---
 

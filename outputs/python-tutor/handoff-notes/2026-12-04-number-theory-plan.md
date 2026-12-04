@@ -1,0 +1,7 @@
+# Number Theory and Cryptography: plan and sources
+
+- **Goal:** plan a Number Theory course that builds to basic cryptography (Diffie–Hellman and toy RSA that learners build and break), and register world-class sources for it (issue #92). Plan only; no lessons built.
+- **In place:** [number-theory-crypto.md](../../../research/roadmap-plan/number-theory-crypto.md): 15 blocks in five parts as a proposed fourth Maths strand `math-number-theory`, prerequisites mapped to live blocks, one Discrete gap block (`math-proof-contradiction`), the course's "not production crypto" note, the honest-limits table, and a six-step build order. [catalog.mjs](../../../library/catalog.mjs) gains 23 records (16 acquirable, 7 reference-only), and [OWNER-WISHLIST.md](../../../library/OWNER-WISHLIST.md#number-theory-and-cryptography) lists what the owner can obtain.
+- **Storage:** unchanged; no app files touched.
+- **Evidence:** see the PR. `verify-library.mjs --schema-only` and the `sync-library.mjs --dry-run` for the new IDs pass. Licences were read from each book's or publisher's page; the local copies were not fetched, because the cloud sandbox blocks those hosts.
+- **Resume with:** on the owner's PC, `.\outputs\python-tutor\windows\node.exe library/tools/sync-library.mjs --missing` after this merges, then `write-manifest.mjs --merge`. Confirm the NIST table rows named in the plan before any lesson quotes them. Then build step 1 (strand shell and Part A) once the owner picks the strand placement.
