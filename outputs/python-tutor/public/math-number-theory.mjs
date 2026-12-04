@@ -64,11 +64,11 @@ const blocks = [
     'It rests on one fact. Divide a by b ≥ 1 to get a = q × b + r with 0 ≤ r < b, so r is a % b. Any d that divides a and b also divides r = a − q × b, by the combination rule from the last lesson. Any d that divides b and r also divides a = q × b + r. So the pairs (a, b) and (b, r) have exactly the same common divisors, and gcd(a, b) = gcd(b, a % b). At the other end, gcd(a, 0) = a, because every number divides 0.',
     'The algorithm replaces (a, b) with (b, a % b) until b is 0, then answers a. The invariant is that the gcd of the pair never changes, so the last a is the gcd of the first pair. The loop must stop, because the new b is a remainder after dividing by the old b, so it is smaller and never negative. For 252 and 105: 252 = 2 × 105 + 42, 105 = 2 × 42 + 21, 42 = 2 × 21 + 0, so gcd(252, 105) = 21.',
     'In Python the step is a, b = b, a % b. The right-hand side is worked out first, using the old a and b, and then both names change together. Written as two lines, a = b and then b = a % b, the second line already sees the new a, so it computes b % b, which is always 0. The loop then stops after one pass with the wrong answer.',
-    'How many steps can it take? Not more for larger numbers: gcd(10⁶, 10⁶ − 1) takes 2 steps. The slow pairs are consecutive Fibonacci numbers such as 89 and 55, where every quotient is 1 and the remainders run down the Fibonacci sequence, 34, 21, 13, 8, …. Lamé proved in 1844 that these are the worst case, so the number of steps is at most about five times the number of decimal digits of the smaller number.'
+    'How many steps can it take? Not more for larger numbers: gcd(10⁶, 10⁶ − 1) takes 2 steps. The slow pairs are consecutive Fibonacci numbers such as 89 and 55, where every quotient except the last is 1 and the remainders run down the Fibonacci sequence, 34, 21, 13, 8, … to 1, and the last division is 2 = 2 × 1 + 0. Lamé proved in 1844 that these are the worst case, so the number of steps is at most about five times the number of decimal digits of the smaller number.'
   ], euclidRun(252, 105) + '\n\ndef steps(a, b):\n    count = 0\n    while b:\n        a, b = b, a % b\n        count += 1\n    return count\n\nprint(steps(89, 55), steps(10 ** 6, 10 ** 6 - 1))',
   '252 105 42\n105 42 21\n42 21 0\ngcd 21\n9 2',
   ['Which pair makes Euclid’s algorithm take the most steps?', ['89 and 55', '1000 and 999', '1024 and 512'], 0,
-    '89 and 55 are consecutive Fibonacci numbers, so every quotient is 1 and the remainders shrink as slowly as possible: 9 steps. The other pairs take 2 and 1.'],
+    '89 and 55 are consecutive Fibonacci numbers, so every quotient except the last is 1 and the remainders shrink as slowly as possible: 9 steps, ending with 2 = 2 × 1 + 0. The other pairs take 2 and 1.'],
   { predict: 'Before running, predict each remainder for 252 and 105 and the gcd. Then predict which of the two step counts on the last line is larger.',
     columns: ['Pass', 'a', 'b', 'a % b', 'Next pair'],
     rows: [['1', '252', '105', '42', '(105, 42)'], ['2', '105', '42', '21', '(42, 21)'], ['3', '42', '21', '0', '(21, 0), so stop'], ['End', '21', '0', '—', 'gcd(252, 105) = 21']],
@@ -120,7 +120,7 @@ const lab = codingTask('math-nt-square-cuts-lab', skill, euclid, 'lab', 'Cut squ
    pair('squares', [6, 4], [4, 2, 2], 'Two numbers with gcd 2', 'After the 4 × 4 square, a 2 × 4 strip is left, which is two 2 × 2 squares.'),
    pair('squares', [5, 5], [5], 'Already a square', 'One cut uses up the whole rectangle.'),
    pair('squares', [3, 12], [3, 3, 3, 3], 'Taller than it is wide', 'The shorter side is 3, so swap before cutting.'),
-   pair('squares', [13, 8], [8, 5, 3, 2, 1, 1], 'Fibonacci sides', 'Each cut takes exactly one square, the slowest way to finish.'),
+   pair('squares', [13, 8], [8, 5, 3, 2, 1, 1], 'Fibonacci sides', 'Each cut takes one square until the last 2 × 1 strip, which splits into two 1 × 1 squares: the slowest way to finish.'),
    pair('squares', [1, 7], [1, 1, 1, 1, 1, 1, 1], 'A thin strip', 'Seven 1 × 1 squares.')],
   ['Keep the longer side in a: swap with a, b = b, a when a < b.', 'Each cut adds b to the list and takes b away from a. Stop when either side is 0.'],
   'The last square’s side is gcd(a, b): it measures both sides exactly. Cutting q equal squares in a row is the division a // b, and what is left over is a % b, so Euclid’s algorithm is this picture with the repeated cuts done in one step.')

@@ -44,7 +44,7 @@ export const euclidStepsPractice = { ...codingTask('math-book-nt-euclid-steps', 
   ].join('\n'),
   [
     ['euclid', [252, 105], [21, 3], 'The lesson pair', 'Remainders 42, 21, then 0.'],
-    ['euclid', [89, 55], [1, 9], 'Consecutive Fibonacci numbers', 'Every quotient is 1, the slowest case below 100.'],
+    ['euclid', [89, 55], [1, 9], 'Consecutive Fibonacci numbers', 'Every quotient except the last is 1, the slowest case below 100. The last division is 2 = 2 × 1 + 0.'],
     ['euclid', [105, 252], [21, 4], 'Smaller number first', 'The first step only swaps the numbers.'],
     ['euclid', [12, 0], [12, 0], 'Second number zero', 'gcd(12, 0) = 12, and no step runs.'],
     ['euclid', [0, 12], [12, 1], 'First number zero', 'One step turns (0, 12) into (12, 0).'],
@@ -200,7 +200,7 @@ const euclidChapter = {
       id: 'worst-case', title: 'Count the steps: Lamé’s bound',
       prose: [
         'Two passes always at least halve the first number. After a pass the pair is (b, r). If r ≤ b / 2 the halving is already done after one more pass; if r > b / 2, the next remainder is b − r < b / 2. So the number of passes is at most about 2 log₂ of the smaller number.',
-        'The worst case is sharper. Consecutive Fibonacci numbers have every quotient equal to 1, so each pass removes as little as possible. Lamé proved in 1844 that no pair smaller than the Fibonacci pair takes as many steps. Among all pairs below 100, only 89 and 55 need 9 steps.',
+        'The worst case is sharper. For consecutive Fibonacci numbers every quotient is 1 except the last, 2 = 2 × 1 + 0, so each pass removes as little as possible. Lamé proved in 1844 that no pair smaller than the Fibonacci pair takes as many steps. Among all pairs below 100, only 89 and 55 need 9 steps.',
       ],
       example: {
         code: ['def steps(a, b):', '    count = 0', '    while b:', '        a, b = b, a % b', '        count += 1', '    return count', '', 'fib = [1, 2]', 'while len(fib) < 12:', '    fib.append(fib[-1] + fib[-2])', 'for k in [3, 6, 9]:', '    print(fib[k], fib[k - 1], steps(fib[k], fib[k - 1]))', 'worst = max(steps(a, b) for a in range(1, 100) for b in range(1, a + 1))', 'print("most steps below 100:", worst)'].join('\n'),
