@@ -1031,3 +1031,81 @@ mathFigures.rootTwo = { title: 'Look for a fraction equal to √2', prompt: 'For
   controls: [slider('q', 'Denominator q', 1, 30, 12)],
   draw: rootTwoFigure, key: 'One bar for each q from 1 to 30. Its height is p² − 2q² for the closest p, drawn above the line when p/q is too big and below when it is too small. The highlighted bar is the chosen q, with its value. A bar of height 0, on the heavy line, would be a fraction equal to √2.',
   places: { lesson: ['math-proof-contradiction'], parts: ['root-two'] } }
+
+// ---------- Number theory: the sieve of Eratosthenes on 1 to 100 -------------------------------------
+export const sievePrimes = [2, 3, 5, 7]
+export function sieveState(steps, n = 100) {
+  const crossedBy = Array(n + 1).fill(0)
+  for (const p of sievePrimes.slice(0, steps)) for (let m = p * p; m <= n; m += p) if (!crossedBy[m]) crossedBy[m] = p
+  const left = []
+  for (let k = 2; k <= n; k++) if (!crossedBy[k]) left.push(k)
+  return { crossedBy, left, next: left.find(k => k > (sievePrimes[steps - 1] ?? 1)) }
+}
+function sieveFigure(s) {
+  const { crossedBy, left, next } = sieveState(s.steps), p = sievePrimes[s.steps - 1], w = 33, h = 23
+  let body = ''
+  for (let k = 1; k <= 100; k++) {
+    const x = 6 + ((k - 1) % 10) * w, y = 6 + Math.floor((k - 1) / 10) * h, by = crossedBy[k]
+    const cls = k === 1 ? 'study-open' : by && by === p ? 'study-above' : by ? 'study-open' : k === p ? 'study-below study-probe' : 'study-below'
+    body += '<rect class="' + cls + '" x="' + x + '" y="' + y + '" width="' + (w - 3) + '" height="' + (h - 3) + '" rx="2"/>' +
+      label(x + (w - 3) / 2, y + 15, k, 'middle', by || k === 1 ? 'study-tick' : '')
+  }
+  const done = s.steps === sievePrimes.length
+  const crossedNow = crossedBy.filter(by => by && by === p).length
+  return { plot: svg(340, 240, 'Numbers 1 to 100 after crossing out the multiples of ' + (s.steps ? sievePrimes.slice(0, s.steps).join(', ') : 'nothing') + '. ' + left.length + ' numbers are still unmarked', body),
+    result: (s.steps ? 'Crossing out multiples of ' + p + ', starting at ' + p + ' × ' + p + ' = ' + p * p + ', removes ' + crossedNow + ' more ' + (crossedNow === 1 ? 'number' : 'numbers') + '. ' : 'Nothing is crossed out yet, and 1 is not prime. ') +
+      left.length + ' numbers from 2 to 100 are still unmarked. ' +
+      (done ? 'The next unmarked number is ' + next + ', and ' + next + ' × ' + next + ' = ' + next * next + ' > 100, so every unmarked number is prime: ' + left.length + ' primes.' :
+        'The next unmarked number, ' + next + ', is prime; its multiples are crossed out next, starting at ' + next * next + '.'),
+    detail: '<p class="small">Dashed cells were crossed out in this step; faint cells earlier. Every composite up to 100 has a prime factor at most 10, so the primes 2, 3, 5 and 7 are enough.</p>' }
+}
+
+// ---------- Number theory: factor trees that always end at the same primes ---------------------------
+export const treeNumber = 360
+export function splitPairs(n) {
+  const pairs = []
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) pairs.push([d, n / d])
+  return pairs
+}
+export function factorTree(n, first) {
+  const grow = (m, pair) => {
+    const split = pair ?? splitPairs(m).at(-1)
+    return split ? { value: m, children: split.map(part => grow(part)) } : { value: m, children: [] }
+  }
+  return grow(n, splitPairs(n)[first - 1])
+}
+export const treeLeaves = node => node.children.length ? node.children.flatMap(treeLeaves) : [node.value]
+function factorTreeFigure(s) {
+  const pairs = splitPairs(treeNumber), tree = factorTree(treeNumber, s.first), leaves = treeLeaves(tree)
+  let slot = 0, depth = 0, edges = '', nodes = ''
+  const place = (node, level) => {
+    depth = Math.max(depth, level)
+    node.level = level
+    if (!node.children.length) node.x = 30 + slot++ * (300 / Math.max(leaves.length - 1, 1))
+    else { node.children.forEach(child => place(child, level + 1)); node.x = node.children.reduce((sum, child) => sum + child.x, 0) / node.children.length }
+  }
+  place(tree, 0)
+  const y = level => 20 + level * 42
+  const draw = node => {
+    for (const child of node.children) { edges += line(node.x, y(node.level) + 10, child.x, y(child.level) - 10, 'study-axis'); draw(child) }
+    const width = String(node.value).length * 8 + 14
+    nodes += '<rect class="' + (node.children.length ? 'study-open' : 'study-below study-probe') + '" x="' + Number((node.x - width / 2).toFixed(2)) + '" y="' + (y(node.level) - 10) + '" width="' + width + '" height="20" rx="4"/>' +
+      label(node.x, y(node.level) + 4, node.value)
+  }
+  draw(tree)
+  const [d, e] = pairs[s.first - 1], sorted = [...leaves].sort((a, b) => a - b)
+  return { plot: svg(360, y(depth) + 18, 'Factor tree of ' + treeNumber + ' starting from ' + d + ' × ' + e + ', ending at the primes ' + sorted.join(', '), edges + nodes),
+    result: 'Starting from ' + treeNumber + ' = ' + d + ' × ' + e + ', the tree ends at the primes ' + leaves.join(', ') + '. In order: ' + sorted.join(' × ') + ' = 2³ × 3² × 5, the same for every first split.',
+    detail: '<p class="small">' + treeNumber + ' can be split into two factors above 1 in ' + pairs.length + ' ways. After the first split, each composite is split into its two factors closest to its square root. Outlined boxes are primes.</p>' }
+}
+
+Object.assign(mathFigures, {
+  sieve: { title: 'Sieve the numbers up to 100', prompt: 'Cross out the multiples of each prime in turn. Before each step, predict the first number it crosses out and how many numbers it removes. Why does the sieve stop after 7?',
+    controls: [slider('steps', 'Primes used', 0, 4, 0)],
+    draw: sieveFigure, key: 'Shaded cells are still unmarked. Dashed cells were crossed out in the latest step, faint cells in an earlier one. The outlined cell is the prime whose multiples were just crossed out.',
+    places: { lesson: ['nt-primes'], parts: ['sieve'] } },
+  factorTree: { title: 'Split 360 any way you like', prompt: 'Choose how to split 360 first. Before moving the slider, predict the primes at the bottom of the tree. Does the first split change them?',
+    controls: [slider('first', 'First split', 1, 11, 7)],
+    draw: factorTreeFigure, key: 'Each box splits into two factors whose product it is. Boxes with a heavy outline are primes, which cannot split further.',
+    places: { lesson: ['nt-factorization'], parts: ['unique-factorisation'] } }
+})

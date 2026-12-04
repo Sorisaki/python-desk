@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mathBooks, strands } from '../public/math-model.mjs'
 import { tracks } from '../public/tracks.mjs'
-import { divisorPairs, extendedRows, nearestRootTwo, squareCuts, squareDivisions, mathFigures } from '../public/math-figures.mjs'
+import { divisorPairs, extendedRows, factorTree, nearestRootTwo, sieveState, splitPairs, squareCuts, squareDivisions, treeLeaves, mathFigures } from '../public/math-figures.mjs'
 import { lessonFigures, partFigures } from '../public/study-figures.mjs'
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
@@ -21,17 +21,17 @@ const runPython = loadPyodide().then(python => {
   return (code, cases = null) => JSON.parse(execute(code, JSON.stringify(cases)))
 })
 
-test('the strand registers Part A in plan order with the course note', () => {
+test('the strand registers Parts A and B in plan order with the course note', () => {
   assert.ok(strand, 'number-theory strand')
   assert.equal(strand.skill, 'math-number-theory')
-  assert.deepEqual(strand.blocks.map(block => block.id), ['nt-divisibility', 'nt-gcd-euclid', 'nt-bezout'])
+  assert.deepEqual(strand.blocks.map(block => block.id), ['nt-divisibility', 'nt-gcd-euclid', 'nt-bezout', 'nt-primes', 'nt-factorization'])
   assert.match(strand.courseNote, /Never use code from this course to protect real data/)
   assert.ok(book.introduction.includes(strand.courseNote))
   for (const block of strand.blocks) assert.equal(chapter(block.id).title, strand.reading[block.id].heading)
 })
 
 test('lesson traces, checkpoints and book tables agree with independent arithmetic', () => {
-  const [divisibility, euclid, bezout] = strand.blocks
+  const [divisibility, euclid, bezout] = strand.blocks.slice(0, 3)
   // Divisor trace for 36: every d up to √36, its remainder and partner.
   for (const [d, rest, yes, partner] of divisibility.teaching.rows) {
     assert.equal(Number(rest), 36 % Number(d))
@@ -211,4 +211,110 @@ test('the proof-by-contradiction block, its practice and its figure agree with i
   }
   assert.deepEqual(mathFigures.rootTwo.places, { lesson: ['math-proof-contradiction'], parts: ['root-two'] })
   assert.match(lessonFigures('math-proof-contradiction'), /data-study-figure="rootTwo"/)
+})
+
+// Part B: primes and unique factorisation.
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true }
+const primeFactors = n => { const out = []; for (let d = 2; n > 1; d++) while (n % d === 0) { out.push(d); n /= d } return out }
+
+test('Part B lessons, traces and book tables agree with independent arithmetic', async () => {
+  const run = await runPython
+  const [primes, factorization] = strand.blocks.slice(3)
+  const upTo100 = Array.from({ length: 101 }, (_, k) => k).filter(isPrime)
+  assert.equal(primes.example.observed, '[' + upTo100.join(', ') + ']\n' + upTo100.length + ' primes up to 100')
+  // Euclid numbers: the product of the first primes plus 1, and its smallest divisor above 1.
+  let product = 1
+  const euclidLines = [2, 3, 5, 7, 11, 13, 17].map(p => { product *= p; const n = product + 1; return p + ' ' + n + ' ' + primeFactors(n)[0] })
+  assert.equal(primes.teaching.experiment.inputs[0].observed, euclidLines.join('\n'))
+  assert.deepEqual(primeFactors(30031), [59, 509])
+  assert.deepEqual(primeFactors(510511), [19, 97, 277])
+  const oddComposites = []
+  for (let n = 3; n < 100; n += 2) if (!isPrime(n)) oddComposites.push(n)
+  assert.equal(primes.teaching.experiment.inputs[1].observed, '[' + oddComposites.join(', ') + ']')
+  // Sieve trace: a p crosses out numbers exactly when it is still unmarked, starting at p².
+  for (const [p, unmarked, first] of primes.teaching.rows.filter(row => /^\d+$/.test(row[0]))) {
+    assert.equal(unmarked === 'yes', isPrime(Number(p)), 'p = ' + p)
+    if (unmarked === 'yes') assert.equal(Number(first), Number(p) ** 2)
+  }
+  // Factorisation example, its no-leftover mistake, and the trace for 360.
+  const factorLines = [360, 30031, 97, 1001].map(n => '[' + primeFactors(n).join(', ') + ']')
+  assert.equal(factorization.example.observed, factorLines.join('\n'))
+  const noLeftover = n => { const out = []; for (let d = 2; d * d <= n; d++) while (n % d === 0) { out.push(d); n /= d } return out }
+  assert.equal(factorization.teaching.experiment.inputs[0].observed, [360, 30031, 97, 1001].map(n => '[' + noLeftover(n).join(', ') + ']').join('\n'))
+  let n = 360
+  for (const [d, before, divisions, after] of factorization.teaching.rows.filter(row => /^\d+$/.test(row[0]) && /^\d+$/.test(row[2]))) {
+    assert.equal(Number(before), n)
+    let count = 0
+    while (n % Number(d) === 0) { n /= Number(d); count++ }
+    assert.deepEqual([Number(divisions), Number(after)], [count, n])
+  }
+  // Euclid's lemma fails for 6 exactly on the listed pairs, and never for 7.
+  const misses = m => { const out = []; for (let a = 1; a < 10; a++) for (let b = a; b < 10; b++) if (a * b % m === 0 && a % m && b % m) out.push('(' + a + ', ' + b + ')'); return '[' + out.join(', ') + ']' }
+  assert.equal(factorization.teaching.experiment.inputs[1].observed, '6 ' + misses(6) + '\n7 ' + misses(7))
+  for (const [a, b, ab, g] of part('nt-factorization', 'euclid-lemma').table.rows) {
+    assert.equal(Number(a) * Number(b), Number(ab))
+    assert.ok(Number(ab) % 6 === 0 && Number(a) % 6 && Number(b) % 6)
+    assert.equal(gcd(6, Number(a)), Number(g))
+  }
+  // Checkpoints and their claims.
+  assert.ok(primeFactors(30031).every(p => p > 13))
+  assert.ok(isPrime(89) && !isPrime(91) && !isPrime(51))
+  assert.equal(Math.round(1024 * Math.LN2), 710)
+  assert.equal(Math.round(512 * Math.LN2), 355)
+  // Even-number system: 60 = 6 × 10 = 2 × 30, each factor not a product of two even numbers.
+  const evenPrime = m => m % 2 === 0 && ![...Array(m).keys()].some(a => a > 0 && a % 2 === 0 && m % a === 0 && (m / a) % 2 === 0)
+  assert.ok([2, 6, 10, 30].every(evenPrime))
+  for (const entry of [primes, factorization]) for (const input of entry.teaching.experiment.inputs) assert.equal(run(input.code).output.trim(), input.observed, input.id)
+  assert.equal(run(primes.example.code).output.trim(), primes.example.observed)
+  assert.equal(run(factorization.example.code).output.trim(), factorization.example.observed)
+  for (const id of ['python-mark-list', 'python-divide-out']) {
+    const guide = (await import('../public/math-guides.mjs')).mathGuides['number-theory'][id]
+    assert.equal(run(guide.example.code).output.trim(), guide.example.observed, id)
+  }
+})
+
+test('Part B practice accepts alternatives and rejects the mistakes it warns about', async () => {
+  const run = await runPython
+  for (const { args: [n], want } of task('math-book-nt-primes-up-to').tests)
+    assert.deepEqual(want, Array.from({ length: n + 1 }, (_, k) => k).filter(isPrime), 'primes up to ' + n)
+  for (const { args: [n], want } of task('math-book-nt-factor').tests) assert.deepEqual(want, primeFactors(n), 'factors of ' + n)
+  const cases = {
+    'math-book-nt-primes-up-to': {
+      accept: ['def primes_up_to(n):\n    out = []\n    for k in range(2, n + 1):\n        d = 2\n        while d * d <= k and k % d:\n            d += 1\n        if d * d > k:\n            out.append(k)\n    return out'],
+      reject: { 'counts 1': 'import math\n\ndef primes_up_to(n):\n    return [k for k in range(1, n + 1) if all(k % d for d in range(2, math.isqrt(k) + 1))]',
+        'stops early': 'import math\n\ndef primes_up_to(n):\n    is_prime = [False, False] + [True] * (n - 1)\n    for p in range(2, math.isqrt(n)):\n        if is_prime[p]:\n            for m in range(p * p, n + 1, p):\n                is_prime[m] = False\n    return [k for k in range(n + 1) if is_prime[k]]' } },
+    'math-book-nt-factor': {
+      accept: ['def factor(n):\n    out = []\n    d = 2\n    while n > 1:\n        if n % d == 0:\n            out.append(d)\n            n //= d\n        else:\n            d += 1 if d == 2 else 2\n    return out'],
+      reject: { 'no leftover': 'def factor(n):\n    found = []\n    d = 2\n    while d * d <= n:\n        while n % d == 0:\n            found.append(d)\n            n //= d\n        d += 1\n    return found',
+        'if instead of while': 'def factor(n):\n    found = []\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            found.append(d)\n            n //= d\n        d += 1\n    if n > 1:\n        found.append(n)\n    return found' } }
+  }
+  for (const [id, { accept, reject }] of Object.entries(cases)) {
+    const entry = task(id)
+    assert.ok(entry?.optional && entry.kind === 'independent', id)
+    assert.ok(run(entry.solution, entry.tests).results?.every(row => row.ok), id + ' solution')
+    assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), id + ' starter')
+    for (const answer of accept) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), id + ' accepts an alternative')
+    for (const [name, answer] of Object.entries(reject)) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), id + ' rejects: ' + name)
+  }
+})
+
+test('the sieve and factor-tree figures agree with independent models and sit on their lessons', () => {
+  for (let steps = 0; steps <= 4; steps++) {
+    const primesUsed = [2, 3, 5, 7].slice(0, steps), { left } = sieveState(steps)
+    const expected = []
+    for (let k = 2; k <= 100; k++) if (!primesUsed.some(p => k % p === 0 && k !== p)) expected.push(k)
+    assert.deepEqual(left, expected, 'after ' + steps + ' primes')
+  }
+  assert.deepEqual(sieveState(4).left, Array.from({ length: 101 }, (_, k) => k).filter(isPrime))
+  assert.equal(splitPairs(360).length, 11, 'the slider covers every first split of 360')
+  for (let first = 1; first <= 11; first++) {
+    const leaves = treeLeaves(factorTree(360, first))
+    assert.deepEqual([...leaves].sort((a, b) => a - b), [2, 2, 2, 3, 3, 5])
+    assert.ok(leaves.every(isPrime))
+  }
+  assert.deepEqual(mathFigures.sieve.places, { lesson: ['nt-primes'], parts: ['sieve'] })
+  assert.deepEqual(mathFigures.factorTree.places, { lesson: ['nt-factorization'], parts: ['unique-factorisation'] })
+  assert.match(lessonFigures('nt-primes'), /data-study-figure="sieve"/)
+  assert.match(lessonFigures('nt-factorization'), /data-study-figure="factorTree"/)
+  assert.match(partFigures('unique-factorisation'), /data-study-figure="factorTree"/)
 })

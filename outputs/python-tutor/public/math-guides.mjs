@@ -192,6 +192,40 @@ export const mathGuides = {
       trace: { columns: ['Entry', 'Older', 'Newer', 'Older − 2 × newer'],
         rows: [['r', '30', '12', '6'], ['s', '1', '0', '1'], ['t', '0', '1', '−2']] },
       practice: 'math-book-nt-bezout'
+    },
+    'python-mark-list': {
+      heading: 'Mark entries in a list of True and False',
+      label: 'See how Python crosses out the multiples of a number',
+      lesson: 'loops-filter',
+      objective: 'nt-primes',
+      goal: 'Keep one True or False per number, set the multiples of p to False with a stepped range, and read the survivors back with a filter.',
+      prose: [
+        'A list such as [True] * 11 holds one flag for each number from 0 to 10, and flags[k] is the flag for k. range(start, stop, step) counts in steps, so range(9, 11, 3) gives only 9 and range(4, 11, 2) gives 4, 6, 8 and 10.',
+        'Setting flags[m] = False inside a loop over a stepped range crosses out every multiple at once. A list comprehension with a condition then keeps the numbers still marked True, just like the even-number filter.'
+      ],
+      example: { code: 'flags = [True] * 11\nfor m in range(4, 11, 2):\n    flags[m] = False\nprint([k for k in range(2, 11) if flags[k]])', observed: '[2, 3, 5, 7, 9]' },
+      prompt: 'Predict the list. Which number is left that is not prime, and which step of the sieve would remove it?',
+      answer: 'The loop crosses out 4, 6, 8 and 10, leaving 2, 3, 5, 7 and 9. 9 = 3 × 3 is not prime; the sieve’s next step, for p = 3, starts at 3 × 3 = 9 and removes it.',
+      trace: { columns: ['m', 'flags[m] after'],
+        rows: [['4', 'False'], ['6', 'False'], ['8', 'False'], ['10', 'False']] },
+      practice: 'math-book-nt-primes-up-to'
+    },
+    'python-divide-out': {
+      heading: 'Divide out a factor as often as it goes',
+      label: 'See how a while loop removes every copy of a factor',
+      lesson: 'py-search-half',
+      objective: 'nt-factorization',
+      goal: 'Use while n % d == 0 to divide n by d repeatedly, recording d each time, and see why if would stop after one copy.',
+      prose: [
+        'n //= d replaces n by the whole-number quotient. While n % d == 0 is true, d still divides what is left, so the loop keeps going until every copy of d is gone.',
+        'An if runs its body at most once. With if, 360 would lose only one factor 2 and keep the other two, so a later d such as 4 would divide it and slip into the list.'
+      ],
+      example: { code: 'n, found = 360, []\nwhile n % 2 == 0:\n    found.append(2)\n    n //= 2\nprint(found, n)', observed: '[2, 2, 2] 45' },
+      prompt: 'Predict the list and the n left over. How many passes does the loop make, and why does it stop?',
+      answer: '360 → 180 → 90 → 45, so three passes add three 2s. 45 % 2 is 1, so the condition is false and the loop stops with n = 45.',
+      trace: { columns: ['Pass', 'n before', 'n % 2', 'n after'],
+        rows: [['1', '360', '0', '180'], ['2', '180', '0', '90'], ['3', '90', '0', '45'], ['check', '45', '1', 'stop']] },
+      practice: 'math-book-nt-factor'
     }
   }
 }
@@ -265,7 +299,9 @@ export const mathNavigation = {
     starts: [
       ['Be able to divide whole numbers with a remainder, as in Calculate with remainders. The lesson introduces a ∣ b and Python’s % test.', 'python-remainder-test'],
       ['Know that a common divisor of a and b divides a − q·b, and know a loop invariant. Here that step becomes Euclid’s algorithm.', 'python-pair-update'],
-      ['Be able to run Euclid’s algorithm by hand. Here each remainder carries two coefficients that rebuild it from the starting pair.', 'python-row-update']
+      ['Be able to run Euclid’s algorithm by hand. Here each remainder carries two coefficients that rebuild it from the starting pair.', 'python-row-update'],
+      ['Know that divisors pair up around √n, and the smallest-counterexample proof that every n ≥ 2 has a prime divisor. Here they become a primality test and Euclid’s proof.', 'python-mark-list'],
+      ['Know the lemma from Bézout’s identity: n ∣ m·x with gcd(m, n) = 1 forces n ∣ x. Here it proves that factorisation into primes is unique.', 'python-divide-out']
     ]
   }
 }

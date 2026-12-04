@@ -70,7 +70,7 @@ test('every book experiment runs with the bundled Python harness', async () => {
       }
     }
   }
-  assert.equal(runs, 54)
+  assert.equal(runs, 60)
 })
 
 test('plots and benchmarks agree with independent calculations', () => {
