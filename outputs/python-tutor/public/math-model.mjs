@@ -11,7 +11,7 @@ import { mathCodeNotes } from './math-guides.mjs'
 import { linearBook, systemsPractice, areaPractice, undoPractice, eigenPractice, fitPractice } from './math-book-linear.mjs'
 import { calculusBook, approximationPractice, tangentPractice, eulerPractice, accumulatePractice, newtonPractice } from './math-book-calculus.mjs'
 import { discreteBook, windowPractice, probesPractice, countingPractice, inductionPractice,
-  choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice } from './math-book-discrete.mjs'
+  choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice, primeDivisorPractice } from './math-book-discrete.mjs'
 import { numberTheoryBook, divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice } from './math-book-number-theory.mjs'
 
 export const strands = [linear, calculus, discrete, numberTheory]
@@ -24,7 +24,7 @@ export const mathTrack = {
   bank: [...strands.flatMap(strand => [strand.openingLab, strand.lab, ...strand.diagnostics, strand.application]),
     systemsPractice, approximationPractice, windowPractice, probesPractice,
     areaPractice, undoPractice, tangentPractice, eulerPractice, countingPractice, inductionPractice,
-    choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice,
+    choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice, primeDivisorPractice,
     eigenPractice, fitPractice, accumulatePractice, newtonPractice,
     divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice],
   skills: strands.map(({ skill, title, summary }) => ({ id: skill, title, summary, requires: [] })),

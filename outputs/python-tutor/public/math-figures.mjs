@@ -1000,3 +1000,34 @@ Object.assign(mathFigures, {
     draw: bezoutFigure, key: 'Each row holds r with coefficients s and t. The last column works out a·s + b·t, which always equals r. The outlined row is the newest.',
     places: { lesson: ['nt-bezout'], parts: ['track-coefficients'] } }
 })
+
+// ---------- Discrete: fractions that come close to √2 but never reach it ----------------------------
+const isqrt = n => { let r = Math.floor(Math.sqrt(n)); while (r * r > n) r--; while ((r + 1) * (r + 1) <= n) r++; return r }
+export function nearestRootTwo(q) {
+  const low = isqrt(2 * q * q), miss = p => p * p - 2 * q * q
+  const p = Math.abs(miss(low)) <= Math.abs(miss(low + 1)) ? low : low + 1
+  return { p, q, miss: miss(p), low, high: low + 1 }
+}
+function rootTwoFigure(s) {
+  const t = nearestRootTwo(s.q), X = 30, top = 50, zero = 128, scale = 2, px = q => 40 + q * 9.4
+  let body = ''
+  for (const v of [-40, -20, 20, 40]) body += line(px(0.4), zero - v * scale, px(X + 0.6), zero - v * scale, 'study-grid') + label(px(0.4) - 4, zero - v * scale + 4, number(v), 'end', 'study-tick')
+  for (let q = 1; q <= X; q++) {
+    const m = nearestRootTwo(q).miss, h = Math.max(Math.abs(m) * scale, 1.5), y = m > 0 ? zero - h : zero
+    body += '<rect class="' + (q === s.q ? 'study-new' : 'study-below') + '" x="' + Number((px(q) - 3.6).toFixed(2)) + '" y="' + Number(y.toFixed(2)) + '" width="7.2" height="' + Number(h.toFixed(2)) + '"/>'
+  }
+  body += line(px(0.4), zero, px(X + 0.6), zero, 'study-rule') + label(px(0.4) - 4, zero + 4, '0', 'end', 'study-tick')
+  body += label(px(t.q), t.miss > 0 ? zero - t.miss * scale - 6 : zero - t.miss * scale + 14, number(t.miss), 'middle')
+  for (const v of [1, 10, 20, 30]) body += label(px(v), zero + top * scale + 8, v, 'middle', 'study-tick')
+  body += label(px(X + 0.6), zero + top * scale + 22, 'q', 'end', 'study-tick') + label(px(0.4) - 4, 12, 'p² − 2q²', 'start', 'study-tick')
+  const ratio = (t.p / t.q).toFixed(5)
+  return { plot: svg(340, 250 + 18, 'Bars of p² − 2q² for the closest whole number p to √2 q, q from 1 to 30. None reaches 0. For q = ' + t.q + ' it is ' + number(t.miss), body),
+    result: 'For q = ' + t.q + ' the closest whole number p is ' + t.p + ': ' + t.p + '² − 2 × ' + t.q + '² = ' + (t.p * t.p) + ' − ' + (2 * t.q * t.q) + ' = ' + number(t.miss) + '. ' +
+      (Math.abs(t.miss) === 1 ? 'It misses by 1, as close as whole numbers can get, ' : 'It misses by ' + Math.abs(t.miss) + ', ') +
+      'but never by 0: if p² = 2q² in lowest terms, both p and q would be even.',
+    detail: '<p class="small">' + t.p + '/' + t.q + ' = ' + ratio + ', while √2 = 1.41421 to five places. Every bar has a height: no q from 1 to 30 gives p² = 2q², and the proof rules out every q.</p>' }
+}
+mathFigures.rootTwo = { title: 'Look for a fraction equal to √2', prompt: 'For each denominator q, take the whole number p closest to √2 × q, and measure the miss p² − 2q². Before moving the slider, predict whether any bar reaches zero height, and which q give a miss of only 1.',
+  controls: [slider('q', 'Denominator q', 1, 30, 12)],
+  draw: rootTwoFigure, key: 'One bar for each q from 1 to 30. Its height is p² − 2q² for the closest p, drawn above the line when p/q is too big and below when it is too small. The highlighted bar is the chosen q, with its value. A bar of height 0, on the heavy line, would be a fraction equal to √2.',
+  places: { lesson: ['math-proof-contradiction'], parts: ['root-two'] } }

@@ -134,6 +134,11 @@ export const mathNotes = {
     terms: [['mask', 'a number chosen for where its 1s are'], ['flag', 'one bit that records a yes-or-no setting'], ['exclusive or', '^, which is 1 where two bits differ'], ['field', 'a run of neighbouring bits that holds a small number']],
     pitfall: 'Writing `x & mask == 0` in C. Python reads it as `(x & mask) == 0`, but in C `==` binds tighter than `&`, so it means `x & (mask == 0)`. Put the parentheses in yourself in both languages.'
   },
+  'math-proof-contradiction': {
+    key: 'To prove a statement by contradiction, **assume its negation** and derive something impossible. Valid steps cannot lead from a true assumption to a falsehood, so the negation was false. The smallest-counterexample form takes the least case where a claim fails and shows it cannot fail there.',
+    terms: [['negation', 'the statement that is true exactly when the original is false'], ['contradiction', 'a statement together with its opposite, such as “p is even” and “p is odd”'], ['well-ordering principle', 'every non-empty set of positive whole numbers has a smallest member'], ['irrational', 'not equal to any fraction p/q of whole numbers']],
+    pitfall: 'Writing the wrong negation. The negation of “every n has property P” is “**some** n lacks P”, not “no n has P”. A contradiction reached from the wrong assumption proves nothing about the original statement.'
+  },
   'math-measurement-spread': {
     key: 'One timing is one draw from a spread. Summarise repeated runs with the **median** and the **interquartile range**, which one extreme run barely moves, and judge the size of a difference between two versions against their spreads. Whether a difference is real also depends on how many runs there are, which needs a test.',
     terms: [['median', 'the middle value of the sorted runs, or the average of the two middle values'], ['quartiles', 'Q1 and Q3, here the medians of the lower and upper halves of the sorted runs'], ['IQR', 'Q3 − Q1, the width of the middle half of the runs'], ['robust', 'barely changed by a few extreme values'], ['outlier fence', 'Q1 − 1.5 × IQR or Q3 + 1.5 × IQR; runs beyond it are flagged']],

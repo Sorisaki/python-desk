@@ -251,7 +251,8 @@ export const mathNavigation = {
       ['Be able to run breadth-first search with a queue. Here a queue of tasks with nothing left to wait for builds an order.', 'python-transitions'],
       ['Be able to find a remainder with % and count patterns with the product rule. Here a fixed number of bits makes every sum a remainder modulo 2ⁿ.', 'python-transitions'],
       ['Be able to write numbers in binary and fill in a truth table. Here the truth table runs on every bit of a number at once.', 'python-conditions'],
-      ['Be able to sort a list and read the item in its middle. Here the middle of sorted timings, and of each half, summarises noisy measurements.', 'python-sorted-middle']
+      ['Be able to sort a list and read the item in its middle. Here the middle of sorted timings, and of each half, summarises noisy measurements.', 'python-sorted-middle'],
+      ['Know how an induction proof starts from a base case and that a ∣ b means b is a multiple of a. Here you prove a statement by showing its opposite leads to something impossible.', 'python-conditions']
     ]
   },
   'number-theory': {

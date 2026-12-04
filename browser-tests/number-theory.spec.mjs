@@ -52,3 +52,11 @@ for (const route of [`/math#learn/math-number-theory@1/${lessons.bezout[0]}`]) {
     await expect(figure.locator('.study-readout')).toContainText('gcd(252, 105) = 21 = 252 × (−2) + 105 × 5')
   })
 }
+
+for (const route of ['/math#learn/math-discrete@1/math-proof-contradiction', '/math#math-reading/discrete/math-proof-contradiction']) {
+  test(`√2 figure at ${route}: 17/12 misses by 1`, async ({ page }) => {
+    const figure = await openFigure(page, route, 'Look for a fraction equal to √2')
+    await slide(figure, 'Denominator q', 12)
+    await expect(figure.locator('.study-readout')).toContainText('289 − 288 = 1')
+  })
+}
