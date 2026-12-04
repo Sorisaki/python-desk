@@ -17,7 +17,7 @@ export const relationships = {
 // extension is appended only when a new course has no editorial anchor yet.
 const anchors = {
   linear: [111, 139, 'n', 'models'], calculus: [116, 250, 's', 'models'], physics: [280, 108, 'e', 'models'],
-  discrete: [347, 213, 'n', 'theory'], python: [263, 350, 'w', 'code'], cpp: [112, 453, 's', 'code'],
+  discrete: [347, 213, 'n', 'theory'], 'number-theory': [545, 225, 'e', 'theory'], python: [263, 350, 'w', 'code'], cpp: [112, 453, 's', 'code'],
   algorithms: [433, 319, 'n', 'theory'], structures: [437, 452, 'se', 'theory'], shell: [282, 530, 's', 'code'],
   c: [575, 365, 'n', 'systems'], architecture: [619, 173, 'n', 'systems'], systems: [631, 523, 's', 'systems'],
   os: [749, 336, 's', 'systems'], concurrency: [823, 178, 'n', 'systems'], kernel: [960, 299, 'e', 'systems'],
@@ -31,6 +31,7 @@ const courseNotes = {
   linear: 'Use vectors and linear transformations to describe forces, coordinates, and the way a display changes.',
   calculus: 'Estimate rates and recover accumulated change from samples of a moving system.',
   discrete: 'Use truth tables, loop invariants, and finite-state machines to reason about conditions, searches, and machines.',
+  'number-theory': 'Build from divisibility and Euclid’s algorithm towards the public-key ideas behind Diffie–Hellman and RSA, then break small keys in Python.',
   physics: 'Model motion, forces, waves, and circuits. Use diagrams, measurements, and programs to test predictions.'
 }
 
@@ -64,6 +65,8 @@ const connections = [
   ['python', 'structures', 'contains', 'Stacks, queues, and graph exploration are taught within Python.'],
   ['discrete', 'algorithms', 'related', 'Invariants explain why search is correct, and growth rates describe how much work it does.'],
   ['discrete', 'python', 'related', 'Python dictionary lookups run a state machine’s transition table, and truth tables explain and, or, and not.'],
+  ['discrete', 'number-theory', 'preparation', 'Remainders, loop invariants and induction from Discrete Mathematics carry Euclid’s algorithm and the proofs in Number Theory.'],
+  ['number-theory', 'algorithms', 'related', 'Euclid’s algorithm was the first algorithm whose worst case was proved, and its bound is a halving argument like the search’s.'],
   ['discrete', 'architecture', 'related', 'Boolean algebra and finite-state models help describe logic and registers.'],
   ['structures', 'concurrency', 'related', 'Queue behavior carries over to the planned bounded-queue exercise on shared state.', 'arc'],
   ['python', 'c', 'preparation', 'Functions, conditionals, loops, and boundary tests prepare you for C while you continue Python.'],

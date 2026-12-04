@@ -146,11 +146,13 @@ One part per PR, each with its own handoff note, after the content thread's open
 
 | Step | What | Depends on |
 | --- | --- | --- |
-| 1 | Register the strand: route, strand shell, `roadmap-prerequisites` entry, the course note; Part A (3 blocks) | `math-modular`, `math-loop-invariant` |
+| 1 ✓ | Register the strand: route, strand shell, `roadmap-prerequisites` entry, the course note; Part A (3 blocks) | `math-modular`, `math-loop-invariant` |
 | 2 | Discrete `math-proof-contradiction` | `math-induction` |
 | 3 | Part B (2 blocks) | Steps 1 and 2 |
 | 4 | Part C (3 blocks) | Part A |
 | 5 | Part D (3 blocks) | Part C, `math-binary-representation` |
 | 6 | Part E (3 blocks) and the strand project | Part D |
+
+Step 1 shipped on 2026-12-04 as the `number-theory` Maths strand; see the [handoff note](../../outputs/python-tutor/handoff-notes/2026-12-04-number-theory-part-a.md), which also records why the course is not listed in `roadmap-prerequisites.mjs`.
 
 Codex routing: lesson writing and teaching decisions stay with Claude (see [routing](../../COLLABORATION.md#routing-work-between-claude-codex-and-antigravity)). Once step 1 sets the pattern, the figures for later parts and the independent test models in `tests/math-book.test.mjs` are good Codex work on the owner's PC: each has an existing pattern to copy and a test that checks it.

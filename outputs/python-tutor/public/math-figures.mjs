@@ -898,3 +898,105 @@ mathFigures.spread = { title: 'Summarise two sets of timings', prompt: 'Add runs
   controls: [slider('k', 'Runs of each version', 1, 9, 9), slider('slow', 'Old version’s fifth run (ms)', 12, 40, 30, 2)],
   draw: spreadFigure, key: 'Each dot is one run, stacked where runs tie. The shaded box spans Q1 to Q3, the vertical line is the median and the small triangle marks the mean. An outlined dot is flagged by the 1.5 × IQR rule.',
   places: { lesson: ['math-measurement-spread'], parts: ['middle-of-sorted'] } }
+
+// ---------- Number theory: divisor pairs as rectangles ---------------------------------------------
+export function divisorPairs(n) {
+  const found = []
+  for (let d = 1; d * d <= n; d++) if (n % d === 0) found.push([d, n / d])
+  return found
+}
+function divisorsFigure(s) {
+  const n = s.n, found = divisorPairs(n), root = Math.floor(Math.sqrt(n)), u = Math.min(250 / n, 24)
+  let y = 12, body = ''
+  for (const [d, e] of found) {
+    const w = Number((e * u).toFixed(2)), h = Number(Math.max(d * u, 2).toFixed(2))
+    body += '<rect class="' + (d === e ? 'study-below study-probe' : 'study-below') + '" x="12" y="' + y + '" width="' + w + '" height="' + h + '" rx="1"/>' +
+      label(12 + w + 8, y + h / 2 + 4, d + ' × ' + e, 'start', 'study-tick')
+    y += h + 10
+  }
+  const divisors = [...found.map(([d]) => d), ...found.map(([, e]) => e).reverse().filter((e, i, all) => !(i === 0 && found.at(-1)[0] === e))]
+  const square = found.at(-1)[0] === found.at(-1)[1]
+  return { plot: svg(360, Math.max(60, y + 4), 'Rectangles of area ' + n + ': ' + found.map(([d, e]) => d + ' by ' + e).join(', '), body),
+    result: n + ' has ' + found.length + (found.length === 1 ? ' divisor pair: ' : ' divisor pairs: ') + found.map(([d, e]) => d + ' × ' + e).join(', ') + '. Its divisors are ' + divisors.join(', ') + ', ' + divisors.length + ' in all.' +
+      (square ? ' ' + n + ' is a perfect square, so the pair ' + root + ' × ' + root + ' gives one divisor, not two, and the count is odd.' : '') +
+      (found.length === 1 && n > 1 ? ' Only 1 and ' + n + ' divide it, so it is prime.' : ''),
+    detail: '<p class="small">math.isqrt(' + n + ') = ' + root + ', so a search only tries d = 1 to ' + root + '. Every divisor above ' + root + ' is the partner of one below it.</p>' }
+}
+
+// ---------- Number theory: Euclid as cutting squares off a rectangle ---------------------------------
+export function squareCuts(a, b) {
+  const cuts = []
+  let x = 0, y = 0, w = a, h = b
+  while (w && h) {
+    if (w >= h) { cuts.push({ side: h, x, y }); x += h; w -= h }
+    else { cuts.push({ side: w, x, y }); y += w; h -= w }
+  }
+  return cuts
+}
+export function squareDivisions(a, b) {
+  const rows = []
+  let [p, q] = a >= b ? [a, b] : [b, a]
+  while (q) { rows.push([p, Math.floor(p / q), q, p % q]); [p, q] = [q, p % q] }
+  return { rows, gcd: p }
+}
+function squaresFigure(s) {
+  const cuts = squareCuts(s.a, s.b), { rows, gcd } = squareDivisions(s.a, s.b), u = Math.min(320 / s.a, 200 / s.b)
+  let body = '<rect class="study-set" x="10" y="10" width="' + Number((s.a * u).toFixed(2)) + '" height="' + Number((s.b * u).toFixed(2)) + '"/>'
+  let group = 0
+  cuts.forEach((cut, i) => {
+    if (i && cut.side !== cuts[i - 1].side) group++
+    const size = cut.side * u, last = cut.side === gcd
+    body += '<rect class="' + (last ? 'study-new' : group % 2 ? 'study-open' : 'study-below') + '" x="' + Number((10 + cut.x * u).toFixed(2)) + '" y="' + Number((10 + cut.y * u).toFixed(2)) +
+      '" width="' + Number(size.toFixed(2)) + '" height="' + Number(size.toFixed(2)) + '"/>'
+    if (size >= 16) body += label(10 + cut.x * u + size / 2, 10 + cut.y * u + size / 2 + 4, cut.side)
+  })
+  return { plot: svg(340, Number((20 + s.b * u).toFixed(2)), 'A ' + s.a + ' by ' + s.b + ' rectangle cut into ' + cuts.length + ' squares, the smallest ' + gcd + ' by ' + gcd, body),
+    result: 'The ' + s.a + ' × ' + s.b + ' rectangle splits into ' + cuts.length + (cuts.length === 1 ? ' square' : ' squares') + ' of sides ' + cuts.map(cut => cut.side).join(', ') + '. ' +
+      'Each run of equal squares is one division: ' + rows.map(([p, q, d, r]) => p + ' = ' + q + ' × ' + d + ' + ' + r).join('; ') + '. ' +
+      'The smallest square, ' + gcd + ' × ' + gcd + ', fits both sides exactly, so gcd(' + s.a + ', ' + s.b + ') = ' + gcd + ', found in ' + rows.length + (rows.length === 1 ? ' division.' : ' divisions.'),
+    detail: '<p class="small">Euclid’s algorithm with % cuts a whole run of equal squares in one step, so it takes ' + rows.length + (rows.length === 1 ? ' step' : ' steps') + ' here rather than ' + cuts.length + '.</p>' }
+}
+
+// ---------- Number theory: the extended Euclid table -------------------------------------------------
+const bracketed = v => v < 0 ? '(' + number(v) + ')' : number(v)
+export const bezoutPresets = [[252, 105], [1071, 462], [30, 12], [17, 5], [89, 55]]
+export function extendedRows(a, b) {
+  const rows = [{ q: null, r: a, s: 1, t: 0 }, { q: null, r: b, s: 0, t: 1 }]
+  while (rows.at(-1).r) {
+    const [old, recent] = rows.slice(-2), q = Math.floor(old.r / recent.r)
+    rows.push({ q, r: old.r - q * recent.r, s: old.s - q * recent.s, t: old.t - q * recent.t })
+  }
+  return rows
+}
+function bezoutFigure(s) {
+  const [a, b] = bezoutPresets[s.preset], all = extendedRows(a, b), shown = all.slice(0, Math.min(s.shown, all.length))
+  const columns = [['q', 30], ['r', 85], ['s', 140], ['t', 195], [a + 's + ' + b + 't', 285]]
+  let body = columns.map(([name, x]) => label(x, 18, name, 'middle', 'study-tick')).join('') + line(8, 25, 352, 25, 'study-axis')
+  shown.forEach((row, i) => {
+    const y = 44 + i * 22, latest = i === shown.length - 1 && i > 1
+    if (latest) body += '<rect class="study-open study-probe" x="8" y="' + (y - 15) + '" width="344" height="21" rx="3"/>'
+    body += [[row.q === null ? 'start' : row.q, 30], [row.r, 85], [number(row.s), 140], [number(row.t), 195], [number(a * row.s + b * row.t), 285]].map(([v, x]) => label(x, y, v)).join('')
+  })
+  const done = shown.length === all.length, answer = all.at(-2), zero = all.at(-1), latest = shown.at(-1)
+  const result = done ? 'The r column reached 0, so the row before it is the answer: gcd(' + a + ', ' + b + ') = ' + answer.r + ' = ' + a + ' × ' + bracketed(answer.s) + ' + ' + b + ' × ' + bracketed(answer.t) +
+      '. The zero row, ' + a + ' × ' + bracketed(zero.s) + ' + ' + b + ' × ' + bracketed(zero.t) + ' = 0, can be added to it any number of times to give other pairs.' :
+    shown.length <= 2 ? 'The two starting rows say ' + a + ' = ' + a + ' × 1 + ' + b + ' × 0 and ' + b + ' = ' + a + ' × 0 + ' + b + ' × 1. Show another row to take the first step.' :
+    'The newest row is the row two above minus ' + latest.q + ' times the row above it. It keeps the rule: ' + a + ' × ' + bracketed(latest.s) + ' + ' + b + ' × ' + bracketed(latest.t) + ' = ' + latest.r + '.'
+  return { plot: svg(360, 34 + shown.length * 22, 'Extended Euclid table for ' + a + ' and ' + b + ', ' + shown.length + ' of ' + all.length + ' rows shown', body), result,
+    detail: '<p class="small">' + all.length + ' rows in all, so Euclid’s algorithm takes ' + (all.length - 2) + (all.length === 3 ? ' step' : ' steps') + ' on this pair. Every row satisfies r = ' + a + 's + ' + b + 't, so the last column always equals r.</p>' }
+}
+
+Object.assign(mathFigures, {
+  divisors: { title: 'Draw every rectangle of area n', prompt: 'Each divisor pair d × n/d is a rectangle with whole-number sides and area n. Before moving the slider, predict how many rectangles 36, 37 and 48 have, and which numbers have one that is a square.',
+    controls: [slider('n', 'n', 1, 60, 36)],
+    draw: divisorsFigure, key: 'Each bar is a rectangle d units tall and n/d units wide, drawn to one scale, with d at most √n. An outlined bar is a square.',
+    places: { lesson: ['nt-divisibility'], parts: ['divisor-pairs'] } },
+  squares: { title: 'Cut squares off a rectangle', prompt: 'Cut the largest possible square off the rectangle, again and again. Before changing the sides, predict the side of the last, smallest square. Try 21 × 13, then 34 × 21.',
+    controls: [slider('a', 'Width a', 1, 34, 21), slider('b', 'Height b', 1, 34, 8)],
+    draw: squaresFigure, key: 'Squares are shaded in runs: each run of equal squares is one division in Euclid’s algorithm. The outlined squares have side gcd(a, b).',
+    places: { lesson: ['nt-gcd-euclid'], parts: ['worst-case'] } },
+  bezout: { title: 'Fill the extended Euclid table', prompt: 'Show one row at a time. Before each new row, predict q and the new r, s and t, and check that the last column still equals r.',
+    controls: [choice('preset', 'Pair', bezoutPresets.map(([a, b]) => a + ' and ' + b)), slider('shown', 'Rows shown', 2, 11, 3)],
+    draw: bezoutFigure, key: 'Each row holds r with coefficients s and t. The last column works out a·s + b·t, which always equals r. The outlined row is the newest.',
+    places: { lesson: ['nt-bezout'], parts: ['track-coefficients'] } }
+})

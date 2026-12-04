@@ -138,5 +138,21 @@ export const mathNotes = {
     key: 'One timing is one draw from a spread. Summarise repeated runs with the **median** and the **interquartile range**, which one extreme run barely moves, and judge the size of a difference between two versions against their spreads. Whether a difference is real also depends on how many runs there are, which needs a test.',
     terms: [['median', 'the middle value of the sorted runs, or the average of the two middle values'], ['quartiles', 'Q1 and Q3, here the medians of the lower and upper halves of the sorted runs'], ['IQR', 'Q3 − Q1, the width of the middle half of the runs'], ['robust', 'barely changed by a few extreme values'], ['outlier fence', 'Q1 − 1.5 × IQR or Q3 + 1.5 × IQR; runs beyond it are flagged']],
     pitfall: 'Deleting the runs the rule flags and reporting what is left. A flag asks why a run was different; it does not say the run was wrong. Report how many runs were flagged, and keep them unless you find a cause that does not apply to real use.'
+  },
+  // Number Theory and Cryptography
+  'nt-divisibility': {
+    key: 'a ∣ b means b = k × a for some whole number k. It is a **statement**, not a number. A common divisor of a and b divides every combination a·x + b·y, and divisors pair up around √n.',
+    terms: [['a ∣ b', 'a divides b: b is a whole-number multiple of a'], ['divisor pair', 'd and n / d, two divisors whose product is n'], ['math.isqrt(n)', 'the largest whole number whose square is at most n']],
+    pitfall: 'Reading a ∣ b as the fraction a ÷ b. 3 ∣ 12 is true because 12 = 4 × 3; 12 ∣ 3 is false. The divisor goes on the left.'
+  },
+  'nt-gcd-euclid': {
+    key: 'gcd(a, b) = gcd(b, a mod b), because both pairs have the same common divisors. Repeat until the second number is 0; the first is the gcd. Consecutive **Fibonacci numbers** are the slowest case.',
+    terms: [['gcd(a, b)', 'the greatest common divisor of a and b'], ['coprime', 'having gcd 1'], ['simultaneous assignment', 'a, b = b, a % b, which works out the right side before changing either name']],
+    pitfall: 'Writing the update as two lines, a = b and then b = a % b. The second line sees the new a, so b becomes 0 at once and the loop returns the wrong number.'
+  },
+  'nt-bezout': {
+    key: 'Extended Euclid keeps rows (r, s, t) with r = a·s + b·t, and ends with **gcd(a, b) = a·s + b·t**. The combinations of a and b are exactly the multiples of their gcd, and lcm(a, b) = a·b / gcd(a, b).',
+    terms: [['Bézout’s identity', 'gcd(a, b) = a·s + b·t for some whole numbers s and t'], ['Bézout coefficients', 'the s and t in that identity'], ['lcm(a, b)', 'the least common multiple of a and b']],
+    pitfall: 'Reading the answer from the last row. That row has r = 0; the gcd and its coefficients are in the row just before it.'
   }
 }

@@ -140,6 +140,59 @@ export const mathGuides = {
         rows: [['1', 'step["even"]["1"]', 'odd'], ['1', 'step["odd"]["1"]', 'even'], ['0', 'step["even"]["0"]', 'even']], selected: [1, 1] },
       practice: 'math-discrete-keypad-lab'
     }
+  },
+  'number-theory': {
+    'python-remainder-test': {
+      heading: 'Test for a zero remainder',
+      label: 'See how Python tests whether one number divides another',
+      lesson: 'loops-filter',
+      objective: 'nt-divisibility',
+      goal: 'Read b % a == 0 as “a divides b”, and see why 0 needs its own test.',
+      prose: [
+        'b % a is the remainder when b is divided by a. It is 0 exactly when a divides b, so b % a == 0 is a divisibility test, the same test the even-number filter uses with a = 2.',
+        'Python cannot divide by 0, so b % 0 raises ZeroDivisionError. The definition of divides still answers that case: 0 divides b only when b is 0. Test a == 0 first.'
+      ],
+      example: { code: 'for a, b in [(3, 12), (5, 12), (4, 0)]:\n    print(a, b, b % a, b % a == 0)', observed: '3 12 0 True\n5 12 2 False\n4 0 0 True' },
+      prompt: 'Predict the remainder and the test on each line. Why is the last line True?',
+      answer: '12 = 4 × 3 leaves 0, and 12 = 2 × 5 + 2 leaves 2. 0 = 0 × 4 leaves 0, so 4 divides 0. Every nonzero number divides 0.',
+      trace: { columns: ['a', 'b', 'b % a', 'a divides b'],
+        rows: [['3', '12', '0', 'True'], ['5', '12', '2', 'False'], ['4', '0', '0', 'True']] },
+      practice: 'math-nt-divides-opening'
+    },
+    'python-pair-update': {
+      heading: 'Replace a pair in one step',
+      label: 'See how Python updates two names at once',
+      lesson: 'py-search-half',
+      objective: 'nt-gcd-euclid',
+      goal: 'Read a, b = b, a % b as one step that uses the old pair, and repeat it while b is not 0.',
+      prose: [
+        'The halving search set two names at once with lo, hi = 0, len(items). The same form can use the names on both sides. Python works out b and a % b from the current values first, then assigns both.',
+        'while b: keeps going while b is not 0. Each pass makes b smaller, so the loop ends.'
+      ],
+      example: { code: 'a, b = 84, 36\nwhile b:\n    a, b = b, a % b\n    print(a, b)', observed: '36 12\n12 0' },
+      prompt: 'Predict both lines. Which value of a does the second pass use to compute a % b?',
+      answer: 'The first pass gives (36, 84 % 36) = (36, 12). The second uses a = 36 and b = 12, giving (12, 0), and the loop stops with the gcd 12 in a.',
+      trace: { columns: ['Pass', 'Old a, b', 'New a, b'],
+        rows: [['1', '84, 36', '36, 12'], ['2', '36, 12', '12, 0']] },
+      practice: 'math-nt-square-cuts-lab'
+    },
+    'python-row-update': {
+      heading: 'Combine two rows of three numbers',
+      label: 'See how Python builds the next row of extended Euclid',
+      lesson: 'py-search-half',
+      objective: 'nt-bezout',
+      goal: 'Keep two rows as tuples, build the next row from both, and shift the pair along in one assignment.',
+      prose: [
+        'A tuple such as (42, 1, -2) keeps three numbers together, and old[0] reads its first entry. The next row subtracts q times the newer row from the older one, entry by entry.',
+        'old, new = new, (…) moves the newer row into old and the fresh row into new in one step, so neither row is lost.'
+      ],
+      example: { code: 'old, new = (30, 1, 0), (12, 0, 1)\nq = old[0] // new[0]\nold, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])\nprint(q, old, new)', observed: '2 (12, 0, 1) (6, 1, -2)' },
+      prompt: 'Predict q and both rows. Check that the new row keeps 30·s + 12·t = r.',
+      answer: 'q = 30 // 12 = 2. The new row is (30 − 24, 1 − 0, 0 − 2) = (6, 1, −2), and 30 × 1 + 12 × (−2) = 6. The old row is now (12, 0, 1).',
+      trace: { columns: ['Entry', 'Older', 'Newer', 'Older − 2 × newer'],
+        rows: [['r', '30', '12', '6'], ['s', '1', '0', '1'], ['t', '0', '1', '−2']] },
+      practice: 'math-book-nt-bezout'
+    }
   }
 }
 
@@ -199,6 +252,19 @@ export const mathNavigation = {
       ['Be able to find a remainder with % and count patterns with the product rule. Here a fixed number of bits makes every sum a remainder modulo 2ⁿ.', 'python-transitions'],
       ['Be able to write numbers in binary and fill in a truth table. Here the truth table runs on every bit of a number at once.', 'python-conditions'],
       ['Be able to sort a list and read the item in its middle. Here the middle of sorted timings, and of each half, summarises noisy measurements.', 'python-sorted-middle']
+    ]
+  },
+  'number-theory': {
+    applicationName: 'the aspect-ratio application',
+    applicationGoal: 'Reduce a screen size to its aspect ratio with Euclid’s algorithm.',
+    explanationLabel: 'See why Euclid keeps the same gcd',
+    checkLabel: 'Check a run of Euclid’s algorithm',
+    diagnosticLabel: 'Check pair updates and while loops',
+    readinessGuide: 'python-pair-update',
+    starts: [
+      ['Be able to divide whole numbers with a remainder, as in Calculate with remainders. The lesson introduces a ∣ b and Python’s % test.', 'python-remainder-test'],
+      ['Know that a common divisor of a and b divides a − q·b, and know a loop invariant. Here that step becomes Euclid’s algorithm.', 'python-pair-update'],
+      ['Be able to run Euclid’s algorithm by hand. Here each remainder carries two coefficients that rebuild it from the starting pair.', 'python-row-update']
     ]
   }
 }

@@ -6,14 +6,16 @@ import { unit, versioned } from './studio-defs.mjs'
 import { linear } from './math-linear.mjs'
 import { calculus } from './math-calculus.mjs'
 import { discrete } from './math-discrete.mjs'
+import { numberTheory } from './math-number-theory.mjs'
 import { mathCodeNotes } from './math-guides.mjs'
 import { linearBook, systemsPractice, areaPractice, undoPractice, eigenPractice, fitPractice } from './math-book-linear.mjs'
 import { calculusBook, approximationPractice, tangentPractice, eulerPractice, accumulatePractice, newtonPractice } from './math-book-calculus.mjs'
 import { discreteBook, windowPractice, probesPractice, countingPractice, inductionPractice,
   choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice } from './math-book-discrete.mjs'
+import { numberTheoryBook, divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice } from './math-book-number-theory.mjs'
 
-export const strands = [linear, calculus, discrete]
-export const mathBooks = { linear: linearBook, calculus: calculusBook, discrete: discreteBook }
+export const strands = [linear, calculus, discrete, numberTheory]
+export const mathBooks = { linear: linearBook, calculus: calculusBook, discrete: discreteBook, 'number-theory': numberTheoryBook }
 export const PYTHON_PREFIX = 'python-desk.v1.'
 export const MATH_PREFIX = 'python-desk.math.v1.'
 
@@ -23,7 +25,8 @@ export const mathTrack = {
     systemsPractice, approximationPractice, windowPractice, probesPractice,
     areaPractice, undoPractice, tangentPractice, eulerPractice, countingPractice, inductionPractice,
     choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice,
-    eigenPractice, fitPractice, accumulatePractice, newtonPractice],
+    eigenPractice, fitPractice, accumulatePractice, newtonPractice,
+    divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice],
   skills: strands.map(({ skill, title, summary }) => ({ id: skill, title, summary, requires: [] })),
   course: makeCourse(strands.map(strand => versioned(strand.skill, {
     title: strand.title + ' foundations', blocks: strand.blocks, quiz: strand.checks[0]

@@ -62,7 +62,7 @@ test('the course switcher lists every course with its count, by keyboard, and cl
   await page.keyboard.press('ArrowDown')
   await expect(button).toHaveAttribute('aria-expanded', 'true')
   const menu = page.locator('#course-menu')
-  await expect(menu.locator('a')).toHaveCount(7)
+  await expect(menu.locator('a')).toHaveCount(8)
   await expect(menu.locator('a[aria-current]')).toBeFocused()
   await expect(menu.locator('a[aria-current]')).toHaveAttribute('href', '/#learn')
   await page.keyboard.press('ArrowDown')

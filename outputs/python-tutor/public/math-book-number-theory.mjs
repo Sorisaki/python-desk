@@ -1,0 +1,333 @@
+import { codingTask } from './math-linear.mjs'
+import { courseNote } from './math-number-theory.mjs'
+
+// Companion book for Number Theory and Cryptography. Prose is our own; the cited sections are where to read further.
+const skill = 'math-number-theory'
+const hps = section => ['Hoffstein, Pipher and Silverman, An Introduction to Mathematical Cryptography (2008) · ' + section, 'https://link.springer.com/book/10.1007/978-0-387-77993-5']
+const mcs = section => ['Lehman, Leighton and Meyer, Mathematics for Computer Science (MIT 6.042J) · ' + section, 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/']
+const shoup = section => ['Victor Shoup, A Computational Introduction to Number Theory and Algebra, 2nd ed. · ' + section, 'https://shoup.net/ntb/']
+const crisman = section => ['Karl-Dieter Crisman, Number Theory: In Context and Interactive · ' + section, 'https://math.gordon.edu/ntic/']
+const zazkis = ['Zazkis and Campbell · Divisibility and multiplicative structure of natural numbers · Journal for Research in Mathematics Education 27(5), 1996', 'https://doi.org/10.5951/jresematheduc.27.5.0540']
+
+export const divisorPairsPractice = { ...codingTask('math-book-nt-divisor-pairs', skill, 'nt-divisibility', 'independent',
+  'List the divisor pairs of a number',
+  'Implement divisor_pairs(n) for a whole number n ≥ 1. Return a list of pairs [d, n // d], one for each divisor d of n with d ≤ n // d, in increasing order of d. Try only d up to the whole-number square root of n.',
+  'def divisor_pairs(n):\n    pass',
+  [
+    'import math',
+    '',
+    'def divisor_pairs(n):',
+    '    return [[d, n // d] for d in range(1, math.isqrt(n) + 1) if n % d == 0]',
+  ].join('\n'),
+  [
+    ['divisor_pairs', [12], [[1, 12], [2, 6], [3, 4]], 'Twelve', 'Every divisor above 3 is the partner of one below it.'],
+    ['divisor_pairs', [36], [[1, 36], [2, 18], [3, 12], [4, 9], [6, 6]], 'A perfect square', '6 × 6 = 36, so the last pair holds one number twice. Do not list it twice.'],
+    ['divisor_pairs', [97], [[1, 97]], 'A prime', 'Nothing from 2 to 9 divides 97.'],
+    ['divisor_pairs', [1], [[1, 1]], 'One', '1 = 1 × 1, and the loop runs once.'],
+    ['divisor_pairs', [49], [[1, 49], [7, 7]], 'The square of a prime', 'math.isqrt(49) is 7, so 7 must be included in the range.'],
+    ['divisor_pairs', [100], [[1, 100], [2, 50], [4, 25], [5, 20], [10, 10]], 'One hundred', '3 is skipped because 100 % 3 is 1.'],
+  ],
+  ['import math, then loop d over range(1, math.isqrt(n) + 1).', 'When n % d == 0, add [d, n // d]. Each pair already has d ≤ n // d.'],
+  'Stopping the range at math.isqrt(n) instead of math.isqrt(n) + 1 misses the middle pair of a square, such as [7, 7] for 49.'), optional: true }
+
+export const euclidStepsPractice = { ...codingTask('math-book-nt-euclid-steps', skill, 'nt-gcd-euclid', 'independent',
+  'Count the steps Euclid’s algorithm takes',
+  'Implement euclid(a, b) for whole numbers a, b ≥ 0 that are not both 0. Run Euclid’s algorithm, replacing (a, b) by (b, a % b) while b is not 0, and return [g, steps]: the gcd and the number of times the replacement ran.',
+  'def euclid(a, b):\n    pass',
+  [
+    'def euclid(a, b):',
+    '    steps = 0',
+    '    while b:',
+    '        a, b = b, a % b',
+    '        steps += 1',
+    '    return [a, steps]',
+  ].join('\n'),
+  [
+    ['euclid', [252, 105], [21, 3], 'The lesson pair', 'Remainders 42, 21, then 0.'],
+    ['euclid', [89, 55], [1, 9], 'Consecutive Fibonacci numbers', 'Every quotient except the last is 1, the slowest case below 100. The last division is 2 = 2 × 1 + 0.'],
+    ['euclid', [105, 252], [21, 4], 'Smaller number first', 'The first step only swaps the numbers.'],
+    ['euclid', [12, 0], [12, 0], 'Second number zero', 'gcd(12, 0) = 12, and no step runs.'],
+    ['euclid', [0, 12], [12, 1], 'First number zero', 'One step turns (0, 12) into (12, 0).'],
+    ['euclid', [1000000, 999999], [1, 2], 'Large but quick', 'The first remainder is already 1.'],
+    ['euclid', [1024, 512], [512, 1], 'One divides the other', 'The first remainder is 0.'],
+  ],
+  ['Count inside the while loop, once per replacement.', 'Return the a that is left when b reaches 0, together with the count.'],
+  'Counting the final pair (g, 0) as a step overcounts by one. The count is the number of divisions, and the last division is the one whose remainder is 0.'), optional: true }
+
+export const bezoutPractice = { ...codingTask('math-book-nt-bezout', skill, 'nt-bezout', 'independent',
+  'Find the Bézout coefficients with the smallest s',
+  'Implement bezout(a, b) for whole numbers a, b ≥ 1. Return [g, s, t] where g = gcd(a, b), a·s + b·t = g, and 0 ≤ s < b // g. Exactly one pair (s, t) has s in that range.',
+  'def bezout(a, b):\n    pass',
+  [
+    'def bezout(a, b):',
+    '    old, new = (a, 1, 0), (b, 0, 1)',
+    '    while new[0]:',
+    '        q = old[0] // new[0]',
+    '        old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])',
+    '    g, s, t = old',
+    '    step = b // g',
+    '    k = s // step',
+    '    return [g, s - k * step, t + k * (a // g)]',
+  ].join('\n'),
+  [
+    ['bezout', [252, 105], [21, 3, -7], 'The lesson pair', 'Extended Euclid gives (−2, 5). Adding the zero combination (5, −12) once gives s = 3.'],
+    ['bezout', [30, 12], [6, 1, -2], 'Thirty and twelve', '30 × 1 + 12 × (−2) = 6, and 0 ≤ 1 < 2.'],
+    ['bezout', [17, 5], [1, 3, -10], 'Coprime numbers', '17 × 3 = 51 = 10 × 5 + 1, so s = 3 makes 17·s leave remainder 1 on division by 5.'],
+    ['bezout', [5, 17], [1, 7, -2], 'The same pair, swapped', '5 × 7 = 35 = 2 × 17 + 1.'],
+    ['bezout', [6, 3], [3, 0, 1], 'One number divides the other', 'b // g is 1, so s must be 0.'],
+    ['bezout', [1, 1], [1, 0, 1], 'Both one', '1 × 0 + 1 × 1 = 1.'],
+    ['bezout', [1071, 462], [21, 19, -44], 'A longer run', 'Extended Euclid gives s = −3. Adding 22 = 462 // 21 gives 19, and t changes by −51.'],
+  ],
+  ['Run extended Euclid on rows (r, s, t), starting from (a, 1, 0) and (b, 0, 1).', 'Every pair is (s + k × b // g, t − k × a // g) for some whole k. Choose k so that s lands in 0 to b // g − 1; Python’s % or // does this even when s is negative.'],
+  'Moving s without moving t breaks a·s + b·t = g. The two coefficients must shift together, by b // g and −a // g.'), optional: true }
+
+export const linearEquationPractice = { ...codingTask('math-book-nt-solve-linear', skill, 'nt-bezout', 'independent',
+  'Solve a·x + b·y = c in whole numbers',
+  'Implement solve(a, b, c) for whole numbers a, b ≥ 1 and any whole number c. If a·x + b·y = c has no solution in whole numbers, return None. Otherwise return the solution [x, y] with 0 ≤ x < b // g, where g = gcd(a, b).',
+  'def solve(a, b, c):\n    pass',
+  [
+    'def solve(a, b, c):',
+    '    old, new = (a, 1, 0), (b, 0, 1)',
+    '    while new[0]:',
+    '        q = old[0] // new[0]',
+    '        old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])',
+    '    g, s, t = old',
+    '    if c % g:',
+    '        return None',
+    '    x = s * (c // g) % (b // g)',
+    '    return [x, (c - a * x) // b]',
+  ].join('\n'),
+  [
+    ['solve', [252, 105, 21], [3, -7], 'c is the gcd', 'The Bézout pair with the smallest non-negative x.'],
+    ['solve', [252, 105, 63], [4, -9], 'c is a multiple of the gcd', 'Tripling (−2, 5) gives (−6, 15). Adding 2 × (5, −12) gives (4, −9).'],
+    ['solve', [252, 105, 50], null, 'c is not a multiple of the gcd', 'Every combination of 252 and 105 is a multiple of 21.'],
+    ['solve', [6, 10, 8], [3, -1], 'Even numbers', '6 × 3 + 10 × (−1) = 8.'],
+    ['solve', [6, 10, 7], null, 'An odd target from even numbers', '6x + 10y is always even.'],
+    ['solve', [5, 7, 23], [6, -1], 'Stamps of 5 and 7', '5 × 6 − 7 = 23. There is no solution with both counts at least 0.'],
+    ['solve', [3, 6, 0], [0, 0], 'Target zero', 'x = 0, y = 0 is in range, since b // g = 2.'],
+    ['solve', [4, 6, -2], [1, -1], 'A negative target', '4 − 6 = −2, and 0 ≤ 1 < 3.'],
+  ],
+  ['First find g, s and t with extended Euclid. If g does not divide c, there is no solution.', 'Multiply s by c // g, then reduce it with % (b // g). y follows from y = (c − a·x) // b, which is exact.'],
+  'Returning the scaled Bézout pair without reducing x gives a correct but different answer, such as (−6, 15) for c = 63. A target that is not a multiple of g has no solution at all, however large x and y are allowed to be.'), optional: true }
+
+const divisibilityChapter = {
+  id: 'nt-divisibility', title: 'Decide when one number divides another', lesson: 'nt-divisibility',
+  intro: 'Read a ∣ b as a statement about multiples, settle the cases with 0 and negative numbers, show that a common divisor divides every combination, and find divisors in pairs up to √n.',
+  before: 'Know whole-number division with a remainder and Python’s % from Calculate with remainders in Discrete Mathematics.',
+  parts: [
+    {
+      id: 'definition', title: 'Read a ∣ b as a statement',
+      prose: [
+        'a ∣ b means b = k × a for some whole number k. It is true or false. Because it only asks whether a suitable k exists, it needs no division at all, which is why it can say something about 0 where a fraction cannot: 0 ∣ 0 is true (any k works), while 0 ÷ 0 has no value.',
+        'For a ≠ 0, a ∣ b is the same as b % a == 0. For a = 0 Python’s % raises ZeroDivisionError, so a function that tests divisibility must handle that case from the definition: 0 divides b only when b is 0.',
+      ],
+      example: {
+        code: ['def divides(a, b):', '    return b == 0 if a == 0 else b % a == 0', '', 'for a, b in [(3, 12), (12, 3), (5, 0), (0, 5), (0, 0), (-3, 12)]:', '    print(a, b, divides(a, b))'].join('\n'),
+        observed: '3 12 True\n12 3 False\n5 0 True\n0 5 False\n0 0 True\n-3 12 True',
+        label: 'Test the definition on ordinary and edge cases',
+      },
+      check: { prompt: 'Which statement is true?', choices: ['7 ∣ 0', '0 ∣ 7', '7 ∣ 1'], correct: 0,
+        explain: '0 = 0 × 7, so 7 divides 0. No k makes k × 0 equal 7, and no whole k makes k × 7 equal 1.' },
+      margin: {
+        title: 'Read the structure before computing',
+        text: 'Zazkis and Campbell interviewed prospective teachers about numbers such as M = 3³ × 5² × 7. Many multiplied M out and divided to decide whether 7 or 15 divided it, even though the factorisation already shows a factor of each. Reading a number from how it is built is a skill this course practises on purpose.',
+        source: zazkis
+      },
+      questions: [['Is 0 ∣ 0 a problem for the definition, given that 0 ÷ 0 is undefined?', 'No. a ∣ b asks only whether some whole k makes b = k × a. For a = b = 0 every k works. Division would have to pick one value of k, and that is what fails.']],
+      source: hps('§1.2 Divisibility and greatest common divisors')
+    },
+    {
+      id: 'combinations', title: 'A common divisor divides every combination',
+      prose: [
+        'If d ∣ a and d ∣ b, write a = d·j and b = d·k. Then a·x + b·y = d·(j·x + k·y) for any whole numbers x and y, so d divides the combination too. The same algebra shows that divisibility chains: if a ∣ b and b ∣ c, then a ∣ c.',
+        'This is how you trap a common divisor. Anything dividing 91 and 35 divides 91 − 2 × 35 = 21, then 35 − 21 = 14, then 21 − 14 = 7. So the only candidates are 1 and 7, and both work.',
+      ],
+      table: { caption: 'Combinations of 84 and 36 are all multiples of 12', columns: ['x', 'y', '84x + 36y', 'As a multiple of 12'],
+        rows: [['1', '0', '84', '12 × 7'], ['0', '1', '36', '12 × 3'], ['1', '−1', '48', '12 × 4'], ['1', '−2', '12', '12 × 1'], ['2', '−3', '60', '12 × 5'], ['−3', '7', '0', '12 × 0']] },
+      questions: [['d divides both 91 and 35. Which values can d take?', '91 − 2 × 35 = 21, 35 − 21 = 14 and 21 − 14 = 7 are all combinations, so d ∣ 7. d is 1 or 7, and 7 divides both numbers.']],
+      source: mcs('9.1 Divisibility')
+    },
+    {
+      id: 'divisor-pairs', title: 'Stop the search at the square root',
+      prose: [
+        'Each divisor d of n has a partner n / d, and one of the two is at most √n. Collect the small divisors in a loop up to math.isqrt(n), and their partners give the large ones. The work grows like √n rather than n: about 1000 trials for a seven-digit number instead of a million.',
+        'Divisors pair off except when d = n / d, which happens only when n is a perfect square. So a number has an odd number of divisors exactly when it is a square. That √n bound is also what Part B uses to test whether a number is prime.',
+      ],
+      example: {
+        code: ['import math', '', 'def divisors(n):', '    small, large = [], []', '    for d in range(1, math.isqrt(n) + 1):', '        if n % d == 0:', '            small.append(d)', '            if d != n // d:', '                large.append(n // d)', '    return small + large[::-1]', '', 'print(divisors(36))', 'print(divisors(97))', 'print(len(divisors(720)), math.isqrt(720))'].join('\n'),
+        observed: '[1, 2, 3, 4, 6, 9, 12, 18, 36]\n[1, 97]\n30 26',
+        label: 'Collect divisors from both ends of each pair',
+      },
+      questions: [['720 has 30 divisors but the loop only tried 26 values of d. How can it find more divisors than it tried?', 'Each hit below √720 gives two divisors, d and 720 // d. There are 15 hits up to 26, and none is the square root, so they give 30 divisors.']],
+      source: mcs('9.1 Divisibility')
+    },
+  ],
+  practice: divisorPairsPractice.id,
+}
+
+const euclidChapter = {
+  id: 'nt-gcd-euclid', title: 'Find the gcd with Euclid’s algorithm', lesson: 'nt-gcd-euclid',
+  intro: 'See why gcd(a, b) = gcd(b, a mod b), run Euclid’s algorithm by hand and in Python, and find which pairs make it slowest.',
+  before: 'Read Decide when one number divides another first, and know a loop invariant from Discrete Mathematics.',
+  parts: [
+    {
+      id: 'same-common-divisors', title: 'Keep the same common divisors',
+      prose: [
+        'Write a = q·b + r with 0 ≤ r < b. A common divisor of a and b divides r = a − q·b, and a common divisor of b and r divides a = q·b + r. So (a, b) and (b, r) have the same set of common divisors, not just the same largest one.',
+        'That gives a loop invariant: replacing (a, b) by (b, a % b) never changes the set of common divisors. When the second number is 0, the common divisors of (g, 0) are just the divisors of g, so the largest is g.',
+      ],
+      table: { caption: 'Each pair in the run for 84 and 36 has the same common divisors', columns: ['Pair', 'Remainder', 'Common divisors'],
+        rows: [['(84, 36)', '84 = 2 × 36 + 12', '1, 2, 3, 4, 6, 12'], ['(36, 12)', '36 = 3 × 12 + 0', '1, 2, 3, 4, 6, 12'], ['(12, 0)', 'stop', '1, 2, 3, 4, 6, 12']] },
+      questions: [['Why does the argument need r = a − q·b to be a combination of a and b?', 'The combination rule only promises that a common divisor of a and b divides numbers of the form a·x + b·y. r is one, with x = 1 and y = −q, so every common divisor of a and b divides r.']],
+      source: hps('§1.2 Divisibility and greatest common divisors')
+    },
+    {
+      id: 'run-euclid', title: 'Run the algorithm',
+      prose: [
+        'Python’s math.gcd gives the same answers as the three-line loop. The loop handles a smaller first number by swapping on its first pass, and gcd(a, 0) = a with no passes at all.',
+      ],
+      example: {
+        code: ['import math', '', 'def gcd(a, b):', '    while b:', '        a, b = b, a % b', '    return a', '', 'for a, b in [(1071, 462), (462, 1071), (17, 5), (12, 0), (0, 12)]:', '    print(a, b, gcd(a, b), math.gcd(a, b))'].join('\n'),
+        observed: '1071 462 21 21\n462 1071 21 21\n17 5 1 1\n12 0 12 12\n0 12 12 12',
+        label: 'Compare the loop with math.gcd',
+      },
+      check: { prompt: 'What is gcd(0, 12)?', choices: ['12', '0', 'It is undefined'], correct: 0,
+        explain: 'Every number divides 0, so the common divisors of 0 and 12 are the divisors of 12, and the largest is 12. The loop agrees: one pass turns (0, 12) into (12, 0).' },
+      questions: [['Two numbers have gcd 1. What does that say about their common divisors?', 'Their only positive common divisor is 1. Such numbers are called coprime, or relatively prime. Neither number needs to be special: 8 and 15 are coprime, since Euclid gives 15 = 1 × 8 + 7, 8 = 1 × 7 + 1 and 7 = 7 × 1 + 0.']],
+      source: shoup('Chapter 4, Euclid’s algorithm')
+    },
+    {
+      id: 'worst-case', title: 'Count the steps: Lamé’s bound',
+      prose: [
+        'Two passes always at least halve the first number. After a pass the pair is (b, r). If r ≤ b / 2 the halving is already done after one more pass; if r > b / 2, the next remainder is b − r < b / 2. So the number of passes is at most about 2 log₂ of the smaller number.',
+        'The worst case is sharper. For consecutive Fibonacci numbers every quotient is 1 except the last, 2 = 2 × 1 + 0, so each pass removes as little as possible. Lamé proved in 1844 that no pair smaller than the Fibonacci pair takes as many steps. Among all pairs below 100, only 89 and 55 need 9 steps.',
+      ],
+      example: {
+        code: ['def steps(a, b):', '    count = 0', '    while b:', '        a, b = b, a % b', '        count += 1', '    return count', '', 'fib = [1, 2]', 'while len(fib) < 12:', '    fib.append(fib[-1] + fib[-2])', 'for k in [3, 6, 9]:', '    print(fib[k], fib[k - 1], steps(fib[k], fib[k - 1]))', 'worst = max(steps(a, b) for a in range(1, 100) for b in range(1, a + 1))', 'print("most steps below 100:", worst)'].join('\n'),
+        observed: '5 3 3\n21 13 6\n89 55 9\nmost steps below 100: 9',
+        label: 'Count steps for Fibonacci pairs and for every pair below 100',
+      },
+      margin: {
+        title: 'The first analysis of an algorithm’s cost',
+        text: 'Gabriel Lamé’s 1844 bound on Euclid’s algorithm, at most five divisions per decimal digit of the smaller number, is often called the first result in computational complexity. It is why the same loop finds the gcd of numbers with hundreds of digits in well under a second.',
+        source: shoup('Chapter 4, Euclid’s algorithm, running time')
+      },
+      questions: [['A pair of numbers below 1000 is chosen. What is the most steps Euclid could take, and for which pair?', 'The next Fibonacci numbers are 144, 233, 377, 610 and 987, so the slowest pair below 1000 is 987 and 610. Each Fibonacci step adds one pass, so it takes 14.']]
+    },
+  ],
+  practice: euclidStepsPractice.id,
+}
+
+const bezoutChapter = {
+  id: 'nt-bezout', title: 'Write the gcd as a combination of the two numbers', lesson: 'nt-bezout',
+  intro: 'Carry coefficients through Euclid’s algorithm to write gcd(a, b) = a·s + b·t, find every such pair, and get the least common multiple from the gcd.',
+  before: 'Read Find the gcd with Euclid’s algorithm first. You need to be able to run it by hand.',
+  parts: [
+    {
+      id: 'track-coefficients', title: 'Carry s and t beside each remainder',
+      prose: [
+        'Each row (r, s, t) promises r = a·s + b·t. The first two rows, (a, 1, 0) and (b, 0, 1), keep the promise trivially. A new row is the older row minus q times the newer one, so it keeps the promise too, and its r is the next remainder of Euclid’s algorithm. The row just before r reaches 0 holds the gcd.',
+      ],
+      table: { caption: 'Extended Euclid on 1071 and 462', columns: ['q', 'r', 's', 't', '1071s + 462t'],
+        rows: [['start', '1071', '1', '0', '1071'], ['start', '462', '0', '1', '462'], ['2', '147', '1', '−2', '1071 − 924 = 147'], ['3', '21', '−3', '7', '−3213 + 3234 = 21'], ['7', '0', '22', '−51', '23562 − 23562 = 0']] },
+      example: {
+        code: ['def extended_gcd(a, b):', '    old, new = (a, 1, 0), (b, 0, 1)', '    while new[0]:', '        q = old[0] // new[0]', '        old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])', '    return old', '', 'for a, b in [(1071, 462), (252, 105), (17, 5)]:', '    g, s, t = extended_gcd(a, b)', '    print(a, b, g, s, t, a * s + b * t == g)'].join('\n'),
+        observed: '1071 462 21 -3 7 True\n252 105 21 -2 5 True\n17 5 1 -2 7 True',
+        label: 'Find s and t for three pairs and check each identity',
+      },
+      questions: [['Why is it safe to subtract q times a row from another row?', 'If r₁ = a·s₁ + b·t₁ and r₂ = a·s₂ + b·t₂, then r₁ − q·r₂ = a·(s₁ − q·s₂) + b·(t₁ − q·t₂). The new row keeps the promise because the promise is linear in the row.']],
+      source: hps('§1.2 Divisibility and greatest common divisors, extended Euclidean algorithm')
+    },
+    {
+      id: 'all-solutions', title: 'Find every pair (s, t)',
+      prose: [
+        'Let g = gcd(a, b). Adding b / g to s and subtracting a / g from t changes a·s + b·t by a·b / g − b·a / g = 0, so (s + k·b/g, t − k·a/g) works for every whole k. These are all the pairs. Here is why, and the argument is worth keeping.',
+        'First, a useful lemma. If n ∣ m·x and gcd(m, n) = 1, then n ∣ x. Bézout gives m·u + n·v = 1, so x = m·x·u + n·x·v. Both terms are multiples of n, so x is too. Now suppose a·s + b·t = a·s′ + b·t′ = g. Dividing by g gives (a/g)(s′ − s) = (b/g)(t − t′), and gcd(a/g, b/g) = 1, so b/g divides s′ − s. That makes s′ one of the s + k·b/g. Part B uses the same lemma, with a prime for n, to prove that factorisation into primes is unique.',
+      ],
+      example: {
+        code: ['a, b, g = 252, 105, 21', 's, t = -2, 5', 'for k in range(-1, 3):', '    sk, tk = s + k * (b // g), t - k * (a // g)', '    print(k, sk, tk, a * sk + b * tk)'].join('\n'),
+        observed: '-1 -7 17 21\n0 -2 5 21\n1 3 -7 21\n2 8 -19 21',
+        label: 'Shift one Bézout pair to get others',
+      },
+      check: { prompt: 'Which s with 0 ≤ s < 5 makes 252·s + 105·t = 21 for some whole t?', choices: ['3', '2', '0'], correct: 0,
+        explain: 'The pairs have s = −2 + 5k, so the only s from 0 to 4 is 3, with t = −7. The s values step by b / g = 105 / 21 = 5.' },
+      questions: [['Why does the step for s use b / g and not just b?', 'Adding b to s and subtracting a from t also keeps the sum, but it skips pairs. b / g is the smallest step that works, because a/g and b/g share no factor.']],
+      source: crisman('From linear equations to geometry')
+    },
+    {
+      id: 'lcm', title: 'Get the least common multiple from the gcd',
+      prose: [
+        'Write a = g·a′ and b = g·b′. Then L = g·a′·b′ = a·b′ = b·a′ is a common multiple of a and b. It is the least one. Any common multiple M can be written M = a·u = b·v, so g·a′·u = g·b′·v and a′·u = b′·v. Since gcd(a′, b′) = 1, the lemma gives b′ ∣ u, so M = a·u is a multiple of a·b′ = L.',
+        'So lcm(a, b) = a·b / gcd(a, b), and every common multiple is a multiple of the lcm. In code, a // g * b divides first and keeps the numbers small.',
+      ],
+      example: {
+        code: ['import math', '', 'def lcm(a, b):', '    return a // math.gcd(a, b) * b', '', 'for a, b in [(252, 105), (12, 18), (7, 5)]:', '    brute = max(a, b)', '    while brute % a or brute % b:', '        brute += 1', '    print(a, b, lcm(a, b), brute)'].join('\n'),
+        observed: '252 105 1260 1260\n12 18 36 36\n7 5 35 35',
+        label: 'Check the formula against a search for the first common multiple',
+      },
+      questions: [['One bus leaves every 12 minutes and another every 18 minutes. Both leave at 9:00. When do they next leave together?', 'At the least common multiple of 12 and 18: gcd(12, 18) = 6, so lcm = 12 // 6 × 18 = 36 minutes, at 9:36.']],
+      source: mcs('9.2 The greatest common divisor')
+    },
+  ],
+  practice: bezoutPractice.id,
+}
+
+const linearChapter = {
+  id: 'nt-linear-equations', title: 'Solve a·x + b·y = c in whole numbers', lesson: 'nt-bezout',
+  intro: 'Decide which targets c a combination of a and b can reach, build a solution from Bézout’s identity, and see which amounts can be paid with only two kinds of stamp.',
+  before: 'Read Write the gcd as a combination of the two numbers first. This chapter scales one Bézout pair.',
+  parts: [
+    {
+      id: 'when-solvable', title: 'Decide whether c can be reached',
+      prose: [
+        'Every a·x + b·y is a multiple of g = gcd(a, b), and Bézout makes g itself a combination. So a·x + b·y = c has a whole-number solution exactly when g ∣ c. With 6 and 10, whose gcd is 2, every even c can be reached and no odd c can.',
+      ],
+      example: {
+        code: ['import math', '', 'a, b = 6, 10', 'reachable = [c for c in range(1, 13) if any(a * x + b * y == c for x in range(-12, 13) for y in range(-12, 13))]', 'print(reachable)', 'print([c for c in range(1, 13) if c % math.gcd(a, b) == 0])'].join('\n'),
+        observed: '[2, 4, 6, 8, 10, 12]\n[2, 4, 6, 8, 10, 12]',
+        label: 'Search for solutions and compare with the gcd rule',
+      },
+      check: { prompt: 'Which equation has a whole-number solution?', choices: ['9x + 15y = 12', '9x + 15y = 10', '4x + 6y = 7'], correct: 0,
+        explain: 'gcd(9, 15) = 3 divides 12, so a solution exists: 9 × 3 + 15 × (−1) = 12. 3 does not divide 10, and gcd(4, 6) = 2 does not divide 7.' },
+      questions: [['A search over x and y from −12 to 12 found no solution of 6x + 10y = 7. Why is that not yet a proof, and what is?', 'A larger x or y might work as far as the search knows. The proof is that 6x + 10y = 2(3x + 5y) is always even, and 7 is odd.']],
+      source: crisman('From linear equations to geometry')
+    },
+    {
+      id: 'build-a-solution', title: 'Scale the Bézout pair',
+      prose: [
+        'If g ∣ c, multiply a·s + b·t = g by c / g to get one solution, x = s·c/g and y = t·c/g. Every other solution adds k·b/g to x and subtracts k·a/g from y, exactly as for the Bézout pairs. Reducing x with % (b // g) picks the solution with the smallest x that is not negative.',
+      ],
+      example: {
+        code: ['a, b, c = 252, 105, 63', 'g, s, t = 21, -2, 5', 'x, y = s * (c // g), t * (c // g)', 'print(x, y, a * x + b * y)', 'x2 = x % (b // g)', 'y2 = (c - a * x2) // b', 'print(x2, y2, a * x2 + b * y2)'].join('\n'),
+        observed: '-6 15 63\n4 -9 63',
+        label: 'Turn a Bézout pair into a solution and normalise it',
+      },
+      margin: {
+        title: 'Diophantine equations',
+        text: 'Equations to be solved in whole numbers are named after Diophantus of Alexandria. The two-variable linear case is completely settled by the gcd, as here. Small changes, such as asking for x and y at least 0, or adding a squared term, make the question much harder.',
+        source: crisman('From linear equations to geometry')
+      },
+      questions: [['Find all solutions of 9x + 15y = 12.', 'Extended Euclid gives 9 × 2 + 15 × (−1) = 3. Multiply by 4: x = 8, y = −4. All solutions are x = 8 + 5k, y = −4 − 3k, for example x = 3, y = −1.']]
+    },
+    {
+      id: 'stamps', title: 'Pay with two kinds of stamp',
+      prose: [
+        'With stamps worth 5 and 7, an amount c needs x, y ≥ 0. Since gcd(5, 7) = 1, every c has whole-number solutions, but some need a negative count. Sylvester showed in 1884 that for coprime a and b the largest amount that cannot be paid is a·b − a − b, which is 23 here, and that exactly half of the amounts from 0 to a·b − a − b can be paid.',
+      ],
+      example: {
+        code: ['a, b = 5, 7', 'payable = {a * x + b * y for x in range(0, 10) for y in range(0, 10)}', 'print([c for c in range(1, 30) if c not in payable])', 'print(a * b - a - b)'].join('\n'),
+        observed: '[1, 2, 3, 4, 6, 8, 9, 11, 13, 16, 18, 23]\n23',
+        label: 'List the amounts 5 and 7 cannot pay',
+      },
+      questions: [['Why can every amount from 24 upward be paid once 24 to 28 can?', '24 = 5 × 2 + 7 × 2, 25 = 5 × 5, 26 = 5 + 7 × 3, 27 = 5 × 4 + 7 and 28 = 7 × 4. Any larger amount is one of these plus some 5s.']]
+    },
+  ],
+  practice: linearEquationPractice.id,
+}
+
+export const numberTheoryBook = {
+  title: 'Number Theory and Cryptography',
+  introduction: 'Build the whole-number tools that public-key cryptography rests on: divisibility, the greatest common divisor, Euclid’s algorithm and Bézout’s identity. Later parts add primes, arithmetic modulo m, fast powers, Diffie–Hellman and RSA. ' + courseNote,
+  start: 'Start with whole-number division and remainders. Every claim comes with a short Python program you can run and change.',
+  chapters: [divisibilityChapter, euclidChapter, bezoutChapter, linearChapter]
+}
