@@ -307,6 +307,12 @@ export function extractPdfText (pdfPath, options = {}) {
     })
     engine = 'mutool'
   } else {
+    if (startPage !== null || endPage !== null) {
+      throw new Error(
+        `Page-range PDF extraction (--pages ${pageRange}) requires pdftotext (poppler-utils) or mutool (mupdf-tools). ` +
+        'Install one of them for page-accurate slicing, or omit --pages to inspect an approximate pure-Node stream slice.'
+      )
+    }
     rawText = extractPureNodePdfText(readFileSync(pdfPath))
     engine = 'pure-node-fallback'
     hint = PDF_FALLBACK_HINT

@@ -506,3 +506,98 @@ test('migrate-vault.mjs defaults to dry-run and --apply copies with SHA-256 pari
   assert.throws(() => migrateVault({ sourceVault, toDir: join(root, 'dest-sym'), catalogResources: catalog }), /symlink/)
 })
 
+test('migrate-vault.mjs routes custom overlay paths on segment boundaries and merges destination overlays cleanly', (t) => {
+  const root = makeTempDir(t, 'pd-migrate-codex-')
+  const fakeRepo = join(root, 'repo')
+  const sourcesDir = join(fakeRepo, 'library', 'sources')
+  const destRoot = join(root, 'external-vault')
+
+  mkdirSync(join(sourcesDir, 'MyBooks'), { recursive: true })
+  mkdirSync(join(sourcesDir, 'MyBooks2'), { recursive: true })
+  mkdirSync(join(sourcesDir, 'PrivateNotes'), { recursive: true })
+  mkdirSync(join(sourcesDir, 'open-present'), { recursive: true })
+
+  writeFileSync(join(sourcesDir, 'open-present', 'readme.md'), '# Open README\n')
+  writeFileSync(join(sourcesDir, 'MyBooks', 'crypto.pdf'), '%PDF-1.4\n%%custom-restricted')
+  // Prefix-trap siblings: must stay in open/ because of segment-boundary matching
+  writeFileSync(join(sourcesDir, 'MyBooks', 'crypto.pdf.txt'), 'unrelated text file')
+  writeFileSync(join(sourcesDir, 'MyBooks2', 'open.md'), '# Sibling open dir\n')
+  writeFileSync(join(sourcesDir, 'PrivateNotes', 'sheet.md'), '# Private formula sheet\n')
+
+  const sourceVault = resolveVault({ repoRoot: fakeRepo, argv: [], env: {} })
+  const catalog = makeSampleCatalog()
+
+  writeFileSync(sourceVault.overlayFile, JSON.stringify({
+    version: 1,
+    localCopies: {
+      'restricted-book': { zone: 'open', paths: ['MyBooks/crypto.pdf'] }
+    },
+    privateResources: [
+      {
+        id: 'custom-priv',
+        title: 'Custom Private Notes',
+        domain: 'cryptography',
+        level: 'undergrad',
+        access: 'restricted',
+        redistribution: 'read-only',
+        zone: 'open',
+        paths: ['PrivateNotes/sheet.md']
+      }
+    ]
+  }))
+
+  // 1. Custom non-ID paths from localCopies and privateResources route to restricted/ while siblings stay in open/
+  const first = migrateVault({ sourceVault, toDir: destRoot, apply: true, catalogResources: catalog })
+  assert.equal(first.stats.restrictedFiles, 2)
+  assert.equal(first.stats.openFiles, 3)
+  assert.equal(existsSync(join(destRoot, 'restricted', 'MyBooks', 'crypto.pdf')), true)
+  assert.equal(existsSync(join(destRoot, 'restricted', 'PrivateNotes', 'sheet.md')), true)
+  assert.equal(existsSync(join(destRoot, 'open', 'MyBooks', 'crypto.pdf.txt')), true)
+  assert.equal(existsSync(join(destRoot, 'open', 'MyBooks2', 'open.md')), true)
+
+  const destVault = resolveVault({ vaultDir: destRoot })
+  const destOverlay = JSON.parse(readFileSync(destVault.overlayFile, 'utf8'))
+  assert.equal(destOverlay.localCopies['restricted-book'].zone, 'restricted')
+  assert.equal(destOverlay.privateResources[0].zone, 'restricted')
+  assert.equal(verifyLibrary({ vault: destVault, catalogResources: catalog, onlyPresent: true, checkLocal: true }).ok, true)
+
+  // 2. Destination-only overlay entries are preserved across re-migration
+  mkdirSync(join(destRoot, 'restricted', 'dest-only'), { recursive: true })
+  writeFileSync(join(destRoot, 'restricted', 'dest-only', 'extra.pdf'), '%PDF-1.4\n%%dest-only')
+  destOverlay.privateResources.push({
+    id: 'dest-only-book',
+    title: 'Destination Only Book',
+    domain: 'cryptography',
+    level: 'advanced',
+    access: 'restricted',
+    redistribution: 'read-only',
+    zone: 'restricted',
+    paths: ['dest-only/extra.pdf']
+  })
+  writeFileSync(destVault.overlayFile, JSON.stringify(destOverlay, null, 2))
+
+  migrateVault({ sourceVault, toDir: destRoot, apply: true, catalogResources: catalog })
+  const afterMerge = JSON.parse(readFileSync(destVault.overlayFile, 'utf8'))
+  assert.ok(afterMerge.privateResources.some((p) => p.id === 'dest-only-book'))
+  assert.ok(afterMerge.privateResources.some((p) => p.id === 'custom-priv'))
+
+  // 3. Conflicting metadata aborts in BOTH --dry-run and --apply before copying new source files unless --force
+  writeFileSync(join(sourcesDir, 'open-present', 'new-file.md'), '# Should not copy on conflict\n')
+  const conflicted = JSON.parse(readFileSync(destVault.overlayFile, 'utf8'))
+  conflicted.privateResources.find((p) => p.id === 'custom-priv').title = 'Conflicting Title'
+  writeFileSync(destVault.overlayFile, JSON.stringify(conflicted, null, 2))
+
+  assert.throws(() => migrateVault({ sourceVault, toDir: destRoot, catalogResources: catalog }), /overlay conflict/)
+  assert.throws(() => migrateVault({ sourceVault, toDir: destRoot, apply: true, catalogResources: catalog }), /overlay conflict/)
+  assert.equal(existsSync(join(destRoot, 'open', 'open-present', 'new-file.md')), false)
+
+  // --force overwrites only the conflicting entry while still keeping destination-only entries
+  const forced = migrateVault({ sourceVault, toDir: destRoot, apply: true, force: true, catalogResources: catalog })
+  assert.equal(forced.overlayConflicts.length, 1)
+  assert.equal(existsSync(join(destRoot, 'open', 'open-present', 'new-file.md')), true)
+  const afterForce = JSON.parse(readFileSync(destVault.overlayFile, 'utf8'))
+  assert.equal(afterForce.privateResources.find((p) => p.id === 'custom-priv').title, 'Custom Private Notes')
+  assert.ok(afterForce.privateResources.some((p) => p.id === 'dest-only-book'))
+})
+
+

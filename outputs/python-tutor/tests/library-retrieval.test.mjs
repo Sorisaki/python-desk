@@ -14,7 +14,7 @@ import test from 'node:test'
 import { deflateSync } from 'node:zlib'
 import { extractSection } from '../../../library/tools/extract-section.mjs'
 import { indexResources, parseDocumentHeadings } from '../../../library/tools/index-toc.mjs'
-import { PDF_FALLBACK_HINT } from '../../../library/tools/lib/pdf.mjs'
+import { extractPdfText, PDF_FALLBACK_HINT } from '../../../library/tools/lib/pdf.mjs'
 import { resolveVault } from '../../../library/tools/lib/vault.mjs'
 import { createStoredZip } from '../../../library/tools/lib/zip.mjs'
 import { queryLibrary } from '../../../library/tools/query-library.mjs'
@@ -346,11 +346,25 @@ test('extract-section.mjs extracts sections across Markdown/LaTeX/ipynb/EPUB/PDF
   assert.equal(lineSec.range, 'lines 1-2')
   assert.ok(existsSync(lineSec.cachePath))
 
-  const pdfSec = extractSection({ vault, catalogResources: catalog, id: 'crypto-monograph', pages: '1', pdfTools })
+  const pdfSec = extractSection({ vault, catalogResources: catalog, id: 'crypto-monograph', pdfTools })
   assert.match(pdfSec.formatted, /Redistribution: read-only/)
   assert.match(pdfSec.formatted, /never paste passages/i)
+  assert.equal(pdfSec.range, 'full PDF stream slice')
   assert.equal(pdfSec.hint, PDF_FALLBACK_HINT)
   assert.ok(pdfSec.text.includes('Hello primes'))
+
+  const unRangedDirect = extractPdfText(join(restrictedDir, 'book.pdf'), { tools: pdfTools })
+  assert.equal(unRangedDirect.pageRange, null)
+  assert.equal(unRangedDirect.hint, PDF_FALLBACK_HINT)
+
+  assert.throws(
+    () => extractSection({ vault, catalogResources: catalog, id: 'crypto-monograph', pages: '1', pdfTools }),
+    /pdftotext.*mutool|mutool.*pdftotext/i
+  )
+  assert.throws(
+    () => extractPdfText(join(restrictedDir, 'book.pdf'), { startPage: 2, endPage: 4, tools: pdfTools }),
+    /pdftotext.*mutool|mutool.*pdftotext/i
+  )
 
   assert.throws(() => extractSection({ vault, catalogResources: catalog, id: 'sample-texts', file: '../escape.txt' }), /traversal/)
   assert.throws(() => extractSection({ vault, catalogResources: catalog, id: 'sample-texts', file: 'sample-texts/sym-out/secret.txt' }), /Symlink/)

@@ -14,7 +14,7 @@ import {
   statSync,
   writeFileSync
 } from 'node:fs'
-import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { resources as defaultResources } from '../catalog.mjs'
 import { loadLocalOverlay } from './lib/registry.mjs'
@@ -38,6 +38,47 @@ function parseOption (argv, name) {
   return null
 }
 
+function normalizeRelPath (p) {
+  const norm = String(p ?? '').replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/+|\/+$/g, '')
+  return norm === '.' ? '' : norm
+}
+
+function matchesDeclaredPath (relPath, declaredPath) {
+  const rel = normalizeRelPath(relPath)
+  const decl = normalizeRelPath(declaredPath)
+  return Boolean(decl) && (rel === decl || rel.startsWith(decl + '/'))
+}
+
+function stripOverlayRuntimeFields (entry) {
+  const { zoneDir: _zd, resolvedPaths: _rp, isPrivateOnly: _ip, ...clean } = entry
+  if (Array.isArray(clean.paths)) {
+    clean.paths = clean.paths.map((p) => normalizeRelPath(p)).filter(Boolean)
+  }
+  if (Array.isArray(clean.files)) {
+    clean.files = clean.files.map((f) => ({
+      ...f,
+      path: normalizeRelPath(f.path)
+    }))
+  }
+  return clean
+}
+
+function canonicalValue (val) {
+  if (Array.isArray(val)) return val.map((item) => canonicalValue(item))
+  if (val && typeof val === 'object') {
+    const sorted = {}
+    for (const key of Object.keys(val).sort()) {
+      if (val[key] !== undefined) sorted[key] = canonicalValue(val[key])
+    }
+    return sorted
+  }
+  return val
+}
+
+function canonicalJson (val) {
+  return JSON.stringify(canonicalValue(val))
+}
+
 function isSameOrInside (candidate, forbiddenParent) {
   if (!forbiddenParent) return false
   const a = existsSync(candidate) ? realpathSync(resolve(candidate)) : resolve(candidate)
@@ -58,7 +99,7 @@ function collectZoneFiles (srcZoneDir, topName, relPrefix, outList) {
       throw new Error(`Refusing to follow symlink during migration: ${relPath}`)
     }
     if (st.isFile()) {
-      const norm = relPath.replace(/\\/g, '/')
+      const norm = normalizeRelPath(relPath)
       outList.push({
         srcAbs: absPath,
         rel: norm,
@@ -80,7 +121,7 @@ function collectZoneFiles (srcZoneDir, topName, relPrefix, outList) {
         } else if (entry.isFile()) {
           outList.push({
             srcAbs: nextAbs,
-            rel: nextRel,
+            rel: normalizeRelPath(nextRel),
             topName,
             bytes: statSync(nextAbs).size
           })
@@ -89,7 +130,7 @@ function collectZoneFiles (srcZoneDir, topName, relPrefix, outList) {
     }
   }
 
-  visit(startAbs, relPrefix.replace(/\\/g, '/'))
+  visit(startAbs, normalizeRelPath(relPrefix))
 }
 
 export function migrateVault (options = {}) {
@@ -148,12 +189,25 @@ export function migrateVault (options = {}) {
 
   const existingOverlay = loadLocalOverlay(sourceVault, { overlayFile: options.overlayFile })
 
+  // Collect declared zone:'open' paths for non-open localCopies and privateResources so custom folder layouts route to restricted/.
+  const overlayOpenRestrictedMatchers = []
+  for (const [id, copy] of Object.entries(existingOverlay.localCopies)) {
+    if (copy.zone === 'open' && nonOpenIds.has(id)) {
+      for (const p of copy.paths || []) overlayOpenRestrictedMatchers.push(p)
+    }
+  }
+  for (const priv of existingOverlay.privateResources) {
+    if (priv.zone === 'open') {
+      for (const p of priv.paths || []) overlayOpenRestrictedMatchers.push(p)
+    }
+  }
+
   const openItems = []
   const restrictedItems = []
   const derivedItems = []
   const routedNonOpenTopNames = new Set()
 
-  // 1. Walk sourceVault.openDir top-level entries, separating any legacy-placed non-open items.
+  // 1. Walk sourceVault.openDir top-level entries and route per-file based on catalog IDs & overlay ownership.
   const openEntries = readdirSync(sourceVault.openDir, { withFileTypes: true })
     .filter((e) => !e.name.startsWith('.') && e.name !== 'derived')
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -162,24 +216,29 @@ export function migrateVault (options = {}) {
     if (entry.isSymbolicLink()) {
       throw new Error(`Refusing to follow symlink inside source openDir: ${entry.name}`)
     }
-    const stem = extname(entry.name) ? basename(entry.name, extname(entry.name)) : entry.name
-    const matchedId = byId.has(entry.name) ? entry.name : (entry.isFile() && byId.has(stem) ? stem : null)
-    const overlayCopy = matchedId ? existingOverlay.localCopies[matchedId] : null
-    const moveToRestricted = Boolean(
-      (matchedId && nonOpenIds.has(matchedId)) ||
-      (overlayCopy && overlayCopy.zone === 'restricted') ||
-      (entry.name === 'restricted' && resolve(join(sourceVault.openDir, entry.name)) === resolve(sourceVault.restrictedDir))
-    )
-
     if (entry.name === 'restricted' && resolve(join(sourceVault.openDir, entry.name)) === resolve(sourceVault.restrictedDir)) {
       continue
     }
 
-    if (moveToRestricted) {
-      collectZoneFiles(sourceVault.openDir, entry.name, entry.name, restrictedItems)
-      if (matchedId) routedNonOpenTopNames.add(matchedId)
-    } else {
-      collectZoneFiles(sourceVault.openDir, entry.name, entry.name, openItems)
+    const stem = extname(entry.name) ? basename(entry.name, extname(entry.name)) : entry.name
+    const matchedId = byId.has(entry.name) ? entry.name : (entry.isFile() && byId.has(stem) ? stem : null)
+    const overlayCopy = matchedId ? existingOverlay.localCopies[matchedId] : null
+    const topIsRestricted = Boolean(
+      (matchedId && nonOpenIds.has(matchedId)) ||
+      (overlayCopy && overlayCopy.zone === 'restricted')
+    )
+
+    const entryFiles = []
+    collectZoneFiles(sourceVault.openDir, entry.name, entry.name, entryFiles)
+
+    for (const f of entryFiles) {
+      const matchedByOverlayPath = overlayOpenRestrictedMatchers.some((decl) => matchesDeclaredPath(f.rel, decl))
+      if (topIsRestricted || matchedByOverlayPath) {
+        restrictedItems.push(f)
+        if (matchedId && topIsRestricted) routedNonOpenTopNames.add(matchedId)
+      } else {
+        openItems.push(f)
+      }
     }
   }
 
@@ -241,23 +300,13 @@ export function migrateVault (options = {}) {
     ...derivedItems.map((item) => ({ ...item, zone: 'derived', zoneRoot: destVault.derivedDir }))
   ]
 
-  let copiedFiles = 0
-  let skippedIdenticalFiles = 0
-  let verifiedFiles = 0
+  // Pass 1 (pre-copy, zero writes): hash planned files and inspect destination overlay & file conflicts.
   let totalBytes = 0
-
-  if (!dryRun) {
-    mkdirSync(destVault.openDir, { recursive: true })
-    mkdirSync(destVault.restrictedDir, { recursive: true })
-    mkdirSync(destVault.derivedDir, { recursive: true })
-  }
-
   const restrictedFilesMeta = []
   for (const item of allPlanned) {
     const srcSha256 = sha256File(item.srcAbs)
     totalBytes += item.bytes
     item.sha256 = srcSha256
-
     if (item.zone === 'restricted') {
       restrictedFilesMeta.push({
         path: item.rel,
@@ -266,83 +315,161 @@ export function migrateVault (options = {}) {
         sha256: srcSha256
       })
     }
-
-    if (dryRun) continue
-
-    const dstAbs = safeResolveInside(item.zoneRoot, item.rel)
-    if (existsSync(dstAbs)) {
-      const st = lstatSync(dstAbs)
-      if (st.isSymbolicLink() || !st.isFile()) {
-        throw new Error(`Destination path is not a regular file: ${item.zone}/${item.rel}`)
-      }
-      const existingSha = sha256File(dstAbs)
-      if (existingSha === srcSha256) {
-        skippedIdenticalFiles++
-        verifiedFiles++
-        continue
-      }
-      if (!force) {
-        throw new Error(`Destination file differs from source (${item.zone}/${item.rel}); pass --force to overwrite`)
-      }
-    }
-
-    mkdirSync(dirname(dstAbs), { recursive: true })
-    copyFileSync(item.srcAbs, dstAbs)
-    const dstSha256 = sha256File(dstAbs)
-    if (dstSha256 !== srcSha256) {
-      throw new Error(`SHA-256 verification failed after copying ${item.zone}/${item.rel}: expected ${srcSha256}, got ${dstSha256}`)
-    }
-    copiedFiles++
-    verifiedFiles++
   }
 
-  // Migrate or synthesize .library-local.json in destination vault when needed.
-  const nextLocalCopies = {}
+  // Build migrated overlay entries derived from the source vault.
+  const sourceLocalCopies = {}
   for (const [id, rawCopy] of Object.entries(existingOverlay.localCopies)) {
-    const { zoneDir: _zd, resolvedPaths: _rp, ...copy } = rawCopy
+    const copy = stripOverlayRuntimeFields(rawCopy)
     const updatedZone = (copy.zone === 'open' && nonOpenIds.has(id)) ? 'restricted' : copy.zone
     const matchingFiles = updatedZone === 'restricted'
       ? restrictedFilesMeta
-          .filter((f) => copy.paths.some((p) => f.path === p || f.path.startsWith(p.replace(/\/?$/, '/'))))
+          .filter((f) => copy.paths.some((p) => matchesDeclaredPath(f.path, p)))
           .map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 }))
-      : (copy.files ? [...copy.files] : undefined)
+      : copy.files
 
-    nextLocalCopies[id] = {
+    const nextCopy = {
       ...copy,
-      zone: updatedZone,
-      ...(matchingFiles && matchingFiles.length ? { files: matchingFiles } : {})
+      zone: updatedZone
     }
+    if (matchingFiles && matchingFiles.length) {
+      nextCopy.files = matchingFiles
+    }
+    sourceLocalCopies[id] = nextCopy
   }
 
+  const destExistingOverlay = loadLocalOverlay(destVault)
+
   for (const id of [...routedNonOpenTopNames].sort()) {
-    if (nextLocalCopies[id]) continue
+    if (sourceLocalCopies[id]) continue
     const filesForId = restrictedFilesMeta.filter((f) => {
       const stem = extname(f.topName) ? basename(f.topName, extname(f.topName)) : f.topName
       return f.topName === id || stem === id
     })
     if (!filesForId.length) continue
     const topSet = [...new Set(filesForId.map((f) => f.topName))]
-    nextLocalCopies[id] = {
+    const existingDestCopy = destExistingOverlay.exists ? destExistingOverlay.localCopies[id] : null
+    sourceLocalCopies[id] = {
       zone: 'restricted',
       paths: topSet,
       files: filesForId.map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 })),
-      scannedAt: new Date().toISOString().slice(0, 10)
+      scannedAt: existingDestCopy?.scannedAt || new Date().toISOString().slice(0, 10)
     }
   }
 
-  const nextPrivateResources = existingOverlay.privateResources.map((priv) => {
-    const clean = { ...priv }
-    delete clean.zoneDir
-    delete clean.resolvedPaths
-    delete clean.isPrivateOnly
+  const sourcePrivateResources = existingOverlay.privateResources.map((rawPriv) => {
+    const clean = stripOverlayRuntimeFields(rawPriv)
+    if (clean.zone === 'open') {
+      clean.zone = 'restricted'
+    }
+    if (clean.zone === 'restricted' && Array.isArray(clean.paths)) {
+      const matchingFiles = restrictedFilesMeta
+        .filter((f) => clean.paths.some((p) => matchesDeclaredPath(f.path, p)))
+        .map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 }))
+      if (matchingFiles.length) clean.files = matchingFiles
+    }
     return clean
   })
 
-  const shouldWriteOverlay = existingOverlay.exists || Object.keys(nextLocalCopies).length > 0 || nextPrivateResources.length > 0
+  // Merge destination overlay entries cleanly; abort before copying on unforced conflicts (in --dry-run too).
+  const mergedLocalCopies = {}
+  for (const [id, rawDestCopy] of Object.entries(destExistingOverlay.localCopies)) {
+    mergedLocalCopies[id] = stripOverlayRuntimeFields(rawDestCopy)
+  }
+
+  const overlayConflicts = []
+  for (const [id, srcCopy] of Object.entries(sourceLocalCopies)) {
+    if (mergedLocalCopies[id]) {
+      if (canonicalJson(mergedLocalCopies[id]) !== canonicalJson(srcCopy)) {
+        overlayConflicts.push(`localCopies["${id}"]`)
+        if (force) mergedLocalCopies[id] = srcCopy
+      }
+    } else {
+      mergedLocalCopies[id] = srcCopy
+    }
+  }
+
+  const mergedPrivateMap = new Map()
+  for (const rawDestPriv of destExistingOverlay.privateResources) {
+    const cleanDest = stripOverlayRuntimeFields(rawDestPriv)
+    mergedPrivateMap.set(cleanDest.id, cleanDest)
+  }
+  for (const srcPriv of sourcePrivateResources) {
+    if (mergedPrivateMap.has(srcPriv.id)) {
+      if (canonicalJson(mergedPrivateMap.get(srcPriv.id)) !== canonicalJson(srcPriv)) {
+        overlayConflicts.push(`privateResources["${srcPriv.id}"]`)
+        if (force) mergedPrivateMap.set(srcPriv.id, srcPriv)
+      }
+    } else {
+      mergedPrivateMap.set(srcPriv.id, srcPriv)
+    }
+  }
+  const mergedPrivateResources = [...mergedPrivateMap.values()]
+
+  if (overlayConflicts.length > 0 && !force) {
+    throw new Error(
+      `Destination overlay conflict(s) in ${destVault.overlayFile}: ${overlayConflicts.join(', ')}; pass --force to overwrite conflicting entries`
+    )
+  }
+
+  // Also check file-level conflicts before writing anything when applying without --force.
+  let copiedFiles = 0
+  let skippedIdenticalFiles = 0
+  let verifiedFiles = 0
+
+  if (!dryRun) {
+    for (const item of allPlanned) {
+      const dstAbs = safeResolveInside(item.zoneRoot, item.rel)
+      if (!existsSync(dstAbs)) {
+        item.action = 'copy'
+        continue
+      }
+      const st = lstatSync(dstAbs)
+      if (st.isSymbolicLink() || !st.isFile()) {
+        throw new Error(`Destination path is not a regular file: ${item.zone}/${item.rel}`)
+      }
+      const existingSha = sha256File(dstAbs)
+      if (existingSha === item.sha256) {
+        item.action = 'skip'
+      } else if (!force) {
+        throw new Error(`Destination file differs from source (${item.zone}/${item.rel}); pass --force to overwrite`)
+      } else {
+        item.action = 'copy'
+      }
+    }
+
+    mkdirSync(destVault.openDir, { recursive: true })
+    mkdirSync(destVault.restrictedDir, { recursive: true })
+    mkdirSync(destVault.derivedDir, { recursive: true })
+
+    for (const item of allPlanned) {
+      if (item.action === 'skip') {
+        skippedIdenticalFiles++
+        verifiedFiles++
+        continue
+      }
+      const dstAbs = safeResolveInside(item.zoneRoot, item.rel)
+      mkdirSync(dirname(dstAbs), { recursive: true })
+      copyFileSync(item.srcAbs, dstAbs)
+      const dstSha256 = sha256File(dstAbs)
+      if (dstSha256 !== item.sha256) {
+        throw new Error(`SHA-256 verification failed after copying ${item.zone}/${item.rel}: expected ${item.sha256}, got ${dstSha256}`)
+      }
+      copiedFiles++
+      verifiedFiles++
+    }
+  }
+
+  const shouldWriteOverlay =
+    existingOverlay.exists ||
+    destExistingOverlay.exists ||
+    Object.keys(mergedLocalCopies).length > 0 ||
+    mergedPrivateResources.length > 0
+
   const nextOverlay = {
     version: 1,
-    localCopies: nextLocalCopies,
-    privateResources: nextPrivateResources
+    localCopies: mergedLocalCopies,
+    privateResources: mergedPrivateResources
   }
 
   let overlayWritten = false
@@ -367,6 +494,7 @@ export function migrateVault (options = {}) {
       skippedIdenticalFiles,
       verifiedFiles
     },
+    overlayConflicts,
     overlayWritten,
     overlay: shouldWriteOverlay ? nextOverlay : null
   }
