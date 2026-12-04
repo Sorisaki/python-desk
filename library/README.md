@@ -45,11 +45,11 @@ library/
 
 ## Version control and the local copy
 
-The catalog, licence evidence, provenance, manifest, findings, wishlist, and acquisition/validation tools are tracked. The full local-only reading collection totals about **1,050 MiB across 30,743 files and 102 acquired resources**, measured before the 2026-12-04 Number Theory and Cryptography records added 16 more (mostly single PDFs, not yet fetched or measured). There are 42 reference-only records. Some papers have no redistribution grant. Reproduce externally maintained sources from their recorded commits and editions.
+The catalog, licence evidence, provenance, manifest, findings, wishlist, and acquisition/validation tools are tracked. The full local-only reading collection totals about **1,050 MiB across 30,743 files and 102 acquired resources**, measured before the 2026-12-04 Number Theory and Cryptography records added 16 more (mostly single PDFs, not yet fetched or measured). An owner-supplied pass the same day added two more: Hoffstein, Pipher & Silverman (1st ed.) and Crisman's *NTIC*, each with chapter text extracted under `text/` and a section index in `INDEX.md`. There are 41 reference-only records. Some papers have no redistribution grant. Reproduce externally maintained sources from their recorded commits and editions.
 
 The working copy lives at `library/sources/` on the development machine and is ignored by Git. It stays usable after a clone or update by restoring only what you need:
 
-1. Run `.\outputs\python-tutor\windows\node.exe library/tools/sync-library.mjs --missing` (or `--id <id1,id2>` for specific resources; add `--dry-run` to preview). It restores 111 of the 118 acquired resources automatically (pinned GitHub tarballs, MIT OCW and docs ZIPs, `.tar.xz` archives, and PDFs with `%PDF-` verification, recorded pruning, and `PROVENANCE.txt`); only 6 multi-page HTML site mirrors (`cs50p`, `htdp-part-one`, `mit-6.1810`, `google-sre-book`, `google-sre-workbook`, `software-engineering-at-google`) and `modern-c` (HAL browser check on automated GET) remain manual on a fresh clone.
+1. Run `.\outputs\python-tutor\windows\node.exe library/tools/sync-library.mjs --missing` (or `--id <id1,id2>` for specific resources; add `--dry-run` to preview). It restores 111 of the 120 acquired resources automatically (pinned GitHub tarballs, MIT OCW and docs ZIPs, `.tar.xz` archives, and PDFs with `%PDF-` verification, recorded pruning, and `PROVENANCE.txt`); only 6 multi-page HTML site mirrors (`cs50p`, `htdp-part-one`, `mit-6.1810`, `google-sre-book`, `google-sre-workbook`, `software-engineering-at-google`) `modern-c` (HAL browser check on automated GET), and the two owner-supplied books (`hoffstein-pipher-silverman-1e`, `crisman-ntic`) remain manual on a fresh clone.
 2. For manual additions, read the record in [catalog.mjs](catalog.mjs) for the canonical URL, commit, and licence, and keep upstream `PROVENANCE.txt` and licence files beside the copy.
 3. Run `.\outputs\python-tutor\windows\node.exe library/tools/verify-library.mjs` (or `--only-present` on a partial checkout / Linux VM). It checks paths, PDF magic bytes, provenance commits, duplicate files, and licence fields. Without a local copy it reports the missing files, which is expected on a fresh clone.
 4. Compare `SOURCES-MANIFEST.md` when reusing an older copy; regenerate it with `node library/tools/write-manifest.mjs` (or `--merge` on a partial checkout) after a verified acquisition.
@@ -82,6 +82,17 @@ rg -n -i "misconception" library/sources/teaching-tech-together/en
 Topic tags in `catalog.mjs` mirror the app's skill ids (`expressions`, `conditionals`, `loops`, `functions`, `lists`, `debugging`) plus `algorithms`, `maths`, `linear-algebra`, `calculus`, `statistics`, `physics`, `number-theory`, `cryptography`, `visualization`, `tooling`, `pedagogy`, and `assessment`, and the systems/language tags `systems`, `architecture`, `operating-systems`, `memory`, `concurrency`, `performance`, `networking`, `distributed-systems`, `compilers`, `shell`, `linux`, `kernel`, `c`, `cpp`, `rust`, and `git`, so a record can be filtered by the lesson or stage it would inform.
 
 ## Licences and reuse
+
+### How this project uses the library (owner, 2026-12-04)
+
+Python Desk is the owner's personal study app. The course is not sold or distributed, so NonCommercial terms are met, and the owner may keep personal study copies of paid books here (they are marked owner-supplied in the catalog).
+
+The GitHub repository is public, though, and anything committed to it is published. So the per-licence rules below still govern what goes into the repository: lesson prose, examples, figures, captions and quotes. In short:
+
+- Read anything in the library, and let it shape what a lesson teaches and how.
+- Write lesson prose in our own words. Cite the source and section next to the claim.
+- Quote short passages only where the licence allows it, with attribution. Never paste text from an all-rights-reserved book (owner-supplied copies included) or adapt NoDerivatives prose into a lesson.
+- Never commit, upload or share anything under `library/sources/`.
 
 Verified per record in `catalog.mjs`. Grouped for quick decisions:
 
@@ -146,7 +157,7 @@ Acquired: **102 resources, about 1,050 MiB across 30,743 files** (full expansion
 - **Pedagogy, assessment, PER, and maths education:** *Teaching Tech Together*, Carpentries Python & Instructor Training curricula, Xie et al. 2018 CS1 archive, plus 24 empirical/review papers (Lister 2004, Berry & Kölling 2013, Singh 2013, Burkhardt 1997, Keuning 2018, Luxton-Reilly 2018, Pelchen & Lister 2019, Henley 2021, Sentance 2019 PRIMM, Fincher 2020 Notional Machines, Xie 2019, Ericson 2022 Parsons, Izu & Schulte 2019 Block Model, Margulieux 2020 Subgoals, Bijlsma 2021 Student Testing, Paas & van Merriënboer 2020 CLT, McKenna 2018 MCQ vs CRQ, Lee 2025 CS Distractors, Crouch 2004 Demonstrations, Hake 1998 IE Survey, Wittmann 1999 Mechanical Waves, Tall & Vinner 1981 Concept Image, Gick & Holyoak 1983 Analogical Transfer, Patall 2010 Classroom Choice).
 - **Software toolkits and alternate-language docs:** Pyodide, Manim Community, SceneryStack (PhET), JSXGraph, KaTeX, Typst, Motion Canvas, Ripes, v86, Hypothesis, Z3, and brush (evaluated in [python-desk-educational-toolkit-catalogue.md](../research/python-desk-educational-toolkit-catalogue.md)).
 
-Reference-only records (**42**, `acquired: false`) split into intentional online-only links (OSTEP, *Dive into Systems*, Nand2Tetris, FNC online text, CS2023, *Composing Programs*, Python Tutor) **28 blocked, paywalled, or commercial items prioritised in [OWNER-WISHLIST.md](OWNER-WISHLIST.md)**, and 7 number theory and cryptography items added 2026-12-04 (the *Handbook of Applied Cryptography* link, which allows only personal copies, and the 6 items in the wishlist's Number Theory and Cryptography section).
+Reference-only records (**41**, `acquired: false`) split into intentional online-only links (OSTEP, *Dive into Systems*, Nand2Tetris, FNC online text, CS2023, *Composing Programs*, Python Tutor) **28 blocked, paywalled, or commercial items prioritised in [OWNER-WISHLIST.md](OWNER-WISHLIST.md)**, and 6 number theory and cryptography items added 2026-12-04 (the *Handbook of Applied Cryptography* link, which allows only personal copies, and the 5 still-open items in the wishlist's Number Theory and Cryptography section).
 
 Remaining gaps (see [OWNER-WISHLIST.md](OWNER-WISHLIST.md) for DOIs, ISBNs, and drop-in instructions):
 

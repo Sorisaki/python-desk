@@ -91,9 +91,9 @@ Each block opens with the course note above.
 
 | Block | Teaches | Runnable core | Checkpoint targets | Figure |
 | --- | --- | --- | --- | --- |
-| `nt-diffie-hellman` | Generators mod p; the discrete logarithm as the slow direction; Diffie–Hellman with toy p; what the eavesdropper sees; breaking small p by search and by baby-step giant-step (√p work); an active attacker in the middle defeats unauthenticated DH | Alice, Bob and Eve in code; time the log search as p grows | Thinking DH also proves who is on the other end | Powers of g scattering across residues |
+| `nt-diffie-hellman` | Generators mod p; the discrete logarithm as the slow direction; Diffie–Hellman with toy p; what the eavesdropper sees; breaking small p by search and by baby-step giant-step (√p work); why p − 1 needs a large prime factor (Pohlig–Hellman, stated); an active attacker in the middle defeats unauthenticated DH | Alice, Bob and Eve in code; time the log search as p grows | Thinking DH also proves who is on the other end | Powers of g scattering across residues |
 | `nt-rsa-build` | Key generation (p, q, n, φ, e, d = e⁻¹ mod φ); encrypting and decrypting; why it works (Euler, with CRT for the m sharing a factor case); bytes to an integer below n; signing as the reverse direction | The classic p = 61, q = 53, e = 17 key: n = 3233, d = 2753, and 65 decrypts to 65 | Thinking φ(n) can be found from n without factoring it; encoding a message that is not smaller than n | The round trip m → c → m on a residue wheel |
-| `nt-rsa-break` | Breaking textbook RSA: factor a small n; Fermat factoring when p and q are close; shared primes across keys found with one gcd (the 2012 survey of real devices); guessing small or predictable messages because textbook RSA is deterministic; cube roots when m³ < n; Håstad's broadcast attack with CRT; multiplying ciphertexts (malleability) | Each attack against a toy key the learner built | Believing a big modulus alone makes textbook RSA safe | Attack map: what each attack needs and what it recovers |
+| `nt-rsa-break` | Breaking textbook RSA: factor a small n; Fermat factoring when p and q are close; shared primes across keys found with one gcd (the 2012 survey of real devices); guessing small or predictable messages because textbook RSA is deterministic; φ(n) gives away p and q (p + q = n − φ(n) + 1, then a quadratic); one message sent under two exponents of the same modulus, undone with Bézout; re-encrypting until the message reappears when e has small order mod φ(n); cube roots when m³ < n; Håstad's broadcast attack with CRT; multiplying ciphertexts (malleability) | Each attack against a toy key the learner built | Believing a big modulus alone makes textbook RSA safe | Attack map: what each attack needs and what it recovers |
 
 **Strand project:** build a key pair, exchange messages with a scripted partner, then break three weak keys planted in a list (close primes, a shared prime, an unpadded small message).
 
@@ -124,9 +124,10 @@ Records are in [`library/catalog.mjs`](../../library/catalog.mjs) under the `num
 
 | Use it for | Record | Terms |
 | --- | --- | --- |
+| Main reference at the strand's level, with attacks: Parts C to E | `hoffstein-pipher-silverman-1e` (owner's copy, 2026-12-04) | All rights reserved; read and cite section and page only. `INDEX.md` maps each section to a block |
 | Main computational text: Euclid, inverses, CRT, fast powers, primality, discrete log, RSA | `shoup-ntb-2e` | Free electronic copy; listed as CC BY-NC-ND. Quote, do not adapt |
 | Number theory with cryptography as the goal; closest in level to this course | `stein-ent` | Free PDF by Springer's permission; no open licence. Read and cite |
-| Interactive number theory with runnable Sage cells, including RSA and DH chapters | `crisman-ntic` | CC BY-ND 4.0. Quote verbatim; download by hand (no direct PDF link) |
+| Interactive number theory with runnable Sage cells, including RSA and DH chapters | `crisman-ntic` (owner's print, 2026-12-04) | CC BY-ND 4.0. Quote verbatim. `INDEX.md` maps each section to a block |
 | Cryptography for undergraduates with a "build and break" voice; RSA, CRT and DH chapters | `rosulek-joy-of-crypto` | 2021 draft PDF under CC BY-NC-SA 4.0 (adaptable); the newer MIT Press web edition is CC BY-NC-ND |
 | Authority on security claims and what real systems add | `boneh-shoup-applied-crypto` | Free download v0.6; no licence stated. Read and cite |
 | A full university number theory course with lecture notes (RSA and primality in lecture 6) | `mit-18.781` | CC BY-NC-SA 4.0 |
