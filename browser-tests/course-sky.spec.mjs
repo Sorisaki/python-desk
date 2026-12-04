@@ -44,3 +44,43 @@ test('reading the tree writes nothing to saved progress', async ({ page }) => {
   const after = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))
   expect(after).toBe(before)
 })
+
+test('hovering a star shows the tooltip and highlights its branch, and Escape clears it', async ({ page }) => {
+  await page.goto('/#roadmap/sky/python')
+  await expect(page.locator('.csky-stages')).toBeVisible()
+  await expect(page.locator('.csky-branch-meter')).toBeVisible()
+
+  const target = page.locator('a.csky-star').nth(3)
+  const expectedTitle = (await target.getAttribute('data-title')) ?? ''
+  await target.hover()
+  await expect(page.locator('.csky-svg')).toHaveAttribute('data-hovering', 'true')
+  await expect(page.locator('.csky-tooltip')).toBeVisible()
+  await expect(page.locator('.csky-tip-title')).toContainText(expectedTitle.slice(0, 20))
+
+  await target.focus()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.csky-tooltip')).toBeHidden()
+  await expect(page.locator('.csky-svg')).not.toHaveAttribute('data-hovering', 'true')
+})
+
+test('seeded progress renders all stages without overflow at 1280px and 390px', async ({ page }) => {
+  await page.goto('/#roadmap/sky/python')
+  await page.evaluate(() => {
+    const raw = localStorage.getItem('python-desk.v1.learn.checkpoints')
+    if (raw) return
+    const now = new Date().toISOString()
+    localStorage.setItem('python-desk.v1.learn.checkpoints', JSON.stringify([
+      { action: 'response', item: 'expressions-values@1', at: now, grade: { ok: true } },
+      { action: 'response', item: 'expressions-names@1', at: now, grade: { ok: false } }
+    ]))
+  })
+  await page.reload()
+  await expect(page.locator('a.csky-star').first()).toBeVisible()
+  const overflow1280 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow1280).toBeLessThanOrEqual(0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  const overflow390 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow390).toBeLessThanOrEqual(0)
+})
+

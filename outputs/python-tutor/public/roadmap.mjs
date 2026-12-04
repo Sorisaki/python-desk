@@ -7,7 +7,7 @@ import { createAtlas } from './roadmap-atlas.mjs'
 import { atlasGraph, atlasProgress, roadmapCourses } from './roadmap-graph.mjs'
 import { courseStars } from './roadmap-stars.mjs'
 import { DEFAULTS, isFresh, schedule } from './model.mjs'
-import { courseSkyPage } from './roadmap-course-sky.mjs'
+import { bindCourseSky, courseSkyPage } from './roadmap-course-sky.mjs'
 import { tracks } from './tracks.mjs'
 import { blockState, courseGlyph, courseRing, currentStation, firstMoments, journeyStations, logbookEntries, nearestGoal, routeMap, routeStops,
   skyPreview, stateMark, stateName, stationLabel, weekDays, weekTally } from './journey.mjs'
@@ -230,7 +230,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
       '<div class="journey-lower">' + logbook + bridgeCard + '</div>' + shelf + sky + '</div>'
   }
   // A course's own constellation at #roadmap/sky/<course>[/<lesson>]. It only reads records.
-  function courseSky(view, selectedId) {
+  function courseSky(view, selectedId, courseView) {
     const track = tracks[view.id] ?? tracks.math
     const bank = track?.bank ?? []
     const events = JSON.parse(storage.getItem(view.prefix + 'events') ?? '[]')
@@ -249,7 +249,15 @@ export function createRoadmap({ main, heading, escape, storage }) {
       const task = bank.find(item => item.objective === star.id && openable(item))
       return task && view.path + '#practice/' + [task.id, task.version, task.variant].join('@')
     }
-    main.innerHTML = '<div class="csky" data-course="' + escape(view.id) + '">' + courseSkyPage({ view, stars, courses, selectedId, practiceHref, escape }) + '</div>'
+    const courseSummaries = new Map(courses.map(course => {
+      const data = courseView ? courseView(course.id) : readCourseView(course, storage)
+      const lit = data.evidence.reduce((sum, row) => sum + row.correct, 0)
+      const total = data.evidence.reduce((sum, row) => sum + row.total, 0)
+      return [course.id, { lit, total }]
+    }))
+    main.innerHTML = '<div class="csky" data-course="' + escape(view.id) + '">' +
+      courseSkyPage({ view, stars, courses, courseSummaries, selectedId, practiceHref, escape }) + '</div>'
+    bindCourseSky(main)
   }
   function when(at, now) {
     const time = Date.parse(at)
@@ -274,7 +282,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
     // The atlas once held application readiness at #roadmap/map/unlocks and #roadmap/index/unlocks; those now open Bridges on Journey.
     if (key === 'sky') {
       const view = courseView(detail) ?? courseView(fallback) ?? courseView(courses[0].id)
-      return courseSky(view, located)
+      return courseSky(view, located, courseView)
     }
     const legacyUnlocks = (key === 'map' || key === 'index') && detail === 'unlocks'
     const current = courseView(legacyUnlocks || !key ? fallback : key) ?? (!key || legacyUnlocks ? courseView(courses[0].id) : undefined)

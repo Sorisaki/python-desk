@@ -1,14 +1,38 @@
-// A course's own constellation: every lesson is a star, drawn as a tree that grows from a walnut horizon.
-// The first unit is the trunk and each later unit is a limb, with later chapters forking off as twigs.
-// The geometry depends only on the curriculum, never on progress, so a star keeps its place as it lights.
+// A course's own constellation: every lesson is a star, drawn as a nocturnal walnut tree on a moonlit hill.
+// The trunk carries the scaffolds and each unit (or chapter) grows as a branch with twigs for later chapters.
+// Geometry depends strictly on the curriculum, never on progress, so every star keeps its place as it lights.
 import { lessonLink } from './course.mjs'
 import { levelName, restingToShow, skySummary } from './roadmap-stars.mjs'
+import {
+  canopyFoliage,
+  celestialBackdrop,
+  goldenVeins,
+  hashOf,
+  round,
+  sculptedWood,
+  starGlyph,
+  starStatus,
+  starlightMotes,
+  tooltipLayer,
+  treeDefs
+} from './roadmap-tree-art.mjs'
 
 export const SKY = Object.freeze({ width: 1000, height: 640, ground: 590 })
+export { starStatus }
 
-const curve = (x0, y0, cx, cy, x1, y1) => t => [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1]
-const round = value => Math.round(value * 10) / 10
+const curve = (x0, y0, cx, cy, x1, y1) => t => [
+  (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1,
+  (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1
+]
+const cubic = (x0, y0, c1x, c1y, c2x, c2y, x1, y1) => t => {
+  const u = 1 - t
+  return [
+    u ** 3 * x0 + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t ** 3 * x1,
+    u ** 3 * y0 + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t ** 3 * y1
+  ]
+}
 const rad = deg => deg * Math.PI / 180
+const lit = level => level === 'verified' || level === 'practised' || level === 'recalled'
 
 // Split a course into limbs. Several units: one limb per unit, forking by chapter.
 // One unit: one limb per chapter. One chapter: groups of about a quarter of the lessons.
@@ -32,11 +56,13 @@ export function treeSegments(stars) {
   return chunks.map((chunk, i) => ({ id: 'part-' + i, title: '', stars: chunk, twigs: [chunk] }))
 }
 
-// Sample a curve into points with a width that tapers from `w0` to `w1`.
-function limbShape(path, w0, w1, from = 0, to = 1, steps = 16) {
+// Sample a curve into points with a width that tapers from `w0` to `w1` (plus optional root flare).
+function limbShape(path, w0, w1, from = 0, to = 1, steps = 16, widthFn = null) {
   return Array.from({ length: steps + 1 }, (_, i) => {
-    const t = from + (to - from) * i / steps
-    return [...path(t), w0 + (w1 - w0) * (i / steps) ** .8]
+    const frac = i / steps
+    const t = from + (to - from) * frac
+    const w = widthFn ? widthFn(frac) : w0 + (w1 - w0) * frac ** .8
+    return [...path(t), round(w)]
   })
 }
 
@@ -45,10 +71,36 @@ const heading = (path, t) => {
   return Math.atan2(y1 - y0, x1 - x0)
 }
 
-// A walnut's crown. A short trunk splits into two or three main limbs, and each unit grows as a branch off
-// one of them, lowest first, so the course reads from the lower left, up through the crown, to the right.
-// A unit's later chapters fork off its branch as twigs. Every lesson sits on the wood itself, and the gold
-// vein that joins lit lessons runs along the branch. The whole crown is scaled to fit the frame.
+// Build wavy longitudinal bark fissure paths along a sampled curve.
+function sampleBarkLines(points, lanes, seedKey, { segmentId = '', fromFrac = .08, toFrac = .92 } = {}) {
+  const out = []
+  const last = points.length - 1
+  const iStart = Math.max(1, Math.floor(last * fromFrac))
+  const iEnd = Math.min(last - 1, Math.ceil(last * toFrac))
+  if (iEnd - iStart < 3) return out
+  lanes.forEach((lane, li) => {
+    const pts = []
+    for (let i = iStart; i <= iEnd; i++) {
+      const [x, y, w] = points[i]
+      const [px, py] = points[i - 1], [nx, ny] = points[i + 1]
+      const dx = nx - px, dy = ny - py, len = Math.hypot(dx, dy) || 1
+      const wobble = Math.sin(i * 1.15 + hashOf(seedKey + li) * 6.2) * .06
+      const offset = (lane + wobble) * w
+      pts.push([round(x - dy / len * offset), round(y + dx / len * offset)])
+    }
+    const d = 'M' + pts[0].join(' ') + pts.slice(1).map((p, k) => {
+      if (k === pts.length - 2) return 'L' + p.join(' ')
+      const mid = [round((p[0] + pts[k + 1][0]) / 2), round((p[1] + pts[k + 1][1]) / 2)]
+      return 'Q' + p.join(' ') + ' ' + mid.join(' ')
+    }).join('')
+    out.push({ d, ridge: li % 2 === 1, segmentId })
+  })
+  return out
+}
+
+// A walnut's crown. A gnarled S-curved trunk with flared surface roots splits into scaffold limbs,
+// each carrying unit branches and chapter twigs. Every lesson sits directly on the wood, while
+// decorative fine shoots and engraved bark complete the nocturnal walnut silhouette.
 export function treeLayout(stars) {
   const { width, ground } = SKY
   const base = width / 2
@@ -56,96 +108,236 @@ export function treeLayout(stars) {
   const n = segments.length
   const ray = (x, y, angle, length) => [x + Math.cos(angle) * length, y + Math.sin(angle) * length]
   const bough = (x, y, angle, length, sway) => {
-    const [cx, cy] = ray(x, y, angle - sway, length * .5)
+    const [cx, cy] = ray(x, y, angle - sway, length * .52)
     const [ex, ey] = ray(x, y, angle, length)
     return curve(x, y, cx, cy, ex, ey)
   }
+
   // 1. Plan the wood in unscaled coordinates.
   const plan = []
-  const trunkTop = ground - 150
-  const trunk = curve(base, ground + 12, base - 14, ground - 80, base + 2, trunkTop)
-  plan.push({ kind: 'trunk', path: trunk, w: [48, 24] })
+  const trunkTop = ground - 160
+  const trunk = cubic(base, ground + 14, base - 20, ground - 48, base + 14, ground - 112, base + 2, trunkTop)
+  const trunkWidth = u => 35 - 12 * u ** .85 + 31 * (1 - u) ** 3.2
+  plan.push({ kind: 'trunk', path: trunk, w: [66, 23], widthFn: trunkWidth })
+
   const scaffolds = n <= 2 ? 1 : n <= 5 ? 2 : 3
-  const groups = Array.from({ length: scaffolds }, (_, g) => segments.slice(Math.round(g * n / scaffolds), Math.round((g + 1) * n / scaffolds)))
-  const spread = { 1: [0], 2: [-30, 30], 3: [-54, 0, 54] }[scaffolds]
+  const groups = Array.from({ length: scaffolds }, (_, g) =>
+    segments.slice(Math.round(g * n / scaffolds), Math.round((g + 1) * n / scaffolds))
+  )
+  const spread = { 1: [0], 2: [-33, 33], 3: [-49, 0, 49] }[scaffolds]
   const up = -Math.PI / 2
+
   groups.forEach((group, g) => {
     const lean = rad(spread[g])
-    const length = 70 + 34 * group.length
-    const main = bough(base, trunkTop + 8, up + lean, length, lean * .5)
-    plan.push({ kind: 'limb', path: main, w: [22 - 2 * scaffolds, 8] })
+    const length = 82 + 34 * group.length + (n <= 4 ? 22 : 0)
+    const main = bough(base + 1, trunkTop + 10, up + lean, length, lean * .48)
+    const mainItem = { kind: 'limb', path: main, w: [23 - 2 * scaffolds, 8.5], scaffold: g }
+    plan.push(mainItem)
     const outward = Math.sign(spread[g]) || 1
     group.forEach((segment, i) => {
       const last = i === group.length - 1
-      const at = last ? 1 : .3 + .62 * i / Math.max(1, group.length - 1)
+      const at = last ? 1 : .32 + .6 * i / Math.max(1, group.length - 1)
       const [x, y] = main(at)
-      // Branches alternate sides of their limb, starting on the outside; the last one carries the limb on.
       const side = last ? 0 : (i % 2 ? -1 : 1) * outward
-      // Inward branches lean less, so they stay clear of the neighbouring limb.
-      const angle = heading(main, at) + side * rad(scaffolds === 1 || side === outward && spread[g] ? 44 : spread[g] ? 20 : 30)
+      const angle = heading(main, at) + side * rad(scaffolds === 1 || side === outward && spread[g] ? 43 : spread[g] ? 21 : 30)
       const [first, ...forks] = segment.twigs
-      const reach = 46 + 26 * first.length + (forks.length ? 30 : 0)
-      const path = bough(x, y, angle, reach, side ? side * rad(-12) : rad(6) * outward)
-      plan.push({ kind: 'branch', path, w: [last ? 8 : 6.5, 2], segment, first, forks, side: side || outward, reach })
+      // Keep small courses graceful while still respecting dense courses
+      const reach = Math.max(88, 46 + 26 * first.length + (forks.length ? 30 : 0))
+      const path = bough(x, y, angle, reach, side ? side * rad(-14) : rad(7) * outward)
+      plan.push({
+        kind: 'branch', path, w: [last ? 9.5 : 7.5, 2.2],
+        segment, first, forks, side: side || outward, reach,
+        parent: mainItem, parentAt: at, scaffold: g
+      })
     })
   })
-  // 2. Twigs for later chapters.
-  for (const item of plan.filter(entry => entry.forks?.length)) {
-    item.mainEnd = .55
-    item.twigs = item.forks.map((twig, k) => {
-      const at = item.forks.length === 1 ? .8 : .62 + .34 * k / (item.forks.length - 1)
-      const [x, y] = item.path(at)
-      const side = (k % 2 ? -1 : 1) * item.side
-      const path = bough(x, y, heading(item.path, at) + side * rad(30), 40 + 20 * twig.length, side * rad(-10))
-      return { kind: 'twig', path, w: [4.5, 1.3], at, stars: twig }
-    })
+
+  // 2. Twigs for later chapters, plus decorative natural shoots for every branch/twig.
+  for (const item of plan.filter(entry => entry.kind === 'branch')) {
+    if (item.forks?.length) {
+      item.mainEnd = .56
+      item.twigs = item.forks.map((twig, k) => {
+        const at = item.forks.length === 1 ? .78 : .6 + .35 * k / (item.forks.length - 1)
+        const [x, y] = item.path(at)
+        const side = (k % 2 ? -1 : 1) * item.side
+        const path = bough(x, y, heading(item.path, at) + side * rad(30), Math.max(66, 40 + 20 * twig.length), side * rad(-11))
+        return { kind: 'twig', path, w: [5.0, 1.4], at, stars: twig, segmentId: item.segment.id }
+      })
+    } else {
+      item.twigs = []
+    }
+
+    // Fine outer botanical shoots (decorative wood only, no stars)
+    const shoots = []
+    const shootFrom = (hostPath, at, dirSide, lenBase, w0 = 1.9) => {
+      const [sx, sy] = hostPath(at)
+      const ang = heading(hostPath, at) + dirSide * rad(26 + hashOf(item.segment.id + at + dirSide) * 14)
+      const len = lenBase + hashOf(item.segment.id + 'l' + at) * 16
+      const sp = bough(sx, sy, ang, len, dirSide * rad(-10))
+      shoots.push({ path: sp, w: [w0, .44], segmentId: item.segment.id })
+      return sp
+    }
+    shootFrom(item.path, .7, item.side, 34, 1.8)
+    shootFrom(item.path, .88, -item.side, 30, 1.5)
+    if (!item.twigs.length && item.first.length <= 3) {
+      const sp1 = shootFrom(item.path, .44, -item.side, 48, 2.8)
+      shootFrom(sp1, .55, item.side, 30, 1.5)
+      if (n <= 4) {
+        const sp2 = shootFrom(item.path, .64, item.side, 46, 2.5)
+        shootFrom(sp2, .52, -item.side, 26, 1.3)
+        shootFrom(item.path, .94, item.side * .35, 38, 1.5)
+      }
+    }
+    for (const tw of item.twigs) {
+      shootFrom(tw.path, .78, -item.side, 28, 1.4)
+    }
+    item.shoots = shoots
   }
+
   // 3. Scale the crown about the foot of the trunk so wood and labels fit the frame.
-  const points = plan.flatMap(item => [item, ...(item.twigs ?? [])]).flatMap(item => Array.from({ length: 9 }, (_, i) => item.path(i / 8)))
+  const allWood = plan.flatMap(item => [item, ...(item.twigs ?? []), ...(item.shoots ?? [])])
+  const points = allWood.flatMap(item => Array.from({ length: 9 }, (_, i) => item.path(i / 8)))
   const left = Math.min(...points.map(point => point[0])), right = Math.max(...points.map(point => point[0]))
   const top = Math.min(...points.map(point => point[1]))
-  const scale = Math.min(1.25, (base - 120) / Math.max(1, base - left), (width - 120 - base) / Math.max(1, right - base), (ground - 60) / Math.max(1, ground - top))
+  const scale = Math.min(1.22, (base - 115) / Math.max(1, base - left), (width - 115 - base) / Math.max(1, right - base), (ground - 46) / Math.max(1, ground - top))
   const fit = path => t => { const [x, y] = path(t); return [base + (x - base) * scale, ground + (y - ground) * scale] }
-  // 4. Place the wood and the lessons.
+
+  // 4. Place wood, roots, bark fissures, deduplicated sap-vein paths, stars, and labels.
   const placed = new Map()
   const lines = []
   const labels = []
   const branches = []
-  const along = (path, list, from, to, start) => {
+  const shoots = []
+  const scaffoldPaths = []
+  const branchConnectors = []
+  const barkLines = []
+
+  const along = (path, list, from, to, start, segmentId, scaffold) => {
     let last = start
     list.forEach((star, i) => {
       const t = list.length === 1 ? (from + to) / 2 : from + (to - from) * i / (list.length - 1)
       const [x, y] = path(t)
-      placed.set(star.id, { ...star, x: round(x), y: round(y), angle: round(heading(path, t) * 180 / Math.PI), side: i % 2 ? 1 : -1 })
+      placed.set(star.id, {
+        ...star,
+        segmentId,
+        scaffold,
+        x: round(x),
+        y: round(y),
+        angle: round(heading(path, t) * 180 / Math.PI),
+        side: i % 2 ? 1 : -1
+      })
       if (last) lines.push([last.id, star.id, sampleBetween(last, path, t)])
       last = { id: star.id, path, t }
     })
-    return last
+    return { last, firstT: list.length === 1 ? (from + to) / 2 : from }
   }
-  const widths = item => item.kind === 'trunk' ? item.w : item.w.map(w => w * Math.max(.7, scale))
+
+  const widths = item => item.kind === 'trunk' ? item.w : item.w.map(w => w * Math.max(.72, scale))
+  const span = (on, a, b, steps) => Array.from({ length: steps + 1 }, (_, i) => on(a + (b - a) * i / steps))
+  const scaledTrunk = fit(trunk)
+  const trunkVein = span(scaledTrunk, .22, .98, 10).map(p => p.map(round))
+
   for (const item of plan) {
     const path = fit(item.path)
-    branches.push({ kind: item.kind, points: limbShape(path, ...widths(item)) })
+    const pts = limbShape(path, ...widths(item), 0, 1, item.kind === 'trunk' ? 22 : 16,
+      item.widthFn ? u => item.widthFn(u) * (u < .3 ? 1 : Math.max(.85, scale)) : null)
+    branches.push({ kind: item.kind, points: pts, segmentId: item.segment?.id ?? '' })
+
+    if (item.kind === 'trunk') {
+      barkLines.push(...sampleBarkLines(pts, [-.28, -.12, .05, .21], 'trunk', { fromFrac: .06, toFrac: .94 }))
+      // Subtle burl/knot arc near trunk crown
+      const [kx, ky] = path(.84)
+      barkLines.push({ d: 'M' + round(kx - 5) + ' ' + round(ky + 4) + 'Q' + round(kx + 1) + ' ' + round(ky - 3) + ' ' + round(kx + 5) + ' ' + round(ky + 3), ridge: false, segmentId: '' })
+    } else if (item.kind === 'limb') {
+      barkLines.push(...sampleBarkLines(pts, [-.16, .16], 'limb' + item.scaffold, { fromFrac: .12, toFrac: .88 }))
+    }
+
     if (item.kind !== 'branch') continue
-    const last = along(path, item.first, .4, item.forks.length ? item.mainEnd : .95, null)
+    const segId = item.segment.id
+    barkLines.push(...sampleBarkLines(pts, [0], 'br' + segId, { segmentId: segId, fromFrac: .1, toFrac: .6 }))
+
+    const { last, firstT } = along(path, item.first, .4, item.forks.length ? item.mainEnd : .95, null, segId, item.scaffold)
+
+    const limbPath = fit(item.parent.path)
+    scaffoldPaths.push({
+      scaffold: item.scaffold,
+      segmentId: segId,
+      at: item.parentAt,
+      points: span(limbPath, 0, item.parentAt, 7).map(p => p.map(round))
+    })
+    branchConnectors.push({
+      segmentId: segId,
+      points: span(path, 0, firstT, 6).map(p => p.map(round))
+    })
+
     let tip = { at: path(1), angle: heading(path, 1) }
     for (const twig of item.twigs ?? []) {
       const twigPath = fit(twig.path)
-      branches.push({ kind: 'twig', points: limbShape(twigPath, ...widths(twig), 0, 1, 10) })
-      along(twigPath, twig.stars, .36, .95, { ...last, fork: twig.at })
+      branches.push({ kind: 'twig', points: limbShape(twigPath, ...widths(twig), 0, 1, 10), segmentId: segId })
+      along(twigPath, twig.stars, .36, .95, { ...last, fork: twig.at }, segId, item.scaffold)
       const end = twigPath(1)
-      if (Math.abs(end[0] - base) + (ground - end[1]) * .5 > Math.abs(tip.at[0] - base) + (ground - tip.at[1]) * .5) tip = { at: end, angle: heading(twigPath, 1) }
+      if (Math.abs(end[0] - base) + (ground - end[1]) * .5 > Math.abs(tip.at[0] - base) + (ground - tip.at[1]) * .5) {
+        tip = { at: end, angle: heading(twigPath, 1) }
+      }
     }
+
+    for (const shoot of item.shoots ?? []) {
+      const sp = fit(shoot.path)
+      const sPts = limbShape(sp, ...widths(shoot), 0, 1, 7)
+      // Clamp shoot endpoints cleanly inside frame margins
+      const clamped = sPts.map(([sx, sy, sw]) => [Math.min(width - 14, Math.max(14, sx)), Math.min(ground - 12, Math.max(18, sy)), sw])
+      shoots.push({ points: clamped, segmentId: segId })
+    }
+
     if (item.segment.title) {
-      const [x, y] = ray(...tip.at, tip.angle, 30)
-      const anchor = x > base + 60 ? 'start' : x < base - 60 ? 'end' : 'middle'
-      labels.push({ id: item.segment.id, x: round(x), y: round(y + (anchor === 'middle' ? -8 : 4)), anchor, text: item.segment.title })
+      const [probeX] = ray(...tip.at, tip.angle, 36)
+      const anchor = probeX > base + 60 ? 'start' : probeX < base - 60 ? 'end' : 'middle'
+      const [x, y] = ray(...tip.at, tip.angle, anchor === 'middle' ? 32 : 38)
+      labels.push({
+        id: segId,
+        x: round(x),
+        y: round(y + (anchor === 'middle' ? -8 : 4)),
+        tipX: round(tip.at[0]),
+        tipY: round(tip.at[1]),
+        anchor,
+        text: item.segment.title
+      })
     }
   }
-  // Thinner wood is drawn first, so each branch grows out from under its parent.
+
+  // 6 sinuous buttress surface roots emerging smoothly from inside the flared trunk collar
+  const roots = [
+    [-1, 152, 22, 19, 2.2, -9],  [1, 162, 20, 19, 2.2, 8],
+    [-1, 98,  29, 14, 1.8, 7],   [1, 106, 28, 14, 1.8, -6],
+    [-1, 52,  32, 10.5, 1.5, -5], [1, 58,  32, 10.5, 1.5, 5]
+  ].map(([dir, reach, drop, w0, w1, wave]) => ({
+    points: limbShape(
+      cubic(
+        base + dir * 10, ground - 6,
+        base + dir * reach * .28, ground + 6 + wave * .4,
+        base + dir * reach * .64, ground + drop * .65 - wave * .6,
+        base + dir * reach, ground + drop
+      ),
+      w0, w1, 0, 1, 11
+    )
+  }))
+
+  // Thinner wood is drawn first, so each branch grows cleanly out from under its parent.
   const order = ['twig', 'branch', 'limb', 'trunk']
   branches.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
-  return { stars: stars.map(star => placed.get(star.id)), lines, labels, branches }
+
+  return {
+    stars: stars.map(star => placed.get(star.id)),
+    lines,
+    trunkVein,
+    scaffoldPaths,
+    branchConnectors,
+    labels,
+    branches,
+    roots,
+    shoots,
+    barkLines
+  }
 }
 
 // Points along the wood between two lessons. On one branch the vein follows the curve; across a fork it
@@ -165,160 +357,191 @@ export function wrapWords(text, width = 22) {
   return out
 }
 
-// Keep labels inside the frame and apart: each label, from the top down, keeps its place if it is free,
-// otherwise it moves to the nearest free height above or below.
+// Bounding rectangle of a label (including optional progress count subline `meta`).
 export const labelBox = label => {
-  const wide = Math.max(...label.lines.map(line => line.length)) * 6.9
+  const titleWidth = Math.max(...label.lines.map(line => line.length)) * 7.5
+  const metaWidth = label.meta ? String(label.meta).length * 6.8 : 0
+  const wide = Math.max(titleWidth, metaWidth)
   const left = label.anchor === 'start' ? label.x : label.anchor === 'end' ? label.x - wide : label.x - wide / 2
-  return [left, label.y - 12, left + wide, label.y + (label.lines.length - 1) * 15 + 3]
+  const bottom = label.y + (label.lines.length - 1) * 15 + (label.meta ? 19 : 3)
+  return [left, label.y - 12, left + wide, bottom]
 }
+
+export function fitLabel(label, width = SKY.width) {
+  const lines = wrapWords(label.text)
+  const wide = Math.max(...lines.map(line => line.length)) * 7.5
+  let { x, y, anchor } = label
+  if (anchor === 'start' && x + wide > width - 12) { anchor = 'end'; x = width - 12; y -= 18 }
+  if (anchor === 'end' && x - wide < 12) { anchor = 'start'; x = 12; y -= 18 }
+  if (anchor === 'middle') {
+    x = Math.min(width - 12 - wide / 2, Math.max(12 + wide / 2, x))
+    y -= (lines.length - 1) * 15
+  }
+  const rx = round(x), ry = round(y)
+  return { ...label, x: rx, y: ry, homeX: rx, homeY: ry, anchor, lines }
+}
+
+// Keep labels inside the frame, clear of stars/leaves/moon, and near their own branch tip.
 export function placeLabels(labels, obstacles = []) {
   const fitted = labels.map(label => fitLabel(label)).sort((a, b) => a.y - b.y)
   const done = []
-  const clash = (a, b) => !(a[2] + 6 <= b[0] || b[2] + 6 <= a[0] || a[3] + 4 <= b[1] || b[3] + 4 <= a[1])
+  const labelClash = (a, b) => !(a[2] + 8 <= b[0] || b[2] + 8 <= a[0] || a[3] + 10 <= b[1] || b[3] + 10 <= a[1])
+  const objClash = (a, b) => !(a[2] + 6 <= b[0] || b[2] + 6 <= a[0] || a[3] + 6 <= b[1] || b[3] + 6 <= a[1])
+  const fits = box =>
+    box[0] >= 8 && box[2] <= SKY.width - 8 &&
+    box[1] >= 8 && box[3] <= SKY.ground - 6 &&
+    !done.some(other => labelClash(box, labelBox(other))) &&
+    !obstacles.some(other => objClash(box, other))
+
+  const candidates = []
+  for (const dx of [0, -22, 22, -44, 44]) {
+    for (let step = 0; step < 36; step++) {
+      const dy = (step % 2 ? 1 : -1) * Math.ceil(step / 2) * 8
+      candidates.push([dx, dy, dx * dx + dy * dy])
+    }
+  }
+  candidates.sort((a, b) => a[2] - b[2])
+
   for (const label of fitted) {
-    const home = label.y
-    for (let step = 0; step < 60; step++) {
-      label.y = round(home + (step % 2 ? 1 : -1) * Math.ceil(step / 2) * 8)
-      const box = labelBox(label)
-      if (box[1] >= 4 && box[3] <= SKY.ground - 4 && !done.some(other => clash(box, labelBox(other))) && !obstacles.some(other => clash(box, other))) break
+    const homeX = label.homeX ?? label.x
+    const homeY = label.homeY ?? label.y
+    let found = false
+    for (const [dx, dy] of candidates) {
+      label.x = round(homeX + dx)
+      label.y = round(homeY + dy)
+      if (fits(labelBox(label))) {
+        found = true
+        break
+      }
+    }
+    if (!found) {
+      label.x = homeX
+      label.y = homeY
     }
     done.push(label)
   }
   return fitted
 }
 
-export function fitLabel(label, width = SKY.width) {
-  const lines = wrapWords(label.text)
-  const wide = Math.max(...lines.map(line => line.length)) * 6.9
-  let { x, y, anchor } = label
-  if (anchor === 'start' && x + wide > width - 12) { anchor = 'end'; x = width - 12; y -= 18 }
-  if (anchor === 'end' && x - wide < 12) { anchor = 'start'; x = 12; y -= 18 }
-  if (anchor === 'middle') { x = Math.min(width - 12 - wide / 2, Math.max(12 + wide / 2, x)); y -= (lines.length - 1) * 15 }
-  return { ...label, x: round(x), y: round(y), anchor, lines }
-}
-
 // Sky drawn above the frame, shown when the picture is taller than its shape (beside a long side panel).
 const OVERHEAD = 360
-
-// Deterministic background specks so the sky never shimmers between renders.
-function specks(count, height) {
-  let seed = 7
-  const next = () => {
-    seed = (seed + 0x6D2B79F5) | 0
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed)
-    t ^= t + Math.imul(t ^ t >>> 7, 61 | t)
-    return ((t ^ t >>> 14) >>> 0) / 4294967296
-  }
-  return Array.from({ length: count }, () => '<circle cx="' + round(next() * SKY.width) + '" cy="' + round(next() * (height + OVERHEAD) - OVERHEAD) +
-    '" r="' + round(.35 + next() * .8) + '" opacity="' + round(.12 + next() * .38) + '"/>').join('')
-}
-
-const lit = level => level === 'verified' || level === 'practised' || level === 'recalled'
-
-// Visual size of each earned level: star radius, glow, ray length, and how many walnut leaves have opened.
-const look = { open: [2.6, 0, 0, 0], tried: [2.4, .15, 0, 1], verified: [3, .35, 0, 2], practised: [3.5, .55, 7, 3], recalled: [4, .78, 11, 4] }
-const leafTone = { tried: 0, verified: 1, practised: 2, recalled: 3 }
-
-export function starStatus(star) {
-  return levelName[star.level] + (star.resting ? ' · resting' : '')
-}
-
-const hashOf = text => { let h = 2166136261; for (const c of String(text)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296 }
-
-// A tapered branch outline from sampled points with widths, smoothed through the midpoints.
-function branchPath(points) {
-  const side = sign => points.map(([x, y, w], i) => {
-    const [px, py] = points[Math.max(0, i - 1)], [nx, ny] = points[Math.min(points.length - 1, i + 1)]
-    const dx = nx - px, dy = ny - py, len = Math.hypot(dx, dy) || 1
-    return [round(x - dy / len * sign * w / 2), round(y + dx / len * sign * w / 2)]
-  })
-  const smooth = list => list.slice(1, -1).map((p, i) => 'Q' + p.join(' ') + ' ' + round((p[0] + list[i + 2][0]) / 2) + ' ' + round((p[1] + list[i + 2][1]) / 2)).join('') + 'L' + list.at(-1).join(' ')
-  const left = side(1), right = side(-1).reverse()
-  const tip = points.at(-1)
-  return 'M' + left[0].join(' ') + smooth(left) + 'Q' + round(tip[0] + (tip[0] - points.at(-2)[0]) * .4) + ' ' + round(tip[1] + (tip[1] - points.at(-2)[1]) * .4) + ' ' +
-    right[0].join(' ') + smooth(right) + 'Z'
-}
-
-// A walnut leaf: a stalk with two pairs of leaflets and a larger one at the tip, all one shade.
-function walnutLeaf(angle, size, tone) {
-  const blade = (at, scale, dir) => '<path d="M0 0C' + round(scale * .3) + ' ' + round(-scale * .3) + ' ' + round(scale * .78) + ' ' + round(-scale * .24) + ' ' + round(scale) +
-    ' 0C' + round(scale * .78) + ' ' + round(scale * .24) + ' ' + round(scale * .3) + ' ' + round(scale * .3) + ' 0 0Z" transform="translate(' + round(at) + ' 0)rotate(' + dir + ')"/>'
-  return '<g class="csky-leaf" data-tone="' + tone + '" transform="rotate(' + round(angle) + ')"><path class="csky-rachis" d="M0 0Q' + round(size * .5) + ' ' + round(size * .04) + ' ' + round(size * .92) + ' 0"/>' +
-    blade(size * .4, size * .36, -52) + blade(size * .4, size * .36, 52) + blade(size * .66, size * .36, -46) + blade(size * .66, size * .36, 46) + blade(size * .9, size * .48, 0) + '</g>'
-}
-
-// Leaves open beside a lesson in pairs along the branch, leaning towards its tip. A resting star's leaves
-// turn the colour of an autumn walnut, which is as far as dimming goes.
-function leavesFor(star) {
-  const count = look[star.level][3]
-  if (!count) return ''
-  const tone = star.resting && star.glow < .9 ? 'amber' : leafTone[star.level]
-  const leaves = Array.from({ length: count }, (_, i) => {
-    const side = (i % 2 ? -1 : 1) * star.side
-    const lean = i < 2 ? 58 : 30
-    const size = (i < 2 ? 25 : 19) + 4 * (count / 4) + hashOf(star.id + i) * 4
-    return walnutLeaf(star.angle + side * (lean + hashOf(star.id + 'a' + i) * 14), size, tone)
-  })
-  return '<g transform="translate(' + star.x + ' ' + star.y + ')">' + leaves.join('') + '</g>'
-}
 
 export function courseSkySVG({ course, stars, layout, href, selected, next, escape }) {
   const { width, height, ground } = SKY
   const byId = new Map(layout.stars.map(star => [star.id, star]))
-  const branches = layout.branches.map(branch => '<path class="csky-branch" data-kind="' + branch.kind + '" d="' + branchPath(branch.points) + '"/>').join('')
-  // Gold veins run along the wood between lit lessons, so the constellation is the tree itself.
-  const lines = layout.lines.map(([from, to, points]) => {
-    const a = byId.get(from), b = byId.get(to)
-    if (!lit(a.level) || !lit(b.level)) return ''
-    return '<polyline class="csky-line"' + (a.resting || b.resting ? ' data-rest' : '') + ' points="' + points.map(point => point.join(',')).join(' ') + '"/>'
-  }).join('')
-  const leaves = layout.stars.map(leavesFor).join('')
-  const starMarks = layout.stars.map(star => {
-    const [r, glowBase, spikeBase] = look[star.level]
-    const soft = star.resting ? star.glow : 1
-    const radius = round(r * (star.resting ? .8 + .2 * soft : 1))
-    const glow = round(glowBase * (star.resting ? soft * .7 : 1))
-    const spike = round(spikeBase * (star.resting ? Math.max(0, soft - .5) * 1.4 : 1))
-    const label = star.title + ' · ' + star.unit.title + ' · ' + starStatus(star) + (star.id === next ? ' · Next lesson' : '')
-    return '<a class="csky-star" href="' + escape(href(star)) + '" data-star="' + escape(star.id) + '" data-level="' + star.level + '"' +
-      (star.resting ? ' data-rest' : '') + (star.id === next ? ' data-next' : '') + (star.id === selected ? ' aria-current="location"' : '') +
-      ' aria-label="' + escape(label) + '" transform="translate(' + star.x + ' ' + star.y + ')">' +
-      '<circle class="csky-hit" r="12"/>' +
-      (glow ? '<circle class="csky-glow" r="' + round(radius * 6) + '" opacity="' + glow + '"/>' : '') +
-      (spike > 0 ? '<path class="csky-spike" d="M-' + spike + ' 0H' + spike + 'M0 -' + spike + 'V' + spike + '"/>' : '') +
-      '<circle class="csky-core" r="' + radius + '"/>' +
-      (star.id === next ? '<circle class="csky-next" r="9"/>' : '') +
-      '<circle class="csky-ring" r="11"/></a>'
-  }).join('')
-  const segmentState = id => {
-    const members = layout.stars.filter(star => star.unit.id === id || star.chapter.id === id)
-    return !members.length ? 'off' : members.every(star => lit(star.level)) ? 'lit' : members.some(star => star.level !== 'open') ? 'started' : 'off'
+
+  const segmentStats = id => {
+    const members = layout.stars.filter(star => star.segmentId === id || star.unit.id === id || star.chapter.id === id)
+    const litCount = members.filter(star => lit(star.level)).length
+    const started = members.some(star => star.level !== 'open')
+    const state = !members.length ? 'off' : litCount === members.length ? 'lit' : started ? 'started' : 'off'
+    return { members, litCount, total: members.length, state }
   }
-  const labels = placeLabels(layout.labels, layout.stars.map(star => [star.x - 9, star.y - 9, star.x + 9, star.y + 9])).map(label => '<text class="csky-label" data-state="' + segmentState(label.id) + '" x="' + label.x + '" y="' + label.y +
-    '" text-anchor="' + label.anchor + '">' + label.lines.map((line, i) => '<tspan x="' + label.x + '" dy="' + (i ? 15 : 0) + '">' + escape(line) + '</tspan>').join('') + '</text>').join('')
-  const horizon = 'M0 ' + (ground + 8) + ' C 220 ' + (ground - 6) + ', 380 ' + (ground - 4) + ', 500 ' + (ground - 2) + ' S 800 ' + (ground - 10) + ', ' + width + ' ' + (ground + 4)
-  // Roots spread just under the horizon, tapering like the branches.
-  const roots = [[-1, 120, 18], [1, 140, 14], [-1, 60, 30], [1, 70, 30]].map(([dir, reach, drop]) =>
-    '<path class="csky-root" d="' + branchPath(limbShape(curve(width / 2 + dir * 12, ground + 4, width / 2 + dir * reach * .45, ground + 6, width / 2 + dir * reach, ground + drop), 12, 1.2, 0, 1, 8)) + '"/>').join('')
+  const segmentState = id => segmentStats(id).state
+  const allSegments = [...new Set(layout.stars.map(s => s.segmentId).filter(Boolean))]
+  const segmentComplete = new Set(allSegments.filter(id => segmentState(id) === 'lit'))
+  const segmentLit = new Set(layout.stars.filter(s => lit(s.level)).map(s => s.segmentId).filter(Boolean))
+
+  const totalLit = stars.filter(s => lit(s.level)).length
+  const progress = stars.length ? totalLit / stars.length : 0
+
+  // Localized soft aura halos behind active/completed branches
+  const branchAuras = []
+  for (const segId of segmentLit) {
+    const members = layout.stars.filter(s => s.segmentId === segId && lit(s.level))
+    if (!members.length) continue
+    const cx = members.reduce((sum, s) => sum + s.x, 0) / members.length
+    const cy = members.reduce((sum, s) => sum + s.y, 0) / members.length
+    const allDone = segmentComplete.has(segId)
+    branchAuras.push({ x: cx, y: cy, r: allDone ? 105 : 74, tone: allDone ? 'emerald' : 'gold', opacity: allDone ? .34 : .18 })
+  }
+
+  const backdrop = celestialBackdrop({ width, height, ground, overhead: OVERHEAD, progress, branchAuras })
+  const foliage = canopyFoliage({ stars: layout.stars, shoots: layout.shoots ?? [], segmentComplete })
+  const wood = sculptedWood({
+    branches: layout.branches,
+    roots: layout.roots ?? [],
+    shoots: layout.shoots ?? [],
+    barkLines: layout.barkLines ?? [],
+    segmentState
+  })
+  const veins = goldenVeins({
+    trunkVein: layout.trunkVein ?? [],
+    scaffoldPaths: layout.scaffoldPaths ?? [],
+    branchConnectors: layout.branchConnectors ?? [],
+    lines: layout.lines,
+    byId,
+    segmentComplete,
+    segmentLit,
+    stars: layout.stars
+  })
+  const motes = starlightMotes({ stars: layout.stars })
+
+  // Place unit labels clear of stars, leaf clusters, and the upper-left crescent moon.
+  const labelInputs = layout.labels.map(label => {
+    const stats = segmentStats(label.id)
+    const meta = stats.total ? (stats.state === 'lit' ? '✦ ' : '') + stats.litCount + ' / ' + stats.total : ''
+    const firstTarget = stats.members.find(s => !lit(s.level)) ?? stats.members[0]
+    return { ...label, meta, stats, targetStar: firstTarget?.id ?? '' }
+  })
+  const obstacles = [
+    ...layout.stars.map(star => {
+      const pad = lit(star.level) ? 18 : 12
+      return [star.x - pad, star.y - pad, star.x + pad, star.y + pad]
+    }),
+    [36, 28, 114, 108] // crescent moon clearance
+  ]
+  const labelsMarkup = placeLabels(labelInputs, obstacles).map(label => {
+    const box = labelBox(label)
+    const moved = Math.hypot(label.x - (label.homeX ?? label.x), label.y - (label.homeY ?? label.y))
+    let leader = ''
+    if (moved > 16 && label.tipX != null && label.tipY != null) {
+      const targetX = label.anchor === 'start' ? box[0] - 4 : label.anchor === 'end' ? box[2] + 4 : (box[0] + box[2]) / 2
+      const targetY = round(label.y - 4)
+      leader = '<path class="csky-leader" data-segment="' + escape(label.id) + '" data-state="' + label.stats.state +
+        '" d="M' + label.tipX + ' ' + label.tipY + 'L' + round(targetX) + ' ' + targetY + '"/>'
+    }
+    const metaY = round(label.y + label.lines.length * 15)
+    const countCaption = label.stats.total ? label.stats.litCount + ' of ' + label.stats.total + ' stars lit' : ''
+    const hitX = round(box[0] - 4), hitY = round(box[1] - 2)
+    const hitW = round(box[2] - box[0] + 8), hitH = round(box[3] - box[1] + 4)
+    return leader + '<g class="csky-label" data-segment="' + escape(label.id) + '" data-state="' + label.stats.state + '"' +
+      ' data-target-star="' + escape(label.targetStar) + '" data-title="' + escape(label.text) + '"' +
+      ' data-meta="' + escape(countCaption) + '" data-x="' + label.x + '" data-y="' + label.y + '">' +
+      '<rect class="csky-label-hit" x="' + hitX + '" y="' + hitY + '" width="' + hitW + '" height="' + hitH + '" rx="4"/>' +
+      '<text class="csky-label-title" x="' + label.x + '" y="' + label.y + '" text-anchor="' + label.anchor + '">' +
+      label.lines.map((line, i) => '<tspan x="' + label.x + '" dy="' + (i ? 15 : 0) + '">' + escape(line) + '</tspan>').join('') +
+      '</text>' +
+      (label.meta ? '<text class="csky-label-count" x="' + label.x + '" y="' + metaY + '" text-anchor="' + label.anchor + '">' + escape(label.meta) + '</text>' : '') +
+      '</g>'
+  }).join('')
+
+  const starMarks = layout.stars.map(star => starGlyph(star, {
+    isNext: star.id === next,
+    isSelected: star.id === selected,
+    href,
+    escape
+  })).join('')
+
   return '<svg class="csky-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMax meet" role="group" aria-label="' + escape(course + ' constellation tree') + '">' +
-    '<defs><radialGradient id="csky-glow"><stop offset="0" stop-color="#ffe9c4" stop-opacity=".95"/><stop offset=".35" stop-color="#f3c996" stop-opacity=".35"/>' +
-    '<stop offset="1" stop-color="#f3c996" stop-opacity="0"/></radialGradient>' +
-    '<radialGradient id="csky-nebula" cx=".5" cy=".46" r=".6"><stop offset="0" stop-color="#26385a" stop-opacity=".5"/><stop offset=".65" stop-color="#143433" stop-opacity=".14"/><stop offset="1" stop-color="#0d1620" stop-opacity="0"/></radialGradient>' +
-    '<linearGradient id="csky-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2619"/><stop offset="1" stop-color="#1c130d"/></linearGradient>' +
-    '<linearGradient id="csky-bark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2619"/><stop offset=".45" stop-color="#6a4630"/><stop offset=".6" stop-color="#7a5338"/><stop offset="1" stop-color="#3a2619"/></linearGradient></defs>' +
-    '<g class="csky-backdrop" aria-hidden="true"><rect class="csky-night" y="-' + OVERHEAD + '" width="' + width + '" height="' + (height + OVERHEAD) + '"/><rect width="' + width + '" height="' + height + '" fill="url(#csky-nebula)"/>' +
-    '<g class="csky-specks">' + specks(170, ground - 20) + '</g>' +
-    '<path class="csky-ground" d="' + horizon + ' V ' + height + ' H 0 Z"/><path class="csky-horizon" d="' + horizon + '"/>' +
-    '<g class="csky-roots">' + roots + '</g></g>' +
-    '<g class="csky-tree" aria-hidden="true">' + branches + '</g>' +
-    '<g class="csky-lines" aria-hidden="true">' + lines + '</g>' +
-    '<g class="csky-leaves" aria-hidden="true">' + leaves + '</g>' +
-    '<g class="csky-labels" aria-hidden="true">' + labels + '</g>' + starMarks + '</svg>'
+    treeDefs() +
+    backdrop +
+    '<g class="csky-canopy-back" aria-hidden="true">' + foliage.back + '</g>' +
+    '<g class="csky-tree" aria-hidden="true">' + wood + '</g>' +
+    '<g class="csky-lines" aria-hidden="true">' + veins + '</g>' +
+    '<g class="csky-leaves" aria-hidden="true">' + foliage.front + '</g>' +
+    motes +
+    '<g class="csky-labels" aria-hidden="true">' + labelsMarkup + '</g>' +
+    starMarks +
+    tooltipLayer() +
+    '</svg>'
 }
 
+const STAGE_ORDER = ['open', 'tried', 'verified', 'practised', 'recalled']
+const STAGE_LABELS = { open: 'Bud', tried: 'Tried', verified: 'Verified', practised: 'Practised', recalled: 'Recalled' }
+
 // The page around the picture: course switcher, picture, a key, the selected star and the same stars as a list.
-export function courseSkyPage({ view, stars, courses, selectedId, practiceHref, escape }) {
+export function courseSkyPage({ view, stars, courses, courseSummaries = new Map(), selectedId, practiceHref, escape }) {
   const { id, title, path, next } = view
   const layout = treeLayout(stars)
   const nextId = next?.checkpoint ? stars.find(star => star.block.checkpoint === next.checkpoint)?.id : undefined
@@ -329,9 +552,15 @@ export function courseSkyPage({ view, stars, courses, selectedId, practiceHref, 
   const summary = skySummary(stars)
   const resting = restingToShow(stars)
   const weeks = star => Math.max(1, Math.round((Date.now() - star.last) / (7 * 864e5)))
-  const chips = '<nav class="csky-courses" aria-label="Course constellations">' + courses.map(course =>
-    '<a href="#roadmap/sky/' + escape(course.id) + '"' + (course.id === id ? ' aria-current="page"' : '') + '>' + escape(course.title) + '</a>').join('') +
+
+  const chips = '<nav class="csky-courses" aria-label="Course constellations">' + courses.map(course => {
+    const prog = courseSummaries.get(course.id)
+    const state = !prog || !prog.lit ? 'none' : prog.lit >= prog.total ? 'full' : 'some'
+    return '<a href="#roadmap/sky/' + escape(course.id) + '"' + (course.id === id ? ' aria-current="page"' : '') + '>' +
+      '<i class="csky-course-pip" data-progress="' + state + '" aria-hidden="true"></i>' + escape(course.title) + '</a>'
+  }).join('') +
     '<a class="csky-whole" href="#roadmap/map/' + escape(id) + '">Whole sky</a></nav>'
+
   let inspector = ''
   if (selected) {
     const practice = practiceHref(selected)
@@ -350,13 +579,52 @@ export function courseSkyPage({ view, stars, courses, selectedId, practiceHref, 
     const secondary = [selected.id === nextId || !next ? '' : link(lessonHref(selected), 'Open lesson', 'csky-quiet'),
       practice && (selected.resting || selected.level === 'verified') ? link(practice, selected.resting ? 'Refresh this star' : 'Practise this lesson', 'csky-quiet') : '']
       .filter(Boolean).join('')
+
+    // 5-stage star evolution preview
+    const curIndex = STAGE_ORDER.indexOf(selected.level)
+    const nextGrowth = selected.resting
+      ? 'Next growth: One review refreshes this star and lengthens its next rest.'
+      : {
+          open: 'Next growth: Answer the checkpoint to kindle a warm spark and sprout a leaf.',
+          tried: 'Next growth: Verify the checkpoint to light the star and link its golden sap-vein.',
+          verified: practice ? 'Next growth: Pass independent Practice to sprout 4-point rays and a third leaf.' : 'This star stays verified and lit in the canopy.',
+          practised: 'Next growth: Recall on a later day to unlock an 8-point crown star and full foliage.',
+          recalled: 'Full star bloom: 8-point crown star, 4 walnut leaves, and golden blossom.'
+        }[selected.level]
+    const stages = '<div class="csky-stages" aria-label="Star growth stages">' +
+      '<ol role="list">' + STAGE_ORDER.map((stage, idx) => {
+        const stepState = idx < curIndex ? 'done' : idx === curIndex ? 'current' : 'future'
+        return '<li data-step="' + stage + '" data-step-state="' + stepState + '"' +
+          (idx === curIndex && selected.resting ? ' data-rest' : '') + '>' +
+          '<i aria-hidden="true"></i><span>' + STAGE_LABELS[stage] + '</span></li>'
+      }).join('') + '</ol>' +
+      '<p class="csky-next-growth">' + escape(nextGrowth) + '</p></div>'
+
+    // Branch progress meter for the selected star's unit (or chapter in 1-unit courses)
+    const unitStars = stars.filter(s => s.unit.id === selected.unit.id)
+    const unitLit = unitStars.filter(s => lit(s.level)).length
+    const unitPct = unitStars.length ? round(unitLit / unitStars.length * 100) : 0
+    const branchDone = unitStars.length > 0 && unitLit === unitStars.length
+    const branchMeter = '<div class="csky-branch-meter">' +
+      '<div class="csky-branch-meta"><span>' + escape(selected.unit.title) + '</span>' +
+      '<strong>' + (branchDone ? '✦ Branch in full bloom' : unitLit + ' of ' + unitStars.length + ' lit') + '</strong></div>' +
+      '<svg class="csky-meter-svg" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">' +
+      '<rect class="csky-meter-track" x="0" y="0" width="100" height="4" rx="2"/>' +
+      (unitPct > 0 ? '<rect class="csky-meter-fill" x="0" y="0" width="' + unitPct + '" height="4" rx="2"' + (branchDone ? ' data-full' : '') + '/>' : '') +
+      '</svg></div>'
+
     inspector = '<aside class="atlas-inspector csky-inspector" aria-labelledby="csky-selected"><p class="atlas-kicker">' + escape(selected.unit.title + ' · ' + selected.chapter.title) + '</p>' +
-      '<h2 id="csky-selected" tabindex="-1">' + escape(selected.title) + '</h2><p class="atlas-status" data-level="' + selected.level + '">' + escape(starStatus(selected)) +
-      (selected.id === nextId ? ' · Next lesson' : '') + '</p>' + (selected.resting ? '' : '<p>' + escape(describe) + '</p>') + rest +
+      '<h2 id="csky-selected" tabindex="-1">' + escape(selected.title) + '</h2>' +
+      '<p class="atlas-status" data-level="' + selected.level + '"' + (selected.resting ? ' data-rest' : '') + '>' + escape(starStatus(selected)) +
+      (selected.id === nextId ? ' · Next lesson' : '') + '</p>' +
+      (selected.resting ? '' : '<p>' + escape(describe) + '</p>') + rest +
+      stages +
+      branchMeter +
       '<div class="atlas-panel-actions">' + primary + secondary + '</div>' +
       (next && selected.id !== nextId ? '<p class="csky-next-line"><strong>Next new star:</strong> ' + escape(next.title) + '</p>' : '') +
       '</aside>'
   }
+
   const shown = [['open', 'Not started'], ['tried', 'Tried'], ['verified', 'Verified'], ['practised', 'Practised'], ['recalled', 'Recalled']]
   if (summary.resting) shown.push(['rest', 'Resting'])
   const key = '<ul class="csky-key" role="list" aria-label="Key">' + shown.map(([level, name]) =>
@@ -368,11 +636,107 @@ export function courseSkyPage({ view, stars, courses, selectedId, practiceHref, 
     [...new Map(stars.map(star => [star.unit.id, star.unit])).values()].map(unit => '<section><h3>' + escape(unit.title) + '</h3><ul role="list">' +
       stars.filter(star => star.unit.id === unit.id).map(star => '<li data-level="' + star.level + '"' + (star.resting ? ' data-rest' : '') + '>' +
         link(href(star), star.title) + '<em>' + escape(starStatus(star)) + (star.id === nextId ? ' · Next lesson' : '') + '</em></li>').join('') + '</ul></section>').join('') + '</details>'
+
+  const coursePct = summary.total ? round(summary.lit / summary.total * 100) : 0
+  const recalledCount = stars.filter(s => s.level === 'recalled').length
+  const practisedCount = stars.filter(s => s.level === 'practised').length
+  const breakdown = [recalledCount ? recalledCount + ' recalled' : '', practisedCount ? practisedCount + ' practised' : ''].filter(Boolean).join(' · ')
+  const headerProgress = '<div class="csky-count-wrap"><p class="csky-count"><b>' + summary.lit + '</b> of ' + summary.total + ' stars lit</p>' +
+    '<svg class="csky-meter-svg csky-head-meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">' +
+    '<rect class="csky-meter-track" x="0" y="0" width="100" height="4" rx="2"/>' +
+    (coursePct > 0 ? '<rect class="csky-meter-fill" x="0" y="0" width="' + coursePct + '" height="4" rx="2"' + (coursePct >= 100 ? ' data-full' : '') + '/>' : '') +
+    '</svg>' + (breakdown ? '<p class="csky-count-detail">' + escape(breakdown) + '</p>' : '') + '</div>'
+
   return '<header class="page-head atlas-heading csky-heading"><div><p class="atlas-kicker">Your sky · ' + escape(title) + '</p>' +
     '<h1 id="roadmap-course-title" tabindex="-1">Knowledge constellation</h1>' +
     '<p>Each lesson is a star on your course’s walnut tree. Learn it and it lights. Practise it and leaves open around it.</p></div>' +
-    '<p class="csky-count"><b>' + summary.lit + '</b> of ' + summary.total + ' stars lit</p></header>' +
+    headerProgress + '</header>' +
     '<div class="atlas-shell csky-shell"><div class="atlas-toolbar csky-toolbar">' + chips + '</div><div class="atlas-grid csky-grid"><div class="csky-landscape">' +
     '<div class="csky-chart">' + courseSkySVG({ course: title, stars, layout, href, selected: selected?.id, next: nextId, escape }) + '</div>' + key + '</div>' +
     '<div class="csky-side">' + inspector + restingList + '</div></div>' + list + '</div>'
+}
+
+// Read-only hover tooltip & branch highlighting on the constellation SVG (CSP-safe: zero inline styles).
+export function bindCourseSky(root) {
+  const svg = root?.querySelector?.('.csky-svg')
+  if (!svg) return
+  const tip = svg.querySelector('.csky-tooltip')
+  const tipBg = tip?.querySelector('.csky-tip-bg')
+  const tipTitle = tip?.querySelector('.csky-tip-title')
+  const tipMeta = tip?.querySelector('.csky-tip-meta')
+  const container = root.querySelector('.csky')
+  const courseId = container?.dataset.course ?? ''
+
+  const clearHover = () => {
+    delete svg.dataset.hovering
+    svg.querySelectorAll('[data-branch-active]').forEach(el => el.removeAttribute('data-branch-active'))
+    if (tip) tip.setAttribute('hidden', '')
+  }
+
+  const highlightSegment = segId => {
+    svg.querySelectorAll('[data-branch-active]').forEach(el => el.removeAttribute('data-branch-active'))
+    if (!segId) {
+      delete svg.dataset.hovering
+      return
+    }
+    svg.dataset.hovering = 'true'
+    svg.querySelectorAll('[data-segment]').forEach(el => {
+      if (el.dataset.segment === segId) el.setAttribute('data-branch-active', '')
+    })
+  }
+
+  const showTip = ({ title, meta, x, y }) => {
+    if (!tip || !tipBg || !tipTitle || !tipMeta) return
+    const trunc = s => s.length > 42 ? s.slice(0, 41).trimEnd() + '…' : s
+    const tStr = trunc(title)
+    const mStr = trunc(meta)
+    tipTitle.textContent = tStr
+    tipMeta.textContent = mStr
+    const width = Math.min(320, Math.max(176, Math.max(tStr.length * 6.9, mStr.length * 6.0) + 26))
+    const height = 48
+    tipBg.setAttribute('width', String(round(width)))
+    const tx = Math.min(SKY.width - width - 12, Math.max(12, x - width / 2))
+    const above = y > 96
+    const ty = above ? y - height - 18 : y + 20
+    tip.setAttribute('transform', 'translate(' + round(tx) + ' ' + round(ty) + ')')
+    tip.removeAttribute('hidden')
+  }
+
+  svg.querySelectorAll('a.csky-star').forEach(star => {
+    const activate = () => {
+      highlightSegment(star.dataset.segment)
+      showTip({
+        title: star.dataset.title ?? '',
+        meta: star.dataset.status ?? '',
+        x: Number(star.dataset.x || 0),
+        y: Number(star.dataset.y || 0)
+      })
+    }
+    star.addEventListener('pointerenter', activate)
+    star.addEventListener('focus', activate)
+  })
+
+  svg.querySelectorAll('.csky-label').forEach(label => {
+    label.addEventListener('pointerenter', () => {
+      highlightSegment(label.dataset.segment)
+      showTip({
+        title: label.dataset.title ?? '',
+        meta: label.dataset.meta || 'Explore branch',
+        x: Number(label.dataset.x || 0),
+        y: Number(label.dataset.y || 0)
+      })
+    })
+    label.addEventListener('click', () => {
+      const target = label.dataset.targetStar
+      if (target && courseId) svg.ownerDocument.defaultView.location.hash = '#roadmap/sky/' + courseId + '/' + target
+    })
+  })
+
+  svg.addEventListener('pointerleave', clearHover)
+  svg.addEventListener('focusout', event => {
+    if (!svg.contains(event.relatedTarget)) clearHover()
+  })
+  svg.addEventListener('keydown', event => {
+    if (event.key === 'Escape') clearHover()
+  })
 }
