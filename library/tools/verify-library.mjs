@@ -206,6 +206,43 @@ function validateSchemaEntry (r, seenIds, errors) {
   }
 }
 
+function validateGuides (guidesDir, seenIds, errors) {
+  if (!guidesDir || !existsSync(guidesDir)) return 0
+  let checked = 0
+  const files = readdirSync(guidesDir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.md') && e.name !== 'README.md' && e.name !== 'TEMPLATE.md')
+    .sort((a, b) => a.name.localeCompare(b.name))
+
+  for (const entry of files) {
+    checked++
+    const content = readFileSync(join(guidesDir, entry.name), 'utf8')
+    const lines = content.split(/\r?\n/)
+    let inCatalogSection = false
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim()
+      if (/^##\s+Catalog sources\s*$/i.test(line)) {
+        inCatalogSection = true
+        continue
+      }
+      if (inCatalogSection && /^##\s+/.test(line)) {
+        inCatalogSection = false
+        continue
+      }
+      if (!inCatalogSection || !line.startsWith('|')) continue
+      if (/^\|\s*(?:Catalog ID|---)/.test(line)) continue
+
+      const rowMatch = /^\|\s*`?([a-z0-9][a-z0-9._-]*)`?\s*\|/.exec(line)
+      if (!rowMatch) continue
+      const refId = rowMatch[1]
+      if (!seenIds.has(refId)) {
+        errors.push(`library/guides/${entry.name}:${i + 1}: unknown catalog ID "${refId}" in Catalog sources table`)
+      }
+    }
+  }
+  return checked
+}
+
 export function verifyLibrary (options = {}) {
   const argv = options.argv ?? process.argv.slice(2)
   const schemaOnly = options.schemaOnly ?? argv.includes('--schema-only')
@@ -226,6 +263,11 @@ export function verifyLibrary (options = {}) {
   for (const r of catalogResources) {
     validateSchemaEntry(r, seenIds, errors)
   }
+
+  const guidesDir = options.guidesDir !== undefined
+    ? options.guidesDir
+    : (options.catalogResources ? null : join(vault.repoRoot, 'library', 'guides'))
+  const guidesChecked = validateGuides(guidesDir, seenIds, errors)
 
   let openChecked = 0
   let totalFiles = 0
@@ -387,6 +429,7 @@ export function verifyLibrary (options = {}) {
       totalFiles,
       totalBytes,
       localChecked,
+      guidesChecked,
       vaultRoot: vault.vaultRoot,
       layout: vault.layout
     }

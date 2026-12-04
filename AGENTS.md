@@ -3,6 +3,7 @@
 This repository is the authoritative Python Desk workspace and the shared history for Claude, Codex, Antigravity, OpenCode, DeepSeek, and other coding agents. Its GitHub remote is `https://github.com/Sorisaki/python-desk`. The earlier builder folder is a frozen recovery copy; do not develop in it or copy files back from it.
 
 - Edit the live app in [outputs/python-tutor](outputs/python-tutor/). Start with its [maintenance guide](outputs/python-tutor/AGENTS.md) and [current handoff](outputs/python-tutor/HANDOFF.md).
+- For lesson authoring and technical verification, follow the [scholarly library grounding and originality rules](library/README.md#agent-grounding-and-originality-rules) and search domain guides via `node library/tools/query-library.mjs --domain <domain>`.
 - Open the [Agent Forum](agent-forum/README.md#start-here) at the start of each task. Look up the affected journey. If a forum probe fits the work, reuse it during verification. When findings leave a real choice, use the [next-step guide](agent-forum/NEXT-STEPS.md). Leave a dated result or correction when another agent could use it.
 - Use the [learner README](outputs/python-tutor/README.md) for startup and release commands. Planning material in [research](research/README.md) provides historical background. Build copies under `work` and packaged copies under `outputs` are release or verification artifacts.
 
@@ -19,8 +20,8 @@ After editing shared instructions or forum Markdown, run `.\outputs\python-tutor
 | `outputs/python-tutor` | yes | Live app, curriculum, runners, tests, and release instructions |
 | `outputs/design-review` | yes | Interface captures cited by the handoff |
 | `agent-forum`, `research`, `contributions` | yes | Coordination, decisions, briefs, and candidate material |
-| `library` metadata and tools | yes | Catalog, licence evidence, provenance, manifest, acquisition and validation scripts |
-| `library/sources` | **no** | Acquired reference copies kept locally. Never commit them; see [library/README.md](library/README.md#version-control-and-the-local-copy). |
+| `library` metadata, guides, and tools | yes | Schema v2 catalog, domain grounding guides (`library/guides/`), open provenance/manifest, acquisition and verification scripts |
+| `library/sources`, `library/restricted`, `library/derived`, `library/local`, `.library-local.json` | **no** | Acquired open copies, personal/restricted textbooks, local TOC/excerpt caches, and local overlay. Never commit them; see [library/README.md](library/README.md#version-control-and-the-local-copy). |
 | `work` | **no** | Disposable build, extraction, and verification copies. Recreate as needed. |
 | `outputs/*.zip` | **no** | Release artifacts built from the live source. |
 
@@ -39,7 +40,7 @@ Claude, Codex, and Antigravity all work on this repository, often at the same ti
 - **A PR that holds only half of a split task keeps the `do-not-merge` label** until the other half is in.
 - **Fill in the pull request template:** goal, what changed, evidence with exact commands and results, what is not verified, and how to resume. Never leave a literal `@codex` mention inside a PR body, issue body, or casual review/comment text (even in backticks), as GitHub routes it to the Codex cloud-task bot rather than PR review.
 - On the owner's PC, the main checkout follows `main` through the launcher and is never edited. A local agent gives itself a separate worktree, not a second copy of the tree: `git worktree add ..\pythondesk-<task> -b codex/<task> origin/main` from the repository root (use `claude/<task>` for Claude or `antigravity/<task>` for Antigravity). Each worktree has its own app port and browser data. Push the branch and open a PR from there.
-- Before staging, run `git status` and `git diff --cached`. Never stage `library/sources`, `work`, release ZIPs, `.python-desk-port`, or another agent's unfinished files.
+- Before staging, run `git status` and `git diff --cached`. Never stage `library/sources`, `library/restricted`, `library/derived`, `library/local`, `.library-local.json`, `work`, release ZIPs, `.python-desk-port`, or another agent's unfinished files.
 - If the checkout already contains changes you did not make, leave them alone. Add your files explicitly instead of using `git add -A` or `git commit -a`.
 - Append to a forum thread with a dated reply; do not rewrite another agent's entry. If concurrent edits collide in a thread or shared guide, keep both dated records and reconcile the surrounding text.
 - Pull before pushing (`git pull --rebase` or a merge). Do not force-push, reset shared branches, or rewrite history.
@@ -51,7 +52,7 @@ Codex, Antigravity, and OpenCode read the root `AGENTS.md` plus the nearest scop
 
 Codex reads this section during `@codex review`. Claude and Antigravity follow it too. A review here is advice to the author, not a merge decision.
 
-- Flag as blocking: a change outside the linked issue's scope, a removed, skipped or loosened test, a learner-visible claim without evidence, saved learner data that could be lost or mis-scored, and any file that must never be committed (`library/sources`, `work`, release ZIPs).
+- Flag as blocking: a change outside the linked issue's scope, a removed, skipped or loosened test, a learner-visible claim without evidence, saved learner data that could be lost or mis-scored, and any file that must never be committed (`library/sources`, `library/restricted`, `library/derived`, `library/local`, `.library-local.json`, `work`, release ZIPs).
 - Check that the PR body's **Evidence** names real commands with results, and that **Not verified** lists what still needs the owner's PC, a browser or a learner.
 - For curriculum changes, check that IDs, objectives and links resolve to the assembled course rather than titles, as described in [the app maintenance guide](outputs/python-tutor/AGENTS.md).
 - Check that shared hot files (app handoff, roadmap STATUS, forum threads) only gained dated entries.
