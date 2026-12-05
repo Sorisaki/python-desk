@@ -159,5 +159,15 @@ export const mathNotes = {
     key: 'Extended Euclid keeps rows (r, s, t) with r = a·s + b·t, and ends with **gcd(a, b) = a·s + b·t**. The combinations of a and b are exactly the multiples of their gcd, and lcm(a, b) = a·b / gcd(a, b).',
     terms: [['Bézout’s identity', 'gcd(a, b) = a·s + b·t for some whole numbers s and t'], ['Bézout coefficients', 'the s and t in that identity'], ['lcm(a, b)', 'the least common multiple of a and b']],
     pitfall: 'Reading the answer from the last row. That row has r = 0; the gcd and its coefficients are in the row just before it.'
+  },
+  'nt-primes': {
+    key: 'A prime has exactly two positive divisors, so **1 is not prime**. Trial division up to √n decides primality. Euclid’s proof: the product of any list of primes, plus 1, has a prime factor missing from the list. The sieve crosses out multiples from p × p and stops once p × p > N.',
+    terms: [['prime', 'a whole number p ≥ 2 whose only positive divisors are 1 and p'], ['composite', 'a whole number n ≥ 2 that is a product a × b of two smaller ones'], ['sieve of Eratosthenes', 'crossing out the multiples of each prime in turn, leaving only primes']],
+    pitfall: 'Thinking Euclid’s product plus 1 must itself be prime. 2 × 3 × 5 × 7 × 11 × 13 + 1 = 30031 = 59 × 509: the proof only needs a prime factor that is not on the list.'
+  },
+  'nt-factorization': {
+    key: '**Euclid’s lemma**: if a prime p divides a × b, it divides a or b. It makes the factorisation of every n ≥ 2 into primes **unique** apart from order. gcd takes the smaller exponent of each prime, lcm the larger.',
+    terms: [['Euclid’s lemma', 'p prime and p ∣ a × b imply p ∣ a or p ∣ b'], ['unique factorisation', 'every n ≥ 2 is a product of primes in exactly one way, apart from order'], ['prime number theorem', 'about x / ln x primes are at most x']],
+    pitfall: 'Forgetting the last prime in trial division. When the loop stops because d × d > n, any n left above 1 is a prime factor and must be added.'
   }
 }

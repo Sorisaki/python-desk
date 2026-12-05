@@ -1,11 +1,13 @@
-// Number Theory and Cryptography, Part A: the three figures driven with the keyboard only, in the
+// Number Theory and Cryptography, Parts A and B: the figures driven with the keyboard only, in the
 // lesson view and the reading view, plus the strand's place in the Maths course switcher.
 import { test, expect } from './fixtures.mjs'
 
 const lessons = {
   divisors: ['nt-divisibility', 'Draw every rectangle of area n'],
   squares: ['nt-gcd-euclid', 'Cut squares off a rectangle'],
-  bezout: ['nt-bezout', 'Fill the extended Euclid table']
+  bezout: ['nt-bezout', 'Fill the extended Euclid table'],
+  sieve: ['nt-primes', 'Sieve the numbers up to 100'],
+  factorTree: ['nt-factorization', 'Split 360 any way you like']
 }
 const routes = lesson => [`/math#learn/math-number-theory@1/${lesson}`, `/math#math-reading/number-theory/${lesson}`]
 
@@ -50,6 +52,26 @@ for (const route of [`/math#learn/math-number-theory@1/${lessons.bezout[0]}`]) {
     const figure = await openFigure(page, route, lessons.bezout[1])
     await slide(figure, 'Rows shown', 5)
     await expect(figure.locator('.study-readout')).toContainText('gcd(252, 105) = 21 = 252 × (−2) + 105 × 5')
+  })
+}
+
+for (const route of routes(lessons.sieve[0])) {
+  test(`sieve figure at ${route}: four primes leave the 25 primes`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.sieve[1])
+    await slide(figure, 'Primes used', 2)
+    await expect(figure.locator('.study-readout')).toContainText('34 numbers from 2 to 100 are still unmarked')
+    await slide(figure, 'Primes used', 4)
+    await expect(figure.locator('.study-readout')).toContainText('every unmarked number is prime: 25 primes')
+  })
+}
+
+for (const route of routes(lessons.factorTree[0])) {
+  test(`factor tree at ${route}: every first split ends at 2³ × 3² × 5`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.factorTree[1])
+    await slide(figure, 'First split', 1)
+    await expect(figure.locator('.study-readout')).toContainText('360 = 2 × 180')
+    await slide(figure, 'First split', 11)
+    await expect(figure.locator('.study-readout')).toContainText('360 = 18 × 20, the tree ends at the primes 3, 2, 3, 2, 2, 5')
   })
 }
 
