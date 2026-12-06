@@ -12,7 +12,51 @@
 //     'inspected'  - structure and several sections read
 //     'sampled'    - structure read, one or two sections opened
 //     'unreviewed' - acquired but only file-level checks done
-// - Paths are relative to `library/sources/`.
+// - Paths for open resources are relative to the active open vault zone
+//   (by default `library/sources/`, or `<vault>/open/` for zoned vaults).
+// - Restricted and personal-free records contain bibliographic metadata only
+//   (`access`, `acquired: false`, `paths: []`); register local copies in an
+//   untracked `.library-local.json` overlay rather than committing local paths.
+
+export const DOMAINS = Object.freeze([
+  'programming',
+  'algorithms',
+  'pure-math',
+  'statistics',
+  'cryptography',
+  'physics',
+  'systems',
+  'pedagogy',
+  'tooling'
+])
+
+export const LEVELS = Object.freeze([
+  'intro',
+  'undergrad',
+  'advanced',
+  'reference',
+  'research'
+])
+
+export const ACCESS_MODES = Object.freeze([
+  'open',
+  'personal-free',
+  'restricted'
+])
+
+export const REDISTRIBUTION_MODES = Object.freeze([
+  'remixable',
+  'quote-verbatim',
+  'read-only'
+])
+
+export const REVIEW_STATES = Object.freeze([
+  'inspected',
+  'sampled',
+  'unreviewed',
+  'abstract only',
+  'not read'
+])
 
 export const resources = [
   // ---------------------------------------------------------------- textbooks
@@ -29,7 +73,13 @@ export const resources = [
     topics: ['expressions', 'functions', 'conditionals', 'loops', 'lists', 'debugging', 'pedagogy'],
     use: 'Closest published match to Python Desk\'s own progression: short prose, one idea per section, a running worked example, then exercises. Chapters 1-2 (assignment, expressions) and 15-16 (classes, objects) are the most useful for wording explanations of names, values, and object identity.',
     limits: 'Written for Python 3.12-era behaviour and for a reader working in Jupyter. Not a source of curriculum decisions; no evidence claims. NonCommercial and ShareAlike terms apply to any reuse.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'programming',
+    secondaryDomains: ['pedagogy'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'open-data-structures',
@@ -44,7 +94,13 @@ export const resources = [
     topics: ['lists', 'algorithms', 'maths', 'python-docs'],
     use: 'The reference for cost arguments: every structure comes with a running-time analysis written as a short proof, and the Python package shows the same interface implemented cleanly. Use it when a lesson claims a cost, an invariant, or an amortised bound.',
     limits: 'Assumes discrete-mathematics fluency; the prose is terse. Code style is deliberately minimal and is not a model for beginner-facing code. Licence of python/ needs confirmation.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'algorithms',
+    secondaryDomains: ['programming', 'pure-math'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'pythonds3',
@@ -53,13 +109,19 @@ export const resources = [
     year: 2023,
     kind: 'interactive textbook source (reStructuredText)',
     url: 'https://runestone.academy/ns/books/published/pythonds3/index.html',
-    acquired: { from: 'https://github.com/RunestoneInteractive/pythonds', ref: 'master', commit: '946c02ed651768bc99ea9751961fabd20bb8194d', at: '2026-11-30' },
+    acquired: { from: 'https://github.com/RunestoneInteractive/pythonds', ref: 'master', commit: '946c02ed651768bc99ea9751961fabd20bb8194d', at: '2026-11-30', include: ['_sources', 'LICENSE.txt', 'README.rst'], prune: ['_sources/_static/audio'] },
     license: { id: 'CC-BY-NC-SA-4.0', name: 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', evidence: 'LICENSE.txt in the repository, first line.' },
     paths: ['pythonds3/_sources', 'pythonds3/LICENSE.txt', 'pythonds3/README.rst'],
     topics: ['lists', 'loops', 'functions', 'algorithms', 'pedagogy'],
     use: 'Shows how a Python algorithms chapter is assembled for an interactive reader: prose, runnable code, self-check, visualisation. The Search lab already cites its breadth-first-search section; the Recursion and SortSearch chapters are the useful neighbours.',
     limits: 'Narration audio was pruned at acquisition (55 MB, not reference text). Figures are PDFs, so they cannot be dropped into HTML lessons directly.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'algorithms',
+    secondaryDomains: ['programming', 'pedagogy'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'python-3.14-docs',
@@ -74,7 +136,13 @@ export const resources = [
     topics: ['expressions', 'conditionals', 'loops', 'functions', 'lists', 'debugging', 'python-docs'],
     use: 'The authority for every behavioural claim the app makes. Matching the app\'s 3.14 target avoids quoting a version the learner is not running. Start at reference/executionmodel.txt and reference/datamodel.txt for names, binding, and object identity; tutorial/ for beginner-facing wording.',
     limits: 'Plain text loses the cross-reference anchors and tables. It is a search target, not a page to read linearly. Do not cite a section without checking the same heading exists in the HTML edition.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['tooling'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'mit-6.100l',
@@ -89,7 +157,13 @@ export const resources = [
     topics: ['expressions', 'conditionals', 'loops', 'functions', 'lists', 'debugging', 'algorithms', 'pedagogy'],
     use: 'A complete university course with an explicit topic order and problem sets that build. Compare its sequencing (functions before loops, mutation late) with Python Desk\'s when a prerequisite question arises. Problem-set code archives are useful for realistic exercise shapes.',
     limits: 'Lecture transcripts were pruned. Video is not included. The course assumes calculus-level maturity, so exercise wording is not novice-calibrated.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['algorithms', 'pedagogy'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'cs50p',
@@ -104,7 +178,13 @@ export const resources = [
     topics: ['functions', 'conditionals', 'loops', 'debugging', 'pedagogy'],
     use: 'The best available model for problem specifications: each set names the goal, gives worked examples with exact expected input and output, then states how the work will be checked. Useful when writing Practice prompts that must be unambiguous without revealing the solution.',
     limits: 'Only nine pages were captured (notes 0, 2, 5, 6; problem sets 0 and 6; indexes; licence). Not a complete mirror. The site changes each term.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['pedagogy'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'htdp-part-one',
@@ -119,7 +199,13 @@ export const resources = [
     topics: ['functions', 'conditionals', 'pedagogy'],
     use: 'The design recipe: signature, purpose, examples, template, body, tests. Chapters 3 and 6 are the compact statement of a procedure that turns "write a function" into a sequence a beginner can follow. Compare with Python Desk\'s guided attempts when a learner can run code but cannot start.',
     limits: 'NoDerivatives: quote with attribution, never adapt the text into lessons. Racket/BSL, not Python, so every example must be re-derived. Only Part I was acquired.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['pedagogy'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['python']
   },
   {
     id: 'erickson-algorithms',
@@ -134,7 +220,13 @@ export const resources = [
     topics: ['algorithms', 'maths', 'lists'],
     use: 'Recursion, divide and conquer, dynamic programming, and NP-hardness explained with correct proofs and honest caveats. Use for the Search lab and for any lesson that claims a bound. Its recursion chapters are the standard against which a "how recursion works" explanation can be checked.',
     limits: 'Pseudocode, not Python. Long; consult chapters, not the whole book. Exercises assume mathematical maturity.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'algorithms',
+    secondaryDomains: ['pure-math'],
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'mit-6.042j',
@@ -149,7 +241,13 @@ export const resources = [
     topics: ['maths', 'algorithms'],
     use: 'Proof technique (induction, contradiction, well ordering), logic, graphs, and discrete probability - the machinery behind every complexity or correctness claim in the Maths strands and in algorithm lessons. Chapter 5 (induction) is the one to reach for when a proof step is hand-waved.',
     limits: '2010 edition; some notation differs from current OCW. Dense for beginners; use as the authority behind an explanation, not as learner-facing text.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    secondaryDomains: ['algorithms'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math', 'python']
   },
 
   // ------------------------------------------------------- curricula and teaching
@@ -166,7 +264,12 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'The most directly usable pedagogy source here: chunking.tex (cognitive load), conceptmaps.tex, misconceptions material, assessment and exercise design, and a chapter on teaching as a performance. Its claims are drawn from research but presented as practitioner guidance - check the citation before treating one as established.',
     limits: 'Practitioner synthesis, not primary evidence. Some examples assume adult professionals rather than absolute beginners.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'missing-semester',
@@ -175,13 +278,19 @@ export const resources = [
     year: 2026,
     kind: 'course notes (Markdown)',
     url: 'https://missing.csail.mit.edu/',
-    acquired: { from: 'https://github.com/missing-semester/missing-semester', ref: 'master', commit: '1d695c94ccafdce3f06d6b9dfe3e6f106097693a', at: '2026-11-30' },
+    acquired: { from: 'https://github.com/missing-semester/missing-semester', ref: 'master', commit: '1d695c94ccafdce3f06d6b9dfe3e6f106097693a', at: '2026-11-30', include: ['_2026', 'index.md', 'license.md', 'README.md'] },
     license: { id: 'CC-BY-NC-SA-4.0', name: 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', evidence: 'license.md in the repository, covering notes, exercises, and code.' },
     paths: ['missing-semester'],
     topics: ['debugging', 'tooling', 'pedagogy'],
     use: 'Practical literacy the Python course does not teach: shell, debugging and profiling, version control, code quality, and a 2026 lecture on agentic coding. Useful when a learner can write a loop but cannot read a traceback or use a debugger.',
     limits: 'Aimed at MIT undergraduates with a terminal already open. Nothing here is calibrated for a first-week beginner.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python', 'c']
   },
   {
     id: 'carpentries-python-gapminder',
@@ -196,7 +305,13 @@ export const resources = [
     topics: ['loops', 'lists', 'functions', 'debugging', 'pedagogy'],
     use: 'The clearest example of episode structure: a stated question, a short explanation, a live-coding step, then a formative challenge with a visible solution. Their "learner misconceptions" instructor notes are a good model for what a lesson should pre-empt.',
     limits: 'Data-analysis framing (pandas, plotting) rather than algorithmic thinking. Episodes assume a live instructor.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['pedagogy'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
 
   // ------------------------------------------------------ software and visualisation
@@ -213,7 +328,13 @@ export const resources = [
     topics: ['visualization', 'maths'],
     use: 'Vocabulary and patterns for explaining a process over time: Transform, Create, LaggedStart, ValueTracker, updaters. Read the ValueTracker and animation-building guides when designing a figure that must show a changing quantity rather than a final state.',
     limits: 'A general animation library, not a teaching model. Nothing in it decides what a learner should see. Do not install it; this is a reading copy.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['pure-math'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'pyodide',
@@ -228,7 +349,13 @@ export const resources = [
     topics: ['tooling'],
     use: 'Matches Python Desk\'s runtime: browser execution, web workers, and JavaScript interop. The worker and interrupt documentation is the authority when a run must be stoppable or isolated.',
     limits: 'Only Markdown documentation was acquired - no binaries or builds, as required. Version in the snapshot may lead the version the app bundles.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['programming'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'opendsa',
@@ -243,7 +370,13 @@ export const resources = [
     topics: ['algorithms', 'visualization', 'pedagogy', 'lists'],
     use: 'The most complete worked example of explanation + animation + graded exercise in one unit. Exercises/ contains JSAV proficiency exercises with generated instances; SourceCode/ contains the algorithm implementations the animations drive. Read one exercise end to end before designing a new interactive check.',
     limits: 'Large (88 MB) and JavaScript-centric; the prose is data-structures-first. Do not run or integrate it. Site build tooling was not acquired.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'algorithms',
+    secondaryDomains: ['pedagogy', 'programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
 
   // ------------------------------------------------------------- research papers
@@ -260,7 +393,13 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'The map of the field: what introductory programming research has actually studied, in what proportions, and where the evidence is thin. Read this first when deciding whether a pedagogical claim has a literature behind it. Its finding that most studies are small, single-course, and short-term is itself a caution.',
     limits: 'Published 2018; predates the recent wave of LLM-era studies. Author manuscript, so pagination differs from the proceedings version.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'lister-2004-reading-tracing',
@@ -275,7 +414,13 @@ export const resources = [
     topics: ['pedagogy', 'loops', 'conditionals'],
     use: 'Establishes that many students who can write code cannot reliably trace it, and that tracing ability predicts later performance. Supports keeping value-tracing practice (the app\'s predict-style checkpoints) as first-class evidence rather than a warm-up.',
     limits: '2004, pre-Python-era instruments, multiple-choice tracing questions. The "fragile knowledge" explanation is interpretive.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'berry-kolling-2013-notional-machine',
@@ -290,7 +435,13 @@ export const resources = [
     topics: ['pedagogy', 'expressions', 'functions'],
     use: 'A concrete answer to "what should the learner believe happens when this line runs?" - an explicit, deliberately incomplete machine with objects, frames, and references. Use it to check whether Python Desk\'s execution model is stated anywhere as clearly.',
     limits: 'Small evaluation, BlueJ/Java context. The paper argues for a design; it does not prove learning gains.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'pelchen-lister-2019-explain-plain-english',
@@ -305,7 +456,13 @@ export const resources = [
     topics: ['pedagogy', 'functions', 'lists'],
     use: 'Shows what novices actually write when asked to explain a small program in words, and which vocabulary separates stronger from weaker answers. Directly useful for writing and marking the app\'s "explain in your own words" items, and for deciding which words a model answer may reasonably require.',
     limits: 'Small corpus from one cohort; word frequency is descriptive, not a rubric. Do not turn its word lists into a required-answer key.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'keuning-2018-feedback-review',
@@ -320,7 +477,13 @@ export const resources = [
     topics: ['pedagogy', 'debugging'],
     use: 'The taxonomy of what automated feedback can say (compile error, test failure, hint, worked step, bug localisation) and what evidence exists that each helps. Use it before adding a new feedback mode to Practice, and to justify why a hint stops short of the answer.',
     limits: 'Covers systems up to 2017. Most included evaluations are small and short; the review says so.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'singh-2013-automated-feedback',
@@ -335,7 +498,13 @@ export const resources = [
     topics: ['debugging', 'pedagogy'],
     use: 'The clearest account of feedback that identifies the smallest edit separating a wrong attempt from a correct one, and why "your output is wrong" is weaker than "this condition should be <=". Relevant if Practice ever explains a near-miss rather than only grading it.',
     limits: 'Requires a reference solution and a specification; assumes small C-like programs. Not evaluated with beginners at scale.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'inquisitive-editor-2021',
@@ -350,7 +519,13 @@ export const resources = [
     topics: ['debugging', 'pedagogy', 'expressions'],
     use: 'Catalogues the specific wrong beliefs novices hold about program behaviour (that a variable updates retroactively, that a loop body runs once, that print changes a value) and tests a prompt that asks the learner to predict before revealing. The misconception list is directly usable as fixture material for Python Desk checks.',
     limits: 'Small study; the editor\'s prompting is the intervention, so gains may come from attention rather than the specific prompts.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'burkhardt-1997-mental-representations',
@@ -365,7 +540,13 @@ export const resources = [
     topics: ['pedagogy', 'functions', 'lists'],
     use: 'Applies a text-comprehension model to program reading: a reader builds a surface representation of the code and, separately, a situation model of what it does. Explains why a line-by-line reading can be locally correct and globally wrong, and why worked examples annotated with the goal of each step help.',
     limits: '1997, small samples, C++/Smalltalk-era object-oriented code. It proposes a model and tests it against experts and novices; it is not a study of Python instruction.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
 
   },
 
@@ -383,7 +564,13 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'The canonical account of notional machines and why they matter. Cite it when justifying an explicit execution model in the course; do not quote it without the published text.',
     limits: 'No local copy. Access through a library.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'qian-lehman-2017-misconceptions',
@@ -398,7 +585,13 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'The standard taxonomy of novice misconceptions by topic (variables, conditionals, loops, functions, arrays). Best used as a checklist when auditing which misconceptions the course never confronts.',
     limits: 'No local copy. Predates Python-centric curricula in part.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'how-people-learn-ii',
@@ -413,7 +606,11 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'The best single synthesis of learning science for course design: prior knowledge, transfer, motivation, and the limits of "learning styles". Cite chapters 2-3 and 6-7 when a design decision rests on how learning works.',
     limits: 'No local copy. Not specific to programming.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'personal-free',
+    redistribution: 'read-only'
   },
   {
     id: 'dunlosky-2013-learning-techniques',
@@ -428,7 +625,11 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'Rates practice testing and distributed practice highest and rereading lowest, with stated evidence standards. Supports the app\'s review scheduling and its refusal to treat re-reading as evidence.',
     limits: 'No local copy. Ratings are judgements by the authors, not effect sizes.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only'
   },
   {
     id: 'sorva-2013-visualization-review',
@@ -443,7 +644,13 @@ export const resources = [
     topics: ['visualization', 'pedagogy'],
     use: 'The reference review of program visualisation systems and their pedagogical assumptions. Read before designing a new execution view; it names the design dimensions (granularity, automatic vs requested steps, what state is shown).',
     limits: 'No local copy. Systems reviewed predate current browser tooling.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['tooling'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'composing-programs-3e',
@@ -458,7 +665,13 @@ export const resources = [
     topics: ['functions', 'algorithms', 'pedagogy'],
     use: 'Strong treatment of higher-order functions, environments, recursion, interpreters, and object-oriented design - the abstraction ladder above Python Desk\'s current ceiling. Consult online when designing a step from functions to closures or from loops to recursion.',
     limits: 'No local copy and no established reuse terms. Do not copy text or code into the project.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'programming',
+    secondaryDomains: ['algorithms', 'pedagogy'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'python-tutor',
@@ -473,7 +686,13 @@ export const resources = [
     topics: ['visualization', 'expressions', 'debugging'],
     use: 'The best-known visual model of Python state: frames, heap objects, references, and arrows. Use the live tool to check what a correct picture of a given snippet looks like before drawing one.',
     limits: 'No local copy. Do not assume its memory diagram is literally Python\'s model (it simplifies).',
-    review: 'not read'
+    review: 'not read',
+    domain: 'tooling',
+    secondaryDomains: ['programming', 'pedagogy'],
+    level: 'reference',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
 
   // -------------------------------------------- systems, performance, infrastructure
@@ -484,13 +703,18 @@ export const resources = [
     year: 2024,
     kind: 'textbook source (LaTeX) and rendered PDF',
     url: 'https://pdos.csail.mit.edu/6.1810/2023/xv6/book-riscv-rev3.pdf',
-    acquired: { from: 'https://github.com/mit-pdos/xv6-riscv-book', ref: 'riscv', commit: 'fa3b46bc4386fcd2c2a042f3dc850c497948b6d6', at: '2026-11-30' },
+    acquired: { from: 'https://github.com/mit-pdos/xv6-riscv-book', ref: 'riscv', commit: 'fa3b46bc4386fcd2c2a042f3dc850c497948b6d6', at: '2026-11-30', include: ['LICENSE', 'README.md', 'Makefile', '_quarto.yml', '*.tex', 'book.bib', 'fig'] },
     license: { id: 'MIT', name: 'MIT License', url: 'https://github.com/mit-pdos/xv6-riscv-book/blob/riscv/LICENSE', evidence: 'LICENSE in the repository grants the MIT permission text for the book sources; book.pdf is the rendered form of those sources.' },
     paths: ['xv6-riscv-book'],
     topics: ['operating-systems', 'systems', 'memory', 'concurrency', 'architecture'],
     use: 'The clearest complete explanation of a small kernel: page tables, traps, context switches, locking, file systems, and the system-call boundary, each tied to a few hundred lines of C. Read a chapter beside the corresponding xv6 source file when a lesson needs to say what the machine actually does.',
     limits: 'RISC-V, not x86-64 or Python. Assumes C and some assembly. The book describes one deliberately simple design; it is not a survey of production kernels.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'xv6-riscv',
@@ -499,13 +723,19 @@ export const resources = [
     year: 2024,
     kind: 'operating-system source code',
     url: 'https://github.com/mit-pdos/xv6-riscv',
-    acquired: { from: 'https://github.com/mit-pdos/xv6-riscv', ref: 'riscv', commit: 'fa2ddcb7ca87a77af579380a6eafd5aff163b44f', at: '2026-11-30' },
+    acquired: { from: 'https://github.com/mit-pdos/xv6-riscv', ref: 'riscv', commit: 'fa2ddcb7ca87a77af579380a6eafd5aff163b44f', at: '2026-11-30', include: ['kernel', 'user', 'mkfs', 'Makefile', 'README', 'LICENSE', 'test-xv6.py'] },
     license: { id: 'MIT', name: 'MIT License', url: 'https://github.com/mit-pdos/xv6-riscv/blob/riscv/LICENSE', evidence: 'LICENSE in the repository.' },
     paths: ['xv6-riscv'],
     topics: ['operating-systems', 'systems', 'memory', 'concurrency', 'c'],
     use: 'The executable companion to the xv6 book. kernel/ contains proc.c, vm.c, trap.c, syscall.c, and the file-system code; user/ shows the system-call interface from the other side. Use it to check the exact order of operations rather than paraphrasing from memory.',
     limits: 'Reading copy only: do not build or run it here. The tree is small and pedagogical, not hardened. Build files and the test driver are included but untested in this workspace.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'mit-6.004',
@@ -514,13 +744,19 @@ export const resources = [
     year: 2017,
     kind: 'course materials: pages, problem sets, lecture slides, figures',
     url: 'https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/',
-    acquired: { from: 'https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/6.004-spring-2017.zip', at: '2026-11-30' },
+    acquired: { from: 'https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/6.004-spring-2017.zip', at: '2026-11-30', zipKeep: ['pages/', 'static_resources/', 'data.json', 'content_map.json'], prune: ['pages/data.json', 'static_resources/data.json'] },
     license: { id: 'CC-BY-NC-SA-4.0', name: 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', evidence: 'Licence statement on the OCW course page. Static video/image scaffolding was pruned; the retained PDFs and pages come from the same archive.' },
     paths: ['mit-6.004/pages', 'mit-6.004/static_resources', 'mit-6.004/data.json', 'mit-6.004/content_map.json'],
     topics: ['architecture', 'systems', 'maths'],
     use: 'The digital-systems ladder below software: CMOS gates, combinational and sequential logic, finite-state machines, instruction sets, pipelining, and caches. Use the problem sets and slide figures when explaining why an operation costs a cycle or why a cache changes a measured time.',
     limits: 'Hardware-first and mathematically demanding. 2017 edition. Video was not retained, so slide PDFs carry the argument without the lecturer. NonCommercial and ShareAlike terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'mit-6.033',
@@ -529,13 +765,19 @@ export const resources = [
     year: 2018,
     kind: 'course materials: notes, papers, design exercises',
     url: 'https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/',
-    acquired: { from: 'https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/6.033-spring-2018.zip', at: '2026-11-30' },
+    acquired: { from: 'https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/6.033-spring-2018.zip', at: '2026-11-30', zipKeep: ['pages/', 'resources/', 'static_resources/', 'data.json', 'content_map.json'], prune: ['pages/data.json', 'static_resources/data.json'] },
     license: { id: 'CC-BY-NC-SA-4.0', name: 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', evidence: 'Licence statement on the OCW course page. Static video scaffolding was pruned; retained pages, resources, and readings come from the same archive.' },
     paths: ['mit-6.033/pages', 'mit-6.033/resources', 'mit-6.033/static_resources', 'mit-6.033/data.json', 'mit-6.033/content_map.json'],
     topics: ['systems', 'operating-systems', 'distributed-systems', 'networking', 'security'],
     use: 'Systems engineering as the study of names, layers, and failure: virtual memory, threads, network protocols, replication, and fault tolerance, each anchored in a primary paper. The design exercises are models for questions that ask a learner to choose a mechanism and defend the choice.',
     limits: 'Reading list is broad and assumes operating-systems background. Papers are course copies, not a substitute for the publishers\' versions. NonCommercial and ShareAlike terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['cryptography'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c', 'cpp']
   },
   {
     id: 'mit-6.172',
@@ -544,13 +786,19 @@ export const resources = [
     year: 2018,
     kind: 'course materials: lecture slides, assignments, code, papers',
     url: 'https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/',
-    acquired: { from: 'https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/6.172-fall-2018.zip', at: '2026-11-30' },
+    acquired: { from: 'https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/6.172-fall-2018.zip', at: '2026-11-30', zipKeep: ['pages/', 'resources/', 'static_resources/', 'data.json', 'content_map.json'], prune: ['pages/data.json', 'static_resources/data.json'] },
     license: { id: 'CC-BY-NC-SA-4.0', name: 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', evidence: 'Licence statement on the OCW course page. Video scaffolding was pruned; retained slide and assignment PDFs plus code archives come from the same archive.' },
     paths: ['mit-6.172/pages', 'mit-6.172/resources', 'mit-6.172/static_resources', 'mit-6.172/data.json', 'mit-6.172/content_map.json'],
     topics: ['performance', 'systems', 'concurrency', 'architecture', 'c'],
     use: 'The discipline behind measured optimisation: caches and locality, bit hacks, profiling, vectorisation, parallel loops, locks, and work-stealing. Use its assignment structure when a lesson claims a speed-up; it insists on measurement and states the machine assumptions.',
     limits: 'C/C++ and specific hardware. Slides assume the course\'s own infrastructure. Do not treat a speed-up figure as portable. NonCommercial and ShareAlike terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['programming', 'algorithms'],
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c', 'cpp']
   },
   {
     id: 'mit-6.1810',
@@ -565,7 +813,12 @@ export const resources = [
     topics: ['operating-systems', 'systems', 'memory', 'concurrency', 'networking', 'c'],
     use: 'The lab sequence is the practical half of the xv6 book: system calls, page tables, traps, copy-on-write fork, threads, networking, locks, file systems, and mmap. Each lab states a goal, a starting point, and tests. Read a lab before designing any exercise that asks a learner to modify a real system.',
     limits: 'A course site, not a book. Some links point to papers or tools not copied. Lab work needs a Unix-like machine, a RISC-V toolchain, and QEMU; this workspace cannot run it.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'linux-kernel-docs',
@@ -580,7 +833,12 @@ export const resources = [
     topics: ['linux', 'kernel', 'systems', 'memory', 'concurrency', 'performance'],
     use: 'The authoritative description of kernel interfaces: memory management, locking, RCU, tracing, BPF, scheduler, and driver APIs. Start at Documentation/core-api, admin-guide, and trace/ when a systems lesson needs the real contract rather than a blog summary.',
     limits: 'Documentation describes an evolving kernel and sometimes lags the code. It is reference material, not a tutorial. The source tree itself was not acquired, only Documentation.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'bpftrace',
@@ -595,7 +853,13 @@ export const resources = [
     topics: ['linux', 'kernel', 'performance', 'systems', 'tooling'],
     use: 'Shows how a high-level probe becomes a kernel program: probe syntax, maps, histograms, and the tools/ directory of ready-made one-liners. Use docs/ for the language reference and tools/ for examples of asking a precise question of a running system.',
     limits: 'Requires a Linux kernel with BPF and privileges; nothing here was executed. The source is large and C++-heavy. Some tools assume kernel features newer or older than the reader\'s machine.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'flamegraph',
@@ -610,7 +874,13 @@ export const resources = [
     topics: ['performance', 'visualization', 'systems', 'tooling'],
     use: 'The reference implementation of the flame graph and its stack-collapse converters. Read flamegraph.pl for the layout algorithm and stackcollapse-*.pl for what a profiler\'s raw output looks like before aggregation. Useful when explaining why an average hides a tail.',
     limits: 'Perl scripts, not a library. Mixed licences prohibit treating the repository as one licensed work. The visualisation is only as good as the sampled stacks.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c', 'cpp']
   },
   {
     id: 'perf-tools',
@@ -625,7 +895,13 @@ export const resources = [
     topics: ['linux', 'performance', 'systems', 'tooling'],
     use: 'Small, readable tools that answer one question each: execsnoop, opensnoop, iosnoop, iolatency, funccount. Read them as worked examples of ftrace/perf syntax and of choosing the cheapest probe that answers the question.',
     limits: 'Explicitly unsupported and in-development. The bin/ directory is a set of symbolic links that Windows extraction does not recreate, so invoke the real scripts from the topic directories. Many tools need root and a matching kernel.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'lkmpg',
@@ -640,7 +916,13 @@ export const resources = [
     topics: ['linux', 'kernel', 'systems', 'c'],
     use: 'A short, practical path from a hello-world module to character devices, /proc, ioctls, and interrupts. Use examples/ to see the smallest compiling unit for a kernel interface, and the prose to check what runs in process context versus interrupt context.',
     limits: 'Teaching modules, not production patterns. Kernel APIs change; examples may need adjustment for a given kernel. Do not build or insert modules on the host. OSL-3.0 is copyleft with patent terms; read before reuse.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'perfbook',
@@ -649,13 +931,19 @@ export const resources = [
     year: 2026,
     kind: 'book source (LaTeX) and code samples',
     url: 'https://www.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html',
-    acquired: { from: 'https://github.com/paulmckrcu/perfbook', ref: 'master', commit: '66ab976df79e8d335306433cfc85956973b1a9ae', at: '2026-11-30' },
+    acquired: { from: 'https://github.com/paulmckrcu/perfbook', ref: 'master', commit: '66ab976df79e8d335306433cfc85956973b1a9ae', at: '2026-11-30', include: ['.'], prune: ['cartoons'], pruneExtensions: ['.eps', '.png', '.jpg', '.jpeg', '.pdf', '.out', '.xz', '.bz2', '.gz'] },
     license: { id: 'GPL-2.0', name: 'GNU General Public License version 2 (some code derived from the Linux kernel is GPL-2.0-only)', url: 'https://github.com/paulmckrcu/perfbook/blob/master/COPYING', evidence: 'COPYING is the GPL-2.0 text and notes that some embedded code derives from the Linux kernel and may be subject to the version-2-only clause.' },
     paths: ['perfbook'],
     topics: ['concurrency', 'performance', 'systems', 'linux', 'memory'],
     use: 'The deepest free treatment of low-level concurrency: ordering, barriers, RCU, locking, and validation, with runnable code and measurements. Use it when a claim about races or memory ordering needs a precise mechanism rather than a slogan.',
     limits: 'Assumes C, hardware memory models, and Linux familiarity. Figures were pruned at acquisition to keep the copy textual, so the PDF build is not reproducible from this copy. GPL terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['algorithms'],
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c', 'cpp']
   },
   {
     id: 'linux-insides',
@@ -670,7 +958,12 @@ export const resources = [
     topics: ['linux', 'kernel', 'systems', 'memory', 'architecture'],
     use: 'A guided walk through boot, interrupt handling, system calls, memory management, and data structures, with source excerpts and addresses. Useful for the step between "the kernel does it" and the actual sequence of instructions.',
     limits: 'Tracks older kernel versions in places; verify an address or function name against the acquired v6.12 documentation before relying on it. Not a substitute for the source. NonCommercial and ShareAlike terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'aosabook',
@@ -679,13 +972,19 @@ export const resources = [
     year: 2014,
     kind: 'book source (LaTeX) and rendered PDFs',
     url: 'https://aosabook.org/en/',
-    acquired: { from: 'https://github.com/aosabook/aosabook', ref: 'main', commit: '12308deff812eb3a4fa4e210ae5496e154961311', at: '2026-11-30' },
+    acquired: { from: 'https://github.com/aosabook/aosabook', ref: 'main', commit: '12308deff812eb3a4fa4e210ae5496e154961311', at: '2026-11-30', include: ['src', 'LICENSE.md', 'README.md'], pruneExtensions: ['.png', '.jpg', '.jpeg', '.eps', '.pdf', '.svg', '.gif'] },
     license: { id: 'CC-BY-3.0', name: 'Creative Commons Attribution 3.0 Unported', url: 'https://creativecommons.org/licenses/by/3.0/', evidence: 'LICENSE.md at the repository root is the CC BY 3.0 legal code.' },
     paths: ['aosabook'],
     topics: ['architecture', 'systems', 'tooling', 'pedagogy'],
     use: 'Case studies of real designs (Git, Redis, nginx, SQLite, LLVM, and others) written by people who built them, plus the 500 Lines projects that show a complete small system. Use a chapter when a lesson needs a concrete example of a design trade-off rather than an abstract principle.',
     limits: 'Chapters vary in depth and age. Large image and binary assets were pruned; the LaTeX sources, PDFs, and prose remain. The 500 Lines code is illustrative and was not run.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['programming', 'tooling'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python', 'c', 'cpp']
   },
   {
     id: 'google-sre-book',
@@ -700,7 +999,12 @@ export const resources = [
     topics: ['distributed-systems', 'systems', 'performance', 'tooling'],
     use: 'The standard vocabulary for operating a service: SLOs, error budgets, toil, monitoring, release engineering, and postmortems. Use it when a lesson moves from "the program is correct" to "the system stays correct under load and failure".',
     limits: 'Web edition of a 2017 book; some tooling examples are dated. NoDerivatives: quote with attribution, do not adapt. Chapters assume a large organisation.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['tooling'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'quote-verbatim'
   },
   {
     id: 'google-sre-workbook',
@@ -715,7 +1019,12 @@ export const resources = [
     topics: ['distributed-systems', 'systems', 'performance', 'tooling'],
     use: 'The practical companion: worked examples of SLOs, alerting, canarying, configuration, and incident response. Better than the first book when the question is "what would this look like in a small system?"',
     limits: 'Still assumes a service with real traffic and an on-call rotation. NoDerivatives terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['tooling'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'quote-verbatim'
   },
   {
     id: 'software-engineering-at-google',
@@ -730,7 +1039,13 @@ export const resources = [
     topics: ['architecture', 'tooling', 'pedagogy', 'systems'],
     use: 'The long-lived-code perspective: sustainability, testing, code review, deprecation, and knowledge sharing. Use it when a lesson claims a practice is "good" without saying what time horizon or team size makes it good.',
     limits: 'Written for Google-scale engineering; several practices do not transfer to a solo learner or a small codebase. NoDerivatives: quote with attribution, do not adapt.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['tooling', 'systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['python', 'cpp']
   },
   {
     id: 'thinkos',
@@ -745,7 +1060,13 @@ export const resources = [
     topics: ['operating-systems', 'systems', 'memory', 'concurrency', 'c'],
     use: 'A short, readable bridge from programming to operating systems: processes, virtual memory, files, and concurrency, with C examples. The right first systems text for a reader who programs but has never seen a page table.',
     limits: 'Brief and Unix-flavoured; not a kernel-implementation text. C examples assume pointers. NonCommercial terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'little-book-of-semaphores',
@@ -760,7 +1081,13 @@ export const resources = [
     topics: ['concurrency', 'systems', 'operating-systems'],
     use: 'Classic synchronisation problems (producer-consumer, readers-writers, dining philosophers, barrier) with puzzle-style hints and solutions. Use it to check that a concurrency explanation names the invariant and the failure, not just the primitive.',
     limits: 'Semaphores and threads, not Python\'s asyncio or multiprocessing specifics. Solutions are pedagogical; some assume strong memory ordering. ShareAlike and NonCommercial terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['algorithms'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c', 'python']
   },
   {
     id: 'modern-c',
@@ -775,7 +1102,13 @@ export const resources = [
     topics: ['c', 'systems', 'memory'],
     use: 'A careful, modern treatment of C: the memory model, pointer provenance, arrays, integer semantics, and the preprocessor, written for readers who need to know what is undefined rather than what happens to compile. Use it when a systems example depends on C behaviour.',
     limits: 'The acquired HAL PDF identifies itself as the October 15, 2024 C23 edition. Check the author page for errata and the selected compiler or kernel dialect before using C23-only features. NoDerivatives on the book prose.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['systems'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['c']
   },
   {
     id: 'beej-c',
@@ -790,7 +1123,13 @@ export const resources = [
     topics: ['c', 'functions', 'memory', 'systems', 'tooling'],
     use: 'First C bridge: read chapters 4–9 for parameter values, pointers, arrays, string termination, structs and stream I/O, then chapter 17 for header and translation-unit boundaries. Use shared fixtures from the Python stream-report project to compare behaviour.',
     limits: 'The book is a tutorial. Arrays and pointers are distinct C types. EOF is returned as a status sentinel outside the unsigned character range. Verify language claims against a suitable C reference and distinguish end of input from a read error. The PDF URL rolls forward, so consult the edition and digest in provenance.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'programming',
+    secondaryDomains: ['systems'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['c']
   },
   {
     id: 'dive-into-systems',
@@ -805,7 +1144,13 @@ export const resources = [
     topics: ['c', 'architecture', 'memory', 'systems', 'operating-systems'],
     use: 'Chapters 1–2 supply a Python-to-C explanation and exercises. Chapter 5 connects logic to an instruction cycle, chapter 11 covers memory hierarchy, and chapter 13 asks readers to predict a process tree.',
     limits: 'Use online alongside the existing references. The assembly coverage is x86 and ARM, so use the RISC-V specification and xv6 book for their calling convention and traps. The book’s prose carries NoDerivatives terms.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'systems',
+    secondaryDomains: ['programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['c']
   },
   {
     id: 'nand2tetris',
@@ -820,7 +1165,13 @@ export const resources = [
     topics: ['architecture', 'maths', 'systems'],
     use: 'Project 1 gives truth-table checks while deriving gates from NAND. Use it as an optional rehearsal before registers and instructions.',
     limits: 'Hack is a teaching architecture. Use the RISC-V manual for exact rules in xv6. Link projects and honour the authors’ request about public solutions.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'ostep',
@@ -835,7 +1186,12 @@ export const resources = [
     topics: ['operating-systems', 'memory', 'concurrency', 'systems'],
     use: 'Match Processes, Address Spaces, and Files and Directories with concrete traces before following one mechanism in xv6. The Contents also offers broader scheduling, synchronisation, and persistence reading.',
     limits: 'Use publisher-hosted chapter links. Separate code and exercise repositories have their own terms. The book gives a broader model while xv6 supplies one concrete implementation.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    level: 'undergrad',
+    access: 'personal-free',
+    redistribution: 'read-only',
+    courseLinks: ['c']
   },
   {
     id: 'bgnet',
@@ -850,7 +1206,13 @@ export const resources = [
     topics: ['networking', 'systems', 'c'],
     use: 'The practical socket guide: addresses, getaddrinfo, connect/accept, send/recv, and the failure modes of partial reads and writes. Use it when a lesson needs the actual sequence of system calls behind "the client talks to the server".',
     limits: 'C and POSIX sockets. NoDerivatives on the prose; the code examples are public domain. Some platform notes are dated.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['c']
   },
   {
     id: 'riscv-isa-manual',
@@ -865,7 +1227,12 @@ export const resources = [
     topics: ['architecture', 'systems', 'operating-systems'],
     use: 'The normative definition behind xv6: instruction encodings, privilege levels, CSRs, traps, and virtual-memory rules. Check it when a statement about what an instruction or trap does must be exact.',
     limits: 'A specification, not a tutorial; it is dense and changes as extensions are ratified. The acquired snapshot is a working draft, not a tagged release. Building the PDFs requires Asciidoctor and was not attempted.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'progit',
@@ -880,7 +1247,12 @@ export const resources = [
     topics: ['git', 'tooling', 'systems'],
     use: 'The reference for Git\'s object model and commands: commits, trees, blobs, refs, the index, merging, rebasing, and the server protocols. Use chapter 10 (Git internals) when explaining what a repository actually stores.',
     limits: 'A user-and-maintainer book, not a complete implementation guide. Some hosting-provider details age quickly. ShareAlike and NonCommercial terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'rust-book',
@@ -895,7 +1267,12 @@ export const resources = [
     topics: ['rust', 'systems', 'memory', 'concurrency'],
     use: 'Ownership, borrowing, lifetimes, traits, and fearless concurrency explained from first principles. The best available contrast when explaining why Python\'s references and mutation rules differ from a language that makes aliasing explicit.',
     limits: 'A language tutorial, not a systems text. Listings are pedagogical and were not compiled. The online edition may be newer than this snapshot.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['systems'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'rustonomicon',
@@ -910,7 +1287,12 @@ export const resources = [
     topics: ['rust', 'systems', 'memory', 'concurrency'],
     use: 'What unsafe Rust actually promises: validity, aliasing, variance, drop order, and the memory model. Read it when a claim about references or lifetimes needs more precision than the introductory book gives.',
     limits: 'Advanced and incomplete in places; assumes the main book. Not a beginner resource. It documents a language, not a curriculum.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['systems'],
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'remixable'
   },
 
   // ------------------------------------ 2026-12-03 expansion: maths & statistics
@@ -927,7 +1309,12 @@ export const resources = [
     topics: ['maths', 'linear-algebra', 'visualization'],
     use: 'Primary textbook cited by all seven live Linear Algebra lessons (vectors, transformations, composition, determinants as signed area, inverses, eigenvalues, least squares). Use to verify geometric definitions, worked examples, and standard notation.',
     limits: 'Static PDF lacks the ~140 interactive browser demos hosted on the Georgia Tech web edition. GFDL copyleft terms apply to any reused prose.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'fcla-beezer',
@@ -942,7 +1329,12 @@ export const resources = [
     topics: ['maths', 'linear-algebra'],
     use: 'Proof-rigorous linear algebra reference complementing Interactive Linear Algebra: theorem statements, counterexamples, rank-nullity, orthogonality, change of basis, and diagonalisation for upcoming Linear Algebra expansions.',
     limits: 'Abstract and theorem-proof heavy; uses complex scalars in general theorems. Use to check mathematical precision, not as novice-facing prose.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'active-calculus-single',
@@ -957,7 +1349,13 @@ export const resources = [
     topics: ['maths', 'calculus', 'pedagogy'],
     use: 'Primary calculus text cited across Numerical Calculus lessons (average velocity, derivatives, tangent-line approximation, signed area, Fundamental Theorem, Euler\'s method). Its preview activities model prediction-before-formalisation.',
     limits: 'PreTeXt XML source; figures and source/images.zip pruned to keep the copy textual. Second edition numbering differs slightly from first-edition web anchors cited in older links.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    secondaryDomains: ['pedagogy'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'openstax-calculus',
@@ -972,7 +1370,12 @@ export const resources = [
     topics: ['maths', 'calculus'],
     use: 'Comprehensive standard calculus reference (cited in math-book-calculus.mjs for Newton\'s method) covering single-variable, numerical integration, series, and multivariable calculus for future Maths and Physics cross-links.',
     limits: 'CNXML source only; media/ directory excluded to keep the copy textual and compact. NonCommercial and ShareAlike terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'fncbook-py',
@@ -987,7 +1390,13 @@ export const resources = [
     topics: ['maths', 'calculus', 'linear-algebra', 'algorithms'],
     use: 'Clean reference Python algorithms corresponding to Driscoll & Braun\'s Fundamentals of Numerical Computation (finite differences, trapezoid/Simpson integration, Newton/secant rootfinding, QR/least squares, IVP solvers).',
     limits: 'Companion code only (uses NumPy/SciPy); the SIAM-copyrighted textbook prose is tracked separately as reference-only record driscoll-braun-fnc.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    secondaryDomains: ['algorithms', 'programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'scientific-python-lectures',
@@ -1002,7 +1411,13 @@ export const resources = [
     topics: ['maths', 'statistics', 'visualization', 'tooling', 'performance'],
     use: 'Fills the scientific-computing gap: array memory layout, floating-point caveats, numerical linear algebra, quadrature, optimisation, statistics, and profiling in the scientific Python stack.',
     limits: 'Assumes native NumPy/SciPy/Matplotlib rather than Python Desk\'s restricted stdlib-only Pyodide practice harness; images pruned.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['pure-math', 'statistics', 'tooling'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python', 'math']
   },
   {
     id: 'levin-discrete-math',
@@ -1017,7 +1432,13 @@ export const resources = [
     topics: ['maths', 'algorithms'],
     use: 'Primary textbook cited across Discrete Mathematics lessons (propositional logic, counting principles, binomial coefficients, induction, recurrences, modular arithmetic, graph theory). Resolves the earlier gap where web pages could not be opened.',
     limits: 'PreTeXt XML source; treat under the stricter CC BY-NC-SA 4.0 terms when citing current repository text.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    secondaryDomains: ['algorithms'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'book-of-proof',
@@ -1032,7 +1453,12 @@ export const resources = [
     topics: ['maths'],
     use: 'Clear, accessible treatment of sets, logic, counting, direct proof, contrapositive, contradiction, induction, relations, and functions. Complements MIT 6.042J when explaining why a proof technique works.',
     limits: 'NoDerivatives and NonCommercial: quote verbatim with attribution, never paraphrase into course prose.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['math']
   },
   {
     id: 'think-stats-3e',
@@ -1047,7 +1473,13 @@ export const resources = [
     topics: ['statistics', 'maths', 'performance', 'distributed-systems'],
     use: 'Directly supports the next planned Maths block (math-measurement-spread) and Stage 5 performance measurement: distributions, PMFs/CDFs, medians, percentiles, IQR, heavy tails, resampling, and pitfalls of relying on means.',
     limits: 'Data archives and figures excluded to keep the snapshot textual; notebooks assume pandas/NumPy/empiricaldist rather than Python Desk\'s stdlib harness.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'statistics',
+    secondaryDomains: ['programming'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python', 'math']
   },
   {
     id: 'openintro-ims',
@@ -1062,7 +1494,13 @@ export const resources = [
     topics: ['statistics', 'maths', 'performance'],
     use: 'Modern simulation-based statistics reference: exploring numerical data (skewness, robust median/IQR vs mean/SD, outliers), experimental design, randomization, bootstrapping, and regression residuals.',
     limits: 'Code blocks use R/tidyverse; rendered figures and _freeze/ artifacts were excluded. Do not reuse OpenIntro trademarked branding.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'statistics',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'openstax-statistics-2e',
@@ -1077,7 +1515,13 @@ export const resources = [
     topics: ['statistics', 'maths'],
     use: 'Standard definitions and worked examples for descriptive statistics (quartiles, box plots, skewness, variance), probability distributions, sampling variability, and confidence intervals.',
     limits: 'CNXML source only; media/ directory excluded. NonCommercial and ShareAlike terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'statistics',
+    secondaryDomains: ['pure-math'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
 
   // ----------------------------------------- 2026-12-03 expansion: physics
@@ -1094,7 +1538,12 @@ export const resources = [
     topics: ['physics'],
     use: 'Primary textbook cited across all ten live Physics chapters (kinematics, forces, momentum/energy conservation, torque/equilibrium, waves, electrostatics, DC circuits, magnetism, Faraday/Lenz induction).',
     limits: 'Algebra-based; media/ excluded to keep the copy compact and greppable. Use University Physics or MIT 8.01/8.02/8.03 when calculus derivations are needed.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'physics',
+    level: 'intro',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['physics']
   },
   {
     id: 'openstax-university-physics',
@@ -1109,7 +1558,13 @@ export const resources = [
     topics: ['physics', 'maths'],
     use: 'Calculus-based physics authority for cross-course links between Physics and Numerical Calculus/Linear Algebra: vector cross products, line/flux integrals, wave PDE, Gauss/Ampère/Faraday laws, and optics.',
     limits: 'CNXML source only; media/ excluded. NonCommercial and ShareAlike terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'physics',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['physics', 'math']
   },
   {
     id: 'mit-8.01sc',
@@ -1124,7 +1579,13 @@ export const resources = [
     topics: ['physics', 'maths'],
     use: 'Directly cited in physics-forces.mjs, physics-equilibrium.mjs, and physics-conservation.mjs (Dourmashkin worked free-body diagrams, impulse-momentum, torque and static equilibrium).',
     limits: 'Media, captions, image scaffolding, per-file resources/ Hugo wrappers, empty OCW data.json placeholders, and the redundant 65 MB combined-TOC PDF (superseded by the 32 individual chapter PDFs inside static_resources/) were pruned; retained course pages and PDF notes remain searchable locally.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'physics',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['physics']
   },
   {
     id: 'mit-8.02t',
@@ -1139,7 +1600,13 @@ export const resources = [
     topics: ['physics', 'visualization'],
     use: 'Directly cited in physics-study.mjs and physics-induction.mjs (Chapters on electric fields, circuits, magnetic force, Faraday\'s law, and electromagnetic waves) from MIT\'s Technology-Enabled Active Learning (TEAL) course.',
     limits: '2005 TEAL archive; video/applet/image/Office binaries, resources/ Hugo wrappers, and empty OCW data.json placeholders pruned, retaining HTML pages and 117 course-note/problem-set PDFs.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'physics',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['physics']
   },
   {
     id: 'mit-8.03sc',
@@ -1154,7 +1621,13 @@ export const resources = [
     topics: ['physics', 'maths'],
     use: 'Directly cited in physics-wave-motion.mjs and physics-wave-interference.mjs for travelling waves, boundary reflection, normal modes, standing waves, interference, and diffraction.',
     limits: 'Video, caption, image assets, per-file resources/ Hugo wrappers, and empty OCW data.json placeholders pruned; lecture-note PDFs and problem-set pages retained.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'physics',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['physics']
   },
 
   // ----------------------------------- 2026-12-03 expansion: Python, C++ & CS core
@@ -1171,7 +1644,12 @@ export const resources = [
     topics: ['expressions', 'conditionals', 'loops', 'functions', 'lists', 'debugging'],
     use: 'Directly cited in python-textbook-data.mjs. Provides beginner-calibrated wording, checkpoints, and small exercises across Python fundamentals, strings, dictionaries, files, and recursion.',
     limits: 'CNXML source only; media/ excluded. NonCommercial and ShareAlike terms apply.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    level: 'intro',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'sicp-2e',
@@ -1186,7 +1664,13 @@ export const resources = [
     topics: ['functions', 'algorithms', 'pedagogy'],
     use: 'Cited in research/python-desk-scholarly-synthesis-2026-12-01.md. Canonical treatment of substitution vs environment models of evaluation, recursive vs iterative processes, higher-order abstraction, streams, and metacircular interpreters.',
     limits: 'Written in Scheme; figures pruned. Use for conceptual models and exercise design rather than beginner Python syntax.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['algorithms', 'pedagogy'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'cpp-core-guidelines',
@@ -1201,7 +1685,13 @@ export const resources = [
     topics: ['cpp', 'memory', 'systems', 'debugging'],
     use: 'Fills the missing C++ reference gap for the 30 live C++ lesson blocks: authoritative rationale for value vs const-reference parameters (F.15-F.21), bounds safety, RAII, std::vector/std::map idioms, and avoiding undefined behaviour.',
     limits: 'Personal/internal reference copy only: read and cite rule IDs (e.g. F.16, ES.20); do not copy prose into redistributed course files. Covers modern C++20/23 beyond the intro subset.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'programming',
+    secondaryDomains: ['systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['cpp']
   },
 
   // ------------------- 2026-12-03 expansion: shell, networking, distributed, compilers, kernel
@@ -1218,7 +1708,12 @@ export const resources = [
     topics: ['shell', 'linux', 'tooling', 'pedagogy'],
     use: 'Directly supports the planned Shell & Git roadmap area (currently ready on all prerequisites): filesystem navigation, pipes and filters, redirection, loops, shell scripts, and finding files, with formative challenges and misconception notes.',
     limits: 'Assumes an interactive Bash terminal; Python Desk has no shell sandbox yet, so exercises must be adapted to recorded-output predictions or a future sandboxed shell.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems', 'pedagogy'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'computer-networks-systems-approach',
@@ -1233,7 +1728,12 @@ export const resources = [
     topics: ['networking', 'distributed-systems', 'systems'],
     use: 'Closes the missing networking-protocols textbook gap alongside Beej\'s sockets guide: framing, packet switching, IP routing, TCP reliability/congestion control, RPC, TLS, and HTTP/DNS mechanisms.',
     limits: 'Images and slide decks pruned to keep the snapshot compact and greppable. README notes the maintainers prefer discussing full derivative books/translations.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'kleppmann-distributed-systems',
@@ -1248,7 +1748,12 @@ export const resources = [
     topics: ['distributed-systems', 'networking', 'concurrency', 'systems'],
     use: 'Closes the open distributed-systems gap for Stage 7: two generals, RPC/idempotence, physical vs logical clocks (Lamport, vector clocks), broadcast ordering, replication, Raft/Paxos consensus, and eventual consistency.',
     limits: 'Eight-lecture undergraduate syllabus; concise compared to full textbooks such as DDIA. Solutions are restricted to Cambridge supervisors.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['algorithms'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'crafting-interpreters',
@@ -1263,7 +1768,13 @@ export const resources = [
     topics: ['compilers', 'c', 'memory', 'algorithms', 'systems'],
     use: 'Closes the compiler/interpreter textbook gap: scanning, recursive-descent parsing, ASTs, lexical scope, closures, bytecode VMs, hash tables, and mark-sweep garbage collection in readable C.',
     limits: 'NoDerivatives on book prose: quote with attribution, do not adapt text. C code is MIT; do not execute or build inside library/sources/.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['programming', 'algorithms'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['c']
   },
   {
     id: 'essentials-of-compilation',
@@ -1278,7 +1789,13 @@ export const resources = [
     topics: ['compilers', 'architecture', 'algorithms', 'systems'],
     use: 'Incremental nanopass compilation from a Python subset to assembly: AST passes, instruction selection, liveness analysis, graph-coloring register allocation, tuples/GC, and calling conventions.',
     limits: 'Targets x86-64 rather than RISC-V; NoDerivatives and NonCommercial terms apply to the prose. Figures excluded to keep the copy compact.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    secondaryDomains: ['algorithms'],
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['python', 'c']
   },
   {
     id: 'bootlin-linux-kernel',
@@ -1293,7 +1810,12 @@ export const resources = [
     topics: ['linux', 'kernel', 'systems', 'concurrency', 'memory'],
     use: 'Explicitly recommended in systems-knowledge-map.md for Stage 6: kernel sources, modules, processes, sleeping/waitqueues, locking, memory/mmap, interrupts, DMA, and kernel debugging.',
     limits: 'Hardware labs target embedded boards (BeagleBone/BeaglePlay/i.MX93); diagrams pruned to keep text compact. Check embedded third-party notices if ever reusing figures.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'systems',
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
 
   // ---------------- 2026-12-03 expansion: pedagogy, assessment, PER & math-ed
@@ -1310,7 +1832,11 @@ export const resources = [
     topics: ['pedagogy', 'assessment'],
     use: 'Directly addresses the assessment-design and cognitive-load gaps: diagnostic multiple-choice questions where each distractor maps to a specific misconception, concept maps, working-memory limits, faded worked examples, and expertise-driven blind spots.',
     limits: 'Practitioner synthesis aimed at live workshops; check primary studies cited in its bibliography before treating a teaching guideline as established evidence.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'sentance-2019-primm',
@@ -1325,7 +1851,13 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'Already cited in python-textbook-data.mjs. Defines the Predict-Run-Investigate-Modify-Make progression evaluated across 13 schools (493 students aged 11-14) that underpins Python Desk\'s lesson blocks, trace tables, and Practice ladder.',
     limits: 'School-classroom quasi-experiment (K-12 UK context, teachers facilitating discussion); self-study software lacks peer talk unless prompts elicit written explanation.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'fincher-2020-notional-machines',
@@ -1340,7 +1872,13 @@ export const resources = [
     topics: ['pedagogy', 'visualization', 'expressions', 'memory'],
     use: 'Substantially addresses the Sorva notional-machine gap: synthesizes du Boulay and Sorva, distinguishes instructor notional machines from learner mental models, and catalogues concrete notional machines (memory boxes, reference arrows, call stacks, expression trees) with their explicit limits.',
     limits: 'Reference reading only; catalogues design forms rather than measuring comparative learning gains across them. Cover page uses custom font encoding in pdf-text.mjs; body text extracts cleanly.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'xie-2019-theory-of-instruction',
@@ -1355,7 +1893,13 @@ export const resources = [
     topics: ['pedagogy', 'assessment'],
     use: 'Sequences four distinct introductory programming skills: (1) reading semantics (tracing), (2) writing semantics (syntax, contrasting bad vs fixed code), (3) reading templates (reusable patterns), and (4) writing templates. Directly calibrates Python Desk\'s progression across Python, C++, and C.',
     limits: 'Explicitly scopes out open-ended debugging and inventing novel templates; small empirical validation.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'xie-2018-cs1-curriculum-archive',
@@ -1370,7 +1914,13 @@ export const resources = [
     topics: ['pedagogy', 'assessment', 'expressions', 'conditionals', 'loops', 'functions'],
     use: 'Concrete CC BY 4.0 examples of memory-table tracing tasks, syntax checks, template-reading items, and template-writing assessments (control/experimental curricula, post-test, and scoring rubric) matching the Xie et al. (2019) framework.',
     limits: 'Written for Python introductory sessions; adapt items to Python Desk\'s domain and conventions rather than copying wholesale.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'ericson-2022-parsons',
@@ -1385,7 +1935,13 @@ export const resources = [
     topics: ['pedagogy', 'assessment'],
     use: 'Comprehensive review of Parsons problems (including 2D indentation, distractor blocks, faded Parsons problems, and adaptive scaffolding) as an intermediate practice step between worked examples and blank-page coding.',
     limits: 'Reference reading only; shows efficiency gains (faster completion for equal learning) in several studies, while long-term transfer evidence remains uneven.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'izu-schulte-2019-comprehension',
@@ -1400,7 +1956,13 @@ export const resources = [
     topics: ['pedagogy', 'debugging', 'assessment'],
     use: 'Fills the program-comprehension gap beyond Burkhardt 1997 and Lister 2004: operationalises Schulte\'s 12-cell Block Model (atoms/blocks/relations/macrostructure × text surface/program execution/function) into concrete learning activities and trajectories.',
     limits: 'Reference reading only; taxonomic synthesis rather than controlled experiment. Repository cover sheet uses custom font encoding; body text extracts cleanly.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'margulieux-2020-subgoals',
@@ -1415,7 +1977,13 @@ export const resources = [
     topics: ['pedagogy', 'loops', 'conditionals', 'functions', 'lists'],
     use: 'Demonstrates subgoal-labeled worked examples across a full CS1 course: subgoal-group students were roughly half as likely to withdraw or finish with a failing exam average (≤70%: 25% vs 44%, p. 13), with largest gains among at-risk novices.',
     limits: 'Quasi-experimental design (non-random section self-selection) in Java CS1; average exam scores did not differ statistically even though failure/withdrawal dropped. Treat subgoal labels in Python Desk worked examples as a candidate trial.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'bijlsma-2021-student-testing',
@@ -1430,7 +1998,13 @@ export const resources = [
     topics: ['pedagogy', 'debugging', 'assessment'],
     use: 'Already cited in agent-forum/PEDAGOGY-EVIDENCE.md. Finds 79% of CS1-completing students believe they test systematically while actually producing narrow cases derived from imagined code rather than black-box specification boundaries.',
     limits: 'Exploratory study without formal testing instruction (surveys, 4 exercises, 11 interviews); identifies failure modes rather than testing an intervention.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'paas-2020-clt',
@@ -1445,7 +2019,11 @@ export const resources = [
     topics: ['pedagogy', 'visualization'],
     use: 'Concise synthesis by CLT founders organizing load-management methods across learning task, learner, and environment—highlighting split-attention (spatial/temporal integration), worked-example, and guidance-fading effects directly relevant to Python Desk\'s trace-beside-code layout.',
     limits: 'Reference reading only; 5-page broad psychological review citing Sweller et al. (2019) rather than computing-specific experiments.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only'
   },
   {
     id: 'mckenna-2018-mcq-vs-crq',
@@ -1460,7 +2038,11 @@ export const resources = [
     topics: ['assessment', 'pedagogy'],
     use: 'Directly addresses the assessment-design gap by comparing matched MCQs vs short constructed-response questions in CS: concludes well-designed MCQs excel for instant formative feedback, whereas number-right MCQ scoring overestimates performance for summative decisions.',
     limits: 'Single-institution study; reference reading only.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only'
   },
   {
     id: 'lee-2025-cs-distractors',
@@ -1475,7 +2057,12 @@ export const resources = [
     topics: ['assessment', 'pedagogy'],
     use: 'Addresses MCQ distractor plausibility in CS (Python, databases, ML): shows implausible distractors are easily dismissed and collapse diagnostic value, and formalises pairwise plausibility evaluation grounded in actual student misconceptions.',
     limits: 'Focused on DPO/LLM distractor generation pipelines; use its misconception-plausibility rubric rather than automating learner-facing quiz writing.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only'
   },
   {
     id: 'crouch-2004-demonstrations',
@@ -1490,7 +2077,13 @@ export const resources = [
     topics: ['physics', 'pedagogy'],
     use: 'Already cited in PEDAGOGY-EVIDENCE.md and FINDINGS.md #15. Table I shows passive observation yielded explanations no better than no demo (24% vs 22%, p=0.64), whereas Predict (77% outcome / 30% explanation) and Discuss (82% / 32%) significantly improved understanding.',
     limits: 'Introductory university mechanics demonstrations; tested on the same setups rather than far transfer.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['physics'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['physics']
   },
   {
     id: 'hake-1998-interactive-engagement',
@@ -1505,7 +2098,13 @@ export const resources = [
     topics: ['physics', 'pedagogy', 'assessment'],
     use: 'Landmark 62-course, 6,542-student survey showing 48 interactive-engagement courses achieved average normalized FCI/MD gain <g> = 0.48 ± 0.14 versus 0.23 ± 0.04 for 14 traditional courses (N=2,084), defining normalized gain as a clean pretest/posttest metric.',
     limits: 'Observational survey across heterogeneous classrooms, not a randomized trial; mechanics FCI/MD/MBT only.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['physics'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['physics']
   },
   {
     id: 'wittmann-1999-mechanical-waves',
@@ -1520,7 +2119,13 @@ export const resources = [
     topics: ['physics', 'pedagogy'],
     use: 'Directly supports physics-wave-motion.mjs and physics-wave-interference.mjs. Defines the "Particle Pulses Mental Model" in which students treat pulses as solid objects whose speed depends on how hard the hand flicks and whose peaks collide rather than superposing point-by-point.',
     limits: 'Introductory university PER study; pre-dates modern browser wave visualisations.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['physics'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['physics']
   },
   {
     id: 'tall-vinner-1981-concept-image',
@@ -1535,7 +2140,13 @@ export const resources = [
     topics: ['maths', 'calculus', 'pedagogy'],
     use: 'Foundational maths-education framework distinguishing a learner\'s evoked concept image (total cognitive structure of mental pictures, properties, and processes) from the formal concept definition, explaining cognitive conflict on limits, continuity, and edge-case functions.',
     limits: 'Reference reading only; focuses on limits and continuity, though widely applied across functions, vectors, and proofs.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'gick-holyoak-1983-analogical-transfer',
@@ -1550,7 +2161,11 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'Already cited in PEDAGOGY-EVIDENCE.md and FINDINGS.md #17. Shows that comparing two structurally analogous examples induces a transferable schema far more reliably than studying one example alone (Experiment 4: 45% vs 21% spontaneous transfer).',
     limits: 'Image-scanned 1983 PDF (5.6 MB) — pdf-text.mjs cannot extract searchable text without OCR, so inspect in a PDF viewer. Prose insight problems with immediate transfer.',
-    review: 'unreviewed'
+    review: 'unreviewed',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only'
   },
   {
     id: 'patall-2010-classroom-choice',
@@ -1565,7 +2180,11 @@ export const resources = [
     topics: ['pedagogy'],
     use: 'Already cited in research/constellation-hub-evidence.md. Crossover study showing students given bounded homework choice reported higher intrinsic motivation and perceived competence and scored higher on the unit test.',
     limits: 'High-school homework crossover design; does not establish the optimal number of options for self-paced software.',
-    review: 'inspected'
+    review: 'inspected',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only'
   },
 
   // ---------- 2026-12-03 expansion: software toolkits & alternate-language docs
@@ -1582,7 +2201,13 @@ export const resources = [
     topics: ['visualization', 'physics', 'maths', 'tooling'],
     use: 'Reference documentation for TypeScript multimodal STEM interactives: Parallel DOM (PDOM) interactive descriptions for screen readers, keyboard navigation patterns, and web-audio sonification patterns from PhET.',
     limits: 'Documentation snapshot only (compiled JS/sourcemaps and binary media pruned); full SceneryStack build requires TypeScript/bundling and is NOT an approved app dependency without a Forum spike.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['physics', 'pure-math'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['physics', 'math']
   },
   {
     id: 'ripes-riscv-sim',
@@ -1597,7 +2222,13 @@ export const resources = [
     topics: ['architecture', 'systems', 'visualization', 'tooling'],
     use: 'Reference for Stage 2 Architecture: 5-stage RISC-V pipeline visualisations, forwarding/stall hazard mechanics, cache-hierarchy simulation models, and ecall conventions.',
     limits: 'Native C++/Qt application (not a browser bundle); read docs/examples to inform Python Desk\'s Stage 2 interactive figures or a future standalone simulator lab.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'jsxgraph-docs',
@@ -1612,7 +2243,13 @@ export const resources = [
     topics: ['visualization', 'maths', 'tooling'],
     use: 'Primary candidate for draggable geometry, vectors, secants/tangents, and coordinate constructions in Maths lessons (outputs/python-tutor/AGENTS.md candidate #2). Verified MIT dual-licence removes LGPL bundling friction.',
     limits: 'Reference docs only; verify keyboard focus, aria announcements, and bundle size in a Forum spike before replacing any pure SVG figure.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['pure-math'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'katex-docs',
@@ -1627,7 +2264,13 @@ export const resources = [
     topics: ['maths', 'physics', 'visualization', 'tooling'],
     use: 'Reference for offline equation rendering (zero CDN, synchronous HTML+MathML output, strict CSP considerations for font-src/inline styles, and self-hosted WOFF2 fonts) if Maths or Physics outgrows Unicode notation.',
     limits: 'Docs only; check font-asset ZIP size (~300 KB WOFF2), start.mjs CSP compatibility (appPolicy currently omits font-src and style unsafe-inline), and MathML screen-reader output before adopting.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['pure-math', 'physics'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math', 'physics']
   },
   {
     id: 'typst-docs',
@@ -1642,7 +2285,12 @@ export const resources = [
     topics: ['tooling', 'maths', 'physics'],
     use: 'Build-time candidate for generating printable, offline reference sheets, formula cards, and study guides directly from canonical .mjs curriculum data without maintaining duplicate documents.',
     limits: 'Build-time authoring tool (Rust binary), not a browser runtime dependency.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['pure-math', 'physics'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'motion-canvas-docs',
@@ -1657,7 +2305,12 @@ export const resources = [
     topics: ['visualization', 'tooling', 'algorithms', 'maths'],
     use: 'TypeScript alternative to Manim for build-time stepped algorithm and matrix-transformation animations using generator-based timelines and Canvas/SVG primitives.',
     limits: 'Build-time animation studio; generated media still requires accessible text descriptions and stepped controls per DECISIONS.md.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['algorithms', 'pure-math'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'v86-docs',
@@ -1672,7 +2325,13 @@ export const resources = [
     topics: ['systems', 'operating-systems', 'shell', 'linux', 'tooling'],
     use: 'Reference for running a completely isolated, offline, snapshot-restorable minimal Linux guest inside a browser worker (Rust/WASM JIT) for future Stage 1a Shell or Stage 3 OS labs without exposing the learner\'s host OS.',
     limits: 'Docs only; shipping a Linux rootfs image adds tens of MB to the offline ZIP and requires a dedicated security/performance spike.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['c']
   },
   {
     id: 'hypothesis-docs',
@@ -1687,7 +2346,13 @@ export const resources = [
     topics: ['debugging', 'assessment', 'tooling'],
     use: 'Authoring-time tool reference for finding minimal discriminating counterexamples (shrinking) that separate a correct Practice reference solution from plausible student mistakes.',
     limits: 'Not present in the bundled Pyodide lockfile; best used at authoring/test time on the developer machine or CI, not inside learner runs.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['programming'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['python']
   },
   {
     id: 'z3-docs',
@@ -1702,7 +2367,13 @@ export const resources = [
     topics: ['maths', 'algorithms', 'assessment', 'tooling'],
     use: 'Reference for SMT solving (Boolean satisfiability, bit-vector arithmetic, loop-invariant verification, and checking equivalence of learner boolean/bitwise expressions). Available via npm z3-solver WASM or native Python bindings.',
     limits: 'Docs only; WASM build is large (~15-30 MB) and best suited for authoring-time verification unless a future logic/verification lab warrants bundling.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['pure-math', 'algorithms'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'brush-shell-docs',
@@ -1717,7 +2388,12 @@ export const resources = [
     topics: ['shell', 'rust', 'systems', 'tooling'],
     use: 'Reference for modern POSIX/Bash semantics in memory-safe Rust (with a 3,600-case Bash compatibility suite) when evaluating sandboxed shell execution vs recorded-output simulation for the planned Shell & Git course.',
     limits: 'Native Unix/macOS shell today (not yet a browser WASM drop-in); docs inform specification fidelity and future launcher-side or WASM spikes.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'tooling',
+    secondaryDomains: ['systems'],
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable'
   },
 
   // ----------------- 2026-12-03 expansion: reference-only & owner wishlist items
@@ -1734,7 +2410,13 @@ export const resources = [
     topics: ['maths', 'linear-algebra', 'statistics'],
     use: 'Best applied bridge from vectors and dot products to norms, QR factorisation, least squares, data fitting, and numerical applications. Consult online or via personal copy.',
     limits: 'No local copy due to publisher copyright. Do not redistribute.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    secondaryDomains: ['statistics'],
+    level: 'undergrad',
+    access: 'personal-free',
+    redistribution: 'read-only',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'driscoll-braun-fnc',
@@ -1749,7 +2431,13 @@ export const resources = [
     topics: ['maths', 'calculus', 'linear-algebra', 'algorithms'],
     use: 'Primary numerical-analysis text cited in math-book-calculus.mjs (finite differences, conditioning, rootfinding, Newton\'s method, numerical integration, IVP stability). Pair online chapters with local fncbook-py.',
     limits: 'Book prose not copied locally due to SIAM copyright.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pure-math',
+    secondaryDomains: ['algorithms'],
+    level: 'undergrad',
+    access: 'personal-free',
+    redistribution: 'read-only',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'rangkuti-2022-pulse',
@@ -1764,7 +2452,13 @@ export const resources = [
     topics: ['physics', 'pedagogy', 'visualization'],
     use: 'Already cited in PEDAGOGY-EVIDENCE.md. Interviews with 32 physics students showing graph-as-path confusion and the gap between drawing a later pulse and ranking particle speeds.',
     limits: 'No local copy (APS 403). Obtain via browser download on the owner\'s PC.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['physics'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['physics']
   },
   {
     id: 'podolefsky-2010-phet',
@@ -1779,7 +2473,13 @@ export const resources = [
     topics: ['physics', 'pedagogy', 'visualization'],
     use: 'Already cited in research/python-desk-architecture-commission.md. Examines how affordances and implicit scaffolding in PhET wave simulations guide productive learner exploration.',
     limits: 'No local copy (APS 403). Obtain via browser download on the owner\'s PC.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['physics'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['physics']
   },
   {
     id: 'haladyna-2002-item-writing',
@@ -1794,7 +2494,11 @@ export const resources = [
     topics: ['assessment', 'pedagogy'],
     use: 'The canonical 31-rule empirically reviewed taxonomy for writing multiple-choice stems, options, and plausible distractors (avoiding negative stems, "all/none of the above", length cues, and implausible fillers).',
     limits: 'No local copy. High-priority item in library/OWNER-WISHLIST.md.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only'
   },
   {
     id: 'hestenes-1992-fci',
@@ -1809,7 +2513,13 @@ export const resources = [
     topics: ['physics', 'assessment', 'pedagogy'],
     use: 'Canonical taxonomy of Newtonian mechanics misconceptions (impetus, motion implies force, larger object exerts larger force) that directly maps to physics-motion.mjs, physics-forces.mjs, and physics-conservation.mjs.',
     limits: 'No local copy. Keep inventory items confidential if obtained via PhysPort.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'physics',
+    secondaryDomains: ['pedagogy'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['physics']
   },
   {
     id: 'redish-2003-physics-suite',
@@ -1824,7 +2534,13 @@ export const resources = [
     topics: ['physics', 'pedagogy', 'assessment'],
     use: 'Best single book-length synthesis of Physics Education Research: cognitive resources model, framing, concept surveys, and "thinking problems" (estimation, ranking, representation translation) directly relevant to Python Desk\'s Physics course.',
     limits: 'No local copy. Included in library/OWNER-WISHLIST.md for human download from PhysPort.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pedagogy',
+    secondaryDomains: ['physics'],
+    level: 'reference',
+    access: 'personal-free',
+    redistribution: 'read-only',
+    courseLinks: ['physics']
   },
   {
     id: 'sfard-1991-reification',
@@ -1839,7 +2555,13 @@ export const resources = [
     topics: ['maths', 'pedagogy'],
     use: 'Explains why learners struggle when a computational process (computing a function, applying a matrix, summing rectangles) must be reified into an object (a function as value, a linear map, an integral function).',
     limits: 'No local copy. Listed in library/OWNER-WISHLIST.md.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'sierpinska-2000-linear-algebra',
@@ -1854,7 +2576,13 @@ export const resources = [
     topics: ['maths', 'linear-algebra', 'pedagogy'],
     use: 'Distinguishes three modes of thinking in linear algebra (synthetic-geometric, analytic-arithmetic, analytic-structural) and explains why students remain stuck in arithmetic manipulation without linking to geometric transformations.',
     limits: 'No local copy. Listed in library/OWNER-WISHLIST.md.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'carlson-2002-covariation',
@@ -1869,7 +2597,13 @@ export const resources = [
     topics: ['maths', 'calculus', 'pedagogy'],
     use: 'Defines five mental actions of covariational reasoning (coordination, direction, quantitative coordination, average rate, instantaneous rate) essential for calculus rate-of-change and accumulation lessons.',
     limits: 'No local copy. Listed in library/OWNER-WISHLIST.md.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'chi-1989-self-explanations',
@@ -1884,7 +2618,13 @@ export const resources = [
     topics: ['pedagogy', 'physics'],
     use: 'Already cited in FINDINGS.md #15 and PEDAGOGY-EVIDENCE.md. Foundational talk-aloud study showing stronger learners connect worked-example steps to underlying principles and conditions while monitoring comprehension failures.',
     limits: 'No local copy. Listed in library/OWNER-WISHLIST.md.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['physics'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['physics']
   },
   {
     id: 'ainsworth-2006-deft',
@@ -1899,7 +2639,11 @@ export const resources = [
     topics: ['pedagogy', 'visualization'],
     use: 'Already cited in FINDINGS.md #16 and PEDAGOGY-EVIDENCE.md. Classifies how multiple representations complement, constrain, or construct understanding, and warns about translation costs between views.',
     limits: 'No local copy. Listed in library/OWNER-WISHLIST.md.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only'
   },
   {
     id: 'roediger-karpicke-2006-retrieval',
@@ -1914,7 +2658,11 @@ export const resources = [
     topics: ['pedagogy', 'assessment'],
     use: 'Already cited in FINDINGS.md #18 and PEDAGOGY-EVIDENCE.md. Demonstrates the testing effect on delayed retention (1 week) vs immediate fluency after restudy.',
     limits: 'No local copy. Prose retention experiments; listed in library/OWNER-WISHLIST.md.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only'
   },
   {
     id: 'cs2023-curricula',
@@ -1929,7 +2677,13 @@ export const resources = [
     topics: ['pedagogy', 'algorithms', 'systems'],
     use: 'Already cited in python-textbook-data.mjs. Maps undergraduate CS knowledge areas (SDF, AL, AR, OS, PDC, NC, SE, MSF) and competency statements for auditing Python Desk\'s roadmap coverage.',
     limits: 'All Rights Reserved; link and cite online.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming', 'algorithms', 'systems'],
+    level: 'reference',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['python', 'c', 'cpp']
   },
   {
     id: 'csapp-3e',
@@ -1944,7 +2698,13 @@ export const resources = [
     topics: ['c', 'architecture', 'systems', 'memory', 'performance', 'operating-systems'],
     use: 'Gold-standard bridge from C to assembly, data representation, memory hierarchy, linking, virtual memory, and systems-level I/O; directly informs Stages 1b, 2, 3, and 5.',
     limits: 'Paid textbook; no local copy. Tier 1 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'systems',
+    secondaryDomains: ['programming'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['c']
   },
   {
     id: 'ddia-kleppmann',
@@ -1959,7 +2719,11 @@ export const resources = [
     topics: ['distributed-systems', 'systems', 'performance'],
     use: 'Authoritative synthesis of storage engines, encoding, replication, partitioning, transactions, partial failures, and consensus for Stage 7 Distributed Systems (complementing Kleppmann\'s open Cambridge notes).',
     limits: 'Paid book; no local copy. Tier 2 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'systems',
+    level: 'advanced',
+    access: 'restricted',
+    redistribution: 'read-only'
   },
   {
     id: 'clrs-4e',
@@ -1974,7 +2738,13 @@ export const resources = [
     topics: ['algorithms', 'maths'],
     use: 'Encyclopaedic reference for loop invariants, asymptotic bounds, recurrences (Master Theorem), sorting lower bounds, graph algorithms, and amortised analysis alongside Erickson and Open Data Structures.',
     limits: 'Paid textbook; no local copy. Tier 2 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'algorithms',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'stroustrup-tour-cpp-3e',
@@ -1989,7 +2759,13 @@ export const resources = [
     topics: ['cpp', 'systems'],
     use: 'Concise, authoritative modern C++20 reference matching Python Desk\'s C++20 WASI runner target—complements the local C++ Core Guidelines for the 30 live C++ blocks.',
     limits: 'Paid book; no local copy. Tier 1 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'programming',
+    secondaryDomains: ['systems'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['cpp']
   },
   {
     id: 'hennessy-patterson-cod-riscv',
@@ -2004,7 +2780,12 @@ export const resources = [
     topics: ['architecture', 'systems', 'performance'],
     use: 'Closes the quantitative RISC-V architecture exercise gap (pipelines, hazards, branch prediction, cache miss calculations, virtual memory) directly aligned with Python Desk\'s RISC-V ISA manual and xv6.',
     limits: 'Paid textbook; no local copy. Tier 2 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'systems',
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['c']
   },
   {
     id: 'strang-linear-algebra-6e',
@@ -2019,7 +2800,12 @@ export const resources = [
     topics: ['maths', 'linear-algebra'],
     use: 'Canonical four-fundamental-subspaces perspective, SVD, positive-definite matrices, and intuitive explanations complementing Interactive Linear Algebra and Beezer\'s FCLA.',
     limits: 'Paid textbook; no local copy. Tier 2 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pure-math',
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'taylor-classical-mechanics',
@@ -2034,7 +2820,13 @@ export const resources = [
     topics: ['physics', 'maths'],
     use: 'Clear upper-division mechanics reference (oscillations, coupled waves, conservation laws, non-inertial frames, numerical ODE integration) when expanding Physics beyond intro mechanics.',
     limits: 'Paid textbook; no local copy. Tier 3 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'physics',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['physics']
   },
   {
     id: 'griffiths-electrodynamics-5e',
@@ -2049,7 +2841,13 @@ export const resources = [
     topics: ['physics', 'maths'],
     use: 'Gold-standard clear exposition of electric fields, potentials, magnetic fields, induction, and Maxwell\'s equations—ideal for deepening Physics chapters 7-10 and checking subtle conceptual pitfalls.',
     limits: 'Paid textbook; no local copy. Tier 3 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'physics',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['physics']
   },
   {
     id: 'fincher-robins-2019-cer-handbook',
@@ -2064,7 +2862,11 @@ export const resources = [
     topics: ['pedagogy', 'assessment'],
     use: 'Comprehensive field synthesis covering learning sciences in CS, novice programming, misconceptions, program visualisation, assessment design, and study methodology.',
     limits: 'Paid handbook; no local copy. Tier 1 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pedagogy',
+    level: 'reference',
+    access: 'restricted',
+    redistribution: 'read-only'
   },
   {
     id: 'hermans-2021-programmers-brain',
@@ -2079,7 +2881,13 @@ export const resources = [
     topics: ['pedagogy', 'debugging'],
     use: 'Applies cognitive load theory, chunking, beacons, mental models, and transfer directly to reading, tracing, and debugging code—practical companion to Sweller and Schulte.',
     limits: 'Paid book; no local copy. Tier 2 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pedagogy',
+    secondaryDomains: ['programming'],
+    level: 'reference',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['python']
   },
   {
     id: 'cooper-torczon-compilers-3e',
@@ -2094,7 +2902,13 @@ export const resources = [
     topics: ['compilers', 'architecture', 'performance'],
     use: 'Modern compiler-engineering reference (SSA, dataflow analysis, instruction scheduling, register allocation) extending open texts Crafting Interpreters and Essentials of Compilation.',
     limits: 'Paid textbook; no local copy. Tier 3 item in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'systems',
+    secondaryDomains: ['algorithms'],
+    level: 'advanced',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['c', 'cpp']
   },
   // ----------- 2026-12-04: Number Theory and Cryptography (issue #92, research/roadmap-plan/number-theory-crypto.md)
   // Licences read from the book or publisher page on 2026-12-04. Local copies not yet fetched: run
@@ -2112,7 +2926,13 @@ export const resources = [
     topics: ['maths', 'number-theory', 'cryptography', 'algorithms'],
     use: 'The main computational reference for the Number Theory strand: Euclid and extended Euclid with running-time analysis, modular inverses, the Chinese Remainder Theorem, repeated squaring, Euler and Fermat, probabilistic primality testing with its error bound, discrete logarithms, and RSA. Use it to check any cost or correctness claim a lesson makes.',
     limits: 'Graduate-leaning and proof-dense; not learner-facing prose. Treat as NoDerivatives: quote with attribution, never paraphrase into lessons. Errata (2017) are on shoup.net/ntb. Contents not yet read beyond the landing page.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pure-math',
+    secondaryDomains: ['cryptography', 'algorithms'],
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'stein-ent',
@@ -2127,22 +2947,34 @@ export const resources = [
     topics: ['maths', 'number-theory', 'cryptography'],
     use: 'Closest in level and aim to the planned strand: primes, congruences, Euler, primality, Diffie-Hellman and RSA (including attacks), written for undergraduates with computational examples. A good check on the order and depth of Parts B to E.',
     limits: 'Examples use Sage rather than plain Python. No redistribution grant: read and cite, do not copy passages into lessons. Contents not yet read beyond the landing page.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pure-math',
+    secondaryDomains: ['cryptography'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'crisman-ntic',
     title: 'Number Theory: In Context and Interactive (2024/6 edition)',
     creators: ['Karl-Dieter Crisman'],
     year: 2024,
-    kind: 'interactive textbook (PDF, with chapter text extracted)',
+    kind: 'interactive textbook',
     url: 'https://math.gordon.edu/ntic/',
-    acquired: { from: 'owner-supplied browser print of https://math.gordon.edu/ntic/nticoneside.pdf', at: '2026-12-04' },
+    acquired: false,
     license: { id: 'CC-BY-ND-4.0', name: 'Creative Commons Attribution-NoDerivatives 4.0 International', url: 'https://creativecommons.org/licenses/by-nd/4.0/', evidence: 'Front matter of the 2024/6 edition: "The text (and most images) is (currently) licensed under a Creative Commons Attribution-NoDerivatives 4.0 International License." It adds that several images are under non-commercial licences.' },
-    paths: ['crisman-ntic/ntic-print-2026-12-03.pdf', 'crisman-ntic/text', 'crisman-ntic/INDEX.md'],
+    paths: [],
     topics: ['maths', 'number-theory', 'cryptography', 'pedagogy'],
-    use: 'An interactive number theory course that puts a runnable cell beside each idea and reaches RSA and Diffie-Hellman from congruences and primitive roots. Chapters 2 (division, Euclid, Bezout), 4-6 (congruence, CRT, primes), 9-10 (Euler, primitive roots), 11 (ciphers, key exchange, RSA and its weaknesses, including the cycling attack) and 12 (primality tests and factoring) map onto the planned strand; INDEX.md lists each section with the block it informs.',
-    limits: 'The local PDF is a browser print with a header and footer on every page, so its page numbers differ from the book; the original is at https://math.gordon.edu/ntic/nticoneside.pdf. Text files come from that print. Code is SageMath (^ is power). NoDerivatives: quote verbatim with attribution; do not adapt the prose into lessons in the public repository.',
-    review: 'sampled'
+    use: 'An interactive number theory course that puts a runnable cell beside each idea and reaches RSA and Diffie-Hellman from congruences and primitive roots. Chapters 2 (division, Euclid, Bezout), 4-6 (congruence, CRT, primes), 9-10 (Euler, primitive roots), 11 (ciphers, key exchange, RSA and its weaknesses, including the cycling attack) and 12 (primality tests and factoring) map onto the planned strand.',
+    limits: 'The upstream online printable edition is hosted at https://math.gordon.edu/ntic/nticoneside.pdf. Code is SageMath (^ is power). NoDerivatives: quote verbatim with attribution and register any local browser-print copy in untracked .library-local.json; do not adapt the prose into lessons in the public repository.',
+    review: 'sampled',
+    domain: 'pure-math',
+    secondaryDomains: ['cryptography', 'pedagogy'],
+    level: 'undergrad',
+    access: 'personal-free',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'rosulek-joy-of-crypto',
@@ -2157,7 +2989,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory', 'pedagogy'],
     use: 'An undergraduate cryptography text whose voice matches build-and-break: security defined by what an attacker can and cannot do, with attacks shown as code-like programs. Chapter 0 reviews modular arithmetic; chapter 13 covers the RSA function, the Chinese Remainder Theorem and signatures; chapter 14 covers Diffie-Hellman.',
     limits: 'The adaptable BY-NC-SA licence applies to this 2021 draft only; the current web edition is NoDerivatives. Leans on provable-security notation that the planned strand does not teach.',
-    review: 'sampled'
+    review: 'sampled',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math', 'pedagogy'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'boneh-shoup-applied-crypto',
@@ -2172,7 +3010,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory'],
     use: 'The authority for what textbook RSA and unauthenticated Diffie-Hellman get wrong, and for what a real system adds (padding, key agreement with authentication). Cite it in the honest-limits section of nt-rsa-break and nt-diffie-hellman.',
     limits: 'Graduate level. No redistribution grant: read and cite only.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math'],
+    level: 'advanced',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'mit-18.781',
@@ -2187,7 +3031,13 @@ export const resources = [
     topics: ['maths', 'number-theory', 'cryptography'],
     use: 'A full university sequence to compare against the strand order: Euclid and primes (L2), congruences (L3), Fermat, Euler and Wilson (L4), linear congruences and CRT (L5), primality, factoring and RSA (L6), order and primitive roots (L7-L8).',
     limits: 'Lecture notes are terse and assume proof fluency. Video not included. Lecture list read from the course page; notes not yet opened.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pure-math',
+    secondaryDomains: ['cryptography'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'remixable',
+    courseLinks: ['math']
   },
   {
     id: 'rsa-1977-memo',
@@ -2202,7 +3052,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory'],
     use: 'The primary source for RSA. Its key-generation steps, the proof of correctness from Euler, and the authors\' own discussion of attacks are what nt-rsa-build cites when it says how and why RSA was proposed.',
     limits: 'The 1977 memo predates the journal version; check wording against the CACM paper before quoting page numbers. Read and cite; do not copy passages.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'diffie-hellman-1976',
@@ -2217,7 +3073,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory'],
     use: 'The primary source for public-key cryptography and the key-exchange protocol taught in nt-diffie-hellman, including the authors\' own framing of why exponentiation mod p is easy one way and hard the other.',
     limits: 'Read and cite by DOI (10.1109/TIT.1976.1055638); do not copy passages.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'boneh-1999-rsa-attacks',
@@ -2232,7 +3094,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory'],
     use: 'The source for the attacks in nt-rsa-break: common modulus, small public exponent and Hastad\'s broadcast attack, small private exponent, and why padding is needed. Short and readable.',
     limits: 'Read and cite; do not copy passages. Implementation attacks it lists (timing, faults) are out of the strand\'s scope except as a named limit.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'heninger-2012-ps-and-qs',
@@ -2247,7 +3115,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory'],
     use: 'Real-world evidence that a gcd breaks RSA keys that share a prime, caused by weak randomness in devices. Grounds the shared-prime attack in nt-rsa-break and the point that real keys need a cryptographic random source.',
     limits: 'Read and cite; do not copy passages. The extended version is at factorable.net/weakkeys12.extended.pdf.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math', 'systems'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'nist-sp-800-57pt1r5',
@@ -2262,7 +3136,11 @@ export const resources = [
     topics: ['cryptography'],
     use: 'Table 2 (section 5.6.1.1) maps security strength to RSA modulus and finite-field sizes. The strand cites it when it says how large real keys are.',
     limits: 'The table itself was not read in this pass; read it before a lesson quotes any size.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'nist-ir-8547',
@@ -2277,7 +3155,11 @@ export const resources = [
     topics: ['cryptography'],
     use: 'Current timeline for retiring RSA and Diffie-Hellman in favour of post-quantum standards. The strand cites it so learners know the algorithms they study are being replaced, and why (Shor\'s algorithm).',
     limits: 'The deprecation (after 2030) and disallowance (after 2035) years for 112-bit RSA and DH came from a summary, not a verbatim read of Tables 2 and 4. Confirm them before a lesson quotes them.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'rfc-8017',
@@ -2292,7 +3174,11 @@ export const resources = [
     topics: ['cryptography'],
     use: 'The standard that defines OAEP and PSS padding. nt-rsa-break cites it when it says textbook RSA is not what real systems run.',
     limits: 'A specification, not teaching text. Quote section numbers rather than prose.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    level: 'reference',
+    access: 'open',
+    redistribution: 'remixable'
   },
   {
     id: 'zazkis-liljedahl-2004-primes',
@@ -2307,7 +3193,13 @@ export const resources = [
     topics: ['number-theory', 'pedagogy', 'maths'],
     use: 'Evidence that learners struggle with primality because no common representation of a number makes it visible, and lean on computation rather than structure. Shapes checkpoints in nt-divisibility, nt-primes and nt-factorization that reward reading a factorisation.',
     limits: 'Participants were preservice elementary teachers, not programmers. Read and cite; do not copy passages.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'sinclair-2003-number-worlds',
@@ -2322,7 +3214,13 @@ export const resources = [
     topics: ['number-theory', 'pedagogy', 'visualization'],
     use: 'Design precedent for the strand\'s figures: an interactive number grid that lets learners see multiples, divisibility and primes before proving them.',
     limits: 'Small qualitative study with preservice teachers. Read and cite; do not copy passages.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'pedagogy',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'luo-2024-demystifying-rsa',
@@ -2337,7 +3235,13 @@ export const resources = [
     topics: ['cryptography', 'pedagogy'],
     use: 'A step-by-step toy-key introduction to RSA for students with basic maths, with a classroom comparison across two course sections. Precedent for teaching nt-rsa-build through one small worked key.',
     limits: 'Small single-course evaluation; weak evidence. Quote verbatim only.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math', 'pedagogy'],
+    level: 'intro',
+    access: 'open',
+    redistribution: 'quote-verbatim',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'tao-2014-rsavisual',
@@ -2352,7 +3256,13 @@ export const resources = [
     topics: ['cryptography', 'pedagogy', 'visualization'],
     use: 'Design precedent for an RSA figure: a survey of 27 students in a cryptography course rated it useful for self-study, with factorisation questions rated lowest. Informs the round-trip and attack-map figures.',
     limits: 'Self-reported ratings from one class; weak evidence. Look up the ACM DOI before citing it. Read and cite.',
-    review: 'abstract only'
+    review: 'abstract only',
+    domain: 'cryptography',
+    secondaryDomains: ['pedagogy'],
+    level: 'undergrad',
+    access: 'open',
+    redistribution: 'read-only',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'menezes-hac',
@@ -2367,7 +3277,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory', 'algorithms'],
     use: 'Chapter 2 (mathematical background) and chapter 14 (efficient implementation, including exponentiation algorithms) are the standard reference for algorithm details. Link to chapters; do not keep a shared copy.',
     limits: 'Reference link only, by the publisher\'s terms. Dated (1996) on key sizes and standards.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math', 'algorithms'],
+    level: 'reference',
+    access: 'personal-free',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'hoffstein-pipher-silverman-2e',
@@ -2382,22 +3298,34 @@ export const resources = [
     topics: ['number-theory', 'cryptography', 'maths'],
     use: 'The standard undergraduate text that builds cryptography from number theory, at exactly the strand\'s level: discrete logs and Diffie-Hellman, integer factorisation and RSA, primality testing, and the attacks on each, with worked numeric examples. The best single book for checking Parts C to E.',
     limits: 'Paid textbook; no local copy. The owner supplied the 1st edition (hoffstein-pipher-silverman-1e), which covers everything the strand needs; the 2nd edition is optional.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'hoffstein-pipher-silverman-1e',
     title: 'An Introduction to Mathematical Cryptography (1st edition)',
     creators: ['Jeffrey Hoffstein', 'Jill Pipher', 'Joseph H. Silverman'],
     year: 2008,
-    kind: 'textbook (PDF, with chapter text extracted); owner-supplied',
+    kind: 'textbook (commercial; bibliographic record)',
     url: 'https://doi.org/10.1007/978-0-387-77994-2',
-    acquired: { from: 'owner-supplied PDF (personal study copy)', at: '2026-12-04' },
-    license: { id: 'publisher-all-rights-reserved', name: 'Springer, all rights reserved; owner\'s personal study copy', url: 'https://doi.org/10.1007/978-0-387-77994-2', evidence: 'Copyright page: "(c) 2008 Springer Science+Business Media, LLC. All rights reserved." ISBN 978-0-387-77993-5. Supplied by the owner for personal study on 2026-12-04.' },
-    paths: ['hoffstein-pipher-silverman-1e/book.pdf', 'hoffstein-pipher-silverman-1e/text', 'hoffstein-pipher-silverman-1e/INDEX.md'],
+    acquired: false,
+    license: { id: 'publisher-all-rights-reserved', name: 'Springer, all rights reserved', url: 'https://doi.org/10.1007/978-0-387-77994-2', evidence: 'Copyright page: "(c) 2008 Springer Science+Business Media, LLC. All rights reserved." ISBN 978-0-387-77993-5.' },
+    paths: [],
     topics: ['number-theory', 'cryptography', 'maths'],
-    use: 'The main reference for the strand\'s Parts C to E: divisibility and Euclid (1.2), modular arithmetic and fast powering (1.3), primes and primitive roots (1.4-1.5), discrete logs and Diffie-Hellman (2.2-2.3), collision algorithms and Pohlig-Hellman as attacks (2.7, 2.9), CRT (2.8), Euler and RSA (3.1-3.2), implementation attacks including man in the middle, the RSA oracle and the common-modulus attack via Bezout (3.3), primality testing (3.4), and Pollard p - 1 and difference-of-squares factoring (3.5-3.6). INDEX.md maps each section to a planned block, with book page = PDF page - 15.',
-    limits: 'Commercial book held for the owner\'s personal study only: never commit, upload or share the PDF or text files, and do not copy passages into lessons in the public repository. Cite section and page. The 2nd edition (2014) adds material; see hoffstein-pipher-silverman-2e.',
-    review: 'sampled'
+    use: 'The main reference for the strand\'s Parts C to E: divisibility and Euclid (1.2), modular arithmetic and fast powering (1.3), primes and primitive roots (1.4-1.5), discrete logs and Diffie-Hellman (2.2-2.3), collision algorithms and Pohlig-Hellman as attacks (2.7, 2.9), CRT (2.8), Euler and RSA (3.1-3.2), implementation attacks including man in the middle, the RSA oracle and the common-modulus attack via Bezout (3.3), primality testing (3.4), and Pollard p - 1 and difference-of-squares factoring (3.5-3.6). Book page numbering equals PDF page - 15 when working from a personal copy.',
+    limits: 'Commercial book: bibliographic metadata only in public catalog; register any local personal study copy in untracked .library-local.json (never commit, upload, share, or copy passages into public lessons). Cite section and page. The 2nd edition (2014) adds material; see hoffstein-pipher-silverman-2e.',
+    review: 'sampled',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math', 'python']
   },
   {
     id: 'silverman-friendly-nt-4e',
@@ -2412,7 +3340,13 @@ export const resources = [
     topics: ['number-theory', 'cryptography', 'pedagogy'],
     use: 'Widely used first course that teaches number theory by experiment, conjecture and proof, with chapters on successive squaring, RSA and primality. A model for the explore-then-prove rhythm and for learner-facing tone.',
     limits: 'Paid textbook; no local copy. Listed under Number Theory and Cryptography in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pure-math',
+    secondaryDomains: ['cryptography', 'pedagogy'],
+    level: 'intro',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'katz-lindell-3e',
@@ -2427,7 +3361,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory'],
     use: 'The standard reference for what "secure" means and why textbook RSA and plain Diffie-Hellman fall short. Its number theory chapter is a rigorous companion to Shoup.',
     limits: 'Paid textbook; no local copy. A revised edition (ISBN 978-1-032-49679-5) also exists. Listed under Number Theory and Cryptography in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'paar-pelzl-guneysu-2e',
@@ -2442,7 +3382,13 @@ export const resources = [
     topics: ['cryptography', 'number-theory'],
     use: 'Engineering-oriented and current: RSA, discrete-log systems and their implementation, plus post-quantum algorithms. The best source for the strand\'s closing note on what replaces RSA and DH.',
     limits: 'Paid textbook; no local copy. Listed under Number Theory and Cryptography in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'cryptography',
+    secondaryDomains: ['pure-math'],
+    level: 'undergrad',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   },
   {
     id: 'zazkis-campbell-1996-divisibility',
@@ -2457,6 +3403,12 @@ export const resources = [
     topics: ['number-theory', 'pedagogy', 'maths'],
     use: 'The founding study of how learners reason about divisibility: many decide whether a number given as a product of primes is divisible by another by multiplying it out instead of reading its factors. Basis for the structural checkpoints in nt-divisibility and nt-factorization.',
     limits: 'Not yet read; the claim above is from the companion 2004 paper\'s summary of it. Confirm the DOI resolves before citing. Listed under Number Theory and Cryptography in library/OWNER-WISHLIST.md.',
-    review: 'not read'
+    review: 'not read',
+    domain: 'pedagogy',
+    secondaryDomains: ['pure-math'],
+    level: 'research',
+    access: 'restricted',
+    redistribution: 'read-only',
+    courseLinks: ['math']
   }
 ]

@@ -16,6 +16,22 @@ For a task in this repository, the [workflow guide](../../AGENT-WORKFLOWS.md) sh
 | Runner and launcher | [start.mjs](start.mjs) owns loopback startup, routing, asset allowlists, and replacing an older running build. [tools/update.mjs](tools/update.mjs) fast-forwards a clean `main` checkout to GitHub before **Start Python Desk.cmd** starts the app; keep that script one parenthesized block so cmd.exe never re-reads it mid-update. The installed Windows app is [launcher/PythonDesk.cs](launcher/PythonDesk.cs), a C# 5 tray launcher built with the `csc.exe` that ships with Windows. It runs [tools/desk-update.mjs](tools/desk-update.mjs), which installs the latest GitHub release file by file (only `start.mjs`, `public/`, `runtime/`, `windows/`, `launcher/` and itself) and rebuilds the launcher when its source changes. [release.yml](../../.github/workflows/release.yml) publishes the next patch release after each green Checks run on `main`. A new top-level folder that the app needs at runtime must be added to `wanted()` in the updater. [runner-client.mjs](public/runner-client.mjs) connects to the runner. [harness.mjs](runtime/harness.mjs) and [engine.mjs](runtime/cpp/engine.mjs) run Python and C++ exercises. |
 | Archived pilots | [pilots.mjs](public/pilots.mjs) retains the inactive SQL and Source reasoning content and its test coverage. |
 
+## Lesson & Exercise Authoring
+
+### Source grounding & originality
+
+- **Before drafting or revising any lesson, proof, explanation, or exercise**, run `node library/tools/query-library.mjs` (scoped with `--domain` or `--course`) and consult [library/FINDINGS.md](../../library/FINDINGS.md) plus relevant domain guides in [library/guides/](../../library/guides/README.md).
+- **Local agents:** Use [library/guides/](../../library/guides/README.md) plus targeted `extract-section.mjs` slices (including restricted local copies via `.library-local.json`) to lock exact notation, theorem hypotheses, counterexamples, and exercise difficulty curves — never bulk-read whole books.
+- **Hosted agents (no local vault):** Ground against [library/guides/](../../library/guides/README.md), [library/FINDINGS.md](../../library/FINDINGS.md), and [library/catalog.mjs](../../library/catalog.mjs), and explicitly flag any theorem/notation detail needing local verification against a restricted source.
+- Always write strictly original prose and exercises (never copy textbook wording or proprietary problem sets) and cite only repo-safe bibliographic IDs/sections; full rules live in [library/README.md](../../library/README.md#agent-grounding-and-originality-rules).
+
+### Pedagogical design (do not mimic dry textbook order)
+
+- Separate formal rigor from presentation order: lock notation and definitions to one primary source per strand, but introduce a concrete motivating problem, visual investigation, or runnable experiment *before* formalizing.
+- Use runnable Python/C++ examples to test edge cases and **break theorem hypotheses**, not only to illustrate happy paths.
+- Scaffold practice across a progression rather than jumping straight to hard textbook problems: worked example → misconception/boundary check → faded/computational build → independent proof or transfer problem.
+- Check [roadmap-prerequisites.mjs](public/roadmap-prerequisites.mjs) so lessons stay aligned with prior mastery and deliberately recall earlier concepts.
+
 ## Expand the educational toolkit (ongoing opportunity)
 
 When designing a new lesson, visual investigation, or computational lab, do not assume the existing handwritten HTML/CSS/JavaScript/SVG approach is the best medium. Preserve it where it works; actively consider specialized packages, other languages, and existing open-source educational techniques when they could improve understanding, visual clarity, interactivity, or computational fidelity. The goal is educational quality, not a larger technology stack. Keep a coherent visual system without forcing every lesson into the same format.

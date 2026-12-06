@@ -8,7 +8,7 @@
 // font-specific encodings may be mangled. Use it to confirm what a document
 // says and where, then quote from the page itself.
 import { readFileSync } from 'node:fs'
-import { inflateSync } from 'node:zlib'
+import { extractPureNodePdfText } from './lib/pdf.mjs'
 
 const [file, ...rest] = process.argv.slice(2)
 if (!file) {
@@ -22,46 +22,7 @@ const limit = limitIndex >= 0 ? Number(rest[limitIndex + 1]) : 4000
 const fromIndex = rest.indexOf('--from')
 const from = fromIndex >= 0 ? Number(rest[fromIndex + 1]) : 0
 
-const buffer = readFileSync(file)
-const chunks = []
-let offset = 0
-while (true) {
-  const start = buffer.indexOf('stream', offset)
-  if (start < 0) break
-  let from = start + 6
-  if (buffer[from] === 0x0d) from++
-  if (buffer[from] === 0x0a) from++
-  const end = buffer.indexOf('endstream', from)
-  if (end < 0) break
-  const raw = buffer.subarray(from, end)
-  try {
-    chunks.push(inflateSync(raw).toString('latin1'))
-  } catch {
-    // Uncompressed or unsupported filter: keep the raw bytes if they look like text.
-    const text = raw.toString('latin1')
-    if (text.includes('BT')) chunks.push(text)
-  }
-  offset = end + 9
-}
-
-const decode = s => s
-  .replace(/\\([nrtbf()\\])/g, (_, c) => ({ n: '\n', r: '\r', t: '\t', b: '', f: '', '(': '(', ')': ')', '\\': '\\' })[c])
-  .replace(/\\[0-7]{1,3}/g, m => String.fromCharCode(parseInt(m.slice(1), 8)))
-
-let out = ''
-for (const chunk of chunks) {
-  for (const block of chunk.matchAll(/BT([\s\S]*?)ET/g)) {
-    const body = block[1]
-    for (const show of body.matchAll(/\(((?:\\.|[^\\()])*)\)\s*Tj|\[((?:[^\][]|\\.)*)\]\s*TJ|T\*|Td|TD/g)) {
-      if (show[1] !== undefined) out += decode(show[1])
-      else if (show[2] !== undefined) {
-        for (const part of show[2].matchAll(/\(((?:\\.|[^\\()])*)\)/g)) out += decode(part[1])
-      } else if (show[0] === 'T*') out += '\n'
-    }
-    out += '\n'
-  }
-}
-out = out.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n')
+const out = extractPureNodePdfText(readFileSync(file))
 
 if (phrase) {
   const lower = out.toLowerCase()

@@ -2,6 +2,10 @@
 # The catalog, provenance notes, licences, and acquisition tools are tracked.
 # See library/README.md, library/SOURCES-MANIFEST.md, and library/PROVENANCE.md.
 /library/sources/
+/library/local/
+/library/derived/
+/library/restricted/
+.library-local.json
 
 # Disposable build, extraction, and verification copies.
 /work/
