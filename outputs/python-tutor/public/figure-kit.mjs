@@ -9,7 +9,9 @@
 //   { type: 'group', legend, controls: [...] }                         a fieldset around related controls
 // Optional figure fields:
 //   predict: { fields: [{ key, name, min, max }], button }             number inputs and a reveal button.
-//            Changing any control or prediction hides the answer again; draw receives state.revealed.
+//         or { kind: 'choice', prompt?, options: string[], button }    radio choices and a reveal button (prediction is option index or null).
+//            Changing any control, preset, or prediction hides the answer again; draw receives state.revealed.
+//   presets: [{ label, values }]                                       quick-apply preset buttons (.study-presets).
 //   change(key, values) -> values                                      lets a control (e.g. a preset) set others.
 //   places: { lesson: [blockId...], parts: [textbookPartId...] }      where the figure appears.
 
@@ -38,9 +40,9 @@ export const controlList = figure => flat(figure.controls)
 
 function control(c) {
   if (c.type === 'group') return '<fieldset class="study-group"><legend>' + escapeText(c.legend) + '</legend>' + c.controls.map(control).join('') + '</fieldset>'
-  if (c.type === 'select') return '<label>' + escapeText(c.name) + '<select data-key="' + c.key + '">' +
+  if (c.type === 'select') return '<label>' + escapeText(c.name) + '<select data-key="' + escapeText(c.key) + '">' +
     c.options.map((s, i) => '<option value="' + i + '"' + (i === (c.value ?? 0) ? ' selected' : '') + '>' + escapeText(s) + '</option>').join('') + '</select></label>'
-  return '<label>' + escapeText(c.name) + ' <span class="study-value" data-value="' + c.key + '" aria-hidden="true">' + number(c.value) + '</span><input type="range" data-key="' + c.key +
+  return '<label>' + escapeText(c.name) + ' <span class="study-value" data-value="' + escapeText(c.key) + '" aria-hidden="true">' + number(c.value) + '</span><input type="range" data-key="' + escapeText(c.key) +
     '" min="' + c.min + '" max="' + c.max + '" step="' + (c.step ?? 1) + '" value="' + c.value + '"></label>'
 }
 
@@ -48,23 +50,46 @@ export function initialValues(figure) {
   return Object.fromEntries(controlList(figure).map(c => [c.key, c.value ?? 0]))
 }
 
+function predictMarkup(id, predict) {
+  if (!predict) return ''
+  if (predict.kind === 'choice') {
+    const name = 'study-predict-' + escapeText(id)
+    const legend = predict.prompt ? escapeText(predict.prompt) : 'Your prediction'
+    return '<div class="study-predict study-predict-choice"><fieldset class="study-group study-predict-options"><legend>' + legend + '</legend>' +
+      predict.options.map((opt, i) => '<label class="study-choice"><input type="radio" name="' + name + '" value="' + i + '" data-predict-choice required> <span>' + escapeText(opt) + '</span></label>').join('') +
+      '</fieldset><button type="button" data-reveal>' + escapeText(predict.button) + '</button></div>'
+  }
+  return '<div class="study-predict"><fieldset class="study-group"><legend>Your prediction</legend>' +
+    predict.fields.map(p => '<label>' + escapeText(p.name) + '<input type="number" inputmode="numeric" data-predict="' + escapeText(p.key) + '" min="' + p.min + '" max="' + p.max + '" step="1" required></label>').join('') +
+    '</fieldset><button type="button" data-reveal>' + escapeText(predict.button) + '</button></div>'
+}
+
 export function figureMarkup(id, f) {
-  const predict = f.predict ? '<div class="study-predict"><fieldset class="study-group"><legend>Your prediction</legend>' +
-    f.predict.fields.map(p => '<label>' + escapeText(p.name) + '<input type="number" inputmode="numeric" data-predict="' + p.key + '" min="' + p.min + '" max="' + p.max + '" step="1" required></label>').join('') +
-    '</fieldset><button type="button" data-reveal>' + escapeText(f.predict.button) + '</button></div>' : ''
-  return '<section class="study-figure" data-study-figure="' + id + '" aria-label="' + escapeText(f.title) + '"><h3>' + escapeText(f.title) + '</h3><p>' + escapeText(f.prompt) +
-    '</p><div class="study-controls">' + f.controls.map(control).join('') + '</div>' + predict +
+  const presets = f.presets?.length ? '<div class="study-presets" role="group" aria-label="Presets">' +
+    f.presets.map((p, i) => '<button type="button" data-preset="' + i + '">' + escapeText(p.label) + '</button>').join('') +
+    '</div>' : ''
+  return '<section class="study-figure" data-study-figure="' + escapeText(id) + '" aria-label="' + escapeText(f.title) + '"><h3>' + escapeText(f.title) + '</h3><p>' + escapeText(f.prompt) +
+    '</p>' + presets + '<div class="study-controls">' + f.controls.map(control).join('') + '</div>' + predictMarkup(id, f.predict) +
     '<div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div><p class="small muted">' + escapeText(f.key) + '</p></section>'
 }
 
 export function bindFigure(panel, f) {
   const inputs = [...panel.querySelectorAll('[data-key]')]
   const guesses = [...panel.querySelectorAll('[data-predict]')]
+  const choices = [...panel.querySelectorAll('[data-predict-choice]')]
+  const presetButtons = [...panel.querySelectorAll('[data-preset]')]
   let revealed = false
   const read = () => Object.fromEntries(inputs.map(input => [input.dataset.key, Number(input.value)]))
+  const predictionValue = () => {
+    if (f.predict?.kind === 'choice') {
+      const chosen = choices.find(choice => choice.checked)
+      return chosen ? Number(chosen.value) : null
+    }
+    return guesses.map(g => g.value === '' ? null : Number(g.value))
+  }
   const draw = () => {
     const values = read()
-    const prediction = guesses.map(g => g.value === '' ? null : Number(g.value))
+    const prediction = predictionValue()
     const { plot, result, detail } = f.draw({ ...values, values, revealed, prediction })
     for (const shown of panel.querySelectorAll('[data-value]')) shown.textContent = number(values[shown.dataset.value])
     panel.querySelector('[data-study-plot]').innerHTML = plot
@@ -74,14 +99,37 @@ export function bindFigure(panel, f) {
   for (const input of inputs) input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => {
     if (f.change) {
       const next = f.change(input.dataset.key, read())
-      for (const other of inputs) if (other !== input && String(next[other.dataset.key]) !== other.value) other.value = next[other.dataset.key]
+      for (const other of inputs) if (other !== input && Object.hasOwn(next, other.dataset.key) && String(next[other.dataset.key]) !== other.value) other.value = String(next[other.dataset.key])
     }
     revealed = false
     draw()
   })
   for (const guess of guesses) guess.addEventListener('input', () => { revealed = false; draw() })
+  for (const choice of choices) choice.addEventListener('change', () => { revealed = false; draw() })
+  for (const button of presetButtons) button.addEventListener('click', () => {
+    const preset = f.presets?.[Number(button.dataset.preset)]
+    if (!preset) return
+    const entries = Object.entries(preset.values ?? {})
+    for (const [key, value] of entries) {
+      const target = inputs.find(input => input.dataset.key === key)
+      if (target) target.value = String(value)
+    }
+    if (f.change) {
+      for (const [key] of entries) {
+        const next = f.change(key, read())
+        if (!next) continue
+        for (const other of inputs) if (Object.hasOwn(next, other.dataset.key) && String(next[other.dataset.key]) !== other.value) other.value = String(next[other.dataset.key])
+      }
+    }
+    revealed = false
+    draw()
+  })
   panel.querySelector('[data-reveal]')?.addEventListener('click', () => {
-    for (const guess of guesses) if (!guess.reportValidity()) return
+    if (f.predict?.kind === 'choice') {
+      if (choices.length && !choices[0].reportValidity()) return
+    } else {
+      for (const guess of guesses) if (!guess.reportValidity()) return
+    }
     revealed = true
     draw()
   })

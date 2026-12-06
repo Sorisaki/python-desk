@@ -29,7 +29,7 @@ test('partial signed areas agree with independent integrated position models at 
 // ---- Shared figure kit and Maths figures --------------------------------------------------------
 import { readFileSync, readdirSync } from 'node:fs'
 import { figureCatalog, lessonFigures, partFigures, studyFigure } from '../public/study-figures.mjs'
-import { controlList, initialValues } from '../public/figure-kit.mjs'
+import { controlList, initialValues, figureMarkup, bindFigure } from '../public/figure-kit.mjs'
 import { transform, gridFrame, gridScreen, gridPresets, moveTrace, chordTrace, secantTrace, expressions, logicRows, searchItems, searchTrace, parityInputs, parityTrace,
   areaTrace, undoPresets, undoTrace, tangentTrace, eulerCounts, eulerTrace, treeCount, oddLayers,
   pascalRows, clockWalk, gcd, recurrencePresets, recurrenceTerms, graphAdj, bfsTrace, mathFigures,
@@ -71,8 +71,13 @@ test('every figure draws every control combination with a complete text equivale
     assert.deepEqual(Object.keys(initialValues(f)), controlList(f).map(c => c.key))
     let count = 0
     for (const values of combinations(controlList(f))) {
-      for (const revealed of f.predict ? [false, true] : [false]) {
-        const prediction = f.predict ? f.predict.fields.map(() => 0) : []
+      const states = !f.predict ? [{ revealed: false, prediction: [] }]
+        : f.predict.kind === 'choice' ? [
+          { revealed: false, prediction: null },
+          ...f.predict.options.flatMap((_, opt) => [false, true].map(revealed => ({ revealed, prediction: opt })))
+        ]
+        : [false, true].map(revealed => ({ revealed, prediction: f.predict.fields.map(() => 0) }))
+      for (const { revealed, prediction } of states) {
         const { plot, result, detail = '' } = f.draw({ ...values, values, revealed, prediction })
         assert.ok(result.length > 20, id + ' readout')
         assert.doesNotMatch(plot + result + detail, /NaN|undefined|Infinity/, id + ' ' + JSON.stringify(values))
@@ -80,8 +85,158 @@ test('every figure draws every control combination with a complete text equivale
         count++
       }
     }
+    if (f.presets?.length) {
+      const controlsByKey = Object.fromEntries(controlList(f).map(c => [c.key, c]))
+      assert.match(markup, /class="study-presets"/)
+      f.presets.forEach((preset, index) => {
+        assert.match(markup, new RegExp('data-preset="' + index + '"'), id + ' preset ' + index)
+        let state = { ...initialValues(f), ...preset.values }
+        if (f.change) for (const key of Object.keys(preset.values ?? {})) state = f.change(key, state) ?? state
+        for (const [key, control] of Object.entries(controlsByKey)) {
+          const v = state[key]
+          assert.ok(Number.isFinite(v), id + ' preset ' + preset.label + ' ' + key + ' is finite')
+          if (control.type === 'select') assert.ok(v >= 0 && v < control.options.length, id + ' preset ' + preset.label + ' ' + key)
+          else assert.ok(v >= control.min && v <= control.max, id + ' preset ' + preset.label + ' ' + key)
+        }
+        const prediction = !f.predict ? [] : f.predict.kind === 'choice' ? null : f.predict.fields.map(() => 0)
+        const { plot, result, detail = '' } = f.draw({ ...state, values: state, revealed: false, prediction })
+        assert.ok(result.length > 20, id + ' preset ' + preset.label + ' readout')
+        assert.doesNotMatch(plot + result + detail, /NaN|undefined|Infinity/, id + ' preset ' + preset.label)
+        assert.match(plot, /<svg [^>]*role="img" aria-label="[^"]+"/)
+      })
+    }
     assert.ok(count > 1)
   }
+})
+
+test('figure-kit supports choice predictions, numeric predictions, presets and strict CSP markup', () => {
+  function stubPanel(controls, { numericFields = [], choiceCount = 0, presetCount = 0 } = {}) {
+    const makeEl = (extra = {}) => {
+      const listeners = {}
+      return {
+        dataset: {},
+        value: '',
+        checked: false,
+        textContent: '',
+        innerHTML: '',
+        ...extra,
+        addEventListener(type, fn) { (listeners[type] ??= []).push(fn) },
+        trigger(type) { for (const fn of listeners[type] ?? []) fn() }
+      }
+    }
+    const keyInputs = controls.map(c => makeEl({ tagName: c.type === 'select' ? 'SELECT' : 'INPUT', dataset: { key: c.key }, value: String(c.value ?? 0) }))
+    const valueSpans = controls.filter(c => c.type !== 'select').map(c => makeEl({ dataset: { value: c.key }, textContent: String(c.value) }))
+    const predictInputs = numericFields.map(f => makeEl({ dataset: { predict: f.key }, value: '', reportValidity() { return this.value !== '' } }))
+    const choiceInputs = Array.from({ length: choiceCount }, (_, i) => makeEl({
+      dataset: {}, value: String(i), checked: false,
+      reportValidity: () => choiceInputs.some(c => c.checked)
+    }))
+    const presetButtons = Array.from({ length: presetCount }, (_, i) => makeEl({ dataset: { preset: String(i) } }))
+    const revealButton = makeEl()
+    const plotEl = makeEl()
+    const readoutEl = makeEl()
+    const detailEl = makeEl()
+    const panel = {
+      querySelectorAll: selector => ({
+        '[data-key]': keyInputs,
+        '[data-predict]': predictInputs,
+        '[data-predict-choice]': choiceInputs,
+        '[data-preset]': presetButtons,
+        '[data-value]': valueSpans
+      })[selector] ?? [],
+      querySelector: selector => ({
+        '[data-reveal]': (numericFields.length || choiceCount) ? revealButton : null,
+        '[data-study-plot]': plotEl,
+        '.study-readout': readoutEl,
+        '[data-study-detail]': detailEl
+      })[selector] ?? null
+    }
+    return { panel, keyInputs, valueSpans, predictInputs, choiceInputs, presetButtons, revealButton, readoutEl }
+  }
+
+  const seen = []
+  const choiceFigure = {
+    title: 'Wave pulse check <1>',
+    prompt: 'Pick what changes speed.',
+    presets: [
+      { label: 'Stiff & fast', values: { tension: 4, amp: 1 } },
+      { label: 'Tall & slow', values: { tension: 1 } }
+    ],
+    controls: [
+      { type: 'range', key: 'tension', name: 'Tension', min: 1, max: 4, value: 2 },
+      { type: 'range', key: 'amp', name: 'Amplitude', min: 1, max: 3, value: 2 }
+    ],
+    predict: { kind: 'choice', prompt: 'What makes the pulse travel faster?', options: ['Higher tension', 'Larger flick'], button: 'Reveal speed' },
+    change(key, values) { return key === 'tension' && values.tension === 1 ? { ...values, amp: 3 } : values },
+    draw(state) {
+      seen.push({ tension: state.tension, amp: state.amp, revealed: state.revealed, prediction: state.prediction })
+      return { plot: '<svg viewBox="0 0 10 10" role="img" aria-label="wave"></svg>', result: 'Speed readout ' + state.tension, detail: '<p>ok</p>' }
+    },
+    key: 'Sample key'
+  }
+  const choiceHtml = figureMarkup('wave-choice', choiceFigure)
+  assert.doesNotMatch(choiceHtml, /\sstyle=|\son(click|change|input)=/i)
+  assert.match(choiceHtml, /class="study-presets"/)
+  assert.match(choiceHtml, /data-preset="0".*data-preset="1"/)
+  assert.match(choiceHtml, /data-predict-choice/)
+  assert.match(choiceHtml, /name="study-predict-wave-choice"/)
+  assert.match(choiceHtml, /What makes the pulse travel faster\?/)
+
+  const stub1 = stubPanel(choiceFigure.controls, { choiceCount: 2, presetCount: 2 })
+  bindFigure(stub1.panel, choiceFigure)
+  assert.deepEqual(seen.at(-1), { tension: 2, amp: 2, revealed: false, prediction: null })
+
+  // Reveal without a selected radio stays unrevealed.
+  stub1.revealButton.trigger('click')
+  assert.equal(seen.at(-1).revealed, false)
+
+  // Selecting an option records its index and enables reveal.
+  stub1.choiceInputs[0].checked = true
+  stub1.choiceInputs[0].trigger('change')
+  assert.deepEqual(seen.at(-1), { tension: 2, amp: 2, revealed: false, prediction: 0 })
+  stub1.revealButton.trigger('click')
+  assert.deepEqual(seen.at(-1), { tension: 2, amp: 2, revealed: true, prediction: 0 })
+
+  // Changing a choice or control or preset hides the answer again and updates change-hooked controls.
+  stub1.choiceInputs[0].checked = false
+  stub1.choiceInputs[1].checked = true
+  stub1.choiceInputs[1].trigger('change')
+  assert.deepEqual(seen.at(-1), { tension: 2, amp: 2, revealed: false, prediction: 1 })
+  stub1.revealButton.trigger('click')
+  assert.equal(seen.at(-1).revealed, true)
+  stub1.presetButtons[1].trigger('click')
+  assert.deepEqual(seen.at(-1), { tension: 1, amp: 3, revealed: false, prediction: 1 })
+  assert.equal(stub1.valueSpans[0].textContent, '1')
+  assert.equal(stub1.valueSpans[1].textContent, '3')
+
+  // Numeric prediction compatibility still works and resets on input or preset.
+  const numSeen = []
+  const numFigure = {
+    title: 'Numeric test',
+    prompt: 'Predict x.',
+    presets: [{ label: 'Reset 5', values: { x: 5 } }],
+    controls: [{ type: 'range', key: 'x', name: 'x', min: 0, max: 5, value: 1 }],
+    predict: { fields: [{ key: 'px', name: 'Predicted x', min: 0, max: 5 }], button: 'Reveal' },
+    draw(state) {
+      numSeen.push({ x: state.x, revealed: state.revealed, prediction: state.prediction })
+      return { plot: '<svg viewBox="0 0 10 10" role="img" aria-label="num"></svg>', result: 'Value is ' + state.x }
+    },
+    key: 'Key'
+  }
+  const numHtml = figureMarkup('num-test', numFigure)
+  assert.doesNotMatch(numHtml, /\sstyle=|\son(click|change|input)=/i)
+  assert.match(numHtml, /data-predict="px"/)
+  const stub2 = stubPanel(numFigure.controls, { numericFields: numFigure.predict.fields, presetCount: 1 })
+  bindFigure(stub2.panel, numFigure)
+  assert.deepEqual(numSeen.at(-1), { x: 1, revealed: false, prediction: [null] })
+  stub2.revealButton.trigger('click')
+  assert.equal(numSeen.at(-1).revealed, false)
+  stub2.predictInputs[0].value = '4'
+  stub2.predictInputs[0].trigger('input')
+  stub2.revealButton.trigger('click')
+  assert.deepEqual(numSeen.at(-1), { x: 1, revealed: true, prediction: [4] })
+  stub2.presetButtons[0].trigger('click')
+  assert.deepEqual(numSeen.at(-1), { x: 5, revealed: false, prediction: [4] })
 })
 
 test('grid model matches reference cases chosen before execution, including the row/column trap', () => {

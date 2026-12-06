@@ -23,15 +23,41 @@ test('finished courses give every block a key idea and a common mistake', () => 
   }
 })
 
+const isLocalPathLeak = text => /(?:^|[\s`'"])(?:\/home\/|\/Users\/|[A-Za-z]:\\|file:\/\/|library\/(?:sources|restricted)|sources\/|\.\.\/)/.test(text)
+
 test('note text is well formed: paired backticks and bold markers, terms as pairs', () => {
   for (const [id, note] of Object.entries(lessonNotes)) {
-    const texts = [note.key, note.pitfall, ...(note.more ?? []), ...(note.terms ?? []).flat()].filter(Boolean)
+    const texts = [
+      note.key,
+      note.pitfall,
+      ...(note.more ?? []),
+      ...(note.terms ?? []).flat(),
+      note.contrast?.why,
+      ...(note.sources ?? [])
+    ].filter(Boolean)
     for (const text of texts) {
       assert.equal((text.match(/`/g) ?? []).length % 2, 0, `${id}: unpaired backtick in "${text}"`)
       assert.equal((text.replace(/`[^`]*`/g, '').match(/\*\*/g) ?? []).length % 2, 0, `${id}: unpaired ** in "${text}"`)
     }
     for (const pair of note.terms ?? []) assert.equal(pair.length, 2, `${id}: a term needs a word and a meaning`)
-    assert.deepEqual(Object.keys(note).filter(key => !['key', 'more', 'terms', 'pitfall'].includes(key)), [], `${id}: unknown field`)
+    if (note.contrast !== undefined) {
+      assert.ok(note.contrast && typeof note.contrast === 'object', `${id}: contrast must be an object`)
+      assert.deepEqual(Object.keys(note.contrast).filter(key => !['bad', 'fixed', 'why'].includes(key)), [], `${id}: unknown contrast field`)
+      for (const field of ['bad', 'fixed', 'why']) {
+        assert.equal(typeof note.contrast[field], 'string', `${id}: contrast.${field} must be a string`)
+        assert.ok(note.contrast[field].trim().length > 0, `${id}: contrast.${field} must be non-empty`)
+      }
+      assert.notEqual(note.contrast.bad.trim(), note.contrast.fixed.trim(), `${id}: contrast.bad and contrast.fixed must differ`)
+    }
+    if (note.sources !== undefined) {
+      assert.ok(Array.isArray(note.sources) && note.sources.length > 0, `${id}: sources must be a non-empty array`)
+      for (const entry of note.sources) {
+        assert.equal(typeof entry, 'string', `${id}: source entry must be a string`)
+        assert.ok(entry.trim().length > 0, `${id}: source entry must be non-empty`)
+        assert.equal(isLocalPathLeak(entry), false, `${id}: source leaks local path "${entry}"`)
+      }
+    }
+    assert.deepEqual(Object.keys(note).filter(key => !['key', 'more', 'terms', 'pitfall', 'contrast', 'sources'].includes(key)), [], `${id}: unknown field`)
   }
 })
 
@@ -49,6 +75,42 @@ test('renderers place the key idea, terms and mistake, and stay empty without a 
   assert.match(notePitfall('expressions-values', false), /^<details class="lesson-note pitfall"><summary/)
   assert.equal(noteBody('no-such-block'), '')
   assert.equal(notePitfall('no-such-block'), '')
+})
+
+test('contrast and sources render cleanly with HTML escaping and no inline style or event handlers', () => {
+  const syntheticId = '__test-contrast-and-sources__'
+  lessonNotes[syntheticId] = {
+    key: 'Keep pointer arithmetic scaled by element size.',
+    pitfall: 'Do not multiply an index by `sizeof *p` when adding to a pointer.',
+    contrast: {
+      bad: 'int *q = p + i * sizeof *p;\nif (q < end && *q < 0) {}',
+      fixed: 'int *q = p + i;\nif (q < end && *q < 0) {}',
+      why: 'In C, `p + i` already steps by `sizeof *p` **bytes** <script>.'
+    },
+    sources: ['`cpp-core-guidelines` §F.15', 'beej-c <guide>']
+  }
+  try {
+    const body = noteBody(syntheticId)
+    assert.match(body, /<p class="lesson-sources">Sources: <code>cpp-core-guidelines<\/code> §F\.15 · beej-c &lt;guide&gt;<\/p>/)
+    assert.doesNotMatch(body, /\sstyle=|\sonclick=/i)
+
+    for (const attempted of [true, false]) {
+      const html = notePitfall(syntheticId, attempted)
+      assert.match(html, attempted ? /^<aside class="lesson-note pitfall"/ : /^<details class="lesson-note pitfall"><summary/)
+      assert.match(html, /class="note-contrast"/)
+      assert.match(html, /class="note-contrast-bad".*?<pre class="code"><code>int \*q = p \+ i \* sizeof \*p;\nif \(q &lt; end &amp;&amp; \*q &lt; 0\) \{\}<\/code><\/pre>/s)
+      assert.match(html, /class="note-contrast-fixed".*?<pre class="code"><code>int \*q = p \+ i;\nif \(q &lt; end &amp;&amp; \*q &lt; 0\) \{\}<\/code><\/pre>/s)
+      assert.match(html, /<p class="note-contrast-why">In C, <code>p \+ i<\/code> already steps by <code>sizeof \*p<\/code> <strong>bytes<\/strong> &lt;script&gt;\.<\/p>/)
+      assert.doesNotMatch(html, /\sstyle=|\sonclick=/i)
+    }
+
+    assert.equal(isLocalPathLeak('/home' + '/user/library/sources/book.pdf'), true)
+    assert.equal(isLocalPathLeak('sources/' + 'lister-2004-reading-tracing/paper.pdf'), true)
+    assert.equal(isLocalPathLeak('C:\\' + 'Users\\demo\\book.pdf'), true)
+    assert.equal(isLocalPathLeak('think-python-3e §4.2'), false)
+  } finally {
+    delete lessonNotes[syntheticId]
+  }
 })
 
 test('a chapter summary lists every block key idea in order with a link', () => {

@@ -12,6 +12,11 @@ Grounding guides distill compact, domain-scoped synthesis from the scholarly lib
 ## Files here
 
 - [TEMPLATE.md](TEMPLATE.md) — starting structure for a new domain or strand guide.
+- [python-cs-core.md](python-cs-core.md) — Python, algorithms, stdlib Pyodide constraints, and cross-cutting CS pedagogy & assessment guide.
+- [cpp-systems.md](cpp-systems.md) — C++20 language/resource semantics, STL algorithms, and Core Guidelines guide.
+- [c-memory-systems.md](c-memory-systems.md) — C17 memory model, pointer/lifetime rules, and planned Systems stages (`shell` through `distributed`).
+- [mathematics-foundations.md](mathematics-foundations.md) — Linear Algebra, Numerical Calculus, Discrete Mathematics, and skewed measurement spread guide.
+- [physics-mechanics-waves-em.md](physics-mechanics-waves-em.md) — Algebra-based Mechanics, Oscillations & Waves, and Electromagnetism guide.
 - [number-theory-cryptography.md](number-theory-cryptography.md) — domain guide supporting [number-theory-crypto.md](../../research/roadmap-plan/number-theory-crypto.md).
 
 ## Hosted vs. local use
