@@ -1,9 +1,10 @@
 import { codingTask, mathBlock, mathCheck } from './math-linear.mjs'
 
-// Number Theory and Cryptography, Part A: divisibility and the greatest common divisor.
-// Plan and sources: research/roadmap-plan/number-theory-crypto.md. Every later part builds on these three blocks.
+// Number Theory and Cryptography. Part A: divisibility and the greatest common divisor. Part B: primes.
+// Plan and sources: research/roadmap-plan/number-theory-crypto.md. Every later part builds on Part A.
 const skill = 'math-number-theory'
 const divisibility = 'nt-divisibility', euclid = 'nt-gcd-euclid', bezout = 'nt-bezout'
+const primes = 'nt-primes', factorization = 'nt-factorization'
 
 export const courseNote = 'This course shows how the mathematics behind cryptography works. Its keys are small enough that you can see every step and break them. Real systems use far larger keys, padding schemes, carefully generated randomness, code that does not leak timing, and libraries reviewed by specialists. Never use code from this course to protect real data.'
 
@@ -36,6 +37,49 @@ const extended = [
   'g, s, t = old',
   'print(g, s, t, a * s + b * t)',
   'print(a // g * b)'
+].join('\n')
+
+const sieve = [
+  'import math',
+  '',
+  'N = 100',
+  'is_prime = [False, False] + [True] * (N - 1)',
+  'for p in range(2, math.isqrt(N) + 1):',
+  '    if is_prime[p]:',
+  '        for m in range(p * p, N + 1, p):',
+  '            is_prime[m] = False',
+  'primes = [n for n in range(N + 1) if is_prime[n]]',
+  'print(primes)',
+  'print(len(primes), "primes up to", N)'
+].join('\n')
+
+const euclidNumbers = [
+  'product = 1',
+  'for p in [2, 3, 5, 7, 11, 13, 17]:',
+  '    product *= p',
+  '    n = product + 1',
+  '    d = 2',
+  '    while n % d:',
+  '        d += 1',
+  '    print(p, n, d)'
+].join('\n')
+
+const factorCode = (leftover = true) => [
+  'def factor(n):',
+  '    found = []',
+  '    d = 2',
+  '    while d * d <= n:',
+  '        while n % d == 0:',
+  '            found.append(d)',
+  '            n //= d',
+  '        d += 1',
+  ...(leftover ? ['    if n > 1:', '        found.append(n)'] : []),
+  '    return found',
+  '',
+  'print(factor(360))',
+  'print(factor(30031))',
+  'print(factor(97))',
+  'print(factor(1001))'
 ].join('\n')
 
 const blocks = [
@@ -94,7 +138,50 @@ const blocks = [
     columns: ['q', 'r', 's', 't', '252s + 105t'],
     rows: [['start', '252', '1', '0', '252'], ['start', '105', '0', '1', '105'], ['2', '42', '1', '−2', '252 − 210 = 42'], ['2', '21', '−2', '5', '−504 + 525 = 21'], ['2', '0', '5', '−12', '1260 − 1260 = 0']],
     mistakes: { 1: '252 × 2 + 105 × (−5) = 504 − 525 = −21. Swapping the signs of both coefficients gives −21, not 21.', 2: 'Adding 5 to s and subtracting 12 from t adds 252 × 5 − 105 × 12 = 0, so there are infinitely many pairs.' },
-    reflection: { question: 'Can 252x + 105y = 50 be solved in whole numbers? What about 252x + 105y = 63?', answer: 'Every combination of 252 and 105 is a multiple of 21, and 50 is not, so the first has no solution. 63 = 3 × 21, so tripling the Bézout pair gives one: 252 × (−6) + 105 × 15 = 63.' } })
+    reflection: { question: 'Can 252x + 105y = 50 be solved in whole numbers? What about 252x + 105y = 63?', answer: 'Every combination of 252 and 105 is a multiple of 21, and 50 is not, so the first has no solution. 63 = 3 × 21, so tripling the Bézout pair gives one: 252 × (−6) + 105 × 15 = 63.' } }),
+  mathBlock(primes, 'Find primes and prove they never run out', [
+    'A prime is a whole number p ≥ 2 whose only positive divisors are 1 and p. A whole number n ≥ 2 that is not prime is composite: it can be written n = a × b with 1 < a, b < n. The number 1 is neither. It has only one positive divisor, and counting it as prime would wreck the next lesson’s theorem, since 6 = 2 × 3 = 1 × 2 × 3 would be two different factorisations.',
+    'To test whether n is prime, try dividing it by d = 2, 3, … up to math.isqrt(n). This is enough by the divisor pairs of Part A: if n = a × b with both factors larger than √n, their product would be larger than n. So a composite n always has a divisor from 2 to √n, and if none of those divides n, it is prime. The smallest divisor larger than 1 that the search finds is always prime, because any factor of it would be a smaller divisor of n.',
+    'Euclid proved, around 300 BC, that the primes never run out. Suppose they did, and p₁, p₂, …, pₖ were all of them. Let N = p₁ × p₂ × … × pₖ + 1. Every n ≥ 2 has a prime divisor (you proved this by smallest counterexample in Prove a statement by contradiction in Discrete Mathematics), so some prime q divides N. But every pᵢ leaves remainder 1 when it divides N. So q is not on the list, which contradicts the assumption that the list held every prime.',
+    'Read carefully what the proof shows. N need not be prime. It only has a prime factor missing from the list. 2 × 3 × 5 × 7 × 11 × 13 + 1 = 30031 = 59 × 509: neither 59 nor 509 is on the list, exactly as the proof promises, but 30031 is composite.',
+    'To find every prime up to N, the sieve of Eratosthenes avoids testing each number separately. Write down 2 to N. The first number not crossed out is prime; cross out its multiples, then move to the next number not crossed out. Crossing can start at p × p, because a smaller multiple k × p with k < p has the smaller factor k and was crossed out already. And the sieve can stop once p × p > N, because every composite up to N has a prime factor at most √N. The program sieves to 100.'
+  ], sieve,
+  '[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]\n25 primes up to 100',
+  ['2 × 3 × 5 × 7 × 11 × 13 + 1 = 30031. What does Euclid’s argument guarantee about 30031?', ['Every prime factor of it is larger than 13', 'It is prime', 'It is divisible by one of 2, 3, 5, 7, 11 or 13'], 0,
+    'Each of 2, 3, 5, 7, 11 and 13 leaves remainder 1 when it divides 30031, so none of them is a factor. The argument says only that its prime factors are new ones. In fact 30031 = 59 × 509.'],
+  { predict: 'Before running, predict which values of p actually cross anything out, where each one starts, and why the loop never needs p = 11.',
+    columns: ['p', 'Still unmarked?', 'First number crossed', 'What happens'],
+    rows: [['2', 'yes', '4', 'crosses 4, 6, 8, …, 100'], ['3', 'yes', '9', 'crosses 9, 12, 15, …, 99; 6 was already gone'], ['4', 'no', '—', 'skipped: crossed out as a multiple of 2'],
+      ['5', 'yes', '25', 'crosses 25, 30, 35, …, 100'], ['6', 'no', '—', 'skipped'], ['7', 'yes', '49', 'crosses 49, 56, 63, …, 98'], ['8 to 10', 'no', '—', 'skipped'], ['end', '—', '—', 'the range stops at math.isqrt(100) = 10, since 11 × 11 > 100']],
+    mistakes: { 1: 'Euclid’s N can be composite. The proof needs only a prime factor of N that is missing from the list, and 30031 = 59 × 509 has two.', 2: 'Every listed prime leaves remainder 1 when it divides N, so none of them divides it. That is the heart of the proof.' },
+    experiment: { prompt: 'Each program tests a belief about primes. Before running, predict what it prints.', inputs: [
+      { id: 'euclid-numbers', label: 'Multiply the first primes and add 1', code: euclidNumbers, observed: '2 3 3\n3 7 7\n5 31 31\n7 211 211\n11 2311 2311\n13 30031 59\n17 510511 19',
+        explanation: 'Each line shows the last prime used, N and the smallest divisor of N above 1. Up to 11, N is itself prime. From 13 on it is not: 30031 = 59 × 509 and 510511 = 19 × 97 × 277. In every case the smallest divisor is a prime that was not multiplied in, which is all the proof claims.' },
+      { id: 'odd-composites', label: 'Odd numbers below 100 that are not prime', code: 'print([n for n in range(3, 100, 2) if any(n % d == 0 for d in range(3, n))])', observed: '[9, 15, 21, 25, 27, 33, 35, 39, 45, 49, 51, 55, 57, 63, 65, 69, 75, 77, 81, 85, 87, 91, 93, 95, 99]',
+        explanation: 'Being odd only rules out the factor 2. 25 of the 49 odd numbers from 3 to 99 are composite, among them 91 = 7 × 13 and 51 = 3 × 17, which are often mistaken for primes.' }
+    ] },
+    reflection: { question: 'Why can the sieve stop crossing out once p × p is larger than N?', answer: 'A composite number n ≤ N has a prime factor at most √n ≤ √N. That prime was handled earlier, so n was crossed out as one of its multiples. Every number still unmarked when p × p > N is therefore prime.' } }),
+  mathBlock(factorization, 'Factor a number into primes, uniquely', [
+    'Every whole number n ≥ 2 is a product of primes. If n is prime, it is a product of one prime. Otherwise n = a × b with both factors smaller, and each of them splits further, until only primes are left. A smallest-counterexample argument makes this a proof: a smallest n with no prime factorisation would be composite, and its two smaller factors would have factorisations that join to make one for n.',
+    'The deeper fact is that the factorisation is unique: apart from the order of the factors, there is only one. Its key step is Euclid’s lemma. If a prime p divides a product a × b, then p divides a or p divides b. Here is the proof. Suppose p ∤ a. The only positive divisors of p are 1 and p, so gcd(p, a) = 1. The lemma from Write the gcd as a combination in Part A then says that p ∣ a × b forces p ∣ b.',
+    'The lemma needs p to be prime. 6 divides 4 × 9 = 36, but 6 divides neither 4 nor 9: the 2 in 6 comes from the 4 and the 3 from the 9. For a prime there is nothing to split.',
+    'Uniqueness follows. Suppose p₁ × p₂ × … = q₁ × q₂ × … are two factorisations of the same number. p₁ divides the right side, so by Euclid’s lemma, applied again and again, it divides one of the q’s, and since that q is prime, p₁ equals it. Cancel the pair and repeat. Each step removes one prime from both sides, so the two lists hold exactly the same primes, the same number of times. Whichever way you first split 360, as 8 × 45 or as 10 × 36, the primes at the end are 2, 2, 2, 3, 3, 5.',
+    'Trial division finds the factorisation. Divide out d = 2 as often as it goes, then d = 3, and so on. Each d that divides is prime, because its own factors were divided out earlier. Stop when d × d > n: whatever is left above 1 has no factor up to its square root, so it is one last prime and belongs in the list.'
+  ], factorCode(),
+  '[2, 2, 2, 3, 3, 5]\n[59, 509]\n[97]\n[7, 11, 13]',
+  ['One learner factors 360 by starting from 8 × 45, another by starting from 10 × 36. What do their final lists of primes look like?', ['The same primes, 2, 2, 2, 3, 3, 5, possibly written in another order', 'Different, because they split 360 differently at the start', 'The same only if both always divide by the smallest prime first'], 0,
+    '8 × 45 = 2 × 2 × 2 × 3 × 3 × 5 and 10 × 36 = 2 × 5 × 2 × 2 × 3 × 3. Unique factorisation says every route ends with the same primes, each the same number of times.'],
+  { predict: 'Before running, predict the list for 360 and for 1001. For which numbers does the line found.append(n) after the loop add something?',
+    columns: ['d', 'n before', 'Divisions by d', 'n after', 'found so far'],
+    rows: [['2', '360', '3', '45', '2, 2, 2'], ['3', '45', '2', '5', '2, 2, 2, 3, 3'], ['4', '5', 'none: 4 × 4 > 5, so the loop stops', '5', '2, 2, 2, 3, 3'], ['after the loop', '5', '5 > 1, so it is a prime', '5', '2, 2, 2, 3, 3, 5']],
+    mistakes: { 1: 'Splitting differently only changes the route. 8 × 45 and 10 × 36 both end at 2³ × 3² × 5, which is the uniqueness theorem.', 2: 'The order of division does not matter. Any route of splitting into smaller factors ends at the same primes.' },
+    experiment: { prompt: 'Each program changes one thing. Before running, predict which answers change.', inputs: [
+      { id: 'no-leftover', label: 'Delete the two lines after the loop', code: factorCode(false), observed: '[2, 2, 2, 3, 3]\n[59]\n[]\n[7, 11]',
+        explanation: 'The loop stops as soon as d × d > n, so the last prime is often still in n. 360 loses its 5, 30031 loses 509, the prime 97 comes back empty, and 1001 loses 13. Whatever is left above 1 after the loop is a prime and must be added.' },
+      { id: 'lemma-for-six', label: 'Test Euclid’s lemma for 6 and for 7', code: 'for n in [6, 7]:\n    misses = [(a, b) for a in range(1, 10) for b in range(a, 10) if a * b % n == 0 and a % n and b % n]\n    print(n, misses)', observed: '6 [(2, 3), (2, 9), (3, 4), (3, 8), (4, 9), (8, 9)]\n7 []',
+        explanation: 'Each pair is a product that 6 divides although 6 divides neither factor. Each time, one factor supplies the 2 and the other the 3. For the prime 7 there is no such pair, just as Euclid’s lemma says.' }
+    ] },
+    reflection: { question: 'Where does the proof of Euclid’s lemma use the fact that p is prime?', answer: 'It needs gcd(p, a) = 1 whenever p ∤ a. For a prime, the only positive divisors are 1 and p, and p is ruled out, so the gcd is 1. For 6 and 4 the gcd is 2, so the Part A lemma does not apply, and indeed 6 ∣ 4 × 9 while 6 divides neither factor.' } })
 ]
 
 const pair = (fn, args, want, label, next) => [fn, args, want, label, next]
@@ -188,6 +275,8 @@ export const numberTheory = {
   reading: {
     [divisibility]: { heading: 'Decide when one number divides another', prose: ['a ∣ b is a statement: there is a whole number k with b = k × a. Read it as “a goes into b with nothing over”, never as a fraction. The definition decides every special case by itself: everything divides 0, 0 divides only 0, and signs do not matter.', 'Two tools from the definition carry the whole course. A common divisor of a and b divides every combination a·x + b·y. And divisors pair up around √n, so a search can stop at math.isqrt(n).'], prompt: 'Without multiplying, show that 20 and 35 both divide 2³ × 5 × 7 by writing the number as 20 × k and as 35 × k. Then list the divisor pairs of 28.', answer: 'Group 2² × 5 = 20 and keep 2 × 7: the number is 20 × 14. Group 5 × 7 = 35 and keep 2³: it is 35 × 8. Both fit the definition. The divisor pairs of 28 are 1 × 28, 2 × 14 and 4 × 7, found by trying d up to math.isqrt(28) = 5.' },
     [euclid]: { heading: 'Find the gcd with Euclid’s algorithm', prose: ['Euclid’s algorithm never factors anything. It replaces (a, b) by (b, a % b), which keeps the same common divisors, until the second number is 0. Then the first number is the gcd.', 'Its cost depends on the shape of the pair, not its size. Consecutive Fibonacci numbers are the slowest case, and even they need only about five steps per decimal digit, which is why the same loop works on numbers with hundreds of digits.'], prompt: 'Run Euclid on 1071 and 462 by hand. How many divisions does it take, and what is the gcd?', answer: '1071 = 2 × 462 + 147, 462 = 3 × 147 + 21, 147 = 7 × 21 + 0. Three divisions, and gcd(1071, 462) = 21.' },
-    [bezout]: { heading: 'Write the gcd as a combination of the two numbers', prose: ['Extended Euclid carries two coefficients beside each remainder so that every row says r = a·s + b·t. The row just before the 0 row gives gcd(a, b) = a·s + b·t.', 'The pair is never unique: adding the zero combination from the last row gives another. What is unique is the set of all combinations a·x + b·y, which is exactly the multiples of gcd(a, b).'], prompt: 'Use extended Euclid to find s and t with 30·s + 12·t = 6. Then give a second pair.', answer: 'Rows: (30, 1, 0), (12, 0, 1), then q = 2 gives (6, 1, −2), then q = 2 gives (0, −2, 5). So 30 × 1 + 12 × (−2) = 6. Adding the zero row (−2, 5) gives (−1, 3): 30 × (−1) + 12 × 3 = 6.' }
+    [bezout]: { heading: 'Write the gcd as a combination of the two numbers', prose: ['Extended Euclid carries two coefficients beside each remainder so that every row says r = a·s + b·t. The row just before the 0 row gives gcd(a, b) = a·s + b·t.', 'The pair is never unique: adding the zero combination from the last row gives another. What is unique is the set of all combinations a·x + b·y, which is exactly the multiples of gcd(a, b).'], prompt: 'Use extended Euclid to find s and t with 30·s + 12·t = 6. Then give a second pair.', answer: 'Rows: (30, 1, 0), (12, 0, 1), then q = 2 gives (6, 1, −2), then q = 2 gives (0, −2, 5). So 30 × 1 + 12 × (−2) = 6. Adding the zero row (−2, 5) gives (−1, 3): 30 × (−1) + 12 × 3 = 6.' },
+    [primes]: { heading: 'Find primes and prove they never run out', prose: ['A prime has exactly two positive divisors, 1 and itself, so 1 is not prime. Trial division up to √n decides whether n is prime, because a composite number always has a factor no larger than its square root.', 'Euclid’s proof assumes a complete list of primes, multiplies them and adds 1. The result has a prime factor, and no listed prime divides it, so the list was not complete. The sieve of Eratosthenes finds every prime up to N by crossing out multiples of each prime from p × p, and stops once p × p > N.'], prompt: 'Use the sieve to list the primes up to 30. Which values of p cross anything out, and why does the sieve stop before p = 7?', answer: 'p = 2 crosses 4, 6, …, 30; p = 3 crosses 9, 15, 21 and 27, the multiples of 3 still left; p = 5 crosses 25. 7 × 7 = 49 > 30, so nothing remains to cross. The primes are 2, 3, 5, 7, 11, 13, 17, 19, 23 and 29.', source: ['Hoffstein, Pipher and Silverman, An Introduction to Mathematical Cryptography (2008) · §1.4 Prime numbers, unique factorization, and finite fields', 'https://link.springer.com/book/10.1007/978-0-387-77993-5'] },
+    [factorization]: { heading: 'Factor a number into primes, uniquely', prose: ['Euclid’s lemma, if a prime divides a × b then it divides a or b, follows from Bézout. It fails for composite numbers: 6 ∣ 4 × 9 but divides neither factor.', 'Applying the lemma one prime at a time shows that every whole number above 1 has exactly one factorisation into primes, apart from order. Trial division finds it, and the part left over above 1 after the loop is one last prime.'], prompt: 'Factor 1260 by trial division. Then write 1260 in a second way as a product of two numbers and factor both of them. Compare the primes.', answer: '1260 = 2 × 2 × 3 × 3 × 5 × 7. From 1260 = 28 × 45: 28 = 2 × 2 × 7 and 45 = 3 × 3 × 5, the same six primes, as unique factorisation promises.', source: ['Lehman, Leighton and Meyer, Mathematics for Computer Science (MIT 6.042J) · 9.4 The Fundamental Theorem of Arithmetic', 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/'] }
   }
 }

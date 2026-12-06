@@ -7,6 +7,7 @@ const hps = section => ['Hoffstein, Pipher and Silverman, An Introduction to Mat
 const mcs = section => ['Lehman, Leighton and Meyer, Mathematics for Computer Science (MIT 6.042J) · ' + section, 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/']
 const shoup = section => ['Victor Shoup, A Computational Introduction to Number Theory and Algebra, 2nd ed. · ' + section, 'https://shoup.net/ntb/']
 const crisman = section => ['Karl-Dieter Crisman, Number Theory: In Context and Interactive · ' + section, 'https://math.gordon.edu/ntic/']
+const liljedahl = ['Zazkis and Liljedahl · Understanding primes: the role of representation · Journal for Research in Mathematics Education 35(3), 2004', 'https://www.nctm.org/Publications/journal-for-research-in-mathematics-education/2004/Vol35/Issue3/Understanding-Primes_-The-Role-of-Representation/']
 const zazkis = ['Zazkis and Campbell · Divisibility and multiplicative structure of natural numbers · Journal for Research in Mathematics Education 27(5), 1996', 'https://doi.org/10.5951/jresematheduc.27.5.0540']
 
 export const divisorPairsPractice = { ...codingTask('math-book-nt-divisor-pairs', skill, 'nt-divisibility', 'independent',
@@ -109,6 +110,177 @@ export const linearEquationPractice = { ...codingTask('math-book-nt-solve-linear
   ],
   ['First find g, s and t with extended Euclid. If g does not divide c, there is no solution.', 'Multiply s by c // g, then reduce it with % (b // g). y follows from y = (c − a·x) // b, which is exact.'],
   'Returning the scaled Bézout pair without reducing x gives a correct but different answer, such as (−6, 15) for c = 63. A target that is not a multiple of g has no solution at all, however large x and y are allowed to be.'), optional: true }
+
+export const primesUpToPractice = { ...codingTask('math-book-nt-primes-up-to', skill, 'nt-primes', 'independent',
+  'List every prime up to n',
+  'Implement primes_up_to(n) for a whole number n ≥ 0. Return the list of all primes p with p ≤ n, in increasing order. Remember that 1 is not prime.',
+  'def primes_up_to(n):\n    pass',
+  [
+    'import math',
+    '',
+    'def primes_up_to(n):',
+    '    is_prime = [False, False] + [True] * (n - 1)',
+    '    for p in range(2, math.isqrt(n) + 1):',
+    '        if is_prime[p]:',
+    '            for m in range(p * p, n + 1, p):',
+    '                is_prime[m] = False',
+    '    return [k for k in range(n + 1) if is_prime[k]]',
+  ].join('\n'),
+  [
+    ['primes_up_to', [10], [2, 3, 5, 7], 'Up to ten', '9 = 3 × 3 is crossed out by p = 3.'],
+    ['primes_up_to', [1], [], 'Up to one', '1 is not prime, so the list is empty.'],
+    ['primes_up_to', [0], [], 'Up to zero', 'There are no primes at all below 2.'],
+    ['primes_up_to', [2], [2], 'Up to two', '2 is the only even prime.'],
+    ['primes_up_to', [49], [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47], 'A square limit', '49 = 7 × 7, so p = 7 must still be used. A range that stops before math.isqrt(n) keeps 49.'],
+    ['primes_up_to', [30], [2, 3, 5, 7, 11, 13, 17, 19, 23, 29], 'Up to thirty', '25 is crossed out by 5, and 7 × 7 > 30, so the sieve stops there.'],
+    ['primes_up_to', [97], [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97], 'A prime limit', 'Include n itself when it is prime.'],
+  ],
+  ['Keep a list of True and False, one entry for each k from 0 to n, with 0 and 1 marked False.', 'For each p from 2 to math.isqrt(n) still marked True, mark p × p, p × p + p, … False. Trial division of each k up to its square root also works.'],
+  'Two mistakes catch the eye: listing 1 as a prime, and stopping the outer loop one step early, so that the square of the last prime needed, such as 49, is never crossed out.'), optional: true }
+
+export const factorPractice = { ...codingTask('math-book-nt-factor', skill, 'nt-factorization', 'independent',
+  'Factor a number into primes',
+  'Implement factor(n) for a whole number n ≥ 2. Return the list of its prime factors in increasing order, each repeated as often as it divides n, so that their product is n.',
+  'def factor(n):\n    pass',
+  ['def factor(n):', '    found = []', '    d = 2', '    while d * d <= n:', '        while n % d == 0:', '            found.append(d)', '            n //= d', '        d += 1', '    if n > 1:', '        found.append(n)', '    return found'].join('\n'),
+  [
+    ['factor', [360], [2, 2, 2, 3, 3, 5], 'Three hundred and sixty', '360 = 2³ × 3² × 5.'],
+    ['factor', [97], [97], 'A prime', 'No d with d × d ≤ 97 divides it, so the leftover 97 is the whole answer.'],
+    ['factor', [1001], [7, 11, 13], 'Three different primes', 'After dividing by 7 and 11, the leftover 13 has to be added after the loop.'],
+    ['factor', [30031], [59, 509], 'Euclid’s 30031', '2 × 3 × 5 × 7 × 11 × 13 + 1 = 59 × 509.'],
+    ['factor', [1024], [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 'A power of two', 'Divide by 2 as long as it goes: ten times.'],
+    ['factor', [49], [7, 7], 'A prime squared', 'The loop must still run when d × d equals n.'],
+    ['factor', [2], [2], 'The smallest prime', 'The loop never runs, and 2 is the leftover.'],
+    ['factor', [2000006], [2, 1000003], 'A large prime factor', 'After the 2, the loop tries d up to 1000 and finds nothing, so 1000003 is prime.'],
+  ],
+  ['Try d = 2, 3, 4, … while d × d ≤ n. Inside, divide n by d with a while loop for as long as it goes, adding d each time.', 'After the loop, a leftover n above 1 is one last prime. Add it.'],
+  'Two mistakes are common: forgetting the leftover, which drops the largest prime of 1001 and returns [] for a prime, and using if instead of an inner while, which takes each factor out only once and lets composite d such as 4 slip into the list.'), optional: true }
+
+const primesChapter = {
+  id: 'nt-primes', title: 'Find primes and prove they never run out', lesson: 'nt-primes',
+  intro: 'Test a number for primality by trial division up to its square root, follow Euclid’s proof that the primes never run out, and sieve out every prime up to a limit.',
+  before: 'Read Decide when one number divides another, and Prove a statement by contradiction in Discrete Mathematics. Euclid’s proof uses its smallest-counterexample result.',
+  parts: [
+    {
+      id: 'trial-division', title: 'Test a number by trial division',
+      prose: [
+        'A prime has exactly two positive divisors, 1 and itself. Every composite n has a divisor d with 2 ≤ d ≤ √n, because its divisors pair off around √n. So trying d = 2 up to math.isqrt(n) decides the question, and a prime n costs about √n trials, the most of any number near it.',
+        'The first divisor the search finds is always prime: if it had a smaller factor, that factor would divide n and would have been found first. This is why the factorisation lesson can divide by every d in turn without checking that d is prime.',
+      ],
+      example: {
+        code: ['import math', '', 'def is_prime(n):', '    if n < 2:', '        return False', '    for d in range(2, math.isqrt(n) + 1):', '        if n % d == 0:', '            return False', '    return True', '', 'print([n for n in range(-1, 30) if is_prime(n)])', 'for n in [91, 97, 10007, 1000003]:', '    print(n, is_prime(n), math.isqrt(n) - 1, "trials at most")'].join('\n'),
+        observed: '[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]\n91 False 8 trials at most\n97 True 8 trials at most\n10007 True 99 trials at most\n1000003 True 999 trials at most',
+        label: 'Test primality by trial division and count the trials',
+      },
+      check: { prompt: 'Which of these numbers is prime?', choices: ['89', '91', '51'], correct: 0,
+        explain: 'math.isqrt(89) = 9, and none of 2, 3, 5 and 7 divides 89, so it is prime. 91 = 7 × 13 and 51 = 3 × 17.' },
+      margin: {
+        title: 'Primes have no shape of their own',
+        text: 'Zazkis and Liljedahl studied how prospective teachers reason about primes. A prime is defined by what it lacks, a factorisation into smaller numbers, so it has no visible form, and learners lean on shortcuts such as “odd” or “not in a times table I know”. Writing a number as a product is often the clearest way to see that it is not prime.',
+        source: liljedahl
+      },
+      questions: [['Why is 1 not counted as a prime?', 'A prime has exactly two positive divisors, and 1 has only one. Counting 1 as prime would also spoil unique factorisation: 6 = 2 × 3 = 1 × 2 × 3 = 1 × 1 × 2 × 3.']],
+      source: hps('§1.4 Prime numbers, unique factorization, and finite fields')
+    },
+    {
+      id: 'never-run-out', title: 'Prove the primes never run out',
+      prose: [
+        'Suppose p₁, …, pₖ were every prime. N = p₁ × … × pₖ + 1 is at least 3, so it has a prime divisor q. Each pᵢ divides N − 1, so if it also divided N it would divide their difference, 1, which is impossible. So q is a prime missing from the list.',
+        'The proof never claims that N is prime. For the first six primes N = 30031 = 59 × 509. Its prime factors are new, and that is all the contradiction needs.',
+      ],
+      example: {
+        code: ['listed = [2, 3, 5, 7, 11, 13]', 'N = 1', 'for p in listed:', '    N *= p', 'N += 1', 'print(N, [N % p for p in listed])', 'd = 2', 'while N % d:', '    d += 1', 'print(d, N // d, d in listed)'].join('\n'),
+        observed: '30031 [1, 1, 1, 1, 1, 1]\n59 509 False',
+        label: 'Check every listed prime leaves remainder 1, then find a new prime factor',
+      },
+      questions: [['Someone says: “Euclid’s proof shows that the product of the first k primes, plus 1, is always prime.” What is wrong?', 'The proof only shows that N has a prime factor that is not among the first k primes. N itself can be composite, as 30031 = 59 × 509 shows.']],
+      source: mcs('9.3 Prime Mysteries')
+    },
+    {
+      id: 'sieve', title: 'Sieve out the composites',
+      prose: [
+        'The sieve of Eratosthenes marks every number from 2 to n as a candidate. Each time it reaches a candidate p, p is prime, and it crosses out p × p, p × p + p, and so on. Smaller multiples k × p with k < p were crossed out earlier by a prime factor of k. Once p × p > n, every remaining candidate is prime.',
+        'The sieve does about n × ln ln n crossings in all, which grows only a little faster than n. That is far less work than testing each number separately by trial division.',
+      ],
+      example: {
+        code: ['import math', '', 'def sieve(n):', '    is_prime = [False, False] + [True] * (n - 1)', '    for p in range(2, math.isqrt(n) + 1):', '        if is_prime[p]:', '            for m in range(p * p, n + 1, p):', '                is_prime[m] = False', '    return [k for k in range(n + 1) if is_prime[k]]', '', 'print(sieve(50))', 'print(len(sieve(1000)), len(sieve(10000)))'].join('\n'),
+        observed: '[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]\n168 1229',
+        label: 'Sieve to 50, then count the primes below 1000 and 10000',
+      },
+      questions: [['When p = 5, why does the sieve start crossing at 25 rather than at 10?', '10, 15 and 20 are 2 × 5, 3 × 5 and 4 × 5. Each has a factor smaller than 5, so p = 2 or p = 3 crossed it out already. The first multiple of 5 with no smaller prime factor is 5 × 5.']],
+      source: hps('§1.4 Prime numbers, unique factorization, and finite fields')
+    },
+  ],
+  practice: primesUpToPractice.id,
+}
+
+const factorizationChapter = {
+  id: 'nt-factorization', title: 'Factor a number into primes, uniquely', lesson: 'nt-factorization',
+  intro: 'Prove Euclid’s lemma from Bézout’s identity, use it to show that factorisation into primes is unique, read the gcd and lcm from the exponents, and see how the primes thin out.',
+  before: 'Read Find primes and prove they never run out, and the all-solutions part of Write the gcd as a combination of the two numbers, whose lemma this chapter uses.',
+  parts: [
+    {
+      id: 'euclid-lemma', title: 'Prove Euclid’s lemma',
+      prose: [
+        'Euclid’s lemma: if a prime p divides a × b, then p ∣ a or p ∣ b. If p ∤ a, then gcd(p, a) = 1, because the only positive divisors of p are 1 and p. The Part A lemma, that n ∣ m·x with gcd(m, n) = 1 forces n ∣ x, then gives p ∣ b.',
+        'By induction on the number of factors, a prime that divides a product of any length divides one of its factors.',
+      ],
+      table: { caption: 'Products that 6 divides although 6 divides neither factor', columns: ['a', 'b', 'a × b', 'gcd(6, a)'],
+        rows: [['2', '3', '6', '2'], ['2', '9', '18', '2'], ['3', '4', '12', '3'], ['3', '8', '24', '3'], ['4', '9', '36', '2'], ['8', '9', '72', '2']] },
+      check: { prompt: '7 divides a × b, and 7 does not divide a. What follows?', choices: ['7 divides b', '7 divides a + b', 'Nothing can be said about b'], correct: 0,
+        explain: '7 is prime and does not divide a, so gcd(7, a) = 1. Euclid’s lemma then gives 7 ∣ b.' },
+      questions: [['In every row of the table, gcd(6, a) is larger than 1. Why must that be so?', 'If gcd(6, a) were 1, the Part A lemma would force 6 ∣ b, and no row has that. The lemma fails for 6 only because 6 can share a factor with a without dividing it.']],
+      source: hps('§1.4 Prime numbers, unique factorization, and finite fields')
+    },
+    {
+      id: 'unique-factorisation', title: 'Factor uniquely',
+      prose: [
+        'Existence: a smallest n ≥ 2 with no factorisation into primes would not be prime, so n = a × b with both factors smaller, and joining their factorisations gives one for n.',
+        'Uniqueness: if p₁ × p₂ × … = q₁ × q₂ × …, Euclid’s lemma makes p₁ divide some qⱼ, so p₁ = qⱼ. Cancelling it leaves two shorter equal products, and repeating empties both lists at the same time. So any two routes to the primes of n end with the same primes, the same number of times.',
+      ],
+      example: {
+        code: ['def factor(n):', '    found = []', '    d = 2', '    while d * d <= n:', '        while n % d == 0:', '            found.append(d)', '            n //= d', '        d += 1', '    if n > 1:', '        found.append(n)', '    return found', '', 'for a, b in [(8, 45), (10, 36), (2, 180), (15, 24)]:', '    print(a, b, sorted(factor(a) + factor(b)))'].join('\n'),
+        observed: '8 45 [2, 2, 2, 3, 3, 5]\n10 36 [2, 2, 2, 3, 3, 5]\n2 180 [2, 2, 2, 3, 3, 5]\n15 24 [2, 2, 2, 3, 3, 5]',
+        label: 'Split 360 four ways and factor each half',
+      },
+      questions: [['Unique factorisation is a theorem, not a definition. Find a number system where it fails.', 'Among the even numbers 2, 4, 6, …, call one “even-prime” if it is not a product of two smaller even numbers. 2, 6, 10 and 18 are all even-prime, and 60 = 6 × 10 = 2 × 30, while 30 is even-prime too. So 60 has two different factorisations into even-primes. The ordinary proof needs Euclid’s lemma, which fails here.']],
+      source: mcs('9.4 The Fundamental Theorem of Arithmetic')
+    },
+    {
+      id: 'exponents', title: 'Read the gcd and lcm from the exponents',
+      prose: [
+        'Write each number as a product of prime powers, such as 360 = 2³ × 3² × 5 and 84 = 2² × 3 × 7. A common divisor can use each prime at most as often as both numbers do, so gcd takes the smaller exponent of each prime and lcm the larger: gcd = 2² × 3 = 12 and lcm = 2³ × 3² × 5 × 7 = 2520.',
+        'Since min(x, y) + max(x, y) = x + y for each prime, gcd × lcm = 360 × 84, the formula from Part A. Euclid’s algorithm is still the way to compute a gcd, because factoring large numbers is slow, as Part E relies on.',
+      ],
+      example: {
+        code: ['import math', '', 'def factor(n):', '    found = {}', '    d = 2', '    while d * d <= n:', '        while n % d == 0:', '            found[d] = found.get(d, 0) + 1', '            n //= d', '        d += 1', '    if n > 1:', '        found[n] = found.get(n, 0) + 1', '    return found', '', 'a, b = factor(360), factor(84)', 'print(a, b)', 'g = l = 1', 'for p in set(a) | set(b):', '    g *= p ** min(a.get(p, 0), b.get(p, 0))', '    l *= p ** max(a.get(p, 0), b.get(p, 0))', 'print(g, math.gcd(360, 84), l, 360 * 84 // math.gcd(360, 84))'].join('\n'),
+        observed: '{2: 3, 3: 2, 5: 1} {2: 2, 3: 1, 7: 1}\n12 12 2520 2520',
+        label: 'Build the gcd and lcm from prime exponents and compare',
+      },
+      questions: [['Without computing, what is gcd(2⁵ × 3 × 11, 2² × 3⁴ × 7)?', 'Take the smaller exponent of each prime: 2² × 3¹, and 7 and 11 appear in only one number, so their exponent is 0. The gcd is 12.']],
+      source: mcs('9.4 The Fundamental Theorem of Arithmetic')
+    },
+    {
+      id: 'density', title: 'Count how the primes thin out',
+      prose: [
+        'There are 25 primes below 100 but only 168 below 1000. The prime number theorem says that the number of primes up to x is about x / ln x, so near x roughly one number in ln x is prime. The ratio of the true count to x / ln x tends to 1, though slowly.',
+        'For cryptography the useful reading is the density. Near 2¹⁰²⁴, ln x is about 1024 × ln 2 ≈ 710, so about one number in 710 is prime, and one odd number in 355. Large primes are common enough to find by testing random numbers, which Part D does with a fast probable-prime test.',
+      ],
+      example: {
+        code: ['import math', '', 'def sieve(n):', '    is_prime = [False, False] + [True] * (n - 1)', '    for p in range(2, math.isqrt(n) + 1):', '        if is_prime[p]:', '            for m in range(p * p, n + 1, p):', '                is_prime[m] = False', '    return [k for k in range(n + 1) if is_prime[k]]', '', 'for n in [1000, 10000, 100000]:', '    count = len(sieve(n))', '    print(n, count, round(n / math.log(n)), round(count / (n / math.log(n)), 3))', 'print(round(1024 * math.log(2)))'].join('\n'),
+        observed: '1000 168 145 1.161\n10000 1229 1086 1.132\n100000 9592 8686 1.104\n710',
+        label: 'Compare the prime count with n / ln n',
+      },
+      margin: {
+        title: 'A century from guess to proof',
+        text: 'Gauss and Legendre guessed the x / ln x law around 1800 from tables of primes. Chebyshev showed in the 1850s that the count stays within constant factors of it, and Hadamard and de la Vallée Poussin proved the full theorem independently in 1896.',
+        source: shoup('Chapter 5, The distribution of primes')
+      },
+      questions: [['About how many random 512-bit numbers would you expect to test before finding a prime?', 'ln(2⁵¹²) = 512 × ln 2 ≈ 355, so about 355 random numbers, or about 178 if you test only odd ones.']]
+    },
+  ],
+  practice: factorPractice.id,
+}
 
 const divisibilityChapter = {
   id: 'nt-divisibility', title: 'Decide when one number divides another', lesson: 'nt-divisibility',
@@ -327,7 +499,7 @@ const linearChapter = {
 
 export const numberTheoryBook = {
   title: 'Number Theory and Cryptography',
-  introduction: 'Build the whole-number tools that public-key cryptography rests on: divisibility, the greatest common divisor, Euclid’s algorithm and Bézout’s identity. Later parts add primes, arithmetic modulo m, fast powers, Diffie–Hellman and RSA. ' + courseNote,
+  introduction: 'Build the whole-number tools that public-key cryptography rests on: divisibility, the greatest common divisor, Euclid’s algorithm and Bézout’s identity, then primes and unique factorisation. Later parts add arithmetic modulo m, fast powers, Diffie–Hellman and RSA. ' + courseNote,
   start: 'Start with whole-number division and remainders. Every claim comes with a short Python program you can run and change.',
-  chapters: [divisibilityChapter, euclidChapter, bezoutChapter, linearChapter]
+  chapters: [divisibilityChapter, euclidChapter, bezoutChapter, linearChapter, primesChapter, factorizationChapter]
 }
