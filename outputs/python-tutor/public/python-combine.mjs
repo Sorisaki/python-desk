@@ -18,13 +18,18 @@ function coding(id, objective, prompt, name, body, cases, explanation, starter =
   return exercise(id, objective, prompt, functionCode(starter), functionCode(body), tests, explanation)
 }
 const task = (skill, kind, title, item) => practice(item.id, skill.id, kind, title, { ...item, kind, hints: [item.explanation] })
-const worked = (skill, lesson, why, reasoning) => practice(skill.id + '-example', skill.id, 'worked', lesson.objective, {
-  objective: lesson.id, difficulty: 'intro', prompt: lesson.prose[0], example: { code: lesson.example.code, why, reasoning }
+const lesson = (id, objective, prose, exampleObj, checkpoint, teaching) => ({
+  ...block(id, objective, prose, exampleObj, checkpoint),
+  teaching
+})
+const worked = (skill, lessonBlock, why, reasoning) => practice(skill.id + '-example', skill.id, 'worked', lessonBlock.objective, {
+  objective: lessonBlock.id, difficulty: 'intro', prompt: lessonBlock.prose[0], example: { code: lessonBlock.example.code, why, reasoning }
 })
 
-const pairs = block('py-combine-trace', 'Trace every matching pair', [
-  'These are two collections of transactions. Their customer IDs repeat because each transaction is a separate record. Money uses integer cents. In this example, every order for A is paired with every refund for A.',
-  'With two orders and three refunds, the nested loops visit six pairs. Each order appears three times and each refund twice. The code prints 3,750 ordered and 350 refunded. The separate transaction totals are 1,250 ordered and 175 refunded, so the correct net is 1,075 cents.'
+const pairs = lesson('py-combine-trace', 'Trace every matching pair', [
+  'These are two collections of transactions whose customer IDs repeat because each order or refund is recorded separately using integer cents. When a report pairs orders and refunds inside a nested loop checking order["customer"] == refund["customer"], two orders and three refunds for A print 3750 ordered and 350 refunded instead of the true 1250 and 175!',
+  'Model nested loops as a Cartesian pair grid: for each outer order, the inner loop walks through every refund from start to finish. With m orders and k refunds matching customer A, the inner body executes m × k times—adding each order k times and each refund m times.',
+  'Only two special sizes hide the bug: 1 × 1 produces 1 pair and reports the exact sum by sheer luck, while 1 × 0 visits 0 pairs and silently omits the unmatched order! Whenever two independent transaction streams share a key, trace how many times a single record enters the inner body before trusting a total.'
 ], example(`orders = [{"customer": "A", "cents": 1000},
           {"customer": "A", "cents": 250}]
 refunds = [{"customer": "A", "cents": 100},
@@ -39,21 +44,131 @@ for order in orders:
             refunded += refund["cents"]
 print(count, ordered, refunded)`, '6 3750 350'),
 short('cp-py-combine-trace', 'py-combine-trace', 'Customer B has three orders and two refunds. How many times does the nested loop add the cents for one particular refund?', 3,
-  'That refund matches all three orders for B. It should contribute its cents only once to the refund total.'))
+  'That refund matches all three orders for B. It should contribute its cents only once to the refund total.'),
+{
+  predict: 'Hold the 1,000-cent order fixed and trace the three refund visits. Predict how many times it is added.',
+  subgoals: [
+    { lines: [1, 5], label: 'Define 2 orders and 3 refunds sharing customer "A"' },
+    { lines: [6, 12], label: 'Run nested pair loop: each matching pair adds both cents again' },
+    { lines: [13, 13], label: 'Print pair count (6) and inflated totals (3750, 350)' }
+  ],
+  columns: ['Completed outer visit', 'Pairs so far', 'Order cents so far', 'Refund cents so far'],
+  rows: [['1,000-cent order', '3', '3,000', '175'], ['250-cent order', '6', '3,750', '350']],
+  walkthrough: {
+    id: 'walk-py-combine-trace',
+    title: 'Watch nested loops multiply orders and refunds across matching pairs',
+    purpose: 'Track how many times the same 1,000-cent order and the same 100/25/50 refunds get added.',
+    code: [
+      'for order in orders:            # 1000, then 250',
+      '    for refund in refunds:      # 100, 25, 50',
+      '        if order["customer"] == refund["customer"]:',
+      '            count += 1',
+      '            ordered += order["cents"]',
+      '            refunded += refund["cents"]'
+    ],
+    steps: [
+      {
+        title: 'Outer pass 1 (order = 1000), first refund (100)',
+        line: 5,
+        memory: [{ label: 'pair', value: '(1000, 100)' }, { label: 'count', value: '1', tag: 'updated' }, { label: 'ordered / refunded', value: '1000 / 100' }],
+        note: 'First matching pair adds 1000 to ordered and 100 to refunded.',
+        predict: 'What happens to ordered when the inner loop steps to refund = 25 and 50?'
+      },
+      {
+        title: 'Finish outer pass 1 (3 refunds against 1000)',
+        line: 6,
+        memory: [{ label: 'order', value: '1000 (added 3×!)' }, { label: 'count', value: '3', tag: 'updated' }, { label: 'ordered / refunded', value: '3000 / 175', tag: 'changed' }],
+        note: 'The single 1000-cent order has now been added 3 times (once per refund).',
+        predict: 'When outer pass 2 runs for order = 250, will the 3 refunds be added again?'
+      },
+      {
+        title: 'Finish outer pass 2 (3 refunds against 250)',
+        line: 6,
+        memory: [{ label: 'order', value: '250 (added 3×!)' }, { label: 'count', value: '6', tag: 'updated' }, { label: 'ordered / refunded', value: '3750 / 350', tag: 'changed' }],
+        note: 'Each refund was added a second time (175 × 2 = 350), and 250 was added 3 times (3000 + 750 = 3750).'
+      }
+    ]
+  },
+  experiment: {
+    prompt: 'Compare the 2×3 pair trap against a 1×1 fixture (which hides the bug) and an unmatched order (which drops to 0).',
+    inputs: [
+      {
+        id: 'one-by-one-hides-bug',
+        label: '1 order + 1 refund for A hides nested-loop inflation (1 == 1)',
+        code: 'orders = [{"customer": "A", "cents": 1000}]\nrefunds = [{"customer": "A", "cents": 100}]\nordered = refunded = count = 0\nfor o in orders:\n    for r in refunds:\n        if o["customer"] == r["customer"]:\n            count += 1\n            ordered += o["cents"]\n            refunded += r["cents"]\nprint(count, ordered, refunded)',
+        observed: '1 1000 100',
+        explanation: 'With 1 order and 1 refund, 1 × 1 = 1 pair, so the nested loop returns the right numbers by coincidence.'
+      },
+      {
+        id: 'zero-refunds-omits-order',
+        label: 'Order with 0 matching refunds produces 0 instead of 1000',
+        code: 'orders = [{"customer": "A", "cents": 1000}]\nrefunds = []\nordered = refunded = count = 0\nfor o in orders:\n    for r in refunds:\n        if o["customer"] == r["customer"]:\n            count += 1\n            ordered += o["cents"]\n            refunded += r["cents"]\nprint(count, ordered, refunded)',
+        observed: '0 0 0',
+        explanation: 'When refunds is empty (or holds only another customer), the inner loop runs 0 times and silently erases the 1000-cent order.'
+      }
+    ]
+  },
+  reflection: {
+    question: 'If customer A has m orders and k refunds, how many times is each order added and how many times is each refund added in the nested loop?',
+    answer: 'Each order is added k times (once per matching refund) and each refund is added m times (once per matching order), yielding m × k pairs.'
+  }
+})
 
-const witness = block('py-combine-witness', 'Choose input that exposes a repeated total', [
-  'One order and one refund make one matching pair. That test can pass even when the program is wrong. To expose repetition on both sides, use at least two orders and two refunds for the same ID.',
-  'The fixture below uses repeated amounts intentionally. Two 400-cent orders and two 50-cent refunds are four real transactions. The correct net is 700 cents. Summing the pairs gives 1,400. Removing duplicate amounts would also lose real transactions.'
+const witness = lesson('py-combine-witness', 'Choose input that exposes a repeated total', [
+  'Testing a ledger summary with one order and one refund per customer passes both a buggy nested loop and a correct single-pass aggregator. Worse, noticing repeated 400-cent amounts and trying to "deduplicate" with a set drops a real second transaction and under-bills by 400 cents!',
+  'Construct a *witness*—the smallest input designed specifically to break a plausible bug. To expose inflation on *both* sides simultaneously, one customer key must appear in at least two orders (m >= 2) and at least two refunds (k >= 2). Then 2 × 2 = 4 pairs double both sides, whereas 1 × 1 hides both and 1 × 2 hides refund inflation.',
+  'Also keep equal amounts as separate records: two 400-cent orders and two 50-cent refunds are four distinct transactions whose true net is 700 cents rather than 350 or 1,400.'
 ], example(`orders = [400, 400]
 refunds = [50, 50]
 correct = sum(orders) - sum(refunds)
 paired = sum(order - refund for order in orders for refund in refunds)
 print(correct, paired)`, '700 1400'),
-choice('cp-py-combine-witness', 'py-combine-witness', 'Which fixture exposes repetition of both the order and refund amounts?', [
+{ ...choice('cp-py-combine-witness', 'py-combine-witness', 'Which fixture exposes repetition of both the order and refund amounts?', [
   'Two orders for A and two refunds for B',
   'Two orders and two refunds, all for A',
   'One order and one refund for A'
-], 1, 'The records must share the same key, with more than one matching row on both sides.'))
+], 1, 'The records must share the same key, with more than one matching row on both sides.'),
+  mistakes: {
+    0: 'A and B do not match each other, so a key-matching nested loop visits 0 pairs and omits both.',
+    2: 'One order and one refund form only 1 pair, hiding both order and refund repetition.'
+  } },
+{
+  predict: 'Compare sum(orders) - sum(refunds) against summing (order - refund) across all 2 × 2 pairs. What two numbers print?',
+  subgoals: [
+    { lines: [1, 2], label: 'Build minimal 2×2 witness with equal transaction amounts' },
+    { lines: [3, 4], label: 'Compare independent difference against 2×2 Cartesian pair sum' },
+    { lines: [5, 5], label: 'Print true net (700) vs doubled pair net (1400)' }
+  ],
+  columns: ['Fixture (same ID)', 'Pairs visited', 'Order adds per row', 'Refund adds per row', 'Exposes both?'],
+  rows: [
+    ['1 order, 1 refund', '1', '1×', '1×', 'No (hides bug)'],
+    ['2 orders, 1 refund', '2', '1×', '2× (refund only)', 'Partial'],
+    ['2 orders, 2 refunds', '4', '2×', '2×', 'Yes (witness)']
+  ],
+  experiment: {
+    prompt: 'Test a 1×1 fixture vs 2×2 witness, and see how deduplicating equal amounts corrupts real transactions.',
+    inputs: [
+      {
+        id: 'wrong-dedupe-loses-money',
+        label: 'Deduplicating with set() drops real second 400-cent order',
+        code: 'orders = [400, 400]\nrefunds = [50, 50]\ntrue_net = sum(orders) - sum(refunds)\ndeduped_net = sum(set(orders)) - sum(set(refunds))\nprint("true:", true_net, "deduped:", deduped_net)',
+        observed: 'true: 700 deduped: 350',
+        explanation: 'Two 400-cent orders are two separate transactions; deduplicating equal amounts discards half the revenue and refunds.'
+      },
+      {
+        id: 'one-by-two-partial-inflation',
+        label: 'Test 1 order (400) + 2 refunds (50, 50): inflates order only',
+        code: 'orders = [400]\nrefunds = [50, 50]\nprint("correct:", sum(orders) - sum(refunds), "paired:", sum(o - r for o in orders for r in refunds))',
+        observed: 'correct: 300 paired: 700',
+        explanation: 'With [400] and [50, 50], nested pairs add (400 - 50) + (400 - 50) = 700, doubling the single 400-cent order while keeping each 50-cent refund once.'
+      }
+    ]
+  },
+  reflection: {
+    question: 'Why does deduplicating equal cents values solve the wrong problem when fixing a nested-loop report?',
+    answer: 'Separate real purchases can legitimately share the exact same amount; the bug is cross-multiplying records across collections, not duplicate amounts in the data.'
+  }
+})
 
 const tally = `def total_by_customer(records):
     result = {}
@@ -71,9 +186,10 @@ const combine = `def totals(orders, refunds):
         result[customer] = [charge, credit, charge - credit]
     return result`
 
-const aggregate = block('py-combine-aggregate', 'Aggregate one collection at a time', [
-  'Scan orders once and add each order to its customer’s total. Scan refunds separately using the same rule. Each dictionary has one entry per customer. Equal amounts still add separately when they came from separate records.',
-  'For A, the running order total goes from 0 to 1,000 to 1,250. The refund total goes from 0 to 100 to 125 to 175. Subtract the final refund total from the final order total.'
+const aggregate = lesson('py-combine-aggregate', 'Aggregate one collection at a time', [
+  'Scan orders once and add each order to its customer’s total, then scan refunds separately using the exact same helper. Trying to pair transactions while accumulating inevitably forces some records to be skipped or visited multiple times; splitting aggregation into two independent linear passes guarantees every single record is counted once and only once.',
+  'In Python’s dictionary model, total_by_customer(records) initializes one empty result dictionary before the loop and builds a map from customer ID to running integer cents via result.get(customer, 0) + record["cents"]. Equal amounts on separate rows still add separately because the loop visits every dictionary in the list in order.',
+  'For A, the order pass goes 0 → 1,000 → 1,250 and the refund pass goes 0 → 100 → 125 → 175 before subtracting once at the end. Even a zero-cent record ({"customer": "Z", "cents": 0}) inserts "Z": 0 into the subtotal map—distinguishing an active customer with zero-cent activity from an absent customer.'
 ], example(tally + `
 
 orders = [{"customer": "A", "cents": 1000},
@@ -85,23 +201,98 @@ charge = total_by_customer(orders)["A"]
 credit = total_by_customer(refunds)["A"]
 print(charge, credit, charge - credit)`, '1250 175 1075'),
 short('cp-py-combine-aggregate', 'py-combine-aggregate', 'A customer has two distinct refunds of 25 cents. What amount goes in the refund totals dictionary?', 50,
-  'Each record contributes once. Matching amounts do not make two records one transaction.'))
+  'Each record contributes once. Matching amounts do not make two records one transaction.'),
+{
+  predict: 'Predict the two subtotals separately. Which subtotal changes on a refund visit?',
+  subgoals: [
+    { lines: [1, 6], label: 'Define reusable single-pass subtotal helper total_by_customer' },
+    { lines: [8, 12], label: 'Define independent order and refund lists' },
+    { lines: [13, 15], label: 'Aggregate orders once, refunds once, and subtract final subtotals' }
+  ],
+  columns: ['Stage', 'Running totals for A'],
+  rows: [['Scan orders', '0 → 1,000 → 1,250 ordered'], ['Scan refunds', '0 → 100 → 125 → 175 refunded'], ['Combine', '1,250 − 175 = 1,075 net']],
+  experiment: {
+    prompt: 'Verify that zero-cent transactions register a key and that equal amounts add independently.',
+    inputs: [
+      {
+        id: 'zero-cent-creates-key',
+        label: 'Zero-cent record still registers customer key at 0',
+        code: tally + '\n\nprint(total_by_customer([{"customer": "Z", "cents": 0}, {"customer": "B", "cents": 45}, {"customer": "B", "cents": 45}]))',
+        observed: "{'Z': 0, 'B': 90}",
+        explanation: 'Adding 0 stores key "Z": 0 cleanly and adds both 45-cent orders for "B" into 90.'
+      },
+      {
+        id: 'empty-collection-subtotal',
+        label: 'Empty records list returns {} without crashing',
+        code: tally + '\n\nprint(total_by_customer([]))',
+        observed: '{}',
+        explanation: 'Pre-initializing result = {} before the loop returns {} when a collection has zero records.'
+      }
+    ]
+  },
+  reflection: {
+    question: 'Why does calling total_by_customer once on orders and once on refunds run in linear O(m + k) visits instead of quadratic O(m × k)?',
+    answer: 'Each pass visits only its own list once and performs constant-time dictionary updates, completely avoiding nested cross-pairing.'
+  }
+})
 
-const include = block('py-combine-union', 'Keep IDs from either side', [
-  'Take the union of the two dictionaries’ keys to include every customer. The | operator on the key views produces the union. For any customer missing on one side, get(customer, 0) supplies zero.',
-  'A is order-only, so its refund is zero. B is refund-only, so its order total is zero and its net is negative. A customer with transactions and a zero total still belongs in the result.'
+const include = lesson('py-combine-union', 'Keep IDs from either side', [
+  'Suppose customer A has only orders (80 cents) and customer B has only a refund (25 cents). Writing for customer in ordered: omits B completely from the final ledger—making 25 cents of refunded money vanish without trace!',
+  'Model the combined key space as a set union of both dictionaries’ keys: ordered.keys() | refunded.keys(). The bitwise | operator on dictionary key views produces every unique customer present on either side (or both), with zero duplicates.',
+  'Inside that loop, ordered.get(customer, 0) and refunded.get(customer, 0) safely supply 0 whenever a customer appears on only one side, producing [80, 0, 80] for A and [0, 25, -25] for B. A balanced customer whose orders and refunds cancel to zero ([40, 40, 0]) still stays in the ledger because they appeared in the key union.'
 ], example(tally + '\n\n' + combine + `
 
 report = totals([{"customer": "A", "cents": 80}],
                 [{"customer": "B", "cents": 25}])
 print(report["A"], report["B"])`, '[80, 0, 80] [0, 25, -25]'),
-choice('cp-py-combine-union', 'py-combine-union', 'C has no orders and a 40-cent refund. Which [ordered, refunded, net] belongs to C?', [
+{ ...choice('cp-py-combine-union', 'py-combine-union', 'C has no orders and a 40-cent refund. Which [ordered, refunded, net] belongs to C?', [
   '[40, 0, 40]', '[0, 40, -40]', 'Omit C'
-], 1, 'Include the refund-only ID. Subtract 40 from an order total of zero.'))
+], 1, 'Include the refund-only ID. Subtract 40 from an order total of zero.'),
+  mistakes: {
+    0: 'C had 0 ordered and 40 refunded, not 40 ordered; net is 0 - 40 = -40.',
+    2: 'Omitting refund-only customers loses real transactions; the union ordered.keys() | refunded.keys() keeps C.'
+  } },
+{
+  predict: 'Which customer keys belong to ordered.keys() | refunded.keys(), and what does ordered.get("B", 0) supply?',
+  subgoals: [
+    { lines: [1, 6], label: 'Subtotal helper total_by_customer' },
+    { lines: [8, 16], label: 'Combine key union ordered.keys() | refunded.keys() with 0 fallbacks' },
+    { lines: [18, 20], label: 'Print order-only A [80, 0, 80] and refund-only B [0, 25, -25]' }
+  ],
+  columns: ['Customer', 'ordered.get(k, 0)', 'refunded.get(k, 0)', 'Net (charge - credit)'],
+  rows: [
+    ['"A" (order-only)', '80', '0 (fallback)', '80'],
+    ['"B" (refund-only)', '0 (fallback)', '25', '-25']
+  ],
+  experiment: {
+    prompt: 'Contrast key union (|) against iterating only ordered keys or taking key intersection (&).',
+    inputs: [
+      {
+        id: 'order-keys-only-drops-b',
+        label: 'Looping over ordered alone drops refund-only B',
+        code: tally + '\n\ndef order_only_totals(orders, refunds):\n    ordered = total_by_customer(orders)\n    refunded = total_by_customer(refunds)\n    return {c: [ordered[c], refunded.get(c, 0), ordered[c] - refunded.get(c, 0)] for c in ordered}\n\nprint(order_only_totals([{"customer": "A", "cents": 80}], [{"customer": "B", "cents": 25}]))',
+        observed: "{'A': [80, 0, 80]}",
+        explanation: 'Looping only over ordered omits B completely, hiding the 25-cent refund.'
+      },
+      {
+        id: 'intersection-drops-both',
+        label: 'Using intersection (&) instead of union (|) drops both A and B',
+        code: tally + '\n\nordered = total_by_customer([{"customer": "A", "cents": 80}])\nrefunded = total_by_customer([{"customer": "B", "cents": 25}])\nprint("union:", sorted(ordered.keys() | refunded.keys()), "intersection:", sorted(ordered.keys() & refunded.keys()))',
+        observed: "union: ['A', 'B'] intersection: []",
+        explanation: 'Key intersection (&) requires appearance on both sides and drops every one-sided customer.'
+      }
+    ]
+  },
+  reflection: {
+    question: 'Why does the ledger include a customer whose orders and refunds sum to [40, 40, 0] rather than omitting zero-net balances?',
+    answer: 'Because the customer participated in real transactions on both sides; [40, 40, 0] records both volumes and shows they balanced.'
+  }
+})
 
-const verify = block('py-combine-verify', 'Test duplicates, absent sides, and row order', [
-  'Test the function on multiple transactions for the same customer, including equal amounts. Also try each collection empty and try one unmatched customer on each side. Those inputs expose missing keys and loops that repeat amounts.',
-  'Reversing the list changes the visit order while preserving its transactions, so a correct summary dictionary has the same keys and totals. Python compares dictionaries by their entries. In the example, the refund-only ID and the zero-net ID both remain present.'
+const verify = lesson('py-combine-verify', 'Test duplicates, absent sides, and row order', [
+  'Passing a single smoke check without raising an error can still hide silent ledger defects: dropping repeated equal 20-cent orders, stripping zero-net customers from the output, omitting refund-only keys, or producing answers that accidentally depend on input arrival order!',
+  'Verify summary code against four explicit invariants before trusting it: (1) repeated transactions with equal amounts sum independently; (2) one-sided customers remain in the report with 0 on the missing side; (3) balanced zero-net entries such as [40, 40, 0] stay present; and (4) reversing both input lists (orders[::-1], refunds[::-1]) preserves the exact multiset of records and must yield an equal summary dictionary.',
+  'Because Python compares dictionaries with == by matching keys and values regardless of insertion order, asserting totals(orders[::-1], refunds[::-1]) == totals(orders, refunds) tests order invariance directly. Also verify both empty inputs ([], []), which must yield {}.'
 ], example(tally + '\n\n' + combine + `
 
 orders = [{"customer": "A", "cents": 20},
@@ -111,9 +302,51 @@ refunds = [{"customer": "B", "cents": 5},
 assert totals(orders, refunds) == {"A": [40, 40, 0], "B": [0, 5, -5]}
 assert totals(orders[::-1], refunds[::-1]) == totals(orders, refunds)
 print("Totals match after reordering")`, 'Totals match after reordering'),
-choice('cp-py-combine-verify', 'py-combine-verify', 'Which change should preserve every customer’s totals?', [
+{ ...choice('cp-py-combine-verify', 'py-combine-verify', 'Which change should preserve every customer’s totals?', [
   'Drop the second 20-cent order', 'Reverse both lists without dropping records', 'Keep only IDs that appear on both sides'
-], 1, 'The lists contain the same transactions after reordering. The totals depend on the records, not their positions.'))
+], 1, 'The lists contain the same transactions after reordering. The totals depend on the records, not their positions.'),
+  mistakes: {
+    0: 'Dropping the second 20-cent order cuts customer A’s ordered total in half from 40 to 20.',
+    2: 'Keeping only shared IDs drops refund-only customer B ([0, 5, -5]).'
+  } },
+{
+  predict: 'Trace A and B in both original and reversed order. What exact dictionary values satisfy both assertions?',
+  subgoals: [
+    { lines: [1, 16], label: 'Load separate subtotal helper and union combiner' },
+    { lines: [18, 21], label: 'Build fixture with duplicate 20s, zero-net A, and refund-only B' },
+    { lines: [22, 24], label: 'Assert exact summary dict and order invariance under [::-1]' }
+  ],
+  columns: ['Invariant tested', 'Fixture feature', 'Expected result'],
+  rows: [
+    ['Equal amounts preserved', 'Two 20-cent orders for A', 'A ordered = 40'],
+    ['Zero-net retained', 'A ordered 40, refunded 40', '"A": [40, 40, 0]'],
+    ['One-sided key retained', 'B has only 5-cent refund', '"B": [0, 5, -5]'],
+    ['Order invariance', 'orders[::-1], refunds[::-1]', 'Equal dictionary']
+  ],
+  experiment: {
+    prompt: 'Watch the verification suite catch a buggy zero-net filter and check empty-collection handling.',
+    inputs: [
+      {
+        id: 'drop-zero-net-caught',
+        label: 'Filtering out net == 0 breaks the assertion on A: [40, 40, 0]',
+        code: tally + '\n\ndef buggy_drop_zero(orders, refunds):\n    o, r = total_by_customer(orders), total_by_customer(refunds)\n    return {c: [o.get(c,0), r.get(c,0), o.get(c,0)-r.get(c,0)] for c in o.keys() | r.keys() if o.get(c,0) - r.get(c,0) != 0}\n\norders = [{"customer": "A", "cents": 20}, {"customer": "A", "cents": 20}]\nrefunds = [{"customer": "B", "cents": 5}, {"customer": "A", "cents": 40}]\nprint("buggy:", buggy_drop_zero(orders, refunds))',
+        observed: "buggy: {'B': [0, 5, -5]}",
+        explanation: 'Dropping net == 0 silently erases customer A even though 80 cents of transactions occurred.'
+      },
+      {
+        id: 'empty-inputs-and-reorder',
+        label: 'Verify empty collections ([], []) -> {} and key-order independence',
+        code: tally + '\n\n' + combine + '\n\nprint("empty:", totals([], []))\nprint("dict equality ignores insertion order:", {"B": [0, 5, -5], "A": [40, 40, 0]} == {"A": [40, 40, 0], "B": [0, 5, -5]})',
+        observed: 'empty: {}\ndict equality ignores insertion order: True',
+        explanation: 'Reversing inputs inserts B before A, yet Python dict == evaluates True when every key and list value matches.'
+      }
+    ]
+  },
+  reflection: {
+    question: 'Why does reversing both input lists catch bugs that rely on first-seen order or overwrite instead of summing?',
+    answer: 'Reordering changes which record arrives first and which key inserts first; only a true order-independent sum over the key union produces an identical summary dictionary.'
+  }
+})
 
 const aOrders = rows(['A', 1000], ['A', 250])
 const aRefunds = rows(['A', 100], ['A', 25], ['A', 50])

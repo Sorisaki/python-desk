@@ -19,31 +19,171 @@ const layerId = 'py-graph-layers'
 const hopsId = 'py-graph-hops'
 
 const undo = lesson(stackId, 'Undo the latest saved action first', [
-  'Use a stack when the most recent unfinished item has to come off first. Append to the end and remove from the same end with pop(). This is last-in-first-out, or LIFO.',
-  'The list contains exactly the actions you can still undo, oldest at the left. Each successful undo reduces its size by one. A new action takes the top spot. Guard an empty list before popping it.'
+  'Suppose an editor saves formatting steps in sequence: border, then date, then initials. Clicking Undo must remove initials first, never border. Removing from the opposite end would undo your earliest work while leaving your latest mistake behind. A stack prevents that by allowing additions and removals only at the same end, enforcing last-in, first-out (LIFO) order.',
+  'Represent a stack with a Python list by pairing append(action) to push onto the right end (the top) with pop() to remove from that same end. Older items stay parked toward index 0, so each push places a new top item and each pop() reduces the remaining history by one.',
+  'Calling pop() on an empty list raises IndexError rather than silently doing nothing. Always guard removals with while stamps: or if stamps: before popping, and test extra pops past emptiness to make sure idle requests never crash.'
 ], `stamps = ["border", "date", "initials"]
 while stamps:
     print("undo", stamps.pop())
 print("no actions remain")`, 'undo initials\nundo date\nundo border\nno actions remain',
-choice('cp-py-structure-undo', stackId, 'You add crop, then caption. Which action should the first undo remove?', ['crop', 'caption', 'both'], 1,
+{ ...choice('cp-py-structure-undo', stackId, 'You add crop, then caption. Which action should the first undo remove?', ['crop', 'caption', 'both'], 1,
   'Caption was added last, so it is the first thing removed from the stack.'),
-'Predict all three printed actions. Which action would go first if a fourth were added at the end?')
+mistakes: {
+  0: 'crop was added first and sits beneath caption on the stack, so it leaves last.',
+  2: 'A single pop() removes only one item from the top of the stack.'
+} },
+'Predict all three printed actions. Which action would go first if a fourth were added at the end?',
+{
+  subgoals: [
+    { lines: [1, 1], label: 'Initialize stack oldest-at-left, newest-at-right' },
+    { lines: [2, 3], label: 'Guard emptiness with while stamps: and pop newest top item' },
+    { lines: [4, 4], label: 'Continue after stack empties cleanly' }
+  ],
+  columns: ['Step', 'Stack before pop()', 'Returned by pop()', 'Stack after'],
+  rows: [
+    ['1', '["border", "date", "initials"]', '"initials"', '["border", "date"]'],
+    ['2', '["border", "date"]', '"date"', '["border"]'],
+    ['3', '["border"]', '"border"', '[]']
+  ],
+  walkthrough: {
+    title: 'Follow LIFO pop() from top to bottom',
+    purpose: 'See how while stamps: guards each removal until the list is empty.',
+    code: [
+      'stamps = ["border", "date", "initials"]',
+      'while stamps:',
+      '    print("undo", stamps.pop())',
+      'print("no actions remain")'
+    ],
+    steps: [
+      { title: 'Start with 3 saved actions', line: 1,
+        memory: [{ label: 'stamps', value: '["border", "date", "initials"]' }, { label: 'top', value: '"initials"' }],
+        note: 'The newest action "initials" sits at the right end of the list.' },
+      { title: 'First pop() removes "initials"', line: 3,
+        memory: [{ label: 'popped', value: '"initials"', tag: 'updated' }, { label: 'stamps', value: '["border", "date"]', tag: 'changed' }],
+        note: 'stamps is truthy (length 3), so pop() removes index -1 and shrinks the list.' },
+      { title: 'Second and third pops drain remaining actions', line: 3,
+        memory: [{ label: 'popped', value: '"date", then "border"', tag: 'updated' }, { label: 'stamps', value: '[]', tag: 'changed' }],
+        note: 'Each pop() takes the current top until stamps becomes empty [].' },
+      { title: 'while stamps: exits without IndexError', line: 4,
+        memory: [{ label: 'bool(stamps)', value: 'False' }, { label: 'status', value: 'done', tag: 'updated' }],
+        note: 'Empty list [] is falsy, ending the loop safely before another pop() runs.' }
+    ]
+  },
+  experiment: {
+    prompt: 'Test what happens without an emptiness guard or when pushes and pops interleave.',
+    inputs: [
+      { id: 'empty-pop-trap', label: 'Unguarded pop() on empty stack raises IndexError',
+        code: `stamps = ["border"]
+print("first pop:", stamps.pop())
+try:
+    stamps.pop()
+except IndexError as err:
+    print("unguarded second pop raised IndexError:", err)`,
+        observed: 'first pop: border\nunguarded second pop raised IndexError: pop from empty list',
+        explanation: 'Once the last action is removed, calling pop() without checking if stamps: fails with IndexError.' },
+      { id: 'interleaved-lifo', label: 'Push A, push B, pop, push C, pop',
+        code: `stamps = []
+for ev in ["crop", "caption", None, "tint", None]:
+    if ev is not None:
+        stamps.append(ev)
+    elif stamps:
+        print("undo", stamps.pop())
+print("still saved:", stamps)`,
+        observed: 'undo caption\nundo tint\nstill saved: [\'crop\']',
+        explanation: 'Each undo removes only the newest item currently on top, leaving "crop" untouched at the bottom.' }
+    ]
+  },
+  reflection: {
+    question: 'Why does popping from an empty stack in an application usually require checking if stamps: instead of returning None implicitly?',
+    answer: 'Python’s list.pop() raises IndexError when empty rather than returning None, so an explicit emptiness check prevents crashes and lets the caller ignore an idle undo safely.'
+  }
+})
 
 const service = lesson(queueId, 'Serve waiting arrivals in first-in-first-out order', [
-  'The first person still waiting should be served next, even when a new person arrives. A queue adds at the back and takes from the front. That behavior is first-in-first-out, or FIFO.',
-  'A list with pop(0) can show the rule clearly on a short line. Unlike a stack’s pop(), it removes index zero. Guard against an empty queue. The caller should get the same service order with other storage implementations.'
+  'Suppose Yu and Isabel are waiting at a service desk when Mara arrives. If your code calls line.pop() instead of line.pop(0), Mara gets served right away while Yu waits indefinitely. A queue enforces first-in, first-out (FIFO) fairness: newcomers always append to the back, and service always takes the earliest arrival at the front.',
+  'On a short list, append(name) adds at the back and pop(0) removes index 0 from the front. Note the hidden storage cost: deleting index 0 shifts every remaining waiting reference one position left, doing linear work when lines grow long.',
+  'Like a stack, calling pop(0) on an empty list raises IndexError, so always check if line: before serving. Keeping the FIFO contract separate from storage lets you switch to faster structures later without changing service order.'
 ], `line = ["Yu", "Isabel"]
 print("served", line.pop(0))
 line.append("Mara")
 print("served", line.pop(0))
 print("waiting", line)`, "served Yu\nserved Isabel\nwaiting ['Mara']",
-choice('cp-py-structure-serve', queueId, 'Lee and Vic are waiting in that order. Which name goes first after Bo joins at the back?', ['Bo', 'Vic', 'Lee'], 2,
+{ ...choice('cp-py-structure-serve', queueId, 'Lee and Vic are waiting in that order. Which name goes first after Bo joins at the back?', ['Bo', 'Vic', 'Lee'], 2,
   'Lee is still the earliest waiting arrival.'),
-'Predict who is next after Mara arrives. Which arrival would pop() remove at that point?')
+mistakes: {
+  0: 'Bo arrived last and joined the back of the queue, so Bo waits behind Lee and Vic.',
+  1: 'Vic arrived after Lee; FIFO serves the earliest waiting arrival first.'
+} },
+'Predict who is next after Mara arrives. Which arrival would pop() remove at that point?',
+{
+  subgoals: [
+    { lines: [1, 2], label: 'Serve earliest arrival at index 0 with pop(0)' },
+    { lines: [3, 3], label: 'Append newcomer Mara to the back of the line' },
+    { lines: [4, 5], label: 'Serve next front arrival and inspect remaining line' }
+  ],
+  columns: ['Step', 'Operation', 'Served', 'Queue after'],
+  rows: [
+    ['1', 'line.pop(0)', '"Yu"', '["Isabel"]'],
+    ['2', 'line.append("Mara")', '—', '["Isabel", "Mara"]'],
+    ['3', 'line.pop(0)', '"Isabel"', '["Mara"]']
+  ],
+  walkthrough: {
+    title: 'Trace FIFO service across append and pop(0)',
+    purpose: 'See why Isabel stays ahead of newcomer Mara even after Yu is served.',
+    code: [
+      'line = ["Yu", "Isabel"]',
+      'print("served", line.pop(0))',
+      'line.append("Mara")',
+      'print("served", line.pop(0))',
+      'print("waiting", line)'
+    ],
+    steps: [
+      { title: 'Initial queue: Yu then Isabel', line: 1,
+        memory: [{ label: 'line', value: '["Yu", "Isabel"]' }, { label: 'front', value: '"Yu"' }],
+        note: 'Index 0 holds the earliest waiting visitor.' },
+      { title: 'pop(0) serves Yu and shifts Isabel to index 0', line: 2,
+        memory: [{ label: 'served', value: '"Yu"', tag: 'updated' }, { label: 'line', value: '["Isabel"]', tag: 'changed' }],
+        note: 'Removing index 0 slides Isabel left into slot 0.' },
+      { title: 'Mara joins at the back', line: 3,
+        memory: [{ label: 'line', value: '["Isabel", "Mara"]', tag: 'changed' }],
+        note: 'append adds to the right end, leaving Isabel first in line.' },
+      { title: 'Second pop(0) serves Isabel; Mara waits', line: 5,
+        memory: [{ label: 'served', value: '"Isabel"', tag: 'updated' }, { label: 'line', value: '["Mara"]', tag: 'changed' }],
+        note: 'FIFO keeps Mara behind Isabel until the next service.' }
+    ]
+  },
+  experiment: {
+    prompt: 'See how pop() turns a queue into a stack, and count how many element shifts pop(0) performs.',
+    inputs: [
+      { id: 'pop-vs-pop0', label: 'Bug: using pop() instead of pop(0) starves Yu',
+        code: `line = ["Yu", "Isabel"]
+print("buggy pop():", line.pop())
+line.append("Mara")
+print("buggy pop():", line.pop())
+print("stranded:", line)`,
+        observed: "buggy pop(): Isabel\nbuggy pop(): Mara\nstranded: ['Yu']",
+        explanation: 'pop() removes from the back, so Yu—who arrived first—is never served while newer items keep arriving.' },
+      { id: 'shift-count', label: 'Measure how many shifts pop(0) causes on 5 items',
+        code: `line = ["A", "B", "C", "D", "E"]
+shifts = 0
+while line:
+    line.pop(0)
+    shifts += len(line)
+print("total shifts for 5 items:", shifts)`,
+        observed: 'total shifts for 5 items: 10',
+        explanation: 'Every pop(0) slides all remaining elements left by one slot, totaling 4 + 3 + 2 + 1 = 10 shifts.' }
+    ]
+  },
+  reflection: {
+    question: 'Why does a queue with only one item fail to distinguish append/pop(0) from append/pop()?',
+    answer: 'When a list holds only 1 item, index 0 and index -1 are the exact same slot. Put at least two items in before the first removal to tell FIFO apart from LIFO.'
+  }
+})
 
 const cursor = lesson(indexId, 'Advance a front index to consume without moving the list', [
-  'Keep arrivals in a list and use a front index for the next waiting entry. The waiting queue is the suffix from front to the end. Take the item at front and increment the index. An arrival appends to the list. If front equals the length there is nobody waiting even when the list still has entries.',
-  'Deleting index zero shifts the remaining entries one slot left on each removal. A front index avoids those shifts but keeps old entries stored. For a long-running queue you would reclaim the consumed prefix occasionally or use a dedicated queue. Here the runner supports this list-based implementation without imports.'
+  'Deleting index 0 with pop(0) slides every remaining reference left on each service call. To keep FIFO service order without shifting elements—and without external imports—leave arrivals where they land in line and track a front integer index. Watch the classic pitfall: once all items are served, bool(line) is still True because old entries remain in the list.',
+  'Under this cursor model, line[:front] holds served history and line[front:] is the active waiting queue. Reading line[front] and incrementing front += 1 takes constant time, and appending new arrivals at the end never disturbs front.',
+  'The queue is empty exactly when front == len(line) (so front < len(line) is False). Because consumed prefixes stay in memory, a long-running service reclaims space occasionally with line = line[front:]; front = 0 or switches to collections.deque.'
 ], `line = ["lead", "inspect", "pack"]
 front = 0
 while front < len(line):
@@ -56,9 +196,75 @@ coding('cp-py-structure-front', indexId,
   [[[[1], 0], true, 'One waiting'], [[[1], 1], false, 'Stored but consumed'], [[[], 0], false, 'No arrivals']],
   'The waiting suffix is empty when the front reaches the list length.', 'return bool(items)  # This also counts consumed entries.'),
 'Predict the final front index. Check why the queue is empty even though the list has not changed.',
-{ columns: ['Front before service', 'Served', 'Still waiting'], rows: [
-  ['0', 'lead', 'inspect and pack'], ['1', 'inspect', 'pack'], ['2', 'pack', 'none']
-] })
+{
+  subgoals: [
+    { lines: [1, 2], label: 'Keep backing list and start front cursor at 0' },
+    { lines: [3, 5], label: 'Check front < len(line), serve line[front], advance front' },
+    { lines: [6, 6], label: 'Verify emptiness with front == len(line)' }
+  ],
+  columns: ['Front before service', 'Served', 'Still waiting'],
+  rows: [
+    ['0', 'lead', 'inspect and pack'],
+    ['1', 'inspect', 'pack'],
+    ['2', 'pack', 'none']
+  ],
+  walkthrough: {
+    title: 'Walk front past stored history without shifting line',
+    purpose: 'Observe how line stays length 3 while line[front:] shrinks to empty.',
+    code: [
+      'line = ["lead", "inspect", "pack"]',
+      'front = 0',
+      'while front < len(line):',
+      '    print(front, line[front], line[front + 1:])',
+      '    front += 1',
+      'print(front == len(line))'
+    ],
+    steps: [
+      { title: 'Start with front = 0', line: 2,
+        memory: [{ label: 'front', value: '0' }, { label: 'len(line)', value: '3' }, { label: 'waiting', value: '["lead","inspect","pack"]' }],
+        note: 'All 3 items sit at or past front.' },
+      { title: 'Serve index 0 ("lead"), advance front to 1', line: 5,
+        memory: [{ label: 'served', value: '"lead"', tag: 'updated' }, { label: 'front', value: '1', tag: 'updated' }, { label: 'waiting', value: '["inspect","pack"]', tag: 'changed' }],
+        note: '"lead" remains in line[0] as history, unshifted.' },
+      { title: 'Serve index 1 ("inspect"), advance front to 2', line: 5,
+        memory: [{ label: 'served', value: '"inspect"', tag: 'updated' }, { label: 'front', value: '2', tag: 'updated' }, { label: 'waiting', value: '["pack"]', tag: 'changed' }],
+        note: 'Only index 2 remains waiting.' },
+      { title: 'Serve index 2 ("pack"); front == len(line)', line: 6,
+        memory: [{ label: 'front', value: '3', tag: 'updated' }, { label: 'bool(line)', value: 'True' }, { label: 'front < len(line)', value: 'False', tag: 'changed' }],
+        note: 'The list still holds 3 items, yet front == 3 means zero items are waiting.' }
+    ]
+  },
+  experiment: {
+    prompt: 'Expose the bool(line) emptiness trap and check idle service followed by a new arrival.',
+    inputs: [
+      { id: 'bool-line-trap', label: 'Bug: testing if line: reports non-empty after serving all items',
+        code: `line = ["lead", "inspect", "pack"]
+front = 3
+print("bool(line) says waiting?:", bool(line))
+print("front < len(line) says waiting?:", front < len(line))
+print("waiting slice:", line[front:])`,
+        observed: 'bool(line) says waiting?: True\nfront < len(line) says waiting?: False\nwaiting slice: []',
+        explanation: 'bool(line) counts served prefix entries in line[:front]. Only front < len(line) measures unconsumed items.' },
+      { id: 'idle-then-arrive', label: 'Idle service leaves front parked for next arrival',
+        code: `line = ["Ada"]
+front = 0
+for ev in [None, None, "Bo", None]:
+    if ev is not None:
+        line.append(ev)
+    elif front < len(line):
+        print("served:", line[front])
+        front += 1
+    else:
+        print("idle (front stays", str(front) + ")")`,
+        observed: 'served: Ada\nidle (front stays 1)\nserved: Bo',
+        explanation: 'When front == len(line), an idle call must NOT increment front; otherwise Bo at index 1 would be skipped.' }
+    ]
+  },
+  reflection: {
+    question: 'If a front-index queue runs all day, what happens to memory, and how can you fix it without changing FIFO behavior?',
+    answer: 'Consumed entries pile up in line[:front]. Periodically compacting with line = line[front:]; front = 0 or using collections.deque reclaims consumed memory while keeping identical FIFO service order.'
+  }
+})
 
 const fifo = `items = []
 front = 0
@@ -139,18 +345,61 @@ const queueQuiz = [
 ]
 
 const map = lesson(neighborId, 'Look up outgoing neighbors of a node', [
-  'Use one dictionary key per location. Its list names the locations reachable in one hop. An empty list means there is no outgoing connection. The list at A naming B does not create a return connection from B unless B also names A.',
-  'Look up only the current node’s list to find the next places you can inspect. In this chapter every referenced node is a dictionary key. A set keeps discovered nodes: membership tests whether a node is in the set and add records it once.'
+  'Suppose a floor plan records "shed": ["stairs"] and "stairs": []. Treating links as automatic two-way doors fails immediately when you try to walk back from stairs—or, in a cycle like office -> store -> office, traps a search that never records where it has already been.',
+  'Store a directed graph as an adjacency dictionary mapping each node key to its list of one-hop outgoing neighbors (paths[place]). An entry u -> v sits only in paths[u]; symmetric travel requires listing u inside paths[v] too. Pair the lookup dictionary with a seen set for fast membership tests (place in seen) and duplicate-free recording (seen.add(place)).',
+  'An empty neighbor list like paths["lot"] == [] denotes a valid node with zero outgoing edges, not a missing location. Accessing a key absent from the dictionary raises KeyError, so graph contracts guarantee every referenced node appears as a key (or use paths.get(node, [])).'
 ], `paths = {"gate": ["office", "lot"], "office": ["store"], "lot": [], "store": ["office"]}
 for place in ["gate", "lot"]:
     print(place, paths[place])
 seen = {"gate"}
 seen.add("office")
 print("gate" in seen, "lot" in seen)`, "gate ['office', 'lot']\nlot []\nTrue False",
-choice('cp-py-graph-neighbors', neighborId, 'If paths["shed"] is ["stairs"] and paths["stairs"] is [], which hop is allowed?', [
+{ ...choice('cp-py-graph-neighbors', neighborId, 'If paths["shed"] is ["stairs"] and paths["stairs"] is [], which hop is allowed?', [
   'stairs to shed only', 'shed to stairs only', 'both ways'
 ], 1, 'Check the neighbor list for the starting point of the hop.'),
-'Predict which destinations gate and lot can reach in one hop. How would adding an outgoing link from lot change the answer?')
+mistakes: {
+  0: 'paths["stairs"] is empty [], so no outgoing hop leaves stairs toward shed.',
+  2: 'Adjacency lists record directed outgoing edges; stairs would need "shed" in its own list to allow both ways.'
+} },
+'Predict which destinations gate and lot can reach in one hop. How would adding an outgoing link from lot change the answer?',
+{
+  subgoals: [
+    { lines: [1, 1], label: 'Define directed adjacency dictionary from node to outgoing list' },
+    { lines: [2, 3], label: 'Look up outgoing neighbors for gate and lot directly' },
+    { lines: [4, 6], label: 'Track discovered nodes in a duplicate-free seen set' }
+  ],
+  columns: ['Lookup or test', 'Value', 'Meaning'],
+  rows: [
+    ['paths["gate"]', "['office', 'lot']", 'Gate has two outgoing 1-hop links'],
+    ['paths["lot"]', '[]', 'Lot is a valid node with zero outgoing links'],
+    ['"gate" in seen, "lot" in seen', 'True, False', 'Gate is marked; lot is not yet discovered']
+  ],
+  experiment: {
+    prompt: 'Test directed asymmetry, missing dictionary keys, and adding a return edge.',
+    inputs: [
+      { id: 'asymmetry-and-cycle', label: 'Asymmetric lot vs cyclic office <-> store',
+        code: `paths = {"gate": ["office", "lot"], "office": ["store"], "lot": [], "store": ["office"]}
+print("gate -> lot?:", "lot" in paths["gate"])
+print("lot -> gate?:", "gate" in paths["lot"])
+print("office <-> store?:", "store" in paths["office"] and "office" in paths["store"])`,
+        observed: 'gate -> lot?: True\nlot -> gate?: False\noffice <-> store?: True',
+        explanation: 'A one-way edge lives in only one neighbor list; bidirectional links require entries on both endpoints.' },
+      { id: 'missing-key-error', label: 'KeyError on unlisted node vs paths.get(node, [])',
+        code: `paths = {"gate": ["office", "lot"], "lot": []}
+try:
+    print(paths["roof"])
+except KeyError as err:
+    print("direct lookup raised KeyError:", err)
+print("safe lookup:", paths.get("roof", []))`,
+        observed: "direct lookup raised KeyError: 'roof'\nsafe lookup: []",
+        explanation: 'Empty outgoing edges use [], whereas omitting a node key entirely raises KeyError on direct lookup.' }
+    ]
+  },
+  reflection: {
+    question: 'Why does looking up paths[node] beat scanning every key-value pair in paths on each step?',
+    answer: 'Dictionary key lookup goes directly to that node’s neighbor list in roughly constant time, instead of inspecting every edge in the whole graph on each step.'
+  }
+})
 
 const bfsTrace = `network = {"Dock": ["Hall", "Ramp"], "Hall": ["Deck"],
            "Ramp": ["Dock", "Deck"], "Deck": []}
@@ -166,8 +415,9 @@ while front < len(queue):
             seen.add(neighbor)
             queue.append((neighbor, hops + 1))`
 const layers = lesson(layerId, 'Expand the queue one layer at a time', [
-  'Start by enqueuing the starting node at zero hops and marking it seen. Each visit takes the oldest waiting node. Append each newly discovered neighbor at one extra hop. Mark it when it joins the queue to avoid adding it twice through two parents.',
-  'Every queued node already has a route of its recorded length. FIFO keeps hop counts in nondecreasing order, so a shorter route could not arrive later. Each node joins once. In a finite graph the queue eventually empties if no early result stops it.'
+  'Suppose Dock links to both Hall and Ramp, and both link to Deck. If your search marks nodes in seen only when popping them off the queue instead of when enqueuing them, Hall and Ramp both see Deck as unseen and push Deck twice. Across a chain of diamonds, duplicate enqueues explode exponentially.',
+  'Breadth-first search (BFS) seeds a FIFO queue with [(start, 0)] and a seen set with {start}. Each pass advances front to dequeue the oldest waiting pair (node, hops), then adds every neighbor not in seen to both seen and the back of queue at (neighbor, hops + 1).',
+  'Because FIFO pops older layers before newer ones and every neighbor adds exactly 1 hop, hops leave the queue in nondecreasing layer order (0, then 1, then 2). Marking on enqueue guarantees each reachable node enters the queue at most once—even across back-edges like Ramp -> Dock.'
 ], bfsTrace, 'Dock 0\nHall 1\nRamp 1\nDeck 2',
 coding('cp-py-graph-layers', layerId,
   'Repair discover(neighbor_lists, start). Each sublist comes from a different parent in the current layer. Return the newly discovered names in first-seen order. start is already seen. Stop any name from joining twice.',
@@ -177,9 +427,65 @@ coding('cp-py-graph-layers', layerId,
   'Mark a node at the same time as appending it so a second parent cannot queue it again.',
   'seen = {start}\nwaiting = []\nfor neighbors in neighbor_lists:\n    for name in neighbors:\n        if name not in seen:\n            # Record the discovery here.\n            waiting.append(name)\nreturn waiting'),
 'Predict which layer Deck joins. What would change in the trace if Dock listed Ramp first?',
-{ columns: ['Visited node', 'Hops', 'Waiting after scan'], rows: [
-  ['Dock', '0', 'Hall, Ramp'], ['Hall', '1', 'Ramp, Deck'], ['Ramp', '1', 'Deck, already marked'], ['Deck', '2', 'empty']
-] })
+{
+  subgoals: [
+    { lines: [1, 2], label: 'Define directed network with diamond paths and cycle' },
+    { lines: [3, 5], label: 'Seed queue, seen set, and front cursor with start at 0 hops' },
+    { lines: [6, 9], label: 'Dequeue oldest pair (node, hops) in FIFO order' },
+    { lines: [10, 13], label: 'Mark unseen neighbors in seen at enqueue time' }
+  ],
+  columns: ['Visited node', 'Hops', 'Waiting after scan'],
+  rows: [
+    ['Dock', '0', 'Hall, Ramp'],
+    ['Hall', '1', 'Ramp, Deck'],
+    ['Ramp', '1', 'Deck, already marked'],
+    ['Deck', '2', 'empty']
+  ],
+  experiment: {
+    prompt: 'Expose duplicate enqueues from marking on dequeue, and test neighbor order within a layer.',
+    inputs: [
+      { id: 'mark-on-dequeue', label: 'Bug: mark seen on dequeue queues Deck twice',
+        code: `network = {"Dock": ["Hall", "Ramp"], "Hall": ["Deck"], "Ramp": ["Dock", "Deck"], "Deck": []}
+def bfs_late_mark(net, start):
+    queue = [(start, 0)]
+    seen = set()
+    front = 0
+    enqueued = []
+    while front < len(queue):
+        node, hops = queue[front]
+        front += 1
+        if node in seen:
+            continue
+        seen.add(node)
+        enqueued.append((node, hops))
+        for nbr in net[node]:
+            if nbr not in seen:
+                queue.append((nbr, hops + 1))
+    return len(queue), enqueued
+
+print("late mark total queue entries:", bfs_late_mark(network, "Dock"))`,
+        observed: "late mark total queue entries: (5, [('Dock', 0), ('Hall', 1), ('Ramp', 1), ('Deck', 2)])",
+        explanation: 'The queue grew to 5 entries for a 4-node graph because both Hall and Ramp enqueued Deck before Deck left the front.' },
+      { id: 'reordered-layer', label: 'Swap Dock neighbors to ["Ramp", "Hall"]',
+        code: `network = {"Dock": ["Ramp", "Hall"], "Hall": ["Deck"], "Ramp": ["Dock", "Deck"], "Deck": []}
+queue, seen, front = [("Dock", 0)], {"Dock"}, 0
+while front < len(queue):
+    node, hops = queue[front]
+    front += 1
+    print(node, hops)
+    for nbr in network[node]:
+        if nbr not in seen:
+            seen.add(nbr)
+            queue.append((nbr, hops + 1))`,
+        observed: 'Dock 0\nRamp 1\nHall 1\nDeck 2',
+        explanation: 'Ramp now precedes Hall in layer 1, yet Deck still enters at distance 2.' }
+    ]
+  },
+  reflection: {
+    question: 'Why does marking a node as seen when it joins the queue—rather than when it leaves—keep queue size bounded by the number of nodes?',
+    answer: 'Once a node enters seen at enqueue time, every subsequent neighbor edge pointing to it sees it is already marked and skips appending it again, so each node enters the queue at most once.'
+  }
+})
 
 const bfs = `queue = [(start, 0)]
 seen = {start}
@@ -195,15 +501,104 @@ while front < len(queue):
             queue.append((neighbor, hops + 1))
 return -1`
 const minimum = lesson(hopsId, 'Return the minimum hops or report no route', [
-  'When each edge counts as one hop, the first time breadth-first search reaches the target gives the minimum. Different neighbor orders can visit a layer in different orders and still agree on the hop count.',
-  'Try start equal to target, which needs zero hops. Test a disconnected target and include a return edge to the start. Marking that start before exploration prevents the return edge from creating another queue entry. If the queue empties without the target, return -1.'
+  'Swap the FIFO queue in breadth-first search for a LIFO stack (pop()), and a search on a graph with a 2-hop shortcut and a 3-hop detour can dive down the 3-hop path first and report 3 as the distance. Reachability alone is not enough when shortest hops are required.',
+  'Because a FIFO queue processes every node at distance 0, then all at distance 1, then all at distance 2, the very first time node == target leaves the front of the queue its recorded hops are guaranteed minimal—provided every edge costs 1 hop.',
+  'Always verify four boundaries: start == target returns 0 on the initial pop; a back-edge cycle like rail -> bus is harmless because start begins in seen; neighbor order cannot change the minimum hop count; and an unreachable node like ferry empties the queue and returns -1 after the loop.'
 ], 'def min_hops(network, start, target):\n' + bfs.split('\n').map(line => '    ' + line).join('\n') + `
 
 transport = {"bus": ["rail"], "rail": ["bus", "tram"], "tram": [], "ferry": []}
 for target in ["tram", "bus", "ferry"]:
     print(min_hops(transport, "bus", target))`, '2\n0\n-1',
 short('cp-py-graph-hops', hopsId, 'A connects to B and C. B connects to D. C connects to D and E. How many hops is the shortest route from A to E?', 2, 'A → C → E uses two edges.'),
-'Predict all three answers. Which answer would change if bus had a direct edge to tram?')
+'Predict all three answers. Which answer would change if bus had a direct edge to tram?',
+{
+  subgoals: [
+    { lines: [1, 4], label: 'Initialize queue at (start, 0), seen = {start}, front = 0' },
+    { lines: [5, 9], label: 'Return hops immediately when front pops target', note: 'FIFO layer order ensures first hit is minimum hops.' },
+    { lines: [10, 14], label: 'Expand unseen neighbors or return -1 after exhaustion' },
+    { lines: [16, 18], label: 'Verify multi-hop, zero-hop self, and unreachable queries' }
+  ],
+  columns: ['Target from "bus"', 'Visited order', 'Returned hops', 'Reason'],
+  rows: [
+    ['"tram"', 'bus(0), rail(1), tram(2)', '2', 'bus -> rail -> tram (back-edge to bus skipped)'],
+    ['"bus"', 'bus(0)', '0', 'Start equals target before expanding edges'],
+    ['"ferry"', 'bus(0), rail(1), tram(2)', '-1', 'Queue empties without finding ferry']
+  ],
+  walkthrough: {
+    title: 'Trace min_hops across shortest path, self-hit, and unreachable target',
+    purpose: 'Follow how early return and seen prevent cycles and report -1 after exhaustion.',
+    code: [
+      'def min_hops(network, start, target):',
+      '    queue, seen, front = [(start, 0)], {start}, 0',
+      '    while front < len(queue):',
+      '        node, hops = queue[front]; front += 1',
+      '        if node == target: return hops',
+      '        for neighbor in network[node]:',
+      '            if neighbor not in seen:',
+      '                seen.add(neighbor)',
+      '                queue.append((neighbor, hops + 1))',
+      '    return -1'
+    ],
+    steps: [
+      { title: 'Query tram: start at ("bus", 0)', line: 2,
+        memory: [{ label: 'queue', value: '[("bus", 0)]' }, { label: 'seen', value: '{"bus"}' }],
+        note: '"bus" != "tram", so enqueue unseen neighbor ("rail", 1).' },
+      { title: 'Pop ("rail", 1): skip "bus", enqueue ("tram", 2)', line: 9,
+        memory: [{ label: 'node', value: '"rail"' }, { label: 'seen', value: '{"bus","rail","tram"}', tag: 'updated' }, { label: 'queue[2]', value: '("tram", 2)', tag: 'changed' }],
+        note: 'The back-edge to "bus" is ignored because "bus" is already in seen.' },
+      { title: 'Pop ("tram", 2): match returns 2', line: 5,
+        memory: [{ label: 'node', value: '"tram"' }, { label: 'hops', value: '2', tag: 'updated' }, { label: 'return', value: '2', tag: 'changed' }],
+        note: 'First visit from FIFO queue equals the minimum hop count.' },
+      { title: 'Query ferry: queue drains and returns -1', line: 10,
+        memory: [{ label: 'front', value: '3' }, { label: 'len(queue)', value: '3' }, { label: 'return', value: '-1', tag: 'updated' }],
+        note: '"ferry" has no incoming path from "bus", so the loop ends and returns -1.' }
+    ]
+  },
+  experiment: {
+    prompt: 'Contrast FIFO queue (BFS) against LIFO stack (DFS) on a graph with competing routes.',
+    inputs: [
+      { id: 'stack-vs-queue', label: 'LIFO stack returns 3 hops instead of shortest 2',
+        code: `routes = {"hub": ["short", "long"], "short": ["end"], "long": ["bend"], "bend": ["end"], "end": []}
+def find_hops(net, start, target, use_stack):
+    pending, seen = [(start, 0)], {start}
+    while pending:
+        node, hops = pending.pop() if use_stack else pending.pop(0)
+        if node == target:
+            return hops
+        for nbr in net[node]:
+            if nbr not in seen:
+                seen.add(nbr)
+                pending.append((nbr, hops + 1))
+    return -1
+
+print("BFS queue:", find_hops(routes, "hub", "end", False))
+print("DFS stack:", find_hops(routes, "hub", "end", True))`,
+        observed: 'BFS queue: 2\nDFS stack: 3',
+        explanation: 'pop() grabs the newer "long" branch off the end and follows it to "end" in 3 hops before visiting "short".' },
+      { id: 'weighted-caveat', label: 'Hypothesis limit: BFS counts edges, not edge weights',
+        code: `# Edge costs: hub->fast (cost 1), fast->mid (1), mid->end (1) [total 3]
+# vs hub->toll (cost 10), toll->end (10) [total 20, only 2 edges!]
+net = {"hub": ["fast", "toll"], "fast": ["mid"], "mid": ["end"], "toll": ["end"], "end": []}
+queue, seen, front = [("hub", 0)], {"hub"}, 0
+while front < len(queue):
+    node, hops = queue[front]
+    front += 1
+    if node == "end":
+        print("fewest edges:", hops)
+        break
+    for nbr in net[node]:
+        if nbr not in seen:
+            seen.add(nbr)
+            queue.append((nbr, hops + 1))`,
+        observed: 'fewest edges: 2',
+        explanation: 'BFS always minimizes edge count (hops). When edges carry unequal weights or tolls, BFS can pick an expensive 2-edge route over a cheaper 3-edge route.' }
+    ]
+  },
+  reflection: {
+    question: 'What assumption about edge costs must hold for BFS to guarantee the cheapest route, and what happens if edges have unequal weights?',
+    answer: 'Every edge must have the same unit cost (1 hop). If edges have unequal weights, a 2-edge path of cost 20 can beat a 3-edge path of cost 3 in BFS even though it is costlier.'
+  }
+})
 
 const branch = { Start: ['Short', 'Long'], Short: ['Exit'], Long: ['Turn'], Turn: ['Exit', 'Start'], Exit: [], Island: [] }
 const branchReordered = { ...branch, Start: ['Long', 'Short'] }
