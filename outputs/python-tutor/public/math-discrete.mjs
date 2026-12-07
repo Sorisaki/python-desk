@@ -43,6 +43,7 @@ const parity = [
 
 const blocks = [
   mathBlock(logic, 'Evaluate compound conditions with a truth table', [
+    'Why does the promise “if the freezer alarm is on, the door log shows a check” still count as kept when the alarm never turns on, and why does negating “p and q” turn an and into an or? Intuitions about everyday English often clash with formal Boolean rules unless every truth-table row is laid out.',
     'A proposition is a statement that is either true or false. “The badge is valid” is one. Call it p, and call “the door is locked” q. Connectives build larger propositions from smaller ones: not p, p and q, p or q. Mathematics writes them ¬p, p ∧ q and p ∨ q. Python spells them not, and, or.',
     'A truth table lists every combination of input values and the result for each. Two propositions give 2 × 2 = 4 rows. Each further proposition doubles the count, because every earlier row appears once with the new proposition false and once with it true. Three propositions give 8 rows.',
     'An implication, “if p then q”, written p → q, is a promise about the rows where p is true. It is broken only when p is true and q is false. When p is false the promise is not tested, so the implication counts as true. Mathematicians call this vacuous truth.',
@@ -54,6 +55,10 @@ const blocks = [
   { predict: 'Before running, predict the one row where not (p and q) is false. Then decide whether the right-hand side agrees on that row and on the other three.',
     columns: ['p', 'q', 'p and q', 'not (p and q)', '(not p) or (not q)'],
     rows: [['False', 'False', 'False', 'True', 'True'], ['False', 'True', 'False', 'True', 'True'], ['True', 'False', 'False', 'True', 'True'], ['True', 'True', 'True', 'False', 'False']],
+    subgoals: [
+      { lines: [1, 2], label: 'Enumerate all four (p, q) truth assignments', note: 'Every row of the truth table is tested exhaustively.' },
+      { lines: [3, 5], label: 'Evaluate both sides of De Morgan’s law and print', note: 'Columns match on every row, proving equivalence.' }
+    ],
     mistakes: { 1: 'With p false the and is already false. Its first part must be true.', 2: 'With q true, not q is false, and an and with a false part is false.' },
     experiment: { prompt: 'Only the expressions change. Before running, predict which rows will still have matching columns.', inputs: [
       { id: 'wrong-law', label: 'right = (not p) and (not q) · a tempting mistake', code: truthTable('not (p and q)', '(not p) and (not q)'),
@@ -65,6 +70,7 @@ const blocks = [
     ] },
     reflection: { question: 'Why can checking a few rows fail to show that two expressions are equivalent?', answer: 'Equivalence is a claim about every row. A row you skipped could be the counterexample. With two propositions you can check all four rows. With many propositions the table grows quickly, which is when a proved law such as De Morgan’s saves the work.' } }),
   mathBlock(invariant, 'State a loop invariant and show each pass keeps it', [
+    'Suppose you swap one tiny line in binary search—lo = mid instead of lo = mid + 1—and run a hundred random inputs. Almost every test finds the answer until one sorted list hangs forever when hi = lo + 1. Why does an invariant hold on every pass yet still need a strict progress guarantee?',
     'A loop invariant is a statement about a loop’s variables that is true before the first pass and still true after every pass. If you can show both facts, it is true when the loop stops. Combined with the reason the loop stopped, it tells you what the loop computed.',
     'Take a halving search for the first position whose item is at least a target in a sorted list. Keep two positions, lo and hi. The invariant has two parts: every item before lo is smaller than the target, and every item from hi onward is at least the target. Positions lo up to hi are still undecided.',
     'Before the loop, lo is 0 and hi is the length of the list. Both described regions are empty, so the invariant holds vacuously, just as an implication with a false premise is true. If items[mid] is smaller than the target, sorted order makes every item up to mid smaller too, so lo = mid + 1 keeps the first part. Otherwise items[mid] and everything after it are at least the target, so hi = mid keeps the second part.',
@@ -75,7 +81,45 @@ const blocks = [
     columns: ['Pass', 'Window lo..hi', 'Probe', 'Decision', 'Now known'],
     rows: [['1', '0..7', 'items[3] = 15', '15 < 21, so lo = 4', 'Positions 0–3 are smaller than 21'], ['2', '4..7', 'items[5] = 30', '30 ≥ 21, so hi = 5', 'Positions 5–6 are at least 21'],
       ['3', '4..5', 'items[4] = 21', '21 ≥ 21, so hi = 4', 'Positions 4–6 are at least 21'], ['Stop', '4..4', 'None', 'lo equals hi', 'Position 4 is the first item at least 21']],
+    subgoals: [
+      { lines: [1, 3], label: 'Initialize sorted items, target, and half-open window [0, len)', note: 'Both known regions start empty (vacuously true).' },
+      { lines: [4, 10], label: 'Probe mid and shrink [lo, hi) while preserving both invariants', note: 'lo = mid + 1 ensures strict progress when items[mid] < target.' },
+      { lines: [11, 11], label: 'Read boundary index lo after lo == hi', note: 'Returns len(items) when every element is below target.' }
+    ],
+    walkthrough: {
+      id: 'walk-math-loop-invariant',
+      title: 'Walk the lower-bound invariant through halving search for 21',
+      purpose: 'Watch [0, lo) stay strictly < 21 and [hi, len) stay >= 21 across every pass until lo == hi.',
+      code: [
+        'items = [3, 8, 12, 15, 21, 30, 42]',
+        'lo, hi = 0, len(items)',
+        'while lo < hi:',
+        '    mid = (lo + hi) // 2',
+        '    if items[mid] < 21: lo = mid + 1',
+        '    else: hi = mid'
+      ],
+      steps: [
+        { title: 'Initialization: [0, 0) and [7, 7) are both empty', line: 2,
+          memory: [{ label: 'lo', value: '0', tag: 'updated' }, { label: 'hi', value: '7', tag: 'updated' }, { label: 'undecided', value: '[0, 7)' }],
+          note: 'Invariant holds vacuously before the first pass.',
+          predict: 'At mid = 3, items[3] = 15 < 21. Which bound changes?' },
+        { title: 'Pass 1: 15 < 21 moves lo to mid + 1 = 4', line: 5,
+          memory: [{ label: 'mid', value: '3' }, { label: 'lo', value: '4', tag: 'updated' }, { label: 'hi', value: '7' }, { label: '< 21', value: 'indexes 0..3' }],
+          note: 'Sorted order guarantees indexes 0..3 are all < 21; window shrinks 7 -> 3.',
+          predict: 'Next mid = (4 + 7) // 2 = 5, where items[5] = 30. Which bound moves?' },
+        { title: 'Pass 2: 30 >= 21 moves hi to mid = 5', line: 6,
+          memory: [{ label: 'mid', value: '5' }, { label: 'lo', value: '4' }, { label: 'hi', value: '5', tag: 'updated' }, { label: '>= 21', value: 'indexes 5..6' }],
+          note: 'Index 5 could still be the first qualifying item, so hi keeps 5 out of the open window while [5, 7) is proved >= 21.' },
+        { title: 'Pass 3: 21 >= 21 moves hi to 4; lo == hi ends loop', line: 6,
+          memory: [{ label: 'mid', value: '4' }, { label: 'lo', value: '4' }, { label: 'hi', value: '4', tag: 'updated' }, { label: 'answer', value: 'index 4 (21)' }],
+          note: 'All items before 4 are < 21 and all items from 4 onward are >= 21, proving index 4 is exact.' }
+      ]
+    },
     mistakes: { 1: 'Those items sit before lo. The invariant says each of them is smaller than the target.', 2: 'The invariant holds after every pass, not only at the end. That is what makes it useful while debugging.' },
+    experiment: { prompt: 'Test what breaks termination if lo = mid is used, and what happens when no element reaches the target.', inputs: [
+      { id: 'lo-mid-infinite', label: 'Buggy lo = mid · invariant holds yet loop hangs at [4, 5)', code: 'items = [3, 8, 12, 15, 21, 30, 42]\nlo, hi, steps = 0, len(items), 0\nwhile lo < hi and steps < 6:\n    mid = (lo + hi) // 2\n    print(steps, lo, hi, mid)\n    if items[mid] < 21:\n        lo = mid  # missing + 1!\n    else:\n        hi = mid\n    steps += 1', observed: '0 0 7 3\n1 3 7 5\n2 3 5 4\n3 3 4 3\n4 3 4 3\n5 3 4 3', explanation: 'Once window hits [3, 4), mid = (3 + 4) // 2 = 3 and items[3] = 15 < 21 sets lo = 3 again forever—showing why strict progress is separate from maintenance.' },
+      { id: 'target-past-end', label: 'target = 99 · converges cleanly to len(items) = 7', code: halvingSearch(99), observed: '0 7 3 15\n4 7 5 30\n6 7 6 42\nfirst position 7', explanation: 'Starting hi at len(items) = 7 lets the search step past index 6 and return 7 when no item is at least 99.' }
+    ] },
     reflection: { question: 'What goes wrong if the smaller-item branch sets lo = mid instead of lo = mid + 1?', answer: 'The invariant still holds, because items[mid] is smaller than the target. But when hi = lo + 1, mid equals lo, the window stops shrinking and the loop never ends. A complete argument needs progress as well as an invariant.' } }),
   mathBlock(machine, 'Trace a finite-state machine over an input', [
     'A finite-state machine has a fixed set of states, one start state, and a transition rule. For the current state and the next input symbol, the rule names the next state. The machine remembers nothing except its current state. Some states are marked accepting. After the last symbol, the input is accepted when the machine is in an accepting state.',
@@ -87,7 +131,16 @@ const blocks = [
   { predict: 'Before running, predict the state after each symbol of 1011. Will the input be accepted?',
     columns: ['Symbol', 'State before', 'Entry used', 'State after'],
     rows: [['1', 'even', 'step["even"]["1"]', 'odd'], ['0', 'odd', 'step["odd"]["0"]', 'odd'], ['1', 'odd', 'step["odd"]["1"]', 'even'], ['1', 'even', 'step["even"]["1"]', 'odd']],
+    subgoals: [
+      { lines: [1, 4], label: 'Define transition table step[state][symbol]', note: 'Outer keys are states; inner keys are valid input symbols.' },
+      { lines: [5, 8], label: 'Start in "even" and step through each bit in "1011"', note: 'State variable carries the entire memory modulo 2.' },
+      { lines: [9, 9], label: 'Accept iff final state is "even"', note: 'Only the state after the last symbol determines acceptance.' }
+    ],
     mistakes: { 0: '0110 contains two 1s. The second switch returns the machine to even.', 2: 'A 0 never changes the state, so 0000 stays in even.' },
+    experiment: { prompt: 'Test how missing symbols behave and whether passing through an accepting state mid-input counts.', inputs: [
+      { id: 'stuck-symbol-rejects', label: 'Unknown symbol "x" · stuck transition must reject safely', code: 'step = {"even": {"0": "even", "1": "odd"}, "odd": {"0": "odd", "1": "even"}}\nstate = "even"\nfor symbol in "10x1":\n    if symbol not in step.get(state, {}):\n        state = None\n        break\n    state = step[state][symbol]\nprint("accepted" if state == "even" else "rejected", "final:", state)', observed: 'rejected final: None', explanation: 'Without checking symbol in step.get(state, {}), "x" raises KeyError; guarding it makes any missing transition stick and reject.' },
+      { id: 'mid-accept-ignored', label: 'Passes through "even" on "101" yet ends in "odd"', code: 'step = {"even": {"0": "even", "1": "odd"}, "odd": {"0": "odd", "1": "even"}}\nfor bits in ["110", "111", ""]:\n    state = "even"\n    for s in bits:\n        state = step[state][s]\n    print(repr(bits), state, "accepted" if state == "even" else "rejected")', observed: "'110' even accepted\n'111' odd rejected\n'' even accepted", explanation: 'Even the empty string "" is accepted because start state "even" is accepting and holds zero 1s; "111" is rejected despite visiting "even" mid-run.' }
+    ] },
     reflection: { question: 'Could a finite-state machine accept exactly the bit strings with as many 0s as 1s, of any length?', answer: 'No. It would have to remember the difference between the two counts, and that difference can grow without limit. Finitely many states can only tell apart finitely many differences. Parity works because only the count modulo 2 matters.' } }),
   mathBlock(counting, 'Count possibilities with the product rule', [
     'A truth table for p and q has four rows. Add a third proposition r and every old row splits into one row with r false and one with r true, so there are eight. Each new proposition doubles the count, so n propositions need 2ⁿ rows.',
@@ -101,7 +154,16 @@ const blocks = [
   { predict: 'Predict each pair of numbers before running. Which line would change if the code had four letters instead of three?',
     columns: ['Question', 'Stages', 'Choices at each stage', 'Count'],
     rows: [['Codes with repeats', '3 letters', '4, 4, 4', '64'], ['Codes without repeats', '3 letters', '4, 3, 2', '24'], ['Truth-table rows', '5 propositions', '2 each', '32']],
+    subgoals: [
+      { lines: [1, 3], label: 'Generate all 3-letter codes with and without repeats', note: 'Checks product rule empirically by enumeration.' },
+      { lines: [4, 5], label: 'Match enumerated counts against 4³ and 4×3×2', note: 'Removing repeats reduces stage counts 4 → 3 → 2.' },
+      { lines: [6, 9], label: 'Double truth-table rows 5 times for 2⁵ = 32', note: 'Each new Boolean input doubles every existing row.' }
+    ],
     mistakes: { 1: '30 adds the choices. Every setting of the first two dials combines with all 10 digits on the third, so multiply.', 2: '720 = 10 × 9 × 8 forbids repeated digits. A dial may show the same digit as another.' },
+    experiment: { prompt: 'Test when the product rule applies (independent stage counts) versus when you must add cases instead.', inputs: [
+      { id: 'dependent-second-digit', label: 'Second digit > first digit · count depends on first choice', code: 'pairs = [(a, b) for a in range(10) for b in range(10) if b > a]\nprint("actual count:", len(pairs), "sum 9+8+...+0:", sum(range(10)))', observed: 'actual count: 45 sum 9+8+...+0: 45', explanation: 'Choice a = 0 leaves 9 options for b, whereas a = 9 leaves 0—the stage count varies by choice, so you sum the 10 disjoint cases instead of multiplying.' },
+      { id: 'add-vs-multiply-stages', label: 'Sum rule (either/or) vs product rule (both)', code: 'shirts = ["S1", "S2"]\nhats = ["H1", "H2", "H3"]\noutfits = [(s, h) for s in shirts for h in hats]\neither = shirts + hats\nprint("both (multiply):", len(outfits), "one only (add):", len(either))', observed: 'both (multiply): 6 one only (add): 5', explanation: 'Picking a shirt AND a hat pairs every shirt with every hat (2 × 3 = 6); picking just one item from either rack adds (2 + 3 = 5).' }
+    ] },
     reflection: { question: 'How many two-digit codes have a second digit larger than the first? Why can’t you just multiply?', answer: 'The number of choices for the second digit depends on the first: 9 after a 0, 8 after a 1, down to 0 after a 9. Add the cases: 9 + 8 + … + 0 = 45. Alternatively, each pair of different digits can be written in increasing order in exactly one way, and there are 10 × 9 ÷ 2 = 45 pairs.' } }),
   mathBlock(induction, 'Prove a pattern for every n by induction', [
     'Add odd numbers in order: 1 = 1, 1 + 3 = 4, 1 + 3 + 5 = 9, 1 + 3 + 5 + 7 = 16. The sums look like the squares n². More examples are evidence, not proof. The formula n² + n + 41 gives a prime for every n from 0 to 39, yet at n = 40 it gives 1681 = 41 × 41.',
@@ -115,7 +177,15 @@ const blocks = [
   { predict: 'Predict the odd number and the running total on each pass. Will the check ever print False?',
     columns: ['k', 'kth odd number', 'Running total', 'k²'],
     rows: [['1', '1', '1', '1'], ['2', '3', '4', '4'], ['3', '5', '9', '9'], ['4', '7', '16', '16'], ['5', '9', '25', '25']],
+    subgoals: [
+      { lines: [1, 5], label: 'Check loop invariant total == k² for k = 1..5', note: 'Each pass adds the next odd number 2k − 1.' },
+      { lines: [6, 7], label: 'Show Euler’s prime pattern failing at n = 40', note: '1681 = 41² breaks 40 consecutive examples.' }
+    ],
     mistakes: { 1: '2k − 1 is the kth odd number, which is already in the sum. The next one is 2k + 1.', 2: 'k + 1 is the next value of n, not the next term. (k + 1)² − k² = 2k + 1.' },
+    experiment: { prompt: 'Test why examples alone deceive (Euler at n = 40) and why skipping the base case lets false claims pass the step.', inputs: [
+      { id: 'euler-40-break', label: 'n² + n + 41 · 40 primes in a row, then fails at n = 40', code: 'def is_prime(x):\n    return x > 1 and all(x % d for d in range(2, int(x ** 0.5) + 1))\n\nhits = [n for n in range(41) if is_prime(n * n + n + 41)]\nprint("primes in 0..39:", len(hits), "at n=40:", 40*40 + 40 + 41, is_prime(40*40 + 40 + 41))', observed: 'primes in 0..39: 40 at n=40: 1681 False', explanation: 'Testing n = 0 through 39 gives 40 straight primes, yet n = 40 factors as 41 × 41—finite tests never prove universal claims.' },
+      { id: 'missing-base-case', label: 'Claim sum = n² + 1 · inductive step works yet base fails', code: 'total = 0\nfor k in range(1, 5):\n    total += 2 * k - 1\n    print(k, "actual:", total, "bogus k^2+1:", k * k + 1)', observed: '1 actual: 1 bogus k^2+1: 2\n2 actual: 4 bogus k^2+1: 5\n3 actual: 9 bogus k^2+1: 10\n4 actual: 16 bogus k^2+1: 17', explanation: 'Because (k² + 1) + (2k + 1) = (k + 1)² + 1, the step P(k) -> P(k + 1) holds algebraically, yet P(1) fails (1 != 2), so every n fails!' }
+    ] },
     reflection: { question: 'A claim passes its base case, and you check the step for k = 1, 2 and 3. Is it proved for every n?', answer: 'No. The inductive step must be shown for an arbitrary k, using only the assumption P(k). Checking three values of k gives three more examples. The pattern n² + n + 41 shows how a long run of examples can still end.' } }),
   mathBlock(choose, 'Choose subsets when order does not matter', [
     'The product rule counts ordered outcomes. A podium of gold, silver and bronze from 5 runners has 5 × 4 × 3 = 60 outcomes. A relay team of 3 from the same 5 runners has no order. Each team appears on the podium in 3! = 6 different orders, so there are 60 ÷ 6 = 10 teams.',
@@ -129,7 +199,15 @@ const blocks = [
   { predict: 'Predict the number of teams and the sum of each row before running. Which entry of row 5 counts the teams?',
     columns: ['n', 'Row n of Pascal’s triangle', 'Row sum', '2ⁿ'],
     rows: [['1', '1, 1', '2', '2'], ['2', '1, 2, 1', '4', '4'], ['3', '1, 3, 3, 1', '8', '8'], ['4', '1, 4, 6, 4, 1', '16', '16'], ['5', '1, 5, 10, 10, 5, 1', '32', '32']],
+    subgoals: [
+      { lines: [1, 4], label: 'Generate sorted 3-runner subsets and compare with C(5, 3)', note: 'a < b < c picks each unordered group once.' },
+      { lines: [5, 8], label: 'Build Pascal rows 1..5 from adjacent sums and verify row sum = 2ⁿ', note: 'Each row totals all subsets of size 0..n.' }
+    ],
     mistakes: { 1: '30 counts ordered pairs. Olives then ham and ham then olives are the same choice, so divide by 2.', 2: '36 = 6 × 6 lets the same topping be chosen twice and counts each pair in both orders.' },
+    experiment: { prompt: 'Compare ordered arrangements vs unordered groups and inspect boundary cases k = 0, k = n, and k > n.', inputs: [
+      { id: 'ordered-vs-groups', label: 'Podiums (60) ÷ 3! = teams (10)', code: 'names = "ABCDE"\npodiums = [a + b + c for a in names for b in names for c in names if len({a, b, c}) == 3]\nteams = [p for p in podiums if p == "".join(sorted(p))]\nprint("ordered:", len(podiums), "groups:", len(teams), "ratio:", len(podiums) // len(teams))', observed: 'ordered: 60 groups: 10 ratio: 6', explanation: 'Each unordered group of 3 appears in 3! = 6 permutations among the 60 ordered podiums.' },
+      { id: 'boundary-k', label: 'Edge counts k = 0, k = 5, and k = 6 from 5 items', code: 'import math\nfor k in [0, 2, 3, 5, 6]:\n    print(f"C(5, {k}) = {math.comb(5, k)}")', observed: 'C(5, 0) = 1\nC(5, 2) = 10\nC(5, 3) = 10\nC(5, 5) = 1\nC(5, 6) = 0', explanation: 'There is 1 way to choose nothing (the empty set), 1 way to choose everything, C(5, 2) == C(5, 3) by symmetry, and 0 ways to choose 6 items from 5.' }
+    ] },
     reflection: { question: 'Why is C(5, 2) equal to C(5, 3) without computing either?', answer: 'Each choice of 2 runners to leave out leaves exactly one team of 3, and each team of 3 leaves exactly 2 out. The two kinds of choice pair up one to one, so they have the same count. Both are 10.' } }),
   mathBlock(modular, 'Wrap around with remainders and modular arithmetic', [
     'Nine o’clock plus 5 hours is 2 o’clock, because only the remainder after dividing by 12 matters. For a whole number a and a modulus m ≥ 1 there is exactly one way to write a = q × m + r with a whole number q and 0 ≤ r < m. The remainder r is a mod m. Python writes it a % m, and a // m gives q.',
@@ -143,7 +221,16 @@ const blocks = [
   { predict: 'Predict q and r for each number before running. Which numbers are congruent modulo 12?',
     columns: ['a', 'q = a // 12', 'r = a % 12', 'Check q × 12 + r'],
     rows: [['14', '1', '2', '12 + 2 = 14'], ['26', '2', '2', '24 + 2 = 26'], ['−3', '−1', '9', '−12 + 9 = −3'], ['−15', '−2', '9', '−24 + 9 = −15']],
+    subgoals: [
+      { lines: [1, 2], label: 'Check floored quotient // and canonical remainder % on positive and negative a', note: 'Python keeps 0 ≤ a % m < m for positive m.' },
+      { lines: [3, 3], label: 'Observe 4-step power cycle of 7 mod 10 and fast pow(7, 100, 10)', note: 'Reducing after each step avoids huge intermediate values.' },
+      { lines: [4, 8], label: 'Hash 13 keys into 12 buckets (pigeonhole collision)', note: '13 > 12 guarantees at least one shared bucket.' }
+    ],
     mistakes: { 1: '−2 is the C++ answer, which rounds the quotient toward zero. Python keeps the remainder between 0 and 4.', 2: '2 is 7 % 5. −7 sits 3 above −10, the multiple of 5 just below it.' },
+    experiment: { prompt: 'Test two classic modular traps: negative remainders across languages and cancelling a common factor modulo 12.', inputs: [
+      { id: 'neg-python-vs-cpp', label: 'Negative remainder · Python (−8 % 3 == 1) vs C++ truncation (−2)', code: 'for a, m in [(-8, 3), (-3, 12), (-7, 5)]:\n    py_r = a % m\n    cpp_q = int(a / m)  # truncates toward zero\n    cpp_r = a - cpp_q * m\n    print(a, m, "Python:", py_r, "C++:", cpp_r)', observed: '-8 3 Python: 1 C++: -2\n-3 12 Python: 9 C++: -3\n-7 5 Python: 3 C++: -2', explanation: 'Python floors the quotient so remainders stay in [0, m − 1]; C++ truncates toward zero, returning negative remainders for negative dividends.' },
+      { id: 'cancellation-trap', label: '2 × 3 ≡ 2 × 9 (mod 12) yet 3 ≢ 9 (mod 12) · division fails', code: 'print("2*3 mod 12:", (2 * 3) % 12, "2*9 mod 12:", (2 * 9) % 12)\nprint("3 mod 12:", 3 % 12, "9 mod 12:", 9 % 12)\nprint("after dividing modulus by gcd(2, 12)=2:", 3 % 6 == 9 % 6)', observed: '2*3 mod 12: 6 2*9 mod 12: 6\n3 mod 12: 3 9 mod 12: 9\nafter dividing modulus by gcd(2, 12)=2: True', explanation: 'Because gcd(2, 12) = 2 ≠ 1, cancelling 2 from 2×3 ≡ 2×9 (mod 12) breaks the congruence modulo 12—it only holds modulo 12/2 = 6.' }
+    ] },
     reflection: { question: 'A hash table has 100 buckets and stores 101 keys. Must some bucket hold two keys? Could one bucket hold all 101?', answer: 'Yes to both. 101 keys and only 100 remainders force a shared bucket. The pigeonhole principle gives only that minimum. If every key leaves the same remainder, for example 0, 100, 200 and so on, all of them land in one bucket. That is why a good hash spreads typical keys out.' } }),
   mathBlock(recurrence, 'Unroll a recurrence and prove its closed form', [
     'A recurrence defines each term from earlier ones. In the Tower of Hanoi puzzle, n disks of different sizes sit on one of three pegs, largest at the bottom. Move them all to another peg, one disk at a time, never putting a larger disk on a smaller one. To move n disks, move the top n − 1 to the spare peg, move the largest disk, then move the n − 1 back on top of it.',
@@ -157,7 +244,15 @@ const blocks = [
   { predict: 'Predict the next row of each recurrence before running. Does either column ever disagree with its closed form?',
     columns: ['n', 'M(n) = 2M(n − 1) + 1', '2ⁿ − 1', 'W(n) = W(n − 1) + (n − 1)', 'n(n − 1)/2'],
     rows: [['1', '1', '1', '0', '0'], ['2', '3', '3', '1', '1'], ['3', '7', '7', '3', '3'], ['4', '15', '15', '6', '6'], ['5', '31', '31', '10', '10'], ['6', '63', '63', '15', '15']],
+    subgoals: [
+      { lines: [1, 1], label: 'Seed base values M(1) = 1 and W(1) = 0', note: 'Recurrence needs explicit starting values.' },
+      { lines: [2, 6], label: 'Step both recurrences and compare with closed forms 2ⁿ − 1 and n(n − 1)//2', note: 'Matches across n = 1..6.' }
+    ],
     mistakes: { 1: '18 is a₂. Count the steps from a₀: three applications of the rule reach a₃.', 2: '11 adds 3 each time: 2, 5, 8, 11. This rule multiplies by 3.' },
+    experiment: { prompt: 'Test how changing only the base value alters the closed form, and compare growth rates across linear, quadratic, and exponential recurrences.', inputs: [
+      { id: 'base-value-shift', label: 'Same rule M(n) = 2M(n − 1) + 1, different start M(1) = 2', code: 'm = 2\nfor n in range(1, 6):\n    if n > 1:\n        m = 2 * m + 1\n    print(n, m, 2 ** n - 1, 3 * 2 ** (n - 1) - 1)', observed: '1 2 1 2\n2 5 3 5\n3 11 7 11\n4 23 15 23\n5 47 31 47', explanation: 'Changing M(1) from 1 to 2 shifts the closed form from 2ⁿ − 1 to 3 × 2ⁿ⁻¹ − 1—the base case fixes which solution the rule selects.' },
+      { id: 'growth-rates', label: 'Compare 5n vs n(n − 1)//2 vs 2ⁿ − 1 at n = 1, 5, 10, 20', code: 'for n in [1, 5, 10, 20]:\n    print(n, 5 * n, n * (n - 1) // 2, 2 ** n - 1)', observed: '1 5 0 1\n5 25 10 31\n10 50 45 1023\n20 100 190 1048575', explanation: 'Even at n = 5 quadratic work looks smaller than 5n, yet by n = 20 exponential 2ⁿ − 1 explodes past a million moves.' }
+    ] },
     reflection: { question: 'Six rows agree with 2ⁿ − 1. Why is that still not a proof?', answer: 'Six rows are six examples. Remember n² + n + 41, which held for forty. The inductive step shows that agreement at any k forces agreement at k + 1, and that is what covers every n.' } }),
   mathBlock(graphs, 'Model connections with a graph and search it breadth first', [
     'A graph is a set of vertices and a set of edges, each edge joining two vertices. Roads between towns, cables between computers and links between pages are all graphs. A state diagram is a directed graph, where each edge has a direction. In an undirected graph the degree of a vertex is the number of edges that meet it.',
@@ -171,7 +266,45 @@ const blocks = [
   { predict: 'Predict the order in which vertices leave the queue and the distance to E. Which vertices are never reached from A?',
     columns: ['Taken from the queue', 'New neighbours (distance)', 'Queue afterwards'],
     rows: [['A', 'B (1), C (1)', 'B, C'], ['B', 'D (2)', 'C, D'], ['C', 'none, D is already seen', 'D'], ['D', 'E (3)', 'E'], ['E', 'none', 'empty']],
+    subgoals: [
+      { lines: [1, 3], label: 'Represent undirected edges and sum vertex degrees (2 × edges)', note: 'Each edge adds 1 to both endpoints.' },
+      { lines: [4, 5], label: 'Seed distance map and FIFO queue from start vertex A', note: 'dist tracks both distance and visited membership.' },
+      { lines: [6, 13], label: 'Expand queue layer by layer, recording shortest edge distances', note: 'Disconnected component {F, G} is never enqueued.' }
+    ],
+    walkthrough: {
+      id: 'walk-math-graphs-bfs',
+      title: 'Step through breadth-first search layers from A',
+      purpose: 'Watch FIFO queue ordering guarantee shortest edge counts and leave disconnected {F, G} unvisited.',
+      code: [
+        'dist = {"A": 0}',
+        'queue = ["A"]',
+        'while queue:',
+        '    v = queue.pop(0)',
+        '    for w in adj[v]:',
+        '        if w not in dist: dist[w] = dist[v] + 1; queue.append(w)'
+      ],
+      steps: [
+        { title: 'Seed layer 0 with start A', line: 2,
+          memory: [{ label: 'queue', value: "['A']", tag: 'updated' }, { label: 'dist', value: "{'A': 0}", tag: 'updated' }],
+          note: 'Only A is known so far at distance 0.',
+          predict: 'When A leaves the queue, which neighbours enter at distance 1?' },
+        { title: 'Pop A: enqueue B and C at distance 1', line: 6,
+          memory: [{ label: 'v', value: 'A' }, { label: 'queue', value: "['B', 'C']", tag: 'updated' }, { label: 'dist', value: "{'A':0,'B':1,'C':1}", tag: 'updated' }],
+          note: 'Layer 1 is now queued in order.',
+          predict: 'Next B leaves the front. What new neighbour enters, and where?' },
+        { title: 'Pop B: enqueue D at distance 2', line: 6,
+          memory: [{ label: 'v', value: 'B' }, { label: 'queue', value: "['C', 'D']", tag: 'updated' }, { label: 'dist', value: "{'A':0,'B':1,'C':1,'D':2}", tag: 'updated' }],
+          note: 'C is still ahead of D so all distance-1 vertices finish before distance 2.' },
+        { title: 'Pop C, D, then E: {F, G} never entered dist', line: 6,
+          memory: [{ label: 'queue', value: '[]', tag: 'updated' }, { label: 'dist', value: "{'A':0,'B':1,'C':1,'D':2,'E':3}", tag: 'updated' }],
+          note: 'When queue empties, every reachable vertex has its minimum edge count while F and G remain unseen.' }
+      ]
+    },
     mistakes: { 1: '12 is the degree total. Every edge is counted once at each end, so halve it.', 2: 'The number of vertices does not fix the number of edges. Add the degrees and halve.' },
+    experiment: { prompt: 'Test what breaks shortest distances when you pop from the back (stack/DFS) and verify the handshake lemma on isolated nodes.', inputs: [
+      { id: 'pop-end-breaks-bfs', label: 'queue.pop() instead of pop(0) · finds 4-edge path instead of 2-edge shortest path', code: 'adj = {"A": ["C", "B"], "B": ["A", "D"], "C": ["A", "E"], "D": ["B", "F"], "E": ["C", "F"], "F": ["D", "E"]}\ndef run_on(fifo):\n    dist, q = {"A": 0}, ["A"]\n    while q:\n        v = q.pop(0) if fifo else q.pop()\n        for w in adj[v]:\n            if w not in dist:\n                dist[w] = dist[v] + 1\n                q.append(w)\n    return dist["E"], dist\n\nprint("FIFO (BFS) E:", run_on(True)[0], run_on(True)[1])\nprint("LIFO (pop) E:", run_on(False)[0], run_on(False)[1])', observed: "FIFO (BFS) E: 2 {'A': 0, 'C': 1, 'B': 1, 'E': 2, 'D': 2, 'F': 3}\nLIFO (pop) E: 4 {'A': 0, 'C': 1, 'B': 1, 'D': 2, 'F': 3, 'E': 4}", explanation: 'Popping from the back walks deep down A→B→D→F→E and stamps E with distance 4 before C ever gets a turn, whereas FIFO BFS explores distance 1 before distance 2 and finds E at 2.' },
+      { id: 'isolated-and-handshake', label: 'Isolated node "Z" and empty graph · handshake still holds', code: 'adj = {"A": ["B"], "B": ["A"], "Z": []}\ndeg_sum = sum(len(ns) for ns in adj.values())\nodd_deg = sum(1 for ns in adj.values() if len(ns) % 2)\nprint("degree sum:", deg_sum, "odd-degree vertices:", odd_deg)\nprint("empty graph sum:", sum(len(ns) for ns in {}.values()))', observed: 'degree sum: 2 odd-degree vertices: 2\nempty graph sum: 0', explanation: 'An isolated vertex has degree 0; the degree sum is always twice the edge count and the count of odd-degree vertices is always even.' }
+    ] },
     reflection: { question: 'Why does breadth-first search find the fewest edges to each vertex, and not just some path?', answer: 'Vertices leave the queue in order of distance. A vertex is first reached from the earliest-taken neighbour, which has the smallest distance among its neighbours. A shorter path would end with a neighbour at a smaller distance, and that neighbour would have been taken earlier and reached the vertex first. F and G are never reached because no edge joins them to A’s part of the graph.' } }),
   mathBlock(topo, 'Order tasks so that every prerequisite comes first', [
     'Many jobs come with rules of the form “this must happen before that”. Code must be compiled before it is tested, and a course must be passed before the next one is taken. Such a rule is a partial order. Nothing comes before itself, and the rule is transitive: if a comes before b and b before c, then a comes before c. It is partial because some pairs are not ordered at all. Writing the documentation and running the tests can happen in either order.',
@@ -185,7 +318,46 @@ const blocks = [
   { predict: 'Predict the in-degree of release and the step at which it joins the queue. Could docs have been taken before compile?',
     columns: ['Taken from the queue', 'In-degrees lowered', 'Queue afterwards'],
     rows: [['fetch', 'compile 1 → 0, docs 1 → 0', 'compile, docs'], ['compile', 'test 1 → 0, package 1 → 0', 'docs, test, package'], ['docs', 'release 3 → 2', 'test, package'], ['test', 'release 2 → 1', 'package'], ['package', 'release 1 → 0', 'release'], ['release', 'none', 'empty']],
+    subgoals: [
+      { lines: [1, 7], label: 'Count remaining prerequisites (in-degree) for each task', note: 'Tasks with in-degree 0 have no waiting dependencies.' },
+      { lines: [8, 16], label: 'Queue ready tasks, peel front, and decrement successor in-degrees', note: 'A successor joins queue only once its last prerequisite finishes.' },
+      { lines: [17, 18], label: 'Check final order against all 6 tasks', note: 'A shorter order exposes a directed cycle (deadlock).' }
+    ],
+    walkthrough: {
+      id: 'walk-math-topological-order',
+      title: 'Step through Kahn’s queue and in-degrees on the 6-task build graph',
+      purpose: 'Track how release stays blocked at in-degree 3 until docs, test, and package all finish.',
+      code: [
+        'queue = ["fetch"]',
+        'order = []',
+        'while queue:',
+        '    v = queue.pop(0); order.append(v)',
+        '    for w in adj[v]:',
+        '        indeg[w] -= 1',
+        '        if indeg[w] == 0: queue.append(w)'
+      ],
+      steps: [
+        { title: 'Start with only fetch ready (in-degree 0)', line: 1,
+          memory: [{ label: 'queue', value: "['fetch']" }, { label: 'indeg[release]', value: '3' }],
+          note: 'Every other task waits on at least one edge.',
+          predict: 'Taking fetch satisfies edges to compile and docs. What enters queue?' },
+        { title: 'Take fetch: compile and docs reach in-degree 0', line: 7,
+          memory: [{ label: 'order', value: "['fetch']", tag: 'updated' }, { label: 'queue', value: "['compile', 'docs']", tag: 'updated' }],
+          note: 'compile and docs are independent, so either could come next.',
+          predict: 'Take compile: which two tasks become ready?' },
+        { title: 'Take compile: test and package join queue behind docs', line: 7,
+          memory: [{ label: 'order', value: "['fetch', 'compile']", tag: 'updated' }, { label: 'queue', value: "['docs', 'test', 'package']", tag: 'updated' }, { label: 'indeg[release]', value: '3' }],
+          note: 'release still waits on all three remaining tasks.' },
+        { title: 'Take docs, test, then package: release finally reaches 0', line: 7,
+          memory: [{ label: 'order', value: "['fetch', 'compile', 'docs', 'test', 'package']", tag: 'updated' }, { label: 'indeg[release]', value: '0', tag: 'updated' }, { label: 'queue', value: "['release']", tag: 'updated' }],
+          note: 'Only after package decrements release from 1 to 0 does release enter the queue.' }
+      ]
+    },
     mistakes: { 1: 'b and c have no rule between them, so either can go second. That gives two orders.', 2: 'a waits for nothing and d waits for both b and c, so a is always first and d always last. Only b and c can swap.' },
+    experiment: { prompt: 'Test how Kahn’s algorithm exposes a cycle deadlock and handles tasks only mentioned as targets.', inputs: [
+      { id: 'cycle-deadlock', label: 'Add test → fetch · cycle stalls queue at []', code: 'adj = {"fetch": ["compile", "docs"], "compile": ["test", "package"], "docs": ["release"], "test": ["release", "fetch"], "package": ["release"], "release": []}\nindeg = {v: 0 for v in adj}\nfor v in adj:\n    for w in adj[v]:\n        indeg[w] += 1\nqueue = [v for v in adj if indeg[v] == 0]\norder = []\nwhile queue:\n    v = queue.pop(0)\n    order.append(v)\n    for w in adj[v]:\n        indeg[w] -= 1\n        if indeg[w] == 0:\n            queue.append(w)\nprint("order:", order, "stuck?", len(order) < len(adj))', observed: 'order: [] stuck? True', explanation: 'Now fetch waits for test which waits for compile which waits for fetch—no vertex has in-degree 0, so Kahn produces [] and flags a cycle.' },
+      { id: 'missing-sink-and-empty', label: 'Empty graph and sink omitted from adj keys', code: 'def kahn(adj):\n    nodes = list(dict.fromkeys([*adj, *[w for ns in adj.values() for w in ns]]))\n    indeg = {v: 0 for v in nodes}\n    for ns in adj.values():\n        for w in ns:\n            indeg[w] += 1\n    q = [v for v in nodes if indeg[v] == 0]\n    out = []\n    while q:\n        v = q.pop(0)\n        out.append(v)\n        for w in adj.get(v, []):\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                q.append(w)\n    return out\n\nprint("empty:", kahn({}), "implicit sink:", kahn({"compile": ["test"]}))', observed: "empty: [] implicit sink: ['compile', 'test']", explanation: 'An empty graph gives [] with zero cycles; collecting target nodes into nodes ensures a sink like "test" is not skipped.' }
+    ] },
     reflection: { question: 'Suppose a new rule says test must come before fetch. What does the program print, and why?', answer: 'The rules fetch → compile → test → fetch now form a cycle. fetch has in-degree 1, so no task has in-degree 0, the queue starts empty and the order is []. Kahn’s algorithm stops early exactly when the remaining tasks wait for each other, directly or through a cycle, so an order shorter than the task list means no valid order exists.' } }),
   mathBlock(binary, 'Write whole numbers in binary and in a fixed number of bits', [
     'Decimal gives each place a power of 10. Binary gives each place a power of 2, and its only digits, called bits, are 0 and 1. Reading 1101 in binary from the right gives 1 × 1 + 0 × 2 + 1 × 4 + 1 × 8 = 13. Hexadecimal uses powers of 16 and the digits 0–9 and a–f, so one hex digit stands for exactly four bits: 1101 is d, and 1111 1111 is ff, which is 255. Python shows these forms with bin(13) and hex(255), and int("1101", 2) reads a binary string back.',
@@ -199,7 +371,16 @@ const blocks = [
   { predict: 'Predict the eight bits and the signed reading of −1 before running. Which two inputs end up with the same pattern?',
     columns: ['x', 'x mod 256', '8 bits', 'Unsigned reading', 'Signed reading'],
     rows: [['5', '5', '0000 0101', '5', '5'], ['−1', '255', '1111 1111', '255', '−1'], ['128', '128', '1000 0000', '128', '−128'], ['−128', '128', '1000 0000', '128', '−128'], ['260', '4', '0000 0100', '4', '4']],
+    subgoals: [
+      { lines: [1, 2], label: 'Inspect Python binary/hex literals for 13, 255, and 256', note: '256 spills into a 9th bit (0b100000000).' },
+      { lines: [4, 9], label: 'Keep lowest width bits mod 2ʷ and decode unsigned vs two’s complement', note: 'Leading bit 1 subtracts 2ʷ for signed reading.' },
+      { lines: [11, 13], label: 'Compare unsigned and signed wrap on 8-bit patterns', note: '128 and −128 collide on the exact same pattern 10000000.' }
+    ],
     mistakes: { 1: '260 needs nine bits, 1 0000 0100. An 8-bit counter has nowhere to keep the ninth bit, worth 256, so it is lost.', 2: 'The counter does not stop or restart at the top. It counts 251, …, 255, then 0, 1, 2, 3, 4, which is ten steps.' },
+    experiment: { prompt: 'Test the exact boundary where unsigned and signed 8-bit values wrap—and why Python hides overflow.', inputs: [
+      { id: 'wrap-boundaries', label: 'Unsigned 255→0 vs signed 127→−128 boundaries', code: 'for label, x in [("u_max", 255), ("u_wrap", 256), ("s_max", 127), ("s_wrap", 128), ("file_300", 300)]:\n    u = x % 256\n    s = u - 256 if u >= 128 else u\n    print(label, format(u, "08b"), "unsigned:", u, "signed:", s)', observed: 'u_max 11111111 unsigned: 255 signed: -1\nu_wrap 00000000 unsigned: 0 signed: 0\ns_max 01111111 unsigned: 127 signed: 127\ns_wrap 10000000 unsigned: 128 signed: -128\nfile_300 00101100 unsigned: 44 signed: 44', explanation: 'The bits just count modulo 256: 255 + 1 wraps unsigned to 0, while 127 + 1 crosses the signed boundary to −128.' },
+      { id: 'python-vs-8bit', label: 'Unbounded Python int vs 8-bit register truncation', code: 'size = 255\nprint("Python size + 1:", size + 1, "8-bit register:", (size + 1) & 0xff)', observed: 'Python size + 1: 256 8-bit register: 0', explanation: 'Python allocates another bit instead of overflowing; fixed-width hardware keeps only the bottom 8 bits (& 0xff).' }
+    ] },
     reflection: { question: 'A program keeps a file size in an 8-bit unsigned variable, and the file has 300 bytes. What does the variable report, and which test cases would have caught it?', answer: '300 mod 256 = 44, so it reports 44 bytes with no error. Boundary cases catch it: 255 is the largest size that fits and 256 is the first that wraps to 0. A size such as 300 then confirms the wrap. Testing only small files would never show the problem.' } }),
   mathBlock(bitwise, 'Test and set bits with masks and shifts', [
     'A bitwise operator applies a truth table to every bit position on its own. In a & b, a result bit is 1 only where both bits are 1. In a | b it is 1 where either bit is 1, and in a ^ b, exclusive or, it is 1 where the two bits differ. So 12 & 10 lines up 1100 with 1010 and gives 1000, which is 8. These are not Python’s and and or: those treat a whole number as one true or false value, so 12 and 10 is simply 10.',
@@ -213,7 +394,16 @@ const blocks = [
   { predict: 'Before running, predict the three bits after each step. Which step changes a flag that was already in the state it asks for, and does 12 and 10 print the same as 12 & 10?',
     columns: ['Step', 'Expression', 'Mask', 'Bits after', 'Flags on'],
     rows: [['start', 'READ | WRITE', '100 | 010', '110', 'read, write'], ['set-x', 'mode | EXECUTE', '001', '111', 'read, write, execute'], ['clear-w', 'mode & ~WRITE', '~010 = …101', '101', 'read, execute'], ['flip-r', 'mode ^ READ', '100', '001', 'execute']],
+    subgoals: [
+      { lines: [1, 4], label: 'Define 1-bit flag masks and bit-testing printer', note: 'mode & MASK != 0 reads one bit without mutating mode.' },
+      { lines: [6, 13], label: 'Set (|), clear (& ~), and toggle (^) individual flags', note: 'All unmasked bits stay untouched.' },
+      { lines: [14, 14], label: 'Contrast bitwise &/|/^ against boolean 12 and 10', note: '12 & 10 = 8, whereas 12 and 10 returns 10.' }
+    ],
     mistakes: { 1: 'flags & 1 keeps only the bit worth 1, which is 0 in 1010, and clears every other bit. The result is 0.', 2: 'Xor with 1111 flips every bit, so 1010 becomes 0101. The bit worth 1 turns on, but the other three change too.' },
+    experiment: { prompt: 'Test boolean vs bitwise operators and idempotent clear (& ~) vs toggling (^).', inputs: [
+      { id: 'bitwise-vs-boolean', label: '12 & 10 vs 12 and 10, plus mask test 0b1010 & 1 vs | 1', code: 'print("12 & 10:", 12 & 10, "12 and 10:", 12 and 10)\nflags = 0b1010\nprint("flags & 1:", bin(flags & 1), "flags | 1:", bin(flags | 1))\nprint("left shift mod 16:", (12 << 1) & 0xf, "unmasked:", 12 << 1)', observed: '12 & 10: 8 12 and 10: 10\nflags & 1: 0b0 flags | 1: 0b1011\nleft shift mod 16: 8 unmasked: 24', explanation: 'Logical `and` treats nonzero integers as truthy and returns the second operand (10); bitwise `&` pairs columns. In 4 bits, 12 << 1 drops the 16 bit leaving 8.' },
+      { id: 'xor-vs-clear-twice', label: 'Running ^ WRITE twice vs & ~WRITE twice', code: 'WRITE = 0b010\nfor label, start in [("from on", 0b110), ("from off", 0b100)]:\n    x1, x2 = start ^ WRITE, (start ^ WRITE) ^ WRITE\n    c1, c2 = start & ~WRITE, (start & ~WRITE) & ~WRITE\n    print(label, "xor:", format(x1, "03b"), format(x2, "03b"), "clear:", format(c1, "03b"), format(c2, "03b"))', observed: 'from on xor: 100 110 clear: 100 100\nfrom off xor: 110 100 clear: 100 100', explanation: 'XOR reverses whatever bit was there (turning an already-off bit ON!), whereas & ~WRITE idempotently forces the bit to 0.' }
+    ] },
     reflection: { question: 'Running mode = mode ^ WRITE twice in a row leaves mode as it was. What does running mode = mode & ~WRITE twice do? To make sure writing is off whatever the starting state, which would you use, and why?', answer: 'Clearing twice is the same as clearing once: the write bit is 0 after the first time and stays 0, and every other bit is untouched both times. Xor flips the bit, so it turns writing on when it was off. When you know the state you want, use | mask to set and & ~mask to clear. Use ^ only when you mean “the opposite of what it is now”.' } }),
   mathBlock(spread, 'Summarise repeated measurements', [
     'Time the same program twice and you get two different numbers: other programs, caches and the clock itself all vary from run to run. So a single timing is one draw from a spread of possible timings, and a claim that one version is faster is a claim about two spreads, not two numbers. The tools for that claim are a typical value, a measure of spread, and a rule for runs that do not fit.',
@@ -227,7 +417,16 @@ const blocks = [
   { predict: 'Before running, predict both medians and both means. Which version’s mean is further from its median, and why? Then predict how many of the nine run-by-run differences say the new version was slower.',
     columns: ['Summary', 'old', 'new'],
     rows: [['Sorted runs', '11 11 12 12 12 12 13 13 30', '9 10 10 11 11 11 12 12 13'], ['Median', '12', '11'], ['Q1 and Q3', '11.5 and 13', '10 and 12'], ['IQR', '1.5', '2'], ['Outlier fences', '9.25 to 15.25', '7 to 15'], ['Flagged', '30', 'none'], ['Mean', '14', '11']],
+    subgoals: [
+      { lines: [1, 12], label: 'Sort runs and compute median and half-medians Q1, Q3', note: 'Odd lengths exclude the centre element from both halves.' },
+      { lines: [14, 19], label: 'Compute IQR = Q3 − Q1 and 1.5 × IQR outlier fences', note: 'Flags extreme spikes without deleting them.' },
+      { lines: [21, 26], label: 'Compare summaries, means, and paired differences of old vs new', note: 'Median moves less than mean under the 30 ms spike.' }
+    ],
     mistakes: { 1: 'The mean adds every value, so the 40 pulls it up from 9 to 15.2 ms, higher than four of the five runs.', 2: 'The range is the largest minus the smallest, so it is set entirely by the extremes. Without the 40 it would be 2 ms.' },
+    experiment: { prompt: 'Compare a clean symmetric sample against a skewed spike, and see what forgetting to sort does to the median.', inputs: [
+      { id: 'skew-vs-clean', label: 'Clean sample vs one 40 ms outlier · median stays put, mean jumps', code: 'clean = [11, 11, 12, 12, 12, 13, 13]\nskewed = [11, 11, 12, 12, 12, 13, 40]\nfor name, xs in [("clean", clean), ("skewed", skewed)]:\n    s = sorted(xs)\n    med = s[len(s) // 2]\n    mean = sum(s) / len(s)\n    print(name, "median:", med, "mean:", round(mean, 2))', observed: 'clean median: 12 mean: 12.0\nskewed median: 12 mean: 15.86', explanation: 'One slow run shifts the mean from 12.0 to 15.86—higher than six of the seven timings—while the median remains 12.' },
+      { id: 'unsorted-median-bug', label: 'Forgetting sorted() · middle index reads raw arrival order', code: 'runs = [12, 30, 11, 13, 12]\nprint("without sort:", runs[len(runs) // 2])\nprint("with sort:", sorted(runs)[len(runs) // 2])', observed: 'without sort: 11\nwith sort: 12', explanation: 'Without sorting first, index len // 2 grabs whichever measurement happened to run third instead of the middle of the distribution.' }
+    ] },
     reflection: { question: 'A colleague runs each version once, sees 13 ms for the old one and 9 ms for the new one, and reports that the new version is 4 ms faster. What would you ask for before believing it, and why?', answer: 'Many runs of each, ideally alternating between the versions so that a change in the machine affects both. From one run each there is no way to see the spread: in the program above, single pairs of runs disagree, from the new version being 2 ms slower to 20 ms faster. Compare the medians and put their difference next to the IQRs. Here it is 1 ms against IQRs of 1.5 and 2 ms, small next to how much single runs vary. Whether even a small difference is real depends on how many runs there are, and settling it takes a test that uses that number, which these summaries do not.' } }),
   mathBlock(contradiction, 'Prove a statement by contradiction', [
     'Some statements say that something cannot happen: no fraction equals √2, no list of primes is complete. There is nothing to build, so a direct proof has nowhere to start. A proof by contradiction assumes the opposite, the negation of the statement, and reasons from it with valid steps until it reaches something impossible, such as a number that is both even and odd. Valid steps cannot turn a true assumption into a falsehood, so the assumption was false and the statement is true.',
@@ -242,7 +441,16 @@ const blocks = [
   { predict: 'Before running, predict whether the search prints any exact fraction. Then look at the near misses: what do you notice about how p and q grow?',
     columns: ['Step', 'Statement', 'Reason'],
     rows: [['1', '√2 = p/q with gcd(p, q) = 1', 'The negation, in lowest terms'], ['2', 'p² = 2q²', 'Square both sides and multiply by q²'], ['3', 'p is even', 'An odd p would make p² odd'], ['4', 'q² = 2r², where p = 2r', 'Substitute p = 2r and divide by 2'], ['5', 'q is even', 'The same reason as step 3'], ['6', '2 divides p and q', 'Contradicts gcd(p, q) = 1']],
+    subgoals: [
+      { lines: [1, 4], label: 'Scan denominators q up to 1000 and compute closest p ≈ √2·q', note: 'Tests both floor and ceiling integer candidates.' },
+      { lines: [5, 10], label: 'Check for exact p² = 2q² hits and ±1 Pell near misses', note: 'Exact hit never triggers; misses by 1 keep repeating.' },
+      { lines: [11, 12], label: 'Print collected Pell near misses', note: 'Empirical search suggests irrationality; proof covers all q.' }
+    ],
     mistakes: { 1: 'That is what the proof will show, not what it assumes. Assuming the statement you want to prove is circular.', 2: 'That is a step inside the argument. The proof begins by assuming the opposite of the statement.' },
+    experiment: { prompt: 'Test why Pell near-misses can get arbitrarily close without reaching 0, and why √4 breaks the prime-divisor step.', inputs: [
+      { id: 'pell-closer-misses', label: 'Near misses p² − 2q² = ±1 up to q = 5000 · gap shrinks, never 0', code: 'import math\np, q = 1, 1\nwhile q <= 5000:\n    miss = p * p - 2 * q * q\n    diff = abs(p / q - math.sqrt(2))\n    if q >= 12:\n        print(f"{p}/{q} miss={miss:+d} |p/q-sqrt2|={diff:.2e}")\n    p, q = p + 2 * q, p + q', observed: '17/12 miss=+1 |p/q-sqrt2|=2.45e-03\n41/29 miss=-1 |p/q-sqrt2|=4.20e-04\n99/70 miss=+1 |p/q-sqrt2|=7.22e-05\n239/169 miss=-1 |p/q-sqrt2|=1.24e-05\n577/408 miss=+1 |p/q-sqrt2|=2.12e-06\n1393/985 miss=-1 |p/q-sqrt2|=3.64e-07\n3363/2378 miss=+1 |p/q-sqrt2|=6.25e-08', explanation: 'Every new pair shrinks the distance to √2 by ~5.8× while p² − 2q² alternates between +1 and −1—never hitting 0.' },
+      { id: 'composite-four-breaks', label: 'Why 4 ∣ p² fails to force 4 ∣ p (unlike prime 2 or 3)', code: 'for k in [2, 3, 4]:\n    bad = [p for p in range(1, 13) if (p * p) % k == 0 and p % k != 0]\n    print("k =", k, "exceptions:", bad)', observed: 'k = 2 exceptions: []\nk = 3 exceptions: []\nk = 4 exceptions: [2, 6, 10]', explanation: 'For prime k = 2 or 3, k ∣ p² forces k ∣ p. For composite k = 4, p = 6 has 4 ∣ 36 while 4 ∤ 6—which is why √4 = 2 escapes the contradiction.' }
+    ] },
     reflection: { question: 'The search found no exact fraction with q up to 1000. Why is that not a proof, and what exactly does the proof add?', answer: 'There are infinitely many q, and the search stopped at 1000. The near misses show that some fractions come very close, so a fraction with a huge q is not ruled out by looking. The proof uses only p² = 2q² and gcd(p, q) = 1, so it rules out every p and q at once.' } })
 ]
 

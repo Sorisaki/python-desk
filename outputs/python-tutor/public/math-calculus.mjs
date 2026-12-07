@@ -44,20 +44,34 @@ const blocks = [
     columns: ['Step', 'Calculation', 'Value'],
     rows: [['Read the start', '1 × 1', '1 m'], ['Read the finish', '3 × 3', '9 m'], ['Find the rise', '9 − 1', '8 m'], ['Find the run', '3 − 1', '2 s'], ['Divide rise by run', '8 m ÷ 2 s', '4 m/s']],
     mistakes: { 0: 'Use later position minus earlier position. Travelling towards smaller positions gives a negative change.', 2: '−6 is the position change in metres. Divide it by the time change in seconds to get a rate.' },
+    subgoals: [
+      { lines: [1, 2], label: 'Bind start and end timestamps', note: 'Keep both endpoints distinct so duration is nonzero.' },
+      { lines: [4, 7], label: 'Compute positions and signed changes (later − earlier)', note: 'Matching subtraction order preserves velocity sign.' },
+      { lines: [8, 9], label: 'Divide rise by run and print results', note: 'Outputs displacement change (m) and rate (m/s).' }
+    ],
     experiment: { prompt: 'Predict each change and rate. Compare two intervals of the same length, one starting where the other ends.', inputs: [
       { id: 'early', label: '0 to 2 seconds', code: averageExample(0, 2), observed: '4 2.0', explanation: 'The positions are 0 m and 4 m. A change of 4 m over 2 s gives 2 m/s.' },
       { id: 'late', label: '2 to 4 seconds', code: averageExample(2, 4), observed: '12 6.0', explanation: 'The positions are 4 m and 16 m. In another two seconds the cart gains 12 m, so the mean rate is now 6 m/s.' }
     ] },
     reflection: { question: 'Can a moving cart have zero average velocity?', answer: 'Yes. A cart can move away from a marker and come back before the second reading. Over the full interval it has zero net change in position. Its distance traveled can still be positive.' } }),
   mathBlock(secant, 'Compare secant slopes on shorter intervals', [
-    'A secant is the line through two points on a graph. Keep the left endpoint at time 2 seconds and move the right endpoint closer by using a smaller positive width h. The slope for the same s(t) = t² model is (s(2 + h) − s(2)) / h. That is an average velocity across a real interval.',
-    'Expand (2 + h)² to 4 + 4h + h². Subtract 4, divide by h, and the slope is 4 + h for h greater than zero. The value it approaches as h approaches zero is 4 m/s. This is the instantaneous rate at 2 seconds for this model. Substituting h = 0 in the original quotient gives zero divided by zero.'
+    'Zoom in on a sharp V-shaped corner s(t) = |t − 2| at t = 2 seconds: every secant to the left has slope −1 m/s, and every secant to the right has slope +1 m/s, no matter how tiny h gets. Why does a smooth graph behave differently and settle on one number?',
+    'A secant is the line through two points on a graph. Keep the left endpoint at time 2 seconds on s(t) = t² and move the right endpoint closer by shrinking a positive width h. The forward secant slope (s(2 + h) − s(2)) / h is an average velocity across a real interval.',
+    'Expand (2 + h)² to 4 + 4h + h². Subtract 4, divide by h, and the slope simplifies to 4 + h whenever h ≠ 0. Both left and right secants approach 4 m/s as h shrinks toward zero, giving the instantaneous rate at 2 seconds. Remember two boundaries: substituting h = 0 directly produces 0/0, and making h absurdly tiny in floating point (such as 10⁻¹⁶) rounds s(2 + h) − s(2) to zero.'
   ], 'def position(t):\n    return t * t\n\nfor h in [1, 0.5, 0.125]:\n    slope = (position(2 + h) - position(2)) / h\n    print(h, slope, slope - 4)', '1 5.0 1.0\n0.5 4.5 0.5\n0.125 4.125 0.125',
   ['Under this forward secant calculation, what slope do you expect for h = 0.25 s?', ['4 m/s exactly', '4.25 m/s', '0.25 m/s'], 1, 'Use 4 + h with h = 0.25. The difference from the limiting rate is still 0.25 m/s.'],
   { predict: 'Will halving h from 1 s to 0.5 s halve the slope, or halve its error from 4 m/s? Predict before running.',
     columns: ['Width h (s)', 'Average velocity (m/s)', 'Estimate minus reference (m/s)'],
     rows: [['1', '5', '+1'], ['0.5', '4.5', '+0.5'], ['0.125', '4.125', '+0.125']],
+    subgoals: [
+      { lines: [1, 2], label: 'Define smooth position function s(t) = t²', note: 'Smooth curves permit left and right secants to agree.' },
+      { lines: [4, 6], label: 'Shrink h and compare forward secant to limit 4', note: 'Error (4 + h) − 4 = h halves whenever h halves.' }
+    ],
     mistakes: { 0: '4 m/s is the limiting rate. The finite interval is still 0.25 s wide.', 2: '0.25 m/s is how far the estimate sits above the reference rate.' },
+    experiment: { prompt: 'Test two ways secants break down: a sharp corner where left and right disagree, and extreme floating-point cancellation.', inputs: [
+      { id: 'corner-kink', label: 'Sharp corner |t − 2| · left and right never agree', code: 'def corner(t):\n    return abs(t - 2)\n\nfor h in [0.5, 0.125, 0.01]:\n    left = (corner(2) - corner(2 - h)) / h\n    right = (corner(2 + h) - corner(2)) / h\n    print(h, round(left, 6), round(right, 6))', observed: '0.5 -1.0 1.0\n0.125 -1.0 1.0\n0.01 -1.0 1.0', explanation: 'Because |t − 2| has a sharp kink at t = 2, the left secant stays −1 and the right secant stays +1 for every h > 0, so no single instantaneous rate exists.' },
+      { id: 'float-cancellation', label: 'Tiny h = 1e-16 · floating-point rounding returns 0.0', code: 'def position(t):\n    return t * t\n\nfor h in [1e-4, 1e-8, 1e-16]:\n    slope = (position(2 + h) - position(2)) / h\n    print(h, slope)', observed: '0.0001 4.0001000000078335\n1e-08 3.999999975690116\n1e-16 0.0', explanation: 'Python floats hold ~16 decimal digits: 2 + 1e-16 rounds to 2.0, making the numerator 0.0 instead of approaching 4.' }
+    ] },
     reflection: { question: 'Why can’t you set h to zero in the program?', answer: 'The numerator and denominator both become zero. The limit asks what slopes approach as positive widths get smaller. Each individual calculation still needs a positive width.' } }),
   mathBlock(area, 'Accumulate signed change between velocity samples', [
     'On a velocity graph, time is horizontal and signed velocity is vertical. Positive is right. Height in m/s multiplied by width in seconds gives a contribution in metres. A left rectangle holds the starting velocity constant. A trapezoid connects the two sample heights with a straight segment, so its signed area is the width times the average of those two heights.',
@@ -69,7 +83,17 @@ const blocks = [
   { predict: 'Sketch the one-interval rectangle and trapezoid first. With twice as many intervals, predict which trapezoid estimate is closer to 2/3 m.',
     columns: ['Intervals', 'Left rectangles (m)', 'Trapezoids (m)', 'Trapezoids minus 2/3 m'],
     rows: [['1', '−2', '2', '+1.333333 m'], ['2', '−1', '1', '+0.333333 m'], ['4', '−0.25', '0.75', '+0.083333 m']],
+    subgoals: [
+      { lines: [1, 4], label: 'Specify v(t) = t² − 1 and exact displacement 2/3 m', note: 'Velocity starts negative (−1 m/s) then turns positive after t = 1.' },
+      { lines: [5, 8], label: 'Refine step width 2 / n and reset accumulators', note: 'Initialize left_m and trap_m before each interval loop.' },
+      { lines: [9, 13], label: 'Accumulate left-endpoint and trapezoid signed strips', note: 'Preserves sign so negative velocities subtract from total.' },
+      { lines: [14, 14], label: 'Compare trapezoid error as n doubles', note: 'Error quarters each time n doubles (second-order O(h²)).' }
+    ],
     mistakes: { 1: 'Use the signed mean height. Averaging the magnitudes 2 and 4 loses the negative contribution.', 2: '−6 m holds the starting velocity constant for all three seconds. Here the velocity follows the slanted segment.' },
+    experiment: { prompt: 'Test what changes when signs are stripped into distance or when unequal interval widths are ignored.', inputs: [
+      { id: 'unsigned-distance-trap', label: 'Absolute value trap · distance vs signed displacement', code: 'def velocity(t):\n    return t * t - 1\n\nw = 0.5\nsigned = sum(w * (velocity(i*w) + velocity((i+1)*w)) / 2 for i in range(4))\nunsigned = sum(w * abs(velocity(i*w) + velocity((i+1)*w)) / 2 for i in range(4))\nprint("signed:", round(signed, 6), "unsigned:", round(unsigned, 6))', observed: 'signed: 0.75 unsigned: 2.0', explanation: 'From 0 to 1 s the cart moves west (negative area); from 1 to 2 s it moves east. Taking abs() turns the westward cancellation into distance.' },
+      { id: 'unequal-width-trap', label: 'Unequal times [0, 1, 4] · forgetting width breaks sum', code: 'readings = [(0, -2), (1, 0), (4, 2)]\ntrue_disp = sum((b - a) * (u + v) / 2 for (a, u), (b, v) in zip(readings, readings[1:]))\nequal_width_bug = sum(1 * (u + v) / 2 for (_, u), (_, v) in zip(readings, readings[1:]))\nprint("with widths:", true_disp, "unit width bug:", equal_width_bug)', observed: 'with widths: 2.0 unit width bug: 0.0', explanation: 'The second interval lasts 3 s, not 1 s. Dropping interval widths falsely cancels −1 m and +1 m to 0.0 instead of +2.0 m.' }
+    ] },
     reflection: { question: 'Would a trapezoid be exact for constant velocity?', answer: 'Yes. Both heights are the same, so their mean equals that constant velocity. Multiplying it by the width gives the exact signed change under the constant-velocity model.' } }),
   mathBlock(tangent, 'Predict nearby values with the tangent line', [
     'The secant lesson found that the cart following s(t) = t² has velocity 4 m/s at 2 s. The tangent line is the straight line through (2 s, 4 m) with that slope. Near 2 s it is the best straight-line stand-in for the curve, so it gives a quick prediction: s(2 + h) ≈ s(2) + 4h. Read it as “start where you are, then add rate × time”.',
@@ -83,7 +107,15 @@ const blocks = [
   { predict: 'Predict the gap between the model and the prediction for each step. When h halves, does the gap halve, or shrink by more?',
     columns: ['Step h (s)', 'Tangent prediction (m)', 'Model s(2 + h) (m)', 'Gap (m)'],
     rows: [['1', '4 + 4 = 8', '9', '1'], ['0.5', '4 + 2 = 6', '6.25', '0.25'], ['0.25', '4 + 1 = 5', '5.0625', '0.0625'], ['−0.5', '4 − 2 = 2', '2.25', '0.25']],
+    subgoals: [
+      { lines: [1, 2], label: 'Define position s(t) = t²', note: 'At t = 2, s(2) = 4 and rate s′(2) = 4.' },
+      { lines: [4, 7], label: 'Compare tangent prediction s(2) + 4h to actual s(2 + h)', note: 'Gap actual − predicted = h² scales quadratically with step h.' }
+    ],
     mistakes: { 1: '9.61 m is the model’s own value, 3.1². The tangent line leaves out the 0.01 m that comes from h².', 2: 'Start from the position, 9 m. 6.6 m starts from the velocity instead.' },
+    experiment: { prompt: 'Test a downward-bending curve and a 10× larger step to see when tangent approximations overshoot or grow fast.', inputs: [
+      { id: 'downward-curve', label: 'Downward curve 8 − t² · tangent sits above curve', code: 'def g(t):\n    return 8 - t * t\n\nfor h in [0.5, -0.5]:\n    predicted = g(2) - 4 * h\n    actual = g(2 + h)\n    print(h, predicted, actual, actual - predicted)', observed: '0.5 2.0 1.75 -0.25\n-0.5 6.0 5.75 -0.25', explanation: 'Because g(t) = 8 − t² bends downward, the tangent line lies above the curve on both sides, making actual − predicted = −h² = −0.25.' },
+      { id: 'large-step-10x', label: 'Step grows 10× (0.1 -> 1.0 -> 10.0) · gap grows 100×', code: 'for h in [0.1, 1.0, 10.0]:\n    pred = 4 + 4 * h\n    actual = (2 + h) ** 2\n    print(h, round(actual - pred, 6))', observed: '0.1 0.01\n1.0 1.0\n10.0 100.0', explanation: 'Quadratic error h² looks tiny at h = 0.1 (0.01 m) but explodes 100× per 10× step increase, hitting 100 m at h = 10.' }
+    ] },
     reflection: { question: 'Why is the gap the same for h = 0.5 and h = −0.5?', answer: 'The gap is h², and squaring removes the sign. The graph of t² bends upward on both sides of t = 2, so the tangent line lies below the curve in both directions.' } }),
   mathBlock(euler, 'Step a model forward from its rate', [
     'Some models give you a rate rule instead of a formula for the value. Take an amount y that grows at a rate equal to its current size, starting at y = 1 when t = 0. The rate depends on the amount you are trying to find, so you cannot add up the rates in advance.',
@@ -97,7 +129,45 @@ const blocks = [
   { predict: 'Work two steps of h = 0.5 by hand. Will the estimate land above or below e? Predict what doubling the number of steps does to the error.',
     columns: ['Steps n', 'Step h', 'Euler value at t = 1', 'Error (value − e)'],
     rows: [['1', '1', '2', '−0.718282'], ['2', '0.5', '2.25', '−0.468282'], ['4', '0.25', '2.441406', '−0.276876'], ['8', '0.125', '2.565785', '−0.152497']],
+    subgoals: [
+      { lines: [1, 5], label: 'Compute step size h = 1 / steps and initialize y = 1', note: 'All runs finish at t = 1 over equal intervals.' },
+      { lines: [6, 8], label: 'Update y using current rate y on every step', note: 'Rate must be recomputed from updated y, not frozen at 1.' },
+      { lines: [10, 12], label: 'Measure error against exact benchmark math.e', note: 'Halving h roughly halves error (first-order O(h)).' }
+    ],
+    walkthrough: {
+      id: 'walk-math-euler-steps',
+      title: 'Step through two Euler updates of size h = 0.5 for y′ = y',
+      purpose: 'See how recomputing the rate at y = 1.5 separates Euler (2.25) from freezing the initial rate (2.0).',
+      code: [
+        'h = 0.5',
+        'y = 1.0',
+        'for step in range(2):',
+        '    rate = y',
+        '    y = y + h * rate'
+      ],
+      steps: [
+        { title: 'Start at t = 0 with y = 1.0', line: 2,
+          memory: [{ label: 'h', value: '0.5' }, { label: 'y', value: '1.0', tag: 'updated' }],
+          note: 'Initial state y(0) = 1.0.',
+          predict: 'What rate is used on step 0, and what does y become at t = 0.5?' },
+        { title: 'Step 0: rate = 1.0, advance to t = 0.5', line: 5,
+          memory: [{ label: 'rate', value: '1.0', tag: 'updated' }, { label: 'y', value: '1.5', tag: 'updated' }],
+          note: 'y = 1.0 + 0.5 × 1.0 = 1.5 (exact e^0.5 ≈ 1.6487, so Euler already lags slightly).',
+          predict: 'Does step 1 reuse rate = 1.0, or read the new y = 1.5?' },
+        { title: 'Step 1: recompute rate = 1.5', line: 4,
+          memory: [{ label: 'rate', value: '1.5', tag: 'updated' }, { label: 'y', value: '1.5' }],
+          note: 'The rate rule dy/dt = y depends on the current state y = 1.5.',
+          predict: 'Compute y + 0.5 × 1.5.' },
+        { title: 'Reach t = 1 with y = 2.25', line: 5,
+          memory: [{ label: 'rate', value: '1.5' }, { label: 'y', value: '2.25', tag: 'updated' }],
+          note: '2.25 is below e ≈ 2.7183, and beats freezing rate = 1.0 (which stays at 2.0).' }
+      ]
+    },
     mistakes: { 1: '5 L removes a whole hour of draining. Multiply the rate by the 0.5 h step.', 2: '2.5 L is the change. Add it, with its sign, to the starting 10 L.' },
+    experiment: { prompt: 'Test reusing the starting rate and test how a too-large Euler step destabilizes fast decay y′ = −3y.', inputs: [
+      { id: 'frozen-rate-bug', label: 'Freeze starting rate = 1 · always stuck at 2.0', code: 'def buggy_euler(steps):\n    h = 1 / steps\n    y = 1\n    rate = y\n    for _ in range(steps):\n        y = y + h * rate\n    return y\n\nprint([round(buggy_euler(n), 6) for n in [1, 2, 4, 8]])', observed: '[2.0, 2.0, 2.0, 2.0]', explanation: 'Computing rate = y outside the loop turns exponential growth into a straight line of slope 1, giving 2.0 for every step count.' },
+      { id: 'decay-overshoot', label: 'Fast decay y′ = −3y · large h overshoots below zero', code: 'import math\n\ndef euler_decay(steps):\n    h, y = 1 / steps, 1.0\n    for _ in range(steps):\n        y = y + h * (-3 * y)\n    return y\n\nfor n in [1, 2, 4, 16]:\n    print(n, round(euler_decay(n), 6), round(math.exp(-3), 6))', observed: '1 -2.0 0.049787\n2 0.25 0.049787\n4 0.003906 0.049787\n16 0.036072 0.049787', explanation: 'When h = 1 (n = 1), one step shoots to y = −2.0 even though exact e⁻³ > 0. At n = 2 it alternates signs (1 → −0.5 → +0.25) before stabilizing at smaller h.' }
+    ] },
     reflection: { question: 'Why does every Euler estimate here fall below e?', answer: 'The amount keeps growing, so its rate keeps rising during each step. Euler uses the rate from the start of the step, like a left rectangle under a rising graph, so each step adds a little too little. The shortfalls add up.' } }),
   mathBlock(accumulate, 'Recover the rate from a running total', [
     'Keep a running total of displacement as a velocity is sampled. Call it A(t): the signed area under the velocity graph from 0 to t. For the velocity v(t) = 2t m/s sampled every 0.5 s, the trapezoid strips add 0.25, 0.75, 1.25 and 1.75 m, so the totals are 0, 0.25, 1, 2.25 and 4 m. Those are t². The running total of the velocity 2t is the position s = t² from the secant lesson.',
@@ -111,7 +181,16 @@ const blocks = [
   { predict: 'Before running, predict whether each slope is above or below v(1) = 1, and roughly how much the gap shrinks when h halves.',
     columns: ['Strip width h (s)', 'Total A(1) (m)', 'Next strip (m)', 'Strip ÷ h (m/s)'],
     rows: [['0.5', '0.375', '0.8125', '1.625'], ['0.25', '0.34375', '0.3203125', '1.28125'], ['0.125', '0.3359375', '0.1416015625', '1.1328125']],
+    subgoals: [
+      { lines: [1, 2], label: 'Define the rate function v(t) = t²', note: 'At t = 1, the true rate is 1.' },
+      { lines: [4, 9], label: 'Accumulate trapezoid strips into running totals A(t)', note: 'Each entry extends A by one strip width h.' },
+      { lines: [11, 15], label: 'Extract the strip after t = 1 and divide by h', note: 'Recovers v(1) = 1 as strip width h shrinks.' }
+    ],
     mistakes: { 1: '3 L is how much the total changed. Divide by the 0.5 min it took.', 2: '43 L is the total so far. The rate comes from how fast the total changes, not from its size.' },
+    experiment: { prompt: 'Test what happens to A(t) when the rate crosses zero and why adding a constant offset leaves net change unchanged.', inputs: [
+      { id: 'sign-change-peak', label: 'v(t) = 3 − t · total peaks where rate crosses zero', code: 'def v(t):\n    return 3 - t\n\ntotal = 0\nfor t in [0, 1, 2, 3, 4]:\n    print(f"t={t} v={v(t)} A={total}")\n    total += 1 * (v(t) + v(t + 1)) / 2', observed: 't=0 v=3 A=0\nt=1 v=2 A=2.5\nt=2 v=1 A=4.0\nt=3 v=0 A=4.5\nt=4 v=-1 A=4.0', explanation: 'While v > 0, A grows to 4.5 at t = 3 where v(3) = 0. Once v < 0, new negative strips pull A back down to 4.0.' },
+      { id: 'antiderivative-shift', label: 'Shifted position F(t) = t² + 10 · same rate, same net change', code: 'F1 = lambda t: t * t\nF2 = lambda t: t * t + 10\nprint("change F1:", F1(3) - F1(1), "change F2:", F2(3) - F2(1))', observed: 'change F1: 8 change F2: 8', explanation: 'Adding +10 shifts both endpoints equally, so F(3) − F(1) cancels the constant and matches the accumulated change.' }
+    ] },
     reflection: { question: 'A running total stays at 12 m from 4 s to 6 s. What was the velocity then?', answer: 'Zero. The total stops changing only when nothing is being added, so the rate being accumulated is zero there, even though the total itself is large.' } }),
   mathBlock(newton, 'Find a root by halving and by tangent steps', [
     'When does the cart on s(t) = t² reach 2 m? That asks for a root of f(t) = t² − 2, a time where f is zero. The answer is √2 = 1.41421…, but suppose you only have the function. f(1) = −1 is negative and f(2) = 2 is positive, so the graph crosses zero somewhere in between.',
@@ -125,7 +204,44 @@ const blocks = [
   { predict: 'Predict the bracket after two bisection steps, then the first two Newton guesses from t = 2. Which method has the smaller error after four steps?',
     columns: ['Newton step', 'Guess t', 'f(t) = t² − 2', 'Error |t − √2|'],
     rows: [['0', '2', '2', '0.59'], ['1', '1.5', '0.25', '0.086'], ['2', '1.4166666667', '0.0069444', '0.0025'], ['3', '1.4142156863', '0.0000060', '0.0000021'], ['4', '1.4142135624', 'about 4.5 × 10⁻¹²', 'about 1.6 × 10⁻¹²']],
+    subgoals: [
+      { lines: [1, 4], label: 'Define target function f(t) = t² − 2', note: 'Root is √2 ≈ 1.41421356.' },
+      { lines: [6, 13], label: 'Shrink opposite-sign bracket by bisection', note: 'Five steps halve width [1, 2] to 1/32 = 0.03125.' },
+      { lines: [15, 18], label: 'Run four Newton tangent steps from t = 2', note: 'Error roughly squares each iteration once close to √2.' }
+    ],
+    walkthrough: {
+      id: 'walk-math-newton-roots',
+      title: 'Step through Newton’s tangent updates for f(t) = t² − 2',
+      purpose: 'Follow how dividing height f(t) by slope f′(t) = 2t squares the error each iteration—and why f′(0) = 0 fails.',
+      code: [
+        't = 2.0',
+        'for step in range(1, 4):',
+        '    height = t * t - 2',
+        '    slope = 2 * t',
+        '    t = t - height / slope'
+      ],
+      steps: [
+        { title: 'Start at t = 2.0', line: 1,
+          memory: [{ label: 't', value: '2.0', tag: 'updated' }, { label: '|t − √2|', value: '0.5858' }],
+          note: 'Initial guess sits right of √2.',
+          predict: 'At t = 2.0, what are height f(2) and slope 2t?' },
+        { title: 'Step 1: subtract 2 / 4 to reach 1.5', line: 5,
+          memory: [{ label: 'height', value: '2.0' }, { label: 'slope', value: '4.0' }, { label: 't', value: '1.5', tag: 'updated' }, { label: '|t − √2|', value: '0.0858', tag: 'changed' }],
+          note: 'The tangent line from (2, 2) with slope 4 hits zero at t = 1.5.',
+          predict: 'Next, height is 0.25 and slope is 3.0. Where does step 2 land?' },
+        { title: 'Step 2: subtract 0.25 / 3 to reach 1.4167', line: 5,
+          memory: [{ label: 'height', value: '0.25' }, { label: 'slope', value: '3.0' }, { label: 't', value: '1.416667', tag: 'updated' }, { label: '|t − √2|', value: '0.00245', tag: 'changed' }],
+          note: 'Error dropped from 0.086 to 0.0025 (already accurate to two decimals!).' },
+        { title: 'Step 3: reaches 1.414216 (error ~2.1e-6)', line: 5,
+          memory: [{ label: 'height', value: '0.006944' }, { label: 'slope', value: '2.833333' }, { label: 't', value: '1.41421569', tag: 'updated' }, { label: '|t − √2|', value: '2.1e-06', tag: 'changed' }],
+          note: 'Each step roughly doubles the number of correct digits—provided slope ≠ 0.' }
+      ]
+    },
     mistakes: { 1: 'f(1) is negative, so subtracting f ÷ f′ = −0.5 adds 0.5. Watch the sign.', 2: 'That divides f′ by f. The step is f ÷ f′: the height to remove divided by the slope.' },
+    experiment: { prompt: 'Test both methods against two edge traps: a zero slope where Newton stalls, and a tangent root with no sign change.', inputs: [
+      { id: 'zero-slope-trap', label: 't₀ = 0 · flat tangent breaks Newton, bisection succeeds', code: 'def newton_safe(t0):\n    if 2 * t0 == 0:\n        return "Zero slope: Newton divides by zero"\n    return t0 - (t0 * t0 - 2) / (2 * t0)\n\nprint(newton_safe(0))\nlo, hi = 0.0, 2.0\nfor _ in range(4):\n    mid = (lo + hi) / 2\n    if mid * mid - 2 < 0:\n        lo = mid\n    else:\n        hi = mid\nprint("bisection [0, 2]:", lo, hi)', observed: 'Zero slope: Newton divides by zero\nbisection [0, 2]: 1.375 1.5', explanation: 'At t = 0 the tangent has slope 0 and is parallel to the axis. Bisection ignores slopes and cleanly brackets √2 inside [0, 2].' },
+      { id: 'even-root-no-bracket', label: 'Tangent root (t − 1)² = 0 · no sign change for bisection', code: 'g = lambda t: (t - 1) ** 2\nprint("signs at [0, 2]:", g(0), g(2), "product > 0?", g(0) * g(2) > 0)\nt = 2.0\nfor step in range(4):\n    t = t - (t - 1) ** 2 / (2 * (t - 1))\n    print(step + 1, t)', observed: 'signs at [0, 2]: 1 1 product > 0? True\n1 1.5\n2 1.25\n3 1.125\n4 1.0625', explanation: 'Because (t − 1)² touches zero without crossing, bisection sees +1 at both ends and misses it; Newton still approaches 1, though only linearly (halving each step).' }
+    ] },
     reflection: { question: 'Why does Newton’s method fail if you start at t = 0?', answer: 'The rate there is 2 × 0 = 0, so the tangent line is flat and never reaches zero, and the step divides by zero. Bisection on [0, 2] still works, because it only needs the signs at the two ends.' } })
 ]
 
