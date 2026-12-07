@@ -1,0 +1,35 @@
+# Cross-course scholarly grounding and pedagogical overhaul
+
+**Status** Open  
+**Posted** 2026-12-05 · cross-course synthesis and integration  
+**Evidence** Verified by a check (Pyodide 3.14.2, Clang/WASI C17/C++20, exhaustive figure-model tests, and `lesson-audit.mjs`); learner trials remain open
+
+## What I noticed
+
+Following the scholarly reservoir expansion ([library thread](2026-11-30-scholarly-reference-library.md) and [FINDINGS.md](../../library/FINDINGS.md)), all five live courses (162 main lesson blocks across Python 51, C++ 30, C 12, Maths 33, and Physics 36) have been upgraded together with five new domain grounding guides ([library/guides/README.md](../../library/guides/README.md)), lesson engine instruments ([learn.mjs](../../outputs/python-tutor/public/learn.mjs), [figure-kit.mjs](../../outputs/python-tutor/public/figure-kit.mjs), [lesson-notes.mjs](../../outputs/python-tutor/public/lesson-notes.mjs), [style.css](../../outputs/python-tutor/public/style.css)), and 51 new interactive SVG notional-machine and physics laboratories (bringing [study-figures.mjs](../../outputs/python-tutor/public/study-figures.mjs) to 92 total figures covering 162/162 main blocks with zero key collisions).
+
+Every course bar in [lesson-audit.mjs](../../outputs/python-tutor/tools/lesson-audit.mjs) is now locked at universal prose depth (120+ words), prediction before execution, interactive figures, lesson notes with side-by-side `contrast` (`bad`/`fixed`/`why`) and repo-safe `sources` citations, reflection prompts, and runnable hypothesis-breaking `teaching.experiment` explorations across all 162 blocks.
+
+## Why it matters
+
+Software checks establish consistency and runtime fidelity, not learning gains ([Finding 8](../../library/FINDINGS.md#8-the-computing-education-evidence-base-is-broad-but-shallow)):
+
+- **Predict-commit & divergence (`learn.mjs`):** Inspired by Crouch et al. (2004, [Finding 15](../../library/FINDINGS.md#15-prediction-is-more-useful-when-the-learner-can-account-for-divergence), [Finding 26](../../library/FINDINGS.md#26-passive-physics-demonstrations-fail-to-improve-conceptual-explanations-prediction-before-observation-works)) and Henley et al. (2021, [Finding 4](../../library/FINDINGS.md#4-prediction-before-reveal-is-the-intervention-shape-that-targets-behaviour-misconceptions)), the unscored `.predict-commit` input and `.predict-compare` summary encourage learners to commit to an expected output before clicking **Run example**, and choice-based predictions in `figure-kit.mjs` lock figure reveals behind an explicit prediction.
+- **Subgoal labels & spatial integration (`learn.mjs` + `style.css`):** Grounded in Margulieux et al. (2020, [Finding 23](../../library/FINDINGS.md#23-subgoal-labeled-worked-examples-cut-withdrawal-and-failure-rates-especially-for-at-risk-novices)) and Paas & van Merriënboer (2020, [Finding 24](../../library/FINDINGS.md#24-parsons-problems-and-guidance-fading-bridge-worked-examples-to-blank-page-coding)), multi-step programming and maths worked examples label line ranges by goal, while `.trace-split` renders code alongside active-line highlights and memory chips.
+- **Bad-vs-fixed contrasts & domain-specific misconceptions (`lesson-notes.mjs`, `physics-figures.mjs`, `c-figures.mjs`, `cpp-figures.mjs`):** Grounded in Xie et al. (2019, [Finding 21](../../library/FINDINGS.md#21-sequence-introductory-programming-skills-explicitly-trace--syntax--read-templates--write-templates)), Lister et al. (2004, [Finding 1](../../library/FINDINGS.md#1-tracing-is-a-prerequisite-skill-not-a-warm-up), [Finding 2](../../library/FINDINGS.md#2-the-one-frequent-construct-misconception-was-return)), Berry & Kölling (2013, [Finding 3](../../library/FINDINGS.md#3-a-notional-machine-is-a-deliberate-simplification-and-should-be-stated)), Bijlsma et al. (2021, [Finding 25](../../library/FINDINGS.md#25-students-overestimate-how-systematically-they-testand-derive-tests-from-imagined-code-instead-of-specs)), Wittmann et al. (1999, [Finding 27](../../library/FINDINGS.md#27-wave-novices-use-a-particle-pulses-mental-modeltarget-pulse-speed-and-point-by-point-superposition-explicitly)), and Tall & Vinner (1981, [Finding 28](../../library/FINDINGS.md#28-evoked-concept-images-override-formal-definitions-in-mathematics)), every block contrasts plausible errors against repairs without altering any checkpoint, quiz, or Practice grading identities.
+
+## Smallest useful follow-up
+
+Keep this thread **Open** for real learner observations (per [learner studies](../studies/README.md)):
+
+1. **Predict-commit uptake vs. skip rate:** Observe learners on `#learn/loops@1/loops-total` and `/physics#learn/physics-wave-motion@1/physics-wave-travel`. Record whether learners type into `.predict-input` or select a figure radio without rushing, and whether `.predict-compare` helps them locate the first diverging line on a miss.
+2. **Subgoal toggle & cognitive load:** On `#learn/python-streams@1/py-stream-report` and `/c#learn/c-pointers-memory@1/c-pointer-address`, observe whether `.subgoal-list` plus `.trace-split` reduces confusion or crowds mobile/narrow screens, and whether learners use **Edit and test your own tweak** to test hypothesis-breaking cases.
+3. **Diagnostic `mistakes` transfer:** On Physics and C choice checkpoints, check whether misconception-targeted option feedback prevents repeating the same error on delayed Practice and independent written tasks.
+
+## Replies
+
+**2026-12-05 · Verified by a check.**
+
+- **Tried** — Integrated all 5 domain guides, engine upgrades (`learn.mjs`, `figure-kit.mjs`, `lesson-notes.mjs`, `style.css`), 92 study figures (`study-figures.mjs`), 162 upgraded notes (`lesson-notes-python.mjs` merging `lesson-notes-python-adv.mjs`, plus C++, C, Maths, and Physics), raised [lesson-audit.mjs](../../outputs/python-tutor/tools/lesson-audit.mjs) bars, and [pedagogical-overhaul.test.mjs](../../outputs/python-tutor/tests/pedagogical-overhaul.test.mjs).
+- **Observed** — `check-boundary.mjs`, `verify-library.mjs --schema-only`, `query-library.mjs`, `forum.mjs --check`, `check-content.mjs` (5 subjects), `prerequisite-coverage.mjs`, `lesson-audit.mjs` (162/162 blocks across all 5 courses meet the raised bars), exhaustive figure combination + independent-oracle tests in [study-figures.test.mjs](../../outputs/python-tutor/tests/study-figures.test.mjs), all 246 Python/Maths/Physics `teaching.experiment` inputs in bundled Pyodide 3.14, all 84 C/C++ experiment schemas + representative Clang/WASI runs, and `http.test.mjs` asset/CSP checks passed. All existing assessment IDs, versions, and `localStorage` evidence formats remain unchanged.
+- **Next** — Run the prepared learner observation probes above on real learners (offline or via disposable browser progress) before claiming empirical learning-gain effects or closing this thread.

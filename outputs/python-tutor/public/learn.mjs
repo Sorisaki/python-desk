@@ -20,6 +20,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
   const store = createLearnStore(localStorage, prefix)
   const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
   const exampleOutput = new Map()
+  const examplePredictions = new Map()
+  const hiddenSubgoals = new Set()
+  const sandboxDrafts = new Map()
+  const sandboxOutput = new Map()
+  const openSandboxes = new Set()
   let cppPhysicsOutput
   const checkpointOutput = new Map()
   const tracePositions = new Map()
@@ -53,16 +58,33 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     status(message)
   }
 
+  const teachingFor = block => (block?.teaching || lessonStudy[block?.id])
+    ? { ...(lessonStudy[block.id] ?? {}), ...(block.teaching ?? {}) }
+    : undefined
+  const traceKey = (trace, block) => trace.id ?? (block.id + (lessonTraces[block.id] && trace !== lessonTraces[block.id] ? '-walkthrough' : ''))
+  const predictCompareMarkup = (predictionNote, example) => (example && predictionNote?.trim()) ?
+    `<div class="predict-compare" aria-label="Prediction comparison">
+      <p class="small muted">Compare your prediction with the observed output</p>
+      <dl class="predict-compare-pair">
+        <div><dt>Your prediction</dt><dd><code>${escape(predictionNote.trim())}</code></dd></div>
+        <div><dt>Observed output</dt><dd><pre class="predict-observed">${escape(example.trimEnd())}</pre></dd></div>
+      </dl>
+      <p class="small">If they differ, find the <strong>first line</strong> where the trace or output diverged from your prediction.</p>
+    </div>` : ''
   const experimentId = block => ({ id: block.id + '-input-experiment', version: block.version })
-  const chosenInput = block => block.teaching.experiment.inputs.find(input => input.id === store.checkpointDraft(experimentId(block))) ??
-    block.teaching.experiment.inputs[0]
+  const chosenInput = block => {
+    const inputs = teachingFor(block)?.experiment?.inputs ?? []
+    return inputs.find(input => input.id === store.checkpointDraft(experimentId(block))) ?? inputs[0]
+  }
 
   function inputExperiment(block) {
-    const { prompt, inputs } = block.teaching.experiment
+    const experiment = teachingFor(block)?.experiment
+    if (!experiment) return ''
+    const { prompt, inputs } = experiment
     const input = chosenInput(block)
     const result = experimentOutput.get(contentKey(block) + '/' + input.id)
     return `<details class="study-disclosure math-experiment" data-math-experiment${openExperiments.has(block.id) ? ' open' : ''}>
-      <summary>Try a different input</summary><p>${escape(prompt)}</p>
+      <summary>Try a different input</summary><p class="small muted">Break the hypothesis · try another case</p><p>${escape(prompt)}</p>
       <label class="field-label" for="math-input">Input to try</label>
       <select id="math-input"${job ? ' disabled' : ''}>${inputs.map(option =>
         `<option value="${escape(option.id)}"${option === input ? ' selected' : ''}>${escape(option.label)}</option>`).join('')}</select>
@@ -74,7 +96,48 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     </details>`
   }
 
-  function traceState({ values, partition, limit }, step, position, total, key) {
+  function subgoalsMarkup(block, teaching) {
+    if (!teaching?.subgoals?.length) return ''
+    const key = contentKey(block)
+    const show = !hiddenSubgoals.has(key)
+    return `<div class="worked-subgoals">
+      <div class="subgoal-bar">
+        <button type="button" class="quiet subgoal-toggle" data-learn-action="toggle-subgoals" aria-expanded="${show}" aria-controls="learn-subgoals">${show ? 'Hide subgoals' : `Show subgoals (${teaching.subgoals.length})`}</button>
+      </div>
+      ${show ? `<ol id="learn-subgoals" class="subgoal-list" aria-label="Worked example subgoals">${teaching.subgoals.map((goal, index) => {
+        const lines = Array.isArray(goal.lines) ? goal.lines : [goal.lines]
+        const start = lines[0], end = lines[1] ?? start
+        const range = start != null ? (start === end ? `Line ${start}` : `Lines ${start}–${end}`) : ''
+        return `<li><span class="subgoal-num">${index + 1}</span><div class="subgoal-copy">${range ? `<span class="subgoal-lines">${escape(range)}</span> ` : ''}<strong>${escape(goal.label)}</strong>${goal.note ? `<p class="small muted">${escape(goal.note)}</p>` : ''}</div></li>`
+      }).join('')}</ol>` : ''}
+    </div>`
+  }
+
+  function exampleSandbox(block) {
+    const key = contentKey(block)
+    const draft = sandboxDrafts.get(key) ?? block.example.code
+    const result = sandboxOutput.get(key)
+    const open = openSandboxes.has(key)
+    const codeLang = mathematics ? 'Python' : language
+    return `<details class="study-disclosure example-sandbox" data-example-sandbox${open ? ' open' : ''}>
+      <summary>Edit and test your own tweak · unscored</summary>
+      <div class="editor spaced">
+        <label for="learn-sandbox-code">Editable ${escape(codeLang)} copy (unscored)</label>
+        <textarea id="learn-sandbox-code" data-sandbox-code spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" maxlength="16000"${job ? ' disabled' : ''}>${escape(draft)}</textarea>
+        ${block.example.execution?.driver ? '<p class="small muted spaced">Keep the function signature. The runner supplies main.</p>' : ''}
+        ${sample(block.example.execution)}
+      </div>
+      <div class="actions spaced">
+        ${button('sandbox-run', 'Run tweak', { disabled: Boolean(job) })}
+        ${button('sandbox-reset', 'Reset code', { disabled: Boolean(job) })}
+        ${job?.action === 'sandbox-run' ? stopButton() : ''}
+      </div>
+      ${result ? output(result, 'Tweak output', 'sandbox') : ''}
+    </details>`
+  }
+
+  function traceState(trace, step, position, total, key) {
+    const { values, partition, limit } = trace
     const candidates = values ? `<ol class="trace-candidates" aria-label="Sorted list by index">${values.map((value, index) => {
       const state = index === step.probe ? (step.match ? 'Match' : 'Probe') :
         index >= step.bounds[0] && index < step.bounds[1] ? (partition ? 'Undecided' : 'Candidate') :
@@ -82,29 +145,39 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       return `<li data-candidate="${state}"><span class="small muted">Index ${index}</span><code>${value}</code><span>${state}</span></li>`
     }).join('')}</ol>` : ''
     const priorReason = position > 0 && searchAnswer(key + '-' + (position - 1))
-    const fields = step.fields ?? [
+    const fields = step.fields ?? (step.bounds ? [
       ['Proved below ' + limit, 'Valid indexes < ' + step.bounds[0]],
       ['Undecided indexes', `[${step.bounds.join(', ')})`],
       ['Proved at least ' + limit, 'Valid indexes ≥ ' + step.bounds[1]],
       ['Possible insertion positions', `[${step.bounds.join(', ')}]`]
-    ]
+    ] : [])
+    const fieldsMarkup = fields.length ? `<dl class="trace-state">${fields.map(([label, value]) =>
+      `<div><dt>${escape(label)}</dt><dd><code>${escape(value)}</code></dd></div>`).join('')}</dl>` : ''
+    const memoryMarkup = step.memory?.length ? `<ul class="trace-memory" aria-label="Memory and bindings">${step.memory.map(entry =>
+      `<li class="trace-chip"${entry.tag ? ` data-memory-tag="${escape(entry.tag)}"` : ''}><span class="trace-chip-label">${escape(entry.label)}</span> <code>${escape(entry.value)}</code>${entry.tag ? ` <span class="tag">${escape(entry.tag)}</span>` : ''}</li>`).join('')}</ul>` : ''
+    const codeMarkup = trace.code?.length ? `<pre class="code trace-code" aria-label="Walkthrough code"><code>${trace.code.map((lineText, index) => {
+      const lineNumber = index + 1
+      const num = String(lineNumber).padStart(String(trace.code.length).length, ' ')
+      const content = `<span class="trace-line-num" aria-hidden="true">${num}</span>${escape(lineText)}`
+      return step.line === lineNumber ? `<mark class="trace-active-line">${content}<span class="visually-hidden"> (current line)</span></mark>` : content
+    }).join('\n')}</code></pre>` : ''
+    const stateArea = `${candidates}${fieldsMarkup}${memoryMarkup}`
+    const visual = codeMarkup ? `<div class="trace-split">${codeMarkup}<div class="trace-detail">${stateArea}</div></div>` : stateArea
     const field = key + '-' + position
-    return `<p class="small muted">Step ${position + 1} of ${total}</p><h4>${escape(step.title)}</h4>${candidates}
-      <dl class="trace-state">${fields.map(([label, value]) =>
-        `<div><dt>${escape(label)}</dt><dd><code>${escape(value)}</code></dd></div>`).join('')}</dl>
+    return `<p class="small muted">Step ${position + 1} of ${total}${step.line ? ` · Line ${step.line}` : ''}</p><h4>${escape(step.title)}</h4>${visual}
       ${priorReason ? `<p><strong>Your reason.</strong> ${escape(priorReason)}</p>` : ''}
       ${step.note ? `<p>${escape(step.note)}</p>` : ''}
       ${step.predict ? `<p class="trace-prediction"><strong>Predict.</strong> ${escape(step.predict)}</p>` : ''}
-      ${step.ask ? `<label class="field-label spaced" for="${field}">${escape(step.ask)}</label>
-        <textarea id="${field}" class="why-answer" rows="2" maxlength="500" data-search-answer="${field}" data-trace-why>${escape(searchAnswer(field))}</textarea>` : ''}`
+      ${step.ask ? `<label class="field-label spaced" for="${escape(field)}">${escape(step.ask)}</label>
+        <textarea id="${escape(field)}" class="why-answer" rows="2" maxlength="500" data-search-answer="${escape(field)}" data-trace-why>${escape(searchAnswer(field))}</textarea>` : ''}`
   }
 
   function renderTrace(trace, block) {
-    const key = trace.id ?? block.id
-    const position = tracePositions.get(key) ?? 0
-    const titleId = trace.id ?? 'trace-title'
-    return `<section class="lesson-trace" aria-labelledby="${titleId}" data-trace-key="${key}">
-      <span class="small muted">Unscored walkthrough</span><h3 id="${titleId}">${escape(trace.title)}</h3>
+    const key = traceKey(trace, block)
+    const position = Math.max(0, Math.min(trace.steps.length - 1, tracePositions.get(key) ?? 0))
+    const titleId = trace.id ?? (key === block.id ? 'trace-title' : key + '-title')
+    return `<section class="lesson-trace" aria-labelledby="${escape(titleId)}" data-trace-key="${escape(key)}">
+      <span class="small muted">Unscored walkthrough</span><h3 id="${escape(titleId)}">${escape(trace.title)}</h3>
       <p>${escape(trace.purpose)}</p>
       <div class="trace-frame" aria-live="polite" aria-atomic="true">${traceState(trace, trace.steps[position], position, trace.steps.length, key)}</div>
       <div class="actions">
@@ -292,7 +365,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const nextChapter = chapters[chapters.indexOf(chapter) + 1]
     const practice = bank.find(task => task.id === chapter.practice)
     const guided = bank.find(task => task.id === chapter.guided)
-    const teaching = block.teaching ?? lessonStudy[block.id]
+    const teaching = teachingFor(block)
     const trace = language === 'Python' && lessonTraces[block.id]
     const studyPath = studyPaths[block.id]?.map(id => bank.find(task => task.id === id))
     const objectiveSkills = language === 'Python' ? new Set(bank.filter(task => task.objective === block.id).map(task => task.skill)) : []
@@ -305,6 +378,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const projectURL = language === 'Python' && projects[unit.id] ? unitLink(unit) + '/project' : ''
     const relatedReading = reading ? sections.filter(section => section.chapter === chapter.id && section !== reading) : []
     const example = exampleOutput.get(contentKey(block))
+    const predictionNote = examplePredictions.get(contentKey(block)) ?? ''
     const checkpointRun = checkpointOutput.get(contentKey(item))
     const savedWork = draftForBlock?.(block.id)
     const stage = mathematics ? (savedWork ? 'resume' : mathUI.lessonStage(chapter, block, example, last)) : null
@@ -341,13 +415,20 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${lessonProse(block.prose)}
           ${noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
-          ${teaching?.predict ? `<p class="study-prediction">${escape(teaching.predict)}</p>` : ''}
-          ${block.example.code ? `<figure class="worked-example"><figcaption>Worked example</figcaption>${mathematics ? mathUI.workedCode(block, block.example.code) : code(block.example.code)}</figure>${sample(block.example.execution)}
+          ${teaching?.predict && block.example.code ? `<div class="predict-commit">
+            <p class="study-prediction">${escape(teaching.predict)}</p>
+            <label class="field-label" for="predict-note-input">Your prediction (optional, unscored)</label>
+            <input id="predict-note-input" type="text" class="predict-input" data-predict-note autocomplete="off" maxlength="240" value="${escape(predictionNote)}" placeholder="Jot your prediction before running (unscored)…">
+          </div>` : teaching?.predict ? `<p class="study-prediction">${escape(teaching.predict)}</p>` : ''}
+          ${block.example.code ? `<figure class="worked-example"><figcaption>Worked example</figcaption>${mathematics ? mathUI.workedCode(block, block.example.code) : code(block.example.code)}</figure>${subgoalsMarkup(block, teaching)}${sample(block.example.execution)}
             ${mathematics ? mathUI.codeNote(block.id) : ''}
             <div class="actions spaced">${button('example', 'Run example', { primary: stage === 'example', disabled: Boolean(job) })}${job?.action === 'example' ? stopButton() : ''}</div>
-            ${example ? output(example, 'Example output', 'example') : ''}` : block.example.text ? `<p>${escape(block.example.text)}</p>` : ''}
+            ${example ? output(example, 'Example output', 'example') : ''}
+            ${teaching?.predict ? `<div id="learn-predict-compare">${predictCompareMarkup(predictionNote, example)}</div>` : ''}
+            ${exampleSandbox(block)}` : block.example.text ? `<p>${escape(block.example.text)}</p>` : ''}
           ${lessonFigures(block.id)}
           ${trace ? renderTrace(trace, block) : ''}
+          ${teaching?.walkthrough ? renderTrace(teaching.walkthrough, block) : ''}
           ${language === 'Python' && block.id === searchInvestigation.lesson ? searchLab(block) : ''}
           ${teaching?.rows ? `<details class="study-disclosure"${mathematics ? ' data-math-table' : ''}${teaching.caption || openMathTables.has(block.id) ? ' open' : ''}><summary>${trace ? 'Read the full trace' : 'Trace what changes'}</summary><div class="table-scroll" role="region" aria-label="Example trace" tabindex="0"><table>
             ${teaching.caption ? `<caption>${escape(teaching.caption)}</caption>` : ''}
@@ -384,7 +465,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             ${item.kind === 'code' ? button('checkpoint-run', 'Run sample', { disabled: Boolean(job) }) : ''}
             ${button('check', item.kind === 'explain' ? 'Compare explanation' : 'Check answer', { primary: !savedWork && (!mathematics || stage === 'check'), disabled: Boolean(job) })}
             ${button('skip', 'Skip checkpoint', { disabled: Boolean(job) })}${job?.action !== 'example' &&
-              job?.action !== 'math-experiment' && job?.action !== 'cpp-physics-example' && !job?.action.startsWith('search-') ? stopButton() : ''}
+              job?.action !== 'sandbox-run' && job?.action !== 'math-experiment' && job?.action !== 'cpp-physics-example' && !job?.action.startsWith('search-') ? stopButton() : ''}
           </div>
           ${checkpointRun ? output(checkpointRun, 'Checkpoint output', 'checkpoint') : ''}
           ${last?.action === 'skip' ? '<p class="muted spaced">Checkpoint skipped. You can come back to it anytime.</p>' : renderedFeedback}
@@ -595,6 +676,17 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       openExperiments.add(current.block.id)
       return rerender('#math-input')
     }
+    if (target.hasAttribute('data-predict-note') && current?.block) {
+      const key = contentKey(current.block)
+      examplePredictions.set(key, target.value)
+      const compare = main.querySelector('#learn-predict-compare')
+      if (compare) compare.innerHTML = predictCompareMarkup(target.value, exampleOutput.get(key))
+      return
+    }
+    if (target.hasAttribute('data-sandbox-code') && current?.block && !job) {
+      sandboxDrafts.set(contentKey(current.block), target.value)
+      return
+    }
     if (target.hasAttribute('data-search-answer')) {
       const key = target.dataset.searchAnswer
       store.saveCheckpoint(labDraft, { ...store.checkpointDraft(labDraft), [key]: target.value })
@@ -623,6 +715,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
   })
 
   main.addEventListener('toggle', ({ target }) => {
+    if (current?.block && target.hasAttribute?.('data-example-sandbox') && main.contains(target)) {
+      const key = contentKey(current.block)
+      if (target.open) openSandboxes.add(key)
+      else openSandboxes.delete(key)
+    }
     if (current?.block && target.hasAttribute?.('data-math-experiment') && main.contains(target)) {
       if (target.open) openExperiments.add(current.block.id)
       else openExperiments.delete(current.block.id)
@@ -643,7 +740,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       if (traceButton.getAttribute('aria-disabled') === 'true') return
       const panel = traceButton.closest('.lesson-trace')
       const id = panel.dataset.traceKey
-      const trace = id === searchInvestigation.trace.id ? searchInvestigation.trace : lessonTraces[id]
+      const walkthrough = current?.block && teachingFor(current.block)?.walkthrough
+      const trace = id === searchInvestigation.trace.id ? searchInvestigation.trace :
+        lessonTraces[id] && traceKey(lessonTraces[id], current?.block ?? { id }) === id ? lessonTraces[id] :
+        walkthrough && traceKey(walkthrough, current.block) === id ? walkthrough : undefined
+      if (!trace) return
       const { steps } = trace
       const direction = Number(traceButton.dataset.traceAction)
       const reason = panel.querySelector('[data-trace-why]')
@@ -653,7 +754,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
         reason.focus()
         return
       }
-      const position = direction ? (tracePositions.get(id) ?? 0) + direction : 0
+      const position = Math.max(0, Math.min(steps.length - 1, direction ? (tracePositions.get(id) ?? 0) + direction : 0))
       tracePositions.set(id, position)
       panel.querySelector('.trace-frame').innerHTML = traceState(trace, steps[position], position, steps.length, id)
       for (const [action, disabled] of [[-1, position === 0], [1, position === steps.length - 1], [0, position === 0]]) {
@@ -670,10 +771,33 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     }
     if (job) return
     const { quiz, block, item } = current
+    if (action === 'toggle-subgoals') {
+      const key = contentKey(block)
+      if (hiddenSubgoals.has(key)) hiddenSubgoals.delete(key)
+      else hiddenSubgoals.add(key)
+      return rerender('[data-learn-action="toggle-subgoals"]')
+    }
+    if (action === 'sandbox-reset') {
+      const key = contentKey(block)
+      openSandboxes.add(key)
+      sandboxDrafts.delete(key)
+      sandboxOutput.delete(key)
+      return rerender('[data-sandbox-code]')
+    }
+    if (action === 'sandbox-run') {
+      const key = contentKey(block)
+      openSandboxes.add(key)
+      const source = sandboxDrafts.get(key) ?? block.example.code
+      return work(action, () => runner.execute(source, null, block.example.execution), result => {
+        sandboxOutput.set(key, runLabel(result))
+        return '#learn-sandbox-output'
+      })
+    }
     if (action === 'math-experiment') {
       const input = chosenInput(block)
+      if (!input) return
       openExperiments.add(block.id)
-      return work(action, () => runner.execute(input.code), result => {
+      return work(action, () => runner.execute(input.code, null, input.execution ?? block.example.execution), result => {
         experimentOutput.set(contentKey(block) + '/' + input.id, { text: runLabel(result), ok: !result.error && !result.infrastructure })
         return '#learn-math-experiment-output'
       })
@@ -787,6 +911,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     cppPhysicsOutput = undefined
     notice = ''
     exampleOutput.clear()
+    examplePredictions.clear()
+    hiddenSubgoals.clear()
+    sandboxDrafts.clear()
+    sandboxOutput.clear()
+    openSandboxes.clear()
     checkpointOutput.clear()
     labOutput.clear()
     tracePositions.clear()

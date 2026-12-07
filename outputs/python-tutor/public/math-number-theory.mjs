@@ -95,6 +95,11 @@ const blocks = [
   { predict: 'Before running, predict every pair the loop prints for 36. Which pair has the same number twice, and why does the loop stop at 6?',
     columns: ['d', '36 % d', 'd ∣ 36?', 'Partner 36 // d'],
     rows: [['1', '0', 'yes', '36'], ['2', '0', 'yes', '18'], ['3', '0', 'yes', '12'], ['4', '0', 'yes', '9'], ['5', '1', 'no', '—'], ['6', '0', 'yes', '6, the same number']],
+    subgoals: [
+      { lines: [1, 3], label: 'Import math and pick n = 36', note: 'math.isqrt(36) = 6 gives the exact integer square root.' },
+      { lines: [4, 6], label: 'Test divisors d up to √n and print each (d, n // d) pair', note: 'Every divisor above √n appears automatically as the partner.' },
+      { lines: [7, 7], label: 'Print loop bound check', note: 'Confirms no divisor above 6 was skipped.' }
+    ],
     mistakes: { 1: 'A factorisation does not have to show 15 as one factor. 3 × 5 is inside it, and grouping those two factors shows 15 ∣ n.', 2: 'The definition only asks for some k with n = 15 × k. Regrouping the factors finds k = 3 × 7 without computing n.' },
     experiment: { prompt: 'Only n changes. Before running, predict how many pairs each n gives and where the loop stops.', inputs: [
       { id: 'thirty-five', label: 'n = 35 · not a square', code: pairs(35), observed: '1 35\n5 7\nchecked up to 5',
@@ -116,6 +121,39 @@ const blocks = [
   { predict: 'Before running, predict each remainder for 252 and 105 and the gcd. Then predict which of the two step counts on the last line is larger.',
     columns: ['Pass', 'a', 'b', 'a % b', 'Next pair'],
     rows: [['1', '252', '105', '42', '(105, 42)'], ['2', '105', '42', '21', '(42, 21)'], ['3', '42', '21', '0', '(21, 0), so stop'], ['End', '21', '0', '—', 'gcd(252, 105) = 21']],
+    subgoals: [
+      { lines: [1, 5], label: 'Run Euclid with simultaneous update a, b = b, a % b', note: 'Invariant gcd(a, b) stays 21 while b shrinks strictly to 0.' },
+      { lines: [7, 12], label: 'Count division passes until b reaches 0', note: 'Measures step count independently of digit size.' },
+      { lines: [14, 14], label: 'Contrast slow Fibonacci pair (89, 55) vs huge adjacent pair', note: '(10⁶, 10⁶ − 1) finishes in just 2 steps.' }
+    ],
+    walkthrough: {
+      id: 'walk-nt-gcd-euclid',
+      title: 'Step through Euclid’s simultaneous pair update on (252, 105)',
+      purpose: 'Track how gcd(a, b) stays invariant as remainders drop toward zero—and why tuple assignment prevents losing a.',
+      code: [
+        'a, b = 252, 105',
+        'while b:',
+        '    r = a % b',
+        '    a, b = b, r',
+        'print("gcd", a)'
+      ],
+      steps: [
+        { title: 'Initialize (a, b) = (252, 105)', line: 1,
+          memory: [{ label: 'a', value: '252' }, { label: 'b', value: '105' }, { label: 'gcd(a, b)', value: '21' }],
+          note: 'Both numbers share common divisors with every pair we produce next.',
+          predict: 'What is 252 % 105, and what pair enters pass 2?' },
+        { title: 'Pass 1: 252 = 2×105 + 42 → (105, 42)', line: 4,
+          memory: [{ label: 'r = a % b', value: '42', tag: 'updated' }, { label: 'a', value: '105', tag: 'updated' }, { label: 'b', value: '42', tag: 'updated' }],
+          note: 'Both b and r were computed from (252, 105) before updating either name.',
+          predict: 'Next, 105 % 42 gives what remainder?' },
+        { title: 'Pass 2: 105 = 2×42 + 21 → (42, 21)', line: 4,
+          memory: [{ label: 'r = a % b', value: '21', tag: 'updated' }, { label: 'a', value: '42', tag: 'updated' }, { label: 'b', value: '21', tag: 'updated' }],
+          note: 'b dropped from 105 to 42 to 21; gcd(42, 21) is still 21.' },
+        { title: 'Pass 3: 42 = 2×21 + 0 → (21, 0), loop stops', line: 5,
+          memory: [{ label: 'r = a % b', value: '0', tag: 'updated' }, { label: 'a', value: '21', tag: 'updated' }, { label: 'b', value: '0', tag: 'updated' }],
+          note: 'b == 0 ends the loop; gcd(21, 0) = 21 is returned from a.' }
+      ]
+    },
     mistakes: { 1: 'Larger numbers do not mean more steps. 1000 % 999 = 1, and 999 % 1 = 0 ends it in 2 steps.', 2: '512 divides 1024, so the first remainder is already 0: one step.' },
     experiment: { prompt: 'Only the first line or the update changes. Before running, predict what the loop prints.', inputs: [
       { id: 'two-lines', label: 'a = b, then b = a % b · two separate assignments', code: euclidRun(252, 105, '    a = b\n    b = a % b'), observed: '252 105 42\ngcd 105',
@@ -137,7 +175,44 @@ const blocks = [
   { predict: 'Before running, predict q and the new row on each pass. Which row is the answer, and what does the row with r = 0 tell you?',
     columns: ['q', 'r', 's', 't', '252s + 105t'],
     rows: [['start', '252', '1', '0', '252'], ['start', '105', '0', '1', '105'], ['2', '42', '1', '−2', '252 − 210 = 42'], ['2', '21', '−2', '5', '−504 + 525 = 21'], ['2', '0', '5', '−12', '1260 − 1260 = 0']],
+    subgoals: [
+      { lines: [1, 3], label: 'Seed invariant rows old = (a, 1, 0) and new = (b, 0, 1)', note: 'Both trivially satisfy r = a·s + b·t.' },
+      { lines: [4, 7], label: 'Subtract q × new row from old row and verify r = a·s + b·t', note: 'Quotient q = old[0] // new[0] updates all three tuple slots together.' },
+      { lines: [8, 10], label: 'Read gcd and (s, t) from old once new[0] == 0, then find lcm', note: 'Divide a by g before multiplying by b so arithmetic stays exact.' }
+    ],
+    walkthrough: {
+      id: 'walk-nt-bezout',
+      title: 'Step through extended Euclid keeping r = 252s + 105t',
+      purpose: 'Follow how old and new shift simultaneously until new reaches r = 0, leaving gcd and (s, t) in old.',
+      code: [
+        'old, new = (252, 1, 0), (105, 0, 1)',
+        'while new[0]:',
+        '    q = old[0] // new[0]',
+        '    old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])',
+        'g, s, t = old'
+      ],
+      steps: [
+        { title: 'Seed starting rows (252, 1, 0) and (105, 0, 1)', line: 1,
+          memory: [{ label: 'old', value: '(252, 1, 0)' }, { label: 'new', value: '(105, 0, 1)' }],
+          note: 'Invariant holds: 252(1) + 105(0) = 252 and 252(0) + 105(1) = 105.',
+          predict: 'With q = 252 // 105 = 2, what triple replaces new?' },
+        { title: 'Pass 1: q = 2 yields (42, 1, −2)', line: 4,
+          memory: [{ label: 'q', value: '2', tag: 'updated' }, { label: 'old', value: '(105, 0, 1)', tag: 'updated' }, { label: 'new', value: '(42, 1, -2)', tag: 'updated' }],
+          note: '252(1) + 105(−2) = 42. Notice s and t already alternate sign.',
+          predict: 'Next q = 105 // 42 = 2. What triple does old − 2 × new produce?' },
+        { title: 'Pass 2: q = 2 yields (21, −2, 5)', line: 4,
+          memory: [{ label: 'q', value: '2' }, { label: 'old', value: '(42, 1, -2)', tag: 'updated' }, { label: 'new', value: '(21, -2, 5)', tag: 'updated' }],
+          note: '252(−2) + 105(5) = 21. Loop continues because new[0] = 21 ≠ 0.' },
+        { title: 'Pass 3: new hits (0, 5, −12), so old holds answer (21, −2, 5)', line: 5,
+          memory: [{ label: 'old (g, s, t)', value: '(21, -2, 5)', tag: 'updated' }, { label: 'new (zero row)', value: '(0, 5, -12)', tag: 'updated' }],
+          note: 'Loop exits because new[0] == 0. Adding (5, −12) to (−2, 5) produces (3, −7), another valid pair.' }
+      ]
+    },
     mistakes: { 1: '252 × 2 + 105 × (−5) = 504 − 525 = −21. Swapping the signs of both coefficients gives −21, not 21.', 2: 'Adding 5 to s and subtracting 12 from t adds 252 × 5 − 105 × 12 = 0, so there are infinitely many pairs.' },
+    experiment: { prompt: 'Test which right-hand sides have integer solutions and verify that Bézout pairs are never unique or necessarily positive.', inputs: [
+      { id: 'multiple-vs-nonmultiple', label: '252x + 105y = 50 vs 63 · gcd(252, 105) = 21 decides solvability', code: 'import math\na, b = 252, 105\ng = math.gcd(a, b)\nfor c in [50, 63]:\n    solvable = (c % g == 0)\n    print(c, "solvable?", solvable)\nif 63 % g == 0:\n    s, t = -2 * (63 // g), 5 * (63 // g)\n    print("solution for 63:", s, t, a * s + b * t)\n    print("shifted by zero row:", s + 5, t - 12, a * (s + 5) + b * (t - 12))', observed: '50 solvable? False\n63 solvable? True\nsolution for 63: -6 15 63\nshifted by zero row: -1 3 63', explanation: 'Every integer combination 252x + 105y is divisible by gcd = 21, so 50 has zero solutions while 63 = 3 × 21 has infinitely many.' },
+      { id: 'zero-and-coprime-pair', label: 'Edge inputs (0, 12) and coprime (17, 5) · negative coefficients', code: 'def ext_gcd(a, b):\n    old, new = (a, 1, 0), (b, 0, 1)\n    while new[0]:\n        q = old[0] // new[0]\n        old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])\n    return old, new\n\nfor a, b in [(0, 12), (17, 5)]:\n    ans, zero = ext_gcd(a, b)\n    print(a, b, "->", ans, "plus zero:", (ans[0], ans[1] + zero[1], ans[2] + zero[2]))', observed: '0 12 -> (12, 0, 1) plus zero: (12, 1, 1)\n17 5 -> (1, -2, 7) plus zero: (1, 3, -10)', explanation: 'With a = 0 the loop swaps once to give gcd 12 cleanly; for (17, 5) both (−2, 7) and (3, −10) satisfy 17s + 5t = 1 with opposite signs.' }
+    ] },
     reflection: { question: 'Can 252x + 105y = 50 be solved in whole numbers? What about 252x + 105y = 63?', answer: 'Every combination of 252 and 105 is a multiple of 21, and 50 is not, so the first has no solution. 63 = 3 × 21, so tripling the Bézout pair gives one: 252 × (−6) + 105 × 15 = 63.' } }),
   mathBlock(primes, 'Find primes and prove they never run out', [
     'A prime is a whole number p ≥ 2 whose only positive divisors are 1 and p. A whole number n ≥ 2 that is not prime is composite: it can be written n = a × b with 1 < a, b < n. The number 1 is neither. It has only one positive divisor, and counting it as prime would wreck the next lesson’s theorem, since 6 = 2 × 3 = 1 × 2 × 3 would be two different factorisations.',
@@ -153,6 +228,11 @@ const blocks = [
     columns: ['p', 'Still unmarked?', 'First number crossed', 'What happens'],
     rows: [['2', 'yes', '4', 'crosses 4, 6, 8, …, 100'], ['3', 'yes', '9', 'crosses 9, 12, 15, …, 99; 6 was already gone'], ['4', 'no', '—', 'skipped: crossed out as a multiple of 2'],
       ['5', 'yes', '25', 'crosses 25, 30, 35, …, 100'], ['6', 'no', '—', 'skipped'], ['7', 'yes', '49', 'crosses 49, 56, 63, …, 98'], ['8 to 10', 'no', '—', 'skipped'], ['end', '—', '—', 'the range stops at math.isqrt(100) = 10, since 11 × 11 > 100']],
+    subgoals: [
+      { lines: [1, 4], label: 'Mark 0 and 1 False and assume 2..N are prime', note: '1 is a unit, never prime.' },
+      { lines: [5, 8], label: 'For each unmarked p ≤ √N, cross out multiples from p²', note: 'Multiples k × p with k < p were already crossed out.' },
+      { lines: [9, 11], label: 'Collect remaining True entries and count primes', note: 'Leaves the 25 primes up to 100.' }
+    ],
     mistakes: { 1: 'Euclid’s N can be composite. The proof needs only a prime factor of N that is missing from the list, and 30031 = 59 × 509 has two.', 2: 'Every listed prime leaves remainder 1 when it divides N, so none of them divides it. That is the heart of the proof.' },
     experiment: { prompt: 'Each program tests a belief about primes. Before running, predict what it prints.', inputs: [
       { id: 'euclid-numbers', label: 'Multiply the first primes and add 1', code: euclidNumbers, observed: '2 3 3\n3 7 7\n5 31 31\n7 211 211\n11 2311 2311\n13 30031 59\n17 510511 19',
@@ -174,6 +254,11 @@ const blocks = [
   { predict: 'Before running, predict the list for 360 and for 1001. For which numbers does the line found.append(n) after the loop add something?',
     columns: ['d', 'n before', 'Divisions by d', 'n after', 'found so far'],
     rows: [['2', '360', '3', '45', '2, 2, 2'], ['3', '45', '2', '5', '2, 2, 2, 3, 3'], ['4', '5', 'none: 4 × 4 > 5, so the loop stops', '5', '2, 2, 2, 3, 3'], ['after the loop', '5', '5 > 1, so it is a prime', '5', '2, 2, 2, 3, 3, 5']],
+    subgoals: [
+      { lines: [1, 8], label: 'Divide out every copy of d while d² ≤ n', note: 'Inner while strips all powers of d so composite multiples never divide.' },
+      { lines: [9, 11], label: 'Append leftover prime factor n > 1', note: 'Handles prime inputs like 97 and the largest prime factor like 509.' },
+      { lines: [13, 16], label: 'Factor composite, Euclid, prime, and 7×11×13 numbers', note: 'Check leftover factor handling across all four.' }
+    ],
     mistakes: { 1: 'Splitting differently only changes the route. 8 × 45 and 10 × 36 both end at 2³ × 3² × 5, which is the uniqueness theorem.', 2: 'The order of division does not matter. Any route of splitting into smaller factors ends at the same primes.' },
     experiment: { prompt: 'Each program changes one thing. Before running, predict which answers change.', inputs: [
       { id: 'no-leftover', label: 'Delete the two lines after the loop', code: factorCode(false), observed: '[2, 2, 2, 3, 3]\n[59]\n[]\n[7, 11]',

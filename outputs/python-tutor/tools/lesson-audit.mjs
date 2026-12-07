@@ -23,24 +23,26 @@ export const features = {
   checkpoint: 'A versioned checkpoint',
   feedback: 'A choice checkpoint explains every wrong option (mistakes)',
   predict: 'A prediction prompt before the example runs',
-  trace: 'A trace table',
+  trace: 'A trace table or interactive code walkthrough',
   reflection: 'A reflection question with an answer',
   note: 'A lesson note with a key idea and a common mistake',
   figure: 'An interactive figure placed on the block',
   reading: 'A companion reading (textbook, Maths book or Physics reading)',
   practice: 'At least one Practice task whose objective is this block',
-  quiz: 'At least one chapter or unit quiz item measures this block'
+  quiz: 'At least one chapter or unit quiz item measures this block',
+  experiment: 'Optional: hypothesis-breaking runnable input experiment',
+  subgoals: 'Optional: subgoal labels mapped to worked-example lines',
+  sources: 'Optional: scholarly source citations on the lesson note'
 }
 
-// What every block of each course has today (2026-12-02). See the header before changing these.
+// What every block of each course has today (2026-12-05). See the header before changing these.
 // Maths quizzes are the strands' fresh application checks, one objective each, so quiz is not on its bar.
 export const bars = {
-  python: ['checkpoint', 'note', 'reading', 'practice'],
-  cpp: ['example', 'checkpoint', 'note', 'quiz'],
-  // C starts above C++: every block teaches with a prediction, a trace and a reflection, as Maths does.
-  c: ['prose', 'depth', 'example', 'checkpoint', 'feedback', 'predict', 'trace', 'reflection', 'note', 'practice', 'quiz'],
-  math: ['prose', 'example', 'checkpoint', 'feedback', 'predict', 'trace', 'reflection', 'note', 'figure', 'reading', 'practice'],
-  physics: ['prose', 'depth', 'checkpoint', 'note', 'reading', 'practice']
+  python: ['prose', 'depth', 'example', 'checkpoint', 'predict', 'trace', 'reflection', 'note', 'figure', 'reading', 'practice'],
+  cpp: ['prose', 'depth', 'example', 'checkpoint', 'predict', 'trace', 'reflection', 'note', 'figure', 'quiz'],
+  c: ['prose', 'depth', 'example', 'checkpoint', 'feedback', 'predict', 'trace', 'reflection', 'note', 'figure', 'practice', 'quiz'],
+  math: ['prose', 'depth', 'example', 'checkpoint', 'feedback', 'predict', 'trace', 'reflection', 'note', 'figure', 'reading', 'practice'],
+  physics: ['prose', 'depth', 'checkpoint', 'feedback', 'predict', 'reflection', 'note', 'figure', 'reading', 'practice']
 }
 
 const words = paragraphs => paragraphs.join(' ').split(/\s+/).filter(Boolean).length
@@ -48,7 +50,9 @@ const words = paragraphs => paragraphs.join(' ').split(/\s+/).filter(Boolean).le
 export function measure(block, context) {
   // Resolve teaching the way learn.mjs does: Python keeps some of it in python-study.mjs.
   const { prose = [], example = {}, checkpoint } = block
-  const teaching = block.teaching ?? lessonStudy[block.id] ?? {}
+  const teaching = (block?.teaching || lessonStudy[block?.id])
+    ? { ...(lessonStudy[block.id] ?? {}), ...(block.teaching ?? {}) }
+    : {}
   const wrong = checkpoint?.kind === 'choice' ? checkpoint.options.map((_, index) => index).filter(index => index !== checkpoint.correct) : []
   const note = lessonNotes[block.id]
   return {
@@ -58,13 +62,16 @@ export function measure(block, context) {
     checkpoint: Boolean(checkpoint?.id && checkpoint.version),
     feedback: wrong.length > 0 && wrong.every(index => (checkpoint.mistakes ?? teaching.mistakes)?.[index]),
     predict: Boolean(teaching.predict),
-    trace: Boolean(teaching.rows?.length || lessonTraces[block.id]),
+    trace: Boolean(teaching.rows?.length || lessonTraces[block.id] || teaching.walkthrough?.steps?.length),
     reflection: Boolean(teaching.reflection?.question && teaching.reflection.answer),
     note: Boolean(note?.key && note.pitfall),
     figure: context.figures.has(block.id),
     reading: context.readings > 0,
     practice: context.practice > 0,
-    quiz: context.quizzes > 0
+    quiz: context.quizzes > 0,
+    experiment: Boolean(teaching.experiment?.inputs?.length),
+    subgoals: Boolean(teaching.subgoals?.length),
+    sources: Boolean(note?.sources?.length)
   }
 }
 

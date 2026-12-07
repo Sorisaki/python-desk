@@ -30,6 +30,43 @@ export const conservationUnit = {
         rows: [['Pull', '+5 N', '+15 J'], ['Friction', '−1 N', '−3 J'], ['Weight and normal', '0 N', '0 J'], ['Net', '+4 N', '+12 J']] },
       worked: ['Predict the change in kinetic energy if the pull instead drops to 1 N for the same rightward displacement.', 'The pull and friction do equal and opposite work. Net work is zero; the sled keeps its 4 J of kinetic energy and 2 m/s speed.'],
       check: ['A sled travels horizontally while gravity acts vertically. What work does gravity do over that displacement?', ['Positive work', 'Zero work', 'Negative work'], 1, 'Its force has no component along the displacement.'],
+      mistakes: {
+        0: 'Gravity acts downward, perpendicular (90°) to the horizontal displacement, so cos 90° = 0 and it transfers no energy.',
+        2: 'Negative work requires a force component pointing opposite the displacement; a perpendicular force does zero work.'
+      },
+      teaching: {
+        predict: 'Before sweeping force angle from 0° to 180°, predict at which angle a 6 N push removes all 4 J of initial kinetic energy fastest.',
+        columns: ['Force direction θ', 'F cos θ (N)', 'Work over 5 m (J)', 'Effect on kinetic energy'],
+        rows: [
+          ['0° (east, along Δx)', '+6', '+30', 'Speeds up'],
+          ['60° (angled pull)', '+3', '+15', 'Speeds up less'],
+          ['90° (north, transverse)', '0', '0', 'No change in speed'],
+          ['180° (west, opposing)', '−6', '−30', 'Slows down / stops']
+        ],
+        experiment: {
+          prompt: 'Sweep angle in W = Fd cos θ and watch when negative work exhausts kinetic energy.',
+          inputs: [
+            {
+              id: 'angle-sweep',
+              label: 'Sweep angle 0°, 60°, 90°, 180° for 6 N over 5 m',
+              code: 'from math import cos, radians\nfor deg in [0, 60, 90, 180]:\n    print(deg, round(6 * 5 * cos(radians(deg)), 2))',
+              observed: '0 30.0\n60 15.0\n90 0.0\n180 -30.0',
+              explanation: 'Only the cosine projection along Δx contributes; at 90° work is 0 J, and at 180° work is −30 J.'
+            },
+            {
+              id: 'turnaround-stop',
+              label: 'Opposing force stops a 4 J sled before 3 m',
+              code: 'k0, f = 4.0, -4.0\nfor d in [0.5, 1.0, 2.0]:\n    k = k0 + f * d\n    print(d, k, "stops at 1 m" if k <= 0 else "moving")',
+              observed: '0.5 2.0 moving\n1.0 0.0 stops at 1 m\n2.0 -4.0 stops at 1 m',
+              explanation: 'Kinetic energy cannot go negative! A constant −4 N braking force brings a 4 J sled to rest at 1 m and reverses it.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'Why does holding a heavy bag stationary or walking with it level at constant speed do zero gravitational work?',
+          answer: 'Holding still has Δr = 0, and moving horizontally is perpendicular (θ = 90°) to the vertical holding force and weight, so F · Δr = 0 J.'
+        }
+      },
       source: ['OpenStax · 7.1 Work', 'https://openstax.org/books/college-physics-2e/pages/7-1-work-the-scientific-definition']
     },
     {
@@ -47,6 +84,42 @@ export const conservationUnit = {
       math: ['ΔU_g = mgΔh', 'ΔK + ΔU_g = 0 under the stated no-dissipation model'],
       worked: ['Two balls are released from rest at the same height, with one twice as massive. Predict their speeds just before landing in this ideal model.', 'Both acquire the same v because m appears in both mgh and ½mv² and cancels. The heavier ball acquires twice the kinetic energy.'],
       check: ['Which change invalidates this particular mechanical-energy calculation?', ['Measure height from a shelf instead of the floor', 'Include appreciable drag without accounting for its energy transfer', 'Double the mass under the same no-drag model'], 1, 'Drag changes the energy balance, while a different height reference changes neither Δh nor the speed.'],
+      mistakes: {
+        0: 'Shifting the zero-height level adds the same constant to both U_top and U_bottom, leaving ΔU_g = mgΔh unchanged.',
+        2: 'Under negligible drag, mass cancels between mgh and ½mv², leaving the landing speed identical.'
+      },
+      teaching: {
+        predict: 'Before comparing ideal vs drag drops, predict how shifting the reference height to the top (y = 0 at release) affects final kinetic energy.',
+        columns: ['Drop model (2 kg, Δh = −5 m)', 'U_top (J)', 'U_bot (J)', 'K_bot (J)', 'E_thermal (J)'],
+        rows: [
+          ['Ideal, y = 0 at ground', '+100', '0', '+100', '0'],
+          ['Ideal, y = 0 at top', '0', '−100', '+100', '0'],
+          ['With drag (v_bot = 8 m/s)', '+100', '0', '+64', '+36']
+        ],
+        experiment: {
+          prompt: 'Verify mass cancellation in ideal drops and quantify thermal energy transfer under drag.',
+          inputs: [
+            {
+              id: 'mass-cancels-ideal',
+              label: 'Ideal drop speed independent of mass',
+              code: 'from math import sqrt\ng, h = 10, 5\nfor m in [1, 2, 10]:\n    u = m * g * h\n    print(m, u, sqrt(2 * u / m))',
+              observed: '1 50 10.0\n2 100 10.0\n10 500 10.0',
+              explanation: 'Gravitational energy scales with m, and ½mv² also scales with m, so all three masses hit 10.0 m/s.'
+            },
+            {
+              id: 'drag-dissipation',
+              label: 'Compare ideal 10 m/s vs measured 8 m/s with drag',
+              code: 'm, g, h, v_meas = 2, 10, 5, 8\nu_drop = m * g * h\nk_meas = 0.5 * m * v_meas * v_meas\nprint(u_drop, k_meas, u_drop - k_meas)',
+              observed: '100 64.0 36.0',
+              explanation: 'Mechanical energy dropped by 36.0 J, transferred into internal thermal energy of ball and air.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When total energy is always conserved in an isolated system, why do we say mechanical energy is NOT conserved with friction?',
+          answer: 'Mechanical energy includes only kinetic plus potential energy (K + U); friction converts part of K + U into thermal/internal energy outside the mechanical ledger.'
+        }
+      },
       margin: { title: 'Joule measured a conversion to heat', text: 'Joule’s 1850 account used falling weights to drive paddles and measured the resulting rise in temperature. Keeping track of the work and the warming made the connection quantitative. A decrease in mechanical energy can have a measurable destination.', source: ['James Prescott Joule · On the Mechanical Equivalent of Heat (1850), plate and water paddle experiments', 'https://commons.princeton.edu/josephhenry/wp-content/uploads/sites/71/2021/02/Joule.pdf'] },
       source: ['OpenStax · 7.4 Conservative forces and potential energy', 'https://openstax.org/books/college-physics-2e/pages/7-4-conservative-forces-and-potential-energy']
     },
@@ -68,12 +141,51 @@ export const conservationUnit = {
           ['Speed just after a latch collision', 'Momentum', 'Initial momenta and external impulse']] },
       worked: ['Predict the final velocity of two equal masses travelling at equal speeds in opposite directions if they latch and have negligible external impulse.', 'Their total momentum is zero and the final common velocity is zero. Their initial kinetic energies add to a positive amount; the loss of translational kinetic energy can go into deformation, sound, and thermal energy.'],
       check: ['At the midpoint of a short collision the two carts exert equal and opposite forces on each other. Which conservation condition still needs attention?', ['The two carts have equal masses', 'The net external impulse on the two-cart system is negligible', 'The two carts keep all of their kinetic energy'], 1, 'Internal forces cancel in the total momentum equation. External impulse determines whether the total changes.'],
+      mistakes: {
+        0: 'Momentum conservation does not require equal masses: internal third-law pairs are equal and opposite regardless of mass ratio.',
+        2: 'Latching collisions always lose translational kinetic energy while conserving total momentum!'
+      },
+      teaching: {
+        predict: 'Compare stopping a ball vs bouncing it back at the same speed: predict which takes twice the impulse, and check whether latching conserves K.',
+        columns: ['Collision event', 'P_before (kg·m/s)', 'P_after (kg·m/s)', 'K_before (J)', 'K_after (J)'],
+        rows: [
+          ['0.5 kg ball stops on wall', '+3', '0 (J = −3 N·s)', '9', '0'],
+          ['0.5 kg ball bounces back', '+3', '−3 (J = −6 N·s)', '9', '9'],
+          ['2 kg@+3 & 1 kg@−3 latch', '+3', '+3 (v = +1 m/s)', '13.5', '1.5']
+        ],
+        experiment: {
+          prompt: 'Verify bounce vs stop impulse and check why latching conserves P while losing K.',
+          inputs: [
+            {
+              id: 'latch-vs-bounce',
+              label: 'Latch vs wall bounce impulse on 0.5 kg at 6 m/s',
+              code: 'm, vi = 0.5, 6\nfor vf in [0, -6]:\n    print(vf, m * vf - m * vi)',
+              observed: '0 -3.0\n-6 -6.0',
+              explanation: 'Reversing velocity doubles the signed momentum change from −3 N·s to −6 N·s.'
+            },
+            {
+              id: 'two-cart-latch',
+              label: 'Two-cart latch: momentum conserved, K drops',
+              code: 'm1, v1, m2, v2 = 2, 3, 1, -3\np = m1 * v1 + m2 * v2\nvf = p / (m1 + m2)\nk0 = 0.5 * m1 * v1 ** 2 + 0.5 * m2 * v2 ** 2\nkf = 0.5 * (m1 + m2) * vf ** 2\nprint(p, vf, k0, kf)',
+              observed: '3 1.0 13.5 1.5',
+              explanation: 'Total momentum stays +3 kg·m/s while 12 J of translational kinetic energy turns into deformation and heat.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When a ball bounces off a rigid wall, why is the ball\'s momentum NOT conserved on its own?',
+          answer: 'The wall exerts an external impulse on the ball! Only the isolated ball + Earth system conserves total momentum.'
+        }
+      },
       source: ['Dourmashkin · Classical Mechanics, Chapter 15 §§15.3–15.4', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter15.pdf']
     }
   ],
   quiz: [
-    choice('physics-q-work-sign', 'physics-work', 'A constant 3 N force pulls left as a sample moves 4 m right. What work does it do?', ['−12 J', '0 J', '+12 J'], 0, 'The displacement component along the leftward force is −4 m.'),
-    choice('physics-q-drop', 'physics-energy', 'A ball dropped from rest with negligible drag reaches speed v just before contact. What drop height would give 2v in the same model?', ['Twice the height', 'Four times the height', 'The same height'], 1, 'The factor comes from squaring the speed in kinetic energy.'),
-    choice('physics-q-impulse', 'physics-impulse', 'A constant force of +8 N acts for 0.25 s on a system with no other net force. What is its momentum change?', ['+32 kg·m/s', '+2 kg·m/s', '−2 kg·m/s'], 1, 'The external impulse is +8 × 0.25 = +2 N·s.')
+    { ...choice('physics-q-work-sign', 'physics-work', 'A constant 3 N force pulls left as a sample moves 4 m right. What work does it do?', ['−12 J', '0 J', '+12 J'], 0, 'The displacement component along the leftward force is −4 m.'),
+      mistakes: { 1: 'Force and displacement are collinear (180°), not perpendicular, so work is nonzero.', 2: 'Work carries a minus sign because the force opposes the rightward displacement.' } },
+    { ...choice('physics-q-drop', 'physics-energy', 'A ball dropped from rest with negligible drag reaches speed v just before contact. What drop height would give 2v in the same model?', ['Twice the height', 'Four times the height', 'The same height'], 1, 'The factor comes from squaring the speed in kinetic energy.'),
+      mistakes: { 0: 'mgh = ½mv² makes h proportional to v², so doubling speed requires 2² = 4 times the drop height.', 2: 'Dropping from the same height gives the same potential energy change and the same landing speed.' } },
+    { ...choice('physics-q-impulse', 'physics-impulse', 'A constant force of +8 N acts for 0.25 s on a system with no other net force. What is its momentum change?', ['+32 kg·m/s', '+2 kg·m/s', '−2 kg·m/s'], 1, 'The external impulse is +8 × 0.25 = +2 N·s.'),
+      mistakes: { 0: 'Multiply force by duration (8 × 0.25), rather than dividing by 0.25.', 2: 'Impulse keeps the sign of the net force (+8 N).' } }
   ]
 }

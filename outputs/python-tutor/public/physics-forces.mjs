@@ -30,6 +30,42 @@ export const forcesUnit = {
       math: ['ΣF_external = ma'],
       worked: ['A cart moves right steadily while its tow rope pulls right and the floor resists left. Predict the horizontal net force.', 'The velocity is constant. Its horizontal acceleration is zero and the two horizontal forces cancel.'],
       check: ['Your system is the cart. Where does the reaction to the hand’s push belong?', ['On the cart diagram too', 'On a diagram for the hand', 'Nowhere because it cancels gravity'], 1, 'The second force is exerted by the cart on the hand. The object receiving each arrow decides which diagram it belongs on.'],
+      mistakes: {
+        0: 'Putting both action and reaction forces on the cart diagram would falsely cancel them out! Third-law partners always act on different objects.',
+        2: 'Gravity and normal force are vertical interactions with Earth and the floor; neither is the third-law partner of a horizontal push.'
+      },
+      teaching: {
+        predict: 'Before revealing the two-cart system table, predict which stays identical when you reverse which cart receives the 12 N push: acceleration magnitude or contact force.',
+        columns: ['System choice', 'Total mass (kg)', 'External horizontal forces', 'Internal forces (excluded)'],
+        rows: [
+          ['4 kg + 2 kg combined', '6', '12 N push only', 'Contact pair between carts'],
+          ['2 kg alone (push on 4 kg)', '2', '4 N contact from 4 kg', 'None'],
+          ['4 kg alone (push on 2 kg)', '4', '8 N contact from 2 kg', 'None']
+        ],
+        experiment: {
+          prompt: 'Swap which cart is pushed with 12 N and see why the internal contact force doubles from 4 N to 8 N.',
+          inputs: [
+            {
+              id: 'push-heavy-right',
+              label: '12 N right on 4 kg cart',
+              code: 'a = 12 / (4 + 2)\nprint("a:", a, "contact on 2kg:", 2 * a)',
+              observed: 'a: 2.0 contact on 2kg: 4.0',
+              explanation: 'When pushing the 4 kg cart, contact only has to accelerate the 2 kg front cart (2 × 2 = 4 N).'
+            },
+            {
+              id: 'push-light-left',
+              label: '12 N left on 2 kg cart (doubles contact!)',
+              code: 'a = -12 / (4 + 2)\nprint("a:", a, "contact on 4kg:", 4 * a)',
+              observed: 'a: -2.0 contact on 4kg: -8.0',
+              explanation: 'When pushing the 2 kg cart, contact must accelerate the heavier 4 kg cart (4 × −2 = −8 N).'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When can an object move to the right even though the net horizontal force on it points left?',
+          answer: 'Whenever it is already moving right and slowing down! Net force sets acceleration (change in velocity), not the current direction of motion, and an inertial frame is required.'
+        }
+      },
       margin: { title: 'Newton separated motion from change in motion', text: 'In the 1687 Principia, Newton stated a first law about persisting in a state of motion and a second about impressed force changing motion. In the kilogram–metre–second convention, the constant-mass relation above answers a precise question: which acceleration follows from the net force?', source: ['Newton, Philosophiae naturalis principia mathematica, 1687 · Laws of Motion', 'https://www.loc.gov/item/2021667054/'] },
       source: source('OpenStax · 4.6 Newton’s laws problem-solving strategies', '4-6-problem-solving-strategies')
     },
@@ -59,6 +95,42 @@ export const forcesUnit = {
       math: ['12 − 4 = 4a_x', 'N + 5 − 40 = 4(0)'],
       worked: ['Predict the horizontal acceleration and the normal force. Is the normal force equal to the weight?', 'The horizontal net force is +8 N, giving +2 m/s². The vertical equation gives N = 35 N. Adding +5 N from the rope and −40 N from gravity leaves zero.'],
       check: ['If the upward rope component increases while the crate keeps contact, how does the normal force change?', ['It increases', 'It holds at 40 N', 'It decreases'], 2, 'The vertical acceleration stays zero, so a larger upward rope component requires less upward force from the floor.'],
+      mistakes: {
+        0: 'The floor and upward rope share the job of balancing the 40 N weight: more upward rope pull means less push is needed from the floor.',
+        1: 'Normal force equals weight (40 N) only when no other vertical force acts. Here the rope lifts with +5 N.'
+      },
+      teaching: {
+        predict: 'Before running the component sweep, predict what happens to N = 40 − T_y if a steep 50 N pull gives T_y > 40 N.',
+        columns: ['Pull configuration', 'T_x (N)', 'T_y (N)', 'Normal N (N)', 'Contact kept?'],
+        rows: [
+          ['Tilted (12, 5) N', '12', '5', '35', 'Yes'],
+          ['Flat (13, 0) N', '13', '0', '40', 'Yes'],
+          ['Steep 50 N @ 60°', '25', '43.3', '0 (lifts off)', 'No (a_y > 0)']
+        ],
+        experiment: {
+          prompt: 'Compare tilted vs horizontal pulling and test the lift-off limit where T_y exceeds weight.',
+          inputs: [
+            {
+              id: 'tilted-vs-flat',
+              label: 'Flat 13 N vs tilted (12, 5) N pull (μ_k = 0.115)',
+              code: 'for tx, ty in [(13, 0), (12, 5)]:\n    n = max(0, 40 - ty)\n    fk = round(0.115 * n, 2)\n    print(tx, n, fk, round((tx - fk) / 4, 2))',
+              observed: '13 40 4.6 2.1\n12 35 4.03 1.99',
+              explanation: 'Flattening the rope raises forward pull to 13 N and raises N to 40 N (and friction to 4.6 N).'
+            },
+            {
+              id: 'lift-off-limit',
+              label: 'Steep 50 N at 60° breaks floor contact (N = 0)',
+              code: 'from math import cos, sin, radians\nt, ang = 50, radians(60)\ntx, ty = round(t * cos(ang), 2), round(t * sin(ang), 2)\nn = max(0, round(40 - ty, 2))\nprint(tx, ty, n, ty > 40)',
+              observed: '25.0 43.3 0 True',
+              explanation: 'Once T_y = 43.3 N exceeds 40 N weight, a resting floor cannot pull down (N = 0) and a_y becomes nonzero upward.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'Why must a single force never be placed into both axis equations with its full magnitude?',
+          answer: 'Its full magnitude F represents √(F_x² + F_y²); using F on both axes double-counts the vector and violates F_x = F cos θ, F_y = F sin θ.'
+        }
+      },
       bridge: 'force-components',
       source: ['Dourmashkin · Classical Mechanics, Chapter 8, worked free-body diagrams', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter8.pdf']
     },
@@ -77,6 +149,42 @@ export const forcesUnit = {
       math: ['Static: 0 ≤ |f_s| ≤ μ_sN', 'Sliding model: |f_k| = μ_kN'],
       worked: ['Predict the friction force for a 3 N push on the same resting crate.', 'Static friction is 3 N left. The 8 N is an upper limit; using it directly would incorrectly predict acceleration to the left.'],
       check: ['With the 8 N limit, you push with 7 N right while the crate is still at rest. What is the friction magnitude?', ['7 N', '8 N', '5 N'], 0, 'Static friction supplies the amount needed to prevent sliding, up to 8 N.'],
+      mistakes: {
+        1: '8 N is the upper threshold μ_s N, not the static friction for every push! If friction were 8 N against a 7 N push, the box would accelerate backward.',
+        2: '5 N is the kinetic friction μ_k N, which only applies once the contact actually slides.'
+      },
+      teaching: {
+        predict: 'Before running the push sweep on the 5 kg box (limit 25 N, sliding 15 N), predict whether a 20 N push yields 20 N or 25 N of friction.',
+        columns: ['Horizontal push (N)', 'Regime (limit 25 N)', 'Friction magnitude (N)', 'Acceleration (m/s²)'],
+        rows: [
+          ['7', 'Static (≤ 25 N)', '7', '0'],
+          ['20', 'Static (≤ 25 N)', '20', '0'],
+          ['30', 'Kinetic (> 25 N)', '15', '+3']
+        ],
+        experiment: {
+          prompt: 'Sweep push forces across the static limit and observe the drop from 25 N to 15 N upon slipping.',
+          inputs: [
+            {
+              id: 'sub-threshold-push',
+              label: 'Below limit (20 N <= 25 N): static matches push',
+              code: 'm, g, mu_s, mu_k = 5, 10, 0.50, 0.30\nlimit = mu_s * m * g\nfor push in [7, 20, 30]:\n    f = mu_k * m * g if push > limit else push\n    a = (push - f) / m if push > limit else 0.0\n    print(push, f, a)',
+              observed: '7 7 0.0\n20 20 0.0\n30 15.0 3.0',
+              explanation: 'For 7 N and 20 N the box stays stationary with f = push; at 30 N it slips and friction drops to 15 N.'
+            },
+            {
+              id: 'drop-at-slip',
+              label: 'Static-to-kinetic lurch at threshold',
+              code: 'limit, fk = 0.50 * 50, 0.30 * 50\nprint("just before slip:", limit, "just after slip:", fk)',
+              observed: 'just before slip: 25.0 just after slip: 15.0',
+              explanation: 'Once the threshold 25 N is exceeded, kinetic friction drops to 15 N, leaving a sudden 10 N+ net force.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When does a continuous rope have different tensions on the two sides of a pulley?',
+          answer: 'Whenever the pulley has non-negligible rotational inertia (so net torque is needed to spin it up) or axle friction, or when the rope itself has significant mass.'
+        }
+      },
       source: source('OpenStax · 5.1 Friction', '5-1-friction')
     },
     {
@@ -94,12 +202,51 @@ export const forcesUnit = {
       math: ['a_inward = v²/r', 'F_net,inward = mv²/r'],
       worked: ['Predict the net inward force if the same puck doubles its speed at the same radius.', 'The required inward net force quadruples, from 4 N to 16 N, because speed is squared.'],
       check: ['At the rightmost point of a circle, a puck is moving upward at steady speed. Where does its acceleration point?', ['Up', 'Right', 'Left'], 2, 'The centre is left of the puck at that instant. The tangent points up.'],
+      mistakes: {
+        0: 'Upward is the instantaneous tangent velocity direction; a force along v would speed the puck up rather than bend its circle.',
+        1: 'Rightward points outward away from the centre; no outward centrifugal force pushes on the puck in an inertial frame.'
+      },
+      teaching: {
+        predict: 'Before running the speed/radius scaling test, predict how doubling speed affects required tension vs halving the radius.',
+        columns: ['Scenario (m = 0.5 kg)', 'Speed v (m/s)', 'Radius r (m)', 'Inward a = v²/r (m/s²)', 'Required tension (N)'],
+        rows: [
+          ['Baseline', '4', '2.0', '8', '4'],
+          ['Double speed', '8', '2.0', '32 (4×)', '16 (4×)'],
+          ['Halve radius (v = 2 m/s)', '2', '0.5 -> 0.25', '8 -> 16 (2×)', '4 -> 8 (2×)']
+        ],
+        experiment: {
+          prompt: 'Compare doubling speed vs halving radius in F = mv²/r.',
+          inputs: [
+            {
+              id: 'double-speed',
+              label: 'Double speed at fixed r = 2 m (4× force)',
+              code: 'm, r = 0.5, 2\nfor v in [4, 8]:\n    print(v, v * v / r, m * v * v / r)',
+              observed: '4 8.0 4.0\n8 32.0 16.0',
+              explanation: 'Speed is squared in v²/r, so doubling speed quadruples inward acceleration and required string tension.'
+            },
+            {
+              id: 'halve-radius',
+              label: 'Halve radius at fixed v = 2 m/s (2× force)',
+              code: 'm, v = 0.5, 2\nfor r in [0.5, 0.25]:\n    print(r, v * v / r, m * v * v / r)',
+              observed: '0.5 8.0 4.0\n0.25 16.0 8.0',
+              explanation: 'Halving radius at steady speed doubles curvature and doubles the inward net force.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'Why must you never draw "centripetal force" as a separate extra arrow alongside tension or friction on a free-body diagram?',
+          answer: '"Centripetal" names the required net inward force (ma_r), not a physical interaction; real forces like string tension, friction, or gravity supply it.'
+        }
+      },
       source: source('OpenStax · 6.2 Centripetal acceleration', '6-2-centripetal-acceleration')
     }
   ],
   quiz: [
-    choice('physics-q-system', 'physics-system', 'A tow truck pulls a trailer forward. Which force is the third-law partner of the pull on the trailer?', ['The road’s friction on the trailer', 'The trailer’s backward pull on the tow truck', 'The trailer’s downward weight'], 1, 'Swap the objects that exert and receive the interaction.'),
-    choice('physics-q-friction', 'physics-contact', 'A resting box needs 5 N of static friction to stay put. Its limit is 9 N. What does the floor supply?', ['5 N', '9 N', '0 N'], 0, 'Only 5 N is needed and it is within the static limit.'),
-    choice('physics-q-circle', 'physics-circular', 'An object travels at 3 m/s around a circle of radius 1.5 m. What is its acceleration?', ['0 m/s²', '2 m/s² tangent', '6 m/s² inward'], 2, 'The radial acceleration magnitude is 3²/1.5 = 6 m/s².')
+    { ...choice('physics-q-system', 'physics-system', 'A tow truck pulls a trailer forward. Which force is the third-law partner of the pull on the trailer?', ['The road’s friction on the trailer', 'The trailer’s backward pull on the tow truck', 'The trailer’s downward weight'], 1, 'Swap the objects that exert and receive the interaction.'),
+      mistakes: { 0: 'Road friction involves the road and trailer, whereas the partner to truck-on-trailer must be trailer-on-truck.', 2: 'Weight is Earth pulling the trailer down, unrelated to the horizontal hitch interaction.' } },
+    { ...choice('physics-q-friction', 'physics-contact', 'A resting box needs 5 N of static friction to stay put. Its limit is 9 N. What does the floor supply?', ['5 N', '9 N', '0 N'], 0, 'Only 5 N is needed and it is within the static limit.'),
+      mistakes: { 1: '9 N is the maximum threshold μ_s N; static friction never pushes harder than needed to stop slipping.', 2: 'With 0 N friction, the 5 N external push would accelerate the box immediately.' } },
+    { ...choice('physics-q-circle', 'physics-circular', 'An object travels at 3 m/s around a circle of radius 1.5 m. What is its acceleration?', ['0 m/s²', '2 m/s² tangent', '6 m/s² inward'], 2, 'The radial acceleration magnitude is 3²/1.5 = 6 m/s².') ,
+      mistakes: { 0: 'Constant speed does not mean constant velocity: changing direction requires radial acceleration.', 1: 'Compute v²/r (9/1.5 = 6), not v/r, and note it points inward rather than tangent.' } }
   ]
 }

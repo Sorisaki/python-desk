@@ -150,8 +150,12 @@ export function chordTrace(start, end) {
   const rise = position(end) - position(start), run = end - start
   return { start, end, rise, run, rate: run === 0 ? null : rise / run }
 }
-export function secantTrace(h, side) {
+export function secantTrace(h, side, curveKind = 0) {
   const t = side ? 2 - h : 2 + h
+  if (curveKind === 1) {
+    const slope = (Math.abs(t - 2) + 4 - 4) / (t - 2)
+    return { t, slope, error: null }
+  }
   const slope = (position(t) - position(2)) / (t - 2)
   return { t, slope, error: slope - 4 }
 }
@@ -184,7 +188,15 @@ function chord(s) {
 }
 
 function secant(s) {
-  const r = secantTrace(s.h, s.side), p = [2, 4], q = [r.t, position(r.t)]
+  const curveKind = s.curve ?? 0, r = secantTrace(s.h, s.side, curveKind), p = [2, 4]
+  if (curveKind === 1) {
+    const yq = Math.abs(r.t - 2) + 4, vPath = path([[tx(0), sy(6)], [tx(2), sy(4)], [tx(4), sy(6)]], 'study-curve')
+    const body = axes() + vPath + slopeLine(2, 4, r.slope, 'study-rule') + dot(tx(p[0]), sy(p[1])) + dot(tx(r.t), sy(yq))
+    return { plot: svg(320, 230, 'Corner graph s = |t − 2| + 4 with secant through t = 2 and t = ' + number(r.t) + ' of slope ' + number(r.slope), body),
+      result: 'Corner s(t) = |t − 2| + 4 at t = ' + number(r.t) + ' s. Secant slope = ' + number(r.slope) + ' m/s (right secants stay +1 m/s and left secants stay −1 m/s for every width h, so no tangent line exists at t = 2).',
+      detail: '<p class="small">A corner breaks smoothness: left and right secants disagree for every h &gt; 0.</p>' }
+  }
+  const q = [r.t, position(r.t)]
   const body = axes() + curve() + slopeLine(2, 4, 4, 'study-tangent') + slopeLine(2, 4, r.slope, 'study-rule') + dot(tx(p[0]), sy(p[1])) + dot(tx(q[0]), sy(q[1]))
   return { plot: svg(320, 230, 'Secant through t = 2 and t = ' + number(r.t) + ' with slope ' + number(r.slope) + ', beside the tangent of slope 4', body),
     result: 'Second point at t = ' + number(r.t) + ' s. Secant slope = (' + number(q[1]) + ' − 4) ÷ (' + number(r.t) + ' − 2) = ' + number(r.slope) + ' m/s, which is ' + number(Math.abs(r.error)) + (r.error > 0 ? ' m/s above' : ' m/s below') + ' the limiting rate 4 m/s.' }
@@ -206,15 +218,28 @@ function tangentFigure(s) {
 
 // ---------- Calculus: Euler steps for growth at a rate equal to the amount --------------------
 export const eulerCounts = [1, 2, 4, 8, 16]
-export function eulerTrace(n) {
+export function eulerTrace(n, model = 0) {
+  const rate = model === 1 ? -3 : 1, exact = model === 1 ? Math.exp(-3) : Math.E
   const h = 1 / n, points = [[0, 1]]
-  for (let i = 1; i <= n; i++) { const [, y] = points.at(-1); points.push([i * h, y + h * y]) }
+  for (let i = 1; i <= n; i++) { const [, y] = points.at(-1); points.push([i * h, y + h * rate * y]) }
   const value = points.at(-1)[1]
-  return { h, points, value, error: value - Math.E }
+  return { h, points, value, exact, error: value - exact }
 }
 const ex = t => 46 + 250 * t, ey = y => 196 - 58 * y
 function eulerFigure(s) {
-  const n = eulerCounts[s.steps], r = eulerTrace(n)
+  const model = s.model ?? 0, n = eulerCounts[s.steps], r = eulerTrace(n, model)
+  if (model === 1) {
+    const dy = y => 196 - (y + 2.2) * 178 / 3.4
+    const frame = line(46, 18, 46, 196, 'study-axis') + line(46, dy(0), 306, dy(0), 'study-axis') +
+      [0, 0.25, 0.5, 0.75, 1].map(t => line(ex(t), dy(0), ex(t), dy(0) + 5, 'study-axis') + label(ex(t), 213, number(t))).join('') +
+      [-2, -1, 0, 1].map(y => line(41, dy(y), 46, dy(y), 'study-axis') + label(37, dy(y) + 4, number(y), 'end')).join('') +
+      label(306, 226, 'Time t', 'end') + label(8, 12, 'Amount y', 'start')
+    const exact = path(Array.from({ length: 41 }, (_, i) => [ex(i / 40), dy(Math.exp(-3 * i / 40))]), 'study-curve')
+    const steps = path(r.points.map(([t, y]) => [ex(t), dy(y)]), 'study-rule') + r.points.map(([t, y]) => dot(ex(t), dy(y), 'study-dot', 3)).join('')
+    return { plot: svg(320, 230, 'Exact decay y = e^(−3t) and ' + n + ' Euler steps reaching ' + number(r.value) + ' at t = 1', frame + exact + steps + dot(ex(1), dy(r.exact), 'study-new', 4)),
+      result: n + (n > 1 ? ' steps of h = ' + number(r.h) + ' reach ' : ' step of h = 1 reaches ') + number(Number(r.value.toFixed(4))) + ' at t = 1 (exact e⁻³ ≈ 0.0498). ' + (r.value < 0 ? 'This large step overshoots below zero!' : n === 2 ? 'The step oscillates through negative values before landing above exact.' : 'Smaller steps stay positive and track the decay.'),
+      detail: '<p class="small">Values along the path: ' + r.points.map(([t, y]) => 'y(' + number(t) + ') = ' + number(Number(y.toFixed(3)))).join(', ') + '.</p>' }
+  }
   const frame = line(46, 18, 46, 196, 'study-axis') + line(46, 196, 306, 196, 'study-axis') +
     [0, 0.25, 0.5, 0.75, 1].map(t => line(ex(t), 196, ex(t), 201, 'study-axis') + label(ex(t), 213, number(t))).join('') +
     [0, 1, 2, 3].map(y => line(41, ey(y), 46, ey(y), 'study-axis') + label(37, ey(y) + 4, y, 'end')).join('') +
@@ -356,6 +381,12 @@ function newtonFigure(s) {
     label(306, 226, 't', 'end') + label(8, 12, 'f(t) = t² − 2', 'start') + path(Array.from({ length: 41 }, (_, i) => [nx(i / 10), ny(rootF(i / 10))]), 'study-curve')
   const root = Math.SQRT2
   if (s.method === 0) {
+    if (s.start === 0) {
+      const marks = line(nx(0), ny(-2), nx(2.5), ny(-2), 'study-tangent') + dot(nx(0), ny(-2), 'study-new', 4)
+      return { plot: svg(320, 230, 'Newton’s method at t₀ = 0: horizontal tangent line at (0, −2) never reaches zero', frame + marks),
+        result: 'At t₀ = 0, the tangent slope is f′(0) = 0, so the tangent line stays flat at −2 and never crosses zero. Newton’s step divides by zero.',
+        detail: '<p class="small">Switch to bisection on [0, 2] or choose a nonzero starting guess such as t₀ = 2.</p>' }
+    }
     const guesses = newtonTrace(s.start, s.steps)
     let marks = ''
     guesses.slice(0, -1).forEach((t, i) => {
@@ -619,7 +650,8 @@ export const buildAdj = {
 }
 export const topoPresets = [
   ['Build tasks', buildAdj],
-  ['Add test → fetch', { ...buildAdj, test: [...buildAdj.test, 'fetch'] }]
+  ['Add test → fetch', { ...buildAdj, test: [...buildAdj.test, 'fetch'] }],
+  ['Empty graph (0 tasks)', {}]
 ]
 const buildAt = { fetch: [39, 77], compile: [142, 105], docs: [142, 174], test: [246, 37], package: [246, 108], release: [340, 160] }
 
@@ -646,10 +678,17 @@ export function kahnTrace(adj) {
 
 function topoFigure(s) {
   const [, adj] = topoPresets[s.preset]
+  const names = Object.keys(adj)
+  if (!names.length) {
+    return {
+      plot: svg(380, 212, 'Empty dependency graph with 0 tasks and no cycle.', label(190, 108, '0 tasks · vacuously acyclic', 'middle', 'study-tick')),
+      result: 'Empty graph: 0 tasks, queue empty, order []. Every task (0 of 0) was taken with no cycle.',
+      detail: '<p class="small">Zero vertices and zero dependencies: no cycle exists.</p>'
+    }
+  }
   const steps = kahnTrace(adj)
   const shown = Math.min(s.taken, steps.length - 1)
   const { taken, queue, indeg, order } = steps[shown]
-  const names = Object.keys(adj)
   const radius = 30
   const edges = []
   let body = ''
@@ -755,10 +794,22 @@ function bitwiseFigure(s) {
 
 export const mathFigures = {
   moves: { title: 'Add and scale two moves', prompt: 'Move a is fixed at (3, −2). Before changing b, predict the sum and the sign of the dot product. Find a nonzero b that makes the dot product zero.',
+    presets: [
+      { label: 'Default (3,−2) + (−1,4)', values: { bx: -1, by: 4, k: -2 } },
+      { label: 'Perpendicular (dot = 0)', values: { bx: 2, by: 3, k: 1 } },
+      { label: 'Opposite (cancel to 0)', values: { bx: -3, by: 2, k: 1 } },
+      { label: 'Zero vector b = (0,0)', values: { bx: 0, by: 0, k: -2 } }
+    ],
     controls: [group('Move b', [slider('bx', 'Horizontal', -4, 4, -1), slider('by', 'Vertical', -4, 4, 4)]), slider('k', 'Scale a by', -2, 2, -2)],
     draw: moves, key: 'Move b starts at the tip of a, so the sum arrow joins the origin to where the route ends. Both axes use the same scale.',
     places: { lesson: ['math-vector-arithmetic'], parts: ['add-and-scale'] } },
   grid: { title: 'Where the unit arrows go', prompt: 'A matrix moves the whole grid. Its first column is where e₁ = (1, 0) lands and its second column is where e₂ = (0, 1) lands. Predict where v lands, then reveal. Then change one column and find an input that is unaffected.',
+    presets: [
+      { label: 'Shear (default)', values: { preset: 0, x: 1, y: 2 } },
+      { label: 'Reflection (det = −1)', values: { preset: 2, x: 1, y: 2 } },
+      { label: 'Collapse onto x-axis (det = 0)', values: { preset: 3, x: 1, y: 2 } },
+      { label: 'Vertical input lost in collapse', values: { preset: 3, x: 0, y: 2 } }
+    ],
     controls: [choice('preset', 'Starting rule', gridPresets.map(([n]) => n)),
       group('Matrix rows', [slider('a', 'Row 1, column 1', -2, 2, 1), slider('b', 'Row 1, column 2', -2, 2, 1), slider('c', 'Row 2, column 1', -2, 2, 0), slider('d', 'Row 2, column 2', -2, 2, 1)]),
       group('Input v', [slider('x', 'x', -2, 2, 1), slider('y', 'y', -2, 2, 2)])],
@@ -766,90 +817,206 @@ export const mathFigures = {
     change: gridChange, draw: grid, key: 'Solid arrow: e₁ and its image. Dashed arrow: e₂ and its image. Heavy arrow: v. Both panels share one scale; only the patch −2 ≤ x, y ≤ 2 is drawn.',
     places: { lesson: ['math-matrix-rows'], parts: ['row-column-views'] } },
   chord: { title: 'Read an average rate from a chord', prompt: 'The cart follows s = t². Pick two readings. Predict the rise, the run and their ratio before moving the second reading. Compare two intervals of the same length.',
+    presets: [
+      { label: '1 s to 3 s (4 m/s)', values: { start: 1, end: 3 } },
+      { label: 'Reverse 3 s to 1 s', values: { start: 3, end: 1 } },
+      { label: 'Zero duration (undefined)', values: { start: 2, end: 2 } }
+    ],
     controls: [slider('start', 'First reading (s)', 0, 4, 1, 0.5), slider('end', 'Second reading (s)', 0, 4, 3, 0.5)],
     draw: chord, key: 'The curve is the position rule. The straight chord joins the two readings; its steepness is the average velocity. Dotted legs show the run and rise.',
     places: { lesson: ['math-average-rate'], parts: ['average-velocity'] } },
   secant: { title: 'Shrink a secant towards the tangent', prompt: 'Both lines pass through (2, 4). The dashed line has slope 4, the limiting rate. Predict how far the secant slope sits from 4 for each width, and from which side.',
-    controls: [slider('h', 'Width h (s)', 0.125, 2, 1, 0.125), choice('side', 'Second point', ['Right of 2 (2 + h)', 'Left of 2 (2 − h)'])],
+    presets: [
+      { label: 'Smooth right (h = 1)', values: { curve: 0, side: 0, h: 1 } },
+      { label: 'Smooth left (h = 0.5)', values: { curve: 0, side: 1, h: 0.5 } },
+      { label: 'Corner kink right (+1)', values: { curve: 1, side: 0, h: 0.5 } },
+      { label: 'Corner kink left (−1)', values: { curve: 1, side: 1, h: 0.5 } }
+    ],
+    controls: [slider('h', 'Width h (s)', 0.125, 2, 1, 0.125), choice('side', 'Second point', ['Right of 2 (2 + h)', 'Left of 2 (2 − h)']), choice('curve', 'Curve', ['Smooth s(t) = t²', 'Corner s(t) = |t − 2| + 4'], 0)],
     draw: secant, key: 'Solid line: the secant through both dots. Dashed line: slope 4 at t = 2. On the right the secant is steeper by h; on the left it is shallower by h.',
     places: { lesson: ['math-secant-refinement'], parts: ['secant-and-tangent'] } },
   logic: { title: 'Compare two expressions as regions', prompt: 'Each circle holds the cases where its proposition is true. Predict whether the shaded regions will match, then choose a tempting mistake and find the rows where it fails.',
+    presets: [
+      { label: 'De Morgan 1 (equivalent)', values: { left: 2, right: 3 } },
+      { label: 'Tempting mistake (2 rows differ)', values: { left: 2, right: 5 } },
+      { label: 'Vacuous truth (if p then q)', values: { left: 6, right: 0 } }
+    ],
     controls: [choice('left', 'Left expression', expressions.map(([n]) => n), 2), choice('right', 'Right expression', expressions.map(([n]) => n), 3)],
     draw: logic, key: 'Shading marks every case where the expression is true. Each of the four regions is one row of the truth table; rows marked ≠ disagree.',
     places: { lesson: ['math-logic-truth-tables'], parts: ['equivalence'] } },
   window: { title: 'Watch the search window keep its invariant', prompt: 'Before advancing, predict lo and hi after the next pass. Try a target that is in the list, one between items, and one larger than every item.',
+    presets: [
+      { label: 'Target 21 (found at 4)', values: { target: 21, pass: 3 } },
+      { label: 'Target 10 (between items)', values: { target: 10, pass: 3 } },
+      { label: 'Target 45 (past end)', values: { target: 45, pass: 3 } }
+    ],
     controls: [slider('target', 'Target', 0, 45, 21), slider('pass', 'Passes completed', 0, 3, 0)],
     draw: search, key: 'Filled cells before lo are known to be smaller than the target. Dashed cells from hi onward are known to be at least the target. Open cells are undecided; the outlined cell is the next probe.',
     places: { lesson: ['math-loop-invariant'], parts: ['search-window'] } },
   parity: { title: 'Run the parity machine one symbol at a time', prompt: 'Predict the state after each symbol before advancing. Which inputs end in the accepting state?',
+    presets: [
+      { label: '1011 (odd · rejected)', values: { input: 0, read: 4 } },
+      { label: '0110 (even · accepted)', values: { input: 1, read: 4 } },
+      { label: '0000 (stays even)', values: { input: 3, read: 4 } }
+    ],
     controls: [choice('input', 'Input', parityInputs), slider('read', 'Symbols read', 0, 4, 0)],
     draw: machine, key: 'The highlighted circle is the current state. The double circle marks the accepting state. The last transition used is drawn heavier.',
     places: { lesson: ['math-state-machine'], parts: ['run-the-machine'] } },
   area: { title: 'Watch the unit square change area', prompt: 'The dashed square has area 1. Predict ad − bc before changing a slider, then find a matrix with no zero entries that flattens the square, and one that turns it over.',
+    presets: [
+      { label: 'Stretch-shear (det = 2)', values: { a: 2, b: 1, c: 0, d: 1 } },
+      { label: 'Reflection (det < 0)', values: { a: 1, b: 0, c: 0, d: -1 } },
+      { label: 'No zeros yet det = 0', values: { a: 1, b: 2, c: 1, d: 2 } },
+      { label: 'Zero column (det = 0)', values: { a: 2, b: 0, c: 1, d: 0 } }
+    ],
     controls: [group('Matrix rows', [slider('a', 'Row 1, column 1', -2, 2, 2), slider('b', 'Row 1, column 2', -2, 2, 1), slider('c', 'Row 2, column 1', -2, 2, 0), slider('d', 'Row 2, column 2', -2, 2, 1)])],
     draw: area, key: 'Dashed outline: the unit square. Shaded: its image. Solid arrow: column 1. Dashed arrow: column 2. Both axes use the same scale.',
     places: { lesson: ['math-determinant-area'], parts: ['square-to-parallelogram'] } },
   undo: { title: 'Send an input out and bring it back', prompt: 'Predict where v lands and what the inverse matrix will be. Then choose the collapsing rule and find a second input with the same output.',
+    presets: [
+      { label: 'Shear (invertible)', values: { preset: 0, x: 1, y: 1 } },
+      { label: 'Reflection (self-inverse)', values: { preset: 3, x: 1, y: 2 } },
+      { label: 'Singular det = 0 (no inverse)', values: { preset: 4, x: 1, y: 1 } }
+    ],
     controls: [choice('preset', 'Rule A', undoPresets.map(([n]) => n)), group('Input v', [slider('x', 'x', -2, 2, 1), slider('y', 'y', -2, 2, 1)])],
     draw: undoFigure, key: 'Solid arrow: input v. Heavy arrow: output Av. Dotted arrow: the inverse carrying Av back to v. For the collapsing rule a dashed arrow shows another input with the same output.',
     places: { lesson: ['math-inverse-undo'], parts: ['undo-simple-rules'] } },
   tangent: { title: 'Predict along the tangent line', prompt: 'Choose a starting time and a step. Predict the tangent-line value and the gap to the curve before moving the step. Does the gap depend on the starting time?',
+    presets: [
+      { label: 'Forward h = 0.5', values: { t0: 2, h: 0.5 } },
+      { label: 'Backward h = −0.5', values: { t0: 2, h: -0.5 } },
+      { label: 'Large step h = 1 (gap = 1)', values: { t0: 2, h: 1 } }
+    ],
     controls: [slider('t0', 'Starting time (s)', 1, 3, 2, 0.5), slider('h', 'Step h (s)', -1, 1, 0.5, 0.25)],
     draw: tangentFigure, key: 'Solid curve: s = t². Dashed line: the tangent at the starting time. Dotted segment: the gap between the prediction (small dot) and the model.',
     places: { lesson: ['math-tangent-line'], parts: ['tangent-prediction'] } },
   euler: { title: 'Follow Euler’s steps under the curve', prompt: 'Predict whether the steps end above or below the curve, and roughly how much the error shrinks when you double the number of steps.',
-    controls: [choice('steps', 'Number of steps', eulerCounts.map(n => n + (n === 1 ? ' step' : ' steps')), 1)],
-    draw: eulerFigure, key: 'Solid curve: the exact amount. Straight segments: Euler steps, each using the slope at its left end. The highlighted dot marks e at t = 1.',
+    presets: [
+      { label: 'Growth (4 steps)', values: { model: 0, steps: 2 } },
+      { label: 'Decay overshoot (1 step)', values: { model: 1, steps: 0 } },
+      { label: 'Decay oscillation (2 steps)', values: { model: 1, steps: 1 } },
+      { label: 'Decay settled (16 steps)', values: { model: 1, steps: 4 } }
+    ],
+    controls: [choice('steps', 'Number of steps', eulerCounts.map(n => n + (n === 1 ? ' step' : ' steps')), 1), choice('model', 'Model', ['Growth y′ = y', 'Fast decay y′ = −3y'], 0)],
+    draw: eulerFigure, key: 'Solid curve: the exact amount. Straight segments: Euler steps, each using the slope at its left end. The highlighted dot marks the exact value at t = 1.',
     places: { lesson: ['math-euler-steps'], parts: ['euler-by-hand'] } },
   eigen: { title: 'Find the arrows a matrix only stretches', prompt: 'Pick a rule and an input. Predict whether Av stays on the line through v before looking, then hunt for every input that does. Which rule has no such input at all?',
+    presets: [
+      { label: 'Stretch λ = 3 along (1,1)', values: { preset: 0, x: 1, y: 1 } },
+      { label: 'Quarter turn (no real λ)', values: { preset: 3, x: 1, y: 0 } },
+      { label: 'Shear (only 1 line)', values: { preset: 2, x: 1, y: 0 } },
+      { label: 'Singular λ = 0 along (2,−1)', values: { preset: 4, x: 2, y: -1 } }
+    ],
     controls: [choice('preset', 'Rule A', eigenPresets.map(([n]) => n)), group('Input v', [slider('x', 'x', -2, 2, 1), slider('y', 'y', -2, 2, 0)])],
     draw: eigenFigure, key: 'Thin arrow: input v. Heavy arrow: output Av. Dotted lines: the directions A keeps, one for each real eigenvalue. Both axes use the same scale.',
     places: { lesson: ['math-eigen-directions'], parts: ['stretch-not-turn'] } },
   fit: { title: 'Find the line that misses the readings least', prompt: 'Start from the flat line. Predict which way to tilt it, then move c and m to make the sum of squared residuals as small as you can. What do the residuals add to when you get there?',
+    presets: [
+      { label: 'Flat line (sum r = 0, not best)', values: { set: 0, c: 2, m: 0 } },
+      { label: 'Best least-squares line', values: { set: 0, c: 0.5, m: 1.5 } },
+      { label: 'Second dataset best line', values: { set: 1, c: 0.5, m: 1.75 } }
+    ],
     controls: [choice('set', 'Readings', fitSets.map(([n]) => n)), slider('c', 'Intercept c', -1, 2, 2, 0.25), slider('m', 'Slope m', -1, 3, 0, 0.25)],
     draw: fitFigure, key: 'Dots: the readings. Solid line: y = c + mx. Dotted segments: the residuals, each reading’s distance above or below the line.',
     places: { lesson: ['math-least-squares'], parts: ['no-exact-solution'] } },
   accumulate: { title: 'Watch a running total grow at the rate', prompt: 'Predict the running total and whether it is rising or falling before moving t. For v(t) = 3 − t, where does the total stop rising?',
+    presets: [
+      { label: 'v(t) = 2t at t = 2', values: { preset: 0, t: 2 } },
+      { label: 'Peak where v(3) = 0', values: { preset: 1, t: 3 } },
+      { label: 'Negative rate drops A(4)', values: { preset: 1, t: 4 } }
+    ],
     controls: [choice('preset', 'Rate', accumulationPresets.map(([n]) => n)), slider('t', 'Time t (s)', 0, 4, 2, 0.25)],
     draw: accumulateFigure, key: 'Upper graph: the rate, with the area so far shaded. Lower graph: the running total of that area. The dashed segment touching the lower graph has slope equal to the rate at t.',
     places: { lesson: ['math-accumulation-rate'], parts: ['running-total'] } },
   newton: { title: 'Halve a bracket or follow tangent lines', prompt: 'Choose a method and a start. Predict the next guess or bracket before adding a step. How many steps does each method need to look settled at this scale?',
-    controls: [choice('method', 'Method', ['Newton from the start', 'Bisection on [0, start]']), slider('start', 'Start t₀', 0.5, 4, 4, 0.5), slider('steps', 'Steps', 0, 5, 1)],
+    presets: [
+      { label: 'Newton from t₀ = 4', values: { method: 0, start: 4, steps: 2 } },
+      { label: 'Zero-slope trap (t₀ = 0)', values: { method: 0, start: 0, steps: 1 } },
+      { label: 'Bisection non-bracket [0, 1]', values: { method: 1, start: 1, steps: 3 } },
+      { label: 'Bisection bracket [0, 2]', values: { method: 1, start: 2, steps: 5 } }
+    ],
+    controls: [choice('method', 'Method', ['Newton from the start', 'Bisection on [0, start]']), slider('start', 'Start t₀', 0, 4, 4, 0.5), slider('steps', 'Steps', 0, 5, 1)],
     draw: newtonFigure, key: 'Solid curve: f(t) = t² − 2, which crosses zero at √2. Newton: dashed tangent lines lead from each guess to the next. Bisection: the heavy segment is the bracket that still contains the root.',
     places: { lesson: ['math-newton-roots'], parts: ['tangent-step'] } },
   tree: { title: 'Count the leaves of a choice tree', prompt: 'Predict the number of leaves before changing a stage. What happens to the count when one stage has a single choice?',
+    presets: [
+      { label: '2 × 3 × 2 = 12', values: { first: 2, second: 3, third: 2 } },
+      { label: '1 × 1 × 1 = 1 (product < sum)', values: { first: 1, second: 1, third: 1 } },
+      { label: '3 × 3 × 3 = 27', values: { first: 3, second: 3, third: 3 } }
+    ],
     controls: [slider('first', 'Choices at stage 1', 1, 3, 2), slider('second', 'Choices at stage 2', 1, 3, 3), slider('third', 'Choices at stage 3', 1, 3, 2)],
     draw: treeFigure, key: 'Each level is one stage. Every node splits into the same number of branches, so the leaves (highlighted) number the product of the stage sizes.',
     places: { lesson: ['math-product-rule'], parts: ['stages-and-choices'] } },
   odds: { title: 'Grow a square one odd layer at a time', prompt: 'Predict how many dots the next L-shaped layer adds, and the total, before moving the slider.',
+    presets: [
+      { label: 'Base case n = 1', values: { n: 1 } },
+      { label: 'n = 4 (16 dots)', values: { n: 4 } },
+      { label: 'n = 8 (64 dots)', values: { n: 8 } }
+    ],
     controls: [slider('n', 'Layers n', 1, 8, 4)],
     draw: oddsFigure, key: 'Each L-shaped layer is the next odd number of dots. The highlighted layer is the newest; together the layers fill an n by n square.',
     places: { lesson: ['math-induction'], parts: ['odd-squares'] } },
   pascal: { title: 'Build Pascal’s triangle from two parents', prompt: 'Predict C(n, k) from the two entries above it before moving a slider. Which entries have only one parent?',
+    presets: [
+      { label: 'C(5, 2) = 10', values: { n: 5, k: 2 } },
+      { label: 'Empty set C(5, 0) = 1', values: { n: 5, k: 0 } },
+      { label: 'Clamped k > n (k = 8, n = 3)', values: { n: 3, k: 8 } }
+    ],
     controls: [slider('n', 'Row n', 1, 8, 5), slider('k', 'Entry k', 0, 8, 2)],
     draw: pascalFigure, key: 'Row n lists C(n, 0) to C(n, n). The outlined entry is C(n, k); the shaded entries above it are the two counts Pascal’s rule adds.',
     places: { lesson: ['math-combinations'], parts: ['pascals-rule'] } },
   clock: { title: 'Step around a clock of remainders', prompt: 'Start at 0 and keep adding the step modulo m. Predict how many positions you visit before returning to 0. Which steps reach every position on a 12-hour clock?',
+    presets: [
+      { label: 'Non-coprime: step 8 mod 12 (gcd 4)', values: { m: 12, step: 8 } },
+      { label: 'Coprime: step 5 mod 12 (gcd 1)', values: { m: 12, step: 5 } },
+      { label: 'Zero step mod 12 (stuck at 0)', values: { m: 12, step: 12 } }
+    ],
     controls: [slider('m', 'Modulus m', 2, 12, 12), slider('step', 'Step', 1, 12, 8)],
     draw: clockFigure, key: 'Positions 0 to m − 1 sit around the circle. Filled dots are visited; the line joins them in order and returns to 0.',
     places: { lesson: ['math-modular'], parts: ['pigeonhole'] } },
   recurrence: { title: 'Grow three recurrences side by side', prompt: 'Choose a recurrence and predict the next bar before raising n. Which one would you want counting the work of your program?',
+    presets: [
+      { label: 'Exponential 2ⁿ − 1', values: { preset: 0, n: 8 } },
+      { label: 'Quadratic n(n − 1)/2', values: { preset: 1, n: 8 } },
+      { label: 'Logarithmic halving probes', values: { preset: 2, n: 10 } }
+    ],
     controls: [choice('preset', 'Recurrence', recurrencePresets.map(([name]) => name)), slider('n', 'Terms n', 1, 10, 6)],
     draw: recurrenceFigure, key: 'Bar n is the nth term. The newest bar has a heavy outline. Bars share one vertical scale, set by the largest term shown.',
     places: { lesson: ['math-recurrence'], parts: ['compare-recurrences'] } },
   bfs: { title: 'Search a graph breadth first', prompt: 'Choose a start. Before each step, predict which vertex leaves the queue next and which neighbours get a distance. Which vertices are never reached?',
+    presets: [
+      { label: 'From A (F, G unreachable)', values: { start: 0, taken: 7 } },
+      { label: 'From F (only F, G reached)', values: { start: 5, taken: 3 } },
+      { label: 'From D (central hub)', values: { start: 3, taken: 5 } }
+    ],
     controls: [choice('start', 'Start vertex', Object.keys(graphAdj)), slider('taken', 'Vertices taken from the queue', 0, 7, 0)],
     draw: bfsFigure, key: 'Shaded circles have been taken from the queue. Heavy outlines are waiting in the queue. Plain circles are not yet seen. d is the fewest edges from the start.',
     places: { lesson: ['math-graphs'], parts: ['adjacency-list'] } },
   topo: { title: 'Take build tasks from the queue', prompt: 'Before moving the slider, predict which task leaves the front of the queue and which in-degrees fall to zero. Then add test → fetch and predict which tasks can start.',
+    presets: [
+      { label: 'Acyclic build (6 tasks)', values: { preset: 0, taken: 6 } },
+      { label: 'Cycle test → fetch (stalled)', values: { preset: 1, taken: 6 } },
+      { label: 'Empty graph (0 tasks)', values: { preset: 2, taken: 0 } }
+    ],
     controls: [choice('preset', 'Dependencies', topoPresets.map(([name]) => name)), slider('taken', 'Tasks taken from the queue', 0, 6, 0)],
     draw: topoFigure, key: 'Shaded circles with thin outlines have been taken. Heavy outlines mark tasks in the queue. Plain circles are still waiting for prerequisites. Each arrow points from a prerequisite to the task that needs it. “in” is the number of prerequisites a task is still waiting for, its remaining in-degree.',
     places: { lesson: ['math-topological-order'], parts: ['kahn'] } },
   bits: { title: 'Wrap around a circle of bit patterns', prompt: 'Pick a width, store a number and add to it. Before moving the add slider, predict the pattern you land on and whether the unsigned or the signed reading goes wrong.',
+    presets: [
+      { label: 'Signed break (3 + 2 in 3 bits)', values: { width: 3, x: 3, add: 2 } },
+      { label: 'Unsigned wrap (3 + 5 in 3 bits)', values: { width: 3, x: 3, add: 5 } },
+      { label: 'Overflow fit (9 in 2 bits)', values: { width: 2, x: 9, add: 0 } }
+    ],
     controls: [slider('width', 'Bits', 2, 4, 3), slider('x', 'Number to store', -8, 15, 3), slider('add', 'Add', 0, 15, 2)],
     draw: bitsFigure, key: 'Each dot is one bit pattern, written outside the circle, with its two’s complement value inside. Adding moves clockwise. The thin line is where unsigned values wrap (from the largest to 0); the heavy line is where signed values wrap (from the largest positive to the most negative).',
     places: { lesson: ['math-binary-representation'], parts: ['overflow'] } },
   bitwise: { title: 'Combine two numbers bit by bit', prompt: 'Choose an operator and set b. Before looking at the result row, predict each result bit from the two bits above it, column by column.',
+    presets: [
+      { label: 'AND mask (12 & 10)', values: { op: 0, a: 12, b: 10 } },
+      { label: 'Left shift drops top bit (12 << 1)', values: { op: 4, a: 12, b: 1 } },
+      { label: 'Right shift floor (13 >> 2)', values: { op: 5, a: 13, b: 2 } },
+      { label: 'Clear mask (12 & ~10)', values: { op: 3, a: 12, b: 10 } }
+    ],
     controls: [choice('op', 'Operator', bitwiseOps.map(([name, symbol]) => name + ' (' + symbol.replace(' ', '') + ')')), slider('a', 'a', 0, 15, 12), slider('b', 'b, or the shift amount', 0, 15, 10)],
     draw: bitwiseFigure, key: 'Each row is a four-bit number with place values 8, 4, 2 and 1. Filled cells hold 1. The operator works on each column on its own, except a shift, which moves every bit sideways. Outlined result cells differ from a.',
     places: { lesson: ['math-bitwise'], parts: ['bit-truth-tables'] } }
@@ -895,6 +1062,12 @@ function spreadFigure(s) {
     detail: '<p class="small">Sorted runs. Old: ' + t.old.sorted.join(', ') + '. New: ' + t.new.sorted.join(', ') + '.</p>' }
 }
 mathFigures.spread = { title: 'Summarise two sets of timings', prompt: 'Add runs one at a time and make the old version’s fifth run slower. Before each change, predict which of the median, the mean and the IQR will move. How do the medians and IQRs settle as runs are added?',
+  presets: [
+    { label: 'Skewed 30 ms outlier (9 runs)', values: { k: 9, slow: 30 } },
+    { label: 'Extreme 40 ms spike (median holds)', values: { k: 9, slow: 40 } },
+    { label: 'Clean symmetric (fifth = 12 ms)', values: { k: 9, slow: 12 } },
+    { label: 'Single run trap (k = 1)', values: { k: 1, slow: 30 } }
+  ],
   controls: [slider('k', 'Runs of each version', 1, 9, 9), slider('slow', 'Old version’s fifth run (ms)', 12, 40, 30, 2)],
   draw: spreadFigure, key: 'Each dot is one run, stacked where runs tie. The shaded box spans Q1 to Q3, the vertical line is the median and the small triangle marks the mean. An outlined dot is flagged by the 1.5 × IQR rule.',
   places: { lesson: ['math-measurement-spread'], parts: ['middle-of-sorted'] } }
@@ -988,14 +1161,30 @@ function bezoutFigure(s) {
 
 Object.assign(mathFigures, {
   divisors: { title: 'Draw every rectangle of area n', prompt: 'Each divisor pair d × n/d is a rectangle with whole-number sides and area n. Before moving the slider, predict how many rectangles 36, 37 and 48 have, and which numbers have one that is a square.',
+    presets: [
+      { label: 'Square 36 (9 divisors)', values: { n: 36 } },
+      { label: 'Prime 37 (only 1 × 37)', values: { n: 37 } },
+      { label: 'Unit 1 (1 divisor)', values: { n: 1 } },
+      { label: 'Composite 60 (12 divisors)', values: { n: 60 } }
+    ],
     controls: [slider('n', 'n', 1, 60, 36)],
     draw: divisorsFigure, key: 'Each bar is a rectangle d units tall and n/d units wide, drawn to one scale, with d at most √n. An outlined bar is a square.',
     places: { lesson: ['nt-divisibility'], parts: ['divisor-pairs'] } },
   squares: { title: 'Cut squares off a rectangle', prompt: 'Cut the largest possible square off the rectangle, again and again. Before changing the sides, predict the side of the last, smallest square. Try 21 × 13, then 34 × 21.',
+    presets: [
+      { label: '21 × 8 (gcd 1)', values: { a: 21, b: 8 } },
+      { label: 'Fibonacci 34 × 21 (7 steps)', values: { a: 34, b: 21 } },
+      { label: 'Square 12 × 12 (1 step)', values: { a: 12, b: 12 } }
+    ],
     controls: [slider('a', 'Width a', 1, 34, 21), slider('b', 'Height b', 1, 34, 8)],
     draw: squaresFigure, key: 'Squares are shaded in runs: each run of equal squares is one division in Euclid’s algorithm. The outlined squares have side gcd(a, b).',
     places: { lesson: ['nt-gcd-euclid'], parts: ['worst-case'] } },
   bezout: { title: 'Fill the extended Euclid table', prompt: 'Show one row at a time. Before each new row, predict q and the new r, s and t, and check that the last column still equals r.',
+    presets: [
+      { label: '252 & 105 (full table)', values: { preset: 0, shown: 5 } },
+      { label: 'Coprime 17 & 5 (gcd 1)', values: { preset: 3, shown: 6 } },
+      { label: 'Fibonacci 89 & 55', values: { preset: 4, shown: 11 } }
+    ],
     controls: [choice('preset', 'Pair', bezoutPresets.map(([a, b]) => a + ' and ' + b)), slider('shown', 'Rows shown', 2, 11, 3)],
     draw: bezoutFigure, key: 'Each row holds r with coefficients s and t. The last column works out a·s + b·t, which always equals r. The outlined row is the newest.',
     places: { lesson: ['nt-bezout'], parts: ['track-coefficients'] } }
@@ -1028,6 +1217,11 @@ function rootTwoFigure(s) {
     detail: '<p class="small">' + t.p + '/' + t.q + ' = ' + ratio + ', while √2 = 1.41421 to five places. Every bar has a height: no q from 1 to 30 gives p² = 2q², and the proof rules out every q.</p>' }
 }
 mathFigures.rootTwo = { title: 'Look for a fraction equal to √2', prompt: 'For each denominator q, take the whole number p closest to √2 × q, and measure the miss p² − 2q². Before moving the slider, predict whether any bar reaches zero height, and which q give a miss of only 1.',
+  presets: [
+    { label: 'Near miss 17/12 (+1)', values: { q: 12 } },
+    { label: 'Near miss 41/29 (−1)', values: { q: 29 } },
+    { label: 'Wide miss q = 10', values: { q: 10 } }
+  ],
   controls: [slider('q', 'Denominator q', 1, 30, 12)],
   draw: rootTwoFigure, key: 'One bar for each q from 1 to 30. Its height is p² − 2q² for the closest p, drawn above the line when p/q is too big and below when it is too small. The highlighted bar is the chosen q, with its value. A bar of height 0, on the heavy line, would be a fraction equal to √2.',
   places: { lesson: ['math-proof-contradiction'], parts: ['root-two'] } }
@@ -1101,10 +1295,20 @@ function factorTreeFigure(s) {
 
 Object.assign(mathFigures, {
   sieve: { title: 'Sieve the numbers up to 100', prompt: 'Cross out the multiples of each prime in turn. Before each step, predict the first number it crosses out and how many numbers it removes. Why does the sieve stop after 7?',
+    presets: [
+      { label: 'Start (1 is not prime)', values: { steps: 0 } },
+      { label: 'After p = 2 (from 4)', values: { steps: 1 } },
+      { label: 'Done at p = 7 (25 primes)', values: { steps: 4 } }
+    ],
     controls: [slider('steps', 'Primes used', 0, 4, 0)],
     draw: sieveFigure, key: 'Shaded cells are still unmarked. Dashed cells were crossed out in the latest step, faint cells in an earlier one. The outlined cell is the prime whose multiples were just crossed out.',
     places: { lesson: ['nt-primes'], parts: ['sieve'] } },
   factorTree: { title: 'Split 360 any way you like', prompt: 'Choose how to split 360 first. Before moving the slider, predict the primes at the bottom of the tree. Does the first split change them?',
+    presets: [
+      { label: 'Split 2 × 180', values: { first: 1 } },
+      { label: 'Split 15 × 24', values: { first: 10 } },
+      { label: 'Split 18 × 20', values: { first: 11 } }
+    ],
     controls: [slider('first', 'First split', 1, 11, 7)],
     draw: factorTreeFigure, key: 'Each box splits into two factors whose product it is. Boxes with a heavy outline are primes, which cannot split further.',
     places: { lesson: ['nt-factorization'], parts: ['unique-factorisation'] } }

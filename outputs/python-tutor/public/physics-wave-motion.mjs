@@ -52,6 +52,41 @@ export const waveMotionUnit = {
         [{ label: 'Cart displacement', points: springPoints }]), dots: [[0, 4], [1, 0], [2, -4], [3, 0], [4, 4]] },
       worked: ['If a sensor records three peaks at 0, 5 and 10 s, what is the frequency?', 'There are two time gaps. The period is 5 s and the frequency is 1/5 = 0.20 Hz.'],
       check: ['A sinusoidal marker crosses equilibrium going right at 1 s and going left at 3 s. When is the next rightward crossing?', ['3 s', '4 s', '5 s'], 2, 'Opposite-direction crossings are half a cycle apart. Add one 4 s period to 1 s.'],
+      mistakes: {
+        0: 'At 3 s the marker passes equilibrium moving left, opposite its motion at 1 s, so that is only half a cycle.',
+        1: 'Half a cycle took 3 − 1 = 2 s, so one complete cycle takes 4 s, placing the next rightward crossing at 1 + 4 = 5 s.'
+      },
+      teaching: {
+        predict: 'If a trace shows four peaks at 100, 300, 500, and 700 ms, predict how many full periods fit between the first and fourth peak.',
+        columns: ['Peak timestamps (ms)', 'Peak count', 'Complete intervals', 'Period T (s)', 'Frequency f (Hz)'],
+        rows: [
+          ['0, 5000, 10000', '3', '2', '5.0', '0.20'],
+          ['100, 300, 500, 700', '4', '3', '0.20', '5.0']
+        ],
+        experiment: {
+          prompt: 'Verify interval counting (n − 1 gaps for n peaks) and see why timing 20 cycles shrinks stopwatch error.',
+          inputs: [
+            {
+              id: 'count-intervals-not-peaks',
+              label: 'Four peaks span three intervals, not four',
+              code: 'peaks_ms = [100, 300, 500, 700]\nintervals = len(peaks_ms) - 1\nT_s = round((peaks_ms[-1] - peaks_ms[0]) / 1000 / intervals, 3)\nprint(intervals, T_s, round(1 / T_s, 2))',
+              observed: '3 0.2 5.0',
+              explanation: 'Dividing 600 ms by 4 peaks instead of 3 intervals would wrongly give 150 ms instead of 200 ms.'
+            },
+            {
+              id: 'reaction-error-spread',
+              label: 'Timing 20 swings cuts 0.4 s watch error by 20×',
+              code: 'for n in [1, 20]:\n    print(n, round(0.4 / n, 3))',
+              observed: '1 0.4\n20 0.02',
+              explanation: 'Spreading a fixed start/stop reaction uncertainty across 20 cycles reduces period uncertainty twentyfold.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When does a pendulum stop keeping the same period across large vs small angles?',
+          answer: 'At large swing angles sin θ is no longer proportional to θ, so restoring torque grows slower than displacement and the period increases.'
+        }
+      },
       margin: { title: 'A repeatable swing as a clock', text: 'Huygens’s 1673 Horologium Oscillatorium begins with a pendulum clock and considers how its timing depends on the motion. A clock needs a repeatable period. An ordinary circular pendulum has an approximately repeatable period only at small swings, which is why its motion has to be specified.', source: ['Huygens · Horologium Oscillatorium, 1673, Library of Congress', 'https://www.loc.gov/item/83461961/'] },
       source: openStaxPhysics('16.2 Period and frequency', '16-2-period-and-frequency-in-oscillations')
     },
@@ -70,6 +105,42 @@ export const waveMotionUnit = {
       math: ['F = −kx and a = −(k/m)x', 'T = 2π√(m/k)', 'With no energy loss: ½kx² + ½mv² stays constant'],
       worked: ['A 2 kg cart is attached to a 50 N/m spring. Predict its acceleration at x = +0.10 m.', 'The force is −5 N and the acceleration is −2.5 m/s². At x = −0.10 m its acceleration is +2.5 m/s².'],
       check: ['Where is the speed greatest for the freely oscillating ideal cart?', ['At a turning point', 'At equilibrium', 'Halfway between equilibrium and the turning point'], 1, 'At equilibrium the spring has its minimum stored energy. All of this model’s mechanical energy is kinetic there.'],
+      mistakes: {
+        0: 'At a turning point velocity momentarily reaches zero before reversing, while restoring force and acceleration are largest.',
+        2: 'At half-amplitude the spring still stores one quarter of the total energy (½k(A/2)²), leaving less kinetic energy than at equilibrium.'
+      },
+      teaching: {
+        predict: 'Before running the SHM scaling test, predict how doubling release amplitude changes T, total energy, and top speed.',
+        columns: ['Position in cycle', 'Displacement x', 'Spring force F = −kx', 'Speed v'],
+        rows: [
+          ['Right turning point', '+A', '−kA (left)', '0'],
+          ['Equilibrium (moving left)', '0', '0', 'v_max (left)'],
+          ['Left turning point', '−A', '+kA (right)', '0']
+        ],
+        experiment: {
+          prompt: 'Verify amplitude independence of period T and mass scaling T = 2π√(m/k).',
+          inputs: [
+            {
+              id: 'amplitude-independence',
+              label: 'Double amplitude (4 cm -> 8 cm): T fixed, v_max doubles, E × 4',
+              code: 'from math import pi, sqrt\nm, k = 0.5, 50\nT = round(2 * pi * sqrt(m / k), 3)\nfor amp in [0.04, 0.08]:\n    e = round(0.5 * k * amp * amp, 4)\n    vmax = round(sqrt(2 * e / m), 2)\n    print(amp, T, e, vmax)',
+              observed: '0.04 0.628 0.04 0.4\n0.08 0.628 0.16 0.8',
+              explanation: 'Doubling amplitude leaves T = 0.628 s unchanged while multiplying stored energy by 4 and top speed by 2.'
+            },
+            {
+              id: 'quadruple-mass',
+              label: 'Quadruple mass (0.5 -> 2.0 kg) doubles period T',
+              code: 'from math import pi, sqrt\nk = 50\nfor m in [0.5, 2.0]:\n    print(m, round(2 * pi * sqrt(m / k), 3))',
+              observed: '0.5 0.628\n2.0 1.257',
+              explanation: 'Period scales with √m, so four times the mass doubles the cycle time.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'Why does a real spring fail the amplitude-independence rule if stretched past its linear Hooke\'s-law range?',
+          answer: 'Once force is no longer proportional to −x (stiffening or yielding), the period depends on amplitude and the simple T = 2π√(m/k) formula breaks down.'
+        }
+      },
       source: openStaxPhysics('16.5 Energy and the simple harmonic oscillator', '16-5-energy-and-the-simple-harmonic-oscillator')
     },
     {
@@ -92,6 +163,42 @@ export const waveMotionUnit = {
       },
       worked: ['At fixed string speed, what happens to the wavelength if the driving frequency doubles from 2 to 4 Hz?', 'The new wavelength is half the old one. A crest travels a shorter distance in each shorter cycle.'],
       check: ['A fixed sensor sees a crest every 3 s. The crest spacing in a snapshot is 9 m. What is the wave speed?', ['27 m/s', '3 m/s', '1/3 m/s'], 1, 'The pattern travels 9 m in 3 s. The period is the interval, whose reciprocal is frequency.'],
+      mistakes: {
+        0: '3 s is the period T, not the frequency f! Multiply 9 m by f = 1/3 Hz (or divide 9 m by 3 s) rather than multiplying 9 × 3.',
+        2: 'T/λ gives seconds per metre, the reciprocal of wave speed.'
+      },
+      teaching: {
+        predict: 'Before running the string-flick comparison, predict whether flicking with 3× amplitude makes the pulse reach a 12 m sensor any sooner.',
+        columns: ['Change made', 'Driver frequency f', 'Medium speed v = √(S/μ)', 'Wavelength λ = v/f'],
+        rows: [
+          ['Flick harder (3× amplitude)', 'Unchanged', 'Unchanged', 'Unchanged'],
+          ['Double frequency', '2×', 'Unchanged', 'Halves'],
+          ['Cross knot to 4× heavier μ', 'Unchanged', 'Halves', 'Halves']
+        ],
+        experiment: {
+          prompt: 'Verify amplitude independence of string wave speed and check what changes across a light-to-heavy knot.',
+          inputs: [
+            {
+              id: 'flick-amplitude-vs-tension',
+              label: 'Double amplitude (same speed) vs 4× tension (2× speed)',
+              code: 'from math import sqrt\nfor t, mu, amp in [(4, 0.25, 2), (4, 0.25, 6), (16, 0.25, 2)]:\n    v = sqrt(t / mu)\n    print(amp, v, 12 / v)',
+              observed: '2 4.0 3.0\n6 4.0 3.0\n2 8.0 1.5',
+              explanation: 'Tripling pulse amplitude leaves travel time to 12 m fixed at 3.0 s; quadrupling tension cuts it to 1.5 s.'
+            },
+            {
+              id: 'knot-boundary',
+              label: 'Light-to-heavy string boundary: f fixed, v & λ halve',
+              code: 'from math import sqrt\nf = 5\nfor mu in [0.01, 0.04]:\n    v = sqrt(4 / mu)\n    print(mu, v, v / f)',
+              observed: '0.01 20.0 4.0\n0.04 10.0 2.0',
+              explanation: 'Frequency stays 5 Hz across the knot while speed drops from 20 to 10 m/s and wavelength halves from 4 to 2 m.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When you shake one end of a string transversely, does a painted dot on the string travel along with the crest?',
+          answer: 'No. On a transverse wave, each piece of string oscillates only perpendicular to the wave travel direction; the pattern moves horizontally, not the material.'
+        }
+      },
       example: { label: 'Run the two-sensor prediction', prediction: 'A front starts at 4 m at time 0 and moves right at 2 m/s. When does it reach sensors at 6 and 11 m?',
         code: 'x0, speed = 4, 2\nfor x in [6, 11]:\n    print(x, (x - x0) / speed)', observed: '6 1.0\n11 3.5' },
       bridge: 'wave-rate',
@@ -99,8 +206,11 @@ export const waveMotionUnit = {
     }
   ],
   quiz: [
-    choice('physics-q-cycle', period, 'A marker hits its leftmost position at 1 s, 4 s and 7 s. Which pair counts two complete cycles?', ['1 s to 4 s', '1 s to 7 s', '4 s to 7 s'], 1, 'Count adjacent gaps between equivalent states.'),
-    choice('physics-q-restoring', spring, 'At the left turning point of an ideal spring cart, how are its velocity and acceleration directed?', ['Velocity zero, acceleration right', 'Both zero', 'Velocity zero, acceleration left'], 0, 'It is momentarily stationary and the spring accelerates it back toward equilibrium.'),
-    choice('physics-q-wavelength', wave, 'A source slows down while the same ideal string keeps the same tension and density. What happens?', ['Speed decreases and wavelength stays the same', 'Wavelength increases at the same speed', 'Wavelength decreases at the same speed'], 1, 'In the ideal model the medium fixes the speed. With lower f, λ = v/f increases.')
+    { ...choice('physics-q-cycle', period, 'A marker hits its leftmost position at 1 s, 4 s and 7 s. Which pair counts two complete cycles?', ['1 s to 4 s', '1 s to 7 s', '4 s to 7 s'], 1, 'Count adjacent gaps between equivalent states.'),
+      mistakes: { 0: '1 s to 4 s spans only one cycle (one gap between leftmost positions).', 2: '4 s to 7 s also spans only one 3 s cycle.' } },
+    { ...choice('physics-q-restoring', spring, 'At the left turning point of an ideal spring cart, how are its velocity and acceleration directed?', ['Velocity zero, acceleration right', 'Both zero', 'Velocity zero, acceleration left'], 0, 'It is momentarily stationary and the spring accelerates it back toward equilibrium.'),
+      mistakes: { 1: 'At a turning point velocity is zero, while spring stretch is maximum, so restoring acceleration is largest.', 2: 'Leftward displacement means Hooke\'s law F = −kx pulls right back toward equilibrium.' } },
+    { ...choice('physics-q-wavelength', wave, 'A source slows down while the same ideal string keeps the same tension and density. What happens?', ['Speed decreases and wavelength stays the same', 'Wavelength increases at the same speed', 'Wavelength decreases at the same speed'], 1, 'In the ideal model the medium fixes the speed. With lower f, λ = v/f increases.'),
+      mistakes: { 0: 'Medium properties (tension and linear density) fix wave speed, not source frequency.', 2: 'Lower frequency means fewer crests per second at fixed speed, so crests spread farther apart (λ = v/f rises).' } }
   ]
 }

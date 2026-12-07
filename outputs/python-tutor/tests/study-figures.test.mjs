@@ -29,7 +29,7 @@ test('partial signed areas agree with independent integrated position models at 
 // ---- Shared figure kit and Maths figures --------------------------------------------------------
 import { readFileSync, readdirSync } from 'node:fs'
 import { figureCatalog, lessonFigures, partFigures, studyFigure } from '../public/study-figures.mjs'
-import { controlList, initialValues } from '../public/figure-kit.mjs'
+import { controlList, initialValues, figureMarkup, bindFigure } from '../public/figure-kit.mjs'
 import { transform, gridFrame, gridScreen, gridPresets, moveTrace, chordTrace, secantTrace, expressions, logicRows, searchItems, searchTrace, parityInputs, parityTrace,
   areaTrace, undoPresets, undoTrace, tangentTrace, eulerCounts, eulerTrace, treeCount, oddLayers,
   pascalRows, clockWalk, gcd, recurrencePresets, recurrenceTerms, graphAdj, bfsTrace, mathFigures,
@@ -71,8 +71,13 @@ test('every figure draws every control combination with a complete text equivale
     assert.deepEqual(Object.keys(initialValues(f)), controlList(f).map(c => c.key))
     let count = 0
     for (const values of combinations(controlList(f))) {
-      for (const revealed of f.predict ? [false, true] : [false]) {
-        const prediction = f.predict ? f.predict.fields.map(() => 0) : []
+      const states = !f.predict ? [{ revealed: false, prediction: [] }]
+        : f.predict.kind === 'choice' ? [
+          { revealed: false, prediction: null },
+          ...f.predict.options.flatMap((_, opt) => [false, true].map(revealed => ({ revealed, prediction: opt })))
+        ]
+        : [false, true].map(revealed => ({ revealed, prediction: f.predict.fields.map(() => 0) }))
+      for (const { revealed, prediction } of states) {
         const { plot, result, detail = '' } = f.draw({ ...values, values, revealed, prediction })
         assert.ok(result.length > 20, id + ' readout')
         assert.doesNotMatch(plot + result + detail, /NaN|undefined|Infinity/, id + ' ' + JSON.stringify(values))
@@ -80,8 +85,158 @@ test('every figure draws every control combination with a complete text equivale
         count++
       }
     }
+    if (f.presets?.length) {
+      const controlsByKey = Object.fromEntries(controlList(f).map(c => [c.key, c]))
+      assert.match(markup, /class="study-presets"/)
+      f.presets.forEach((preset, index) => {
+        assert.match(markup, new RegExp('data-preset="' + index + '"'), id + ' preset ' + index)
+        let state = { ...initialValues(f), ...preset.values }
+        if (f.change) for (const key of Object.keys(preset.values ?? {})) state = f.change(key, state) ?? state
+        for (const [key, control] of Object.entries(controlsByKey)) {
+          const v = state[key]
+          assert.ok(Number.isFinite(v), id + ' preset ' + preset.label + ' ' + key + ' is finite')
+          if (control.type === 'select') assert.ok(v >= 0 && v < control.options.length, id + ' preset ' + preset.label + ' ' + key)
+          else assert.ok(v >= control.min && v <= control.max, id + ' preset ' + preset.label + ' ' + key)
+        }
+        const prediction = !f.predict ? [] : f.predict.kind === 'choice' ? null : f.predict.fields.map(() => 0)
+        const { plot, result, detail = '' } = f.draw({ ...state, values: state, revealed: false, prediction })
+        assert.ok(result.length > 20, id + ' preset ' + preset.label + ' readout')
+        assert.doesNotMatch(plot + result + detail, /NaN|undefined|Infinity/, id + ' preset ' + preset.label)
+        assert.match(plot, /<svg [^>]*role="img" aria-label="[^"]+"/)
+      })
+    }
     assert.ok(count > 1)
   }
+})
+
+test('figure-kit supports choice predictions, numeric predictions, presets and strict CSP markup', () => {
+  function stubPanel(controls, { numericFields = [], choiceCount = 0, presetCount = 0 } = {}) {
+    const makeEl = (extra = {}) => {
+      const listeners = {}
+      return {
+        dataset: {},
+        value: '',
+        checked: false,
+        textContent: '',
+        innerHTML: '',
+        ...extra,
+        addEventListener(type, fn) { (listeners[type] ??= []).push(fn) },
+        trigger(type) { for (const fn of listeners[type] ?? []) fn() }
+      }
+    }
+    const keyInputs = controls.map(c => makeEl({ tagName: c.type === 'select' ? 'SELECT' : 'INPUT', dataset: { key: c.key }, value: String(c.value ?? 0) }))
+    const valueSpans = controls.filter(c => c.type !== 'select').map(c => makeEl({ dataset: { value: c.key }, textContent: String(c.value) }))
+    const predictInputs = numericFields.map(f => makeEl({ dataset: { predict: f.key }, value: '', reportValidity() { return this.value !== '' } }))
+    const choiceInputs = Array.from({ length: choiceCount }, (_, i) => makeEl({
+      dataset: {}, value: String(i), checked: false,
+      reportValidity: () => choiceInputs.some(c => c.checked)
+    }))
+    const presetButtons = Array.from({ length: presetCount }, (_, i) => makeEl({ dataset: { preset: String(i) } }))
+    const revealButton = makeEl()
+    const plotEl = makeEl()
+    const readoutEl = makeEl()
+    const detailEl = makeEl()
+    const panel = {
+      querySelectorAll: selector => ({
+        '[data-key]': keyInputs,
+        '[data-predict]': predictInputs,
+        '[data-predict-choice]': choiceInputs,
+        '[data-preset]': presetButtons,
+        '[data-value]': valueSpans
+      })[selector] ?? [],
+      querySelector: selector => ({
+        '[data-reveal]': (numericFields.length || choiceCount) ? revealButton : null,
+        '[data-study-plot]': plotEl,
+        '.study-readout': readoutEl,
+        '[data-study-detail]': detailEl
+      })[selector] ?? null
+    }
+    return { panel, keyInputs, valueSpans, predictInputs, choiceInputs, presetButtons, revealButton, readoutEl }
+  }
+
+  const seen = []
+  const choiceFigure = {
+    title: 'Wave pulse check <1>',
+    prompt: 'Pick what changes speed.',
+    presets: [
+      { label: 'Stiff & fast', values: { tension: 4, amp: 1 } },
+      { label: 'Tall & slow', values: { tension: 1 } }
+    ],
+    controls: [
+      { type: 'range', key: 'tension', name: 'Tension', min: 1, max: 4, value: 2 },
+      { type: 'range', key: 'amp', name: 'Amplitude', min: 1, max: 3, value: 2 }
+    ],
+    predict: { kind: 'choice', prompt: 'What makes the pulse travel faster?', options: ['Higher tension', 'Larger flick'], button: 'Reveal speed' },
+    change(key, values) { return key === 'tension' && values.tension === 1 ? { ...values, amp: 3 } : values },
+    draw(state) {
+      seen.push({ tension: state.tension, amp: state.amp, revealed: state.revealed, prediction: state.prediction })
+      return { plot: '<svg viewBox="0 0 10 10" role="img" aria-label="wave"></svg>', result: 'Speed readout ' + state.tension, detail: '<p>ok</p>' }
+    },
+    key: 'Sample key'
+  }
+  const choiceHtml = figureMarkup('wave-choice', choiceFigure)
+  assert.doesNotMatch(choiceHtml, /\sstyle=|\son(click|change|input)=/i)
+  assert.match(choiceHtml, /class="study-presets"/)
+  assert.match(choiceHtml, /data-preset="0".*data-preset="1"/)
+  assert.match(choiceHtml, /data-predict-choice/)
+  assert.match(choiceHtml, /name="study-predict-wave-choice"/)
+  assert.match(choiceHtml, /What makes the pulse travel faster\?/)
+
+  const stub1 = stubPanel(choiceFigure.controls, { choiceCount: 2, presetCount: 2 })
+  bindFigure(stub1.panel, choiceFigure)
+  assert.deepEqual(seen.at(-1), { tension: 2, amp: 2, revealed: false, prediction: null })
+
+  // Reveal without a selected radio stays unrevealed.
+  stub1.revealButton.trigger('click')
+  assert.equal(seen.at(-1).revealed, false)
+
+  // Selecting an option records its index and enables reveal.
+  stub1.choiceInputs[0].checked = true
+  stub1.choiceInputs[0].trigger('change')
+  assert.deepEqual(seen.at(-1), { tension: 2, amp: 2, revealed: false, prediction: 0 })
+  stub1.revealButton.trigger('click')
+  assert.deepEqual(seen.at(-1), { tension: 2, amp: 2, revealed: true, prediction: 0 })
+
+  // Changing a choice or control or preset hides the answer again and updates change-hooked controls.
+  stub1.choiceInputs[0].checked = false
+  stub1.choiceInputs[1].checked = true
+  stub1.choiceInputs[1].trigger('change')
+  assert.deepEqual(seen.at(-1), { tension: 2, amp: 2, revealed: false, prediction: 1 })
+  stub1.revealButton.trigger('click')
+  assert.equal(seen.at(-1).revealed, true)
+  stub1.presetButtons[1].trigger('click')
+  assert.deepEqual(seen.at(-1), { tension: 1, amp: 3, revealed: false, prediction: 1 })
+  assert.equal(stub1.valueSpans[0].textContent, '1')
+  assert.equal(stub1.valueSpans[1].textContent, '3')
+
+  // Numeric prediction compatibility still works and resets on input or preset.
+  const numSeen = []
+  const numFigure = {
+    title: 'Numeric test',
+    prompt: 'Predict x.',
+    presets: [{ label: 'Reset 5', values: { x: 5 } }],
+    controls: [{ type: 'range', key: 'x', name: 'x', min: 0, max: 5, value: 1 }],
+    predict: { fields: [{ key: 'px', name: 'Predicted x', min: 0, max: 5 }], button: 'Reveal' },
+    draw(state) {
+      numSeen.push({ x: state.x, revealed: state.revealed, prediction: state.prediction })
+      return { plot: '<svg viewBox="0 0 10 10" role="img" aria-label="num"></svg>', result: 'Value is ' + state.x }
+    },
+    key: 'Key'
+  }
+  const numHtml = figureMarkup('num-test', numFigure)
+  assert.doesNotMatch(numHtml, /\sstyle=|\son(click|change|input)=/i)
+  assert.match(numHtml, /data-predict="px"/)
+  const stub2 = stubPanel(numFigure.controls, { numericFields: numFigure.predict.fields, presetCount: 1 })
+  bindFigure(stub2.panel, numFigure)
+  assert.deepEqual(numSeen.at(-1), { x: 1, revealed: false, prediction: [null] })
+  stub2.revealButton.trigger('click')
+  assert.equal(numSeen.at(-1).revealed, false)
+  stub2.predictInputs[0].value = '4'
+  stub2.predictInputs[0].trigger('input')
+  stub2.revealButton.trigger('click')
+  assert.deepEqual(numSeen.at(-1), { x: 1, revealed: true, prediction: [4] })
+  stub2.presetButtons[0].trigger('click')
+  assert.deepEqual(numSeen.at(-1), { x: 5, revealed: false, prediction: [4] })
 })
 
 test('grid model matches reference cases chosen before execution, including the row/column trap', () => {
@@ -435,3 +590,284 @@ test('the spread figure matches independent medians, quartiles and the lesson ve
   assert.match(catalog.spread.draw({ k: 9, slow: 30 }).result, /^Old: median 12 ms, mean 14 ms, IQR 1\.5 ms \(Q1 11\.5, Q3 13\), flagged 30\./)
   assert.match(lessonFigures('math-measurement-spread'), /data-study-figure="spread"/)
 })
+
+// ---- Cross-course coverage & Python, C++, C, Physics figure models -----------------------------
+import { tracks } from '../public/tracks.mjs'
+import { bindingsTrace, listHeapTrace, pythonFiguresCore } from '../public/python-figures-core.mjs'
+import { searchDatasets, searchTargets, searchWindowTrace, sortPresetsData, insertionSortTrace, pythonFiguresAdv } from '../public/python-figures-adv.mjs'
+import { typedBoxesTrace, mapLookupTrace, paramModeTrace, cppFigures } from '../public/cpp-figures.mjs'
+import { formatValues, formatSpecifiers, formatBitsTrace, widthArchs, widthBases, widthWrapTrace, pointerIndirectionTrace, lifetimeTrace, recordParserTrace, cFigures } from '../public/c-figures.mjs'
+import { slopeScenarios, slopeSpeedModel, projVy0, projVx0, projectileModel, colCases, collisionModel, waveTensions, waveDensities, waveAmps, waveFreqs, waveTimes, waveMediumModel, supCases, superpositionModel, circuitSwitchModel, faradayAngles, faradayTurns, faradayLenzModel, physicsFigures } from '../public/physics-figures.mjs'
+
+test('every main lesson block across all five courses has a placed figure with zero key collisions', () => {
+  const expectedCount = 3 + Object.keys(mathFigures).length + Object.keys(cFigures).length +
+    Object.keys(pythonFiguresCore).length + Object.keys(pythonFiguresAdv).length +
+    Object.keys(cppFigures).length + Object.keys(physicsFigures).length
+  assert.equal(Object.keys(figureCatalog).length, expectedCount)
+  let checked = 0
+  for (const [scope, track] of Object.entries(tracks)) {
+    for (const chapter of track.course.chapters) {
+      for (const block of chapter.blocks) {
+        assert.match(lessonFigures(block.id), /data-study-figure="/, `${scope} block ${block.id} has no placed figure`)
+        checked++
+      }
+    }
+  }
+  assert.equal(checked, 162)
+})
+
+test('Python core and advanced figure models agree with independent calculations', () => {
+  for (let delta = -4; delta <= 6; delta++) {
+    // Snapshot assignment: b binds to 8 at step 2 and stays 8 when a rebinds at step 3.
+    assert.equal(bindingsTrace(0, delta, 1).aVal, 8)
+    assert.equal(bindingsTrace(0, delta, 2).bVal, 8)
+    assert.equal(bindingsTrace(0, delta, 3).aVal, 8 + delta)
+    assert.equal(bindingsTrace(0, delta, 3).bVal, 8)
+    // Self-update: reads prior points at each step.
+    assert.equal(bindingsTrace(1, delta, 2).pVal, 8 + delta)
+    assert.equal(bindingsTrace(1, delta, 3).pVal, (8 + delta) * 2)
+  }
+
+  // List aliasing vs shallow copy vs rebind vs nested-row trap vs empty guard.
+  assert.equal(listHeapTrace(0, 1).shared, true)
+  assert.equal(listHeapTrace(0, 2).correctChoice, 0)
+  assert.deepEqual(listHeapTrace(0, 2).heap, ['[6, 8]', '[4, 8]'])
+  assert.equal(listHeapTrace(0, 3).shared, false)
+  assert.equal(listHeapTrace(0, 3).correctChoice, 1)
+  assert.equal(listHeapTrace(1, 2).shared, true)
+  assert.deepEqual(listHeapTrace(1, 2).heap, ['[ref, ref]', '[9, 0]'])
+  assert.equal(listHeapTrace(1, 3).shared, false)
+  assert.equal(listHeapTrace(3, 1).correctChoice, 2)
+  assert.equal(listHeapTrace(3, 3).correctChoice, 1)
+
+  // Search window: [lo, hi) lower-bound invariant vs exact-exit duplicate trap.
+  for (const ds of searchDatasets.filter(entry => entry.sorted)) {
+    for (const target of [...searchTargets, 0, 99]) {
+      const trace = searchWindowTrace(ds.values, target)
+      const lowerOracle = ds.values.filter(x => x < target).length
+      const linearFirstOracle = ds.values.findIndex(x => x >= target)
+      const linearExactOracle = ds.values.indexOf(target)
+      assert.equal(trace.binaryInsertion, lowerOracle)
+      assert.equal(trace.linearFirstQualifying, linearFirstOracle)
+      assert.equal(trace.linearExact, linearExactOracle)
+      assert.ok(trace.binaryProbes <= Math.ceil(Math.log2(ds.values.length + 1)))
+      for (const s of trace.steps) {
+        assert.ok(ds.values.slice(0, s.lo).every(x => x < target))
+        assert.ok(ds.values.slice(s.hi).every(x => x >= target))
+      }
+    }
+  }
+  const dupTrace = searchWindowTrace(searchDatasets[0].values, 5)
+  assert.equal(dupTrace.binaryFirst, 1)
+  assert.equal(dupTrace.exactMatch, 2)
+
+  // Insertion sort: shifts equal pairwise inversions under >, and >= breaks stability on equal keys.
+  for (const preset of sortPresetsData) {
+    let inversions = 0
+    for (let i = 0; i < preset.items.length; i++) {
+      for (let j = i + 1; j < preset.items.length; j++) if (preset.items[i][0] > preset.items[j][0]) inversions++
+    }
+    const stableRun = insertionSortTrace(preset.items, false)
+    const endStable = stableRun.states.at(-1)
+    assert.equal(endStable.totalShifts, inversions, preset.name)
+    assert.equal(stableRun.stabilityBroken, false, preset.name)
+    for (let i = 1; i < endStable.list.length; i++) assert.ok(endStable.list[i - 1].key <= endStable.list[i].key)
+  }
+  assert.equal(insertionSortTrace(sortPresetsData[0].items, true).stabilityBroken, true)
+  assert.equal(insertionSortTrace(sortPresetsData[3].items, true).stabilityBroken, true)
+  assert.equal(insertionSortTrace(sortPresetsData[1].items, false).states.at(-1).totalShifts, 6)
+  assert.equal(insertionSortTrace(sortPresetsData[2].items, false).states.at(-1).totalShifts, 0)
+})
+
+test('C++ figure models match C++ division, std::map, and parameter-aliasing rules', () => {
+  for (let a = 4; a <= 11; a++) {
+    assert.equal(typedBoxesTrace(0, a, 2).rhsVal, String(Math.trunc(a / 2)))
+    assert.equal(typedBoxesTrace(1, a, 2).rhsVal, Math.trunc(a / 2).toFixed(1))
+    assert.equal(typedBoxesTrace(1, a, 2).truncated, a % 2 !== 0)
+    assert.equal(typedBoxesTrace(2, a, 2).rhsVal, (a / 2).toFixed(1))
+    assert.equal(typedBoxesTrace(2, a, 2).truncated, false)
+    const copy = typedBoxesTrace(3, a, 2)
+    assert.equal(copy.independent, true)
+    assert.equal(copy.lhsVal, String(a + 4))
+    assert.equal(copy.rhsVal, String(a))
+  }
+
+  for (let op = 0; op < 3; op++) for (let keyIdx = 0; keyIdx < 3; keyIdx++) for (let mapConst = 0; mapConst < 2; mapConst++) {
+    const t = mapLookupTrace(op, keyIdx, mapConst)
+    assert.equal(t.compileError, op === 0 && mapConst === 1)
+    assert.equal(t.inserted, op === 0 && mapConst === 0 && keyIdx === 0)
+    assert.equal(t.size, t.inserted ? 3 : 2)
+    assert.deepEqual(t.entries.map(([k]) => k), [...t.entries.map(([k]) => k)].sort())
+  }
+
+  for (let sig = 0; sig < 3; sig++) for (let loop = 0; loop < 2; loop++) for (let callerConst = 0; callerConst < 2; callerConst++) {
+    const t = paramModeTrace(sig, loop, callerConst)
+    const expectedCompileErr = (sig === 2 && callerConst === 1) || (sig === 1 && loop === 0)
+    const expectedMutated = sig === 2 && loop === 0 && callerConst === 0
+    assert.equal(t.compileError, expectedCompileErr)
+    assert.equal(t.callerChanged, expectedMutated)
+  }
+})
+
+test('C figure models match printf widths, modulo-256 wrap vs signed UB, pointer frames, lifetimes, and record parsing', () => {
+  for (let vi = 0; vi < formatValues.length; vi++) for (let si = 0; si < formatSpecifiers.length; si++) {
+    const t = formatBitsTrace(vi, si)
+    assert.equal(t.valid, formatValues[vi].isDouble === (formatSpecifiers[si].kind === 'double'))
+  }
+  assert.deepEqual(formatValues[0].bytes, formatValues[1].bytes)
+  assert.equal(formatBitsTrace(0, 1).output, 'C')
+  assert.equal(formatBitsTrace(0, 0).output, '67')
+  assert.equal(formatBitsTrace(2, 2).output, '3.500000')
+
+  for (let arch = 0; arch < widthArchs.length; arch++) {
+    for (let base = 0; base < widthBases.length; base++) {
+      for (let add = -5; add <= 15; add++) {
+        const u = widthWrapTrace(arch, 0, base, add)
+        const s0 = widthBases[base].uStart
+        assert.equal(u.ub, false)
+        assert.equal(u.stored, (((s0 + add) % 256) + 256) % 256)
+        assert.equal(u.wrapped, s0 + add < 0 || s0 + add > 255)
+        const i = widthWrapTrace(arch, 1, base, add)
+        const trueSum = widthBases[base].iStart + add
+        assert.equal(i.ub, trueSum > 2147483647 || trueSum < -2147483648)
+        assert.equal(i.stored, i.ub ? null : trueSum)
+      }
+    }
+  }
+  assert.equal(Object.fromEntries(widthArchs[0].sizes)['long'], 4)
+  assert.equal(Object.fromEntries(widthArchs[1].sizes)['long'], 8)
+  assert.equal(Object.fromEntries(widthArchs[1].sizes)['void *'], 8)
+
+  assert.deepEqual(pointerIndirectionTrace(0, 3).finalPair, [3, 1])
+  assert.deepEqual(pointerIndirectionTrace(1, 3).finalPair, [1, 2])
+  assert.deepEqual(pointerIndirectionTrace(2, 3).finalPair, [2, 1])
+  assert.deepEqual(pointerIndirectionTrace(3, 3).finalPair, [3, 2])
+  assert.equal(pointerIndirectionTrace(2, 3).caller[0][2], '2')
+
+  assert.deepEqual([0, 1, 2, 3].map(p => lifetimeTrace(0, p).status), ['alive', 'dangling', 'dangling', 'dangling'])
+  assert.deepEqual([0, 1, 2, 3].map(p => lifetimeTrace(1, p).status), ['alive', 'alive', 'alive', 'alive'])
+  assert.deepEqual([0, 1, 2, 3].map(p => lifetimeTrace(2, p).status), ['alive', 'alive', 'dangling', 'null'])
+
+  assert.equal(recordParserTrace(0, 0, 0).accepted, true)
+  for (const trapIdx of [1, 2, 3]) {
+    assert.equal(recordParserTrace(trapIdx, 0, 0).accepted, false)
+    assert.equal(recordParserTrace(trapIdx, 0, 0).outModified, false)
+    assert.equal(recordParserTrace(trapIdx, 1, 0).accepted, true)
+  }
+  assert.equal(recordParserTrace(4, 0, 0).isBlank, true)
+  assert.equal(recordParserTrace(5, 0, 0).bug, false)
+  assert.equal(recordParserTrace(5, 0, 1).bug, true)
+})
+
+test('Physics figure models satisfy kinematics, collisions, wave dispersion, superposition, Kirchhoff, and Faraday laws', () => {
+  // Slope vs height: scenario 0 at t=2 has Cart B higher (7 m > 5 m) while Cart A is faster (2 > 0.5 m/s).
+  const sl = slopeSpeedModel(0, 2)
+  assert.equal(sl.higher, 'Cart B')
+  assert.equal(sl.fasterIdx, 0)
+  for (let si = 0; si < slopeScenarios.length; si++) {
+    const m = slopeSpeedModel(si, 3)
+    const [a0, va] = slopeScenarios[si].a, [b0, vb] = slopeScenarios[si].b
+    assert.equal(m.xa, a0 + 3 * va)
+    assert.equal(m.xb, b0 + 3 * vb)
+  }
+
+  // Projectile: apex has vy === 0 while ay stays -10 everywhere.
+  for (let vyi = 0; vyi < projVy0.length; vyi++) for (let vxi = 0; vxi < projVx0.length; vxi++) {
+    const apex = projectileModel(vyi, vxi, 2)
+    assert.equal(apex.vy, 0)
+    assert.equal(apex.ay, -10)
+    assert.ok(Math.abs(apex.y - (projVy0[vyi] ** 2) / 20) < 1e-12)
+    const land = projectileModel(vyi, vxi, 4)
+    assert.ok(Math.abs(land.y) < 1e-12)
+  }
+
+  // Collisions: total momentum conserved in all modes; elastic conserves K and reverses relative velocity.
+  for (let ci = 0; ci < colCases.length; ci++) for (const mode of [0, 1]) {
+    const c = collisionModel(ci, mode, 1)
+    assert.ok(Math.abs((c.p1f + c.p2f) - c.pTot) < 1e-12)
+    if (mode === 0) {
+      assert.equal(c.v1f, c.v2f)
+      assert.ok(c.kLoss >= -1e-12)
+    } else {
+      assert.ok(Math.abs(c.kLoss) < 1e-9)
+      assert.ok(Math.abs((c.v2f - c.v1f) + (c.v2 - c.v1)) < 1e-9)
+    }
+  }
+
+  // Wave medium: v = sqrt(T/mu) independent of amplitude and frequency.
+  for (let ti = 0; ti < waveTensions.length; ti++) for (let di = 0; di < waveDensities.length; di++) {
+    const vRef = Math.sqrt(waveTensions[ti] / waveDensities[di])
+    for (let ai = 0; ai < waveAmps.length; ai++) for (let fi = 0; fi < waveFreqs.length; fi++) {
+      for (let tIdx = 0; tIdx < waveTimes.length; tIdx++) {
+        const w = waveMediumModel(ti, di, ai, fi, tIdx)
+        assert.ok(Math.abs(w.speed - vRef) < 1e-12)
+        assert.ok(Math.abs(w.wavelength - vRef / waveFreqs[fi]) < 1e-12)
+        const expectedRibbon = w.crestX >= 4 ? waveAmps[ai] * Math.sin(2 * Math.PI * (waveFreqs[fi] * waveTimes[tIdx] - 4 / w.wavelength)) : 0
+        assert.ok(Math.abs(w.ribbonY - expectedRibbon) < 1e-9)
+      }
+    }
+  }
+
+  // Superposition: pointwise sum everywhere and intact emergence after overlap.
+  for (let ci = 0; ci < supCases.length; ci++) for (let step = 0; step <= 4; step++) {
+    const sp = superpositionModel(ci, step)
+    for (let i = 0; i < sp.xs.length; i++) assert.ok(Math.abs(sp.sum[i] - (sp.y1[i] + sp.y2[i])) < 1e-12)
+  }
+  const flat = superpositionModel(0, 2)
+  assert.equal(flat.flatOverlap, true)
+  assert.ok(flat.sum.every(y => y === 0) && flat.y1[6] === 3 && flat.y2[6] === -3)
+
+  // Circuits: KCL residual 0, power conservation, closing parallel branch raises I_source.
+  for (let si = 0; si < 2; si++) for (let ri = 0; ri < 2; ri++) {
+    const open = circuitSwitchModel(0, si, ri)
+    const closed = circuitSwitchModel(1, si, ri)
+    for (const st of [open, closed]) {
+      assert.ok(Math.abs(st.kclResidual) < 1e-12)
+      assert.ok(Math.abs(st.pSource - st.pLoss) < 1e-12)
+    }
+    assert.ok(closed.iSource > open.iSource)
+    assert.ok(closed.vA <= open.vA)
+  }
+
+  // Faraday-Lenz: steady B or 90-degree normal gives 0 emf; rising/falling flux follows -N dPhi/dt.
+  for (let rateIdx = 0; rateIdx < 3; rateIdx++) for (let angleIdx = 0; angleIdx < faradayAngles.length; angleIdx++) {
+    for (let turnsIdx = 0; turnsIdx < faradayTurns.length; turnsIdx++) {
+      const f = faradayLenzModel(rateIdx, angleIdx, turnsIdx)
+      const cosT = Math.cos((faradayAngles[angleIdx] * Math.PI) / 180)
+      const expectedEmf = -faradayTurns[turnsIdx] * ((f.bf - f.bi) * 0.04 * cosT) / 0.2
+      assert.ok(Math.abs(f.emfV - expectedEmf) < 1e-9)
+      if (rateIdx === 1 || faradayAngles[angleIdx] === 90) assert.equal(f.ans, 1)
+    }
+  }
+})
+
+test('physVelocityArea splits shading at velocity zero crossings so shaded geometry matches reported distance', async () => {
+  const { velocityAreaModel } = await import('../public/physics-figures.mjs')
+  const model = velocityAreaModel(1, 2, 4)
+  assert.ok(Math.abs(model.disp - 28 / 3) < 1e-12)
+  assert.ok(Math.abs(model.dist - 28 / 3) < 1e-12)
+  const draw = physicsFigures.physVelocityArea.draw({ midT: 1, mode: 2, t: 4 })
+  assert.match(draw.result, /9\.33 m/)
+  const polygons = [...draw.plot.matchAll(/<polygon class="([^"]+)" points="([^"]+)"/g)]
+  assert.equal(polygons.length, 3)
+  assert.ok(polygons.every(([, cls]) => cls === 'study-below'))
+  // Convert SVG px/py coordinates back into physical (t, v) space and verify geometric area equals 28/3 m (~9.33 m).
+  const polyArea = pts => {
+    let sum = 0
+    for (let i = 0; i < pts.length; i++) {
+      const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]
+      sum += x1 * y2 - x2 * y1
+    }
+    return Math.abs(sum) / 2
+  }
+  const shadedMeters = polygons.reduce((acc, [, , raw]) => {
+    const pts = raw.split(' ').map(pair => {
+      const [px, py] = pair.split(',').map(Number)
+      return [(px - 46) / 62, (92 - py) / 14]
+    })
+    return acc + polyArea(pts)
+  }, 0)
+  assert.ok(Math.abs(shadedMeters - 28 / 3) < 0.02, `expected shaded area ~9.33 m, got ${shadedMeters}`)
+})
+
+

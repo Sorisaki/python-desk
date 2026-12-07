@@ -31,18 +31,18 @@ const appFiles = new Map([
   ['/roadmap-course-sky.mjs', 'public/roadmap-course-sky.mjs'], ['/course-sky.css', 'public/course-sky.css'],
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
   ['/runner-client.mjs', 'public/runner-client.mjs'],
-  ['/learn.mjs', 'public/learn.mjs'], ...['lesson-notes', 'lesson-notes-python', 'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-c'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']), ['/learn-model.mjs', 'public/learn-model.mjs'],
+  ['/learn.mjs', 'public/learn.mjs'], ...['lesson-notes', 'lesson-notes-python', 'lesson-notes-python-adv', 'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-c'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']), ['/learn-model.mjs', 'public/learn-model.mjs'],
   ['/curriculum.mjs', 'public/curriculum.mjs'], ['/course.mjs', 'public/course.mjs'],
-  ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'], ['/c-course.mjs', 'public/c-course.mjs'], ['/c-figures.mjs', 'public/c-figures.mjs'],
+  ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'], ['/c-course.mjs', 'public/c-course.mjs'], ['/c-figures.mjs', 'public/c-figures.mjs'], ['/cpp-figures.mjs', 'public/cpp-figures.mjs'],
   ...['studio-defs', 'extensions', 'bridges', 'tracks', 'python-practical', 'cpp-practical', 'cpp-bridge-tallies', 'python-combine', 'python-study',
     'python-textbook', 'python-textbook-data', 'python-textbook-fundamentals', 'python-textbook-programs', 'python-textbook-records',
     'python-algorithms', 'python-structures', 'python-streams', 'python-cs-defs', 'python-textbook-cs', 'python-textbook-streams',
     'python-textbook-deepening', 'python-capstone',
     'python-practice-pilot', 'python-practice-foundations', 'python-practice-records', 'python-practice-algorithms', 'practice-objectives',
     'math-model', 'math-linear', 'math-calculus', 'math-discrete', 'math-number-theory', 'math-guides', 'math-ui',
-    'math-book-linear', 'math-book-calculus', 'math-book-discrete', 'math-book-number-theory', 'math-textbook', 'study-figures', 'figure-kit', 'math-figures', 'course-art', 'field-studies', 'field-ui', 'roadmap', 'python-course-book', 'python-projects', 'project-ui', 'python-list-state',
+    'math-book-linear', 'math-book-calculus', 'math-book-discrete', 'math-book-number-theory', 'math-textbook', 'study-figures', 'figure-kit', 'math-figures', 'python-figures-core', 'python-figures-adv', 'course-art', 'field-studies', 'field-ui', 'roadmap', 'python-course-book', 'python-projects', 'project-ui', 'python-list-state',
     'physics-course', 'physics-routes', 'physics-motion', 'physics-forces', 'physics-conservation', 'physics-equilibrium', 'physics-study', 'physics-wave-motion', 'physics-wave-interference', 'physics-electric-fields', 'physics-circuits',
-    'physics-magnetic-fields', 'physics-induction', 'physics-model-notes', 'physics-visuals', 'physics-visual-ui', 'physics-ui', 'physics-problems']
+    'physics-magnetic-fields', 'physics-induction', 'physics-model-notes', 'physics-visuals', 'physics-visual-ui', 'physics-ui', 'physics-problems', 'physics-figures']
     .map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs'])
 ])
 const runtimeFiles = new Map([

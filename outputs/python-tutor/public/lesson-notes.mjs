@@ -8,6 +8,8 @@
 //   more     extra paragraphs that deepen the explanation after the block prose
 //   terms    [[term, definition], ...] new vocabulary introduced by the block
 //   pitfall  the usual wrong move, and how to avoid it
+//   contrast { bad, fixed, why } side-by-side buggy vs fixed snippets and why
+//   sources  [sourceId, ...] repo-safe bibliographic source IDs or citations
 // Text may use `code` and **bold**; everything else is escaped.
 import { pythonNotes } from './lesson-notes-python.mjs'
 import { cppNotes } from './lesson-notes-cpp.mjs'
@@ -43,7 +45,7 @@ export function lessonProse(paragraphs = []) {
     `<details class="study-disclosure predict-answer"><summary>Check your prediction</summary>${plain(paragraphs.slice(at + 1))}</details>`
 }
 
-// Extra explanation, the key idea and the vocabulary, shown after the block prose.
+// Extra explanation, the key idea, the vocabulary and optional grounding sources, shown after the block prose.
 export function noteBody(id) {
   const note = lessonNotes[id]
   if (!note) return ''
@@ -51,16 +53,27 @@ export function noteBody(id) {
     `<aside class="lesson-note key-idea" aria-label="Key idea"><p class="note-label">Key idea</p><p>${inline(note.key)}</p>` +
     (note.terms?.length ? '<dl class="note-terms">' + note.terms.map(([term, meaning]) =>
       '<div><dt>' + inline(term) + '</dt><dd>' + inline(meaning) + '</dd></div>').join('') + '</dl>' : '') +
+    (note.sources?.length ? '<p class="lesson-sources">Sources: ' + note.sources.map(inline).join(' · ') + '</p>' : '') +
     '</aside>'
 }
 
 // Shown below the checkpoint. Until the learner has checked or skipped it, the
 // mistake stays folded, so it cannot give away an answer they are still forming.
 export function notePitfall(id, attempted = true) {
-  const pitfall = lessonNotes[id]?.pitfall
-  if (!pitfall) return ''
-  return attempted ? `<aside class="lesson-note pitfall" aria-label="Common mistake"><p class="note-label">Common mistake</p><p>${inline(pitfall)}</p></aside>` :
-    `<details class="lesson-note pitfall"><summary class="note-label">Common mistake · open after you try the checkpoint</summary><p>${inline(pitfall)}</p></details>`
+  const note = lessonNotes[id]
+  const pitfall = note?.pitfall
+  const contrast = note?.contrast
+  if (!pitfall && !contrast) return ''
+  const contrastHTML = contrast ? `<div class="note-contrast" aria-label="Compare buggy and fixed code">` +
+    `<div class="note-contrast-pair">` +
+    `<figure class="note-contrast-bad"><figcaption class="note-contrast-label">Avoid</figcaption><pre class="code"><code>${escapeHTML(contrast.bad)}</code></pre></figure>` +
+    `<figure class="note-contrast-fixed"><figcaption class="note-contrast-label">Fixed</figcaption><pre class="code"><code>${escapeHTML(contrast.fixed)}</code></pre></figure>` +
+    `</div>` +
+    (contrast.why ? `<p class="note-contrast-why">${inline(contrast.why)}</p>` : '') +
+    `</div>` : ''
+  const body = (pitfall ? `<p>${inline(pitfall)}</p>` : '') + contrastHTML
+  return attempted ? `<aside class="lesson-note pitfall" aria-label="Common mistake"><p class="note-label">Common mistake</p>${body}</aside>` :
+    `<details class="lesson-note pitfall"><summary class="note-label">Common mistake · open after you try the checkpoint</summary>${body}</details>`
 }
 
 // On a chapter's last main block: every block's key idea in order, as a recap.

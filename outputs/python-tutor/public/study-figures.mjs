@@ -4,6 +4,10 @@
 import { number, pair, path, line, label, dot, svg, figureMarkup, bindFigure, controlList } from './figure-kit.mjs'
 import { mathFigures } from './math-figures.mjs'
 import { cFigures } from './c-figures.mjs'
+import { pythonFiguresCore } from './python-figures-core.mjs'
+import { pythonFiguresAdv } from './python-figures-adv.mjs'
+import { cppFigures } from './cpp-figures.mjs'
+import { physicsFigures } from './physics-figures.mjs'
 
 export function crateTrace(visits, reset) {
   let total = 0
@@ -110,7 +114,11 @@ const figures = {
     draw:s => cart(s.time, s.model), key:'Dots are measured velocities. The dashed line marks the selected time. Shaded area below zero moves the cart left; area above zero moves it right.',
     places:{ lesson:['math-signed-accumulation'], parts:['choose-an-interpolation', 'physics-samples'] } },
   ...mathFigures,
-  ...cFigures
+  ...cFigures,
+  ...pythonFiguresCore,
+  ...pythonFiguresAdv,
+  ...cppFigures,
+  ...physicsFigures
 }
 
 export const figureCatalog = figures

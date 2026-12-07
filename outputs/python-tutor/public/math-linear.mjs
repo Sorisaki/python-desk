@@ -46,31 +46,57 @@ const blocks = [
     columns: ['Operation', 'Horizontal term', 'Vertical term', 'Result'],
     rows: [['Add the moves', '3 + (−1) = 2', '−2 + 4 = 2', '(2, 2)'], ['Scale the first move', '−2 × 3 = −6', '−2 × (−2) = 4', '(−6, 4)'], ['Take the dot product', '3 × (−1) = −3', '−2 × 4 = −8', '−11']],
     mistakes: { 1: 'Keep the minus sign on the second product. It reduces the sum by 3.', 2: 'Those are the two products. A dot product adds them into one number.' },
+    subgoals: [
+      { lines: [1, 2], label: 'Bind two displacement vectors', note: 'Lists store [horizontal, vertical] order.' },
+      { lines: [4, 6], label: 'Add components, scale a, and compute dot product', note: 'Combined and scaled stay vectors; dot collapses to one scalar.' },
+      { lines: [8, 10], label: 'Print all three results', note: 'Verify vector vs scalar types against your prediction.' }
+    ],
     experiment: { prompt: 'Only b changes. Before running, predict which lines can change and which line reads only a.', inputs: [
       { id: 'opposite', label: 'b = [−3, 2] · opposite move', code: moves(-3, 2), observed: '[0, 0]\n[-6, 4]\n-13', explanation: 'The moves cancel when added. The dot product adds −9 and −4. The scaled move is unchanged because that line uses only a.' },
       { id: 'zero', label: 'b = [0, 0] · zero move', code: moves(0, 0), observed: '[3, -2]\n[-6, 4]\n0', explanation: 'Adding zero leaves both entries of a intact. Multiplying by zero makes both dot-product terms zero. Scaling still uses only a.' }
     ] },
     reflection: { question: 'Can the dot product be zero without a zero vector?', answer: 'Yes. With (3, −2) and (2, 3), the contributions are 6 and −6. Both vectors describe real moves, and the weighted contributions cancel.' } }),
   mathBlock(rows, 'Read the shape and apply each matrix row', [
-    'A matrix is a rectangular array. Shape is rows × columns. [[2, 1], [0, −1]] has two rows and two columns. A column vector is a vertical stack of input coordinates. In Python we store that column as a flat list and the matrix as a list of rows.',
-    'One row produces one output coordinate by taking its dot product with the input. A 3 × 2 matrix can read two coordinates and return three. It cannot read three without a different rule.'
+    'Suppose a plotter script feeds a 3-coordinate vector [4, 3, 1] into a 2 × 2 rule [[2, 1], [0, −1]]—or passes a 2-coordinate vector into a rule with three weights per row. One silently drops the extra coordinate; the other crashes with an IndexError. Why does a matrix’s shape act as a strict input–output contract before any multiplication runs?',
+    'A matrix is a rectangular array of rows, and its shape is written rows × columns. The matrix [[2, 1], [0, −1]] has two rows and two columns. Think of a column vector as a vertical stack of input coordinates. In Python we store that column as a flat list and the matrix as a list of rows, so row r holds the weights that build output slot r.',
+    'Each row produces one output coordinate by taking its dot product with the input vector. That is why the column count must match the input length: a 3 × 2 matrix has three rows of two weights, so it reads two input coordinates and returns three outputs. It cannot accept three inputs without adding a third column.',
+    'Watch the boundary case where a row holds a zero weight. In [[2, 1], [0, −1]], row 1 is (0, −1), so changing the horizontal input leaves the second output completely unchanged at −3. Testing a unit move along one axis exposes which rows ignore that coordinate.'
   ], matvec + '\nprint(transform([[2, 1], [0, -1]], [4, 3]))', '[11, -3]',
   ['A 2 × 3 matrix multiplies a column vector. How many inputs and outputs?', ['2 in, 3 out', '3 in, 2 out', '3 in, 3 out'], 1, 'Each of the two rows needs three inputs and delivers one output.'],
   { predict: 'For (4, 3), predict the output of each row. Which row can ignore the horizontal coordinate?',
     columns: ['Output slot', 'Weights', 'Products and sum'],
     rows: [['First coordinate', '(2, 1)', '2 × 4 + 1 × 3 = 11'], ['Second coordinate', '(0, −1)', '0 × 4 − 1 × 3 = −3']],
+    subgoals: [
+      { lines: [1, 2], label: 'Compute one dot product per matrix row', note: 'Each row r loops across matching column weights and input slots.' },
+      { lines: [3, 3], label: 'Apply the 2 × 2 rule to [4, 3]', note: 'Row 0 produces slot 0 (11); row 1 produces slot 1 (−3).' }
+    ],
     mistakes: { 0: 'Rows count the outputs. Columns count the inputs each row reads.', 2: 'Three weights in each row do not make three rows. There are only two output slots.' },
+    experiment: { prompt: 'Test rectangular shapes and mismatched input lengths before trusting a matrix shape.', inputs: [
+      { id: 'rect-3x2', label: '3 × 2 matrix · 2 inputs in, 3 outputs out', code: 'def apply_any(matrix, vector):\n    return [sum(row[c] * vector[c] for c in range(len(vector))) for row in matrix]\n\nprint(apply_any([[2, 1], [0, -1], [1, 1]], [4, 3]))\nprint(apply_any([[2, 1], [0, -1]], [0, 3]))', observed: '[11, -3, 7]\n[3, -3]', explanation: 'Three rows produce three outputs from two inputs. When x becomes 0, only the first output changes because row 1 has weight 0 on x.' },
+      { id: 'shape-mismatch', label: '2 × 3 rule given only 2 inputs · contract fails', code: 'def safe_apply(matrix, vector):\n    if any(len(row) != len(vector) for row in matrix):\n        return "shape mismatch"\n    return [sum(w * x for w, x in zip(row, vector)) for row in matrix]\n\nprint(safe_apply([[2, 1, 5], [0, -1, 2]], [4, 3]))\nprint(safe_apply([[2, 1, 5], [0, -1, 2]], [4, 3, 1]))', observed: 'shape mismatch\n[16, -1]', explanation: 'A 2 × 3 matrix needs three inputs per row. Checking column count against vector length catches mismatched pipelines before indexing.' }
+    ] },
     reflection: { question: 'What if just the horizontal input changes to zero?', answer: 'The first output becomes 3. The second stays at −3 because its horizontal weight is already zero. Testing one changed input can reveal which row depends on it.' } }),
   mathBlock(order, 'Compose two transformations in application order', [
-    'Let S double x and leave y fixed, and H shear horizontally by adding y to x. On a column vector v, “S then H” means H(Sv), written (HS)v. A product AB is defined when the column count of A equals the row count of B. The output has the row count of A and the column count of B.',
-    'For any output position (row i, column j) in HS, dot row i of H with column j of S. That column of S describes where S sends the jth unit arrow. The product column is where H sends that result. Because the rules combine input coordinates by weighted sums, the same columns also describe the combined transformation of every input.'
+    'Test a graphics pipeline on the unit vector (1, 0): double x, then shear horizontally by adding y to x. Both orders give (2, 0), so they look identical! Yet feed in (1, 3) and “scale then shear” lands at (5, 3) while “shear then scale” lands at (8, 3). An axis-aligned test hides the bug because y = 0 disables the shear.',
+    'Let S double x and leave y fixed, and H shear horizontally by adding y to x. On a column vector v, “S then H” means H(Sv), written (HS)v: the first rule sits closest to v on the right. A product AB is defined only when the column count of A equals the row count of B, and AB inherits the rows of A and the columns of B.',
+    'For any output position (row i, column j) in HS, dot row i of H with column j of S. Column j of S records where S sends the jth unit arrow, and dotting with H computes where H sends that image. Because both rules are linear, tracking just the unit arrows determines the composed matrix for every vector—even though two arbitrary rules rarely commute unless they scale along the same axes or rotate in the plane.'
   ], matvec + '\ns = [[2, 0], [0, 1]]\nh = [[1, 1], [0, 1]]\nv = [1, 3]\nprint(transform(h, transform(s, v)))\nprint(transform(s, transform(h, v)))\nprint(h[0][0] * s[0][1] + h[0][1] * s[1][1])',
   '[5, 3]\n[8, 3]\n1',
   ['For column vectors, apply translation-free rule P first and rule Q second. Which expression shows the combined rule?', ['PQ', 'QP', 'P + Q'], 1, 'The expression is Q(Pv), so the matrix next to the column vector acts first.'],
   { predict: 'Before revealing the trace, predict the two outputs for (1, 3). Also compute the top-right entry of HS from row one of H and column two of S.',
     columns: ['Order', 'Input', 'After first rule', 'Final output'],
     rows: [['Scale → shear', '(1, 3)', '(2, 3)', '(5, 3)'], ['Shear → scale', '(1, 3)', '(4, 3)', '(8, 3)']],
+    subgoals: [
+      { lines: [1, 2], label: 'Define single-rule matrix application', note: 'Computes Mv for a 2 × 2 row-major matrix.' },
+      { lines: [3, 5], label: 'Specify scale s, shear h, and test vector v', note: 'v has nonzero y so shearing changes x.' },
+      { lines: [6, 7], label: 'Compare H(Sv) against reversed S(Hv)', note: 'Inner call executes first; results differ on (1, 3).' },
+      { lines: [8, 8], label: 'Verify top-right entry of HS', note: 'Dot row 0 of H with column 1 of S.' }
+    ],
     mistakes: { 0: 'In PQv, Q is next to v and takes the original vector first.', 2: 'Addition combines weights. Here the second rule consumes the first rule’s output.' },
+    experiment: { prompt: 'Test which inputs mask order reversal and whether two rules ever commute.', inputs: [
+      { id: 'y-zero-hides', label: 'v = [1, 0] · axis input masks non-commutativity', code: matvec + '\ns = [[2, 0], [0, 1]]\nh = [[1, 1], [0, 1]]\nfor v in [[1, 0], [0, 1]]:\n    print(v, transform(h, transform(s, v)), transform(s, transform(h, v)))', observed: '[1, 0] [2, 0] [2, 0]\n[0, 1] [1, 1] [2, 1]', explanation: 'With y = 0 both orders print [2, 0], hiding the order mistake. Testing e₂ = [0, 1] immediately exposes [1, 1] vs [2, 1].' },
+      { id: 'commuting-pair', label: 'Two diagonal scales · special commuting case', code: matvec + '\na = [[2, 0], [0, 3]]\nb = [[5, 0], [0, -1]]\nv = [1, 3]\nprint(transform(b, transform(a, v)), transform(a, transform(b, v)))', observed: '[10, -9] [10, -9]', explanation: 'Pure axis stretches commute because x and y never mix. Adding any off-diagonal shear breaks commutativity.' }
+    ] },
     reflection: { question: 'What single input would let both orders appear correct?', answer: 'Try (1, 0). There is no vertical component to add, so shearing has no effect. To test the order, use a nonzero vertical component and compare the intermediate steps.' } }),
   mathBlock(area, 'Measure how a matrix scales area', [
     'Draw the unit square with corners (0, 0), (1, 0), (1, 1) and (0, 1). Its two edges from the origin are the unit arrows e₁ and e₂. A matrix sends those arrows to its two columns, so the square lands on a parallelogram whose edges are the columns. For [[a, b], [c, d]] the edges are (a, c) and (b, d).',
@@ -85,7 +111,16 @@ const blocks = [
     columns: ['Matrix', 'ad', 'bc', 'det = ad − bc', 'Unit square becomes'],
     rows: [['s = [[2, 0], [0, 1]]', '2', '0', '2', 'Twice as wide, area 2'], ['h = [[1, 1], [0, 1]]', '1', '0', '1', 'Slanted, area still 1'],
       ['flip = [[1, 0], [0, −1]]', '−1', '0', '−1', 'Turned over, area 1'], ['flat = [[1, 2], [2, 4]]', '4', '4', '0', 'A segment, area 0']],
+    subgoals: [
+      { lines: [1, 2], label: 'Compute ad − bc for a 2 × 2 matrix', note: 'Main-diagonal product minus off-diagonal product.' },
+      { lines: [4, 9], label: 'Evaluate stretch, shear, flip, and collapse', note: 'Compare sign (orientation) and magnitude (area scale).' },
+      { lines: [10, 11], label: 'Check multiplicativity det(HS) = det(H) × det(S)', note: 'Area scale factors multiply across composition.' }
+    ],
     mistakes: { 1: 'The determinant subtracts the cross product: 12 − 2. Adding gives 14.', 2: 'Only a negative determinant turns the square over. Here det is +10.' },
+    experiment: { prompt: 'Break two common guesses: does a matrix with no zeros ever have det = 0, and what happens when two reflections compose?', inputs: [
+      { id: 'nonzero-det-zero', label: 'No zero entries yet det = 0 · proportional columns', code: 'def det(m):\n    return m[0][0] * m[1][1] - m[0][1] * m[1][0]\n\nm = [[2, 6], [1, 3]]\nv1, v2 = [3, -1], [0, 0]\nprint(det(m))\nprint([m[0][0]*v1[0] + m[0][1]*v1[1], m[1][0]*v1[0] + m[1][1]*v1[1]])', observed: '0\n[0, 0]', explanation: 'Every entry of [[2, 6], [1, 3]] is nonzero, yet column 2 is 3 times column 1 so ad − bc = 0 and nonzero input [3, −1] collapses to [0, 0].' },
+      { id: 'two-flips', label: 'Two reflections (det −1 each) restore orientation', code: 'def det(m):\n    return m[0][0] * m[1][1] - m[0][1] * m[1][0]\n\nfx = [[1, 0], [0, -1]]\nfy = [[-1, 0], [0, 1]]\nboth = [[-1, 0], [0, -1]]\nprint(det(fx), det(fy), det(both))', observed: '-1 -1 1', explanation: 'Each reflection reverses orientation (det = −1). Composing both multiplies (−1) × (−1) = +1, a half-turn rotation.' }
+    ] },
     reflection: { question: 'Can a matrix with no zero entries have determinant zero?', answer: 'Yes. In [[1, 2], [2, 4]] both ad and bc equal 4. The second column (2, 4) is twice the first column (1, 2), so the two edges of the square fall on the same line and enclose no area.' } }),
   mathBlock(undo, 'Undo a rule with its inverse matrix', [
     'An inverse undoes a rule. If A sends v to w, then A⁻¹ sends w back to v, so A⁻¹A is the identity I = [[1, 0], [0, 1]], the rule that changes nothing. The shear H adds y to x. To undo it, subtract y from x: H⁻¹ = [[1, −1], [0, 1]]. Multiply the two and you get I.',
@@ -100,7 +135,46 @@ const blocks = [
     columns: ['Step', 'Calculation', 'Result'],
     rows: [['Determinant', '2 × (−1) − 1 × 1', '−3'], ['Swap and negate', '[[−1, −1], [−1, 2]]', 'Not yet divided'], ['Apply it to (7, 2)', '(−7 − 2, −7 + 4)', '(−9, −3)'],
       ['Divide by −3', '(−9 ÷ −3, −3 ÷ −3)', 'u = (3, 1)'], ['Check with A', '(2 × 3 + 1, 3 − 1)', '(7, 2)']],
+    subgoals: [
+      { lines: [1, 6], label: 'Define det(m) and adjugate matrix adjust(m)', note: 'Swap main diagonal and negate off-diagonal entries.' },
+      { lines: [8, 12], label: 'Check det(A) != 0 before inverting', note: 'det(A) = −3 confirms A is invertible.' },
+      { lines: [13, 15], label: 'Multiply adjugate by b, then divide by det(A)', note: 'Delays floating-point division until the final step.' },
+      { lines: [16, 17], label: 'Verify A(u) == b and test singular det == 0', note: 'Confirms round-trip and contrasts with flat matrix.' }
+    ],
+    walkthrough: {
+      id: 'walk-math-inverse-undo',
+      title: 'Step through solving Au = b with the 2 × 2 inverse',
+      purpose: 'Follow how the adjugate keeps exact integers until the single final division by det(A), and see where det = 0 blocks inversion.',
+      code: [
+        'a = [[2, 1], [1, -1]]',
+        'd = a[0][0] * a[1][1] - a[0][1] * a[1][0]',
+        'adj = [[a[1][1], -a[0][1]], [-a[1][0], a[0][0]]]',
+        'top = [adj[0][0] * 7 + adj[0][1] * 2, adj[1][0] * 7 + adj[1][1] * 2]',
+        'u = [n / d for n in top]'
+      ],
+      steps: [
+        { title: 'Compute determinant d = ad − bc', line: 2,
+          memory: [{ label: 'a', value: '[[2, 1], [1, -1]]' }, { label: 'd', value: '-3', tag: 'updated' }],
+          note: '2×(−1) − 1×1 = −3. Because d ≠ 0, A collapses nothing and has a unique inverse.',
+          predict: 'Which entries change sign in adj, and which swap places?' },
+        { title: 'Build adjugate matrix adj', line: 3,
+          memory: [{ label: 'd', value: '-3' }, { label: 'adj', value: '[[-1, -1], [-1, 2]]', tag: 'updated' }],
+          note: 'Diagonal 2 and −1 swap; off-diagonals 1 and 1 become −1 and −1.',
+          predict: 'What whole-number vector does adj × [7, 2] give before dividing by −3?' },
+        { title: 'Apply adj to b = [7, 2]', line: 4,
+          memory: [{ label: 'adj', value: '[[-1, -1], [-1, 2]]' }, { label: 'top', value: '[-9, -3]', tag: 'updated' }],
+          note: 'Row 0 gives −7 − 2 = −9; row 1 gives −7 + 4 = −3. No rounding error yet.',
+          predict: 'After dividing each component by d = −3, what is u?' },
+        { title: 'Divide by d = −3 to recover u', line: 5,
+          memory: [{ label: 'top', value: '[-9, -3]' }, { label: 'u', value: '[3.0, 1.0]', tag: 'updated' }],
+          note: 'Check: 2(3) + 1(1) = 7 and 3 − 1 = 2. Had d been 0, this division would fail.' }
+      ]
+    },
     mistakes: { 1: 'Dividing by 3 does not undo adding 3x. The inverse must subtract the 3x that was added.', 2: 'That matrix adds 3y to x, a different shear. Multiply it by the original and you do not get I.' },
+    experiment: { prompt: 'Test what breaks when det = 0 and what breaks when compound inverses are applied in the wrong order.', inputs: [
+      { id: 'singular-collision', label: 'det = 0 · two distinct inputs collapse to [2, 4]', code: 'def apply(m, v):\n    return [m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]]\n\nflat = [[1, 2], [2, 4]]\nprint(apply(flat, [2, 0]), apply(flat, [0, 1]))\ndet = flat[0][0] * flat[1][1] - flat[0][1] * flat[1][0]\nprint("invertible?", det != 0)', observed: '[2, 4] [2, 4]\ninvertible? False', explanation: 'Both [2, 0] and [0, 1] land on [2, 4], so no inverse function can decide which input to return—and det == 0 warns us before dividing.' },
+      { id: 'reverse-undo-order', label: 'Undo HS · compare S⁻¹H⁻¹ vs H⁻¹S⁻¹', code: 'def apply(m, v):\n    return [m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]]\n\ns_inv = [[0.5, 0], [0, 1]]\nh_inv = [[1, -1], [0, 1]]\nw = [5, 3]  # from H(S([1, 3]))\nprint("right S⁻¹(H⁻¹(w)):", apply(s_inv, apply(h_inv, w)))\nprint("wrong H⁻¹(S⁻¹(w)):", apply(h_inv, apply(s_inv, w)))', observed: 'right S⁻¹(H⁻¹(w)): [1.0, 3]\nwrong H⁻¹(S⁻¹(w)): [-0.5, 3.0]', explanation: 'H acted last, so H⁻¹ must undo first: H⁻¹([5, 3]) = [2, 3], then S⁻¹([2, 3]) = [1, 3]. Undoing in forward order gives [−0.5, 3].' }
+    ] },
     reflection: { question: 'A drawing was scaled by S and then sheared by H. In which order do you undo them?', answer: 'Undo H first, then S, because (HS)⁻¹ = S⁻¹H⁻¹. From (1, 3), S then H gives (2, 3) then (5, 3). Undoing H gives (2, 3) and undoing S returns (1, 3). Undoing S first would give (2.5, 3) and then (−0.5, 3), which is wrong.' } }),
   mathBlock(eigen, 'Find the directions a matrix only stretches', [
     'Most arrows change direction when a matrix acts on them. A = [[2, 1], [1, 2]] sends (1, 0) to (2, 1), which points somewhere new. But it sends (1, 1) to (3, 3). That is the same direction, three times as long. A nonzero vector v with Av = λv is an eigenvector of A, and the number λ is its eigenvalue. The arrow (1, −1) goes to (1, −1), so it is an eigenvector with eigenvalue 1.',
@@ -115,7 +189,43 @@ const blocks = [
     columns: ['Input v', 'Av', 'Same direction?', 'Eigenvalue'],
     rows: [['(1, 1)', '(3, 3)', 'Yes', '3'], ['(1, −1)', '(1, −1)', 'Yes', '1'], ['(1, 0)', '(2, 1)', 'No, it turns', 'None'],
       ['(5, 4)', '(14, 13)', 'Nearly: y ÷ x goes from 0.8 to 0.93', 'None, but close to the λ = 3 direction']],
+    subgoals: [
+      { lines: [1, 2], label: 'Apply 2 × 2 matrix A to a vector', note: 'Returns Av as a two-element list.' },
+      { lines: [4, 6], label: 'Test two eigenvectors and one turning vector', note: 'Only (1, 1) and (1, −1) stay on their own lines.' },
+      { lines: [7, 10], label: 'Iterate Av four times from (1, 0)', note: 'Dominant λ = 3 component outgrows λ = 1, pulling y / x toward 1.' }
+    ],
+    walkthrough: {
+      id: 'walk-math-eigen-power',
+      title: 'Watch power iteration align a vector with the λ = 3 eigenvector',
+      purpose: 'Decompose v = ½(1, 1) + ½(1, −1) implicitly across repeated multiplications by A = [[2, 1], [1, 2]].',
+      code: [
+        'a = [[2, 1], [1, 2]]',
+        'v = [1, 0]',
+        'for step in range(3):',
+        '    v = [a[0][0] * v[0] + a[0][1] * v[1], a[1][0] * v[0] + a[1][1] * v[1]]'
+      ],
+      steps: [
+        { title: 'Start at (1, 0) = 0.5(1, 1) + 0.5(1, −1)', line: 2,
+          memory: [{ label: 'v', value: '[1, 0]' }, { label: 'y / x', value: '0.0' }],
+          note: 'Equal parts along the λ = 3 and λ = 1 directions.',
+          predict: 'Where does A send [1, 0] on step 0?' },
+        { title: 'After step 0: (2, 1)', line: 4,
+          memory: [{ label: 'v', value: '[2, 1]', tag: 'updated' }, { label: 'y / x', value: '0.5', tag: 'updated' }],
+          note: '1.5(1, 1) + 0.5(1, −1) = (2, 1). The λ = 3 piece tripled while the λ = 1 piece stayed 0.5.',
+          predict: 'Next, compute A(2, 1). Does y / x move closer to 1?' },
+        { title: 'After step 1: (5, 4)', line: 4,
+          memory: [{ label: 'v', value: '[5, 4]', tag: 'updated' }, { label: 'y / x', value: '0.8', tag: 'updated' }],
+          note: '4.5(1, 1) + 0.5(1, −1) = (5, 4). Notice the difference x − y stays 1 while x grows!' },
+        { title: 'After step 2: (14, 13)', line: 4,
+          memory: [{ label: 'v', value: '[14, 13]', tag: 'updated' }, { label: 'y / x', value: '0.9286', tag: 'updated' }],
+          note: '13.5(1, 1) + 0.5(1, −1) = (14, 13). Repeating A lines v up with (1, 1).' }
+      ]
+    },
     mistakes: { 1: 'A negative eigenvalue would reverse the arrow, sending (1, −2) to (−2, 4). The output (2, −4) points the same way as the input.', 2: 'Compare the output with the input entry by entry: 2 ÷ 1 = 2 and −4 ÷ −2 = 2. One factor scales both, so the direction is unchanged.' },
+    experiment: { prompt: 'Test when power iteration fails to settle and when λ = 0 appears with no zero entries.', inputs: [
+      { id: 'quarter-turn-spins', label: 'Quarter turn · no real eigenvalues, never settles', code: 'def apply(m, v):\n    return [m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]]\n\nrot = [[0, -1], [1, 0]]\nv = [1, 0]\nfor step in range(4):\n    v = apply(rot, v)\n    print(step, v)', observed: '0 [0, 1]\n1 [-1, 0]\n2 [0, -1]\n3 [1, 0]', explanation: 'Because λ² + 1 = 0 has no real solution, every nonzero vector rotates 90° each step and never converges to a line.' },
+      { id: 'zero-eigenvalue', label: 'Singular matrix [[1, 2], [2, 4]] · eigenvalue λ = 0', code: 'def apply(m, v):\n    return [m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]]\n\nflat = [[1, 2], [2, 4]]\nfor v in [[2, -1], [1, 2]]:\n    print(v, "->", apply(flat, v))', observed: '[2, -1] -> [0, 0]\n[1, 2] -> [5, 10]', explanation: '[2, −1] is nonzero and scales by λ = 0 onto [0, 0]; [1, 2] scales by λ = 5 (matching trace 1 + 4 = 5).' }
+    ] },
     reflection: { question: 'Can a matrix with no zero entries have the eigenvalue 0?', answer: 'Yes. [[1, 2], [2, 4]] sends (2, −1) to (0, 0) = 0 × (2, −1). An eigenvalue 0 means some direction is flattened onto the origin, which is the same as det A = 0.' } }),
   mathBlock(fit, 'Fit a line by projecting onto the columns', [
     'Three readings (0, 0), (1, 3) and (2, 3) do not lie on one line. A line y = c + mx through them would need c = 0, c + m = 3 and c + 2m = 3. The first two give m = 3, and then the third says 6 = 3. In matrix form this is Au = b with A = [[1, 0], [1, 1], [1, 2]], u = (c, m) and b = (0, 3, 3). A is 3 × 2, so Au can only reach a flat plane of outputs inside three dimensions, and b is not on it.',
@@ -129,7 +239,16 @@ const blocks = [
   { predict: 'Before running, predict the five sums from the readings. Then predict the sign of each residual: which readings lie above the best line?',
     columns: ['x', 'Reading y', 'Line 0.5 + 1.5x', 'Residual', 'x × residual'],
     rows: [['0', '0', '0.5', '−0.5', '0'], ['1', '3', '2', '1', '1'], ['2', '3', '3.5', '−0.5', '−1'], ['Total', '6', '', '0', '0']],
+    subgoals: [
+      { lines: [1, 5], label: 'Accumulate the five normal-equation sums', note: 'Computes n, Σx, Σy, Σx², and Σxy.' },
+      { lines: [6, 8], label: 'Solve the 2 × 2 normal equations for (c, m)', note: 'Requires det = nΣx² − (Σx)² ≠ 0.' },
+      { lines: [9, 12], label: 'Inspect fit and confirm sum(residuals) == 0', note: 'Also checks perpendicularity to the column of ones.' }
+    ],
     mistakes: { 1: 'All zero would put every reading on the line. These three readings are not on any one line.', 2: 'The best line passes between the readings, so some sit above it and some below.' },
+    experiment: { prompt: 'Test what breaks the normal equations when x values coincide, and why zero residual sum alone is not enough.', inputs: [
+      { id: 'flat-mean-line', label: 'Flat line y = 2 · sum(r) = 0 yet larger squared error', code: 'xs, ys = [0, 1, 2], [0, 3, 3]\nfor name, c, m in [("flat y=2", 2.0, 0.0), ("least squares", 0.5, 1.5)]:\n    r = [y - (c + m * x) for x, y in zip(xs, ys)]\n    xr = sum(x * ri for x, ri in zip(xs, r))\n    sq = sum(ri * ri for ri in r)\n    print(name, "sum_r:", sum(r), "sum_xr:", xr, "sum_sq:", sq)', observed: 'flat y=2 sum_r: 0.0 sum_xr: 3.0 sum_sq: 6.0\nleast squares sum_r: 0.0 sum_xr: 0.0 sum_sq: 1.5', explanation: 'Any line through the mean (1, 2) has sum(r) = 0, but only the least-squares line also makes sum(x * r) = 0 and shrinks the squared miss to 1.5.' },
+      { id: 'coincident-xs', label: 'All x equal · det = 0, no unique slope', code: 'xs, ys = [2, 2, 2], [1, 3, 5]\nn, sx = len(xs), sum(xs)\nsxx = sum(x * x for x in xs)\ndet = n * sxx - sx * sx\nprint("det:", det, "x_values_identical?", det == 0)', observed: 'det: 0 x_values_identical? True', explanation: 'When every reading shares x = 2, column 2 of A is twice column 1, so det = 0 and infinitely many lines pass through (2, 3).' }
+    ] },
     reflection: { question: 'Why minimise the squared residuals instead of only making them add to zero?', answer: 'Many lines have residuals that add to zero. Any line through the mean point (1, 2) does, including the flat line y = 2 with residuals −2, 1 and 1. Its squares add to 6, against 1.5 for the best line. Squaring makes every miss count, whatever its sign.' } })
 ]
 
