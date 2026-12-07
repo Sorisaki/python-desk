@@ -1,4 +1,6 @@
 // Python lesson notes, keyed by block ID. See lesson-notes.mjs for the fields.
+import { pythonNotesAdv } from './lesson-notes-python-adv.mjs'
+
 export const pythonNotes = {
   // Expressions & variables
   'expressions-values': {
@@ -416,99 +418,5 @@ export const pythonNotes = {
     sources: ['`bijlsma-2021-student-testing`', '`python-3.14-docs` (library: mapping comparisons)', '`cs50p`']
   },
 
-  // Search
-  'py-search-scan': {
-    key: 'A linear scan checks items in order and returns at the first match. "Not found" is returned only **after** the loop, once every item has been ruled out.',
-    terms: [['linear scan', 'inspecting items one at a time from the start'], ['`enumerate`', 'gives each item together with its position']],
-    pitfall: 'Returning "not found" from an `else` inside the loop. The scan then stops after the first non-matching item. Let the loop finish before reporting a miss.'
-  },
-  'py-search-half': {
-    key: 'Binary search keeps a half-open interval `[lo, hi)` that must contain the target if it exists. Each probe of the middle discards it and one whole side, so the interval shrinks until the target is found or `lo == hi`.',
-    terms: [['sorted input', 'required: the rule "everything left of a small value is smaller" only holds in sorted order'], ['invariant', 'a fact that stays true after every loop step']],
-    pitfall: 'Setting `lo = mid` instead of `mid + 1`. The midpoint is never removed, and when `hi = lo + 1` the loop repeats forever. Each update must exclude the probed index.'
-  },
-  'py-search-cost': {
-    key: 'A scan miss costs one probe per item, so doubling the list doubles the work (**linear**). Binary search halves the candidates each probe, so doubling the list adds about one probe (**logarithmic**).',
-    terms: [['probe', 'inspecting one candidate position'], ['logarithmic growth', 'work grows by a constant step each time the input doubles']],
-    pitfall: 'Sorting a list just to run one binary search. Sorting already looks at every item, so for a single lookup in unsorted data a scan is cheaper.'
-  },
-
-  // Insertion sort
-  'py-sort-prefix': {
-    key: 'Insertion sort grows a sorted prefix. Each pass **saves** the next item, shifts larger prefix items one place right, and drops the saved item into the gap.',
-    terms: [['sorted prefix', 'the front part of the list that is already in order'], ['shift', 'copying an item one slot to the right']],
-    pitfall: 'Shifting before saving the item. The first shift overwrites it and the value is lost. Store `saved = items[i]` before the inner loop starts.'
-  },
-  'py-sort-ties': {
-    key: 'A **stable** sort keeps equal keys in arrival order. In insertion sort that means shifting only items **strictly greater** than the saved key. A named tie-break instead adds a second field to the key.',
-    terms: [['stable', 'equal keys keep their original relative order'], ['tie-break', 'a second rule used only when the first comparison is equal']],
-    pitfall: 'Using `>=` in the shift test. Equal items then jump over each other and arrival order is lost.'
-  },
-  'py-sort-work': {
-    key: 'Sorted input needs **no shifts**; reversed input of length n needs `1 + 2 + … + (n - 1) = n(n - 1)/2` shifts. That worst case grows **quadratically**: double the length, roughly four times the work.',
-    terms: [['quadratic growth', 'work proportional to n², so doubling n quadruples it']],
-    pitfall: 'Concluding insertion sort is always slow. On nearly sorted data each item moves only a little, and it can beat more complex sorts on small or almost-ordered lists.'
-  },
-
-  // Stacks and queues
-  'py-structure-undo': {
-    key: 'A **stack** is last in, first out. Add with `append` and remove with `pop()` from the same end, so the newest action is always undone first.',
-    terms: [['stack', 'a collection where the last item added is the first removed (LIFO)'], ['top', 'the end where items are added and removed']],
-    pitfall: 'Calling `pop()` on an empty list, which raises `IndexError`. Loop with `while stamps:` or check before popping.'
-  },
-  'py-structure-serve': {
-    key: 'A **queue** is first in, first out: new arrivals join the back and the front is served next. With a list, that is `append` to join and `pop(0)` to serve.',
-    terms: [['queue', 'a collection where the earliest item added is the first removed (FIFO)']],
-    pitfall: 'Using `pop()` without an index for a queue. That removes the newest arrival, which is stack behaviour, and the first person waits forever.'
-  },
-  'py-structure-index': {
-    key: 'Instead of deleting the front item, keep a `front` index. The waiting queue is `line[front:]`; serving means reading `line[front]` and adding 1. The queue is empty when `front == len(line)`.',
-    pitfall: 'Testing `if line:` for "anyone waiting". The list still holds served entries, so it is non-empty even when nobody waits. Compare `front` with `len(line)`.'
-  },
-
-  // Graphs
-  'py-graph-neighbors': {
-    key: 'A graph stored as a dictionary maps each node to the list of nodes one hop away. An edge from A to B does **not** imply an edge from B to A.',
-    terms: [['node', 'one location or item in the graph'], ['edge', 'a one-hop connection from one node to another'], ['adjacency list', 'the list of a node\'s outgoing neighbours'], ['set', 'an unordered collection with fast membership tests and no repeats']],
-    pitfall: 'Assuming connections run both ways. If only `paths["shed"]` names `"stairs"`, you can go from shed to stairs but not back.'
-  },
-  'py-graph-layers': {
-    key: 'Breadth-first search takes nodes from a FIFO queue and appends unseen neighbours at one more hop. Mark a node as seen **when it joins the queue**, so it is never added twice.',
-    terms: [['breadth-first search (BFS)', 'exploring all nodes at distance 0, then 1, then 2, and so on'], ['layer', 'all nodes at the same number of hops from the start']],
-    pitfall: 'Marking nodes as seen only when they are taken from the queue. A node with two parents in one layer is then queued twice, and on dense graphs the queue can grow far larger than the graph.'
-  },
-  'py-graph-hops': {
-    key: 'With every edge counting one hop, the **first** time BFS takes the target from the queue its hop count is the minimum. If the queue empties first, there is no route.',
-    pitfall: 'Using a stack (`pop()`) instead of a queue. The search then dives down one branch and can reach the target first by a longer route, giving a wrong distance.'
-  },
-
-  // Streams
-  'py-stream-exhaustion': {
-    key: 'A list can be looped over again and again. An **iterator** (such as a generator) is a one-way cursor: once it has handed out every item, a second loop over it gets nothing.',
-    terms: [['iterable', 'anything a `for` loop can go over, such as a list'], ['iterator', 'an object that hands out items one at a time and remembers its place'], ['generator', 'an iterator written as `(expr for x in items)` or with `yield`']],
-    pitfall: 'Using a generator for a preview and then for the real report. The report silently comes out empty. Keep the list, or create a fresh generator for each pass.'
-  },
-  'py-stream-resume': {
-    key: 'An item handed to a loop is consumed, even if the loop then `break`s on it. A later loop over the same iterator starts with the **next** item.',
-    pitfall: 'Passing an iterator to a helper and expecting it back untouched. The helper\'s reads advance the caller\'s iterator too. State in the helper\'s contract whether it consumes the stream.'
-  },
-  'py-stream-file-boundary': {
-    key: 'A blank line is a real item (usually `"\\n"`); the end of input is the absence of items. Test blank lines with `not line.strip()` and let the loop end on its own at the end of input.',
-    terms: [['text stream', 'a file opened in text mode, yielding one line string at a time'], ['`with open(...)`', 'opens a file and closes it automatically when the block ends']],
-    pitfall: 'Treating the first blank line as the end of the file. Data after it is silently skipped. Skip blank lines with `continue` instead of `break`.'
-  },
-  'py-stream-parse': {
-    key: 'A parser turns one line of text into a typed record. Split it, check the **field count** before unpacking, then convert the number with `int()`.',
-    terms: [['parser', 'code that converts text into structured values'], ['unpacking', '`label, amount = fields` binds each item to a name']],
-    pitfall: 'Unpacking before checking the length. `label, amount = line.split()` raises `ValueError` on a line with one or three fields. Check `len(fields) == 2` first.'
-  },
-  'py-stream-recover': {
-    key: 'Wrap only the operation you expect to fail, here `int(value)`, in `try`/`except ValueError`, and return a clear marker such as `None`. A valid zero is a success, not a failure.',
-    terms: [['`try`/`except`', 'run code and handle a named exception if it is raised'], ['`ValueError`', 'raised when a value has the right type but an unusable content, such as `int("?")`']],
-    pitfall: 'Writing a bare `except:` around the whole loop. It also hides real bugs such as a misspelled name. Catch the specific exception, at the one operation that can raise it.'
-  },
-  'py-stream-report': {
-    key: 'On a one-shot stream, do every job **in the same pass**: number the line, skip blanks, record malformed lines, and update totals for valid ones.',
-    pitfall: 'Counting line numbers only for non-blank lines. Diagnostics should name the physical line a person sees in the file, so number every line with `enumerate(lines, 1)` before skipping.'
-  }
+  ...pythonNotesAdv
 }
