@@ -217,10 +217,18 @@ function drawVelocityArea(s) {
   for (let t = 0; t <= 4; t++) body += label(px(t), 174, number(t), 'middle', 'study-tick')
   for (let v = -4; v <= 4; v += 2) body += line(42, py(v), 300, py(v), v === 0 ? 'study-axis' : 'study-grid') + label(36, py(v) + 4, number(v), 'end', 'study-tick')
   for (const p of m.pieces) {
-    const cls = p.area >= 0 ? 'study-below' : 'study-above'
-    const y1 = m.mode === 2 ? py(Math.abs(p.vstart)) : py(p.vstart)
-    const y2 = m.mode === 2 ? py(Math.abs(p.vend)) : py(p.vend)
-    body += `<polygon class="${cls}" points="${[[px(p.a), py(0)], [px(p.a), y1], [px(p.b), y2], [px(p.b), py(0)]].map(q => q.map(n => Number(n.toFixed(2))).join(',')).join(' ')}"/>`
+    const spans = (m.mode !== 1 && p.vstart * p.vend < 0)
+      ? (() => {
+          const tZero = p.a + (p.b - p.a) * Math.abs(p.vstart) / (Math.abs(p.vstart) + Math.abs(p.vend))
+          return [[p.a, tZero, p.vstart, 0], [tZero, p.b, 0, p.vend]]
+        })()
+      : [[p.a, p.b, p.vstart, p.vend]]
+    for (const [sa, sb, sv1, sv2] of spans) {
+      const cls = m.mode === 2 ? 'study-below' : (sv1 + sv2) >= 0 ? 'study-below' : 'study-above'
+      const y1 = m.mode === 2 ? py(Math.abs(sv1)) : py(sv1)
+      const y2 = m.mode === 2 ? py(Math.abs(sv2)) : py(sv2)
+      body += `<polygon class="${cls}" points="${[[px(sa), py(0)], [px(sa), y1], [px(sb), y2], [px(sb), py(0)]].map(q => q.map(n => Number(n.toFixed(2))).join(',')).join(' ')}"/>`
+    }
   }
   const curvePts = m.mode === 1 ? [[0, 4], [m.midT, 4], [m.midT, 2], [4, 2]] : m.pts
   body += path(curvePts.map(([t, v]) => [px(t), py(v)]), 'study-rule')

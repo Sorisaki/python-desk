@@ -841,3 +841,33 @@ test('Physics figure models satisfy kinematics, collisions, wave dispersion, sup
   }
 })
 
+test('physVelocityArea splits shading at velocity zero crossings so shaded geometry matches reported distance', async () => {
+  const { velocityAreaModel } = await import('../public/physics-figures.mjs')
+  const model = velocityAreaModel(1, 2, 4)
+  assert.ok(Math.abs(model.disp - 28 / 3) < 1e-12)
+  assert.ok(Math.abs(model.dist - 28 / 3) < 1e-12)
+  const draw = physicsFigures.physVelocityArea.draw({ midT: 1, mode: 2, t: 4 })
+  assert.match(draw.result, /9\.33 m/)
+  const polygons = [...draw.plot.matchAll(/<polygon class="([^"]+)" points="([^"]+)"/g)]
+  assert.equal(polygons.length, 3)
+  assert.ok(polygons.every(([, cls]) => cls === 'study-below'))
+  // Convert SVG px/py coordinates back into physical (t, v) space and verify geometric area equals 28/3 m (~9.33 m).
+  const polyArea = pts => {
+    let sum = 0
+    for (let i = 0; i < pts.length; i++) {
+      const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]
+      sum += x1 * y2 - x2 * y1
+    }
+    return Math.abs(sum) / 2
+  }
+  const shadedMeters = polygons.reduce((acc, [, , raw]) => {
+    const pts = raw.split(' ').map(pair => {
+      const [px, py] = pair.split(',').map(Number)
+      return [(px - 46) / 62, (92 - py) / 14]
+    })
+    return acc + polyArea(pts)
+  }, 0)
+  assert.ok(Math.abs(shadedMeters - 28 / 3) < 0.02, `expected shaded area ~9.33 m, got ${shadedMeters}`)
+})
+
+
