@@ -39,8 +39,19 @@ export const physicsTrack = {
     id, title, summary: intro, requires: requires ?? (i ? [physicsUnits[i - 1].id] : [])
   })),
   course: makeCourse(physicsUnits.map(({ id, title, parts, practice, quiz }) => versioned(id, {
-    title, practice, blocks: parts.map(part =>
-      block(part.id, part.title, part.lesson, {}, choice(part.id + '-check', part.id, ...part.check))),
+    title, practice, blocks: parts.map(part => ({
+      ...block(
+        part.id,
+        part.title,
+        part.lesson,
+        {},
+        {
+          ...choice(part.id + '-check', part.id, ...part.check),
+          ...(part.mistakes ? { mistakes: part.mistakes } : {})
+        }
+      ),
+      ...(part.teaching ? { teaching: part.teaching } : {})
+    })),
     quiz: versioned(id + '-quiz', { title: title + ' quiz', chapter: id, items: quiz })
   })), physicsUnits.map(({ id, title }) => unit(id + '-unit', title, [id])))
 }

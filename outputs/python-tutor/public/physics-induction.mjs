@@ -74,6 +74,43 @@ export const inductionUnit = {
       math: ['Φ = B · A = BA cos θ for a uniform field over a flat loop'],
       worked: ['The same loop is held with its normal opposite the field. Predict signed flux.', 'The angle is 180°, and cos 180° = −1, so Φ = −0.006 Wb. The magnitude is unchanged by reversing orientation.'],
       check: ['The field is parallel to the loop’s normal. What can change the flux if the field strength and angle are fixed?', ['The loop’s area', 'The wire material alone', 'Moving the loop within a region of identical uniform field'], 0, 'With B and the angle fixed, Φ is proportional to area.'],
+      mistakes: {
+        1: 'Magnetic flux Φ = BA cos θ depends purely on field, area, and orientation—not on whether the frame is copper or aluminium.',
+        2: 'Translating a rigid loop inside an identical uniform field leaves B, A, and θ all unchanged, so flux stays constant.'
+      },
+      teaching: {
+        predict: 'When a magnetic field sits 30° from the plane of a loop, predict whether θ in Φ = BA cos θ is 30° or 60°.',
+        columns: ['Field orientation', 'Angle θ from normal n̂', 'cos θ', 'Signed flux Φ'],
+        rows: [
+          ['Along normal n̂', '0°', '+1', '+BA'],
+          ['30° from loop plane', '60°', '+0.5', '+0.5 BA'],
+          ['Lying in loop plane', '90°', '0', '0'],
+          ['Opposite normal n̂', '180°', '−1', '−BA']
+        ],
+        experiment: {
+          prompt: 'Verify normal-vs-plane angle conversion and reversing the chosen normal.',
+          inputs: [
+            {
+              id: 'normal-vs-plane-angle',
+              label: '30° from plane means 60° from normal (cos 60° = 0.5)',
+              code: 'from math import cos, radians\nb, area = 0.50, 0.040\nfor deg_from_normal in [0, 60, 90]:\n    print(deg_from_normal, round(b * area * cos(radians(deg_from_normal)), 4))',
+              observed: '0 0.02\n60 0.01\n90 0.0',
+              explanation: 'A field lying in the loop plane (θ = 90° from normal) sends zero magnetic lines through the loop.'
+            },
+            {
+              id: 'flip-normal',
+              label: 'Reversing normal (θ = 180°) flips flux sign',
+              code: 'from math import cos, radians\nfor deg in [0, 180]:\n    print(deg, round(0.30 * 0.020 * cos(radians(deg)), 4))',
+              observed: '0 0.006\n180 -0.006',
+              explanation: 'Flux is signed relative to the chosen normal direction.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When can you NOT compute magnetic flux simply by multiplying B · A · cos θ?',
+          answer: 'Whenever the magnetic field varies significantly across the area or the surface is curved, you must divide the surface into small flat patches and sum B_⊥ ΔA.'
+        }
+      },
       bridge: 'flux-dot',
       source: mitElectromagnetism('Chapter 10, §10.1 Magnetic flux and changing flux', 'cha10faraday_law')
     },
@@ -99,6 +136,42 @@ export const inductionUnit = {
       },
       worked: ['The outward flux in a single loop drops by 6 μWb in 3 ms. Predict the average emf and current direction for a closed resistive loop.', 'The rate is −2 μWb/ms, giving +2 mV. The positive sense is counterclockwise from the front, producing an outward field while the original outward flux decreases.'],
       check: ['A magnet is held motionless relative to a fixed coil for a long time, with no other change. What does an ideal induced-emf sensor read?', ['A constant positive voltage', 'A constant negative voltage', 'Zero induced emf'], 2, 'The field can thread the coil without producing an emf if the flux remains constant.'],
+      mistakes: {
+        0: 'A strong magnet sitting motionless produces large steady flux, NOT changing flux; ΔΦ/Δt = 0 gives zero induced emf.',
+        1: 'Induced emf depends on the time rate of change −N ΔΦ/Δt, which vanishes when nothing is moving or varying.'
+      },
+      teaching: {
+        predict: 'Before revealing the Faraday/Lenz table, predict what happens during the 2–5 ms plateau when flux holds steady at +8 μWb.',
+        columns: ['Interval (10 turns, outward n̂)', 'ΔΦ per turn (μWb)', 'Duration (ms)', 'Induced emf (mV)', 'Induced current sense'],
+        rows: [
+          ['0–2 ms (rising)', '+4', '2', '−20', 'Clockwise (opposes rise)'],
+          ['2–5 ms (high plateau)', '0', '3', '0', 'None (steady flux)'],
+          ['5–7 ms (falling)', '−6', '2', '+30', 'CCW (opposes drop)']
+        ],
+        experiment: {
+          prompt: 'Verify steady-flux zero emf and check why averaging across a symmetric rise-and-fall window hides nonzero pulses.',
+          inputs: [
+            {
+              id: 'steady-vs-changing',
+              label: 'Large steady flux gives zero emf; fast pull gives larger emf',
+              code: 'for n, dphi, dt in [(50, 0.0, 0.10), (50, 0.002, 0.10), (50, -0.002, 0.20)]:\n    print(dphi, dt, round(-n * dphi / dt, 2) + 0.0)',
+              observed: '0.0 0.1 0.0\n0.002 0.1 -1.0\n-0.002 0.2 0.5',
+              explanation: 'Zero change yields 0 V; halving duration doubles emf magnitude for the same total flux change.'
+            },
+            {
+              id: 'hidden-reversal-window',
+              label: 'Long 0–4 ms window hides −4 mV and +4 mV pulses',
+              code: 'def phi(t): return t * (4 - t)\nfor a, b in [(0, 4), (0, 2), (2, 4)]:\n    print(a, b, -2 * (phi(b) - phi(a)) / (b - a))',
+              observed: '0 4 0.0\n0 2 -4.0\n2 4 4.0',
+              explanation: 'Because Φ(0) = Φ(4) = 0, a single average across 0–4 ms cancels out the −4 mV and +4 mV sub-intervals!'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When a loop is open-circuited (broken wire), does changing magnetic flux still induce an emf across the gap, and does energy dissipate?',
+          answer: 'Yes, an open-circuit emf still appears across the terminals, while induced loop current is zero so no magnetic braking force or I²R heating occurs.'
+        }
+      },
       bridge: 'flux-rate',
       example: { label: 'Run the signed slope calculation', prediction: 'Which interval produces the largest magnitude signal?',
         code: 'samples = [[0, 4], [2, 8], [5, 8], [7, 2]]\nfor (a, f0), (b, f1) in zip(samples, samples[1:]):\n    print(b - a, -10 * (f1 - f0) / (b - a))',
@@ -120,6 +193,41 @@ export const inductionUnit = {
       math: ['Ideal transformer: |V_secondary/V_primary| = N_secondary/N_primary'],
       worked: ['An ideal transformer has 100 primary turns, 25 secondary turns, and 12 V RMS applied to the primary. What is the secondary RMS voltage?', 'The ratio is 25/100 = 1/4, so the secondary voltage is 3 V RMS. “RMS” denotes the effective magnitude used for this AC comparison.'],
       check: ['The flux of a steadily rotating generator coil is at the top of a sine curve. At that instant what is its emf?', ['Largest positive', 'Largest negative', 'Zero'], 2, 'The curve’s instantaneous slope is zero at the peak.'],
+      mistakes: {
+        0: 'Flux is largest at the sine peak, which means its instantaneous slope dΦ/dt is momentarily ZERO!',
+        1: 'Negative peak emf occurs later when flux drops steepest through zero, not at the flat crest of the flux curve.'
+      },
+      teaching: {
+        predict: 'If you connect a 12 V steady DC battery (not AC) to the primary of a 1:4 step-up transformer, predict the steady secondary voltage.',
+        columns: ['Device / Input', 'Core flux behavior', 'Secondary voltage V_s', 'Line loss (10 kW, 5 Ω)'],
+        rows: [
+          ['AC step-up (1000 -> 10,000 V)', 'Alternating dΦ/dt', '10× primary', 'Drops 500 W -> 5 W'],
+          ['Steady DC input', 'Constant flux (dΦ/dt = 0)', '0 V steady', 'No AC transfer']
+        ],
+        experiment: {
+          prompt: 'Verify 100× reduction in I²R line heating under 10× step-up and contrast AC vs steady DC.',
+          inputs: [
+            {
+              id: 'step-up-line-loss',
+              label: '1000 V vs 10 000 V cuts 5 Ω line loss 100×',
+              code: 'p, r = 10000, 5\nfor v in [1000, 10000]:\n    i = p / v\n    print(v, i, i * i * r)',
+              observed: '1000 10.0 500.0\n10000 1.0 5.0',
+              explanation: 'Stepping voltage up 10× reduces transmission current 10× and cuts I²R resistive losses 100×.'
+            },
+            {
+              id: 'ac-vs-dc-transformer',
+              label: 'AC transforms by turn ratio; steady DC gives 0 V secondary',
+              code: 'np, ns, vp = 100, 25, 12\nfor mode, dphi_dt in [("AC", 1), ("DC", 0)]:\n    print(mode, (vp * ns / np) if dphi_dt else 0.0)',
+              observed: 'AC 3.0\nDC 0.0',
+              explanation: 'Without changing flux dΦ/dt, a steady DC primary produces zero sustained output voltage.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When a step-up transformer raises voltage 10×, why does it NOT violate energy conservation?',
+          answer: 'A loaded ideal transformer steps current DOWN by the same factor of 10 so input power V_p I_p equals output power V_s I_s.'
+        }
+      },
       source: openStaxPhysics('23.7 Transformers', '23-7-transformers')
     },
     {
@@ -136,14 +244,54 @@ export const inductionUnit = {
       math: ['λ = c/f in vacuum', 'For a plane wave in vacuum: |E| = c|B|'],
       worked: ['Predict the wavelength of a 200 MHz signal in vacuum using c = 3 × 10⁸ m/s.', 'Convert 200 MHz to 2 × 10⁸ Hz. Dividing c by this frequency gives 1.5 m. A 100 MHz signal in vacuum goes at the same speed and has twice the wavelength.'],
       check: ['Compare two vacuum radio waves. Which has the shorter wavelength?', ['The lower frequency wave', 'The higher frequency wave', 'Neither, because their speeds are equal'], 1, 'With a fixed speed, a shorter cycle gives the pattern less distance per cycle.'],
+      mistakes: {
+        0: 'Because λ = c/f at constant c, lower frequency gives a LONGER wavelength, not shorter.',
+        2: 'Equal vacuum speed c means wavelength and frequency are inversely proportional: higher frequency yields shorter wavelength.'
+      },
+      teaching: {
+        predict: 'Before computing wavelengths across the spectrum, predict whether green light or 2.45 GHz microwaves travel faster in vacuum.',
+        columns: ['Vacuum EM wave', 'Frequency f', 'Wavelength λ = c/f', 'Speed in vacuum'],
+        rows: [
+          ['100 MHz FM radio', '1.0 × 10⁸ Hz', '3.0 m', '3.00 × 10⁸ m/s'],
+          ['2.45 GHz microwave', '2.45 × 10⁹ Hz', '0.122 m', '3.00 × 10⁸ m/s'],
+          ['550 nm green light', '5.45 × 10¹⁴ Hz', '5.5 × 10⁻⁷ m', '3.00 × 10⁸ m/s']
+        ],
+        experiment: {
+          prompt: 'Compare microwave vs visible-light frequencies at speed c and verify |B| = |E|/c.',
+          inputs: [
+            {
+              id: 'microwave-vs-green',
+              label: 'Microwave (2.45 GHz) vs green light (550 nm) share speed c',
+              code: 'c = 3.0e8\nprint("microwave lam (m):", round(c / 2.45e9, 3))\nprint("green f (Hz):", round(c / 550e-9 / 1e14, 2), "x 1e14")',
+              observed: 'microwave lam (m): 0.122\ngreen f (Hz): 5.45 x 1e14',
+              explanation: 'Green light oscillates over 200,000 times faster than 2.45 GHz microwaves while both travel at c.'
+            },
+            {
+              id: 'field-amplitude-ratio',
+              label: 'Magnetic amplitude |B| = |E|/c is tiny in teslas',
+              code: 'c = 3.0e8\nfor e in [3.0, 6.0]:\n    print(e, e / c)',
+              observed: '3.0 1e-08\n6.0 2e-08',
+              explanation: 'Dividing E by c = 3 × 10⁸ gives tiny B values in teslas even though E and B carry equal energy density.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'How does an electromagnetic wave differ from sound when crossing empty space between the Sun and Earth?',
+          answer: 'Sound requires matter (air/water/solid) to compress, whereas oscillating E and B fields regenerate each other via Maxwell\'s equations directly in vacuum.'
+        }
+      },
       margin: { title: 'Maxwell compared two measurements of speed', text: 'In Part VI of Maxwell’s 1865 paper, the wave speed calculated from electromagnetic quantities is compared with measurements of the speed of light. The match gave a reason to treat light as an electromagnetic wave and apply the same relations beyond visible light.', source: ['Maxwell · A Dynamical Theory of the Electromagnetic Field (1865), Part VI', 'https://library.si.edu/digital-library/book/dynamicaltheoryo00maxw'] },
       source: mitElectromagnetism('Chapter 13, §13.4 Plane electromagnetic waves', 'chapte13em_waves')
     }
   ],
   quiz: [
-    choice('physics-q-flux-angle', flux, 'A uniform field of fixed magnitude turns from parallel to a loop’s area normal to perpendicular to it. What happens to flux magnitude?', ['It falls to zero', 'It stays fixed', 'It doubles'], 0, 'Use the component along the area normal.'),
-    choice('physics-q-lenz', change, 'The positive flux through a resistive loop is dropping. Which way is the induced field relative to the chosen positive normal?', ['Along it', 'Opposite it', 'There is no induced field'], 0, 'An induced field in the positive direction opposes a decrease in positive flux.'),
-    choice('physics-q-transformer', generation, 'An ideal AC transformer has twice as many secondary as primary turns. How do the voltage magnitudes compare?', ['Secondary is half', 'They match', 'Secondary is double'], 2, 'The turns ratio sets the voltage ratio for shared changing flux.'),
-    choice('physics-q-light-travel', light, 'In a vacuum plane wave, how are the electric field and direction of travel related?', ['Parallel', 'Perpendicular', 'They alternate between parallel and perpendicular'], 1, 'Electric and magnetic fields are transverse to propagation.')
+    { ...choice('physics-q-flux-angle', flux, 'A uniform field of fixed magnitude turns from parallel to a loop’s area normal to perpendicular to it. What happens to flux magnitude?', ['It falls to zero', 'It stays fixed', 'It doubles'], 0, 'Use the component along the area normal.'),
+      mistakes: { 1: 'Flux Φ = BA cos θ depends on the angle θ from the normal: turning to 90° drops cos θ from 1 to 0.', 2: 'Turning perpendicular to the normal sends field lines parallel to the loop plane so zero lines thread it.' } },
+    { ...choice('physics-q-lenz', change, 'The positive flux through a resistive loop is dropping. Which way is the induced field relative to the chosen positive normal?', ['Along it', 'Opposite it', 'There is no induced field'], 0, 'An induced field in the positive direction opposes a decrease in positive flux.'),
+      mistakes: { 1: 'An induced field opposite the normal would make the outward flux fall even faster, violating Lenz\'s opposition to change.', 2: 'Whenever flux is actively changing in a closed resistive loop, an induced current creates an opposing magnetic field.' } },
+    { ...choice('physics-q-transformer', generation, 'An ideal AC transformer has twice as many secondary as primary turns. How do the voltage magnitudes compare?', ['Secondary is half', 'They match', 'Secondary is double'], 2, 'The turns ratio sets the voltage ratio for shared changing flux.'),
+      mistakes: { 0: 'Secondary voltage scales proportionally with secondary turns (V_s/V_p = N_s/N_p), so 2× turns gives 2× voltage.', 1: 'Turns ratio sets voltage ratio: equal voltages occur only when N_s = N_p.' } },
+    { ...choice('physics-q-light-travel', light, 'In a vacuum plane wave, how are the electric field and direction of travel related?', ['Parallel', 'Perpendicular', 'They alternate between parallel and perpendicular'], 1, 'Electric and magnetic fields are transverse to propagation.'),
+      mistakes: { 0: 'Sound in air is longitudinal, whereas vacuum electromagnetic waves are strictly transverse (E ⊥ B ⊥ direction of travel).', 2: 'E and B oscillate in size and reverse sign while staying perpendicular to propagation at every instant.' } }
   ]
 }

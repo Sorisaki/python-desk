@@ -49,6 +49,42 @@ export const motionUnit = {
       math: ['Displacement Δx = x_final − x_initial', 'Vector length = √(Δx² + Δy²)'],
       worked: ['Predict the trip distance and displacement from x = −2 m to +3 m and back to +1 m.', 'The leg lengths are 5 m and 2 m, so distance is 7 m. The final coordinate is 3 m to the right of the initial one, giving displacement +3 m.'],
       check: ['A rail marker is 350 cm from the origin. What is that in metres?', ['0.35 m', '3.5 m', '350 m'], 1, 'Divide the numerical value by 100 because each metre contains 100 centimetres.'],
+      mistakes: {
+        0: 'Dividing by 1000 shifts the decimal three places (millimetres to metres). There are 100 cm in 1 m.',
+        2: '350 m leaves the numerical value unconverted; check scale before trusting a unit label.'
+      },
+      teaching: {
+        predict: 'Before revealing the frame table, predict which quantities stay identical and which flip sign when you shift the origin to 2.00 m and reverse the positive axis.',
+        columns: ['Observer frame', 'Start x₁ (m)', 'End x₂ (m)', 'Displacement Δx (m)', 'Distance (m)'],
+        rows: [
+          ['Origin 0 m, right +', '+1.25', '+0.80', '−0.45', '0.45'],
+          ['Origin 2.00 m, right +', '−0.75', '−1.20', '−0.45', '0.45'],
+          ['Origin 2.00 m, left +', '+0.75', '+1.20', '+0.45', '0.45']
+        ],
+        experiment: {
+          prompt: 'Test how shifting the origin vs flipping the positive axis transforms coordinates, displacement, and distance.',
+          inputs: [
+            {
+              id: 'shift-origin',
+              label: 'Shift origin to 2.0 m (keep right +)',
+              code: 'origin, sign = 2.0, 1\nx1, x2 = sign * (1.25 - origin), sign * (0.80 - origin)\nprint(round(x1, 2), round(x2, 2), round(x2 - x1, 2), round(abs(x2 - x1), 2))',
+              observed: '-0.75 -1.2 -0.45 0.45',
+              explanation: 'Shifting the origin offsets both coordinates equally, so Δx = −0.45 m is invariant.'
+            },
+            {
+              id: 'flip-direction',
+              label: 'Flip positive axis (left + from 2.0 m)',
+              code: 'origin, sign = 2.0, -1\nx1, x2 = sign * (1.25 - origin), sign * (0.80 - origin)\nprint(round(x1, 2), round(x2, 2), round(x2 - x1, 2), round(abs(x2 - x1), 2))',
+              observed: '0.75 1.2 0.45 0.45',
+              explanation: 'Reversing the axis flips Δx from −0.45 m to +0.45 m while path distance stays 0.45 m.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When can distance travelled be larger than |Δx|, and does instrument resolution guarantee accuracy?',
+          answer: 'Whenever motion reverses direction, total path length exceeds |Δx| (and can be positive even when Δx = 0). Millimetre digits show display resolution, not whether eye alignment or zeroing was accurate.'
+        }
+      },
       source: ['OpenStax College Physics 2e · 1.2 Physical quantities and units', 'https://openstax.org/books/college-physics-2e/pages/1-2-physical-quantities-and-units']
     },
     {
@@ -73,6 +109,42 @@ export const motionUnit = {
         rows: [['0–2', '+4', '+2'], ['2–4', '0', '0'], ['4–6', '−6', '−3']] },
       worked: ['Which segment is fastest? Which position is farthest from the origin?', 'The last has the steepest magnitude of slope, 3 m/s. The stationary segment is farthest from the origin, at 6 m. The two questions ask about different features.'],
       check: ['Between 2 and 4 s the cart is at 6 m. What is its velocity?', ['+6 m/s', '0 m/s', '−3 m/s'], 1, 'The position change is zero over those two seconds. The slope, rather than the height, gives velocity.'],
+      mistakes: {
+        0: '6 m is the height (position) on the graph, not the slope. Dividing change in position (6 − 6 = 0) by 2 s gives 0 m/s.',
+        2: '−3 m/s is the slope of the final segment (4–6 s), not the plateau from 2–4 s.'
+      },
+      teaching: {
+        predict: 'Before checking the slope table, compare height vs steepness: can a cart sit higher on an x(t) graph while moving slower than another cart?',
+        columns: ['Interval / Line', 'Height x (m)', 'Change Δx (m)', 'Slope v = Δx/Δt (m/s)'],
+        rows: [
+          ['0–2 s (rising)', '2 -> 6', '+4', '+2'],
+          ['2–4 s (flat plateau)', '6 -> 6', '0', '0'],
+          ['4–6 s (falling)', '6 -> 0', '−6', '−3']
+        ],
+        experiment: {
+          prompt: 'Test height vs slope on flat plateaus and crossing x(t) lines.',
+          inputs: [
+            {
+              id: 'plateau-vs-fall',
+              label: 'High flat line (6 m) vs falling cart',
+              code: 'def vel(p1, p2):\n    return (p2[1] - p1[1]) / (p2[0] - p1[0])\nprint("flat:", vel((0, 6), (4, 6)), "falling:", vel((0, 5), (4, 1)))',
+              observed: 'flat: 0.0 falling: -1.0',
+              explanation: 'Being higher (6 m) gives zero slope and zero speed; falling from 5 m to 1 m gives −1.0 m/s.'
+            },
+            {
+              id: 'crossing-lines',
+              label: 'Crossing lines share x, not v',
+              code: 'def pos_a(t): return 1 + 2 * t\ndef pos_b(t): return 6 + 0.5 * t\nfor t in [2, 3]:\n    print(t, pos_a(t), pos_b(t))',
+              observed: '2 5 7.0\n3 7 7.5',
+              explanation: 'Cart B stays ahead in position before t = 3.33 s even though Cart A runs four times faster.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'When two carts\' x(t) graphs intersect at one instant, do they have the same velocity there?',
+          answer: 'No. An intersection means equal position x at that instant. Equal velocity requires parallel tangent slopes, not crossing lines.'
+        }
+      },
       source: ['McDermott, Rosenquist & van Zee · Student difficulties in connecting graphs and physics', 'https://doi.org/10.1119/1.15104']
     },
     {
@@ -89,6 +161,42 @@ export const motionUnit = {
       math: ['v = v₀ + aΔt', 'x = x₀ + v₀Δt + ½a(Δt)²', 'Apply each equation once per component if a is constant.'],
       worked: ['A cart moves at −3 m/s and accelerates at +1 m/s². Predict velocity and displacement after 2 s.', 'Its velocity is −1 m/s, still to the left. Its mean velocity is (−3 − 1)/2 = −2 m/s, giving −4 m displacement. Positive acceleration reduced its speed.'],
       check: ['At the top of a projectile’s path without air resistance, what is its vertical acceleration?', ['Zero because vertical velocity is zero', 'Downward throughout', 'Upward until it starts falling'], 1, 'Gravity remains downward through the whole flight. Velocity and acceleration answer different questions.'],
+      mistakes: {
+        0: 'If vertical acceleration were zero when v_y = 0, the ball would stay suspended at the apex! Constant slope on v_y(t) stays −g.',
+        2: 'Upward acceleration after release would speed the ball upward forever; gravity pulls downward on both ascent and descent.'
+      },
+      teaching: {
+        predict: 'At the peak of a vertical throw (v_y = 0), predict whether the slope of v_y(t) becomes zero or stays −10 m/s².',
+        columns: ['Time t (s)', 'v_y (m/s)', 'Height y (m)', 'Acceleration a_y (m/s²)'],
+        rows: [
+          ['0', '+15', '0', '−10'],
+          ['1.5 (apex)', '0', '+11.25', '−10'],
+          ['3.0 (return)', '−15', '0', '−10']
+        ],
+        experiment: {
+          prompt: 'Check the shared flight clock at launch, apex, and landing, and test doubling initial speed.',
+          inputs: [
+            {
+              id: 'apex-clock',
+              label: 'Straight toss at 15 m/s across t = 0..3 s',
+              code: 'v0, g = 15, 10\nfor t in [0, 1.5, 3]:\n    print(t, v0 - g * t, v0 * t - 0.5 * g * t * t)',
+              observed: '0 15 0.0\n1.5 0.0 11.25\n3 -15 0.0',
+              explanation: 'v_y crosses zero smoothly at t = 1.5 s while height reaches 11.25 m; a_y stays −10 m/s² across the crossing.'
+            },
+            {
+              id: 'double-launch',
+              label: 'Double launch speed quadruples apex height',
+              code: 'g = 10\nfor v0 in [10, 20]:\n    t_top = v0 / g\n    print(v0, t_top, v0 * t_top - 0.5 * g * t_top * t_top)',
+              observed: '10 1.0 5.0\n20 2.0 20.0',
+              explanation: 'Doubling v₀ doubles both rise time and mean velocity, multiplying maximum height by 4.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'Why do constant-acceleration equations break down at bounce impact or with strong air drag?',
+          answer: 'At impact or under speed-dependent air drag, acceleration changes rapidly rather than staying constant, so you must split intervals before/after impact or step numerically.'
+        }
+      },
       margin: { title: 'Galileo’s equal time intervals', text: 'The Third Day of Two New Sciences distinguishes steady motion from motion that gains equal increments of speed in equal times. That distinction is why a straight velocity graph can correspond to a curved position graph.', source: ['Galileo, Two New Sciences, Third Day, pp. 153–160, University of Virginia transcription', 'https://galileo.phys.virginia.edu/classes/109N/tns_draft/tns_153to160.html'] },
       source: ['OpenStax College Physics 2e · 3.4 Projectile motion', 'https://openstax.org/books/college-physics-2e/pages/3-4-projectile-motion']
     },
@@ -113,6 +221,42 @@ export const motionUnit = {
         rows: [['0', '+4', 'start'], ['1', '+2', '+3'], ['4', '−4', '−3']] },
       worked: ['Predict the net displacement and ask if a cart that moves can finish at its starting point.', 'Yes. This cart accumulates +4 m before t = 2 s and −4 m afterward. The net is zero even though the cart travelled 8 m.'],
       check: ['If you keep the three velocities but move the middle timestamp from 1 to 2 s, does your straight-segment estimate stay the same?', ['Yes, only the velocities matter', 'No, it becomes +4 m', 'No, it becomes −4 m'], 1, 'The widths become 2 and 2 s. The two contributions are 2 × 3 = 6 m and 2 × (−1) = −2 m, totaling +4 m. This changes the interpolated model.'],
+      mistakes: {
+        0: 'Each strip contribution is Δt × (v₀ + v₁)/2: shifting when the reading occurred changes the durations Δt and reweights the intervals.',
+        2: 'Check signs carefully: 2 × (+3) = +6 m and 2 × (−1) = −2 m, so the sum is +4 m rather than −4 m.'
+      },
+      teaching: {
+        predict: 'Before running the sampling experiment, predict how taking abs() of whole-interval trapezoids differs from true distance when v crosses zero inside an interval.',
+        columns: ['Model on (0,+4), (1,+2), (4,−4)', '0–1 s (m)', '1–4 s (m)', 'Net total (m)'],
+        rows: [
+          ['Trapezoid linear', '+3', '−3', '0'],
+          ['Left-endpoint step', '+4', '+6', '+10'],
+          ['Shifted mid t = 2 s (trapezoid)', '+6 (0–2 s)', '−2 (2–4 s)', '+4']
+        ],
+        experiment: {
+          prompt: 'Compare unequal interval widths and the unsigned abs() distance trap.',
+          inputs: [
+            {
+              id: 'shift-middle-sample',
+              label: 'Move middle timestamp from 1 s to 2 s',
+              code: 'for mid in [1, 2]:\n    pts = [(0, 4), (mid, 2), (4, -4)]\n    trap = sum((b - a) * (u + v) / 2 for (a, u), (b, v) in zip(pts, pts[1:]))\n    print(mid, trap)',
+              observed: '1 0.0\n2 4.0',
+              explanation: 'Changing the middle timestamp changes both interval widths Δt, shifting net displacement from 0 m to +4 m.'
+            },
+            {
+              id: 'unsigned-distance',
+              label: 'Compare signed trapezoid with unsigned abs() sum',
+              code: 'pts = [(0, 4), (1, 2), (4, -4)]\nsigned = sum((b - a) * (u + v) / 2 for (a, u), (b, v) in zip(pts, pts[1:]))\nnaive_abs = sum((b - a) * abs(u + v) / 2 for (a, u), (b, v) in zip(pts, pts[1:]))\nprint(signed, naive_abs)',
+              observed: '0.0 6.0',
+              explanation: 'Even abs() on the whole 1–4 s trapezoid gives 6 m instead of the true 8 m distance because +1 m (1–2 s) and −4 m (2–4 s) partially cancelled inside the strip.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'Can discrete velocity readings alone tell you the true distance travelled if the cart surged and reversed between timestamps?',
+          answer: 'No. Interpolation assumes smooth straight-line (or step) behavior between timestamps; rapid unmeasured oscillations between samples are invisible to the log.'
+        }
+      },
       example: { label: 'Compare the two models with the benchmark',
         code: ['times = [0, 1, 4]', 'speeds = [4, 2, -4]', 'left = linear = 0',
           'for i in range(1, len(times)):', '    dt = times[i] - times[i - 1]',
@@ -123,8 +267,11 @@ export const motionUnit = {
     }
   ],
   quiz: [
-    choice('physics-q-motion-rate', 'physics-graphs', 'A straight position segment goes from −1 m at 2 s to −7 m at 5 s. What is its velocity?', ['−6 m/s', '+2 m/s', '−2 m/s'], 2, 'The position changes by −6 m over 3 s.'),
-    choice('physics-q-motion-components', 'physics-acceleration', 'A projectile is travelling right at 7 m/s at its highest point. Air resistance is negligible. Which acceleration components apply?', ['(0, −g)', '(7, 0)', '(0, 0)'], 0, 'Gravity is the only acceleration under these assumptions.'),
-    choice('physics-q-motion-area', 'physics-samples', 'A velocity is −3 m/s throughout 2 s. What is the signed area on the velocity graph?', ['+6 m', '−6 m', '−1.5 m'], 1, 'Multiply the signed velocity by the width.'),
+    { ...choice('physics-q-motion-rate', 'physics-graphs', 'A straight position segment goes from −1 m at 2 s to −7 m at 5 s. What is its velocity?', ['−6 m/s', '+2 m/s', '−2 m/s'], 2, 'The position changes by −6 m over 3 s.'),
+      mistakes: { 0: '−6 m is the displacement, before dividing by the 3 s elapsed time.', 1: 'Check the sign: later (−7 m) minus earlier (−1 m) is −6 m, so velocity is negative.' } },
+    { ...choice('physics-q-motion-components', 'physics-acceleration', 'A projectile is travelling right at 7 m/s at its highest point. Air resistance is negligible. Which acceleration components apply?', ['(0, −g)', '(7, 0)', '(0, 0)'], 0, 'Gravity is the only acceleration under these assumptions.'),
+      mistakes: { 1: '(7, 0) is the instantaneous velocity at the peak, not the acceleration.', 2: 'Vertical velocity is zero at the peak, while downward gravity −g keeps changing velocity.' } },
+    { ...choice('physics-q-motion-area', 'physics-samples', 'A velocity is −3 m/s throughout 2 s. What is the signed area on the velocity graph?', ['+6 m', '−6 m', '−1.5 m'], 1, 'Multiply the signed velocity by the width.'),
+      mistakes: { 0: 'Keep the minus sign: area below the time axis represents backward displacement.', 2: 'Multiply velocity by time (−3 × 2), rather than dividing by 2.' } }
   ]
 }

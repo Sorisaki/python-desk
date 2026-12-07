@@ -29,6 +29,42 @@ export const magneticFieldsUnit = {
       ],
       worked: ['A straight wire carries current out of the page. At a point to its right, which way does the wire’s field point?', 'You see the right-hand fingers curl counterclockwise, so at the rightmost point the tangent is up. Reversing current reverses that arrow.'],
       check: ['Viewed face-on, a loop carries counterclockwise conventional current. Which way does its field point through the centre?', ['Into the page', 'Out of the page', 'Right, in the plane of the page'], 1, 'Curl your fingers counterclockwise; your right thumb points toward you.'],
+      mistakes: {
+        0: 'Clockwise conventional current sends your right thumb into the page; counterclockwise curls your fingers toward you (out of the page).',
+        2: 'Through the loop centre the field runs perpendicular to the loop plane along the right-hand thumb, not in the loop plane.'
+      },
+      teaching: {
+        predict: 'Before checking the compass vector sum, predict whether a compass sits above or below a northward wire to swing west.',
+        columns: ['Current source', 'Right-hand rule step', 'Field direction', 'Effect of reversing I'],
+        rows: [
+          ['Wire carrying I north', 'Thumb north -> fingers curl west below', 'West below wire, east above', 'Swings east below wire'],
+          ['Wire out of page', 'Thumb out -> fingers curl CCW', 'Up on the right side', 'Down on the right side'],
+          ['CCW loop face-on', 'Fingers curl CCW along wire', 'Out of page through centre', 'Points into page']
+        ],
+        experiment: {
+          prompt: 'Compare wire field strength against Earth\'s horizontal field (20 μT) and test 1/r radial falloff.',
+          inputs: [
+            {
+              id: 'wire-compass-sum',
+              label: '10 A wire 2 cm above compass: vector sum with Earth B = 20 μT north',
+              code: 'b_earth = 20.0\nfor current_a in [10, -10]:\n    b_wire = round(2e-7 * current_a / 0.02 * 1e6, 1)\n    print(current_a, b_wire, round(abs(b_wire) / b_earth, 1))',
+              observed: '10 100.0 5.0\n-10 -100.0 5.0',
+              explanation: 'A 10 A wire 2 cm away creates 100 μT (5× Earth\'s field), swinging the needle strongly toward west or east.'
+            },
+            {
+              id: 'distance-falloff',
+              label: 'Double distance from straight wire halves field B',
+              code: 'for d_cm in [2, 4]:\n    print(d_cm, round(2e-7 * 10 / (d_cm / 100) * 1e6, 1))',
+              observed: '2 100.0\n4 50.0',
+              explanation: 'A long straight wire\'s field falls as 1/r, halving from 100 μT to 50 μT when distance doubles.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'Why does a compass near a current-carrying wire point partway between north and west rather than purely west?',
+          answer: 'A compass aligns with the total local magnetic field vector B_Earth + B_wire, not just the wire\'s field alone.'
+        }
+      },
       margin: { title: 'Ørsted watched a compass turn', text: 'Ørsted’s 1820 pamphlet describes how a wire in a completed circuit deflected a nearby magnetic needle. The direction of the deflection depended on how the wire and needle were arranged, showing an effect around the wire rather than a simple pull along it.', source: ['Ørsted · Experimenta circa effectum conflictus electrici in acum magneticam (1820), Smithsonian Libraries', 'https://library.si.edu/digital-library/book/experimentacirc00orst'] },
       source: openStaxPhysics('22.9 Magnetic fields produced by currents', '22-9-magnetic-fields-produced-by-currents-amperes-law')
     },
@@ -50,6 +86,42 @@ export const magneticFieldsUnit = {
         labels: [[282, 89, 'Velocity'], [171, 28, 'Force on +q'], [171, 147, 'Force on −q'], [18, 117, 'B into page']], dots: [[155, 85]] },
       worked: ['A +3 μC particle moves upward at 20 m/s in a 0.40 T field that points upward. Find its magnetic force.', 'The directions are parallel. The perpendicular component is zero, so its magnetic force is zero even though it is moving.'],
       check: ['A negative charge moves right. The field points into the page. Which way does its force point?', ['Up', 'Down', 'Into the page'], 1, 'The right-hand direction is up for a positive charge. The negative charge flips it.'],
+      mistakes: {
+        0: 'Up is the right-hand v × B direction for a POSITIVE charge; a negative charge flips the direction to down.',
+        2: 'Magnetic force is always perpendicular to BOTH velocity and B, so it can never point along B (into the page).'
+      },
+      teaching: {
+        predict: 'Before testing angles and charge signs, predict the dot product F_magnetic · v (and work done) for any moving point charge in a static magnetic field.',
+        columns: ['Velocity vs B', 'Charge sign', 'Magnitude |q|vB sin θ', 'Direction & work'],
+        rows: [
+          ['Right (⊥ to B into page)', '+q', '|q|vB (max)', 'Up, W = 0'],
+          ['Right (⊥ to B into page)', '−q', '|q|vB (max)', 'Down, W = 0'],
+          ['Parallel (θ = 0° or 180°)', '±q', '0', 'No force, W = 0']
+        ],
+        experiment: {
+          prompt: 'Verify sin θ scaling with angle and confirm F · v = 0 regardless of charge sign.',
+          inputs: [
+            {
+              id: 'tilt-angle-factor',
+              label: 'Proton at 90° vs 30° vs 0° in 0.50 T field',
+              code: 'from math import sin, radians\nq, v, b = 1.6e-19, 2e5, 0.50\nfor deg in [90, 30, 0]:\n    print(deg, round(q * v * b * sin(radians(deg)) * 1e15, 2))',
+              observed: '90 16.0\n30 8.0\n0 0.0',
+              explanation: 'Only v sin θ perpendicular to B contributes: 8.0 fN at 30° and 0 fN along the field (0°).'
+            },
+            {
+              id: 'sign-reversal-work',
+              label: 'Flip charge sign: force reverses while F · v stays 0',
+              code: 'for q in [2e-6, -2e-6]:\n    fx, fy, vx, vy = 0, q * 40 * 0.5, 40, 0\n    print(q > 0, round(fy * 1e6, 1), fx * vx + fy * vy)',
+              observed: 'True 40.0 0.0\nFalse -40.0 0.0',
+              explanation: 'Reversing q reverses the perpendicular force between +40 μN and −40 μN while F · v remains zero.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'Unlike electric force qE, can a static magnetic field accelerate a charge from rest or increase its speed?',
+          answer: 'No: at rest v = 0 gives zero magnetic force, and when moving F_mag ⊥ v always does zero work on a point charge so kinetic energy stays constant.'
+        }
+      },
       source: openStaxPhysics('22.4 Magnetic field and force on a moving charge', '22-4-magnetic-field-strength-force-on-a-moving-charge-in-a-magnetic-field')
     },
     {
@@ -66,13 +138,52 @@ export const magneticFieldsUnit = {
       math: ['r = mv/(|q|B) for circular motion with v perpendicular to B', '|F_wire| = ILB sin θ for a straight segment in uniform B'],
       worked: ['For the same charge and field, predict the orbit radius if the initial perpendicular speed doubles.', 'The radius doubles. The magnetic force doubles too, but mv²/r needs four times the numerator at the old radius. Doubling r makes the force relationship hold.'],
       check: ['A current loop in a uniform field feels zero total force. Which outcome is still possible?', ['Its centre of mass accelerates from that field', 'Its orientation changes due to a torque', 'Only a heavier loop can turn'], 1, 'Opposite forces on different parts of a loop may have moments of the same sign.'],
+      mistakes: {
+        0: 'With zero net force, the loop\'s centre of mass cannot accelerate (ΣF = ma = 0); separated opposite forces form a turning couple.',
+        2: 'Any loop whose plane is tilted relative to B experiences a nonzero torque regardless of its mass.'
+      },
+      teaching: {
+        predict: 'If a charged bead moves at 60 m/s in 0.50 T and tilts so v_⊥ = 36 m/s and v_∥ = 48 m/s, predict whether it traces a circle, helix, or straight line.',
+        columns: ['Velocity split (|v| = 60 m/s)', 'v_⊥ (m/s)', 'v_∥ (m/s)', 'Force (2 μC, 0.5 T)', 'Trajectory'],
+        rows: [
+          ['Purely perpendicular', '60', '0', '60 μN', 'Circle'],
+          ['Tilted', '36', '48', '36 μN', 'Helix (advances along B)'],
+          ['Purely parallel', '0', '60', '0 μN', 'Straight line along B']
+        ],
+        experiment: {
+          prompt: 'Compare proton vs electron cyclotron radii and verify helical force components.',
+          inputs: [
+            {
+              id: 'proton-vs-electron-radius',
+              label: 'Proton vs electron orbit radius at 1.0×10⁶ m/s in 0.10 T',
+              code: 'q, v, b = 1.6e-19, 1e6, 0.10\nfor name, m in [("proton", 1.67e-27), ("electron", 9.11e-31)]:\n    print(name, round(m * v / (q * b), 6))',
+              observed: 'proton 0.104375\nelectron 5.7e-05',
+              explanation: 'With equal speed and |q|, the proton\'s ~1836× larger mass gives a ~1836× wider circle (10.4 cm vs 0.057 mm).'
+            },
+            {
+              id: 'helical-tilt',
+              label: 'Tilt velocity (60 m/s): circle vs helix vs straight',
+              code: 'for vp, vl in [(60, 0), (36, 48), (0, 60)]:\n    print(vp, vl, round(2 * vp * 0.5, 1))',
+              observed: '60 0 60.0\n36 48 36.0\n0 60 0.0',
+              explanation: 'Only v_⊥ enters magnetic force |q|B v_⊥ while v_∥ drifts steadily along the field.'
+            }
+          ]
+        },
+        reflection: {
+          question: 'If the magnetic field becomes nonuniform (stronger on one side than the other), does a current loop still feel zero net force?',
+          answer: 'No! Only in a uniform field do opposite wire segments feel equal-magnitude opposing forces; field gradients create a net force on a magnetic dipole/loop.'
+        }
+      },
       questions: [['Why is there no bend when the velocity is parallel to the field?', 'A parallel velocity contributes zero to the cross product. There is no perpendicular acceleration from the field in that case.']],
       source: mitElectromagnetism('Chapter 8, §§8.3–8.5, forces, torque and trajectories', 'ch8magneti_field')
     }
   ],
   quiz: [
-    choice('physics-q-wire-field', sources, 'Viewed from above, a wire carries current into the page. Which way does its field circle?', ['Clockwise', 'Counterclockwise', 'Along the wire'], 0, 'The thumb points away from you and the fingers curl clockwise.'),
-    choice('physics-q-magnetic-work', force, 'Only a magnetic force acts on a moving charge. What can change?', ['Its direction of motion', 'Its speed only', 'Its kinetic energy only'], 0, 'The force is perpendicular to motion and does no work on the charge.'),
-    choice('physics-q-field-radius', paths, 'For the same perpendicular speed and mass, what does doubling the magnetic field do to r?', ['Doubles it', 'Halves it', 'Keeps it the same'], 1, 'The radius is inversely proportional to B for these conditions.')
+    { ...choice('physics-q-wire-field', sources, 'Viewed from above, a wire carries current into the page. Which way does its field circle?', ['Clockwise', 'Counterclockwise', 'Along the wire'], 0, 'The thumb points away from you and the fingers curl clockwise.'),
+      mistakes: { 1: 'Counterclockwise corresponds to current coming OUT of the page toward your eye; pointing your right thumb away (into the page) curls fingers clockwise.', 2: 'Around a long straight wire, magnetic field lines form closed circles around the wire, not lines along it.' } },
+    { ...choice('physics-q-magnetic-work', force, 'Only a magnetic force acts on a moving charge. What can change?', ['Its direction of motion', 'Its speed only', 'Its kinetic energy only'], 0, 'The force is perpendicular to motion and does no work on the charge.'),
+      mistakes: { 1: 'Because magnetic force is perpendicular to velocity, it does zero work and cannot change speed.', 2: 'Zero work means kinetic energy stays strictly constant while momentum direction turns.' } },
+    { ...choice('physics-q-field-radius', paths, 'For the same perpendicular speed and mass, what does doubling the magnetic field do to r?', ['Doubles it', 'Halves it', 'Keeps it the same'], 1, 'The radius is inversely proportional to B for these conditions.'),
+      mistakes: { 0: 'Stronger magnetic field bends the particle tighter (r = mv/(|q|B)), shrinking the radius rather than growing it.', 2: 'Since F = |q|vB doubles, tighter curvature (half the radius) is needed for mv²/r to match.' } }
   ]
 }
