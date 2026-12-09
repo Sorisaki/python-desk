@@ -211,6 +211,7 @@ main:focus:not(:focus-visible) { outline: none; }
 .main-nav a[aria-current] { background: var(--nav-fill); color: var(--nav-emphasis); box-shadow: inset .18rem 0 var(--nav-accent); }
 .main-nav a span { width: 1.42rem; text-align: center; color: var(--nav-accent); font: 650 .82rem var(--mono); white-space: nowrap; }
 .rail-bottom { margin-top: auto; display: flex; align-items: center; gap: .52rem; font-size: .85rem; }
+.app-version { margin-left: auto; font-size: .72rem; opacity: .55; font-variant-numeric: tabular-nums; }
 .local-dot { flex: 0 0 .5rem; height: .5rem; background: var(--nav-accent); border-radius: 50%; }
 
 main { width: 100%; max-width: 77rem; min-width: 0; margin-inline: auto; padding: clamp(1.55rem, 4vw, 2.8rem) clamp(1.1rem, 4vw, 3.5rem) 3rem; }
