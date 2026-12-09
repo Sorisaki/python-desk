@@ -7,15 +7,18 @@
 //   - on the item itself: `misconceptions: { [optionIndex or answer]: id }`
 import { indexItems, chancesByMisconception, posterior, RULE } from './diagnose.mjs'
 import { pythonMisconceptions, pythonTags, pythonProbes } from './misconceptions-python.mjs'
+import { cMisconceptions, cTags, cProbes } from './misconceptions-c.mjs'
+import { cppMisconceptions, cppTags, cppProbes } from './misconceptions-cpp.mjs'
+import { mathMisconceptions, mathTags, mathProbes } from './misconceptions-math.mjs'
 import { physicsMisconceptions } from './misconceptions-physics.mjs'
 import { physicsDiagnosticItems } from './diagnostic-items.mjs'
 
 // Physics tags are not in a table here: its quiz items carry `misconceptions` already
 // (physics-course.mjs merges physicsCheckTags in), and its chapter diagnostics are built as items
 // by diagnostic-items.mjs, each with its own `misconceptions` map.
-export const registrySets = { python: pythonMisconceptions, physics: physicsMisconceptions }
-export const tagSets = { python: pythonTags }
-export const probeSets = { python: pythonProbes }
+export const registrySets = { python: pythonMisconceptions, c: cMisconceptions, cpp: cppMisconceptions, math: mathMisconceptions, physics: physicsMisconceptions }
+export const tagSets = { python: pythonTags, c: cTags, cpp: cppTags, math: mathTags }
+export const probeSets = { python: pythonProbes, c: cProbes, cpp: cppProbes, math: mathProbes }
 
 // An entry needs this many tagged items, across this many lesson blocks, and
 // enough of them that picking its distractor every time reaches the naming
