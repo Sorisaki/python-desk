@@ -162,9 +162,16 @@ export function schedule(events, skill, now = Date.now(), config = DEFAULTS, ite
   if (lessons?.length) {
     // The most overdue lesson sets the date; its own fresh delayed check is offered when it has one.
     const lesson = lessons.sort((a, b) => a.due - b.due)[0]
-    due = lesson.due
-    shortened = lesson.lastOk === false
-    task = (fresh && reviews.find(item => item.objective === lesson.objective && isFresh(events, item))) ?? task
+    if (fresh) {
+      due = lesson.due
+      shortened = lesson.lastOk === false
+      task = reviews.find(item => item.objective === lesson.objective && isFresh(events, item)) ?? task
+    } else if (lesson.due > due) {
+      // With the fresh checks used up only the refresher is offered. Its grade is not independent recall, so
+      // it cannot move the lesson's date; the refresher's own cooldown above still applies after it.
+      due = lesson.due
+      shortened = lesson.lastOk === false
+    }
   }
   return { due, tier, shortened, exhausted: !fresh, task, ready: due <= Number(now) }
 }

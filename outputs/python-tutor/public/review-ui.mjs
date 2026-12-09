@@ -12,6 +12,7 @@ export function createReviewUI({ main, escape, heading, status, storage, prefix,
   let shown
   let feedback
   let done = 0
+  let checking = false
 
   const code = value => `<pre class="code"><code>${escape(value)}</code></pre>`
   // Today, Practice and the Review page all ask for the schedule while one page renders. Replaying is cheap,
@@ -115,9 +116,27 @@ export function createReviewUI({ main, escape, heading, status, storage, prefix,
       message.hidden = false
       return message.focus?.()
     }
-    const grade = await evaluateItem(item, answer, () => ({ infrastructure: 'Code is not reviewed here.' }))
-    if (typeof grade.ok !== 'boolean') return status(grade.infrastructure ?? 'This question cannot be checked here.')
-    const entry = await locked(() => log.add(item, answer, grade))
+    if (checking) return
+    checking = true
+    let entry
+    let grade
+    try {
+      grade = await evaluateItem(item, answer, () => ({ infrastructure: 'Code is not reviewed here.' }))
+      if (typeof grade.ok !== 'boolean') return status(grade.infrastructure ?? 'This question cannot be checked here.')
+      const given = answer
+      // Another tab may have answered this question while this one waited, so check it is still due first.
+      entry = await locked(() => {
+        const still = plan().queue[0]
+        if (!still || contentKey(still.item) + '|' + still.state.objective !== shown) return null
+        return log.add(item, given, grade)
+      })
+    } finally {
+      checking = false
+    }
+    if (!entry) {
+      status('This question was already answered in another tab.')
+      return rerender('h1')
+    }
     feedback = { item, entry, grade }
     done += 1
     status(grade.ok ? 'Recalled.' : 'Not recalled. The answer is shown.')

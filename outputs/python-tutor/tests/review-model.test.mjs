@@ -129,3 +129,21 @@ test('a star rests when its lesson’s predicted recall falls below 80 percent',
   assert.equal(resting.restsOn, restsFrom)
   assert.equal(starState({ correct: true }, [], at(400), restsFrom).resting, false, 'only practised stars rest')
 })
+
+test('a refresher still sets a cooldown once a skill’s fresh delayed checks are used up', async () => {
+  const { recordGrade, schedule } = await import('../public/model.mjs')
+  const { getRefresher } = await import('../public/bank.mjs')
+  const { bank } = (await import('../public/tracks.mjs')).tracks.python
+  const ok = { results: [{ ok: true }] }
+  let events = recordGrade([], bank.find(task => task.id === 'expressions-tickets'), 's', 'g0', ok, at(0))
+  for (const [index, task] of bank.filter(task => task.skill === 'expressions' && task.kind === 'delayed').entries()) {
+    events = recordGrade(events, task, 's', 'd' + index, ok, at(1 + index))
+  }
+  const states = new Map([['expressions-order', { objective: 'expressions-order', due: at(5), lastOk: true }]])
+  const before = schedule(events, 'expressions', at(10), undefined, bank, states)
+  assert.equal(before.exhausted, true)
+  assert.equal(before.ready, true, 'an overdue lesson with no fresh checks offers the refresher')
+  events = recordGrade(events, getRefresher('expressions', bank), 's', 'r1', ok, at(10))
+  const after = schedule(events, 'expressions', at(10), undefined, bank, states)
+  assert.equal(after.ready, false, 'the refresher just done is not offered again at once')
+})
