@@ -5,14 +5,15 @@
 // Items can be tagged two ways, and both are read:
 //   - in the registry's tag table, keyed by item id@version (no course file edit)
 //   - on the item itself: `misconceptions: { [optionIndex or answer]: id }`
-import { indexItems, chancesByMisconception } from './diagnose.mjs'
+import { indexItems, chancesByMisconception, posterior, RULE } from './diagnose.mjs'
 import { pythonMisconceptions, pythonTags } from './misconceptions-python.mjs'
 
 export const registrySets = { python: pythonMisconceptions }
 export const tagSets = { python: pythonTags }
 
-// An entry needs this many tagged items, across this many lesson blocks,
-// before the rule can ever be confident; below it the entry is a draft.
+// An entry needs this many tagged items, across this many lesson blocks, and
+// enough of them that picking its distractor every time reaches the naming
+// threshold; below that the entry is a draft.
 export const READY = Object.freeze({ items: 3, objectives: 2 })
 
 // Every choice or short-answer Learn item of a track: checkpoints and quizzes.
@@ -37,8 +38,9 @@ export function buildRegistry(index) {
   for (const entries of Object.values(registrySets)) for (const [id, entry] of Object.entries(entries)) {
     const items = offered.get(id) ?? []
     const objectives = new Set(items.map(item => item.objective))
-    registry[id] = { ...entry, id, items: items.length, objectives: objectives.size,
-      draft: items.length < READY.items || objectives.size < READY.objectives }
+    const ceiling = posterior(items.map(item => ({ hit: true, offered: [...item.tags.values()].filter(tag => tag === id).length })))
+    registry[id] = { ...entry, id, items: items.length, objectives: objectives.size, ceiling,
+      draft: items.length < READY.items || objectives.size < READY.objectives || ceiling < RULE.name }
   }
   return registry
 }
