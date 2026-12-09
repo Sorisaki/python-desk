@@ -46,7 +46,7 @@ export const waveInterferenceUnit = {
       lesson: [
         'Mark one position at one instant. Add the two signed displacements there. Repeat at every position in a linear medium.',
         'Predict before reading on. An upright pulse 3 mm high travels right along a string. An inverted pulse of the same shape, 3 mm deep, travels left. At the instant they exactly overlap, the string looks flat. Is the string at rest at that instant?',
-        'Adding displacements point by point gives +3 − 3 = 0 mm everywhere, so the string is flat. The motions of the string add too. On one half of the overlap both pulses are moving the string downward, and on the other half both are moving it upward. The flat string is moving fastest at that instant. Its energy has not vanished; for that moment it is all kinetic. A moment later the pulses separate and continue with their original shapes. Two upright pulses of 2 mm and 3 mm would add to 5 mm at full overlap and then pass through each other in the same way.'
+        'Adding displacements point by point gives +3 − 3 = 0 mm everywhere, so the string is flat. The motions of the string add too. On one half of the overlap both pulses are moving the string downward, and on the other half both are moving it upward. The flat string has its maximum kinetic energy at that instant, because zero displacement means zero elastic (potential) energy. Its energy has not vanished; for that moment it is all kinetic. A moment later the pulses separate and continue with their original shapes. Two upright pulses of 2 mm and 3 mm would add to 5 mm at full overlap and then pass through each other in the same way.'
       ],
       prose: [
         'Superposition means that two small waves in the same linear medium have a total displacement equal to the sum of their separate displacements. First draw a vertical line at the point you care about. Read where that line meets each wave and add the two values. The crests can be at different coordinates and still overlap elsewhere.',
@@ -175,7 +175,7 @@ export const waveInterferenceUnit = {
         2: 'In front of an approaching siren, each new crest starts closer to the earlier one, making the wavelength SHORTER rather than longer.'
       },
       teaching: {
-        predict: 'If a guitar string and a 512 Hz fork produce 4 beats/s and tightening the string reduces beats to 2/s, predict whether the string started at 508 Hz or 516 Hz.',
+        predict: 'If a guitar string and a 512 Hz fork produce 4 beats/s, and tightening the string (which raises its pitch) reduces the beats to 2/s, predict whether the string started at 508 Hz or 516 Hz.',
         columns: ['Sound phenomenon', 'Cause', 'Quantity changed', 'Speed in medium'],
         rows: [
           ['Volume turned up', 'Larger pressure amplitude', 'Loudness', 'Unchanged'],

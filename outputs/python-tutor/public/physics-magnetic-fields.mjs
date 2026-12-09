@@ -25,7 +25,7 @@ export const magneticFieldsUnit = {
       ],
       prose: [
         'The magnetic field B is a vector measured in teslas (T). A small compass points approximately along the local field, including contributions from other sources. Around a long straight wire, ideal field lines are circles centred on the wire. At a given point, the field is tangent to the circle. It grows with current and weakens as you move farther from the wire.',
-        'For a loop, curl your fingers along the conventional current; your thumb gives the field direction through its centre. Putting many turns together makes a coil. A long closely wound coil has an approximately uniform interior field away from its ends. Magnetic field lines form closed paths; a north end of a bar magnet is paired with a south end.'
+        'For a loop, curl your fingers along the conventional current; your thumb gives the field direction through its centre. Putting many turns together makes a coil. A long closely wound coil has an approximately uniform interior field away from its ends. Magnetic field lines form closed paths. Poles always come in pairs: cut a bar magnet in half and each piece has its own north and south end.'
       ],
       worked: ['A straight wire carries current out of the page. At a point to its right, which way does the wire’s field point?', 'You see the right-hand fingers curl counterclockwise, so at the rightmost point the tangent is up. Reversing current reverses that arrow.'],
       check: ['Viewed face-on, a loop carries counterclockwise conventional current. Which way does its field point through the centre?', ['Into the page', 'Out of the page', 'Right, in the plane of the page'], 1, 'Curl your fingers counterclockwise; your right thumb points toward you.'],
@@ -136,7 +136,7 @@ export const magneticFieldsUnit = {
         'A straight wire segment of length L in uniform B feels a force of magnitude ILB sin θ. Conventional current sets the direction of the length vector. On two opposite sides of a current loop the forces are opposite. A loop in a uniform field has zero net force, yet the separated forces can turn it like the couple in the torque chapter. With the loop normal parallel to the field its torque is zero.'
       ],
       math: ['r = mv/(|q|B) for circular motion with v perpendicular to B', '|F_wire| = ILB sin θ for a straight segment in uniform B'],
-      worked: ['For the same charge and field, predict the orbit radius if the initial perpendicular speed doubles.', 'The radius doubles. The magnetic force doubles too, but mv²/r needs four times the numerator at the old radius. Doubling r makes the force relationship hold.'],
+      worked: ['For the same charge and field, predict the orbit radius if the initial perpendicular speed doubles.', 'The radius doubles. Doubling v doubles the magnetic force |q|vB, and the radius r = mv/(|q|B) also doubles. Then mv²/r stays equal to |q|vB, so the balance still holds.'],
       check: ['A current loop in a uniform field feels zero total force. Which outcome is still possible?', ['Its centre of mass accelerates from that field', 'Its orientation changes due to a torque', 'Only a heavier loop can turn'], 1, 'Opposite forces on different parts of a loop may have moments of the same sign.'],
       mistakes: {
         0: 'With zero net force, the loop\'s centre of mass cannot accelerate (ΣF = ma = 0); separated opposite forces form a turning couple.',

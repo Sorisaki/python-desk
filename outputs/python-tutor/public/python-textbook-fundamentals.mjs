@@ -3,7 +3,7 @@ export const fundamentals = [
     id: 'names-and-updates', chapter: 'expressions', blocks: ['expressions-values', 'expressions-update'],
     title: 'Names, values, and assignment', terms: ['assignment', 'expression'],
     reading: [
-      'A name lets you reuse a value. Python evaluates the expression to the right of an assignment first. It then binds the name on the left to the resulting value. An assignment is an instruction that runs once at that point in the program.',
+      'A name lets you reuse a value. Python evaluates the expression to the right of an assignment first. It then binds the name on the left to the resulting value. An assignment is an instruction that runs each time execution reaches that line, including each pass through a loop.',
       'A dispatch desk records how many items would be left, then receives another delivery. The earlier arithmetic has already produced a number. Changing stock later does not recalculate left. A useful paper trace records the current values after each assignment.'
     ],
     example: { code: `stock = 9
@@ -62,7 +62,7 @@ print(19 / 4, 19 // 4)`, output: '20\n11\n4.75 4',
       { id: 'trace-units-through-division', title: 'Track the units before choosing a quotient', aliases: ['remainder', 'complete groups', 'operator precedence'],
         paragraphs: [
           'To pack 23 tiles into trays of 6, first ask what the number represents. The calculation 23 // 6 yields 3 full trays. Multiplying 3 by 6 accounts for 18 tiles, and 23 % 6 gives the 5 left over. Adding a tray for a nonzero remainder answers a different question: how many trays are needed to hold everything?',
-          'With 24 tiles, four trays fit exactly and the remainder is zero. Test 23 and 24 together: a rule that always adds one tray is plausible on 23 and wrong on 24. Keep the divisor positive for this packing problem, since a tray with capacity zero gives no meaningful quotient.'
+          'With 24 tiles, four trays fit exactly and the remainder is zero. Test 23 and 24 together: a rule that always adds one tray is plausible on 23 and wrong on 24. Keep the divisor positive for this packing problem, since a tray with capacity zero makes 23 // 0 raise ZeroDivisionError.'
         ] }
     ]
   },
@@ -133,7 +133,7 @@ for paused in [True, False]:
           'Two examples that flip several facts at once make it hard to tell which condition caused the change. Isolate each required condition with a pair of inputs. Include a person who meets both alternatives: or still approves the person when both routes qualify.'
         ] }
     ],
-    depth: { title: 'Short-circuit evaluation protects a later check', text: 'Python evaluates the right side of and only if the left side is truthy. With readings and readings[0] > 0, an empty list stops the index lookup. When a Boolean result matters, spell out a Boolean test such as len(readings) > 0 and readings[0] > 0.', sources: ['python-if'] }
+    depth: { title: 'Short-circuit evaluation protects a later check', text: 'Python evaluates the right side of and only if the left side is truthy. With readings and readings[0] > 0, an empty list stops the index lookup, but the whole expression then evaluates to the empty list rather than False. When a Boolean result matters, spell out a Boolean test such as len(readings) > 0 and readings[0] > 0.', sources: ['python-if'] }
   },
   {
     id: 'range-and-visits', chapter: 'loops', blocks: ['loops-range'],
@@ -153,7 +153,7 @@ print("queue closed")`, output: 'call 11\ncall 13\ncall 15\nqueue closed',
     practice: ['loops-pages', 'loops-odd-seats'], sources: ['python-range', 'think-iteration'], related: ['running-state'],
     topics: [
       { id: 'check-first-candidate', title: 'Check the first candidate and the first excluded value', paragraphs: [
-        'Write the start on paper, check it against the stop, then add the step. With range(2, 9, 3), the candidates are 2, 5, 8, and 11. The last candidate fails the boundary test, so the body runs three times. The loop never needs to land exactly on the stop.',
+        'Write the start on paper, check it against the stop, then add the step. With range(2, 9, 3), read the candidates as sample times in seconds: 2, 5, 8, and 11. The last candidate fails the boundary test, so the body runs three times. The loop never needs to land exactly on the stop.',
         'With range(9, 9, 3), the first candidate already fails. Any line inside that loop runs zero times. If you need a completion message or a result even when there are no visits, put that step after the loop. Compare an empty range with a one-visit range to check its placement.'
       ] },
       { id: 'choose-items-or-positions', title: 'Choose items or positions', paragraphs: [

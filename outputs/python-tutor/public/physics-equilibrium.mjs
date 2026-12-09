@@ -148,7 +148,7 @@ export const equilibriumUnit = {
       ],
       prose: [
         'Imagine a bar with an 8 N up force 1 m to the right of the centre and an 8 N down force 1 m to its left. Their sum is zero. Their turning tendencies both point counterclockwise. Each contributes +8 N·m, so if these are the only forces the bar has a net torque of +16 N·m. This pair is called a couple.',
-        'The converse can also fail. A single push through the centre of mass has zero torque about that centre but accelerates it. An object at rest remains in static equilibrium only if the net force is zero and there is no net torque. Zero net force and torque by themselves do not establish that the object started at rest.',
+        'The converse can also fail. A single push through the centre of mass has zero torque about that centre but accelerates it. An object at rest remains in static equilibrium only if the net force is zero and there is no net torque. Zero net force and torque mean zero acceleration, not that the body is at rest. A body already sliding steadily also satisfies both conditions.',
         'For a planar static problem you may take moments about any point. Choosing a point on an unknown force’s line of action makes its moment vanish, simplifying the equation. If the net force is zero, shifting the moment centre does not change the net torque.'
       ],
       math: ['ΣFₓ = 0 and ΣFᵧ = 0', 'Στ = 0'],
@@ -207,7 +207,7 @@ export const equilibriumUnit = {
       math: ['Force row: L + R = 60 N', 'Moment row about left: 0L + (4 m)R = 160 N·m'],
       table: { caption: 'Distance with sign is measured from the stated pivot', columns: ['Force', 'Offset from left (m)', 'Offset from right (m)'],
         rows: [['L ↑', '0', '−4'], ['20 N ↓', '+2', '−2'], ['40 N ↓', '+3', '−1'], ['R ↑', '+4', '0']] },
-      worked: ['Predict what happens to R if the 40 N load moves to 1 m from the left support.', 'The required counterclockwise torque falls to 40 + 40 = 80 N·m. Hence R falls to 20 N and L rises to 40 N. The forces still add to 60 N.'],
+      worked: ['Predict what happens to R if the 40 N load moves to 1 m from the left support.', 'The two weights now turn the beam clockwise by 40 + 40 = 80 N·m, so R must supply 80 N·m counterclockwise about the left support. That gives 4R = 80, so R = 20 N. The force sum then gives L = 60 − 20 = 40 N.'],
       check: ['Take moments about the right support. Which unknown force is absent from this equation?', ['L', 'R', 'Both'], 1, 'R has zero perpendicular arm about that point. It still contributes to the force balance.'],
       mistakes: {
         0: 'L sits 4 m left of the right support, so its moment is −4L and appears explicitly in the equation.',
@@ -252,7 +252,7 @@ export const equilibriumUnit = {
       lesson: [
         'Draw the forces and predict the sign of the net moment before adding a balancing load. Once the moment is zero, also check the pivot’s support force.',
         'Predict before reading on. A seesaw is pivoted at its centre, so its own weight acts through the pivot. A 30 kg child sits 2.0 m left of the pivot. Where must a 40 kg child sit on the right to balance it? Apart from supporting the board’s weight, how hard must the pivot then push up? Use g = 10 m/s².',
-        'The left child gives 300 N × 2.0 m = +600 N·m. The right child must give −600 N·m, so 400 N × d = 600 N·m and d = 1.5 m. The heavier child sits closer, because the product of force and arm matters, not either one alone. Balancing torques says nothing about the pivot, so check the forces separately. The pivot pushes up 300 + 400 = 700 N, plus the board’s weight. If the heavier child slides out to 2.0 m, the net torque becomes −200 N·m and the board starts to turn clockwise, right side down.'
+        'The left child gives 300 N × 2.0 m = +600 N·m. The right child must give −600 N·m, so 400 N × d = 600 N·m and d = 1.5 m. The heavier child sits closer, because the product of force and arm matters, not either one alone. Zero net torque about the pivot says nothing about the pivot force, so check the vertical force balance separately. The pivot pushes up 300 + 400 = 700 N, plus the board’s weight. If the heavier child slides out to 2.0 m, the net torque becomes −200 N·m and the board starts to turn clockwise, right side down.'
       ],
       prose: [
         'Keep one side fixed and change the distance of the load on the other. Increasing the moment arm can reverse the net turning effect without changing the force sum. Start with the pictured horizontal configuration. Each result predicts initial turning before the geometry changes.',

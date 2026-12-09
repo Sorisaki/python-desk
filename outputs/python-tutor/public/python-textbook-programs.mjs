@@ -22,7 +22,7 @@ print(first, second, first + second)`, output: '9 9 18',
     topics: [
       { id: 'print-return-or-mutate', title: 'Check what a call prints, returns, and changes', aliases: ['side effect', 'mutating an argument', 'print vs return'],
         paragraphs: [
-          'A reading log starts with one entry, 6. Calling show_count writes a 1 to the screen. Inspect the next line: the caller stored None, because the function ran off the end without returning a value. Calling count_entries supplies the 1 as a value you can pass on or test.',
+          'A reading log starts with one entry, 6. Calling show_count prints displayed: 1 to the screen. Inspect the next line: the caller stored None, because the function ran off the end without returning a value. Calling count_entries supplies the 1 as a value you can pass on or test.',
           'Finally add_entry appends to the list shared by the caller and the function. The stored result is still None, but the caller now sees two entries. Define the interface before writing the body. If a helper should only calculate, test its return and check that the input remains as it was.'
         ],
         comparison: { code: `def show_count(entries):

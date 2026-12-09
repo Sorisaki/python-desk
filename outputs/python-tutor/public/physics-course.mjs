@@ -1,12 +1,12 @@
 import { makeCourse } from './course.mjs'
 import { block, choice, unit, versioned } from './studio-defs.mjs'
-import { motionUnit, graphTask, displacementTask } from './physics-motion.mjs'
+import { motionUnit, graphTask, displacementTask, kinematicsTask } from './physics-motion.mjs'
 import { forcesUnit, forceTask } from './physics-forces.mjs'
-import { conservationUnit, collisionTask } from './physics-conservation.mjs'
+import { conservationUnit, collisionTask, elasticTask, energyDropTask } from './physics-conservation.mjs'
 import { equilibriumUnit, balanceTask, torqueLab, torqueTask, supportsTask } from './physics-equilibrium.mjs'
-import { waveMotionUnit, crestTask, waveArrivalLab } from './physics-wave-motion.mjs'
+import { waveMotionUnit, crestTask, waveArrivalLab, wavelengthTask } from './physics-wave-motion.mjs'
 import { waveInterferenceUnit, harmonicTask, waveOverlapLab } from './physics-wave-interference.mjs'
-import { electricFieldsUnit, fieldTask } from './physics-electric-fields.mjs'
+import { electricFieldsUnit, fieldTask, balancePointTask } from './physics-electric-fields.mjs'
 import { circuitsUnit, circuitTask, circuitLab } from './physics-circuits.mjs'
 import { magneticFieldsUnit, magneticTask } from './physics-magnetic-fields.mjs'
 import { inductionUnit, inductionTask, inductionLab, lightTask } from './physics-induction.mjs'
@@ -34,7 +34,7 @@ export const physicsBook = {
 export const physicsTrack = {
   language: 'Physics',
   bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, crestTask, waveArrivalLab, harmonicTask, waveOverlapLab,
-    fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, ...physicsProblems],
+    fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, kinematicsTask, elasticTask, balancePointTask, wavelengthTask, energyDropTask, ...physicsProblems],
   skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({
     id, title, summary: intro, requires: requires ?? (i ? [physicsUnits[i - 1].id] : [])
   })),
