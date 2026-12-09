@@ -1,4 +1,5 @@
 import { codingTask, mathBlock, mathCheck } from './math-linear.mjs'
+import { powerBlocks, powerReading } from './math-number-theory-powers.mjs'
 
 // Number Theory and Cryptography. Part A: divisibility and the greatest common divisor. Part B: primes. Part C: arithmetic modulo m.
 // Plan and sources: research/roadmap-plan/number-theory-crypto.md. Every later part builds on Part A.
@@ -391,7 +392,8 @@ const blocks = [
       { id: 'every-pair-once', label: 'Count the remainder pairs for 0 to 14 and for 0 to 11', code: 'print(len({(x % 3, x % 5) for x in range(15)}))\nprint(len({(x % 4, x % 6) for x in range(24)}))', observed: '15\n12',
         explanation: 'For 3 and 5 all 15 pairs appear. For 4 and 6 only 12 of the 24 pairs ever appear, however far x goes, because the pattern repeats after lcm(4, 6) = 12. The other 12 pairs disagree about parity.' }
     ] },
-    reflection: { question: 'Why does the construction need N = M / m to have an inverse modulo m?', answer: 'The piece for modulus m must be 1 mod m and 0 mod the other moduli. Any multiple of N is 0 mod the others, and multiplying N by its inverse mod m makes it 1 mod m. The inverse exists because N is a product of moduli coprime to m, so gcd(N, m) = 1.' } })
+    reflection: { question: 'Why does the construction need N = M / m to have an inverse modulo m?', answer: 'The piece for modulus m must be 1 mod m and 0 mod the other moduli. Any multiple of N is 0 mod the others, and multiplying N by its inverse mod m makes it 1 mod m. The inverse exists because N is a product of moduli coprime to m, so gcd(N, m) = 1.' } }),
+  ...powerBlocks
 ]
 
 const pair = (fn, args, want, label, next) => [fn, args, want, label, next]
@@ -483,6 +485,7 @@ export const numberTheory = {
     answer: 'The loop gives (12, 6), then (6, 0), and stops because b is 0. In the separate version, x = y makes x 12 first, so y = x % y is 12 % 12 = 0. The remainder was taken from the new x, and the old 30 is gone.'
   },
   reading: {
+    ...powerReading,
     [divisibility]: { heading: 'Decide when one number divides another', prose: ['a ∣ b is a statement: there is a whole number k with b = k × a. Read it as “a goes into b with nothing over”, never as a fraction. The definition decides every special case by itself: everything divides 0, 0 divides only 0, and signs do not matter.', 'Two tools from the definition carry the whole course. A common divisor of a and b divides every combination a·x + b·y. And divisors pair up around √n, so a search can stop at math.isqrt(n).'], prompt: 'Without multiplying, show that 20 and 35 both divide 2³ × 5 × 7 by writing the number as 20 × k and as 35 × k. Then list the divisor pairs of 28.', answer: 'Group 2² × 5 = 20 and keep 2 × 7: the number is 20 × 14. Group 5 × 7 = 35 and keep 2³: it is 35 × 8. Both fit the definition. The divisor pairs of 28 are 1 × 28, 2 × 14 and 4 × 7, found by trying d up to math.isqrt(28) = 5.' },
     [euclid]: { heading: 'Find the gcd with Euclid’s algorithm', prose: ['Euclid’s algorithm never factors anything. It replaces (a, b) by (b, a % b), which keeps the same common divisors, until the second number is 0. Then the first number is the gcd.', 'Its cost depends on the shape of the pair, not its size. Consecutive Fibonacci numbers are the slowest case, and even they need only about five steps per decimal digit, which is why the same loop works on numbers with hundreds of digits.'], prompt: 'Run Euclid on 1071 and 462 by hand. How many divisions does it take, and what is the gcd?', answer: '1071 = 2 × 462 + 147, 462 = 3 × 147 + 21, 147 = 7 × 21 + 0. Three divisions, and gcd(1071, 462) = 21.' },
     [bezout]: { heading: 'Write the gcd as a combination of the two numbers', prose: ['Extended Euclid carries two coefficients beside each remainder so that every row says r = a·s + b·t. The row just before the 0 row gives gcd(a, b) = a·s + b·t.', 'The pair is never unique: adding the zero combination from the last row gives another. What is unique is the set of all combinations a·x + b·y, which is exactly the multiples of gcd(a, b).'], prompt: 'Use extended Euclid to find s and t with 30·s + 12·t = 6. Then give a second pair.', answer: 'Rows: (30, 1, 0), (12, 0, 1), then q = 2 gives (6, 1, −2), then q = 2 gives (0, −2, 5). So 30 × 1 + 12 × (−2) = 6. Adding the zero row (−2, 5) gives (−1, 3): 30 × (−1) + 12 × 3 = 6.' },

@@ -277,6 +277,57 @@ export const mathGuides = {
       trace: { columns: ['Pass', 'r', 'piece', 'x after'],
         rows: [['1', '2', '70', '140'], ['2', '3', '21', '203'], ['3', '2', '15', '233']] },
       practice: 'math-book-nt-crt'
+    },
+    'python-square-bits': {
+      heading: 'Test each bit of n inside a loop',
+      label: 'See how % 2 reads the lowest bit and // 2 drops it',
+      lesson: 'conditionals-logic',
+      objective: 'nt-fast-power',
+      goal: 'Use n % 2 to read the lowest bit of n, and n //= 2 to move on to the next bit, inside a while loop.',
+      prose: [
+        'n % 2 is 1 exactly when n is odd, so it reads the lowest binary digit. n //= 2 removes that digit, because floor division by 2 moves the binary expansion one place down.',
+        'A while loop repeats until n is 0, which takes one pass for each binary digit of n. An if inside the loop decides whether to multiply on that pass.'
+      ],
+      example: { code: 'n = 13\nwhile n:\n    print(n, n % 2)\n    n //= 2', observed: '13 1\n6 0\n3 1\n1 1' },
+      prompt: 'Predict each line. Why does the loop stop after the pass that prints 1 1?',
+      answer: 'n becomes 1 // 2 = 0 after that pass, and while 0 is false, so the loop stops. The four passes are the four binary digits of 13, which is 1101.',
+      trace: { columns: ['Pass', 'n before', 'n % 2', 'n after //= 2'],
+        rows: [['1', '13', '1', '6'], ['2', '6', '0', '3'], ['3', '3', '1', '1'], ['4', '1', '1', '0']] },
+      practice: 'math-book-nt-power'
+    },
+    'python-cycle-units': {
+      heading: 'Loop over the units and print their powers',
+      label: 'See how an if inside a for loop picks the units',
+      lesson: 'loops-filter',
+      objective: 'nt-fermat-euler',
+      goal: 'Use for and if with math.gcd to pick out the units mod m, then print the powers of each unit mod m.',
+      prose: [
+        'math.gcd(a, m) == 1 is the test for a unit: a has an inverse mod m exactly when it shares no factor with m. The if keeps only those a, and the for loop visits each candidate in turn.',
+        'Inside the loop, a list comprehension computes the first few powers with pow(a, k, m). Each line printed shows one unit’s cycle.'
+      ],
+      example: { code: 'import math\n\nfor a in range(2, 7):\n    if math.gcd(a, 7) == 1:\n        print(a, [pow(a, k, 7) for k in range(1, 4)])', observed: '2 [2, 4, 1]\n3 [3, 2, 6]\n4 [4, 2, 1]\n5 [5, 4, 6]\n6 [6, 1, 6]' },
+      prompt: 'Predict each line. Which values in range(2, 7) would the if skip if the modulus were 6 instead of 7?',
+      answer: 'With modulus 6, the if skips 2, 3 and 4, which share a factor with 6, and keeps only 5. With modulus 7 nothing is skipped, because 7 is prime.',
+      trace: { columns: ['a', 'gcd(a, 7)', 'Kept by the if?', 'Powers a¹ to a³ mod 7'],
+        rows: [['2', '1', 'yes', '2, 4, 1'], ['3', '1', 'yes', '3, 2, 6'], ['4', '1', 'yes', '4, 2, 1'], ['5', '1', 'yes', '5, 4, 6'], ['6', '1', 'yes', '6, 1, 6']] },
+      practice: 'math-book-nt-phi'
+    },
+    'python-witness-loop': {
+      heading: 'Stop a loop at the first witness',
+      label: 'See how break ends a search loop early',
+      lesson: 'py-search-half',
+      objective: 'nt-primality',
+      goal: 'Use a for loop over the bases, and stop as soon as one base shows the number is composite.',
+      prose: [
+        'A primality test over several bases needs only one failure to decide that n is composite. A break inside the loop leaves it at once, so the remaining bases are never tried.',
+        'Each base runs the same check. If it passes, the loop moves on to the next base.'
+      ],
+      example: { code: 'def fermat_passes(n, a):\n    return pow(a, n - 1, n) == 1\n\nfor a in [2, 3, 5, 7]:\n    if not fermat_passes(91, a):\n        print("91 fails at base", a)\n        break', observed: '91 fails at base 2' },
+      prompt: 'Predict the output. How many bases does the loop try for 91?',
+      answer: 'One. Base 2 already fails, so break leaves the loop before base 3 is tried. A composite that only fails for a late base would make the loop run longer.',
+      trace: { columns: ['a', 'fermat_passes(91, a)', 'Action'],
+        rows: [['2', 'False', 'print, then break'], ['3', 'not reached', 'the loop has ended']] },
+      practice: 'math-book-nt-miller-rabin'
     }
   }
 }
@@ -355,7 +406,10 @@ export const mathNavigation = {
       ['Know the lemma from Bézout’s identity: n ∣ m·x with gcd(m, n) = 1 forces n ∣ x. Here it proves that factorisation into primes is unique.', 'python-divide-out'],
       ['Know congruence modulo m and Python’s % for negative numbers from Calculate with remainders. Here the remainders become a number system and a cipher.', 'python-letter-numbers'],
       ['Be able to run extended Euclid and work in ℤ/mℤ. Here a Bézout coefficient becomes an inverse, the way to divide modulo m.', 'python-value-error'],
-      ['Be able to find an inverse modulo m and know unique factorisation. Here one inverse per modulus rebuilds a number from its remainders.', 'python-zip-total']
+      ['Be able to find an inverse modulo m and know unique factorisation. Here one inverse per modulus rebuilds a number from its remainders.', 'python-zip-total'],
+      ['Be able to test whether a number is odd and halve it in a loop. Here the binary digits of the exponent drive each square and multiply.', 'python-square-bits'],
+      ['Be able to filter a range with an if and a gcd. Here the units mod m are the numbers that pass, and their powers are printed.', 'python-cycle-units'],
+      ['Know how break leaves a loop early. Here one failed base settles the question, so the remaining bases are never tried.', 'python-witness-loop']
     ]
   }
 }

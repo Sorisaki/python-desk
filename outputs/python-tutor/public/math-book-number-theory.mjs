@@ -1,5 +1,6 @@
 import { codingTask } from './math-linear.mjs'
 import { courseNote } from './math-number-theory.mjs'
+import { numberTheoryPowersChapters } from './math-book-number-theory-powers.mjs'
 
 // Companion book for Number Theory and Cryptography. Prose is our own; the cited sections are where to read further.
 const skill = 'math-number-theory'
@@ -748,5 +749,5 @@ export const numberTheoryBook = {
   title: 'Number Theory and Cryptography',
   introduction: 'Build the whole-number tools that public-key cryptography rests on: divisibility, the greatest common divisor, Euclid’s algorithm and Bézout’s identity, then primes and unique factorisation, then arithmetic modulo m with inverses and the Chinese Remainder Theorem. Later parts add fast powers, Diffie–Hellman and RSA. ' + courseNote,
   start: 'Start with whole-number division and remainders. Every claim comes with a short Python program you can run and change.',
-  chapters: [divisibilityChapter, euclidChapter, bezoutChapter, linearChapter, primesChapter, factorizationChapter, residuesChapter, inverseChapter, crtChapter]
+  chapters: [divisibilityChapter, euclidChapter, bezoutChapter, linearChapter, primesChapter, factorizationChapter, residuesChapter, inverseChapter, crtChapter, ...numberTheoryPowersChapters]
 }

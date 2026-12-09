@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mathBooks, strands } from '../public/math-model.mjs'
 import { tracks } from '../public/tracks.mjs'
-import { crtCells, crtPairs, divisorPairs, extendedRows, factorTree, shiftText, unitsMod, nearestRootTwo, sieveState, splitPairs, squareCuts, squareDivisions, treeLeaves, mathFigures } from '../public/math-figures.mjs'
+import { baseVerdicts, crtCells, crtPairs, cycleOf, divisorPairs, modPow, millerRabinPasses, powerModTrace, extendedRows, factorTree, shiftText, unitsMod, nearestRootTwo, sieveState, splitPairs, squareCuts, squareDivisions, treeLeaves, mathFigures } from '../public/math-figures.mjs'
 import { lessonFigures, partFigures } from '../public/study-figures.mjs'
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
@@ -21,10 +21,10 @@ const runPython = loadPyodide().then(python => {
   return (code, cases = null) => JSON.parse(execute(code, JSON.stringify(cases)))
 })
 
-test('the strand registers Parts A to C in plan order with the course note', () => {
+test('the strand registers Parts A to D in plan order with the course note', () => {
   assert.ok(strand, 'number-theory strand')
   assert.equal(strand.skill, 'math-number-theory')
-  assert.deepEqual(strand.blocks.map(block => block.id), ['nt-divisibility', 'nt-gcd-euclid', 'nt-bezout', 'nt-primes', 'nt-factorization', 'nt-residues', 'nt-inverse', 'nt-crt'])
+  assert.deepEqual(strand.blocks.map(block => block.id), ['nt-divisibility', 'nt-gcd-euclid', 'nt-bezout', 'nt-primes', 'nt-factorization', 'nt-residues', 'nt-inverse', 'nt-crt', 'nt-fast-power', 'nt-fermat-euler', 'nt-primality'])
   assert.match(strand.courseNote, /Never use code from this course to protect real data/)
   assert.ok(book.introduction.includes(strand.courseNote))
   for (const block of strand.blocks) assert.equal(chapter(block.id).title, strand.reading[block.id].heading)
@@ -325,7 +325,7 @@ const inv = (a, m) => { for (let s = 0; s < m; s++) if (a * s % m === 1) return 
 
 test('Part C lessons, traces and book tables agree with independent arithmetic', async () => {
   const run = await runPython
-  const [residues, inverse, crtBlock] = strand.blocks.slice(5)
+  const [residues, inverse, crtBlock] = strand.blocks.slice(5, 8)
   assert.equal(residues.example.observed, [shift('MEET AT NOON', 3), 'MEET AT NOON', 'True'].join('\n'))
   for (const [ch, x, plus, mod, out] of residues.teaching.rows) {
     const c = ch[0].charCodeAt(0) - 65
@@ -424,6 +424,132 @@ test('the shift wheel, units table and remainder grid agree with independent mod
     for (const [key, x] of cells) assert.equal(key, (x % a) + ',' + (x % b))
   }
   for (const [id, block, partId] of [['shiftWheel', 'nt-residues', 'shift-cipher'], ['unitsTable', 'nt-inverse', 'units'], ['crtGrid', 'nt-crt', 'construct']]) {
+    assert.deepEqual(mathFigures[id].places, { lesson: [block], parts: [partId] })
+    assert.match(lessonFigures(block), new RegExp('data-study-figure="' + id + '"'))
+    assert.match(partFigures(partId), new RegExp('data-study-figure="' + id + '"'))
+  }
+})
+
+// Part D: powers modulo m, power cycles and primality tests. Every expected value is recomputed here.
+const powMod = (a, n, m) => { let r = 1 % m, b = a % m; while (n) { if (n % 2) r = r * b % m; b = b * b % m; n = Math.floor(n / 2) } return r }
+const fermatOk = (n, a) => powMod(a, n - 1, n) === 1
+const mrOk = (n, a) => {
+  let d = n - 1, s = 0
+  while (d % 2 === 0) { d /= 2; s++ }
+  let x = powMod(a, d, n)
+  if (x === 1 || x === n - 1) return true
+  for (let r = 0; r < s - 1; r++) { x = x * x % n; if (x === n - 1) return true }
+  return false
+}
+const isPrimeTrial = n => n >= 2 && [...Array(Math.max(0, Math.floor(Math.sqrt(n)) - 1)).keys()].every(i => n % (i + 2) !== 0)
+
+test('Part D lessons, traces and checks agree with independent arithmetic', async () => {
+  const run = await runPython
+  const [power, fermat, prime] = strand.blocks.slice(8, 11)
+  assert.equal(powMod(7, 128, 13), 3)
+  // Pass-by-pass table for 2⁵ mod 13: bits of 5 from the lowest, the result, and the base after each squaring.
+  let n = 5, result = 1, base = 2
+  for (const [pass, before, bit, after, squared] of power.teaching.rows) {
+    assert.equal(Number(pass), power.teaching.rows.indexOf(power.teaching.rows.find(row => row[0] === pass)) + 1)
+    assert.equal(Number(before), n)
+    assert.equal(Number(bit), n % 2)
+    if (n % 2) result = result * base % 13
+    base = base * base % 13
+    n = Math.floor(n / 2)
+    assert.equal(Number(after), result)
+    assert.equal(Number(squared), base)
+  }
+  assert.equal(result, powMod(2, 5, 13))
+  // Power cycles: each unit's orders and the φ values in the cycle table.
+  for (const [a, powers, order] of fermat.teaching.rows.filter(row => row[0] !== 'φ(35)')) {
+    const k = [...Array(10).keys()].find(j => j && powMod(Number(a), j, 10) === 1)
+    assert.equal(Number(order), k)
+    assert.equal(powers, [1, 2, 3, 4, 5, 6].map(j => powMod(Number(a), j, 10)).join(', '))
+  }
+  assert.equal(fermat.example.observed.split('\n').at(-1), '24 24 12')
+  assert.equal(gcd(35, 36), 1)
+  assert.equal([...Array(35).keys()].filter(a => a && gcd(a, 35) === 1).length, 24)
+  // Fermat, Euler and the Carmichael claims.
+  for (let a = 2; a < 7; a++) assert.equal(fermatOk(7, a), true)
+  for (const a of [5, 7, 11, 2]) assert.equal(powMod(a, [...Array(12).keys()].filter(x => x && gcd(x, 12) === 1).length, 12) === 1, gcd(a, 12) === 1)
+  assert.equal(powMod(14, 6, 7), 0)
+  assert.equal(powMod(5, 100, 7), 2)
+  assert.ok([...Array(561).keys()].every(a => a < 2 || gcd(a, 561) !== 1 || fermatOk(561, a)))
+  assert.equal(fermatOk(341, 2), true)
+  assert.equal(mrOk(341, 2), false)
+  assert.equal(mrOk(561, 2), false)
+  assert.equal(fermatOk(91, 2), false)
+  // Deterministic bases agree with trial division for every n up to 3,000.
+  const bases = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41]
+  const isPrimeBases = m => { if (m < 2) return false; for (const p of bases) if (m % p === 0) return m === p; return bases.every(a => mrOk(m, a)) }
+  for (let m = 2; m <= 3000; m++) assert.equal(isPrimeBases(m), isPrimeTrial(m), 'n = ' + m)
+  for (const block of [power, fermat, prime]) {
+    assert.equal(run(block.example.code).output.trim(), block.example.observed, block.id)
+    for (const input of block.teaching.experiment.inputs) assert.equal(run(input.code).output.trim(), input.observed, input.id)
+    assert.ok(block.teaching.subgoals.every(goal => goal.lines[1] <= block.example.code.split('\n').length), block.id + ' subgoal lines')
+  }
+  // Book examples and the chapter checks for Part D.
+  const chapterOf = id => book.chapters.find(entry => entry.id === id)
+  for (const id of ['nt-fast-power', 'nt-fermat-euler', 'nt-primality']) {
+    for (const piece of chapterOf(id).parts) if (piece.example) assert.equal(run(piece.example.code).output.trim(), piece.example.observed, id + ' ' + piece.id)
+  }
+  assert.equal(book.chapters.find(entry => entry.id === 'nt-primality').parts[0].check.correct, 0)
+})
+
+test('Part D practice accepts alternatives and rejects the mistakes it warns about', async () => {
+  const run = await runPython
+  const cases = {
+    'math-book-nt-power': {
+      accept: ['def power(a, n, m):\n    if n == 0:\n        return 1 % m\n    half = power(a, n // 2, m)\n    out = half * half % m\n    return out * a % m if n % 2 else out'],
+      reject: { 'squares only on set bits': 'def power(a, n, m):\n    result = 1 % m\n    base = a % m\n    while n:\n        if n % 2 == 1:\n            result = result * base % m\n            base = base * base % m\n        n //= 2\n    return result' } },
+    'math-book-nt-phi': {
+      accept: ['import math\n\ndef totient(m):\n    result, n, p = m, m, 2\n    while p * p <= n:\n        if n % p == 0:\n            while n % p == 0:\n                n //= p\n            result -= result // p\n        p += 1\n    if n > 1:\n        result -= result // n\n    return result'],
+      reject: { 'uses m - 1': 'def totient(m):\n    return m - 1' } },
+    'math-book-nt-miller-rabin': {
+      accept: ['def is_prime(n):\n    return n >= 2 and all(n % d for d in range(2, int(n ** 0.5) + 1))'],
+      reject: { 'two Fermat bases': 'def is_prime(n):\n    if n < 2:\n        return False\n    for a in [2, 3]:\n        if n != a and pow(a, n - 1, n) != 1:\n            return False\n    return True' } }
+  }
+  for (const [id, { accept, reject }] of Object.entries(cases)) {
+    const entry = task(id)
+    assert.ok(entry?.optional && entry.kind === 'independent', id)
+    assert.ok(run(entry.solution, entry.tests).results?.every(row => row.ok), id + ' solution')
+    assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), id + ' starter')
+    for (const answer of accept) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), id + ' accepts an alternative')
+    for (const [name, answer] of Object.entries(reject)) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), id + ' rejects: ' + name)
+  }
+})
+
+test('the Part D figures agree with independent models and sit on their lessons', () => {
+  for (const n of [0, 1, 5, 13, 64]) for (const a of [2, 3, 7]) for (const m of [5, 13, 97]) {
+    const trace = powerModTrace(a, n, m)
+    assert.equal(trace.result, powMod(a, n, m), a + '^' + n + ' mod ' + m)
+    assert.equal(trace.passes.length, n ? Math.floor(Math.log2(n)) + 1 : 0)
+    assert.equal(trace.mults, trace.passes.filter(p => p.bit).length)
+  }
+  for (let m = 3; m <= 13; m++) for (let a = 2; a <= 12; a++) {
+    const cycle = cycleOf(a, m)
+    assert.equal(cycle.unit, gcd(a, m) === 1)
+    if (cycle.unit) {
+      let k = 1
+      while (powMod(a, k, m) !== 1) k++
+      assert.equal(cycle.order, k, a + ' mod ' + m)
+      assert.equal(cycle.powers.length, k)
+    } else {
+      assert.equal(cycle.powers.includes(1), false)
+    }
+  }
+  for (const n of [91, 97, 341, 561]) {
+    for (const { a, fermat, mr } of baseVerdicts(n)) {
+      assert.equal(fermat, fermatOk(n, a), 'Fermat ' + n + ' base ' + a)
+      assert.equal(mr, mrOk(n, a), 'Miller–Rabin ' + n + ' base ' + a)
+      if (mr) assert.equal(fermat, true, 'a Miller–Rabin liar also passes Fermat')
+    }
+  }
+  assert.equal(modPow(3, 4, 10), 1)
+  // A non-unit stops at its first repeated residue: 2, then 0 forever (Codex P1 on PR 105).
+  assert.deepEqual(cycleOf(2, 4).powers, [2, 0])
+  assert.equal(millerRabinPasses(97, 2), true)
+  for (const [id, block, partId] of [['powerBits', 'nt-fast-power', 'square-and-multiply'], ['powerCycles', 'nt-fermat-euler', 'power-cycles'], ['baseGrid', 'nt-primality', 'miller-rabin']]) {
     assert.deepEqual(mathFigures[id].places, { lesson: [block], parts: [partId] })
     assert.match(lessonFigures(block), new RegExp('data-study-figure="' + id + '"'))
     assert.match(partFigures(partId), new RegExp('data-study-figure="' + id + '"'))

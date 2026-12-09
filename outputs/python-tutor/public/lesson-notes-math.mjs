@@ -400,5 +400,38 @@ export const mathNotes = {
       why: 'The construction needs `M // m` to be a unit mod `m`, which holds only for pairwise coprime moduli. With a shared factor, a solution exists exactly when the remainders agree modulo the gcd of the moduli, and then it is unique modulo the lcm.'
     },
     sources: ['`hoffstein-pipher-silverman-1e` (§2.8 Chinese remainder theorem)', '`shoup-ntb-2e` (Ch. 2 Chinese remainder theorem)', '`crisman-ntic` (Chinese Remainder Theorem)']
+  },
+  'nt-fast-power': {
+    key: 'Write n in binary and square the base once per bit, multiplying it into the result on each 1 bit. About **2 log₂ n** multiplications replace n − 1, and reducing mod m after each step keeps every number below m².',
+    terms: [['square-and-multiply', 'the binary method: one squaring per bit of the exponent, and a multiplication for each 1 bit'], ['binary digits', 'the bits of n, read from the lowest bit up']],
+    pitfall: 'Computing `a ** n` and only then taking `% m`. The exact power of 7 with exponent 128 already has over a hundred digits, and real exponents are far larger.',
+    contrast: {
+      bad: 'print(7 ** 128 % 13)   # builds a 109-digit integer first',
+      fixed: 'print(pow(7, 128, 13))   # reduces during the computation',
+      why: 'Both lines print 3, but the first one builds the whole power before reducing it. `pow(a, n, m)` and the square-and-multiply loop keep every intermediate number below m².'
+    },
+    sources: ['`shoup-ntb-2e` (Ch. 3 repeated squaring)', '`hoffstein-pipher-silverman-1e` (fast exponentiation; section to check locally)']
+  },
+  'nt-fermat-euler': {
+    key: 'For a prime p and a not divisible by p, a^(p−1) ≡ 1 (mod p). For any m with gcd(a, m) = 1, a^φ(m) ≡ 1 (mod m), where **φ(m)** counts the units. Both follow from multiplying all the units together and cancelling.',
+    terms: [['order of a', 'the least k ≥ 1 with a^k ≡ 1 (mod m)'], ['φ(m)', 'the number of a from 1 to m with gcd(a, m) = 1'], ['unit', 'a number with an inverse mod m']],
+    pitfall: 'Applying a^(p−1) ≡ 1 when p divides a, or when the modulus is not prime. 14⁶ ≡ 0 (mod 7), and 2⁴ ≡ 4 (mod 12), so the power is not 1.',
+    contrast: {
+      bad: 'assert pow(14, 6, 7) == 1   # "Fermat says a^(p-1) is 1"',
+      fixed: 'assert pow(14, 6, 7) == 0   # 14 is a multiple of 7, so Fermat does not apply',
+      why: 'Fermat needs p not to divide a. A multiple of p has no inverse mod p, and its powers are all 0 mod p.'
+    },
+    sources: ['`shoup-ntb-2e` (Ch. 2 Fermat and Euler theorems)', '`hoffstein-pipher-silverman-1e` (Euler’s phi function; section to check locally)']
+  },
+  'nt-primality': {
+    key: 'The **Fermat test** rejects a composite n when some base fails, but Carmichael numbers such as 561 pass every coprime base. **Miller–Rabin** also checks square roots of 1, rejects 561 with base 2, and with the first 13 primes as bases is deterministic below 3.317 × 10²⁴.',
+    terms: [['Carmichael number', 'a composite n with a^(n−1) ≡ 1 (mod n) for every base a coprime to n'], ['witness', 'a base that proves n is composite under Miller–Rabin'], ['probable prime', 'a number that passes a test a composite could also pass']],
+    pitfall: 'Treating "passed the test" as proof of primality. Only a witness proves compositeness, and one passing base proves nothing.',
+    contrast: {
+      bad: 'def is_prime(n):\n    return pow(2, n - 1, n) == 1   # 561 passes, and 561 is composite',
+      fixed: 'def is_prime(n):\n    # after trial division by the fixed bases:\n    return all(miller_rabin(n, a) for a in BASES)',
+      why: 'Miller–Rabin splits n − 1 = 2^s · d and checks the square roots of 1 that a prime cannot have. Its fixed base list is exact below 3.317 × 10²⁴.'
+    },
+    sources: ['`shoup-ntb-2e` (Ch. 10 primality testing)', '`hoffstein-pipher-silverman-1e` (primality testing; section to check locally)', 'Sorenson and Webster (2015), the 13-base bound (not in the local library; verify before quoting)']
   }
 }
