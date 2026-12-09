@@ -1378,3 +1378,6 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
 .diagnosis-probe input[type="radio"] { flex: none; width: auto; min-height: 0; margin-top: .25rem; accent-color: var(--accent); }
 .diagnosis-feedback { margin: .6rem 0; }
 .diagnosis-cleared { padding-left: 1.2rem; }
+.diagnosis-in-lesson { border: 1px solid var(--line); border-radius: .5rem; padding: .8rem 1rem; margin: 1rem 0; background: var(--surface); }
+.diagnosis-in-lesson > h3 { margin: 0 0 .35rem; }
+.diagnosis-in-lesson > .diagnosis-card:first-of-type { border-top: 0; margin-top: .4rem; padding-top: 0; }
