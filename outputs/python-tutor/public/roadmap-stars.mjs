@@ -1,6 +1,7 @@
 // How bright each lesson star is in a course constellation.
 // Brightness is earned and never taken away. A star only rests (dims a little) when it was practised and
-// has not been recalled for a long time, and the hold grows each time it is recalled. Everything is
+// has not been recalled for a long time. The spaced-review schedule decides when: a star rests once its
+// lesson's predicted recall falls below 80 percent, which comes later after every successful recall. Everything is
 // derived from records the app already keeps: Learn checkpoint answers and Practice grade events.
 // Nothing here writes to storage.
 
@@ -29,8 +30,10 @@ export function lessonPasses(events, taskIds, now = Date.now()) {
     .sort((a, b) => time(a) - time(b))
 }
 
-// One star's state from its checkpoint record and its Practice passes.
-export function starState({ tried = false, correct = false } = {}, passes = [], now = Date.now()) {
+// One star's state from its checkpoint record and its Practice passes. `restsFrom` is when the lesson's
+// spaced-review schedule (review-model.mjs) predicts recall has fallen below 80 percent; without it the fixed
+// HOLDS table applies.
+export function starState({ tried = false, correct = false } = {}, passes = [], now = Date.now(), restsFrom = null) {
   if (!passes.length) return { level: correct ? 'verified' : tried ? 'tried' : 'open', glow: 1, resting: false, recalls: 0 }
   // A recall is a pass after a real gap. The gap needed grows with each recall, so a week of daily practice
   // counts once, not seven times.
@@ -43,10 +46,10 @@ export function starState({ tried = false, correct = false } = {}, passes = [], 
   }
   const level = recalls ? 'recalled' : 'practised'
   const last = time(passes.at(-1))
-  const hold = HOLDS[Math.min(recalls, HOLDS.length - 1)]
-  const idle = (Number(now) - last) / DAY - hold
+  const restsOn = restsFrom ?? last + HOLDS[Math.min(recalls, HOLDS.length - 1)] * DAY
+  const idle = (Number(now) - restsOn) / DAY
   const glow = idle <= 0 ? 1 : Math.max(FLOOR, 1 - (1 - FLOOR) * idle / FADE_DAYS)
-  return { level, glow: Math.round(glow * 1000) / 1000, resting: glow < 1, recalls, last, restsOn: last + hold * DAY }
+  return { level, glow: Math.round(glow * 1000) / 1000, resting: glow < 1, recalls, last, restsOn }
 }
 
 // Map each lesson block id to the Practice task ids that teach it (task.objective is the block id).
@@ -63,12 +66,13 @@ export function tasksByLesson(bank = []) {
 // Every star in a course, in course order, from the roadmap evidence rows. `fresh(task)` says whether a task
 // can still give independent evidence. A star only rests while one of its tasks can: a review that could not
 // count would brighten nothing, so a lesson with no fresh tasks left keeps its full light.
-export function courseStars(evidence, events = [], bank = [], now = Date.now(), fresh = () => true) {
+// `states` (review-model.mjs reviewState) times each star's rest by its lesson's review schedule.
+export function courseStars(evidence, events = [], bank = [], now = Date.now(), fresh = () => true, states = null) {
   const byLesson = tasksByLesson(bank)
   const tasks = new Map(bank.map(task => [task.id, task]))
   return evidence.flatMap(row => row.chapters.flatMap(chapter => chapter.blocks.map(entry => {
     const ids = byLesson.get(entry.block.id) ?? new Set()
-    const state = starState(entry, lessonPasses(events, ids, now), now)
+    const state = starState(entry, lessonPasses(events, ids, now), now, states?.get(entry.block.id)?.restsFrom ?? null)
     const refreshable = [...ids].some(id => fresh(tasks.get(id)))
     return { id: entry.block.id, title: entry.block.objective, unit: row.unit, chapter: chapter.chapter, block: entry.block,
       ...state, ...(state.resting && !refreshable ? { glow: 1, resting: false } : {}) }

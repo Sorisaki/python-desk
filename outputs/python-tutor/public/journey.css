@@ -159,6 +159,10 @@
 .journey-empty { margin: .35rem 0 0; color: var(--muted); font-size: .9rem; }
 .journey-more { margin: .7rem 0 0; font-size: .9rem; }
 .journey-bridges ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.journey-review ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.journey-review li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.journey-review li:first-child { border-top: 0; }
+.journey-review li span { color: var(--muted); font-size: .88rem; }
 .journey-bridge { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .8rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--line); }
 .journey-bridge:first-child { border-top: 0; }
 .journey-bridge strong { font-size: .94rem; }
