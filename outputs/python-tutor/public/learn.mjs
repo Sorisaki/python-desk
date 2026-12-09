@@ -16,7 +16,7 @@ import { physicsApplicationLinks, physicsReturn } from './physics-routes.mjs'
 import { cppMotionComparison } from './physics-model-notes.mjs'
 import { lessonPlace, studyPlace } from './roadmap-locate.mjs'
 
-export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy, rerender, escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics, draftForBlock, currentMathChapter }) {
+export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy, rerender, escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics, draftForBlock, currentMathChapter, diagnosisPanel = () => '' }) {
   const { chapters, units, findChapter, findQuiz, objectiveFor, unitFor } = course
   const store = createLearnStore(localStorage, prefix)
   const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
@@ -414,6 +414,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
             '<p class="study-start">Start here. No programming experience required.</p>' : ''}
           ${physicsUI?.beforeLesson ? physicsUI.beforeLesson(chapter, block) : ''}
+          ${diagnosisPanel(block.id)}
           ${lessonProse(block.prose)}
           ${noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}

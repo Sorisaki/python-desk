@@ -125,7 +125,9 @@ const learn = createLearn({
   main, runner, prefix: PREFIX, locked, epoch: () => read(EPOCH, ''), practiceBusy: () => Boolean(running),
   rerender, escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics,
   draftForBlock: objective => resumePractice(history(), Date.now(), settings(), objective),
-  currentMathChapter: () => mathStrand?.skill
+  currentMathChapter: () => mathStrand?.skill,
+  // diagnosisUI is created below; this runs only when a lesson renders.
+  diagnosisPanel: blockId => diagnosisUI?.lessonPanel(blockId) ?? ''
 })
 const reviewUI = createReviewUI({
   main, escape, heading, status, storage: localStorage, prefix: PREFIX, course, bank, events: () => history(), locked, rerender,
