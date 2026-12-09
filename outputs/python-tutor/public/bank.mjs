@@ -357,11 +357,15 @@ export function gradeAnswer(task, value) {
   } else if (/^[+-]?\d+$/.test(normalized)) {
     normalized = String(Number(normalized))
   }
+  const ok = task.accepted.includes(normalized)
+  // A known wrong answer can name the misconception that produces it (Physics problem sets).
+  const misconception = !ok && task.misconceptions?.[normalized]
   return {
     results: [{
-      ok: task.accepted.includes(normalized),
+      ok,
       label: 'Structured answer',
-      category: task.category
+      category: task.category,
+      ...(misconception ? { misconception } : {})
     }]
   }
 }

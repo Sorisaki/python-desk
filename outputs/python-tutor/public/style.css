@@ -1344,6 +1344,8 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
 .physics-diagnostic .diagnostic-feedback.is-wrong { border-left: 3px solid var(--role-attempted); }
 .physics-diagnostic .misconception-card { margin: .5rem 0; padding: .55rem .75rem; border: 1px dashed var(--line); border-radius: .4rem; background: var(--paper); }
 .physics-diagnostic .misconception-card p { margin: .3rem 0; }
+.feedback .misconception-card { margin: .6rem 0; padding: .55rem .75rem; border: 1px dashed var(--line); border-radius: .4rem; background: var(--paper); }
+.feedback .misconception-card p { margin: .3rem 0; }
 
 /* Mastery and exams (exam-ui.mjs) */
 .table-scroll { overflow-x: auto; margin-top: .75rem; }
