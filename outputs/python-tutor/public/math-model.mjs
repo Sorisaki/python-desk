@@ -9,7 +9,7 @@ import { calculus } from './math-calculus.mjs'
 import { discrete } from './math-discrete.mjs'
 import { numberTheory } from './math-number-theory.mjs'
 import { mathCodeNotes } from './math-guides.mjs'
-import { linearBook, systemsPractice, areaPractice, undoPractice, eigenPractice, fitPractice } from './math-book-linear.mjs'
+import { linearBook, systemsPractice, areaPractice, undoPractice, eliminatePractice, eigenPractice, fitPractice } from './math-book-linear.mjs'
 import { calculusBook, approximationPractice, tangentPractice, eulerPractice, accumulatePractice, newtonPractice } from './math-book-calculus.mjs'
 import { discreteBook, windowPractice, probesPractice, countingPractice, inductionPractice,
   choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice, primeDivisorPractice } from './math-book-discrete.mjs'
@@ -28,7 +28,7 @@ export const mathTrack = {
     systemsPractice, approximationPractice, windowPractice, probesPractice,
     areaPractice, undoPractice, tangentPractice, eulerPractice, countingPractice, inductionPractice,
     choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice, primeDivisorPractice,
-    eigenPractice, fitPractice, accumulatePractice, newtonPractice,
+    eliminatePractice, eigenPractice, fitPractice, accumulatePractice, newtonPractice,
     divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice, primesUpToPractice, factorPractice,
     crackShiftPractice, inversePractice, crtPractice, powerPractice, phiPractice, millerRabinPractice, ...crcMathBank],
   skills: strands.map(({ skill, title, summary }) => ({ id: skill, title, summary, requires: [] })),

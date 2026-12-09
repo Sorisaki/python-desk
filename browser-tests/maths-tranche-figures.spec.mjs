@@ -1,8 +1,9 @@
-// Issue #45: the Linear Algebra and Numerical Calculus lessons 6–7 and their figures, driven with
+// Issue #45 (and the elimination gap block for capstone 2): Linear Algebra and Numerical Calculus figures, driven with
 // the keyboard only, in the lesson view and in the reading view.
 import { test, expect } from './fixtures.mjs'
 
 const lessons = {
+  eliminate: ['linear', 'math-linear', 'math-elimination', 'Clear the entries below each pivot'],
   eigen: ['linear', 'math-linear', 'math-eigen-directions', 'Find the arrows a matrix only stretches'],
   fit: ['linear', 'math-linear', 'math-least-squares', 'Find the line that misses the readings least'],
   accumulate: ['calculus', 'math-calculus', 'math-accumulation-rate', 'Watch a running total grow at the rate'],
@@ -38,6 +39,16 @@ async function choose(figure, name, label) {
   await select.press('Home')
   for (let i = 0; i < target; i++) await select.press('ArrowDown')
   await expect(select).toHaveValue(String(target))
+}
+
+for (const route of routes(lessons.eliminate)) {
+  test(`elimination figure at ${route}: the lesson system reaches (1, −1, 2) and the contradiction shows 0 = 1`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.eliminate[3])
+    await slide(figure, 'Row operations done', 3)
+    await expect(figure.locator('.study-readout')).toContainText('(x, y, z) = (1, −1, 2).')
+    await choose(figure, 'System', 'Contradiction')
+    await expect(figure.locator('.study-readout')).toContainText('the system has no solution.')
+  })
 }
 
 for (const route of routes(lessons.eigen)) {
