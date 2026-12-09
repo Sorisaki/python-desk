@@ -296,7 +296,7 @@ function crcHex(text) {
 const frames = cTask('transfer', 'Capstone 9 · Check a file of framed records',
   ['Read with fgets, number every line from 1, strip the new line, and skip a line that is then empty.', 'A frame is exactly 8 lowercase hex digits, one space, then the payload. Check the shape first; only then compare crc32 of the payload with the stored value.'],
   'c-crc-frames', 'c-stream-report',
-  'Each line of a log is a frame: 8 lowercase hex digits holding the CRC-32 of the payload, one space, then the payload to the end of the line. Complete report(in), below your crc32: count the frames whose payload matches its stored CRC, and record the line number of every other non-blank line, whether its payload was damaged or the line is not a frame at all. Print "ok " and the count, then "bad:" followed by each line number, or " none". Lines are numbered from 1, blank lines included, and are at most 150 chars.',
+  'Each line of a log is a frame: 8 lowercase hex digits holding the CRC-32 of the payload, one space, then the payload to the end of the line. Complete report(in), below your crc32: count the frames whose payload matches its stored CRC, and record the line number of every other non-blank line, whether its payload was damaged or the line is not a frame at all. Print "ok " and the count, then "bad:" followed by each line number, or " none". Lines are numbered from 1, blank lines included. The log holds at most 64 lines of at most 150 chars each, so fixed-size arrays are enough.',
   ['string.h'], 'uint32_t crc32(const unsigned char *data, size_t n)', crcBody,
   'uint32_t crc = 0;\nreturn crc;',
   [
@@ -304,7 +304,8 @@ const frames = cTask('transfer', 'Capstone 9 · Check a file of framed records',
     [[frame('oak 3'), frame('oak 3').replace('oak 3', 'oak 8'), '', frame('pine -1')].join('\n'), 'ok 2 bad: 2', 'A changed payload'],
     [[frame('Mesa'), frame('Mesa').replace(/^./, c => c === '0' ? '1' : '0'), 'not a frame', frame('')].join('\n'), 'ok 2 bad: 2 3', 'A changed checksum and a line that is not a frame'],
     ['', 'ok 0 bad: none', 'No input'],
-    [[frame('ab').toUpperCase().slice(0, 8) + ' ab', frame('ab').slice(0, 8) + 'ab', frame('ba')].join('\n'), 'ok 1 bad: 1 2', 'Capital hex digits and a missing space']
+    [[frame('ab').toUpperCase().slice(0, 8) + ' ab', frame('ab').slice(0, 8) + 'ab', frame('ba')].join('\n'), 'ok 1 bad: 1 2', 'Capital hex digits and a missing space'],
+    [Array(64).fill('x').join('\n'), 'ok 0 bad: ' + Array.from({ length: 64 }, (_, i) => i + 1).join(' '), 'The longest log: 64 bad lines']
   ],
   'Shape first, then checksum: a line that is not a frame is reported without ever computing a CRC, and a frame whose CRC disagrees is reported by line number. One pass, as in the C stream report.',
   drive('report(stdin);'))

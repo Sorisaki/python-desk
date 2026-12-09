@@ -103,6 +103,9 @@ test('every C milestone compiles without warnings, accepts its solution and refu
   const trusting = frames.solution.replace('if (framed && crc32(payload, length - 9) == stored) ok++;', 'if (framed) ok++;')
   assert.notEqual(trusting, frames.solution)
   assert.ok(!passes(await executeC(trusting, frames.tests, frames.execution)), 'a report that never checks the CRC')
+  const short = frames.solution.replace('bad_count < 64', 'bad_count < 63')
+  assert.notEqual(short, frames.solution)
+  assert.ok(!passes(await executeC(short, frames.tests, frames.execution)), 'a report that drops the last of 64 bad lines')
 })
 
 test('the capstone page and shelf read progress from each course without writing anything', () => {
