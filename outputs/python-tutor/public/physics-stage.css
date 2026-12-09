@@ -151,3 +151,31 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
   .stage-panel .st-fill { fill: CanvasText; }
   .stage-panel svg text { fill: CanvasText; }
 }
+
+/* Modes: Explore and the hands-on labs */
+.stage-modes { display: flex; gap: .3rem; padding: .5rem 1rem 0; border-bottom: 1px solid var(--line); }
+.stage-modes button { border: 1px solid transparent; border-bottom: 0; border-radius: .5rem .5rem 0 0; min-height: 2.3rem; padding: .25rem .9rem; background: transparent; font-weight: 600; color: var(--muted); margin-bottom: -1px; }
+.stage-modes [aria-selected="true"] { background: var(--surface); border-color: var(--line); color: var(--ink); box-shadow: inset 0 3px 0 var(--accent); }
+.stage-lab-brief { margin: 0; padding: .75rem 1rem 0; line-height: 1.55; }
+.stage-lab-result { margin: 0; padding: .7rem 1rem .9rem; line-height: 1.5; }
+.stage-lab .stage-panel svg { touch-action: none; }
+.stage-lab [data-lab-rail] svg, .stage-lab [data-lab-velocity] svg { cursor: crosshair; }
+.stage-lab svg.stage-drag-rail { cursor: grab; outline: none; border-radius: .3rem; }
+.stage-lab svg.stage-drag-rail:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.stage-panel .stage-band { fill: color-mix(in oklab, var(--q-energy) 16%, transparent); }
+.stage-panel .stage-target { stroke: var(--q-energy); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.stage-panel .stage-hit { fill: transparent; }
+.stage-keys { padding: .2rem 1rem .6rem; }
+.stage-keys summary { cursor: pointer; color: var(--accent); font-size: .9rem; padding: .3rem 0; }
+.stage-transport .stage-chip { margin-left: auto; }
+@media (max-width: 40rem) { .stage-lab .stage-panel[data-stage-off] { display: block; } }
+
+/* Chapter opener: always night sky, in both themes, like the page header above it. */
+.physics-opener { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 1fr); gap: 0; padding: 0; overflow: hidden; margin-bottom: .9rem;
+  background: radial-gradient(120% 140% at 20% 0%, #1d2f45 0%, var(--sky-base) 55%, var(--sky-deep) 100%); color: var(--sky-ink); border-color: var(--sky-line); }
+.physics-opener canvas { display: block; align-self: center; width: 100%; height: auto; aspect-ratio: 10 / 3; }
+.physics-opener-text { padding: 1.1rem 1.3rem; align-self: center; }
+.physics-opener-text h2 { margin: 0 0 .45rem; font-family: var(--heading); font-size: 1.45rem; color: var(--sky-ink); }
+.physics-opener-text p { margin: 0 0 .8rem; color: var(--sky-muted); line-height: 1.55; }
+.physics-opener-text button { --ink: var(--sky-ink); color: var(--sky-ink); background: transparent; border-color: var(--sky-control); }
+@media (max-width: 52rem) { .physics-opener { grid-template-columns: 1fr; } }

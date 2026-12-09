@@ -165,6 +165,8 @@ const graphs = {
         `the line changes by ${signed(x1 - x0)} m in ${fmt(t1 - t0)} s, so the [[velocity:velocity]] is ${signed(actual[miss])} m/s. Steepness, not height, sets the size.`
     }
   },
+  sonify: state => piecewise(state.scene === 'two' ? twoCarts.a : state.custom ?? lessonPath, state.t).v,
+  labs: [{ kind: 'match', title: 'Be the cart', brief: 'Now you are the cart. Start the clock and move it so your position graph follows the target. You cannot fake a slope: to match a steep piece you have to move fast.' }],
   python: {
     names: ['points'],
     code: state => '# Corners of the position graph: (time in s, position in m).\n# Edit them; the cart, both graphs and the equation follow.\npoints = ' +
@@ -280,6 +282,7 @@ const acceleration = {
     { title: 'Area under velocity is height', text: 'The shaded triangle under the [[velocity:velocity]] line, ½ × 1.5 s × 15 m/s, is 11.25 m: the [[position:height]] gained.', set: { t: 1.5, tangent: false, shade: true } },
     { title: 'Back down at the same speed', text: 'At 3 s the ball is back at hand height moving at −15 m/s. The straight [[velocity:velocity]] line is symmetric about its zero crossing, so the speed matches the launch.', set: { t: 3, tangent: false, shade: true } }
   ],
+  sonify: state => throwModel(state.v0, state.g, state.t).v,
   python: {
     names: ['v0', 'g'],
     code: state => `# Launch speed (m/s, up is positive) and gravity (m/s²).\nv0 = ${state.v0}\ng = ${state.g}\n\nt_top = v0 / g\nprint("top at", t_top, "s, height", v0 * t_top - g * t_top**2 / 2, "m")`,
@@ -362,6 +365,8 @@ const samples = {
     { title: 'Back where it started', text: 'By 4 s the area above and the area below cancel: net [[position:displacement]] 0 m, yet the cart travelled 8 m.', set: { model: 'trap', t: 4 } },
     { title: 'A different model, a different answer', text: 'Holding each left reading turns the strips into rectangles. The log is the same, but this model says +10 m. The readings alone cannot tell you which model is right.', set: { model: 'left', t: 4 } }
   ],
+  sonify: state => velocityAt(state.custom ?? lessonSamples, state.model, state.t),
+  labs: [{ kind: 'draw', title: 'Draw the velocity', brief: 'Sketch any velocity graph and the cart drives it. The position graph is built from the area under your curve, strip by strip.' }],
   python: {
     names: ['samples'],
     code: state => '# Velocity readings: (time in s, velocity in m/s).\nsamples = ' +

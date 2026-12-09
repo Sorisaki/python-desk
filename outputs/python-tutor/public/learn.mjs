@@ -396,6 +396,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const physicsStage = !extension && physicsUI?.stage ? physicsUI.stage(chapter, block) : ''
     main.innerHTML = heading(chapter.title, mathematics ? unit.title : physicsUI ? '' : 'Chapter ' + (unit.members.indexOf(chapter.id) + 1) + ' of ' + unit.members.length,
       studyPlace(trail([unitLink(unit), unit.title]), lessonPlace({ course, chapter, block, storage: localStorage }), escape)) + `
+      ${!extension && physicsUI?.opener ? physicsUI.opener(chapter, block) : ''}
       <div class="lesson-layout${physicsStage ? ' physics-bench' : ''}"><details class="learn-blocks card" ${matchMedia('(min-width: 65rem)').matches ? 'open' : ''}>
       <summary>In this chapter</summary><nav aria-label="Lesson blocks"><ol>${chapter.blocks.map((entry, i) =>
         `<li><a href="${lessonLink(chapter, entry)}"${!extension && i === position ? ' aria-current="step"' : ''}>${i + 1}. ${escape(entry.objective)}</a></li>`

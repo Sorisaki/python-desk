@@ -11,8 +11,10 @@
 //                 verdict: (state, levels) => text },
 //     python?: { code: state => string, names: [variable], read: (values, state) => partial state | string },
 //     view: (state, ctx) => { panels: [{ id, label, svg }], equation: MathML string, summary: text },
+//     sonify?: state => velocity for the optional tone,  labs?: [{ kind: 'match'|'draw', title, brief }],
 //     normalize?: state => state }
 // ctx is { w } (the drawing width in SVG units, narrower on phones so labels stay legible).
+import { createTone, labKinds } from './physics-stage-labs.mjs'
 
 export const quantities = ['time', 'position', 'velocity', 'acceleration', 'force', 'momentum', 'kinetic', 'potential',
   'thermal', 'energy', 'charge', 'current', 'voltage', 'efield', 'bfield', 'displacement']
@@ -132,12 +134,12 @@ function pythonMarkup(def, state) {
     <p class="small" role="status" data-stage-python-status></p></details>`
 }
 
-function transportMarkup(clock, state) {
+function transportMarkup(clock, state, sonify) {
   if (!clock) return ''
   return `<div class="stage-transport"><button type="button" data-stage-play aria-label="Play">▶</button>
     <label class="visually-hidden" for="stage-clock-${esc(clock.key)}">${esc(clock.label)}</label>
     <input id="stage-clock-${esc(clock.key)}" type="range" data-stage-clock min="${clock.min}" max="${clock.max}" step="${clock.step}" value="${state[clock.key]}">
-    <output data-stage-clock-out>${esc(clock.label.split(' ')[0])} = ${fmt(state[clock.key])} ${esc(clock.unit)}</output></div>`
+    <output data-stage-clock-out>${esc(clock.label.split(' ')[0])} = ${fmt(state[clock.key])} ${esc(clock.unit)}</output>${sonify ? '<button type="button" class="stage-chip" data-stage-sound aria-pressed="false" title="A tone rises with speed and moves left or right with direction">Sound</button>' : ''}</div>`
 }
 
 function viewMarkup(def, state, ctx) {
@@ -160,13 +162,17 @@ export function stageMarkup(def, state = initialState(def)) {
   return `<section class="card physics-stage" data-physics-stage="${esc(def.id)}" aria-labelledby="stage-title-${esc(def.id)}">
     <header class="stage-head"><h3 id="stage-title-${esc(def.id)}">${esc(def.title)}</h3>
       <ul class="stage-legend" aria-label="Colour key">${def.legend.map(q => `<li class="q-${quantity(q)}">${esc(q === 'efield' ? 'electric field' : q === 'bfield' ? 'magnetic field' : q)}</li>`).join('')}</ul></header>
+    ${def.labs ? `<div class="stage-modes" role="tablist" aria-label="Ways to use this stage"><button type="button" role="tab" aria-selected="true" data-stage-mode="explore">Explore</button>${def.labs.map((lab, i) =>
+      `<button type="button" role="tab" aria-selected="false" data-stage-mode="${i}">${esc(lab.title)}</button>`).join('')}</div>` : ''}
+    <div data-stage-explore>
     ${stepMarkup(def, state._step)}
     <div class="stage-view" data-stage-view>${view.panels}</div>
-    ${transportMarkup(clock, state)}
+    ${transportMarkup(clock, state, def.sonify)}
     <div data-stage-readout>${view.readout}</div>
     <div class="stage-controls" data-stage-controls>${controlMarkup(def, state)}</div>
     <div data-stage-predict-slot>${predictMarkup(def, state)}</div>
     ${pythonMarkup(def, state)}
+    </div>${def.labs ? '<div data-stage-lab hidden></div>' : ''}
     <p class="visually-hidden" aria-live="polite" data-stage-live></p></section>`
 }
 
@@ -197,7 +203,8 @@ const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: re
 
 export function bindStage(element, def, { run } = {}) {
   let state = initialState(def)
-  let frame, last
+  let frame, last, sound = false, unmount
+  const tone = createTone()
   const $ = selector => element.querySelector(selector)
   const live = message => { const node = $('[data-stage-live]'); if (node) node.textContent = message }
 
@@ -228,6 +235,7 @@ export function bindStage(element, def, { run } = {}) {
     frame = undefined
     const play = $('[data-stage-play]')
     if (play) { play.textContent = '▶'; play.setAttribute('aria-label', 'Play') }
+    tone.velocity(0)
     live($('[data-stage-summary]')?.textContent ?? '')
   }
 
@@ -247,6 +255,7 @@ export function bindStage(element, def, { run } = {}) {
       const advance = jump ? (clock.max - clock.min) / 10 : elapsed * (clock.speed ?? 1)
       const next = Math.min(clock.max, state[clock.key] + advance)
       state = normalize(def, { ...state, [clock.key]: next })
+      if (sound) tone.velocity(def.sonify(state))
       frame = next >= clock.max ? undefined : requestAnimationFrame(tick)
       draw({ announce: false })
       if (!frame) stop()
@@ -257,7 +266,19 @@ export function bindStage(element, def, { run } = {}) {
   element.addEventListener('click', event => {
     const target = event.target.closest('button')
     if (!target || !element.contains(target)) return
-    if (target.matches('[data-stage-play]')) return frame ? stop() : play()
+    if (target.matches('[data-stage-play]')) {
+      if (frame) return stop()
+      if (sound) tone.start()
+      return play()
+    }
+    if (target.matches('[data-stage-sound]')) {
+      sound = !sound
+      target.setAttribute('aria-pressed', String(sound))
+      if (!sound) tone.stop()
+      return
+    }
+    if (target.dataset.stageMode !== undefined) return mode(target)
+    if (target.closest('[data-stage-lab]')) return
     stop()
     if (target.dataset.stageStep !== undefined) {
       const index = Number(target.dataset.stageStep)
@@ -287,8 +308,26 @@ export function bindStage(element, def, { run } = {}) {
     }
   })
 
+  function mode(button) {
+    stop(); tone.stop(); unmount?.(); unmount = undefined
+    for (const tab of element.querySelectorAll('[data-stage-mode]')) tab.setAttribute('aria-selected', String(tab === button))
+    const explore = button.dataset.stageMode === 'explore'
+    $('[data-stage-explore]').hidden = !explore
+    const slot = $('[data-stage-lab]')
+    slot.hidden = explore
+    slot.replaceChildren()
+    if (!explore) {
+      const lab = def.labs[Number(button.dataset.stageMode)]
+      const [markup, mount] = labKinds[lab.kind]
+      slot.innerHTML = markup(lab)
+      unmount = mount(slot.firstElementChild, context(), lab)
+    }
+    button.focus()
+  }
+
   element.addEventListener('input', event => {
     const target = event.target
+    if (target.closest('[data-stage-lab]')) return
     if (target.matches('[data-stage-clock]')) { stop(); set({ [def.clock(state).key]: Number(target.value) }) }
     else if (target.dataset.stageLevel !== undefined) {
       const sketch = def.predict.levels(state).map((_, i) => Number($(`[data-stage-level="${i}"]`).value))
@@ -299,6 +338,7 @@ export function bindStage(element, def, { run } = {}) {
   })
   element.addEventListener('change', event => {
     const target = event.target
+    if (target.closest('[data-stage-lab]')) return
     if (target.dataset.stageSelect) {
       stop()
       const control = def.controls.find(item => item.key === target.dataset.stageSelect)

@@ -12,6 +12,7 @@ import { createPhysicsDiagnostics, diagnosticStage, misconceptionCard } from './
 import { rungs } from './physics-problems-mechanics.mjs'
 import { physicsStages } from './physics-stages.mjs'
 import { bindStage, stageMarkup } from './physics-stage.mjs'
+import { bindOpener, openerMarkup } from './physics-stage-opener.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
 const findChapter = id => physicsBook.chapters.find(chapter => chapter.id === id)
@@ -238,11 +239,16 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     },
     focusBook: reader.focus,
     graph: reader.graph,
+    opener(chapter, block) {
+      const book = findChapter(chapter.id)
+      return book?.parts[0]?.id === block.id ? openerMarkup(chapter.id) : ''
+    },
     stage(chapter, block) {
       const def = physicsStages[block.id]
       return def && findChapter(chapter.id)?.parts.some(part => part.id === block.id) ? stageMarkup(def) : ''
     },
     bind() {
+      for (const element of main.querySelectorAll('[data-physics-opener]')) bindOpener(element)
       for (const element of main.querySelectorAll('[data-physics-stage]')) {
         const def = physicsStages[element.dataset.physicsStage]
         if (def) bindStage(element, def, { run: runExample })
