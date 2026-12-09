@@ -89,7 +89,7 @@ export const physicsQuizExtras = {
       { 1: '50 N is the largest static friction this floor can supply, not the friction actually acting.',
         2: 'Friction is not equal to the normal force; and here no friction is needed at all.' },
       { 1: 'phys.static-friction-max' }),
-    q('physics-q-truck-car', 'physics-contact',
+    q('physics-q-truck-car', 'physics-system',
       'A heavy truck hits a parked car. Compare the force of the truck on the car with the force of the car on the truck during the impact.',
       ['Equal in size and opposite in direction', 'The truck’s force is larger, because it is heavier and moving', 'Both are zero, since the vehicles stick together'], 0,
       'These are a third-law pair, so they are equal and opposite at every instant. The car is damaged more because the same force gives its smaller mass a larger acceleration.',
@@ -158,7 +158,7 @@ export const physicsQuizExtras = {
       { 1: 'phys.cosine-always' })
   ],
   'physics-wave-motion': [
-    q('physics-q-cork', 'physics-spring-motion',
+    q('physics-q-cork', 'physics-wave-travel',
       'A cork floats on a pond while ripples pass outward from a dropped stone. What does the cork do?',
       ['Bobs up and down, with a little to-and-fro, about the same spot', 'Travels outward with the ripples', 'Stays perfectly still, because only energy travels'], 0,
       'The water at each place oscillates about its rest position while the pattern moves on. The cork rides that local motion, so it bobs without travelling.',
@@ -181,7 +181,7 @@ export const physicsQuizExtras = {
       { 1: 'phys.period-depends-amplitude', 2: 'phys.source-sets-speed' })
   ],
   'physics-wave-interference': [
-    q('physics-q-pulses-pass', 'physics-wave-nodes',
+    q('physics-q-pulses-pass', 'physics-wave-superpose',
       'A tall pulse travels right and a short pulse travels left on the same string. After they have met, where is the tall pulse?',
       ['To the right of the meeting point, still moving right', 'To the left, having bounced off the short pulse', 'Nowhere; the two merged into one pulse'], 0,
       'Linear waves add where they overlap and then continue unchanged. Each pulse keeps its own shape and direction.',
@@ -218,7 +218,7 @@ export const physicsQuizExtras = {
       { 1: 'phys.doppler-keeps-changing', 2: 'phys.doppler-is-loudness' })
   ],
   'physics-electric-fields': [
-    q('physics-q-between-lines', 'physics-electric-potential',
+    q('physics-q-between-lines', 'physics-electric-field',
       'A diagram shows field lines spreading from a + charge. A small + test charge is placed at rest in the gap between two drawn lines. What happens?',
       ['It accelerates away from the + charge', 'Nothing, since no line passes through it', 'It slides to the nearest line, then follows it'], 0,
       'The field exists at every point, and the drawn lines are just a sample. Near a + source it points outward, so the test charge accelerates away.',
