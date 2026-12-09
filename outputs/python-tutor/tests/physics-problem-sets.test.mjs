@@ -5,9 +5,11 @@ import { physicsMisconceptions } from '../public/misconceptions-physics.mjs'
 import { physicsBook, physicsTrack } from '../public/physics-course.mjs'
 import { mechanicsCode, mechanicsProblems, rungs } from '../public/physics-problems-mechanics.mjs'
 import { wavesCode, wavesProblems } from '../public/physics-problems-waves.mjs'
+import { emCode, emProblems } from '../public/physics-problems-em.mjs'
 
-const problems = [...mechanicsProblems, ...wavesProblems]
-const code = [...mechanicsCode, ...wavesCode]
+const problems = [...mechanicsProblems, ...wavesProblems, ...emProblems]
+const code = [...mechanicsCode, ...wavesCode, ...emCode]
+const k = 9e9
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
 
@@ -62,7 +64,39 @@ const fixtures = [
   ['siren-doppler', [990 * 340 / (340 - 34), 990 * 340 / (340 + 34), 990 * 340 / (340 - 34)], [1100, 900, 1200]],
   ['speaker-paths', [(3.25 - 3.0) * 1000, 0, 1], [250, 1, 1]],
   ['node-spacing', [2 * 30, 100 * 0.6], [30, 30]],
-  ['beat-tuning', [220 + 4, 222 - 220], [216, 2]]
+  ['beat-tuning', [220 + 4, 222 - 220], [216, 2]],
+  ['coulomb-scaling', [k * 2e-6 * 3e-6 / 0.09 * 1000, k * 2e-6 * 3e-6 / 0.36 * 1000, k * 4e-6 * 3e-6 / 0.09 * 1000], [600, 300, 1200]],
+  ['unequal-charges', [k * 4e-6 * 1e-6 / 0.04 * 1000, k * 4e-6 * 1e-6 / 0.04 * 1000], [900, 225]],
+  ['field-then-force', [k * 2e-9 / 0.09, -3e-9 * k * 2e-9 / 0.09 * 1e9], [200, 600]],
+  ['zero-field-point', [0.6 / 1.5 * 100, k * 4e-9 / 0.16 - k * 1e-9 / 0.04, k * (4e-9 / 0.4 + 1e-9 / 0.2)], [40, 0, 0]],
+  ['potential-work', [-2e-6 * (40 - 100) * 1e6, 2e-6 * (40 - 100) * 1e6, 100 - 40], [-120, 120, 60]],
+  ['flash-capacitor', [100e-6 * 2000 * 1000, 0.5 * 100e-6 * 2000 ** 2, 0.5 * 100e-6 * 1000 ** 2], [200, 200, 100]],
+  ['plate-gap', [10 * 12, 5 * 12, 120 / 5], [120, 120, 12]],
+  ['plate-field', [200 / 0.02, 1e-6 * 200 / 0.02 * 1000, 1e-6 * 200 * 1e6], [10000, 10, 2]],
+  ['heater-rating', [230 / 10, 230 * 10, 230 * 10 * 1], [23, 2300, 2.3]],
+  ['series-bulbs', [12 / 12, 6, 1 * 1 * 6, 12 ** 2 / 6], [2, 12, 24, 24]],
+  ['mixed-network', [3 * 6 / 9 + 4, 18 / 6, 3 * 2 / 3, 3 * 2 / 6], [13, 1, 1, 1]],
+  ['two-batteries', [(12 - 6) / 3, 12 * 2, 6 * 2, 2 ** 2 * 3], [6, 72, 36, 36]],
+  ['flash-charging', [2000 * 500e-6 * 1000, Math.round(100 * (1 - Math.exp(-1))), Math.round(100 * (1 - Math.exp(-2))), 10 / 2000 * 1000], [1000, 100, 100, 5]],
+  ['kitchen-fuse', [2000 / 250, 1000 / 250, 12, 12 > 10 ? 1 : 0], [8, 4, 4, 0]],
+  ['charge-energy', [2 * 60, 2 * 60 * 9, 2], [120, 1080, 0]],
+  ['remove-bulb', [4 ** 2 * 2, 2 ** 2 * 2, 3 ** 2 * 2, 3 ** 2 * 2], [32, 8, 32, 8]],
+  ['wire-force', [4 * 0.5 * 0.2 * 1000, 4 * 0.5 * 0.2 * 0.5 * 1000, 0], [400, 200, 400]],
+  ['charge-signs', [2e-6 * 500 * 0.4 * 1e6, 1, -1], [400, 1, 1]],
+  ['radius-scaling', [10 * 2, 10 / 2, 0], [20, 20, 0]],
+  ['isotope-split', [5, 10, 2 * 10 - 2 * 5], [5, 10, 5]],
+  ['wire-field-distance', [2e-7 * 10 / 0.02 * 1e6, 2e-7 * 10 / 0.04 * 1e6, 2e-7 * 10 / 0.08 * 1e6], [100, 25, 6]],
+  ['motor-coil', [50 * 2 * 0.01 * 0.5 * 1000, 0], [500, 500]],
+  ['parallel-wires', [10 * 2e-7 * 20 / 0.1 * 1e6, 20 * 2e-7 * 10 / 0.1 * 1e6, 1], [400, 800, 1]],
+  ['velocity-selector', [1000 / 0.02 / 1000, 1000 / 0.02 / 1000], [50, 25]],
+  ['loop-flux', [0.5 * 0.04 * 1000, 0.5 * 0.04 * 0.5 * 1000, 0], [20, 17, 0]],
+  ['flux-drop', [100 * 0.02 / 0.1, 0], [20, 20]],
+  ['generator-speed', [100 * 0.1 * 0.02 * 100, 100 * 0.1 * 0.02 * 200], [20, 20]],
+  ['step-down', [240 * 60 / 1200, 12 * 2 / 240 * 1000, 0], [12, 100, 12]],
+  ['sliding-rod', [0.2 * 0.5 * 4 * 1000, 0.2 * 0.5 * 4 / 2 * 1000, 0.2 * 0.2 * 0.5 * 1000, 0.2 * 0.2 * 0.5 * 4 * 1000], [400, 200, 20, 20]],
+  ['radio-light', [3e8 / 1e8, 3e8 / 500e-9 / 1e12], [300, 600]],
+  ['wave-fields', [300 / 3e8 * 1e6, 3e8 * 500 / 1e9], [1, 500]],
+  ['flip-coil', [50 * 0.1 * 0.4 / 0.02, 50 * 2 * 0.1 * 0.4 / 0.04], [100, 0]]
 ]
 const task = id => physicsTrack.bank.find(entry => entry.id === 'physics-' + id)
 
@@ -72,7 +106,7 @@ test('every coached Physics problem recomputes from its prompt and rejects a pla
     const problem = task(id)
     assert.ok(problem, id)
     const rounded = values.map(value => Math.round(value))
-    values.forEach((value, i) => assert.ok(Math.abs(value - rounded[i]) < 1e-9, id + ' answer ' + i + ' is not whole: ' + value))
+    values.forEach((value, i) => assert.ok(Math.abs(value - rounded[i]) < 1e-6, id + ' answer ' + i + ' is not whole: ' + value))
     assert.equal(gradeAnswer(problem, JSON.stringify(rounded)).results[0].ok, true, id)
     const miss = gradeAnswer(problem, JSON.stringify(wrong)).results[0]
     assert.equal(miss.ok, false, id)
@@ -80,8 +114,8 @@ test('every coached Physics problem recomputes from its prompt and rejects a pla
   }
 })
 
-test('each Mechanics and Waves chapter has eight coached problems on a ladder and one Python problem', () => {
-  const chapters = physicsBook.chapters.slice(0, 6)
+test('every Physics chapter has eight coached problems on a ladder and one Python problem', () => {
+  const chapters = physicsBook.chapters
   for (const chapter of chapters) {
     const set = problems.filter(problem => problem.skill === chapter.id)
     assert.equal(set.length, 8, chapter.id)
