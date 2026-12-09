@@ -492,7 +492,7 @@ const elimChapter = {
       id: 'count-the-work', title: 'Count the work as n grows',
       prose: [
         'Clearing column k touches the n − k − 1 rows below the pivot, and each needs one division and an update of the n − k entries to the right of the pivot column, including b. Adding these over every column gives about n³ ÷ 3 operations.',
-        'So doubling the number of unknowns multiplies the work by about 8. A 1000-unknown system needs about 3 × 10⁸ operations, which a laptop does in well under a second. Large circuit and structure models use the fact that most entries are zero to go much faster.',
+        'So doubling the number of unknowns multiplies the work by about 8. A 1000-unknown system needs about 3 × 10⁸ multiplications, and ten times as many unknowns would need a thousand times as many. How long that takes depends on the machine and the code: the pure-Python loops in this chapter are far slower per operation than the compiled routines real solvers call, so time your own solver rather than trusting a rule of thumb. Large circuit and structure models use the fact that most entries are zero to go much faster.',
       ],
       example: { code: ['def forward_ops(n):', '    ops = 0', '    for k in range(n):', '        for i in range(k + 1, n):', '            ops += 1', '            for j in range(k + 1, n + 1):', '                ops += 1', '    return ops', '',
         'previous = None', 'for n in [10, 20, 40, 80]:', '    ops = forward_ops(n)', '    growth = round(ops / previous, 2) if previous else "-"', '    print(n, ops, round(ops / n ** 3, 3), growth)', '    previous = ops'].join('\n'),
