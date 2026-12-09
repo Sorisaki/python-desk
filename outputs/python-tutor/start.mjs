@@ -30,6 +30,7 @@ const appFiles = new Map([
   ['/roadmap-tree-art.mjs', 'public/roadmap-tree-art.mjs'],
   ['/roadmap-course-sky.mjs', 'public/roadmap-course-sky.mjs'], ['/course-sky.css', 'public/course-sky.css'],
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
+  ['/evidence.mjs', 'public/evidence.mjs'], ['/mastery.mjs', 'public/mastery.mjs'], ['/exam-ui.mjs', 'public/exam-ui.mjs'],
   ['/runner-client.mjs', 'public/runner-client.mjs'],
   ['/learn.mjs', 'public/learn.mjs'], ...['lesson-notes', 'lesson-notes-python', 'lesson-notes-python-adv', 'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-c'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']), ['/learn-model.mjs', 'public/learn-model.mjs'],
   ['/curriculum.mjs', 'public/curriculum.mjs'], ['/course.mjs', 'public/course.mjs'],

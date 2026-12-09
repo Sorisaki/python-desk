@@ -20,6 +20,7 @@ import { capstoneFollowup, checkAttendanceWitness } from './python-capstone.mjs'
 import { pythonLiteral, studySample } from './python-study.mjs'
 import { deepReadingForBlock, sectionForBlock, textbookURL } from './python-textbook-data.mjs'
 import { createLearnStore } from './learn-model.mjs'
+import { createExamUI } from './exam-ui.mjs'
 import { MATH_PREFIX, PYTHON_PREFIX, strands, strandFor, validMathOrigin, mathBookURL, bookChapter } from './math-model.mjs'
 import { createMathUI } from './math-ui.mjs'
 import { createPhysicsUI } from './physics-ui.mjs'
@@ -122,6 +123,12 @@ const learn = createLearn({
   draftForBlock: objective => resumePractice(history(), Date.now(), settings(), objective),
   currentMathChapter: () => mathStrand?.skill
 })
+const examUI = createExamUI({
+  main, heading, escape, status, runner, track: tracks[subject], course: subject, language, codeLanguage,
+  locked, history, writeLog: events => write(LOG, events), epoch: () => read(EPOCH, ''),
+  learnStore: createLearnStore(localStorage, PREFIX),
+  eligible: task => !isCapstone(task) && !isFollowup(task) && (!mathematics || mathUI.ready(task))
+})
 const textbook = subject === 'python' ? createTextbook({ main, heading, escape, runner, course, bank, capstone, practiceBusy: () => Boolean(running) }) : null
 
 function locked(operation) {
@@ -141,7 +148,7 @@ function route() {
   const bookAddress = location.pathname === '/textbook' || location.pathname === '/textbook/'
   const destination = location.hash.slice(1) || (bookAddress ? 'textbook' : 'today')
   const [section, key, detail, subsection, focus] = destination.split('/')
-  return ['today', 'learn', 'quiz', 'practice', 'progress', 'textbook', 'applications', 'math-reading', 'math-book', 'field-study', 'roadmap', 'project'].includes(section) ?
+  return ['today', 'learn', 'quiz', 'practice', 'progress', 'textbook', 'applications', 'math-reading', 'math-book', 'field-study', 'roadmap', 'project', 'exam'].includes(section) ?
     { section, key, detail, subsection, focus } : { section: 'today' }
 }
 
@@ -176,7 +183,7 @@ function render() {
   }
   const textbookPage = page === 'math-book' || (page === 'math-reading' && bookChapter(mathStrand, next.detail))
   const view = textbookPage ? 'textbook' : (['quiz', 'math-reading', 'field-study', 'project'].includes(page) ||
-    (page === 'textbook' && subject === 'python')) ? 'learn' : page === 'progress' ? 'roadmap' : page
+    (page === 'textbook' && subject === 'python')) ? 'learn' : page === 'progress' ? 'roadmap' : page === 'exam' ? 'practice' : page
   studyLinks.forEach(link => {
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
@@ -211,6 +218,7 @@ function renderView(next) {
   }
   if (page === 'learn' || page === 'quiz') return learn.render(page, next.key, next.detail, next.subsection)
   if (page === 'progress') return renderProgress()
+  if (page === 'exam') return examUI.render(next.key)
   if (page === 'practice') {
     const events = history()
     const now = Date.now()
@@ -677,7 +685,7 @@ const journeyTrail = '<p class="eyebrow"><a href="#roadmap">← Journey</a></p>'
 
 function renderProgress() {
   if (mathematics) {
-    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', journeyTrail) + mathUI.progress() + learn.progressMarkup() +
+    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', journeyTrail) + examUI.readinessPanel() + mathUI.progress() + learn.progressMarkup() +
       `<details class="card settings"><summary>Mathematics local data</summary>
         <p class="spaced">Export or reset Mathematics lessons, checks, and coding drafts on this browser.</p>
         <div class="actions spaced"><a class="button" data-action="export" href="${exportUrl ?? '#progress'}" download="math-desk-progress.json">Export JSON</a>
@@ -693,7 +701,7 @@ function renderProgress() {
     const task = latest?.outcome === 'pass' && findTask(keyOfEvent(latest))
     return task ? [{ task, latest }] : []
   })
-  main.innerHTML = heading('Results and evidence', `Evidence from the past ${config.windowDays} days · ${language}`, journeyTrail) + `
+  main.innerHTML = heading('Results and evidence', `Evidence from the past ${config.windowDays} days · ${language}`, journeyTrail) + examUI.readinessPanel() + `
     <section class="card capability-card" aria-labelledby="capabilities-title"><h2 id="capabilities-title">Demonstrated capabilities</h2>
       ${mastered.length ? `<ul class="evidence capability-list">${mastered.map(({ task, latest }) =>
         `<li><span class="tag check">Verified</span> <strong>${attemptLink(task, latest, task.title)}</strong><span class="evidence-meta">${escape(labels[latest.activity])} · ${escape(latest.evidence)} · ${escape(date.format(new Date(latest.at)))}</span></li>`).join('')}</ul>` :

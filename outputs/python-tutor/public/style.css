@@ -1315,3 +1315,21 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
 @media print {
   .editor textarea:not([data-reason-field]) { border: 1px solid #000; background: none; box-shadow: none; }
 }
+
+/* Mastery and exams (exam-ui.mjs) */
+.table-scroll { overflow-x: auto; margin-top: .75rem; }
+.mastery-table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.mastery-table th, .mastery-table td { text-align: left; vertical-align: top; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+.mastery-table thead th { font-weight: 600; color: var(--muted); white-space: nowrap; }
+.mastery-table td:not(:last-child) { white-space: nowrap; }
+.mastery-table th[scope="row"] { min-width: 10rem; }
+.mastery-status { display: inline-block; padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.mastery-status[data-status="mastered"] { border-color: var(--role-verified); color: var(--role-verified); font-weight: 600; }
+.mastery-status[data-status="recheck"], .mastery-status[data-status="fading"] { border-color: var(--role-attempted); color: var(--role-attempted); }
+.mastery-status[data-status="needs-practice"] { border-color: var(--accent); color: var(--accent); }
+.exam-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.exam-item textarea { display: block; width: 100%; min-height: 10rem; padding: .68rem .86rem; border-radius: .42rem; border: 1px solid var(--code-bg);
+  background: var(--code-bg); color: var(--code-ink); font: .95rem/1.6 var(--mono); tab-size: 4; resize: vertical; box-sizing: border-box; }
+.exam-item input[type="text"] { width: 100%; max-width: 32rem; box-sizing: border-box; }
+.exam-item-title { font-size: 1.1rem; margin: 0; }
+.exam-clock { font-variant-numeric: tabular-nums; }
