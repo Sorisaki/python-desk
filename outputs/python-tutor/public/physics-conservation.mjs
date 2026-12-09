@@ -1,4 +1,5 @@
 import { choice, practice } from './studio-defs.mjs'
+import { numericProblem } from './physics-study.mjs'
 
 const id = 'physics-conservation'
 export const collisionTask = practice('physics-dock-collision', id, 'independent', 'Predict a latch collision on a level track', {
@@ -8,6 +9,20 @@ export const collisionTask = practice('physics-dock-collision', id, 'independent
   hints: ['Choose both trolleys as the system during the brief collision.', 'Compare the total momentum before and after. Then calculate each kinetic energy from its own speeds.'],
   explanation: 'Initial momentum is +12 kg·m/s. The 6 kg pair moves at +2 m/s. The initial kinetic energy is 36 J and the final is 12 J, so the loss is 24 J.'
 })
+export const elasticTask = numericProblem('physics-elastic-head-on', id, 'physics-impulse', 'Solve an elastic collision from momentum and energy', [-2, 4], {
+  prompt: 'A 2 kg trolley rolls right at 6 m/s and strikes a stationary 4 kg trolley head on. The collision is elastic, so kinetic energy is conserved as well as momentum. Right is positive. Enter [velocity of the 2 kg trolley after the collision, velocity of the 4 kg trolley after the collision] in m/s as whole numbers.',
+  category: 'conservation-conditions',
+  hints: ['Write two equations, one for momentum and one for kinetic energy, with unknown final velocities v₁ and v₂.', 'One root of the energy equation is the trivial case where nothing happens. Find which root describes the collision.'],
+  explanation: 'Momentum gives 2v₁ + 4v₂ = 12, so v₁ = 6 − 2v₂. Energy gives v₁² + 2v₂² = 36. Substituting gives 6v₂² − 24v₂ = 0, so v₂ = 0 or v₂ = 4. The root v₂ = 0 is the case with no collision, so v₂ = 4 m/s and v₁ = −2 m/s. Check: 12 = 2(−2) + 4(4), and 36 = ½(2)(4) + ½(4)(16).'
+})
+
+export const energyDropTask = numericProblem('physics-drop-speed-energy', id, 'physics-impulse', 'Find the speed after a frictionless drop from energy conservation', [10, 100], {
+  prompt: 'A 2 kg block slides from rest down a frictionless ramp and drops 5 m vertically. Ignore air resistance and use g = 10 m/s². Enter [speed at the bottom in m/s, kinetic energy at the bottom in J] as whole numbers.',
+  category: 'conservation-conditions',
+  hints: ['Only the vertical drop sets the change in gravitational energy, so the ramp length does not matter.', 'Set the kinetic energy at the bottom equal to the potential energy lost, then solve ½mv² = mgh for v.'],
+  explanation: 'Only the vertical drop matters, so the block loses mgh = 2 × 10 × 5 = 100 J of gravitational energy. Energy conservation gives ½mv² = 100 J, so v² = 2 × 100 / 2 = 100 and v = 10 m/s. Check: ½(2)(10²) = 100 J.'
+})
+
 export const conservationUnit = {
   id, title: 'Work, energy, momentum, and impulse',
   intro: 'Choose a model based on the information you have and what you want to predict.',
@@ -143,7 +158,7 @@ export const conservationUnit = {
       check: ['At the midpoint of a short collision the two carts exert equal and opposite forces on each other. Which conservation condition still needs attention?', ['The two carts have equal masses', 'The net external impulse on the two-cart system is negligible', 'The two carts keep all of their kinetic energy'], 1, 'Internal forces cancel in the total momentum equation. External impulse determines whether the total changes.'],
       mistakes: {
         0: 'Momentum conservation does not require equal masses: internal third-law pairs are equal and opposite regardless of mass ratio.',
-        2: 'Latching collisions always lose translational kinetic energy while conserving total momentum!'
+        2: 'A latch loses translational kinetic energy unless the carts already move at the same velocity, while still conserving total momentum.'
       },
       teaching: {
         predict: 'Compare stopping a ball vs bouncing it back at the same speed: predict which takes twice the impulse, and check whether latching conserves K.',
@@ -174,7 +189,7 @@ export const conservationUnit = {
         },
         reflection: {
           question: 'When a ball bounces off a rigid wall, why is the ball\'s momentum NOT conserved on its own?',
-          answer: 'The wall exerts an external impulse on the ball! Only the isolated ball + Earth system conserves total momentum.'
+          answer: 'The wall exerts an external impulse on the ball, so the ball alone is not isolated. Momentum is conserved for the ball, wall and Earth together, because the wall’s push on the ball is then internal.'
         }
       },
       source: ['Dourmashkin · Classical Mechanics, Chapter 15 §§15.3–15.4', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter15.pdf']

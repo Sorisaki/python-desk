@@ -5,6 +5,13 @@ import { codingTask } from './math-linear.mjs'
 
 const id = 'physics-wave-motion'
 const period = 'physics-repeat-motion', spring = 'physics-spring-motion', wave = 'physics-wave-travel'
+export const wavelengthTask = numericProblem('physics-wavelength-period', id, wave, 'Convert a string wave’s speed and frequency into wavelength and period', [40, 20], {
+  prompt: 'A pulse train on a string travels at 20 m/s and each point on the string oscillates at 50 Hz. Enter [wavelength in cm, period in ms] as whole numbers. 1 cm = 10⁻² m and 1 ms = 10⁻³ s.',
+  category: 'wave-speed-relation',
+  hints: ['Each cycle sends out one wavelength of disturbance, so the speed is the wavelength times the frequency.', 'The period is the time for one cycle, the reciprocal of the frequency.'],
+  explanation: 'Wave speed is wavelength times frequency, so λ = v/f = 20 m/s ÷ 50 Hz = 0.4 m = 40 cm. The period is T = 1/f = 1/50 s = 0.02 s = 20 ms. Check: λ/T = 0.4 m ÷ 0.02 s = 20 m/s, which returns the given speed.'
+})
+
 export const crestTask = numericProblem('physics-wave-crest-arrivals', id, wave, 'Predict a crest’s arrival and the gap to the next one', [4, 6, 3], {
   prompt: 'A periodic wave moves right on the same ideal taut string the entire time. At t = 0 s a marked crest is at x = 1 m. At t = 2 s that same crest is at x = 9 m. Neighboring crests are 12 m apart. A detector is fixed at x = 25 m. Enter [wave speed in m/s, arrival time of the marked crest in s since t = 0, time in s from that arrival to the next crest] as whole numbers.',
   category: 'wave-speed-and-period',
@@ -153,7 +160,7 @@ export const waveMotionUnit = {
       prose: [
         'On an ideal taut string a transverse pulse travels along x while the displacement of each material point is perpendicular to x. Paint a small marker on the string. It moves up and down around its location as the pulse passes. The crest is a feature of the pattern and can pass many such markers. An air pressure wave is longitudinal: particle motion is along the direction the pattern travels.',
         'A periodic wave has a wavelength λ, the distance between neighboring crests in a snapshot, and a period T measured at a fixed sensor. In one period a crest moves one wavelength, so wave speed is λ/T = fλ. For a uniform ideal string under tension S with mass per unit length μ, the speed is √(S/μ). Shaking its end more often shortens the wavelength if the speed stays fixed.',
-        'For a wave moving right at constant speed v, the earlier shape g at x − vt gives the current height at x. To see the sign, follow one feature: x − vt stays constant as x increases with t. The symbol g denotes a function describing the original shape, with displacement as its output.'
+        'For a wave moving right at constant speed v, the earlier shape g at x − vt gives the current height at x. To see the sign, follow one feature. Its position x = x₀ + vt makes x − vt stay equal to x₀, so the feature moves right at speed v. The symbol g denotes a function describing the original shape, with displacement as its output.'
       ],
       math: ['v = λ/T = fλ', 'Right-going shape: y(x,t) = g(x − vt)'],
       investigation: {

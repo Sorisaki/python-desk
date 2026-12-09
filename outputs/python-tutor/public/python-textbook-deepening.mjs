@@ -80,7 +80,7 @@ for duration in [9, 2, 6, 4]:
     section: 'guards-and-contracts', lesson: 'functions-guard',
     id: 'draw-the-exit-on-each-path', title: 'Draw the return path for an empty call and an ordinary call',
     paragraphs: [
-      'A helper reports the first reading rounded to a whole unit by truncating it. A call reaches one return and immediately goes back to its caller. The other lines of that call cannot change the result after that exit.',
+      'A helper reports the first reading as a whole unit by truncating it toward zero. A call reaches one return and immediately goes back to its caller. The other lines of that call cannot change the result after that exit.',
       'Follow an empty list through the guarded version: the condition succeeds, None is returned, and indexing never runs. With a real reading, the guard is skipped and the next line computes the value. The number 0 remains a possible answer.',
       'The faulty version handles only the empty branch. A call with a reading runs off the end and also yields None. Test [0.2] and [] together to tell “zero after conversion” from “there was no reading.”'
     ],

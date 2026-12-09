@@ -1,4 +1,5 @@
 import { choice, practice } from './studio-defs.mjs'
+import { numericProblem } from './physics-study.mjs'
 import { codingTask } from './math-linear.mjs'
 
 const id = 'physics-motion'
@@ -26,6 +27,13 @@ export const displacementTask = { ...codingTask('physics-sampled-displacement', 
    ['sampled_change', [[]], 0, 'Empty log', 'Keep the initial total.']],
   ['For each loop visit identify both timestamps and both velocities.', 'Multiply the interval’s width by the signed mean of the endpoint velocities.'],
   'An interval may contain motion in both directions. Under the straight-line model the endpoint mean gives the signed change, even across a reversal.'), optional: true }
+
+export const kinematicsTask = numericProblem('physics-constant-acceleration', id, 'physics-graphs', 'Predict velocity and displacement under steady acceleration', [14, 32], {
+  prompt: 'A cart passes x = 0 m moving right at +2 m/s, then accelerates at a steady +3 m/s² for 4 s. Right is positive. Enter [final velocity in m/s, displacement during the 4 s in metres] as whole numbers.',
+  category: 'constant-acceleration',
+  hints: ['Acceleration is the rate at which velocity changes. Find the change in velocity first, then add it to the starting velocity.', 'For steady acceleration the average velocity is the mean of the start and end velocities, so displacement is that average times the time.'],
+  explanation: 'The velocity changes by a t = 3 × 4 = 12 m/s, so the final velocity is 2 + 12 = 14 m/s. The average velocity is (2 + 14)/2 = 8 m/s, and the displacement is 8 × 4 = 32 m. The same answer follows from x = v₀t + ½at² = 8 + 24 = 32 m.'
+})
 
 const positionPoints = [[0, 2], [2, 6], [4, 6], [6, 0]]
 export const motionUnit = {
@@ -203,7 +211,7 @@ export const motionUnit = {
     {
       id: 'physics-samples', title: 'Reconstruct displacement from a velocity log',
       lesson: [
-        'Between samples, choose a model. A straight velocity segment represents constant acceleration over that interval. Its signed area is duration times the mean of the two velocities.',
+        'Between samples, choose a model. A straight velocity segment represents constant acceleration over that interval. Its signed area is duration times the mean of the two velocities. Summing that over every interval is the trapezoid rule for the integral of velocity, the same method as the optional sampled_change coding task in this unit.',
         'Predict before reading on. A log reads 2 m/s at 0 s, 6 m/s at 2 s and 6 m/s at 5 s. Will an estimate that uses only the left reading of each interval come out larger or smaller than the straight-segment estimate?',
         'The straight-segment estimate multiplies each width by the mean of its ends: 2 × (2 + 6)/2 = 8 m, then 3 × (6 + 6)/2 = 18 m, for a total of 26 m. The left-reading estimate uses 2 × 2 = 4 m and 3 × 6 = 18 m, for 22 m. It is smaller because the velocity rose during the first interval and the left reading ignores that rise. Where the velocity holds steady, as in the second interval, the two methods agree. Both are models. The log alone cannot show whether the cart sped up smoothly, jumped suddenly, or wobbled between readings.'
       ],

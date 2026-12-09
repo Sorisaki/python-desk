@@ -10,6 +10,13 @@ export const fieldTask = numericProblem('physics-check-field-direction', id, fie
   hints: ['Draw the field at the target from each source separately. Use a positive test charge to define those arrows.', 'Convert the actual test charge to coulombs before multiplying by the net field. Keep its sign.'],
   explanation: 'The positive source to the left contributes +1000 N/C, and the negative source to the right contributes +9000 N/C. The net field points right. Multiplying by −2 × 10⁻⁶ C gives −0.020 N = −20 mN.'
 })
+export const balancePointTask = numericProblem('physics-null-field-point', id, field, 'Find where two like charges cancel the field', [20], {
+  prompt: 'Two fixed positive point charges lie on the x-axis: +4 μC at x = 0 and +1 μC at x = 0.30 m. Use k = 9 × 10⁹ N·m²/C². Along the segment between them the net electric field is zero at one point. Enter the distance of that point from the +4 μC charge in whole centimetres as [distance].',
+  category: 'electric-field-direction',
+  hints: ['Between two like charges the two fields point in opposite directions. Zero net field needs equal magnitudes there.', 'Write kq/d² for each charge, with d measured from that charge, and set the two equal. Take the square root before solving.'],
+  explanation: 'Let x be the distance from the +4 μC charge. Equal magnitudes give 4/x² = 1/(0.30 − x)². Taking square roots gives 2(0.30 − x) = x, so x = 0.20 m = 20 cm. The point is closer to the weaker charge, as expected. The other root, x = 0.60 m, lies outside the segment, and there both fields point the same way.'
+})
+
 export const electricFieldsUnit = {
   id, title: 'Electric charge, field, and potential', requires: ['physics-forces', 'physics-conservation'],
   intro: 'Use a signed force law, add the field from more than one source, and distinguish field strength from energy per charge.',
@@ -24,7 +31,7 @@ export const electricFieldsUnit = {
         'The two forces form a third-law pair, so they have equal magnitude: (9 × 10⁹)(1 × 10⁻⁶)(4 × 10⁻⁶)/0.30² = 0.40 N on each, pushing them apart. The larger charge does not push harder. For the third charge, the two pushes balance where 1/x² = 4/(0.30 − x)², with x measured from the smaller charge. Taking square roots gives 0.30 − x = 2x, so x = 0.10 m. The balance point sits closer to the smaller charge, because the stronger source must be farther away to be matched. The answer does not depend on the third charge’s sign or size, since both forces on it scale together.'
       ],
       prose: [
-        'Charge is measured in coulombs (C). Ordinary objects can gain or lose electrons, but the net charge of an isolated system stays constant. In a conductor some charges can rearrange over macroscopic distances. Charge in an insulator is comparatively limited in how far it can move. Even a neutral object can be attracted to a charged object after its charge distribution shifts.',
+        'Charge is measured in coulombs (C). Ordinary objects can gain or lose electrons, but the net charge of an isolated system stays constant. In a conductor some charges can rearrange over macroscopic distances. Charge in an insulator stays close to where it was placed, so only its local distribution shifts. Even a neutral object can be attracted to a charged object after its charge distribution shifts.',
         'For two point charges at rest in vacuum or approximately in air, Coulomb’s law has the same inverse-square distance pattern as gravitation. Use k ≈ 9.0 × 10⁹ N·m²/C². A microcoulomb is 10⁻⁶ C. The pair of forces has equal magnitude and opposite direction, acting on different charges. Fix one charge in place and compare the force after doubling the separation: the magnitude is one-quarter as large.'
       ],
       math: ['|F| = k|q₁q₂|/r²'],
@@ -130,11 +137,11 @@ export const electricFieldsUnit = {
       lesson: [
         'Electric potential is energy per unit charge relative to a reference. Add its signed values as numbers. Electric field is a vector with different units.',
         'Predict before reading on. Two parallel plates 2.0 cm apart are held at 0 V and 100 V. An electron starts at rest at the 0 V plate. Which way does it move, and how much kinetic energy does it have when it reaches the other plate?',
-        'Between ideal plates the field is uniform: E = 100 V ÷ 0.020 m = 5000 V/m, pointing from the 100 V plate toward the 0 V plate. The electron is negative, so it is pushed opposite the field, toward the 100 V plate. Its potential energy changes by qΔV = (−1.6 × 10⁻¹⁹ C)(+100 V) = −1.6 × 10⁻¹⁷ J. With no other forces doing work, its kinetic energy rises by the same amount. A proton released at the 100 V plate would gain the same energy moving the other way. Voltage gives the energy per charge, and the sign of the charge decides which way is downhill.'
+        'Between ideal plates the field is uniform: E = 100 V ÷ 0.020 m = 5000 V/m, pointing from the 100 V plate toward the 0 V plate. The electron is negative, so it is pushed opposite the field, toward the 100 V plate. Taking the electron’s charge as −e, where e = 1.6 × 10⁻¹⁹ C is the elementary charge, its potential energy changes by qΔV = (−1.6 × 10⁻¹⁹ C)(+100 V) = −1.6 × 10⁻¹⁷ J. With no other forces doing work, its kinetic energy rises by the same amount. A proton released at the 100 V plate would gain the same energy moving the other way. Voltage gives the energy per charge, and the sign of the charge decides which way is downhill.'
       ],
       prose: [
         'A volt is a joule per coulomb. For a charge q moved from A to B, the change in electric potential energy is q(V_B − V_A). The work by a static electric field is the negative of that change. A positive charge lowers its potential energy by moving to lower potential. A negative charge lowers it by moving to higher potential.',
-        'With zero potential at infinity, one point source contributes V = kq/r. At the midpoint of equal positive charges, the field vectors cancel while their voltages add. At the midpoint of equal opposite charges, the voltages cancel while the electric fields add. A value of zero and a rate of change of zero answer different questions, as on a position graph.'
+        'With zero potential at infinity, one point source contributes V = kq/r. At the midpoint of equal positive charges, the field vectors cancel while their voltages add. At the midpoint of equal opposite charges, the voltages cancel while the electric fields add. A value of zero and a slope of zero answer different questions. The midpoint of equal opposite charges has V = 0 but a nonzero field, while the midpoint of like charges has a large V with zero field.'
       ],
       math: ['V_point = kq/r, with V = 0 at infinity', 'ΔU = qΔV', 'Along a uniform field: ΔV = −EₓΔx'],
       worked: ['A 2 μC positive charge moves through a potential drop of 3 V. How does its electric potential energy change?', 'The change is (2 μC)(−3 V) = −6 μJ. The field does +6 μJ of work.'],
