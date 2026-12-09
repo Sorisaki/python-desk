@@ -14,6 +14,9 @@
 // maps to a misconception id. Retagging never changes an item's identity, so
 // no saved evidence moves.
 //
+// Qian and Lehman 2017 does not report range stops, if/elif order, comparison boundaries or arguments
+// matched by name (checked against the paper, 2026-12-09), so those four are distractor-led: `reference`.
+//
 // Restricted or unheld sources (qian-lehman-2017-misconceptions,
 // sorva-2013-notional-machines) are cited from their catalog summaries; the
 // exact wording of each belief still needs checking against the papers.
@@ -22,7 +25,7 @@ export const pythonMisconceptions = {
   'py.range-includes-stop': {
     belief: '`range(start, stop)` produces the stop value as its last item.',
     model: 'A range stops before its stop value; the last item is the final step that stays short of it.',
-    sources: ['qian-lehman-2017-misconceptions'], basis: 'research', kind: 'belief',
+    sources: ['python-3.14-docs'], basis: 'reference', kind: 'belief',
     confront: 'loops-range', prereq: []
   },
   'py.assignment-links-names': {
@@ -46,7 +49,7 @@ export const pythonMisconceptions = {
   'py.args-bind-by-name': {
     belief: 'Arguments are matched to parameters with the same variable name, not by position.',
     model: 'Positional arguments fill parameters in order. Names in the caller have no link to the parameter names.',
-    sources: ['qian-lehman-2017-misconceptions'], basis: 'research', kind: 'belief',
+    sources: ['python-3.14-docs'], basis: 'reference', kind: 'belief',
     confront: 'functions-inputs', prereq: []
   },
   'py.print-is-return': {
@@ -58,13 +61,13 @@ export const pythonMisconceptions = {
   'py.later-true-branch-wins': {
     belief: 'In an `if`/`elif` chain, a later condition that is also true replaces the earlier branch.',
     model: 'Python runs the first branch whose condition is true and skips the rest of the chain.',
-    sources: ['qian-lehman-2017-misconceptions'], basis: 'research', kind: 'belief',
+    sources: ['python-3.14-docs'], basis: 'reference', kind: 'belief',
     confront: 'conditionals-branches', prereq: []
   },
   'py.strict-inclusive-same': {
     belief: 'A strict comparison and its inclusive form (`>` and `>=`) treat the boundary value the same way.',
     model: 'Only the inclusive form is true at the boundary value itself; the two agree everywhere else.',
-    sources: ['qian-lehman-2017-misconceptions'], basis: 'research', kind: 'belief',
+    sources: ['python-3.14-docs'], basis: 'reference', kind: 'belief',
     confront: 'conditionals-boundary', prereq: []
   },
   'py.interior-tests-find-boundary': {
@@ -177,4 +180,34 @@ export const pythonProbes = [
     'def tax(x):\n    print(x // 10)\n\nassert tax(50) == 5', ['The assertion passes', 'The assertion fails', 'Python refuses to print inside a function'], 1, 0,
     'tax prints 5 but returns None, and None == 5 is false, so the assertion fails. A test sees only the returned value.',
     { 0: 'The 5 appears on screen, but assert compares the returned value, which is None.', 2: 'A function may print. The problem is that it returns nothing.' })
+]
+
+// Code mutants: Practice tasks where a wrong program written from a belief gives a distinctive wrong
+// value on the first failing case. The key is the Practice task key (id@version@variant); the answer is
+// 'call => value' as evidence.mjs keeps it (a script task shows its bound values or the line
+// 'Uses the values in the exercise.' in place of the call). Only check tasks can carry tags: extra drills
+// are always guided, so their answers never count as a first answer. `None` after a call means the
+// function printed or fell through instead of returning; a boundary tag is allowed only at the exact-edge
+// case that a wrong comparison fails first.
+export const pythonMutantTags = {
+  'conditionals-garden@1@original': { "{'moisture': 30} => water": 'py.strict-inclusive-same' },
+  'conditionals-battery@1@original': { 'uses the values in the exercise. => ready': 'py.strict-inclusive-same' },
+  'functions-repair-return@1@original': { 'coupon(9) => none': 'py.print-is-return' },
+  'functions-trip@1@original': { 'trip_fare(6, 3) => none': 'py.print-is-return' },
+  'functions-inches@1@original': { 'inches(2, 3) => none': 'py.print-is-return' }
+}
+
+// The wrong programs behind those tags. tests/diagnose-mutants.test.mjs runs each in the Python runner and
+// checks it gives the keyed response, so a tag can never name a program nobody wrote.
+export const pythonMutants = [
+  { task: 'conditionals-garden@1@original', misconception: 'py.strict-inclusive-same',
+    code: 'moisture = 30\nif moisture <= 30:\n    print("water")\nelse:\n    print("wait")' },
+  { task: 'conditionals-battery@1@original', misconception: 'py.strict-inclusive-same',
+    code: 'battery = 15\nif battery < 15:\n    print("charge")\nelse:\n    print("ready")' },
+  { task: 'functions-repair-return@1@original', misconception: 'py.print-is-return',
+    code: 'def coupon(price):\n    print(price - 2)' },
+  { task: 'functions-trip@1@original', misconception: 'py.print-is-return',
+    code: 'def trip_fare(single, fee):\n    print(single * 2 + fee)' },
+  { task: 'functions-inches@1@original', misconception: 'py.print-is-return',
+    code: 'def inches(feet, extra):\n    print(12 * feet + extra)' }
 ]

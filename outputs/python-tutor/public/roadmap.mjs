@@ -9,7 +9,8 @@ import { atlasGraph, atlasProgress, roadmapCourses } from './roadmap-graph.mjs'
 import { courseStars } from './roadmap-stars.mjs'
 import { DEFAULTS, isFresh, schedule } from './model.mjs'
 import { reviewState } from './review-model.mjs'
-import { REVIEW_KEY, reviewPlan, storedEvidence } from './review-session.mjs'
+import { REVIEW_KEY, reviewPlan } from './review-session.mjs'
+import { loadEvidence } from './evidence.mjs'
 import { bindCourseSky, courseSkyPage } from './roadmap-course-sky.mjs'
 import { tracks } from './tracks.mjs'
 import { blockState, courseGlyph, courseRing, currentStation, firstMoments, journeyStations, logbookEntries, nearestGoal, routeMap, routeStops,
@@ -108,7 +109,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
       if (!track?.course) continue
       let reviews = []
       try { reviews = JSON.parse(storage.getItem(descriptor.prefix + REVIEW_KEY) ?? '[]') } catch {}
-      const plan = reviewPlan({ course: track.course, evidence: storedEvidence(storage, descriptor.prefix, track.bank), reviews, now })
+      const plan = reviewPlan({ course: track.course, evidence: loadEvidence(storage, tracks[descriptor.id] ? descriptor.id : 'math', track, descriptor.prefix), reviews, now })
       if (!plan.due && !plan.next) continue
       const name = descriptor.prefix === MATH_PREFIX ? 'Maths' : descriptor.title
       rows.push('<li><strong>' + escape(name) + '</strong> ' + (plan.due ?
@@ -264,7 +265,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
     // Only a task the learner has not seen counts as independent evidence, so a refresh always offers one.
     const fresh = task => Boolean(task) && isFresh(events, task)
     // The same spaced-review schedule as Review and Practice times when a star rests.
-    const states = reviewState(storedEvidence(storage, view.prefix, bank), Date.now())
+    const states = reviewState(loadEvidence(storage, tracks[view.id] ? view.id : 'math', track, view.prefix), Date.now())
     const stars = courseStars(view.evidence, events, bank, Date.now(), fresh, states)
     // A fresh delayed check opens only when the review schedule has picked it, as Practice itself requires.
     const config = { ...DEFAULTS, ...JSON.parse(storage.getItem(view.prefix + 'settings') ?? '{}') }

@@ -24,7 +24,7 @@ const units = {
   'math-unit-linear':'vectors','math-unit-calculus':'motion','math-unit-discrete':'states','math-unit-number-theory':'squares','physics-motion-unit':'motion','physics-forces-unit':'force',
   'physics-conservation-unit':'motion','physics-equilibrium-unit':'balance','physics-wave-motion-unit':'wave',
   'physics-wave-interference-unit':'wave','physics-circuits-unit':'circuit','physics-electric-fields-unit':'field',
-  'physics-magnetic-fields-unit':'field','physics-induction-unit':'wave','capstone-crc32':'checksum'
+  'physics-magnetic-fields-unit':'field','physics-induction-unit':'wave','capstone-crc32':'checksum','capstone-circuit':'circuit'
 }
 export function courseArt(unitId) {
   const name = units[unitId] ?? 'flow'

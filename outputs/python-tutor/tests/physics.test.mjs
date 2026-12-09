@@ -26,7 +26,7 @@ const part = (chapter, id) => physicsBook.chapters.find(entry => entry.id === 'p
 test('Physics has ten browsable chapters and validates broken bridge and practice destinations', () => {
   assert.deepEqual(checkPhysics(), [])
   assert.deepEqual(physicsBook.chapters.map(chapter => chapter.parts.length), [4, 4, 3, 4, 3, 3, 4, 4, 3, 4])
-  assert.deepEqual(physicsTrack.course.quizzes.map(form => form.items.length), [3, 3, 3, 3, 3, 3, 4, 4, 3, 4])
+  assert.deepEqual(physicsTrack.course.quizzes.map(form => form.items.length), [3, 3, 3, 3, 3, 3, 4, 4, 3, 4, 8, 5, 5, 2, 3, 5, 6, 2, 2, 1])
   const broken = { ...physicsBook, chapters: physicsBook.chapters.map(chapter =>
     chapter.id === 'physics-forces' ? { ...chapter, practice: 'missing-task' } : chapter) }
   assert.match(checkPhysics(physicsTrack, broken).join('\n'), /missing fresh problem/)
@@ -146,8 +146,10 @@ test('written practice checks the stated answer shape and quiz items point to le
     assert.equal(gradeAnswer(task(id), JSON.stringify(incorrect)).results[0].ok, false, id)
   }
   for (const form of physicsTrack.course.quizzes) {
+    // A unit's ideas check covers the unit's single chapter.
+    const chapterId = form.chapter ?? physicsTrack.course.units.find(unit => unit.id === form.unit).members[0]
     for (const question of form.items) {
-      assert.equal(physicsTrack.course.objectiveFor(question.objective).chapter.id, form.chapter)
+      assert.equal(physicsTrack.course.objectiveFor(question.objective).chapter.id, chapterId)
       assert.equal((await evaluateItem(question, String(question.correct))).ok, true)
       assert.equal((await evaluateItem(question, String((question.correct + 1) % question.options.length))).ok, false)
     }

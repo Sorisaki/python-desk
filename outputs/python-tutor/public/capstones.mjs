@@ -8,8 +8,9 @@ import { taskKey } from './bank.mjs'
 import { contentKey } from './course.mjs'
 import { courseArt } from './course-art.mjs'
 import { crcCapstone } from './capstone-crc.mjs'
+import { circuitCapstone } from './capstone-circuit.mjs'
 
-export const capstones = [crcCapstone]
+export const capstones = [crcCapstone, circuitCapstone]
 
 // Where each track lives and where its Practice log is kept.
 export const trackPlaces = {
@@ -20,8 +21,8 @@ export const trackPlaces = {
   cpp: { path: '/cpp', prefix: 'python-desk.cpp.v1.', label: 'C++' }
 }
 // Journey course IDs that show a capstone. Maths strands share one track.
-const journeyCourses = { crc32: ['discrete', 'number-theory', 'c'] }
-const shelfTracks = { crc32: ['math', 'c'] }
+const journeyCourses = { crc32: ['discrete', 'number-theory', 'c'], circuit: ['physics', 'linear', 'calculus'] }
+const shelfTracks = { crc32: ['math', 'c'], circuit: ['physics', 'math'] }
 
 export const capstoneURL = (id, path = '') => path + '#capstone/' + id
 export const findCapstone = id => capstones.find(capstone => capstone.id === id)
@@ -101,7 +102,7 @@ export function capstonePage(capstone, { storage, escape, heading, breadcrumbs }
     '<section><h2>Why this matters</h2>' + paragraphs(capstone.why) + '</section>' +
     '<section class="capstone-idea"><h2>' + escape(capstone.idea.title) + '</h2>' + paragraphs(capstone.idea.prose) +
       '<p><em>' + escape(capstone.idea.check) + '</em></p></section>' +
-    '<section><h2>Milestones</h2><p>Python milestones open in Maths Practice, and C milestones open in C Practice. Grades are saved in each course as usual.</p>' +
+    '<section><h2>Milestones</h2><p>Each milestone opens in ' + [...new Set(capstone.milestones.map(milestone => trackPlaces[milestone.track].label))].join(' or ') + ' Practice. Grades are saved in each course as usual.</p>' +
       '<ol class="capstone-milestones" role="list">' + milestones + '</ol></section>' +
     '<section><h2>Where it breaks</h2><p>Each of these is a planned failure. Predict it, make it happen, then explain it.</p><ul>' +
       capstone.breaks.map(text => '<li>' + escape(text) + '</li>').join('') + '</ul></section>' +

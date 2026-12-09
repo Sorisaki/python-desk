@@ -10,6 +10,8 @@ export const RETENTION = 0.9
 export const REST_BELOW = 0.8
 // Strengths that are not a recall from memory: help was on screen, or the learner had seen the answer.
 const NOT_RECALL = new Set(['guided', 'retry'])
+// Chapter diagnostics are pre- and post-tests of a belief, not recall of a lesson: they never start or move a schedule.
+const NOT_REVIEWED = new Set(['diagnostic'])
 
 const ms = at => typeof at === 'number' ? at : Date.parse(at)
 
@@ -19,7 +21,7 @@ export function ratedEvidence(evidence, now = Date.now()) {
   return evidence
     .map((record, index) => ({ record, index, at: ms(record.at) }))
     .filter(({ record, at }) => record.objective && typeof record.ok === 'boolean' &&
-      !NOT_RECALL.has(record.strength) && Number.isFinite(at) && at <= end)
+      !NOT_RECALL.has(record.strength) && !NOT_REVIEWED.has(record.source) && Number.isFinite(at) && at <= end)
     .sort((a, b) => a.at - b.at || (a.record.order ?? a.index) - (b.record.order ?? b.index) || a.index - b.index)
     .map(({ record, at }) => ({ ...record, at }))
 }

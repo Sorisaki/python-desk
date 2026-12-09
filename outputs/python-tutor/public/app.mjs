@@ -130,16 +130,18 @@ const learn = createLearn({
   diagnosisPanel: blockId => diagnosisUI?.lessonPanel(blockId) ?? ''
 })
 const reviewUI = createReviewUI({
-  main, escape, heading, status, storage: localStorage, prefix: PREFIX, course, bank, events: () => history(), locked, rerender,
+  main, escape, heading, status, storage: localStorage, prefix: PREFIX, course, track: tracks[subject], courseId: subject,
+  events: () => history(), locked, rerender,
   courseName: () => mathematics ? 'Maths' : physics ? 'Physics' : language
 })
 const examUI = createExamUI({
   main, heading, escape, status, runner, track: tracks[subject], course: subject, language, codeLanguage,
   locked, history, writeLog: events => write(LOG, events), epoch: () => read(EPOCH, ''),
-  learnStore: createLearnStore(localStorage, PREFIX),
-  eligible: task => !isCapstone(task) && !isFollowup(task) && (!mathematics || mathUI.ready(task))
+  learnStore: createLearnStore(localStorage, PREFIX), review: () => reviewUI.states(Date.now()),
+  eligible: task => !isCapstone(task) && !isFollowup(task) && (!mathematics || mathUI.ready(task)),
+  explain: misses => diagnosisUI.explain(misses)
 })
-const diagnosisUI = mathematics ? null : createDiagnosisUI({
+const diagnosisUI = createDiagnosisUI({
   main, escape, tracks, course: subject, learnStore: createLearnStore(localStorage, PREFIX), storage: localStorage, prefix: PREFIX,
   locked, history, rerender, status
 })
@@ -716,7 +718,7 @@ const journeyTrail = '<p class="eyebrow"><a href="#roadmap">← Journey</a></p>'
 
 function renderProgress() {
   if (mathematics) {
-    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', journeyTrail) + examUI.readinessPanel() + mathUI.progress() + learn.progressMarkup() +
+    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', journeyTrail) + examUI.readinessPanel() + (diagnosisUI?.panel('progress') ?? '') + mathUI.progress() + learn.progressMarkup() +
       `<details class="card settings"><summary>Mathematics local data</summary>
         <p class="spaced">Export or reset Mathematics lessons, checks, and coding drafts on this browser.</p>
         <div class="actions spaced"><a class="button" data-action="export" href="${exportUrl ?? '#progress'}" download="math-desk-progress.json">Export JSON</a>
