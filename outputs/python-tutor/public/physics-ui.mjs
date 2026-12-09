@@ -8,7 +8,8 @@ import { physicsModelNotes } from './physics-model-notes.mjs'
 import { torqueSign, turningLabel } from './physics-equilibrium.mjs'
 import { createPhysicsVisuals } from './physics-visual-ui.mjs'
 import { physicsBookURL, physicsBridges, physicsSourceReturn } from './physics-routes.mjs'
-import { createPhysicsDiagnostics, diagnosticStage } from './physics-diagnostic-ui.mjs'
+import { createPhysicsDiagnostics, diagnosticStage, misconceptionCard } from './physics-diagnostic-ui.mjs'
+import { rungs } from './physics-problems-mechanics.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
 const findChapter = id => physicsBook.chapters.find(chapter => chapter.id === id)
@@ -212,7 +213,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
         '<div class="learn-units">' + physicsBook.chapters.map(chapter => '<section class="card learn-unit"><header class="unit-heading">' +
           courseArt(chapter.id + '-unit') + '<h2>' + escape(chapter.title) + '</h2></header><ul class="library">' + physicsTrack.bank.filter(task => task.skill === chapter.id)
             .map(task => '<li>' + link(practiceURL(task), task.title) + ' <span class="small muted">· ' +
-              escape(labels[task.kind] + (task.optional ? ' · Optional Python' : '')) + '</span></li>').join('') +
+              escape(labels[task.kind] + (task.rung ? ' · ' + rungs[task.rung] : '') + (task.optional ? ' · Optional Python' : '')) + '</span></li>').join('') +
           '</ul></section>').join('') + '</div>'
     },
     focusBook: reader.focus,
@@ -311,9 +312,11 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
           'Fresh problem · ' + exercise.title) + '</p>' : '') + '</section>' +
         (stage === 'post' ? diagnostics.markup(findChapter(chapter.id), stage) : '')
     },
-    afterPractice(task, passed) {
+    afterPractice(task, passed, grade) {
       const chapter = findChapter(task.skill)
-      if (!passed) return link(physicsBookURL(task.skill, task.objective), 'Review this idea in the textbook')
+      const named = grade?.feedback?.results?.find(result => result.misconception)?.misconception
+      if (!passed) return (named ? misconceptionCard(named, escape, lessonURL) : '') +
+        link(physicsBookURL(task.skill, task.objective), 'Review this idea in the textbook')
       const next = physicsBook.chapters[physicsBook.chapters.indexOf(chapter) + 1]
       if (task.id === chapter.practice && next) return link(lessonURL(next.id, next.lesson), 'Next chapter · ' + next.title)
       if (task.id === 'physics-torque-directions') return link(practiceURL(physicsTrack.bank.find(item =>

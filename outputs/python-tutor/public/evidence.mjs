@@ -7,9 +7,9 @@
 //   id        stable id of the source record (Practice event id, checkpoint id, quiz result id + '/' + item id)
 //   order     position in the source log, so replay is deterministic when timestamps tie
 //   course    track id: python | cpp | c | math | physics
-//   source    practice | exam | checkpoint | quiz | review
+//   source    practice | exam | checkpoint | quiz | review | diagnostic
 //   activity  Practice task kind (independent, delayed, transfer, ...) or the Learn item kind (choice, short, code, explain)
-//   strength  independent | guided | retry | quiz | checkpoint | review
+//   strength  independent | guided | retry | quiz | checkpoint | review | diagnostic
 //             'retry' also marks a checkpoint or quiz answer given again within a day of its counted answer
 //             for the same item (the answer was on screen); 'first' is not changed by it.
 //   item      stable item key: exercise@version@variant for Practice, contentKey (id@version) for Learn items
@@ -24,6 +24,7 @@
 import { contentKey } from './course.mjs'
 import { keyOfEvent } from './model.mjs'
 import { DAY } from './fsrs.mjs'
+import { physicsDiagnosticItems, diagnosticItemKey, STAGES } from './diagnostic-items.mjs'
 
 export const EXAM_SESSION = 'exam:'
 export const isExamSession = session => typeof session === 'string' && session.startsWith(EXAM_SESSION)
@@ -96,6 +97,34 @@ export function quizEvidence(results, { course, track, skills = new Map() } = {}
   })
 }
 
+// Physics chapter diagnostics (physics-diagnostic-ui.mjs) are saved apart from Learn checkpoints:
+// { [diagnosticId]: { pre?: { choice, sure, at }, post?: {...}, history?: [{ stage, choice, sure, at }] } }.
+// Each stage yields one row per answer kept. A retry moves the old answer into `history`, so the
+// learner's first answer to that stage is the earliest of the current value and the history, and only
+// that row is `first`. The rows are unscored for mastery (source 'diagnostic'); the tutor reads them.
+export function diagnosticEvidence(saved, { course, items = [] } = {}) {
+  const byKey = new Map(items.map(item => [contentKey(item), item]))
+  const rows = []
+  let order = 0
+  for (const [diagId, entry] of Object.entries(saved ?? {})) {
+    for (const stage of STAGES) {
+      const item = byKey.get(diagnosticItemKey(diagId, stage))
+      if (!item) continue
+      const answers = [...(entry?.history ?? []).filter(answer => answer?.stage === stage), entry?.[stage]]
+        .filter(answer => Number.isInteger(answer?.choice) && Number.isFinite(millis(answer.at)))
+        .map(answer => ({ ...answer, at: millis(answer.at) }))
+        .sort((a, b) => a.at - b.at)
+      answers.forEach((answer, n) => rows.push({
+        id: 'diagnostic:' + diagId + ':' + stage + ':' + n, order: ++order, course, source: 'diagnostic', activity: 'choice',
+        strength: 'diagnostic', item: diagnosticItemKey(diagId, stage),
+        objective: item.objective, skill: item.chapter, at: answer.at, ok: answer.choice === item.correct, first: n === 0,
+        response: String(answer.choice), category: null, session: null
+      }))
+    }
+  }
+  return rows
+}
+
 // Review answers (public/review-session.mjs, key `<prefix>learn.reviews`): memory evidence only. Fields:
 // id, at, item, objective, kind, answer, ok.
 export function reviewEvidence(reviews, { course, skills = new Map() } = {}) {
@@ -124,13 +153,14 @@ export function markRetries(rows) {
   })
 }
 
-const sourceRank = { checkpoint: 0, quiz: 1, practice: 2, exam: 2, review: 3 }
+const sourceRank = { diagnostic: 0, checkpoint: 0, quiz: 1, practice: 2, exam: 2, review: 3 }
 export const byTime = (a, b) => a.at - b.at || sourceRank[a.source] - sourceRank[b.source] || a.order - b.order
 
 // The whole stream for one course, oldest first.
-export function evidenceFor({ course, track, events = [], checkpoints = [], quizResults = [], reviews = [] }) {
+export function evidenceFor({ course, track, events = [], checkpoints = [], quizResults = [], reviews = [], diagnostics = {} }) {
   const skills = skillIndex(track ?? {})
   return markRetries([
+    ...(course === 'physics' ? diagnosticEvidence(diagnostics, { course, items: physicsDiagnosticItems(track?.course) }) : []),
     ...practiceEvidence(events, { course, track }),
     ...checkpointEvidence(checkpoints, { course, skills }),
     ...quizEvidence(quizResults, { course, track, skills }),
@@ -140,6 +170,15 @@ export function evidenceFor({ course, track, events = [], checkpoints = [], quiz
 
 // Storage prefixes the app already uses, so a caller with localStorage can load any course.
 export const coursePrefix = course => course === 'python' ? 'python-desk.v1.' : 'python-desk.' + course + '.v1.'
+
+// Where a course keeps its chapter diagnostics, or null when it has none.
+export const diagnosticsKey = course => course === 'physics' ? coursePrefix(course) + 'diagnostics' : null
+
+export function readDiagnostics(storage, course) {
+  const key = diagnosticsKey(course)
+  if (!key) return {}
+  try { return JSON.parse(storage.getItem(key) ?? 'null') ?? {} } catch { return {} }
+}
 
 // `prefix` overrides the course's own prefix for courses that share one store (the Maths strands).
 // A damaged or missing log reads as empty, so one bad key cannot hide the rest of the learner's evidence.
@@ -154,6 +193,7 @@ export function loadEvidence(storage, course, track, prefix = coursePrefix(cours
   }
   return evidenceFor({
     course, track, events: read('events'), checkpoints: read('learn.checkpoints'),
-    quizResults: read('learn.results'), reviews: read('learn.reviews')
+    quizResults: read('learn.results'), reviews: read('learn.reviews'),
+    diagnostics: readDiagnostics(storage, course)
   })
 }

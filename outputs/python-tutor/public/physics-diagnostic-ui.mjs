@@ -21,6 +21,10 @@ export const diagnosticStage = (chapter, block) => {
 const partIndex = Object.fromEntries(physicsBook.chapters.flatMap(chapter => chapter.parts.map(part => [part.id, [chapter.id, part.title]])))
 
 // What the learner sees after answering one item. Pure, so tests can check every branch.
+// The post-check compares with the learner's first answer before the chapter. A retry of the opening
+// check moves that first answer into `history`, so look there before the current `pre`.
+export const firstPre = record => record?.history?.find(entry => entry.stage === 'pre') ?? record?.pre
+
 export function diagnosticFeedback(item, stage, { choice, sure }, before) {
   const question = item[stage]
   const right = choice === question.correct
@@ -37,6 +41,19 @@ export function diagnosticFeedback(item, stage, { choice, sure }, before) {
     : before.right && !right ? 'You had this before the chapter but not in this new situation. The idea may be tied to the first context; compare the two.'
     : 'You missed this both times. Reread the lesson that repairs it, then try its Practice problem.') : ''
   return { right, verdict, change, why: question.why, misconception: right ? undefined : entry && { id: tag, ...entry } }
+}
+
+// The same card the diagnostics show, for a Practice answer that matches a known misconception.
+export function misconceptionCard(id, escape, lessonURL) {
+  const m = physicsMisconceptions[id]
+  if (!m) return ''
+  const [chapterId, title] = partIndex[m.confront] ?? []
+  return '<div class="misconception-card"><p class="small muted">Your answer matches a common idea, and here is why it fails</p>' +
+    '<p><strong>' + escape(m.belief) + '</strong></p>' +
+    '<p><em>Why it is reasonable:</em> ' + escape(m.appeal) + '</p>' +
+    '<p><em>What breaks it:</em> ' + escape(m.breaker) + '</p>' +
+    '<p><em>The expert idea:</em> ' + escape(m.model) + '</p>' +
+    (chapterId ? '<p class="small">Repaired in <a href="' + escape(lessonURL(chapterId, m.confront)) + '">' + escape(title) + '</a></p>' : '') + '</div>'
 }
 
 export function createPhysicsDiagnostics({ escape, storage, lessonURL }) {
@@ -70,7 +87,7 @@ export function createPhysicsDiagnostics({ escape, storage, lessonURL }) {
     if (!items || !stage) return ''
     const saved = read()
     const done = items.every(item => saved[item.id]?.[stage])
-    const pre = items.filter(item => saved[item.id]?.pre)
+    const pre = items.filter(item => firstPre(saved[item.id]))
     const intro = stage === 'pre'
       ? 'Answer these three before reading. They are unscored. Each wrong option is an idea many careful people hold, so a wrong answer here tells you exactly what this chapter needs to change.'
       : 'These test the same three ideas as the check at the start of the chapter, in situations you have not seen. A belief that survives a change of setting is the one that has really changed.'
@@ -81,7 +98,7 @@ export function createPhysicsDiagnostics({ escape, storage, lessonURL }) {
       '<form data-diagnostic-form>' + items.map((item, n) => {
         const question = item[stage]
         const answer = saved[item.id]?.[stage]
-        const before = stage === 'post' && saved[item.id]?.pre
+        const before = stage === 'post' && firstPre(saved[item.id])
         const name = 'diag-' + item.id
         return '<fieldset class="diagnostic-item"' + (answer ? ' disabled' : '') + '><legend>' + (n + 1) + '. ' + escape(question.prompt) + '</legend>' +
           question.choices.map((text, i) => '<label><input type="radio" name="' + escape(name) + '" value="' + i + '"' +

@@ -162,3 +162,11 @@ test('a delayed check is timed by its own lesson, not by an overdue lesson witho
   assert.equal(review.due, at(20))
   assert.equal(review.task.objective, 'expressions-values')
 })
+
+test('chapter diagnostics never start or move a schedule', () => {
+  const rows = [
+    { id: 'd', objective: 'expressions-values', at: 0, ok: true, strength: 'diagnostic', source: 'diagnostic' },
+    { id: 'c', objective: 'expressions-order', at: 0, ok: true, strength: 'checkpoint', source: 'checkpoint' }
+  ]
+  assert.deepEqual([...reviewState(rows, DAY).keys()], ['expressions-order'])
+})

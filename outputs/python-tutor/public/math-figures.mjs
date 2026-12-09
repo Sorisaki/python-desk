@@ -1077,7 +1077,8 @@ export const eliminatePresets = [
   ['Unique solution', [[2, 1, 1, 3], [4, 3, 3, 7], [8, 7, 9, 19]]],
   ['Zero first pivot: swap rows', [[0, 2, 1, 7], [1, 1, 1, 6], [2, 1, 3, 13]]],
   ['Contradiction: no solution', [[1, 1, 1, 3], [1, 2, 3, 6], [2, 3, 4, 10]]],
-  ['Repeated equation: many solutions', [[1, 1, 1, 3], [1, 2, 3, 6], [2, 3, 4, 9]]]
+  ['Repeated equation: many solutions', [[1, 1, 1, 3], [1, 2, 3, 6], [2, 3, 4, 9]]],
+  ['Two zero rows: 0 = 1 and 0 = 0', [[1, 1, 1, 0], [2, 2, 2, 1], [3, 3, 3, 0]]]
 ]
 const tidy = v => Math.abs(v) < 1e-12 ? 0 : Number(v.toFixed(12))
 // Every state of forward elimination: swap only when a pivot is exactly zero, as the lesson's first example does.
@@ -1102,16 +1103,18 @@ export function eliminateTrace(preset) {
       states.push({ rows: m, op: 'Row ' + r + ' minus ' + number(k) + ' × row ' + col + ' clears the entry under the pivot ' + number(m[col][col]) + '.', changed: [r], pivot: [col, col] })
     }
   }
-  const last = m[n - 1], zeroRow = last.slice(0, n).every(v => v === 0)
+  // Every row of zero coefficients must be read: one 0 = c with c ≠ 0 rules out all solutions.
+  const zeroRows = m.map((row, i) => i).filter(i => m[i].slice(0, n).every(v => v === 0))
+  const clash = zeroRows.find(i => m[i][n] !== 0)
   let verdict, x = null
-  if (zeroRow && last[n] !== 0) verdict = 'none'
-  else if (zeroRow) verdict = 'many'
+  if (clash !== undefined) verdict = 'none'
+  else if (zeroRows.length) verdict = 'many'
   else {
     verdict = 'unique'
     x = Array(n).fill(0)
     for (let i = n - 1; i >= 0; i--) x[i] = tidy((m[i][n] - m[i].slice(i + 1, n).reduce((t, v, j) => t + v * x[i + 1 + j], 0)) / m[i][i])
   }
-  return { states, verdict, x }
+  return { states, verdict, x, zeroRows, clash: clash ?? null }
 }
 function eliminateFigure(s) {
   const t = eliminateTrace(s.preset), k = Math.min(s.step, t.states.length - 1), state = t.states[k], done = k === t.states.length - 1
@@ -1128,18 +1131,19 @@ function eliminateFigure(s) {
   const rows = state.rows.map(r => '[' + r.map(number).join(', ') + ']').join(', ')
   let result = 'Step ' + k + ' of ' + (t.states.length - 1) + '. ' + state.op
   if (done) result += t.verdict === 'unique' ? ' The matrix is now upper triangular, so back substitution from the bottom row gives (x, y, z) = ' + pair(t.x) + '.'
-    : t.verdict === 'none' ? ' The bottom row now says 0x + 0y + 0z = ' + number(state.rows[2][3]) + ', which no numbers satisfy: the system has no solution.'
-    : ' The bottom row is all zeros, 0 = 0: one equation repeated the others, so a free variable remains and there are infinitely many solutions.'
+    : t.verdict === 'none' ? ' Row ' + t.clash + ' now says 0x + 0y + 0z = ' + number(state.rows[t.clash][3]) + ', which no numbers satisfy: the system has no solution' + (t.zeroRows.length > 1 ? ', even though another zero row says 0 = 0.' : '.')
+    : ' Every row of zero coefficients reads 0 = 0: those equations repeated the others, so a free variable remains and there are infinitely many solutions.'
   else result += ' Move the slider on to see the next row operation.'
   return { plot: svg(300, 176, eliminatePresets[s.preset][0] + ', step ' + k + ': rows ' + rows, body), result,
     detail: '<p class="small">Rows after this step: ' + rows + '.</p>' }
 }
-mathFigures.eliminate = { title: 'Clear the entries below each pivot', prompt: 'Before each step, predict the multiplier: the entry to clear divided by the pivot. Then choose the last two systems and predict what the bottom row will say before you reach it.',
+mathFigures.eliminate = { title: 'Clear the entries below each pivot', prompt: 'Before each step, predict the multiplier: the entry to clear divided by the pivot. Then choose the singular systems and predict what each row of zeros will say, and what that means, before you reach the end.',
   presets: [
     { label: 'Lesson example (unique)', values: { preset: 0, step: 3 } },
     { label: 'Zero pivot forces a swap', values: { preset: 1, step: 1 } },
     { label: 'Contradiction 0 = 1', values: { preset: 2, step: 3 } },
-    { label: 'Repeated row 0 = 0', values: { preset: 3, step: 3 } }
+    { label: 'Repeated row 0 = 0', values: { preset: 3, step: 3 } },
+    { label: '0 = 0 beside 0 = 1', values: { preset: 4, step: 3 } }
   ],
   controls: [choice('preset', 'System', eliminatePresets.map(([name]) => name)), slider('step', 'Row operations done', 0, 3, 0)],
   draw: eliminateFigure, key: 'Each row is one equation, with the right-hand side after the vertical line. The outlined cell is the current pivot. The shaded row is the one the last operation changed.',

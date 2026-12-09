@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { physicsCheckTags, physicsDiagnostics, physicsMisconceptions } from '../public/misconceptions-physics.mjs'
 import { physicsBook, physicsTrack } from '../public/physics-course.mjs'
-import { DIAGNOSTIC_KEY, createPhysicsDiagnostics, diagnosticFeedback, diagnosticStage } from '../public/physics-diagnostic-ui.mjs'
+import { DIAGNOSTIC_KEY, createPhysicsDiagnostics, diagnosticFeedback, diagnosticStage, firstPre } from '../public/physics-diagnostic-ui.mjs'
 
 const parts = new Set(physicsBook.chapters.flatMap(chapter => chapter.parts.map(part => part.id)))
 const order = physicsBook.chapters.flatMap(chapter => chapter.parts.map(part => part.id))
@@ -40,8 +40,9 @@ test('every distractor names a catalogued misconception and every key is untagge
     for (const stage of ['pre', 'post'])
       assert.ok(Object.values(item[stage].misconceptions).includes(item.misconception), item.id + ' ' + stage + ' probes its own misconception')
   }
+  const checks = [...physicsTrack.course.quizzes.flatMap(form => form.items), ...physicsTrack.course.chapters.flatMap(chapter => chapter.blocks.map(block => block.checkpoint))]
   for (const [id, tags] of Object.entries(physicsCheckTags)) {
-    const quiz = physicsTrack.course.quizzes.flatMap(form => form.items).find(entry => entry.id === id)
+    const quiz = checks.find(entry => entry.id === id)
     assert.ok(quiz, id)
     assert.deepEqual(quiz.misconceptions, tags)
     for (const [index, tag] of Object.entries(tags)) {
@@ -52,7 +53,8 @@ test('every distractor names a catalogued misconception and every key is untagge
 })
 
 test('the catalog follows the shared tutor shape and every repair lesson precedes or matches its chapter', () => {
-  const used = new Set(items.flatMap(item => [...Object.values(item.pre.misconceptions), ...Object.values(item.post.misconceptions)]))
+  const used = new Set([...items.flatMap(item => [...Object.values(item.pre.misconceptions), ...Object.values(item.post.misconceptions)]),
+    ...Object.values(physicsCheckTags).flatMap(Object.values), ...physicsTrack.bank.flatMap(task => Object.values(task.misconceptions ?? {}))])
   for (const [id, entry] of Object.entries(physicsMisconceptions)) {
     assert.match(id, /^phys\.[a-z0-9]+(-[a-z0-9]+)*$/)
     for (const field of ['belief', 'appeal', 'breaker', 'model']) assert.ok(entry[field]?.length > 20, id + ' ' + field)
@@ -62,7 +64,7 @@ test('the catalog follows the shared tutor shape and every repair lesson precede
       assert.ok(order.indexOf(prereq) < order.indexOf(entry.confront), id + ' prereq comes before the repair')
     }
     assert.ok(entry.sources.length && entry.sources.every(source => /^[a-z0-9.-]+$/.test(source)))
-    assert.ok(used.has(id), id + ' is probed by at least one diagnostic option')
+    assert.ok(used.has(id), id + ' is probed by at least one tagged option or answer')
   }
 })
 
@@ -97,4 +99,19 @@ test('answers persist under one key and a retry keeps the earlier attempt', () =
   store.set(DIAGNOSTIC_KEY, '{broken')
   assert.deepEqual(ui.exportData(), {})
   assert.match(ui.markup(chapter, 'post'), /nothing to compare/)
+})
+
+test('a retried opening check never replaces the baseline the post-check compares with', () => {
+  const item = Object.values(physicsDiagnostics)[0][0]
+  const wrong = item.pre.correct === 0 ? 1 : 0
+  const record = {
+    history: [{ stage: 'pre', choice: wrong, sure: 'sure', at: 't0' }],
+    pre: { choice: item.pre.correct, sure: 'sure', at: 't2' },
+    post: { choice: item.post.correct, sure: 'sure', at: 't1' }
+  }
+  const before = firstPre(record)
+  assert.equal(before.choice, wrong)
+  const result = diagnosticFeedback(item, 'post', record.post, { right: before.choice === item.pre.correct })
+  assert.match(result.change, /missed this before the chapter and got it now/)
+  assert.equal(firstPre({ pre: record.pre }).choice, item.pre.correct)
 })

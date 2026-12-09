@@ -3,12 +3,11 @@ import assert from 'node:assert/strict'
 import { tracks } from '../public/tracks.mjs'
 import { resources } from '../../../library/catalog.mjs'
 import { RULE, indexItems, diagnose, posterior, routeFor, explainMisses, normaliseResponse } from '../public/diagnose.mjs'
-import { buildIndex, buildRegistry, learnItems, registrySets, tagSets } from '../public/misconceptions.mjs'
+import { buildIndex, buildRegistry, diagnosticItems, registrySets, tagSets, probeSets } from '../public/misconceptions.mjs'
 
 const index = buildIndex(tracks)
 const registry = buildRegistry(index)
-const allItems = new Map(Object.values(tracks).flatMap(track => track.course ? learnItems(track.course) : [])
-  .map(item => [item.id + '@' + item.version, item]))
+const allItems = new Map(diagnosticItems(tracks).map(item => [item.id + '@' + item.version, item]))
 const blockIds = new Set(Object.values(tracks).flatMap(track => track.course?.chapters ?? [])
   .flatMap(chapter => chapter.blocks.map(block => block.id)))
 const catalogIds = new Set(resources.map(resource => resource.id))
@@ -23,8 +22,9 @@ test('every registry entry is complete and cites catalog sources', () => {
     assert.match(id, /^(py|c|cpp|math|phys)\.[a-z0-9]+(-[a-z0-9]+)*$/, `${course}: bad id ${id}`)
     assert.ok(entry.belief?.length > 30, `${id}: belief missing or too short`)
     assert.ok(entry.model?.length > 30, `${id}: model missing or too short`)
-    assert.ok(['research', 'reference'].includes(entry.basis), `${id}: basis must be research or reference`)
-    assert.ok(['belief', 'gap'].includes(entry.kind), `${id}: kind must be belief or gap`)
+    // Physics owns its entry shape (tests/physics-diagnostics.test.mjs) and has no basis; buildRegistry defaults kind to belief.
+    if (course !== 'physics') assert.ok(['research', 'reference'].includes(entry.basis), `${id}: basis must be research or reference`)
+    if (course !== 'physics' || entry.kind) assert.ok(['belief', 'gap'].includes(entry.kind), `${id}: kind must be belief or gap`)
     assert.ok(entry.sources?.length, `${id}: no sources`)
     for (const source of entry.sources) assert.ok(catalogIds.has(source), `${id}: source ${source} is not in library/catalog.mjs`)
     assert.ok(blockIds.has(entry.confront), `${id}: confront block ${entry.confront} does not exist`)
@@ -47,6 +47,26 @@ test('every tag names a live item, a wrong answer and a registry entry', () => {
         assert.ok(!item.accepted.includes(normal), `${key}: tags an accepted answer`)
       }
     }
+  }
+})
+
+test('every probe is a well-formed choice item that tags one wrong option of a ready belief', () => {
+  const keys = new Set()
+  for (const [course, probes] of Object.entries(probeSets)) for (const item of probes) {
+    const key = item.id + '@' + item.version
+    assert.ok(!keys.has(key), `${course}: duplicate probe ${key}`)
+    keys.add(key)
+    assert.equal(item.kind, 'choice', key)
+    assert.ok(blockIds.has(item.objective), `${key}: objective ${item.objective} is not a lesson block`)
+    assert.ok(item.options.length >= 3 && item.correct < item.options.length, `${key}: options`)
+    assert.ok(item.explanation?.length > 30, `${key}: explanation`)
+    const tags = Object.entries(item.misconceptions)
+    assert.equal(tags.length, 1, `${key}: tag exactly one option`)
+    const [option, id] = tags[0]
+    assert.notEqual(Number(option), item.correct, `${key}: tags the correct option`)
+    assert.ok(registry[id] && !registry[id].draft, `${key}: ${id} is not a ready belief`)
+    for (const index of Object.keys(item.mistakes)) assert.notEqual(Number(index), item.correct, `${key}: feedback on the correct option`)
+    assert.ok([...allItems.values()].filter(other => other.id === item.id).length === 1, `${key}: id clashes with a course item`)
   }
 })
 

@@ -6,10 +6,16 @@
 //   - in the registry's tag table, keyed by item id@version (no course file edit)
 //   - on the item itself: `misconceptions: { [optionIndex or answer]: id }`
 import { indexItems, chancesByMisconception, posterior, RULE } from './diagnose.mjs'
-import { pythonMisconceptions, pythonTags } from './misconceptions-python.mjs'
+import { pythonMisconceptions, pythonTags, pythonProbes } from './misconceptions-python.mjs'
+import { physicsMisconceptions } from './misconceptions-physics.mjs'
+import { physicsDiagnosticItems } from './diagnostic-items.mjs'
 
-export const registrySets = { python: pythonMisconceptions }
+// Physics tags are not in a table here: its quiz items carry `misconceptions` already
+// (physics-course.mjs merges physicsCheckTags in), and its chapter diagnostics are built as items
+// by diagnostic-items.mjs, each with its own `misconceptions` map.
+export const registrySets = { python: pythonMisconceptions, physics: physicsMisconceptions }
 export const tagSets = { python: pythonTags }
+export const probeSets = { python: pythonProbes }
 
 // An entry needs this many tagged items, across this many lesson blocks, and
 // enough of them that picking its distractor every time reaches the naming
@@ -26,8 +32,14 @@ export function learnItems(course) {
   return items.filter(item => ['choice', 'short'].includes(item.kind))
 }
 
+// Every Learn item the diagnosis can read: checkpoints and quizzes, Physics chapter diagnostics, and probes.
+export function diagnosticItems(tracks) {
+  return [...Object.values(tracks).flatMap(track => track.course ? learnItems(track.course) : []),
+    ...physicsDiagnosticItems(tracks.physics?.course), ...Object.values(probeSets).flat()]
+}
+
 export function buildIndex(tracks) {
-  const items = Object.values(tracks).flatMap(track => track.course ? learnItems(track.course) : [])
+  const items = diagnosticItems(tracks)
   return indexItems(items, Object.assign({}, ...Object.values(tagSets)))
 }
 
@@ -39,7 +51,7 @@ export function buildRegistry(index) {
     const items = offered.get(id) ?? []
     const objectives = new Set(items.map(item => item.objective))
     const ceiling = posterior(items.map(item => ({ hit: true, offered: [...item.tags.values()].filter(tag => tag === id).length })))
-    registry[id] = { ...entry, id, items: items.length, objectives: objectives.size, ceiling,
+    registry[id] = { kind: 'belief', ...entry, id, items: items.length, objectives: objectives.size, ceiling,
       draft: items.length < READY.items || objectives.size < READY.objectives || ceiling < RULE.name }
   }
   return registry

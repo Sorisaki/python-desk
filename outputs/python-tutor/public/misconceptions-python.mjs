@@ -125,3 +125,56 @@ export const pythonTags = {
   'q-debug-first@1': { 2: 'py.errors-by-salience' },
   'u2-debug-type@1': { 1: 'py.errors-by-salience' }
 }
+
+// Probes: short choice items, one context away from where the belief was
+// first seen. The tutor offers one after a first tagged answer, and inside a
+// named diagnosis as "predict before you look". Answers are saved as ordinary
+// Learn checkpoint records, so they reach the shared evidence stream without a
+// new storage key. Only the option the belief predicts is tagged.
+const probe = (id, objective, misconception, prompt, snippet, options, correct, tagged, explanation, mistakes) => ({
+  id, version: 1, kind: 'choice', probe: true, objective, prompt, snippet, options, correct, explanation, mistakes,
+  misconceptions: { [tagged]: misconception }
+})
+
+export const pythonProbes = [
+  probe('probe-range-sum', 'loops-total', 'py.range-includes-stop', 'Predict the number printed.',
+    'total = 0\nfor k in range(1, 4):\n    total += k\nprint(total)', ['6', '10', '3'], 0, 1,
+    '`range(1, 4)` gives 1, 2 and 3. Their sum is 6.',
+    { 1: 'Ten would need k to reach 4, but a range stops before its stop value.', 2: 'The loop adds every value of k, not only the last one.' }),
+  probe('probe-range-count', 'lists-index', 'py.range-includes-stop', 'How many items does `list(range(2, 8, 2))` contain?',
+    null, ['3', '4', '6'], 0, 1,
+    'The range starts at 2 and steps by 2: 2, 4, 6. The next step would be 8, which is the stop value, so it is left out.',
+    { 1: 'Four items would include 8, the stop value. A range never produces its stop.', 2: 'Six counts the gap from 2 to 8, but the step of 2 skips every other number.' }),
+  probe('probe-links-price', 'expressions-values', 'py.assignment-links-names', 'Predict what is printed.',
+    'price = 5\ncost = price\nprice = 8\nprint(cost)', ['5', '8', '13'], 0, 1,
+    '`cost = price` binds cost to the value 5. Rebinding price to 8 later does not touch cost.',
+    { 1: 'cost was bound to 5 at the moment of assignment. Changing price afterwards does not reach back.', 2: 'Only one name is printed, so nothing is added.' }),
+  probe('probe-links-limit', 'loops-total', 'py.assignment-links-names', 'Predict what is printed.',
+    'start = 10\nlimit = start\nfor n in range(3):\n    start = start + 1\nprint(limit)', ['10', '13', '11'], 0, 1,
+    'limit keeps the 10 it was given. The loop rebinds start three times and never touches limit.',
+    { 1: 'Thirteen is the final value of start. limit was bound before the loop and stays at 10.', 2: 'The loop runs three times, but neither one nor three updates reaches limit.' }),
+  probe('probe-copy-append', 'lists-build', 'py.assignment-copies-object', 'Predict what is printed.',
+    'a = [1, 2]\nb = a\nb.append(3)\nprint(len(a))', ['2', '3', 'An error'], 1, 0,
+    '`b = a` gives the same list a second name. Appending through b changes that one list, so a has three items.',
+    { 0: 'Two would mean b was a separate copy. Assignment never copies: a and b name the same list.', 2: 'Appending to a list through any of its names is allowed.' }),
+  probe('probe-copy-argument', 'functions-inputs', 'py.assignment-copies-object', 'Predict what is printed.',
+    'def add_tag(tags):\n    tags.append("new")\n\nmine = ["old"]\nadd_tag(mine)\nprint(len(mine))', ['1', '2', 'An error'], 1, 0,
+    'Calling add_tag(mine) binds the parameter tags to the same list as mine, just as an assignment would. The append changes that list.',
+    { 0: 'One would mean the function got a copy. A parameter is another name for the same object.', 2: 'The function changes the list in place and returns None, which the program never uses.' }),
+  probe('probe-iter-next', 'py-stream-resume', 'py.iterator-restarts', 'Predict what is printed.',
+    'g = (n * n for n in [1, 2, 3])\nfirst = next(g)\nprint(list(g))', ['[4, 9]', '[1, 4, 9]', '[]'], 0, 1,
+    '`next(g)` takes the first square, 1. `list(g)` continues from there and collects 4 and 9.',
+    { 1: 'The 1 was already taken by next(g). A generator does not start again for list().', 2: 'Only one item was read, so two remain.' }),
+  probe('probe-iter-break', 'py-stream-file-boundary', 'py.iterator-restarts', 'Predict the number printed.',
+    'rows = iter(["a", "b", "c"])\nfor row in rows:\n    break\nprint(len(list(rows)))', ['2', '3', '0'], 0, 1,
+    'The loop reads "a" and breaks. The iterator keeps its place, so list(rows) collects "b" and "c".',
+    { 1: 'Three would mean the iterator started over. "a" was consumed by the loop before it broke.', 2: 'break stops the loop, not the iterator. Two items are still waiting.' }),
+  probe('probe-print-none', 'functions-inputs', 'py.print-is-return', 'What does the last line print?',
+    'def area(w, h):\n    print(w * h)\n\nresult = area(3, 4)\nprint(result)', ['12', 'None', 'Nothing at all'], 1, 0,
+    'area prints 12 itself, but it has no return, so it returns None. result is None, and the last line prints None.',
+    { 0: '12 is shown by the print inside area. The caller receives only what area returns, and it returns None.', 2: 'print always shows something. Here it shows None.' }),
+  probe('probe-print-assert', 'py-test-rule', 'py.print-is-return', 'What happens when this runs?',
+    'def tax(x):\n    print(x // 10)\n\nassert tax(50) == 5', ['The assertion passes', 'The assertion fails', 'Python refuses to print inside a function'], 1, 0,
+    'tax prints 5 but returns None, and None == 5 is false, so the assertion fails. A test sees only the returned value.',
+    { 0: 'The 5 appears on screen, but assert compares the returned value, which is None.', 2: 'A function may print. The problem is that it returns nothing.' })
+]
