@@ -1440,12 +1440,17 @@ function powerBitsFigure(s) {
 }
 
 export function cycleOf(a, m) {
+  // Distinct powers in order of appearance: stop at 1 for a unit, or at the first repeated residue otherwise.
   const powers = []
   let x = 1 % m
-  for (let k = 1; k <= m; k++) { x = x * a % m; powers.push(x) }
+  for (let k = 1; k <= m; k++) {
+    x = x * a % m
+    if (powers.includes(x)) break
+    powers.push(x)
+    if (x === 1) break
+  }
   const unit = gcdOf(a, m) === 1
-  const order = unit ? powers.indexOf(1) + 1 : null
-  return { unit, order, powers: unit ? powers.slice(0, order) : powers }
+  return { unit, order: unit ? powers.length : null, powers }
 }
 function powerCyclesFigure(s) {
   const { m, a } = s, t = cycleOf(a, m), cx = 170, cy = 150, r = 105
@@ -1463,7 +1468,7 @@ function powerCyclesFigure(s) {
     plot: svg(340, 300, 'Residues mod ' + m + ' on a wheel, with the powers of ' + a + ' numbered in order', body),
     result: t.unit
       ? a + ' has order ' + t.order + ' mod ' + m + ': its powers ' + t.powers.join(', ') + ' repeat. There are φ(' + m + ') = ' + phi + ' units, and the order divides that number.'
-      : a + ' shares a factor with ' + m + ', so none of its powers is 1 mod ' + m + '. Its powers visit ' + t.powers.length + ' residues, then repeat.',
+      : a + ' shares a factor with ' + m + ', so none of its powers is 1 mod ' + m + '. Its powers visit ' + t.powers.length + ' residues (' + t.powers.join(', ') + ') and then repeat.',
     detail: '<p class="small">The order of a is the least k with a^k ≡ 1 (mod m). Euler’s theorem says a^φ(m) ≡ 1 for units, so the order always divides φ(m).</p>'
   }
 }

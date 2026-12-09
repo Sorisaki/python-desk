@@ -546,6 +546,8 @@ test('the Part D figures agree with independent models and sit on their lessons'
     }
   }
   assert.equal(modPow(3, 4, 10), 1)
+  // A non-unit stops at its first repeated residue: 2, then 0 forever (Codex P1 on PR 105).
+  assert.deepEqual(cycleOf(2, 4).powers, [2, 0])
   assert.equal(millerRabinPasses(97, 2), true)
   for (const [id, block, partId] of [['powerBits', 'nt-fast-power', 'square-and-multiply'], ['powerCycles', 'nt-fermat-euler', 'power-cycles'], ['baseGrid', 'nt-primality', 'miller-rabin']]) {
     assert.deepEqual(mathFigures[id].places, { lesson: [block], parts: [partId] })
