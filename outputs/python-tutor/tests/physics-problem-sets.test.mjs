@@ -4,6 +4,10 @@ import { gradeAnswer } from '../public/bank.mjs'
 import { physicsMisconceptions } from '../public/misconceptions-physics.mjs'
 import { physicsBook, physicsTrack } from '../public/physics-course.mjs'
 import { mechanicsCode, mechanicsProblems, rungs } from '../public/physics-problems-mechanics.mjs'
+import { wavesCode, wavesProblems } from '../public/physics-problems-waves.mjs'
+
+const problems = [...mechanicsProblems, ...wavesProblems]
+const code = [...mechanicsCode, ...wavesCode]
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
 
@@ -42,12 +46,28 @@ const fixtures = [
   ['forearm-lever', [30 * 35 / 5, 30 * 35 / 5 - 30], [30, 0]],
   ['steering-couple', [0, 2 * 20 * 0.2, 40, 40 * 0.2], [40, 8, 40, 8]],
   ['tip-or-slide', [500 * 0.3 / 1.5, 500 * 0.3 / 0.75, 0.3 * 500 < 500 * 0.3 / 0.75 ? 1 : 0], [100, 100, 0]],
-  ['torque-components', [2 * 4 - 1 * 3, 2 * -4 - 1 * -3, 2 * 2 - 1 * 4], [5, 5, 10]]
+  ['torque-components', [2 * 4 - 1 * 3, 2 * -4 - 1 * -3, 2 * 2 - 1 * 4], [5, 5, 10]],
+  ['count-cycles', [10 / 50 * 1000, 50 / 10, 12 / 2], [200, 5, 12]],
+  ['period-ratios', [600 * sqrt(4), 600, 600 / sqrt(4)], [1200, 1200, 300]],
+  ['spring-extremes', [200 * 0.1, 200 * 0.1 / 2, 0.5 * 200 * 0.01, sqrt(2 * 1 / 2)], [20, 0, 1, 1]],
+  ['string-wavelength', [20 / 5, 20, 20 / 10], [4, 40, 4]],
+  ['tension-speed', [sqrt(100 / 0.01), sqrt(400 / 0.01), sqrt(100 / 0.01) / 50, sqrt(400 / 0.01) / 50], [100, 400, 2, 8]],
+  ['thunder-echo', [340 * 3, 340 * 2 / 2], [1020, 680]],
+  ['quake-delay', [10 / (1 / 4 - 1 / 6), 120 / 6, 120 / 4], [60, 10, 15]],
+  ['added-mass', [3 / ((1.0 / 0.5) ** 2 - 1), 4, 500], [1, 4, 1000]],
+  ['pulse-sum', [1 - 1, 2 - 1, 1 - 1], [1, 2, 1]],
+  ['guitar-modes', [240 / (2 * 0.6), 2 * 240 / 1.2, 3 - 1], [200, 400, 3]],
+  ['tune-string', [3 * 110, 110 * sqrt(4), 110 * 3 / 2], [330, 440, 165]],
+  ['fork-beats', [444 - 440, (440 + 444) / 2], [4, 440]],
+  ['siren-doppler', [990 * 340 / (340 - 34), 990 * 340 / (340 + 34), 990 * 340 / (340 - 34)], [1100, 900, 1200]],
+  ['speaker-paths', [(3.25 - 3.0) * 1000, 0, 1], [250, 1, 1]],
+  ['node-spacing', [2 * 30, 100 * 0.6], [30, 30]],
+  ['beat-tuning', [220 + 4, 222 - 220], [216, 2]]
 ]
 const task = id => physicsTrack.bank.find(entry => entry.id === 'physics-' + id)
 
-test('every Mechanics coached problem recomputes from its prompt and rejects a plausible mistake', () => {
-  assert.equal(fixtures.length, mechanicsProblems.length)
+test('every coached Physics problem recomputes from its prompt and rejects a plausible mistake', () => {
+  assert.equal(fixtures.length, problems.length)
   for (const [id, values, wrong] of fixtures) {
     const problem = task(id)
     assert.ok(problem, id)
@@ -60,22 +80,22 @@ test('every Mechanics coached problem recomputes from its prompt and rejects a p
   }
 })
 
-test('each Mechanics chapter has eight coached problems on a ladder and one Python problem', () => {
-  const chapters = physicsBook.chapters.slice(0, 4)
+test('each Mechanics and Waves chapter has eight coached problems on a ladder and one Python problem', () => {
+  const chapters = physicsBook.chapters.slice(0, 6)
   for (const chapter of chapters) {
-    const set = mechanicsProblems.filter(problem => problem.skill === chapter.id)
+    const set = problems.filter(problem => problem.skill === chapter.id)
     assert.equal(set.length, 8, chapter.id)
     assert.ok(new Set(set.map(problem => problem.rung)).size >= 3, chapter.id + ' spans at least three rungs')
     assert.ok(set.some(problem => problem.rung === 'challenge' || problem.rung === 'two'), chapter.id)
-    assert.equal(mechanicsCode.filter(problem => problem.skill === chapter.id).length, 1, chapter.id)
+    assert.equal(code.filter(problem => problem.skill === chapter.id).length, 1, chapter.id)
   }
   const parts = new Set(chapters.flatMap(chapter => chapter.parts.map(part => part.id)))
-  for (const problem of [...mechanicsProblems, ...mechanicsCode]) {
+  for (const problem of [...problems, ...code]) {
     assert.ok(parts.has(problem.objective), problem.id + ' objective')
     assert.equal(physicsTrack.course.objectiveFor(problem.objective)?.chapter.id, problem.skill, problem.id)
     assert.ok(rungs[problem.rung], problem.id + ' rung')
   }
-  for (const problem of mechanicsProblems) {
+  for (const problem of problems) {
     assert.deepEqual(problem.hints.map(hint => hint.split('.')[0]), ['Picture', 'Principle', 'Set up', 'Check'], problem.id)
     assert.ok(problem.explanation.length > 80, problem.id)
     for (const tag of Object.values(problem.misconceptions ?? {})) assert.ok(physicsMisconceptions[tag], tag)
@@ -90,9 +110,9 @@ const runPython = loadPyodide().then(python => {
   return (code, cases) => JSON.parse(execute(code, JSON.stringify(cases)))
 })
 
-test('the Mechanics Python problems pass with their solutions and fail with their starters', async () => {
+test('the Physics Python problems pass with their solutions and fail with their starters', async () => {
   const run = await runPython
-  for (const problem of mechanicsCode) {
+  for (const problem of code) {
     const solved = run(problem.solution, problem.tests)
     assert.ok(solved.results.every(result => result.ok), problem.id + ' solution: ' + JSON.stringify(solved.results.filter(r => !r.ok)))
     const starter = run(problem.starter, problem.tests)

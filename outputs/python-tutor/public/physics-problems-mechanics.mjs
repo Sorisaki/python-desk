@@ -17,7 +17,7 @@ import { codingTask } from './math-linear.mjs'
 
 export const rungs = { warmup: 'Warm-up', standard: 'Standard', two: 'Two principles', context: 'Real context', challenge: 'Challenge' }
 
-const coached = (id, skill, objective, rung, title, answer, { prompt, picture, principle, setup, check, explanation, mistake }) =>
+export const coached = (id, skill, objective, rung, title, answer, { prompt, picture, principle, setup, check, explanation, mistake }) =>
   numericProblem('physics-' + id, 'physics-' + skill, 'physics-' + objective, title, answer, {
     kind: 'transfer', rung, prompt, category: 'coached-' + skill,
     hints: ['Picture. ' + picture, 'Principle. ' + principle, 'Set up. ' + setup, 'Check. ' + check],

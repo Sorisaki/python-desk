@@ -12,6 +12,7 @@ import { magneticFieldsUnit, magneticTask } from './physics-magnetic-fields.mjs'
 import { inductionUnit, inductionTask, inductionLab, lightTask } from './physics-induction.mjs'
 import { physicsProblems } from './physics-problems.mjs'
 import { mechanicsCode, mechanicsProblems } from './physics-problems-mechanics.mjs'
+import { wavesCode, wavesProblems } from './physics-problems-waves.mjs'
 import { physicsCheckTags, physicsDiagnostics } from './misconceptions-physics.mjs'
 
 export const physicsTopics = [
@@ -37,7 +38,7 @@ export const physicsTrack = {
   language: 'Physics',
   bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, crestTask, waveArrivalLab, harmonicTask, waveOverlapLab,
     fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, kinematicsTask, elasticTask, balancePointTask, wavelengthTask, energyDropTask, ...physicsProblems,
-    ...mechanicsProblems, ...mechanicsCode],
+    ...mechanicsProblems, ...mechanicsCode, ...wavesProblems, ...wavesCode],
   skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({
     id, title, summary: intro, requires: requires ?? (i ? [physicsUnits[i - 1].id] : [])
   })),

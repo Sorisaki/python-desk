@@ -85,7 +85,7 @@ test('every lesson block and Practice entry resolves to exactly the unit the inv
       }
     }
   }
-  assert.equal(mapped + unmapped, 428) // 392 plus the 36 Mechanics coached and Python problems (Physics batch 2a)
+  assert.equal(mapped + unmapped, 446) // 392 plus 36 Mechanics and 18 Waves coached and Python problems (Physics batch 2)
   // Only the capstone prediction has no lesson block; practice-objectives.mjs links the older core tasks.
   assert.equal(unmapped, 1)
 })
