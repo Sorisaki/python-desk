@@ -2,6 +2,7 @@ import { projectsForUnit, projectURL } from './python-projects.mjs'
 import { createLearnStore } from './learn-model.mjs'
 import { contentKey, lessonLink, quizLink } from './course.mjs'
 import { studies, studyShelf } from './field-studies.mjs'
+import { capstoneShelf } from './capstones.mjs'
 import { applicationReadiness, mathPracticeURL, MATH_PREFIX, PYTHON_PREFIX, strands } from './math-model.mjs'
 import { createAtlas } from './roadmap-atlas.mjs'
 import { atlasGraph, atlasProgress, roadmapCourses } from './roadmap-graph.mjs'
@@ -227,7 +228,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
       '<div class="actions">' + link('#roadmap/map/' + id, 'Open the map', 'button') + link('#roadmap/index/' + id, 'Index', 'button') + '</div></div></section>'
     const shelf = studyShelf(studies.filter(study => study.lessons.some(lesson => units.some(unit => unit.members.includes(lesson[2])))), '', path)
     main.innerHTML = '<div class="journey" data-course="' + escape(id) + '">' + hero + constellations + route +
-      '<div class="journey-lower">' + logbook + bridgeCard + '</div>' + shelf + sky + '</div>'
+      '<div class="journey-lower">' + logbook + bridgeCard + '</div>' + shelf + capstoneShelf({ course: id, path, escape }) + sky + '</div>'
   }
   // A course's own constellation at #roadmap/sky/<course>[/<lesson>]. It only reads records.
   function courseSky(view, selectedId, courseView) {

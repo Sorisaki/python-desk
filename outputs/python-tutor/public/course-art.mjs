@@ -14,6 +14,7 @@ const diagrams = {
   states: '<circle cx="40" cy="50" r="16"/><circle cx="104" cy="50" r="16"/><circle cx="104" cy="50" r="11"/><path d="M14 50h10M55 42q17-14 34 0m-7-6 7 6-9 2M89 58q-17 14-34 0m7 6-7-6 9-2M30 35q10-20 20 0m-4-7 4 7-7-2"/>',
   circuit: '<path d="M24 50V26h32l4-7 7 14 7-14 7 14 5-7h33v47H75m-8 0H24V50m43 14v19m8-15v11"/>',
   squares: '<rect x="24" y="22" width="96" height="64" rx="2"/><path d="M88 22v64M88 54h32"/>',
+  checksum: '<rect x="14" y="30" width="84" height="20" rx="2"/><path d="M35 30v20M56 30v20M77 30v20"/><rect x="106" y="30" width="24" height="20" rx="2"/><path d="M14 70h84m-84 0 6-5m-6 5 6 5M118 50v20H98"/>',
   field: '<path d="M20 22q59 43 104 0M20 50h104M20 78q59-43 104 0m-14-62 14 6-7 13m-13 9 11 6-11 6"/>'
 }
 const units = {
@@ -23,7 +24,7 @@ const units = {
   'math-unit-linear':'vectors','math-unit-calculus':'motion','math-unit-discrete':'states','math-unit-number-theory':'squares','physics-motion-unit':'motion','physics-forces-unit':'force',
   'physics-conservation-unit':'motion','physics-equilibrium-unit':'balance','physics-wave-motion-unit':'wave',
   'physics-wave-interference-unit':'wave','physics-circuits-unit':'circuit','physics-electric-fields-unit':'field',
-  'physics-magnetic-fields-unit':'field','physics-induction-unit':'wave'
+  'physics-magnetic-fields-unit':'field','physics-induction-unit':'wave','capstone-crc32':'checksum'
 }
 export function courseArt(unitId) {
   const name = units[unitId] ?? 'flow'

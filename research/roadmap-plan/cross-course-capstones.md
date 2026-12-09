@@ -1,6 +1,6 @@
 # Cross-course capstones (plan)
 
-Status: proposal, revised 2026-12-09. No learner-visible change. Each capstone becomes its own build PR after Jordan picks it.
+Status: revised 2026-12-09. Capstone 1 (CRC-32) is built; see `public/capstones.mjs` and `public/capstone-crc.mjs`. Each other capstone becomes its own build PR.
 
 This revision replaces the first draft of the same day. The first draft listed four ideas in one line each. Three problems made it too thin to build from:
 
@@ -34,17 +34,23 @@ A capstone here is a project of four to six graded milestones that needs at leas
 
 **Why it matters.** Every ZIP, PNG and Ethernet frame carries a CRC-32. This capstone shows why a plain sum is a weak check and makes the learner write the same algorithm the standard library uses.
 
-**Milestones**
+**Milestones** (built 2026-12-09: five in Maths Practice, four in C Practice)
 
-1. *Python, sums.* Write a sum-mod-256 checksum and Adler-32 (two running sums modulo the prime 65521). Oracle: `zlib.adler32`, where `"Wikipedia"` gives `0x11E60398`. Break: find a two-byte swap that the plain sum misses (`b"ab"` and `b"ba"` give the same sum) and show that Adler-32 catches it.
-2. *Python, CRC by long division.* Compute CRC-32 bit by bit as long division in which subtraction is XOR. Oracle: `zlib.crc32`, where `b"123456789"` gives the standard check value `0xCBF43926`.
-3. *Python, table-driven.* Precompute a 256-entry table and process a byte at a time. Prove agreement on random inputs. Then test the linearity property: for equal-length inputs, the CRC of `a ⊕ b ⊕ c` equals the XOR of the three CRCs. This is why CRC is linear and why it is not a cryptographic hash.
-4. *C port.* Port both versions with `uint32_t` and `uint8_t` arrays. The driver feeds the same test vectors, and the output must match Python digit for digit. Break: use a signed `int` for the register and watch the right shift go wrong, or drop the final XOR.
-5. *Measure detection.* Flip random bits and bursts in many messages. Count how often each check misses an error. The result must agree with the guarantee that CRC-32 detects every burst of 32 bits or fewer. Compare the bit loop with the table by counted operations first, then by repeated timings summarised with median and spread.
+1. *Python, Adler-32* (`math-crc-adler32`). A plain sum cannot tell `b"ab"` from `b"ba"`, because both give 195. Adler-32 keeps two running sums modulo the prime 65521, and its second sum makes order matter. Oracle: zlib values, such as `0x11E60398` for `"Wikipedia"`.
+2. *Python, CRC by long division* (`math-crc-divide`). Divide bit strings using XOR in place of subtraction. Generator `11` turns out to be a parity bit.
+3. *Python, CRC-32 bit by bit* (`math-crc32`). Start at `0xFFFFFFFF`, shift right using the reflected generator `0xEDB88320`, and XOR at the end. Oracle: `zlib.crc32`, including the check value `0xCBF43926`.
+4. *Python, table-driven* (`math-crc-table`). Build a 256-entry table so that each byte takes 1 lookup instead of 8 steps. It must agree with the bit loop.
+5. *Python, measure detection* (`math-crc-detect`). Try every two-bit error in a short message. The sum misses dozens (26 of the 496 for `"Desk"`), while Adler-32 and CRC-32 miss none.
+6. *C, worked example* (`c-crc-shift-example`). An `int` register shifts sign bits in from the left; a `uint32_t` shifts in zeros.
+7. *C, bit by bit* (`c-crc32-bitwise`). The output must match Python and zlib digit for digit.
+8. *C, lookup table* (`c-crc32-table`). Fill the caller's array through a pointer.
+9. *C, framed records* (`c-crc-frames`). Check a log in which each line carries the CRC of its payload, and report damaged and malformed lines in one pass.
 
-**Prerequisites (all live):** `math-binary-representation`, `math-bitwise`, `math-modular`, `nt-residues`, `nt-primes`, `c-sizes`, `c-arrays`, `c-pointer-arithmetic`, `c-strings`, `math-measurement-spread`, `py-test-compose`.
+Change from the first version of this plan: timing comparisons were dropped. Wall-clock timing in the WASI C runner has not been checked, so the table's speed-up is shown by counting steps.
 
-**New idea taught inside the capstone:** division of bit strings with XOR in place of subtraction. One worked example on an 8-bit CRC comes before milestone 2.
+**Prerequisites (all live):** `math-binary-representation`, `math-bitwise`, `math-modular`, `nt-residues`, `math-combinations`, `c-sizes`, `c-pointer-arithmetic`, `c-pointer-params`, `c-strings`, `c-parse-record`, `c-stream-report`.
+
+**New idea taught inside the capstone:** division of bit strings with XOR in place of subtraction. The capstone page works one example by hand (1101 ÷ 1011 leaves 001) before milestone 2.
 
 **Checked (Python 3.14, 2026-12-09):** both oracle values above, the sum collision, Adler-32 catching it, and the linearity property on random 8-byte inputs. `zlib` is compiled into the bundled Pyodide (the `PyInit_zlib`, `crc32` and `adler32` symbols are in `runtime/pyodide.asm.wasm`).
 

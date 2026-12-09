@@ -6,6 +6,7 @@
 import { block, chapter, choice, exercise, practice, short, unit } from './studio-defs.mjs'
 import { cppCase as cCase } from './cpp-bank.mjs'
 import { makeCourse } from './course.mjs'
+import { crcCBank, crcCSkill } from './capstone-crc.mjs'
 
 export const cSkill = {
   id: 'c-values-arrays', title: 'Values, sizes and arrays',
@@ -1126,6 +1127,6 @@ export const cStringChapter = chapter(cStringSkill, [strings, stringCopy, parseR
 
 export const cUnit = unit('c-unit-foundations', 'C foundations', [cSkill.id, cPointerSkill.id, cStringSkill.id])
 export const cCourse = makeCourse([cChapter, cPointerChapter, cStringChapter], [cUnit])
-const cAllBank = [...cBank, ...cPointerBank, ...cStringBank]
+const cAllBank = [...cBank, ...cPointerBank, ...cStringBank, ...crcCBank]
 export const cSolutionNotes = Object.fromEntries(cAllBank.filter(item => item.explanation).map(item => [item.id, item.explanation]))
-export const cTrack = { language: 'C', notes: cSolutionNotes, bank: cAllBank, skills: [cSkill, cPointerSkill, cStringSkill], course: cCourse }
+export const cTrack = { language: 'C', notes: cSolutionNotes, bank: cAllBank, skills: [cSkill, cPointerSkill, cStringSkill, crcCSkill], course: cCourse }
