@@ -16,6 +16,13 @@ export const elasticTask = numericProblem('physics-elastic-head-on', id, 'physic
   explanation: 'Momentum gives 2v₁ + 4v₂ = 12, so v₁ = 6 − 2v₂. Energy gives v₁² + 2v₂² = 36. Substituting gives 6v₂² − 24v₂ = 0, so v₂ = 0 or v₂ = 4. The root v₂ = 0 is the case with no collision, so v₂ = 4 m/s and v₁ = −2 m/s. Check: 12 = 2(−2) + 4(4), and 36 = ½(2)(4) + ½(4)(16).'
 })
 
+export const energyDropTask = numericProblem('physics-drop-speed-energy', id, 'physics-impulse', 'Find the speed after a frictionless drop from energy conservation', [10, 100], {
+  prompt: 'A 2 kg block slides from rest down a frictionless ramp and drops 5 m vertically. Ignore air resistance and use g = 10 m/s². Enter [speed at the bottom in m/s, kinetic energy at the bottom in J] as whole numbers.',
+  category: 'conservation-conditions',
+  hints: ['Only the vertical drop sets the change in gravitational energy, so the ramp length does not matter.', 'Set the kinetic energy at the bottom equal to the potential energy lost, then solve ½mv² = mgh for v.'],
+  explanation: 'Only the vertical drop matters, so the block loses mgh = 2 × 10 × 5 = 100 J of gravitational energy. Energy conservation gives ½mv² = 100 J, so v² = 2 × 100 / 2 = 100 and v = 10 m/s. Check: ½(2)(10²) = 100 J.'
+})
+
 export const conservationUnit = {
   id, title: 'Work, energy, momentum, and impulse',
   intro: 'Choose a model based on the information you have and what you want to predict.',
