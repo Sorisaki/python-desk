@@ -10,7 +10,7 @@
 - Each block: a one-paragraph opener, a **Predict before reading on** prompt, worked reasoning, one three-option checkpoint, and one written transfer problem (`physics-problems.mjs`, 22 problems). Python labs are optional (`physics-routes.mjs`).
 - Figures exist for the main visual ideas (`physics-figures.mjs`, `physics-visuals.mjs`).
 - Gaps against the evidence:
-  1. **Misconceptions are tested only once per block.** Each checkpoint has one plausible-wrong option. There are no diagnostic sets that target one named misconception across several contexts, which is how the FCI and concept-image work measure it (`hestenes-1992-fci`, `tall-vinner-1981-concept-image`).
+  1. **Misconceptions are tested only once per block.** Each checkpoint has one plausible-wrong option. There are no diagnostic sets that target one named misconception across several contexts, which is how the FCI and concept-image work measure it (`hestenes-1992-fci`, `tall-vinner-1981-concept-image`). The FCI instrument's distractors encode the common Newtonian ideas (for example, the heavier ball falls faster, item 1).
   2. **Worked examples do not fade.** Every example is fully worked, and no practice step withholds steps. Fading is in the evidence base (`paas-2020-clt`) but not in the course.
   3. **Few representation switches.** Most figures show one representation. Translating between a graph, a diagram, and an equation is the known hard step (`ainsworth-2006-deft`, restricted, so read the abstract only until a copy is found).
   4. **No estimation or ranking tasks.** Redish's estimation and ranking items (`redish-2003-physics-suite`, read-only, acquisition pending) are missing.
@@ -22,7 +22,7 @@
 
 These are the design rules. Each one cites its source, and each batch below says which rule it applies.
 
-- **Diagnose before you teach.** Open a unit with a short diagnostic whose options are named misconceptions, then explain the one the learner chose. Source: `hake-1998-interactive-engagement` (interactive engagement roughly doubles normalized gain on concept inventories versus lecture alone), `hestenes-1992-fci`.
+- **Diagnose before you teach.** Open a unit with a short diagnostic whose options are named misconceptions, then explain the one the learner chose. Source: `hake-1998-interactive-engagement` (interactive engagement roughly doubles normalized gain on concept inventories versus lecture alone), and the FCI instrument itself (`hestenes-1992-fci`, whose item distractors name the misconceptions).
 - **Predict, observe, explain.** Keep the existing Predict prompt and add a visible observation step where the figure shows the answer. Source: `crouch-2004-demonstrations`. Already partly in place.
 - **Expert problem solving is explicit.** Every worked example shows the expert's sequence: describe the situation, pick the physics principle, execute with symbols, then check the units and limits. Source: `chi-1989-self-explanations` (restricted; self-explanation prompts to tie each step to a principle).
 - **Fade, then transfer.** Worked example, then a partly worked example with blanks, then an independent problem, then a transfer case in a new context. Source: `paas-2020-clt`, `gick-holyoak-1983-analogical-transfer`.
@@ -56,11 +56,12 @@ Order: B1 first (it is the cheapest, it tests the principle directly, and it cha
 ## 5. Decisions and asks for Jordan
 
 1. **Approve the plan and the order (B1 first).** Recommended.
-2. **Fetch the restricted sources** (standing rule: ask him to get the top ones we cannot access): `hestenes-1992-fci` (the FCI paper, for the misconception taxonomy), `chi-1989-self-explanations`, and `ainsworth-2006-deft`. Each is cited above and is currently abstract-only.
+2. **Restricted sources (received 2026-12-09, local only):** Jordan supplied `hestenes-1992-fci` (the FCI instrument), `chi-1989-self-explanations`, and `ainsworth-2006-deft` (the DeFT framework). Copies sit in the gitignored `library/restricted/`. The FCI file is the test itself, not a taxonomy paper, so B1 uses its item distractors.
 3. **B5 direction:** Python simulations in the browser (Pyodide, offline, slower to write) or a figure-only lab (faster, less honest about the model). The plan assumes Pyodide.
 
 ## 6. Verification for this PR
 
 - This PR changes only this file. No learner-facing change.
 - Check: `node outputs/python-tutor/tools/prerequisite-coverage.mjs` (no new gap introduced by this plan, since no lesson changed).
-- Not verified: the citations' claims against the local copies of the restricted sources; the Pyodide timing for B5.
+- Checked against the local restricted copies: DeFT's translation and graphical-constraining framing (Ainsworth 2006), the self-explanation focus (Chi 1989; the scanned text is only partly extractable), and the FCI item distractors.
+- Not verified: the Pyodide timing for B5; Chi 1989's principle-linking claim, which the extractable text does not show.
