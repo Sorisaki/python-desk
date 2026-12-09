@@ -298,7 +298,7 @@ export const physicsMisconceptions = {
     belief: 'A charge released in a field moves along the field lines.',
     appeal: 'The lines look like roads, and in a uniform field a charge released from rest does move along one.',
     breaker: 'A proton fired sideways into a uniform downward field curves like a thrown ball, crossing the lines. The field sets the acceleration, not the velocity.',
-    model: 'The field line gives the direction of the force, and so of the acceleration. The path also depends on the velocity the charge already has.',
+    model: 'The field line gives the direction of the force on a positive charge, and so of its acceleration; on a negative charge the force points the opposite way. Either way the path also depends on the velocity the charge already has.',
     confront: 'physics-electric-field', prereq: ['physics-acceleration'], sources: [image, teal, college]
   },
   'phys.field-only-on-lines': {

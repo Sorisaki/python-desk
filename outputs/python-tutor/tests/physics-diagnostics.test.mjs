@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { physicsCheckTags, physicsDiagnostics, physicsMisconceptions } from '../public/misconceptions-physics.mjs'
 import { physicsBook, physicsTrack } from '../public/physics-course.mjs'
-import { DIAGNOSTIC_KEY, createPhysicsDiagnostics, diagnosticFeedback, diagnosticStage } from '../public/physics-diagnostic-ui.mjs'
+import { DIAGNOSTIC_KEY, createPhysicsDiagnostics, diagnosticFeedback, diagnosticStage, firstPre } from '../public/physics-diagnostic-ui.mjs'
 
 const parts = new Set(physicsBook.chapters.flatMap(chapter => chapter.parts.map(part => part.id)))
 const order = physicsBook.chapters.flatMap(chapter => chapter.parts.map(part => part.id))
@@ -99,4 +99,19 @@ test('answers persist under one key and a retry keeps the earlier attempt', () =
   store.set(DIAGNOSTIC_KEY, '{broken')
   assert.deepEqual(ui.exportData(), {})
   assert.match(ui.markup(chapter, 'post'), /nothing to compare/)
+})
+
+test('a retried opening check never replaces the baseline the post-check compares with', () => {
+  const item = Object.values(physicsDiagnostics)[0][0]
+  const wrong = item.pre.correct === 0 ? 1 : 0
+  const record = {
+    history: [{ stage: 'pre', choice: wrong, sure: 'sure', at: 't0' }],
+    pre: { choice: item.pre.correct, sure: 'sure', at: 't2' },
+    post: { choice: item.post.correct, sure: 'sure', at: 't1' }
+  }
+  const before = firstPre(record)
+  assert.equal(before.choice, wrong)
+  const result = diagnosticFeedback(item, 'post', record.post, { right: before.choice === item.pre.correct })
+  assert.match(result.change, /missed this before the chapter and got it now/)
+  assert.equal(firstPre({ pre: record.pre }).choice, item.pre.correct)
 })

@@ -21,6 +21,10 @@ export const diagnosticStage = (chapter, block) => {
 const partIndex = Object.fromEntries(physicsBook.chapters.flatMap(chapter => chapter.parts.map(part => [part.id, [chapter.id, part.title]])))
 
 // What the learner sees after answering one item. Pure, so tests can check every branch.
+// The post-check compares with the learner's first answer before the chapter. A retry of the opening
+// check moves that first answer into `history`, so look there before the current `pre`.
+export const firstPre = record => record?.history?.find(entry => entry.stage === 'pre') ?? record?.pre
+
 export function diagnosticFeedback(item, stage, { choice, sure }, before) {
   const question = item[stage]
   const right = choice === question.correct
@@ -83,7 +87,7 @@ export function createPhysicsDiagnostics({ escape, storage, lessonURL }) {
     if (!items || !stage) return ''
     const saved = read()
     const done = items.every(item => saved[item.id]?.[stage])
-    const pre = items.filter(item => saved[item.id]?.pre)
+    const pre = items.filter(item => firstPre(saved[item.id]))
     const intro = stage === 'pre'
       ? 'Answer these three before reading. They are unscored. Each wrong option is an idea many careful people hold, so a wrong answer here tells you exactly what this chapter needs to change.'
       : 'These test the same three ideas as the check at the start of the chapter, in situations you have not seen. A belief that survives a change of setting is the one that has really changed.'
@@ -94,7 +98,7 @@ export function createPhysicsDiagnostics({ escape, storage, lessonURL }) {
       '<form data-diagnostic-form>' + items.map((item, n) => {
         const question = item[stage]
         const answer = saved[item.id]?.[stage]
-        const before = stage === 'post' && saved[item.id]?.pre
+        const before = stage === 'post' && firstPre(saved[item.id])
         const name = 'diag-' + item.id
         return '<fieldset class="diagnostic-item"' + (answer ? ' disabled' : '') + '><legend>' + (n + 1) + '. ' + escape(question.prompt) + '</legend>' +
           question.choices.map((text, i) => '<label><input type="radio" name="' + escape(name) + '" value="' + i + '"' +
