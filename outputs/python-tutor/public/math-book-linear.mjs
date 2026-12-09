@@ -136,6 +136,40 @@ export const fitPractice = { ...codingTask('math-book-linear-fit', 'math-linear'
   ['Collect the five sums n, Σx, Σy, Σx² and Σxy in one pass or several.', 'Solve the 2 × 2 system with the inverse: det = nΣx² − (Σx)², then c and m each take one cross-multiplied difference divided by det.'],
   'Dropping the factor n from nΣxy − ΣxΣy or nΣx² − (Σx)² gives a wrong slope as soon as there are three readings. The symmetric valley catches a line drawn through the two end readings instead of fitted to all of them.'), optional: true }
 
+export const eliminatePractice = { ...codingTask('math-book-linear-eliminate', 'math-linear', 'math-elimination', 'independent',
+  'Solve any square system by elimination',
+  'Implement solve(a, b). a is a list of n rows of n numbers and b is a list of n numbers, with n ≥ 1. Return the solution x of ax = b as a list, each entry rounded to nine decimal places. Use elimination with partial pivoting: before clearing column k, swap in the row (from k down) whose entry in column k has the largest absolute value. If that largest entry is below 10⁻¹² in absolute value, the matrix is singular: return None.',
+  'def solve(a, b):\n    pass',
+  [
+    'def solve(a, b):',
+    '    n = len(a)',
+    '    rows = [list(a[i]) + [b[i]] for i in range(n)]',
+    '    for k in range(n):',
+    '        best = max(range(k, n), key=lambda i: abs(rows[i][k]))',
+    '        if abs(rows[best][k]) < 1e-12:',
+    '            return None',
+    '        rows[k], rows[best] = rows[best], rows[k]',
+    '        for i in range(k + 1, n):',
+    '            factor = rows[i][k] / rows[k][k]',
+    '            rows[i] = [rows[i][j] - factor * rows[k][j] for j in range(n + 1)]',
+    '    x = [0] * n',
+    '    for i in reversed(range(n)):',
+    '        known = sum(rows[i][j] * x[j] for j in range(i + 1, n))',
+    '        x[i] = (rows[i][n] - known) / rows[i][i]',
+    '    return [round(v, 9) for v in x]',
+  ].join('\n'),
+  [
+    ['solve', [[[2, 1, 1], [4, 3, 3], [8, 7, 9]], [3, 7, 19]], [1, -1, 2], 'The lesson’s system', 'Multipliers 2, 4 and then 3 leave 2z = 4, so z = 2, y = −1 and x = 1.'],
+    ['solve', [[[0, 1], [1, 1]], [2, 3]], [1, 2], 'A zero in the first pivot', 'Without a swap the first step divides by 0. Swapping the rows gives x + y = 3 and y = 2.'],
+    ['solve', [[[1e-20, 1], [1, 1]], [1, 2]], [1, 1], 'A pivot of 10⁻²⁰', 'Without pivoting, rounding gives x = 0. With the larger pivot first, both unknowns come out as 1.'],
+    ['solve', [[[1, 2], [2, 4]], [3, 6]], null, 'Proportional rows', 'The second row is twice the first, so after one step the largest candidate pivot is 0.'],
+    ['solve', [[[1, 2, 3], [4, 5, 6], [7, 8, 9]], [1, 2, 3]], null, 'A singular 3 × 3', 'Row 2 − 2 × row 1 + row 0 is all zeros, so the third pivot is zero up to rounding.'],
+    ['solve', [[[4]], [8]], [2], 'One equation', '4x = 8. The loops still work when n = 1.'],
+    ['solve', [[[1, 2, 0, 1], [2, 5, 1, 0], [0, 1, 3, 2], [1, 0, 2, 4]], [3, 1, 1, 7]], [1, 0, -1, 2], 'Four unknowns', 'The same two passes solve any size. Check by multiplying a by your answer.'],
+  ],
+  ['Copy each row and append its b entry, so every row operation changes both sides.', 'For each column k: find the row with the largest |entry| from k down, swap it up, then subtract multiples of it from every row below. Finish with back substitution from the last row.'],
+  'Without the swap, the zero pivot crashes and the 10⁻²⁰ pivot gives x = 0. Testing for exactly 0 instead of a small tolerance misses the singular 3 × 3, where rounding leaves a pivot near 10⁻¹⁶.'), optional: true }
+
 const systems = {
   id: 'math-linear-systems', title: 'From vector combinations to linear systems', lesson: 'math-matrix-rows',
   intro: 'A matrix tells you what an input produces. A linear system turns the question around. Which input, if any, produces the output you want?',
@@ -422,6 +456,56 @@ const inverse = {
   practice: undoPractice.id,
 }
 
+const elimChapter = {
+  id: 'math-elimination', title: 'Solve n equations by elimination', lesson: 'math-elimination',
+  intro: 'Turn any square system into a triangle with one kind of step, solve it from the bottom, and keep the arithmetic honest on a computer by choosing good pivots.',
+  before: 'Read the chapter on linear systems for two equations, and the inverse chapter for when det = 0 blocks a solution.',
+  parts: [
+    {
+      id: 'row-operations', title: 'One move that never changes the solutions',
+      prose: [
+        'Elimination uses one move: replace row i by row i minus k times row j. Every solution of the old system satisfies the new row, because it is a difference of two true equations. The move is undone by adding k times row j back, so no solution is gained either. Swapping two rows is also safe, since it only changes the order the equations are listed in.',
+        'Clear column 0 below the first pivot, then column 1 below the second, and so on. The result is upper triangular: the last equation has one unknown, the one above it two, and so on up. Back substitution solves the last equation first and works upwards.',
+      ],
+      math: ['row i ← row i − (a_ik ÷ a_kk) × row k', '[[2, 1, 1 | 3], [4, 3, 3 | 7], [8, 7, 9 | 19]] → [[2, 1, 1 | 3], [0, 1, 1 | 1], [0, 0, 2 | 4]]'],
+      check: { prompt: 'Which step could change the set of solutions?', choices: ['Multiplying a row by 0', 'Swapping two rows', 'Subtracting 5 times row 0 from row 2'], correct: 0,
+        explain: 'Multiplying by 0 turns an equation into 0 = 0 and cannot be undone, so solutions that equation ruled out reappear. The other two steps can be reversed.' },
+      source: ila('Row reduction', 'row-reduction')
+    },
+    {
+      id: 'choose-the-pivot', title: 'Swap in the largest pivot',
+      prose: [
+        'The step divides by the pivot. If the pivot is 0, swap in a lower row with a nonzero entry in that column. Computers also need care when it is merely small. A pivot of 10⁻²⁰ makes a multiplier of 10²⁰, and the other entries of the row vanish in rounding next to it.',
+        'Partial pivoting swaps in the row with the largest entry in the pivot column, so every multiplier is between −1 and 1. If even the largest entry is zero, or zero up to rounding, the matrix is singular and there is no unique solution.',
+      ],
+      example: { code: ['rows = [[0, 1, 2], [1, 1, 3]]', 'best = max(range(2), key=lambda i: abs(rows[i][0]))', 'print("pivot row:", best)', 'rows[0], rows[best] = rows[best], rows[0]',
+        'factor = rows[1][0] / rows[0][0]', 'rows[1] = [rows[1][j] - factor * rows[0][j] for j in range(3)]', 'print(rows)',
+        'y = rows[1][2] / rows[1][1]', 'x = (rows[0][2] - rows[0][1] * y) / rows[0][0]', 'print(x, y)'].join('\n'),
+        observed: 'pivot row: 1\n[[1, 1, 3], [0.0, 1.0, 2.0]]\n1.0 2.0', label: 'Swap a zero pivot out of the way' },
+      questions: [
+        ['What would the code do without the swap?', 'factor = rows[1][0] / rows[0][0] would divide 1 by 0 and raise ZeroDivisionError. The system y = 2, x + y = 3 is perfectly solvable; only the order of the equations was bad.'],
+        ['A column has candidate pivots 0.001, −5 and 3. Which row does partial pivoting choose, and what is the largest multiplier?', 'The row with −5, because |−5| is largest. The multipliers are 0.001 ÷ −5 and 3 ÷ −5, both at most 1 in size.']
+      ],
+      source: ila('Row reduction', 'row-reduction')
+    },
+    {
+      id: 'count-the-work', title: 'Count the work as n grows',
+      prose: [
+        'Clearing column k touches the n − k − 1 rows below the pivot, and each needs one division and an update of the n − k entries to the right of the pivot column, including b. Adding these over every column gives about n³ ÷ 3 operations.',
+        'So doubling the number of unknowns multiplies the work by about 8. A 1000-unknown system needs about 3 × 10⁸ operations, which a laptop does in well under a second. Large circuit and structure models use the fact that most entries are zero to go much faster.',
+      ],
+      example: { code: ['def forward_ops(n):', '    ops = 0', '    for k in range(n):', '        for i in range(k + 1, n):', '            ops += 1', '            for j in range(k + 1, n + 1):', '                ops += 1', '    return ops', '',
+        'previous = None', 'for n in [10, 20, 40, 80]:', '    ops = forward_ops(n)', '    growth = round(ops / previous, 2) if previous else "-"', '    print(n, ops, round(ops / n ** 3, 3), growth)', '    previous = ops'].join('\n'),
+        observed: '10 375 0.375 -\n20 2850 0.356 7.6\n40 22100 0.345 7.75\n80 173800 0.339 7.86', label: 'Count the operations for four sizes' },
+      questions: [
+        ['Why does ops ÷ n³ settle towards 1/3 instead of staying at 0.375?', 'The exact count has smaller n² and n terms as well. They matter at n = 10 and fade as n grows, leaving the n³ ÷ 3 term.'],
+        ['Roughly how many operations does n = 160 need, from the table?', 'About 8 times 173800, so about 1.4 million. The exact count is n³ ÷ 3 plus smaller terms.']
+      ]
+    }
+  ],
+  practice: eliminatePractice.id,
+}
+
 const eigenChapter = {
   id: 'math-eigen-directions', title: 'Find the directions a matrix only stretches', lesson: 'math-eigen-directions',
   intro: 'Find the arrows a matrix sends along their own line, read the stretch factors from one quadratic, and see why repeating a rule lines every input up with its strongest direction.',
@@ -525,5 +609,5 @@ export const linearBook = {
   title: 'Linear Algebra',
   introduction: 'Follow vectors from motion and weighted measurements through matrix transformations, area and inverses to solving for unknown inputs, the directions a matrix keeps, and the best-fit line through data.',
   start: 'Start with signed arithmetic and simple equations. All questions can be explored on paper before using the optional Python examples.',
-  chapters: [vectors, matrix, composition, systems, determinant, inverse, eigenChapter, fitChapter]
+  chapters: [vectors, matrix, composition, systems, determinant, inverse, elimChapter, eigenChapter, fitChapter]
 }

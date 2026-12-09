@@ -346,6 +346,7 @@ export const mathNavigation = {
       ['Know how a matrix turns one input vector into an output. Here the output of the first rule becomes the input of the second.', 'python-matrix'],
       ['Know that the columns of a matrix are where the unit arrows land. This lesson reads area and orientation from those two columns.', 'python-matrix'],
       ['Be able to compute a determinant and a matrix–vector product. Here you reverse a rule and use it to solve a system.', 'python-matrix'],
+      ['Be able to solve a 2 × 2 system and say when det = 0 blocks it. Here the same idea solves any number of equations, one row operation at a time.', 'python-matrix'],
       ['Be able to set a determinant to zero and apply a matrix to a vector. Here you find the arrows a matrix only stretches and repeat the rule in a loop.', 'python-matrix'],
       ['Be able to take a dot product and solve a 2 × 2 system with an inverse. Here a few sums over the readings give the best-fit line.', 'python-matrix']
     ]
