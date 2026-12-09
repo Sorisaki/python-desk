@@ -537,11 +537,19 @@ const circular = {
     need += hide ? text(N.X(12.5), N.Y(5000), 'Hidden until you predict', { anchor: 'middle', cls: 'st-tick' }) :
       poly(speeds.map(s => [N.X(s), N.Y(curveLesson.m * s * s / curveLesson.r)]), 'st-line q-force') + dot(N.X(v), N.Y(model.need), 'st-fill q-force')
 
-    const equation = mml.math(
-      mml.row(mml.v('a', 'acceleration'), mml.o('='), mml.frac(mml.sup(mml.v('v', 'velocity'), mml.n(2)), mml.v('r')), mml.o('='), mml.frac(mml.sup(mml.n(v, 'velocity'), mml.n(2)), mml.n(curveLesson.r)), mml.o('='), mml.n(fmt(model.a, 2), 'acceleration'), mml.u('m/s²')),
-      mml.row(mml.v('F', 'force'), mml.o('='), mml.v('m'), mml.v('a', 'acceleration'), mml.o('='), mml.n(curveLesson.m), mml.o('×'), mml.n(fmt(model.a, 2)), mml.o('='), mml.n(hide ? '?' : fmt(model.need), 'force'), mml.u('N'), mml.o(model.holds ? '≤' : '>'), mml.n(fmt(model.grip)), mml.u('N grip')))
+    // Needed (to follow the road) and actual (what the grip delivers) differ only when the grip runs out.
+    const tag = words => model.holds ? [] : [mml.t(words)]
+    const rows = [
+      mml.row(...tag('needed: '), mml.v('a', 'acceleration'), mml.o('='), mml.frac(mml.sup(mml.v('v', 'velocity'), mml.n(2)), mml.v('r')), mml.o('='),
+        mml.frac(mml.sup(mml.n(v, 'velocity'), mml.n(2)), mml.n(curveLesson.r)), mml.o('='), mml.n(fmt(model.a, 2), 'acceleration'), mml.u('m/s²')),
+      mml.row(...tag('needed: '), mml.v('F', 'force'), mml.o('='), mml.v('m'), mml.v('a', 'acceleration'), mml.o('='), mml.n(hide ? '?' : fmt(model.need), 'force'), mml.u('N'),
+        mml.o(model.holds ? '≤' : '>'), mml.n(fmt(model.grip)), mml.u('N grip'))]
+    if (!model.holds) rows.push(
+      mml.row(mml.t('actual: '), mml.v('a', 'acceleration'), mml.o('='), mml.frac(mml.n(fmt(model.grip), 'force'), mml.n(curveLesson.m)), mml.o('='), mml.n(fmt(model.grip / curveLesson.m, 2), 'acceleration'), mml.u('m/s²')),
+      mml.row(mml.t('actual: '), mml.v('r'), mml.o('='), mml.frac(mml.sup(mml.v('v', 'velocity'), mml.n(2)), mml.v('a', 'acceleration')), mml.o('='), mml.n(fmt(model.path, 1)), mml.u('m')))
+    const equation = mml.math(...rows)
     const summary = `At ${fmt(v)} m/s on a ${curveLesson.r} m curve the car needs ${hide ? 'an inward force you are predicting' : fmt(model.need) + ' N of inward friction'}. ` +
-      (model.holds ? 'The tyres can supply it, so the car follows the road.' : `The tyres give at most ${fmt(model.grip)} N, so the car follows a ${fmt(model.path, 0)} m circle and runs wide.`)
+      (model.holds ? 'The tyres can supply it, so the car follows the road.' : `The tyres give at most ${fmt(model.grip)} N, so its actual acceleration is ${fmt(model.grip / curveLesson.m, 2)} m/s², not the ${fmt(model.a, 2)} m/s² the road needs: it follows a ${fmt(model.path, 0)} m circle and runs wide.`)
     return {
       panels: [
         { id: 'scene', label: 'From above', svg: svg(w, h, 'A car on a circular road seen from above. ' + summary, scene) },

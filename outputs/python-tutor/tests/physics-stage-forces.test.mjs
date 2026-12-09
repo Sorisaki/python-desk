@@ -110,3 +110,11 @@ test('explain-it-back finds the ideas a learner mentions, and every Forces stage
   }
   assert.match(openerMarkup('physics-forces'), /aria-label="Animation: a book on a box/)
 })
+
+test('curve stage at 20 m/s shows the needed and the actual acceleration separately', () => {
+  const def = physicsStages['physics-circular']
+  const view = def.view({ ...initialState(def), v: 20, t: 1, revealed: true, _step: 4 }, { w: 560 })
+  assert.match(view.equation, /needed: .*8<\/mn>.*actual: .*7<\/mn>.*57\.1/s)
+  assert.match(view.summary, /actual acceleration is 7 m\/s², not the 8 m\/s²/)
+  assert.doesNotMatch(def.view({ ...initialState(def), v: 10 }, { w: 560 }).equation, /actual/)
+})
