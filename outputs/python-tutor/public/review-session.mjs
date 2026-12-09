@@ -3,7 +3,6 @@
 // `<prefix>learn.reviews`. No other key is written, and Review answers are memory evidence only: they never
 // count as independent Practice evidence or as a quiz score.
 import { contentKey } from './course.mjs'
-import { DAY } from './fsrs.mjs'
 import { reviewState } from './review-model.mjs'
 
 export const REVIEW_KEY = 'learn.reviews'
@@ -33,60 +32,10 @@ export function createReviewLog(storage, prefix, { now = () => new Date(), uuid 
   return { key, entries, add }
 }
 
-// One course's records in the shared evidence shape ({ objective, at, ok, source, strength, id, order }).
-// Practice grades take their objective from the task; guided and retry grades are kept but marked, so the
-// scheduler can skip them. A checkpoint or quiz question answered again within a day of its counted answer
-// (a retry after seeing the feedback, or a quiz retaken at once) is marked 'retry' too: the answer was on
-// screen. Review answers always count, because a review is only offered when the schedule says it is due.
-export function courseEvidence({ bank = [], checkpoints = [], results = [], events = [], reviews = [] }) {
-  const objectives = new Map(bank.filter(task => task.objective).map(task => [task.id, task.objective]))
-  const asked = []
-  checkpoints.forEach((event, order) => {
-    if (event.action !== 'response' || typeof event.grade?.ok !== 'boolean' || event.grade.selfReview) return
-    asked.push({ key: event.item, id: event.id, objective: event.objective, at: event.at, ok: event.grade.ok, source: 'checkpoint', order })
-  })
-  results.forEach((result, order) => {
-    for (const item of result.items ?? []) {
-      if (typeof item.ok !== 'boolean') continue
-      asked.push({ key: contentKey(item), id: result.id + ':' + item.id, objective: item.objective, at: result.at, ok: item.ok, source: 'quiz', order })
-    }
-  })
-  reviews.forEach((entry, order) => {
-    if (typeof entry.ok !== 'boolean') return
-    asked.push({ key: entry.item, id: entry.id, objective: entry.objective, at: entry.at, ok: entry.ok, source: 'review', order })
-  })
-  const counted = new Map()
-  const out = asked.map(record => ({ record, time: Date.parse(record.at) }))
-    .sort((a, b) => a.time - b.time || a.record.order - b.record.order)
-    .map(({ record: { key, ...record }, time }) => {
-      const previous = counted.get(key)
-      // A review is only offered when the schedule asks for it, so it always counts.
-      if (record.source !== 'review' && previous !== undefined && time - previous < DAY) return { ...record, strength: 'retry' }
-      counted.set(key, time)
-      return { ...record, strength: record.source }
-    })
-  events.forEach((event, order) => {
-    if (event.type !== 'grade' || !objectives.has(event.exercise)) return
-    out.push({
-      id: event.id, objective: objectives.get(event.exercise), at: event.at, ok: event.outcome === 'pass', source: 'practice',
-      strength: event.evidence === 'independent' ? 'independent' : event.evidence, order: event.order ?? order
-    })
-  })
-  return out
-}
-
-// One course's evidence read straight from storage, for pages that are not the course's own app.
-export function storedEvidence(storage, prefix, bank = []) {
-  const read = suffix => {
-    try {
-      const value = JSON.parse(storage.getItem(prefix + suffix) ?? '[]')
-      return Array.isArray(value) ? value : []
-    } catch {
-      return []
-    }
-  }
-  return courseEvidence({ bank, checkpoints: read('learn.checkpoints'), results: read('learn.results'), events: read('events'), reviews: read(REVIEW_KEY) })
-}
+// The learner's evidence for one course comes from the shared stream (evidence.mjs: evidenceFor / loadEvidence),
+// which this module no longer reshapes itself. Review answers join it as source 'review' and always count,
+// because a review is only offered when the schedule asks for it. A checkpoint or quiz question answered again
+// within a day of its counted answer is marked 'retry' there, and the schedule skips retries and guided grades.
 
 // Every reviewable question for each lesson objective in a course: its checkpoint, then its quiz items.
 export function reviewPool(course) {

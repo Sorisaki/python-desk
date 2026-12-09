@@ -7,9 +7,11 @@
 //   id        stable id of the source record (Practice event id, checkpoint id, quiz result id + '/' + item id)
 //   order     position in the source log, so replay is deterministic when timestamps tie
 //   course    track id: python | cpp | c | math | physics
-//   source    practice | exam | checkpoint | quiz
+//   source    practice | exam | checkpoint | quiz | review
 //   activity  Practice task kind (independent, delayed, transfer, ...) or the Learn item kind (choice, short, code, explain)
-//   strength  independent | guided | retry | quiz | checkpoint
+//   strength  independent | guided | retry | quiz | checkpoint | review
+//             'retry' also marks a checkpoint or quiz answer given again within a day of its counted answer
+//             for the same item (the answer was on screen); 'first' is not changed by it.
 //   item      stable item key: exercise@version@variant for Practice, contentKey (id@version) for Learn items
 //   objective lesson block id the item practises
 //   skill     course skill id (the chapter id for Learn items)
@@ -21,6 +23,7 @@
 //   session   Practice session id (exam papers use 'exam:<paper id>')
 import { contentKey } from './course.mjs'
 import { keyOfEvent } from './model.mjs'
+import { DAY } from './fsrs.mjs'
 
 export const EXAM_SESSION = 'exam:'
 export const isExamSession = session => typeof session === 'string' && session.startsWith(EXAM_SESSION)
@@ -40,9 +43,12 @@ export function skillIndex(track) {
 
 export function practiceEvidence(events, { course, track } = {}) {
   const tasks = new Map((track?.bank ?? []).map(task => [keyOfEvent({ exercise: task.id, version: task.version, variant: task.variant }), task]))
+  // A grade of an older version of a task still practised the same lesson, so fall back to the task id.
+  const byId = new Map()
+  for (const task of track?.bank ?? []) if (task.objective && !byId.has(task.id)) byId.set(task.id, task)
   return events.filter(event => event.type === 'grade').map((event, index) => {
     const item = keyOfEvent(event)
-    const task = tasks.get(item)
+    const task = tasks.get(item) ?? byId.get(event.exercise)
     return {
       id: event.id, order: event.order ?? index + 1, course,
       source: isExamSession(event.session) ? 'exam' : 'practice',
@@ -90,27 +96,64 @@ export function quizEvidence(results, { course, track, skills = new Map() } = {}
   })
 }
 
-const sourceRank = { checkpoint: 0, quiz: 1, practice: 2, exam: 2 }
+// Review answers (public/review-session.mjs, key `<prefix>learn.reviews`): memory evidence only. Fields:
+// id, at, item, objective, kind, answer, ok.
+export function reviewEvidence(reviews, { course, skills = new Map() } = {}) {
+  return reviews.map((entry, index) => ({
+    id: entry.id, order: index + 1, course, source: 'review', activity: entry.kind ?? null,
+    strength: 'review', item: entry.item, objective: entry.objective ?? null,
+    skill: skills.get(entry.objective) ?? null, at: millis(entry.at),
+    ok: typeof entry.ok === 'boolean' ? entry.ok : null, first: false,
+    response: typeof entry.answer === 'string' ? normalised(entry.answer) : null,
+    category: null, session: null
+  }))
+}
+
+// A checkpoint or quiz question answered again within a day of its counted answer (a retry after seeing the
+// feedback, or a quiz retaken at once) was answered with the answer on screen, so it is 'retry', not recall.
+// A review is only offered when the schedule says it is due, so a review answer always counts. Self-reviewed
+// rows (ok null) never count and never start the window. Pure: returns new rows, oldest first in, same order out.
+export function markRetries(rows) {
+  const counted = new Map()
+  return rows.map(row => {
+    if (row.ok === null || !['checkpoint', 'quiz', 'review'].includes(row.source)) return row
+    const previous = counted.get(row.item)
+    if (row.source !== 'review' && previous !== undefined && row.at - previous < DAY) return { ...row, strength: 'retry' }
+    counted.set(row.item, row.at)
+    return row
+  })
+}
+
+const sourceRank = { checkpoint: 0, quiz: 1, practice: 2, exam: 2, review: 3 }
 export const byTime = (a, b) => a.at - b.at || sourceRank[a.source] - sourceRank[b.source] || a.order - b.order
 
 // The whole stream for one course, oldest first.
-export function evidenceFor({ course, track, events = [], checkpoints = [], quizResults = [] }) {
+export function evidenceFor({ course, track, events = [], checkpoints = [], quizResults = [], reviews = [] }) {
   const skills = skillIndex(track ?? {})
-  return [
+  return markRetries([
     ...practiceEvidence(events, { course, track }),
     ...checkpointEvidence(checkpoints, { course, skills }),
-    ...quizEvidence(quizResults, { course, track, skills })
-  ].filter(row => Number.isFinite(row.at)).sort(byTime)
+    ...quizEvidence(quizResults, { course, track, skills }),
+    ...reviewEvidence(reviews, { course, skills })
+  ].filter(row => Number.isFinite(row.at)).sort(byTime))
 }
 
 // Storage prefixes the app already uses, so a caller with localStorage can load any course.
 export const coursePrefix = course => course === 'python' ? 'python-desk.v1.' : 'python-desk.' + course + '.v1.'
 
-export function loadEvidence(storage, course, track) {
-  const read = key => JSON.parse(storage.getItem(key) ?? 'null') ?? []
-  const prefix = coursePrefix(course)
+// `prefix` overrides the course's own prefix for courses that share one store (the Maths strands).
+// A damaged or missing log reads as empty, so one bad key cannot hide the rest of the learner's evidence.
+export function loadEvidence(storage, course, track, prefix = coursePrefix(course)) {
+  const read = suffix => {
+    try {
+      const value = JSON.parse(storage.getItem(prefix + suffix) ?? 'null')
+      return Array.isArray(value) ? value : []
+    } catch {
+      return []
+    }
+  }
   return evidenceFor({
-    course, track, events: read(prefix + 'events'),
-    checkpoints: read(prefix + 'learn.checkpoints'), quizResults: read(prefix + 'learn.results')
+    course, track, events: read('events'), checkpoints: read('learn.checkpoints'),
+    quizResults: read('learn.results'), reviews: read('learn.reviews')
   })
 }

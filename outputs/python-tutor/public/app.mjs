@@ -127,13 +127,14 @@ const learn = createLearn({
   currentMathChapter: () => mathStrand?.skill
 })
 const reviewUI = createReviewUI({
-  main, escape, heading, status, storage: localStorage, prefix: PREFIX, course, bank, events: () => history(), locked, rerender,
+  main, escape, heading, status, storage: localStorage, prefix: PREFIX, course, track: tracks[subject], courseId: subject,
+  events: () => history(), locked, rerender,
   courseName: () => mathematics ? 'Maths' : physics ? 'Physics' : language
 })
 const examUI = createExamUI({
   main, heading, escape, status, runner, track: tracks[subject], course: subject, language, codeLanguage,
   locked, history, writeLog: events => write(LOG, events), epoch: () => read(EPOCH, ''),
-  learnStore: createLearnStore(localStorage, PREFIX),
+  learnStore: createLearnStore(localStorage, PREFIX), review: () => reviewUI.states(Date.now()),
   eligible: task => !isCapstone(task) && !isFollowup(task) && (!mathematics || mathUI.ready(task))
 })
 const textbook = subject === 'python' ? createTextbook({ main, heading, escape, runner, course, bank, capstone, practiceBusy: () => Boolean(running) }) : null
