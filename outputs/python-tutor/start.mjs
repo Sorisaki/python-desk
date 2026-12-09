@@ -75,6 +75,16 @@ async function appBuild() {
   return digest.digest('hex')
 }
 
+// The release tag recorded by tools/desk-update.mjs, only when running from an installed copy
+// (<install>/app/start.mjs beside <install>/manifest.json). A git checkout has none, so shows no version.
+async function installedVersion() {
+  if (path.basename(here) !== 'app') return null
+  try {
+    const { version } = JSON.parse(await readFile(path.join(here, '..', 'manifest.json'), 'utf8'))
+    return /^v\d+(\.\d+)*$/.test(version) ? version : null
+  } catch { return null }
+}
+
 function serve(files, role, connection) {
   return createServer(async (req, res) => {
     res.setHeader('X-Python-Desk', role)
@@ -102,6 +112,11 @@ function serve(files, role, connection) {
       res.setHeader('X-Python-Desk-Pid', String(process.pid))
       res.setHeader('Content-Type', type['.mjs'])
       res.end(req.method === 'GET' ? config : undefined)
+      return
+    }
+    if (role === 'app' && req.url === '/version.mjs') {
+      res.setHeader('Content-Type', type['.mjs'])
+      res.end(req.method === 'GET' ? 'export const APP_VERSION = ' + JSON.stringify(await installedVersion()) : undefined)
       return
     }
     const relative = files.get(req.url)

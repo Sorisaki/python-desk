@@ -1325,3 +1325,9 @@ document.addEventListener('focusin', event => {
 render()
 if (location.hash || route().section === 'textbook') focusRoute()
 
+
+// Subtle release tag in the rail footer; only an installed copy knows one.
+import('/version.mjs').then(({ APP_VERSION }) => {
+  const tag = document.getElementById('app-version')
+  if (tag && APP_VERSION) { tag.textContent = APP_VERSION; tag.hidden = false; tag.title = 'Python Desk ' + APP_VERSION }
+}).catch(() => {})
