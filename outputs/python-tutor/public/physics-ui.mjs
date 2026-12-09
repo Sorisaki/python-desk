@@ -10,6 +10,9 @@ import { createPhysicsVisuals } from './physics-visual-ui.mjs'
 import { physicsBookURL, physicsBridges, physicsSourceReturn } from './physics-routes.mjs'
 import { createPhysicsDiagnostics, diagnosticStage, misconceptionCard } from './physics-diagnostic-ui.mjs'
 import { rungs } from './physics-problems-mechanics.mjs'
+import { physicsStages } from './physics-stages.mjs'
+import { bindStage, stageMarkup } from './physics-stage.mjs'
+import { bindOpener, openerMarkup } from './physics-stage-opener.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
 const findChapter = id => physicsBook.chapters.find(chapter => chapter.id === id)
@@ -133,12 +136,30 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     const origin = [surface, id, part.id].join(':') + (context && physicsSourceReturn(context, id, part.id) ? '!' + context : '')
     const physicalSetup = visuals.concept(part) ?? ((part.diagram ? diagram(part.diagram) : '') + (part.schematic ? schematic(part.schematic) : ''))
     const refreshers = Object.entries(physicsBridges).filter(([, entry]) => entry.chapter === id && entry.part === part.id)
-    return physicalSetup + partFigures(part.id) + (part.experiment ? balanceModel(part.experiment) : '') +
+    const figures = partFigures(part.id)
+    const staged = surface === 'lesson' && physicsStages[part.id] && figures
+    return physicalSetup + (staged ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + figures + '</details>' : figures) + (part.experiment ? balanceModel(part.experiment) : '') +
       (part.investigation && !part.graph ? investigation(part) : '') +
       modelNote(part) + refresherList(refreshers, surface) + applications(part).map(task => '<p>' +
         link(practiceURL(task, origin),
           (task.kind === 'lab' ? 'Guided Python · ' : task.optional ? 'Fresh Python · ' : (task.id === 'physics-check-support-reactions' ? 'Apply both balance equations · ' : 'Transfer · ')) + task.title) +
         '</p>').join('')
+  }
+
+  // On a wide screen the stage sits beside the lesson; on a narrow one it moves into the lesson text, after
+  // the opening, so the reading order stays: question, idea, then the stage that explores it.
+  const wide = globalThis.matchMedia?.('(min-width: 72rem)')
+  function placeStage(element) {
+    const slot = main.querySelector('[data-stage-slot]')
+    const layout = main.querySelector('.physics-bench')
+    if (!slot || !layout) return
+    const move = () => {
+      if (!element.isConnected && !slot.isConnected) return wide?.removeEventListener('change', move)
+      if (wide?.matches) layout.querySelector('.lesson-content').before(element)
+      else slot.append(element)
+    }
+    move()
+    wide?.addEventListener('change', move)
   }
 
   let pending
@@ -218,7 +239,21 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     },
     focusBook: reader.focus,
     graph: reader.graph,
+    opener(chapter, block) {
+      const book = findChapter(chapter.id)
+      return book?.parts[0]?.id === block.id ? openerMarkup(chapter.id) : ''
+    },
+    stage(chapter, block) {
+      const def = physicsStages[block.id]
+      return def && findChapter(chapter.id)?.parts.some(part => part.id === block.id) ? stageMarkup(def) : ''
+    },
     bind() {
+      for (const element of main.querySelectorAll('[data-physics-opener]')) bindOpener(element)
+      for (const element of main.querySelectorAll('[data-physics-stage]')) {
+        const def = physicsStages[element.dataset.physicsStage]
+        if (def) bindStage(element, def, { run: runExample })
+        placeStage(element)
+      }
       for (const button of main.querySelectorAll('[data-physics-model-run]')) {
         button.onclick = async () => {
           const example = physicsModelNotes[button.dataset.physicsModelRun].example
@@ -300,10 +335,10 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       const stage = diagnosticStage(findChapter(chapter.id), block)
       const part = findChapter(chapter.id).parts.find(item => item.id === block.id)
       const exercise = chapter.practice && physicsTrack.bank.find(task => task.id === chapter.practice && task.objective === block.id)
-      return '<section class="physics-example" aria-label="Worked example">' +
+      return (physicsStages[block.id] ? '<div data-stage-slot></div>' : '') + '<section class="physics-example" aria-label="Worked example">' +
         (part.math ? '<div class="math-book-equations">' + part.math.map(line => '<p>' + escape(line) + '</p>').join('') + '</div>' : '') +
         (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
-        (primaryFigure(part) ?? (part.graph ? '<details class="study-disclosure"><summary>Reveal the graph</summary>' +
+        (physicsStages[block.id] ? (part.table ? '<details class="study-disclosure"><summary>The same numbers as a table</summary>' + reader.table(part.table) + '</details>' : '') : primaryFigure(part) ?? (part.graph ? '<details class="study-disclosure"><summary>Reveal the graph</summary>' +
           reader.graph(part.graph) + (part.table ? reader.table(part.table) : '') + '</details>' : '')) +
         '<p class="study-prediction"><strong>Predict first.</strong> ' + escape(part.worked[0]) + '</p>' +
         '<details class="study-disclosure"><summary>Show worked reasoning</summary><p>' + escape(part.worked[1]) + '</p></details>' +

@@ -393,9 +393,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const labStudies = studies.filter(s => s.lessons.some(l => l[3] === block.id))
     const fieldOrigin = location.pathname + lessonLink(chapter,block) + (mathReturn ? '/' + mathReturn : '')
     const intro = ['expressions-values', 'cpp-values-input'].includes(block.id)
+    const physicsStage = !extension && physicsUI?.stage ? physicsUI.stage(chapter, block) : ''
     main.innerHTML = heading(chapter.title, mathematics ? unit.title : physicsUI ? '' : 'Chapter ' + (unit.members.indexOf(chapter.id) + 1) + ' of ' + unit.members.length,
       studyPlace(trail([unitLink(unit), unit.title]), lessonPlace({ course, chapter, block, storage: localStorage }), escape)) + `
-      <div class="lesson-layout"><details class="learn-blocks card" ${matchMedia('(min-width: 65rem)').matches ? 'open' : ''}>
+      ${!extension && physicsUI?.opener ? physicsUI.opener(chapter, block) : ''}
+      <div class="lesson-layout${physicsStage ? ' physics-bench' : ''}"><details class="learn-blocks card" ${matchMedia('(min-width: 65rem)').matches ? 'open' : ''}>
       <summary>In this chapter</summary><nav aria-label="Lesson blocks"><ol>${chapter.blocks.map((entry, i) =>
         `<li><a href="${lessonLink(chapter, entry)}"${!extension && i === position ? ' aria-current="step"' : ''}>${i + 1}. ${escape(entry.objective)}</a></li>`
       ).join('')}${optionalBlocks(chapter).map(entry =>
@@ -404,6 +406,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
         <p class="book-lesson-label">More textbook reading</p><ul>${relatedReading.map(section =>
           '<li>' + anchor(textbookURL(section.id, block.id), section.title) + '</li>').join('')}</ul>
       </nav>` : ''}</details>
+      ${physicsStage}
       <div class="lesson-content stack">
         <article class="card lesson-sheet"><section aria-labelledby="lesson-block"><span class="kicker">${extension ? (extension === chapter.study ? 'Optional debugging study' : 'Optional extension') : `Block ${position + 1} of ${chapter.blocks.length}`}</span>
           <h2 id="lesson-block" tabindex="-1">${escape(block.objective)}</h2>
@@ -429,7 +432,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             ${example ? output(example, 'Example output', 'example') : ''}
             ${teaching?.predict ? `<div id="learn-predict-compare">${predictCompareMarkup(predictionNote, example)}</div>` : ''}
             ${exampleSandbox(block)}` : block.example.text ? `<p>${escape(block.example.text)}</p>` : ''}
-          ${lessonFigures(block.id)}
+          ${physicsStage && lessonFigures(block.id) ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + lessonFigures(block.id) + '</details>' : lessonFigures(block.id)}
           ${trace ? renderTrace(trace, block) : ''}
           ${teaching?.walkthrough ? renderTrace(teaching.walkthrough, block) : ''}
           ${language === 'Python' && block.id === searchInvestigation.lesson ? searchLab(block) : ''}
