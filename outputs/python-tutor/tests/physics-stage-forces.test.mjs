@@ -118,3 +118,13 @@ test('curve stage at 20 m/s shows the needed and the actual acceleration separat
   assert.match(view.summary, /actual acceleration is 7 m\/s², not the 8 m\/s²/)
   assert.doesNotMatch(def.view({ ...initialState(def), v: 10 }, { w: 560 }).equation, /actual/)
 })
+
+test('prediction verdicts follow the stage’s current model after a Python edit', () => {
+  const contact = physicsStages['physics-contact']
+  const heavy = { ...initialState(contact), m: 10 }
+  assert.match(contact.predict.verdict(heavy, [20, 30]), /Right for 20 N.*Right for 30 N: the box stays at rest/)
+  assert.match(contact.predict.verdict(initialState(contact), [20, 15]), /Right for 20 N.*Right for 30 N: past the 25 N limit/)
+  assert.match(contact.predict.verdict(initialState(contact), [25, 15]), /not 25 N: that is only the most/)
+  const pull = physicsStages['physics-components']
+  assert.match(pull.predict.verdict({ ...initialState(pull), T: 20 }, [40, 35, 28]), /N = 40 − 20 sin θ/)
+})

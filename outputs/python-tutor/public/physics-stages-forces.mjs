@@ -226,11 +226,11 @@ const pull = {
     when: state => state._step === 1,
     levels: () => [{ label: 'at 0°', min: 0, max: 50, step: 1 }, { label: 'at 22.6°', min: 0, max: 50, step: 1 }, { label: 'at 60°', min: 0, max: 50, step: 1 }],
     verdict(state, guesses) {
-      const actual = [0, crateLesson.angle, 60].map(angle => pullModel({ ...crateLesson, angle }).N)
+      const actual = [0, crateLesson.angle, 60].map(angle => pullModel({ ...state, angle }).N)
       const close = guesses.every((guess, i) => Math.abs(guess - actual[i]) <= 1.5)
       const flat = guesses.every(guess => guess === 40)
       return (close ? 'Well predicted. ' : flat ? 'The floor does not always hold the full weight. ' : '') +
-        `The floor pushes ${actual.map(n => fmt(n, 1) + ' N').join(', ')}: N = 40 − 13 sin θ. As the rope tilts up it carries more of the weight, so the floor pushes less.`
+        `The floor pushes ${actual.map(n => fmt(n, 1) + ' N').join(', ')}: N = 40 − ${fmt(state.T)} sin θ. As the rope tilts up it carries more of the weight, so the floor pushes less.`
     }
   },
   explain: {
@@ -355,11 +355,16 @@ const contact = {
     prompt: 'How large is the friction force for each push?',
     when: state => state._step === 1,
     levels: () => [{ label: '20 N push', min: 0, max: 30, step: 1 }, { label: '30 N push', min: 0, max: 30, step: 1 }],
-    verdict(state, [low, high]) {
-      const notes = []
-      notes.push(low === 20 ? 'Right for 20 N: static friction matches the push.' : low === 25 ? 'At 20 N friction is not 25 N: 25 N is only the most static friction can give. Use it here and the box would accelerate backwards.' : `At 20 N friction is exactly 20 N, not ${fmt(low)} N, because the box stays at rest.`)
-      notes.push(high === 15 ? 'Right for 30 N: past the 25 N limit the box slides and kinetic friction is 15 N.' : `At 30 N the box slips (30 > 25), so kinetic friction applies: 0.3 × 50 = 15 N, not ${fmt(high)} N.`)
-      return notes.join(' ')
+    // Judged against the stage's current model, so a Python edit to m or μ changes the right answers too.
+    verdict(state, guesses) {
+      return [20, 30].map((P, i) => {
+        const model = pushModel(P, state), guess = guesses[i], right = Math.abs(guess - model.f) < 0.5
+        if (model.slides) return right ? `Right for ${P} N: past the ${fmt(model.limit)} N limit the box slides and kinetic friction is ${fmt(model.kinetic)} N.` :
+          `At ${P} N the box slips (${P} > ${fmt(model.limit)}), so kinetic friction applies: ${fmt(state.muK)} × ${fmt(model.N)} = ${fmt(model.kinetic)} N, not ${fmt(guess)} N.`
+        if (right) return `Right for ${P} N: the box stays at rest and static friction matches the push.`
+        if (Math.abs(guess - model.limit) < 0.5) return `At ${P} N friction is not ${fmt(model.limit)} N: that is only the most static friction can give. Use it here and the box would accelerate backwards.`
+        return `At ${P} N friction is exactly ${P} N, not ${fmt(guess)} N, because the box stays at rest (the limit is ${fmt(model.limit)} N).`
+      }).join(' ')
     }
   },
   explain: {
