@@ -24,6 +24,7 @@ import { MATH_PREFIX, PYTHON_PREFIX, strands, strandFor, validMathOrigin, mathBo
 import { createMathUI } from './math-ui.mjs'
 import { createPhysicsUI } from './physics-ui.mjs'
 import { practicePlace, studyPlace } from './roadmap-locate.mjs'
+import { createReviewUI } from './review-ui.mjs'
 
 const subject = ({ '/cpp': 'cpp', '/c': 'c', '/math': 'math', '/physics': 'physics' })[location.pathname] ?? 'python'
 const cpp = subject === 'cpp'
@@ -35,8 +36,9 @@ const { bank, skills, course, language, capstone, notes: solutionNotes = {} } = 
 const errorNames = { ...pythonErrors, compile: 'Compilation error', runtime: 'Runtime error', 'output-limit': 'Output limit', output: 'Printed result' }
 const findTask = key => bankFindTask(key, bank)
 const tasksFor = (skill, kind) => bankTasksFor(skill, kind, bank)
-const schedule = (events, skill, now, config) => modelSchedule(events, skill, now, config, bank)
-const recommend = (events, now, config) => modelRecommend(events, now, config, bank, skills)
+// Practice times its delayed checks by the same spaced-review schedule as Review and the constellation.
+const schedule = (events, skill, now, config) => modelSchedule(events, skill, now, config, bank, reviewUI.states(now))
+const recommend = (events, now, config) => modelRecommend(events, now, config, bank, skills, reviewUI.states(now))
 const PREFIX = subject === 'python' ? 'python-desk.v1.' : 'python-desk.' + subject + '.v1.'
 const LOG = PREFIX + 'events'
 const UI = PREFIX + 'ui'
@@ -122,6 +124,10 @@ const learn = createLearn({
   draftForBlock: objective => resumePractice(history(), Date.now(), settings(), objective),
   currentMathChapter: () => mathStrand?.skill
 })
+const reviewUI = createReviewUI({
+  main, escape, heading, status, storage: localStorage, prefix: PREFIX, course, bank, events: () => history(), locked, rerender,
+  courseName: () => mathematics ? 'Maths' : physics ? 'Physics' : language
+})
 const textbook = subject === 'python' ? createTextbook({ main, heading, escape, runner, course, bank, capstone, practiceBusy: () => Boolean(running) }) : null
 
 function locked(operation) {
@@ -141,7 +147,7 @@ function route() {
   const bookAddress = location.pathname === '/textbook' || location.pathname === '/textbook/'
   const destination = location.hash.slice(1) || (bookAddress ? 'textbook' : 'today')
   const [section, key, detail, subsection, focus] = destination.split('/')
-  return ['today', 'learn', 'quiz', 'practice', 'progress', 'textbook', 'applications', 'math-reading', 'math-book', 'field-study', 'roadmap', 'project'].includes(section) ?
+  return ['today', 'learn', 'quiz', 'practice', 'progress', 'textbook', 'applications', 'math-reading', 'math-book', 'field-study', 'roadmap', 'project', 'review'].includes(section) ?
     { section, key, detail, subsection, focus } : { section: 'today' }
 }
 
@@ -167,6 +173,7 @@ function resumePractice(events, now, config, objective) {
 function render() {
   const next = route()
   if (page === 'roadmap') roadmap.dispose()
+  if (page === 'review' && next.section !== 'review') reviewUI.leave()
   page = next.section
   main.dataset.view = page
   if (mathematics) {
@@ -198,6 +205,7 @@ function render() {
 
 function renderView(next) {
   if (page === 'project' && projectUI) return projectUI.render(next.key)
+  if (page === 'review') return reviewUI.render()
   if (page === 'roadmap') return roadmap.render(next.key, mathematics ? mathStrand.id : subject, next.detail, next.subsection)
   if (page === 'field-study') return fieldUI.render(next.key, next.detail)
   if (page === 'applications' && (mathematics || subject === 'python')) return mathUI.renderApplications(mathStrand)
@@ -272,8 +280,12 @@ function renderToday() {
     savedLesson.label === 'Resume lesson' && savedLesson.url !== url ? `<a href="${escape(savedLesson.url)}"><strong>Resume lesson</strong><span>${escape(savedLesson.title)}${savedLesson.position ? ' · ' + escape(savedLesson.position) : ''}</span></a>` : ''
   ].filter(Boolean)
   const startingCheck = !mathematics && !physics && !ui().starting
+  const spaced = reviewUI.summary(now)
+  const spacedReview = spaced.due ? `<section class="upcoming-review"><h2>Spaced review</h2>
+      <p>${spaced.due} ${spaced.due === 1 ? 'lesson is' : 'lessons are'} due for a quick recall check.</p>
+      <p><a class="button" href="#review">Start review</a></p></section>` : ''
   main.innerHTML = heading('Today', (mathematics ? mathStrand.title : language) + ' study desk') + `
-    <div class="today-layout${returnLinks.length || startingCheck || upcoming ? ' has-side-panel' : ''}">
+    <div class="today-layout${returnLinks.length || startingCheck || upcoming || spacedReview ? ' has-side-panel' : ''}">
     <section class="desk-feature today-feature" aria-labelledby="next-activity">
       <div class="feature-copy"><div class="feature-context"><span class="kicker">Next activity · ${teach ? 'Lesson' : escape(activity(next.task))}</span>
         ${due ? `<span class="tag check">${due} ${due === 1 ? 'review' : 'reviews'} due</span>` : ''}</div>
@@ -284,7 +296,8 @@ function renderToday() {
       <a class="button primary" href="${escape(url)}">${escape(label)}</a></div>
       ${courseArt(chapter ? course.unitFor(chapter).id : undefined)}
     </section>
-    ${returnLinks.length || startingCheck || upcoming ? `<aside class="today-side card" aria-label="Saved work and reviews">
+    ${returnLinks.length || startingCheck || upcoming || spacedReview ? `<aside class="today-side card" aria-label="Saved work and reviews">
+      ${spacedReview}
       ${returnLinks.length ? `<section class="return-list" aria-labelledby="return-title"><h2 id="return-title">Pick up where you left off</h2>${returnLinks.join('')}</section>` : ''}
       ${upcoming ? `<section class="upcoming-review"><h2>Next scheduled review</h2><p>${escape(upcoming.skill.title)} ·
         <time datetime="${new Date(upcoming.review.due).toISOString()}">${escape(dateTime.format(upcoming.review.due))}</time></p></section>` : ''}
@@ -743,6 +756,7 @@ function renderProgress() {
           <label>Gap after miss (%)<input type="number" name="miss" required min="1" max="99" step="any" value="${config.missFactor * 100}"></label>
           <label>Evidence window (days)<input type="number" name="window" required min="1" max="365" value="${config.windowDays}"></label>
         </div>
+        <p class="small muted">Delayed checks follow each lesson’s spaced-review schedule, the same one the Review page uses. These fixed gaps apply only to Practice that is not linked to a lesson.</p>
         <div class="actions"><button class="primary" type="submit">Save settings</button>
           <a class="button" data-action="export" href="${exportUrl ?? '#progress'}" download="${subject}-desk-progress.json">Export JSON</a>
           <button type="button" data-action="reset" class="warn">Reset local data</button></div>
@@ -913,6 +927,7 @@ function clearExport() {
 function exportData(link) {
   const drafts = Object.fromEntries(draftKeys().map(key => [key.slice(DRAFTS.length), read(key, null)]))
   const payload = { schema: 1, ...(subject === 'python' ? {} : { language: subject }), exportedAt: new Date().toISOString(), settings: settings(), session: ui(), events: history(), drafts, learn: learn.exportData(),
+    reviews: reviewUI.exportData(),
     ...(mathematics ? { readiness: mathUI.exportReadiness() } : {}),
     ...(projectUI ? { projects: projectUI.exportData() } : {}) }
   clearExport()

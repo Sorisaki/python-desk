@@ -29,16 +29,18 @@ export function objectiveState(records, now = Date.now(), { retention = RETENTIO
   let card = null
   let last = null
   let lapses = 0
+  let lastOk = null
   for (const record of records) {
+    lastOk = record.ok
     const rating = record.ok ? GOOD : AGAIN
     if (card && !record.ok) lapses += 1
     card = rate(card, rating, last === null ? 0 : (record.at - last) / DAY)
     last = record.at
   }
-  if (!card) return { reviews: 0, lapses: 0, stability: null, difficulty: null, last: null, due: null, restsFrom: null, retrievability: null }
+  if (!card) return { reviews: 0, lapses: 0, lastOk: null, stability: null, difficulty: null, last: null, due: null, restsFrom: null, retrievability: null }
   const days = (Number(now) - last) / DAY
   return {
-    reviews: records.length, lapses, last,
+    reviews: records.length, lapses, last, lastOk,
     stability: card.stability, difficulty: card.difficulty,
     retrievability: retrievability(days, card.stability),
     due: last + daysUntil(card.stability, retention) * DAY,

@@ -97,3 +97,35 @@ test('replaying a large history stays fast', () => {
   assert.equal(states.size, 400)
   assert.ok(elapsed < 500, `20,000 records replayed in ${elapsed.toFixed(1)} ms`)
 })
+
+test('Practice times a delayed check by the lesson schedule when one is given', async () => {
+  const { recordGrade, schedule } = await import('../public/model.mjs')
+  const { bank } = (await import('../public/tracks.mjs')).tracks.python
+  const tickets = bank.find(task => task.id === 'expressions-tickets')
+  const events = recordGrade([], tickets, 's', 'g1', { results: [{ ok: true }] }, at(0))
+  const fixed = schedule(events, 'expressions', at(1), undefined, bank)
+  assert.equal(fixed.due, at(1), 'without a schedule the first fixed gap of one day applies')
+  const states = new Map([
+    ['expressions-order', { objective: 'expressions-order', due: at(6), lastOk: true }],
+    ['expressions-values', { objective: 'expressions-values', due: at(3), lastOk: false }]
+  ])
+  const timed = schedule(events, 'expressions', at(3), undefined, bank, states)
+  assert.equal(timed.due, at(3))
+  assert.equal(timed.ready, true)
+  assert.equal(timed.shortened, true)
+  assert.equal(timed.task.objective, 'expressions-values', 'the most overdue lesson’s own delayed check is offered')
+  assert.equal(schedule(events, 'expressions', at(2), undefined, bank, states).ready, false)
+})
+
+test('a star rests when its lesson’s predicted recall falls below 80 percent', async () => {
+  const { starState } = await import('../public/roadmap-stars.mjs')
+  const pass = days => ({ type: 'grade', evidence: 'independent', outcome: 'pass', exercise: 'a', at: new Date(at(days)).toISOString() })
+  const restsFrom = at(8)
+  assert.equal(starState({ correct: true }, [pass(0)], at(7), restsFrom).resting, false)
+  const resting = starState({ correct: true }, [pass(0)], at(20), restsFrom)
+  assert.equal(resting.resting, true)
+  assert.equal(resting.level, 'practised', 'resting never takes an earned level away')
+  assert.ok(resting.glow >= 0.6)
+  assert.equal(resting.restsOn, restsFrom)
+  assert.equal(starState({ correct: true }, [], at(400), restsFrom).resting, false, 'only practised stars rest')
+})

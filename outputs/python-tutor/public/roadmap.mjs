@@ -7,6 +7,8 @@ import { createAtlas } from './roadmap-atlas.mjs'
 import { atlasGraph, atlasProgress, roadmapCourses } from './roadmap-graph.mjs'
 import { courseStars } from './roadmap-stars.mjs'
 import { DEFAULTS, isFresh, schedule } from './model.mjs'
+import { reviewState } from './review-model.mjs'
+import { REVIEW_KEY, reviewPlan, storedEvidence } from './review-session.mjs'
 import { bindCourseSky, courseSkyPage } from './roadmap-course-sky.mjs'
 import { tracks } from './tracks.mjs'
 import { blockState, courseGlyph, courseRing, currentStation, firstMoments, journeyStations, logbookEntries, nearestGoal, routeMap, routeStops,
@@ -93,6 +95,30 @@ export function createRoadmap({ main, heading, escape, storage }) {
   const courses = roadmapCourses()
   const openStation = new Map()
   const link = (href, text, css = '') => '<a class="' + css + '" href="' + escape(href) + '">' + escape(text) + '</a>'
+  // Spaced review across every course: one line per course that has lessons in the schedule. Maths
+  // strands share one store, so Maths is one line.
+  function reviewCard(now = Date.now()) {
+    const seen = new Set()
+    const rows = []
+    for (const descriptor of courses) {
+      if (seen.has(descriptor.prefix)) continue
+      seen.add(descriptor.prefix)
+      const track = tracks[descriptor.id] ?? tracks.math
+      if (!track?.course) continue
+      let reviews = []
+      try { reviews = JSON.parse(storage.getItem(descriptor.prefix + REVIEW_KEY) ?? '[]') } catch {}
+      const plan = reviewPlan({ course: track.course, evidence: storedEvidence(storage, descriptor.prefix, track.bank), reviews, now })
+      if (!plan.due && !plan.next) continue
+      const name = descriptor.prefix === MATH_PREFIX ? 'Maths' : descriptor.title
+      rows.push('<li><strong>' + escape(name) + '</strong> ' + (plan.due ?
+        link(descriptor.path + '#review', plan.due + (plan.due === 1 ? ' lesson due' : ' lessons due'), 'button') :
+        '<span>Next review ' + escape(new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(plan.next.due)) + '</span>') + '</li>')
+    }
+    if (!rows.length) return ''
+    return '<section class="journey-card journey-review" aria-labelledby="journey-review-title"><p class="journey-kicker">Spaced review</p>' +
+      '<h2 id="journey-review-title">Keep what you have learned</h2><p class="journey-empty">Each lesson comes back for a short recall check ' +
+      'when you are predicted to remember it nine times in ten.</p><ul role="list">' + rows.join('') + '</ul></section>'
+  }
   // The three cross-course applications, once, in compact form: two readiness pips each.
   function bridges() {
     const mathResults = createLearnStore(storage, MATH_PREFIX).results()
@@ -227,7 +253,7 @@ export function createRoadmap({ main, heading, escape, storage }) {
       '<div class="actions">' + link('#roadmap/map/' + id, 'Open the map', 'button') + link('#roadmap/index/' + id, 'Index', 'button') + '</div></div></section>'
     const shelf = studyShelf(studies.filter(study => study.lessons.some(lesson => units.some(unit => unit.members.includes(lesson[2])))), '', path)
     main.innerHTML = '<div class="journey" data-course="' + escape(id) + '">' + hero + constellations + route +
-      '<div class="journey-lower">' + logbook + bridgeCard + '</div>' + shelf + sky + '</div>'
+      '<div class="journey-lower">' + logbook + reviewCard() + bridgeCard + '</div>' + shelf + sky + '</div>'
   }
   // A course's own constellation at #roadmap/sky/<course>[/<lesson>]. It only reads records.
   function courseSky(view, selectedId, courseView) {
@@ -236,13 +262,15 @@ export function createRoadmap({ main, heading, escape, storage }) {
     const events = JSON.parse(storage.getItem(view.prefix + 'events') ?? '[]')
     // Only a task the learner has not seen counts as independent evidence, so a refresh always offers one.
     const fresh = task => Boolean(task) && isFresh(events, task)
-    const stars = courseStars(view.evidence, events, bank, Date.now(), fresh)
+    // The same spaced-review schedule as Review and Practice times when a star rests.
+    const states = reviewState(storedEvidence(storage, view.prefix, bank), Date.now())
+    const stars = courseStars(view.evidence, events, bank, Date.now(), fresh, states)
     // A fresh delayed check opens only when the review schedule has picked it, as Practice itself requires.
     const config = { ...DEFAULTS, ...JSON.parse(storage.getItem(view.prefix + 'settings') ?? '{}') }
     const openable = task => {
       if (!fresh(task)) return false
       if (task.kind !== 'delayed') return true
-      const review = schedule(events, task.skill, Date.now(), config, bank)
+      const review = schedule(events, task.skill, Date.now(), config, bank, states)
       return Boolean(review?.ready && review.task?.id === task.id && review.task.variant === task.variant)
     }
     const practiceHref = star => {

@@ -127,7 +127,10 @@ export function comparison(events, skill, now = Date.now(), config = DEFAULTS) {
     .map(group => ({ ...group, previous: count(group.previous), current: count(group.current) }))
 }
 
-export function schedule(events, skill, now = Date.now(), config = DEFAULTS, items = bank) {
+// When a skill's next delayed check is due. Pass `states` (review-model.mjs reviewState) to time it by the
+// spaced-review schedule of the skill's lessons, so Practice, Review and the constellation agree. Without
+// states, or for a skill whose tasks name no lesson, the older fixed gaps in `config.intervals` apply.
+export function schedule(events, skill, now = Date.now(), config = DEFAULTS, items = bank, states = null) {
   const own = ordered(events.filter(event => event.skill === skill && independent(event) && time(event) <= Number(now)))
   const first = own.findIndex(event => event.outcome === 'pass')
   if (first < 0) return null
@@ -152,13 +155,23 @@ export function schedule(events, skill, now = Date.now(), config = DEFAULTS, ite
     }
   }
   const interval = config.intervals[Math.min(tier, config.intervals.length - 1)]
-  const due = time(last) + interval * DAY * (shortened ? config.missFactor : 1)
-  return { due, tier, shortened, exhausted: !fresh, task: fresh ?? getRefresher(skill, items), ready: due <= Number(now) }
+  let due = time(last) + interval * DAY * (shortened ? config.missFactor : 1)
+  let task = fresh ?? getRefresher(skill, items)
+  const lessons = states && [...new Set(items.filter(item => item.skill === skill && item.objective).map(item => item.objective))]
+    .map(objective => states.get(objective)).filter(state => state?.due != null)
+  if (lessons?.length) {
+    // The most overdue lesson sets the date; its own fresh delayed check is offered when it has one.
+    const lesson = lessons.sort((a, b) => a.due - b.due)[0]
+    due = lesson.due
+    shortened = lesson.lastOk === false
+    task = (fresh && reviews.find(item => item.objective === lesson.objective && isFresh(events, item))) ?? task
+  }
+  return { due, tier, shortened, exhausted: !fresh, task, ready: due <= Number(now) }
 }
 
-export function recommend(events, now = Date.now(), config = DEFAULTS, items = bank, trackSkills = skills) {
+export function recommend(events, now = Date.now(), config = DEFAULTS, items = bank, trackSkills = skills, states = null) {
   const map = trackSkills.filter(skill => !skill.optional).map(skill => ({
-    skill, report: summarize(events, skill.id, now, config), review: schedule(events, skill.id, now, config, items)
+    skill, report: summarize(events, skill.id, now, config), review: schedule(events, skill.id, now, config, items, states)
   }))
   const due = map.filter(entry => entry.review?.ready && entry.review.task)
     .sort((a, b) => Number(a.review.exhausted) - Number(b.review.exhausted) || a.review.due - b.review.due)[0]
