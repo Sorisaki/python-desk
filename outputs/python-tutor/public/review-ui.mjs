@@ -2,9 +2,10 @@
 // questions, with the answer and the way back to the lesson straight after. It writes only the review log.
 import { contentKey, lessonLink } from './course.mjs'
 import { createLearnStore, evaluateItem, hasAnswer } from './learn-model.mjs'
-import { courseEvidence, createReviewLog, optionOrder, reviewPlan } from './review-session.mjs'
+import { evidenceFor } from './evidence.mjs'
+import { createReviewLog, optionOrder, reviewPlan } from './review-session.mjs'
 
-export function createReviewUI({ main, escape, heading, status, storage, prefix, course, bank, events, locked, rerender, courseName }) {
+export function createReviewUI({ main, escape, heading, status, storage, prefix, course, events, locked, rerender, courseName, track, courseId }) {
   const store = createLearnStore(storage, prefix)
   const log = createReviewLog(storage, prefix)
   const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -23,7 +24,7 @@ export function createReviewUI({ main, escape, heading, status, storage, prefix,
     const raw = sources.map(key => storage.getItem(key))
     if (cached && cached.raw.every((value, index) => value === raw[index]) && Math.abs(cached.now - now) < 6e4) return cached.plan
     const reviews = log.entries()
-    const evidence = courseEvidence({ bank, checkpoints: store.checkpoints(), results: store.results(), events: events(), reviews })
+    const evidence = evidenceFor({ course: courseId, track, events: events(), checkpoints: store.checkpoints(), quizResults: store.results(), reviews })
     cached = { raw, now, plan: reviewPlan({ course, evidence, reviews, now }) }
     return cached.plan
   }
