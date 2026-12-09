@@ -47,6 +47,24 @@ Each batch is one PR that can be reviewed on its own. Each batch passes the exis
 
 Order: B1 first (it is the cheapest, it tests the principle directly, and it changes no structure). Then B2 and B4 in one PR each. B3 and B5 need more design, so each gets its own PR after a prototype.
 
+## 3a. The self-learner test: better than a textbook in every way
+
+Standing goal (Jordan, 2026-12-09): for a self-learner, these lessons must beat a top textbook on every axis. Each batch below must state what a self-learner gets here that a textbook cannot give, and where a textbook still wins, the batch names the fix or says the gap stays open.
+
+| Axis | Where a top textbook wins today | How the course closes it | Batch |
+| --- | --- | --- | --- |
+| Feedback on own answers | Almost none; answers appear at the back | Checkpoints and tasks grade on the spot, with a misconception note for each wrong option | B1, B4 |
+| Worked solutions to practice | Odd-numbered answers, sometimes full solutions | Each block ships a worked solution, a faded version, and an independent problem | B2 |
+| Depth of derivation | Full derivations and proofs | Each block gives one derivation step by step, linked to the principle it uses. Full calculus-based derivations stay out of scope; the guide flags them as a boundary | B2 |
+| Reference and search | Index, glossary, exhaustive coverage | Every concept has a stable ID that the course search and roadmap find | Existing |
+| Pacing and review | Chapter ends only | Spaced retrieval across units, scheduled from the learner's record | B6 |
+| Varied representation | Mostly diagrams and equations | Graph, diagram, and equation linked by the same numbers | B3 |
+| Experiment | Almost none | Runnable simulations where the learner predicts and then breaks the model | B5 |
+| Accessibility | Varies; PDFs often poor for screen readers | Text alternative for every figure, keyboard controls, checked in CI | B7 |
+| Cost and access | Paid, or a library copy | Free, offline, personal use | Existing |
+
+Where a textbook still wins and the plan does not close the gap: exhaustive problem count, calculus-based depth, and print or long reading. The plan says so rather than hiding them. The check is applied to each batch PR's description under **Textbook comparison**.
+
 ## 4. Who builds what
 
 - **Claude** writes the teaching prose, the diagnostic distractors, and the worked examples (judgement work).
