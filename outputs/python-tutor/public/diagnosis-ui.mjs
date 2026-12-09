@@ -7,7 +7,7 @@
 // append-only dismissal list at <prefix>learn.diagnosis-feedback: entries are
 // { misconception, at } and never touch grades. Reset local data clears it
 // with the rest of the course prefix, and Export includes it.
-import { diagnose, routeFor } from './diagnose.mjs'
+import { diagnose, explainMisses, routeFor } from './diagnose.mjs'
 import { buildIndex, buildRegistry, diagnosticItems, probeSets } from './misconceptions.mjs'
 import { evidenceFor, readDiagnostics } from './evidence.mjs'
 import { evaluateItem } from './learn-model.mjs'
@@ -58,7 +58,8 @@ export function createDiagnosisUI({
   function evidenceList(row) {
     return `<ul class="diagnosis-evidence">${row.hits.map(hit => {
       const where = place(hit.objective ?? items.get(hit.item)?.objective)
-      return `<li>${where ? escape(where.title) : 'A check'} · you chose <q>${chosen(hit)}</q></li>`
+      const verb = items.get(hit.item)?.mutant ? 'your code gave' : 'you chose'
+      return `<li>${where ? escape(where.title) : 'A check'} · ${verb} <q>${chosen(hit)}</q></li>`
     }).join('')}</ul>`
   }
 
@@ -140,6 +141,14 @@ export function createDiagnosisUI({
     </section>`
   }
 
+  // Exam report: which tagged belief each missed answer fits. Only text, never a verdict from one miss.
+  function explain(misses) {
+    if (!enabled) return []
+    return explainMisses(misses, { index, rows: rows() })
+      .filter(entry => entry.misconception?.startsWith(idPrefix))
+      .map(entry => ({ ...entry, belief: registry[entry.misconception].belief.replace(/[`*]/g, '') }))
+  }
+
   async function answer(form) {
     const item = items.get(form.dataset.probe)
     const value = new FormData(form).get('answer')
@@ -172,5 +181,5 @@ export function createDiagnosisUI({
     if (control) dismiss(control.dataset.id)
   })
 
-  return { panel, lessonPanel, rows, enabled, exportData: () => dismissals() }
+  return { panel, lessonPanel, rows, explain, enabled, exportData: () => dismissals() }
 }

@@ -138,9 +138,10 @@ const examUI = createExamUI({
   main, heading, escape, status, runner, track: tracks[subject], course: subject, language, codeLanguage,
   locked, history, writeLog: events => write(LOG, events), epoch: () => read(EPOCH, ''),
   learnStore: createLearnStore(localStorage, PREFIX), review: () => reviewUI.states(Date.now()),
-  eligible: task => !isCapstone(task) && !isFollowup(task) && (!mathematics || mathUI.ready(task))
+  eligible: task => !isCapstone(task) && !isFollowup(task) && (!mathematics || mathUI.ready(task)),
+  explain: misses => diagnosisUI.explain(misses)
 })
-const diagnosisUI = mathematics ? null : createDiagnosisUI({
+const diagnosisUI = createDiagnosisUI({
   main, escape, tracks, course: subject, learnStore: createLearnStore(localStorage, PREFIX), storage: localStorage, prefix: PREFIX,
   locked, history, rerender, status
 })
@@ -717,7 +718,7 @@ const journeyTrail = '<p class="eyebrow"><a href="#roadmap">← Journey</a></p>'
 
 function renderProgress() {
   if (mathematics) {
-    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', journeyTrail) + examUI.readinessPanel() + mathUI.progress() + learn.progressMarkup() +
+    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', journeyTrail) + examUI.readinessPanel() + (diagnosisUI?.panel('progress') ?? '') + mathUI.progress() + learn.progressMarkup() +
       `<details class="card settings"><summary>Mathematics local data</summary>
         <p class="spaced">Export or reset Mathematics lessons, checks, and coding drafts on this browser.</p>
         <div class="actions spaced"><a class="button" data-action="export" href="${exportUrl ?? '#progress'}" download="math-desk-progress.json">Export JSON</a>
@@ -1324,3 +1325,9 @@ document.addEventListener('focusin', event => {
 render()
 if (location.hash || route().section === 'textbook') focusRoute()
 
+
+// Subtle release tag in the rail footer; only an installed copy knows one.
+import('/version.mjs').then(({ APP_VERSION }) => {
+  const tag = document.getElementById('app-version')
+  if (tag && APP_VERSION) { tag.textContent = APP_VERSION; tag.hidden = false; tag.title = 'Python Desk ' + APP_VERSION }
+}).catch(() => {})

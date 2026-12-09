@@ -213,6 +213,8 @@ test('a learner without the belief is rarely named; a holder usually is', () => 
 test('on the real course, a learner who answers everything correctly is never diagnosed', () => {
   const evidence = [...index.keys()].map((key, n) => {
     const item = allItems.get(key)
+    // A passing code task keeps no response (evidence.mjs), so a mutant item is answered with none.
+    if (item.mutant) return { item: key, response: null, at: day(n), first: true, ok: true }
     return answer(key, item.kind === 'choice' ? item.correct : item.accepted[0], n, { ok: true })
   })
   const rows = diagnose(evidence, { index, registry })
