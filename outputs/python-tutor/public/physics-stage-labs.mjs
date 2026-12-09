@@ -75,7 +75,15 @@ export function integrate(samples, upTo = 6) {
 }
 export function drawFeedback(goal, samples) {
   const { x, distance, path } = integrate(samples)
-  const above = samples.reduce((sum, v, i) => i ? sum + DRAW_STEP * Math.max(0, (samples[i - 1] + v) / 2) : 0, 0)
+  // Area above the axis, splitting any strip whose ends straddle zero at the crossing.
+  const above = samples.reduce((sum, v1, i) => {
+    if (!i) return 0
+    const v0 = samples[i - 1]
+    if (v0 >= 0 && v1 >= 0) return sum + DRAW_STEP * (v0 + v1) / 2
+    if (v0 <= 0 && v1 <= 0) return sum
+    const positive = Math.max(v0, v1)
+    return sum + DRAW_STEP * positive * positive / (2 * Math.abs(v1 - v0))
+  }, 0)
   const below = x - above
   const areas = `The area above the axis is ${signed(above)} m and below it is ${signed(below)} m, so the cart ends at ${signed(x)} m after travelling ${fmt(distance)} m.`
   if (goal.id === 'free') return areas
@@ -216,8 +224,12 @@ export function mountMatch(root, { w }) {
     }
     frame = requestAnimationFrame(tick)
   }
+  function halt() {
+    phase = 'ready'; cancelAnimationFrame(frame); clearTimeout(keyTimer); tone.velocity(0); tone.stop()
+    $('[data-lab-start]').textContent = 'Start the clock'
+  }
   function start() {
-    if (phase === 'run' || phase === 'count') { phase = 'ready'; cancelAnimationFrame(frame); clearTimeout(keyTimer); tone.stop(); $('[data-lab-start]').textContent = 'Start the clock'; return }
+    if (phase === 'run' || phase === 'count') return halt()
     x = targetAt(target, 0); trace = []; t = 0; draw()
     phase = 'count'
     let count = 3
@@ -253,7 +265,7 @@ export function mountMatch(root, { w }) {
     move(x + step * (0.05 + held * 0.012))
   })
   root.addEventListener('change', event => {
-    if (event.target.matches('[data-stage-target]')) { target = matchTargets.find(item => item.id === event.target.value); phase = 'ready'; x = targetAt(target, 0); trace = []; t = 0; draw() }
+    if (event.target.matches('[data-stage-target]')) { halt(); target = matchTargets.find(item => item.id === event.target.value); x = targetAt(target, 0); trace = []; t = 0; draw() }
   })
   root.addEventListener('click', event => {
     if (event.target.closest('[data-lab-start]')) start()

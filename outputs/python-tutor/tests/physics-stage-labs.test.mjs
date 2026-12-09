@@ -54,6 +54,8 @@ test('drawing feedback names the areas and whether the goal was met', () => {
   assert.match(drawFeedback(home, drawTimes.map(() => 0)), /never got 2 m away/)
   assert.match(drawFeedback(home, drawTimes.map(t => t < 3 ? 2 : t === 3 ? 0 : -2)), /^Goal reached/)
   assert.match(drawFeedback(free, drawTimes.map(() => -1)), /below it is −6 m/)
+  // Strips that cross zero are split at the crossing: alternating ±4 m/s cancels +6 m against −6 m.
+  assert.match(drawFeedback(free, drawTimes.map((_, i) => i % 2 ? -4 : 4)), /above the axis is \+6 m and below it is −6 m, so the cart ends at 0 m after travelling 12 m/)
 })
 
 test('every lab a stage names exists, and lab and opener markup is labelled and CSP-clean', () => {

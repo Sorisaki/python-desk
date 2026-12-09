@@ -283,7 +283,9 @@ export function bindStage(element, def, { run } = {}) {
     if (target.dataset.stageStep !== undefined) {
       const index = Number(target.dataset.stageStep)
       if (!def.steps[index]) return
-      set({ custom: undefined, ...def.steps[index].set, _step: index }, { steps: true, controls: true, predict: true })
+      // A step restores the lesson's own model (Python edits, sketches and scalar values included), then applies itself.
+      const fresh = { ...def.initial, custom: undefined, sketch: undefined, revealed: false, _tab: state._tab }
+      set({ ...fresh, ...def.steps[index].set, _step: index }, { steps: true, controls: true, predict: true })
       $('.stage-step-title').focus()
     } else if (target.dataset.stageToggle) {
       set({ [target.dataset.stageToggle]: !state[target.dataset.stageToggle] }, { controls: true })

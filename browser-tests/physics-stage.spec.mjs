@@ -38,6 +38,11 @@ test('the slope stage links the clock, steps, the velocity sketch and the Python
   await expect(stage.locator('[data-stage-python-status]')).toHaveText(/Redrawn from your Python values/, { timeout: 45_000 })
   await clock.fill('4')
   await expect(summary).toHaveText(/At 4 s the cart is at 6 m. It is not moving./)
+
+  // Choosing a step restores the lesson's own model, so the narration matches the picture again.
+  await stage.getByRole('button', { name: 'Next step' }).click()
+  await stage.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(summary).toHaveText(/At 1 s the cart is at 4 m/)
 })
 
 test('each Motion block has a stage beside the lesson, and on a phone it sits inside the lesson', async ({ page }) => {
@@ -84,6 +89,14 @@ test('the chapter opener and both labs run, and the labs report what the learner
   await stage.getByRole('tab', { name: 'Be the cart' }).click()
   await expect(stage.locator('[data-stage-explore]')).toBeHidden()
   const cart = stage.getByRole('slider', { name: 'Your cart, position in metres' })
+  // Changing the target mid-run stops the clock cleanly.
+  await stage.getByRole('button', { name: 'Start the clock' }).click()
+  await expect(stage.getByRole('button', { name: 'Stop' })).toBeVisible()
+  await stage.locator('[data-stage-target]').selectOption('slow-fast')
+  await expect(stage.getByRole('button', { name: 'Start the clock' })).toBeVisible()
+  await page.waitForTimeout(4000)
+  await expect(stage.locator('[data-lab-clock]')).toHaveText('t = 0 s')
+  await stage.locator('[data-stage-target]').selectOption('lesson')
   await stage.getByRole('button', { name: 'Start the clock' }).click()
   await cart.focus()
   await page.keyboard.down('ArrowRight')
