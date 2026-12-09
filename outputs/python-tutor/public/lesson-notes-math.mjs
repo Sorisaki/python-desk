@@ -391,13 +391,13 @@ export const mathNotes = {
     sources: ['`hoffstein-pipher-silverman-1e` (§1.3 modular arithmetic)', '`shoup-ntb-2e` (Ch. 2 congruences)', '`crisman-ntic` (linear congruences)']
   },
   'nt-crt': {
-    key: 'For pairwise coprime moduli with product M, any remainders belong to **exactly one x from 0 to M − 1**. Build it from pieces N·s, where N = M / m and s is the inverse of N mod m. If moduli share a factor, the remainders must agree on it.',
+    key: 'For pairwise coprime moduli with product M, any remainders belong to **exactly one x from 0 to M − 1**. Build it from pieces N·s, where N = M / m and s is the inverse of N mod m. If moduli share a factor, a solution exists exactly when the remainders agree modulo d = gcd(m₁, m₂).',
     terms: [['Chinese Remainder Theorem', 'coprime moduli: one x mod M for each choice of remainders'], ['pairwise coprime', 'every two of the numbers have gcd 1'], ['piece for m', 'a number that is 1 mod m and 0 mod the other moduli']],
     pitfall: 'Applying the theorem to moduli that share a factor. x ≡ 1 (mod 4) and x ≡ 2 (mod 6) have no common solution, because one makes x odd and the other even.',
     contrast: {
       bad: 'M = 4 * 6\nx = sum(r * (M // m) * pow(M // m, -1, m) for r, m in [(1, 4), (2, 6)])  # ValueError: 6 has no inverse mod 4',
       fixed: 'import math\nassert math.gcd(4, 6) != 1   # check coprime moduli first\n# x ≡ 1 (mod 4) is odd, x ≡ 2 (mod 6) is even: no solution',
-      why: 'The construction needs `M // m` to be a unit mod `m`, which holds only for pairwise coprime moduli. With a shared factor, solve only when the remainders agree on it, and then modulo the lcm.'
+      why: 'The construction needs `M // m` to be a unit mod `m`, which holds only for pairwise coprime moduli. With a shared factor, a solution exists exactly when the remainders agree modulo the gcd of the moduli, and then it is unique modulo the lcm.'
     },
     sources: ['`hoffstein-pipher-silverman-1e` (§2.8 Chinese remainder theorem)', '`shoup-ntb-2e` (Ch. 2 Chinese remainder theorem)', '`crisman-ntic` (Chinese Remainder Theorem)']
   }

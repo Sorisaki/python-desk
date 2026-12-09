@@ -494,7 +494,7 @@ const crtChapter = {
     {
       id: 'shared-factors', title: 'Handle moduli that share a factor',
       prose: [
-        'If d divides both moduli, then x mod m₁ and x mod m₂ each fix x mod d, and they must agree. When they do, there is exactly one solution modulo lcm(m₁, m₂); when they do not, there is none. For 4 and 6 only half of the 24 remainder pairs ever occur.',
+        'Let d = gcd(m₁, m₂). Since d divides both moduli, x mod m₁ and x mod m₂ each fix x mod d, so a solution needs r₁ ≡ r₂ (mod d). That condition is also enough: when it holds there is exactly one solution modulo lcm(m₁, m₂), and when it fails there is none. It must be the gcd, not just any shared factor: x ≡ 0 (mod 4) and x ≡ 2 (mod 8) agree mod 2 but not mod gcd = 4, and no x satisfies both. For 4 and 6 only half of the 24 remainder pairs ever occur.',
       ],
       table: { caption: 'Which pairs x ≡ r₁ (mod 4), x ≡ r₂ (mod 6) can be solved', columns: ['r₁', 'r₂', 'Parities agree?', 'Smallest x'],
         rows: [['1', '3', 'yes, both odd', '9'], ['1', '2', 'no', 'none'], ['0', '4', 'yes, both even', '4'], ['2', '0', 'yes, both even', '6'], ['3', '0', 'no', 'none']] },
