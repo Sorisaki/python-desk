@@ -63,5 +63,5 @@ Order: B1 first (it is the cheapest, it tests the principle directly, and it cha
 
 - This PR changes only this file. No learner-facing change.
 - Check: `node outputs/python-tutor/tools/prerequisite-coverage.mjs` (no new gap introduced by this plan, since no lesson changed).
-- Checked against the local restricted copies: DeFT's translation and graphical-constraining framing (Ainsworth 2006), the self-explanation focus (Chi 1989; the scanned text is only partly extractable), and the FCI item distractors.
-- Not verified: the Pyodide timing for B5; Chi 1989's principle-linking claim, which the extractable text does not show.
+- Checked against the local restricted copies: DeFT's translation and graphical-constraining framing (Ainsworth 2006), the self-explanation focus and the principle-linking claim (Chi 1989; confirmed from the abstract of the full scanned copy, pp. 145–146, which has no text layer), and the FCI item distractors.
+- Not verified: the Pyodide timing for B5; Chi 1989's results tables (only the abstract and introduction were read).
