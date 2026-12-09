@@ -15,6 +15,7 @@ import { mechanicsCode, mechanicsProblems } from './physics-problems-mechanics.m
 import { wavesCode, wavesProblems } from './physics-problems-waves.mjs'
 import { emCode, emProblems } from './physics-problems-em.mjs'
 import { physicsCheckTags, physicsDiagnostics } from './misconceptions-physics.mjs'
+import { circuitPhysicsBank } from './capstone-circuit.mjs'
 
 export const physicsTopics = [
   { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit] },
@@ -39,7 +40,7 @@ export const physicsTrack = {
   language: 'Physics',
   bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, crestTask, waveArrivalLab, harmonicTask, waveOverlapLab,
     fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, kinematicsTask, elasticTask, balancePointTask, wavelengthTask, energyDropTask, ...physicsProblems,
-    ...mechanicsProblems, ...mechanicsCode, ...wavesProblems, ...wavesCode, ...emProblems, ...emCode],
+    ...mechanicsProblems, ...mechanicsCode, ...wavesProblems, ...wavesCode, ...emProblems, ...emCode, ...circuitPhysicsBank],
   skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({
     id, title, summary: intro, requires: requires ?? (i ? [physicsUnits[i - 1].id] : [])
   })),
