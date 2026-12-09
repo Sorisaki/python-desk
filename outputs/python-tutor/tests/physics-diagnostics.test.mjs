@@ -122,10 +122,10 @@ test('extra quiz items each offer a catalogued belief through one option, in a b
   for (const [chapterId, items] of Object.entries(physicsQuizExtras)) {
     const chapter = physicsTrack.course.chapters.find(entry => entry.id === chapterId)
     assert.ok(chapter, chapterId)
-    const quiz = physicsTrack.course.quizzes.find(form => form.chapter === chapterId)
+    const quiz = physicsTrack.course.quizzes.find(form => form.unit === chapterId + '-unit')
     for (const item of items) {
       assert.ok(!ids.has(item.id), item.id + ' is unique'); ids.add(item.id)
-      assert.ok(quiz.items.some(entry => entry.id === item.id), item.id + ' is in its chapter quiz')
+      assert.ok(quiz.items.some(entry => entry.id === item.id), item.id + ' is in its unit ideas check')
       assert.ok(chapter.blocks.some(block => block.id === item.objective), item.id + ' objective')
       assert.equal(item.options.length, 3)
       assert.ok(item.explanation.length > 60, item.id)

@@ -60,6 +60,10 @@ export const physicsTrack = {
       ...(part.teaching ? { teaching: part.teaching } : {})
     })),
     quiz: versioned(id + '-quiz', { title: title + ' quiz', chapter: id,
-      items: [...quiz, ...(physicsQuizExtras[id] ?? [])].map(item => physicsCheckTags[item.id] ? { ...item, misconceptions: physicsCheckTags[item.id] } : item) })
-  })), physicsUnits.map(({ id, title }) => unit(id + '-unit', title, [id])))
+      items: quiz.map(item => physicsCheckTags[item.id] ? { ...item, misconceptions: physicsCheckTags[item.id] } : item) })
+  })), physicsUnits.map(({ id, title }) => ({
+    ...unit(id + '-unit', title, [id]),
+    // A separate form, so a learner who already took the chapter quiz answers these as first attempts.
+    ...(physicsQuizExtras[id] ? { quiz: versioned(id + '-ideas', { title: title + ': ideas check', unit: id + '-unit', items: physicsQuizExtras[id] }) } : {})
+  })))
 }
