@@ -1,8 +1,34 @@
 # Physics course rework: plan
 
 - **Issue:** #103 (`agent:claude`), continued by this plan. Physics prose and worked problems shipped in PR #104; this plan supersedes the rest of that scope.
-- **Status:** Proposal, 2026-12-09. No learner-facing change yet. Batch 1 starts after Jordan approves this plan.
+- **Status:** Approved 2026-12-09 (PR #106 merged). Revised the same day: see [section 0](#0-revision-2026-12-09-opus-review), which replaces the batch table and order below. Batch 1 is built on `claude/project-thread-phawop`.
 - **Grounding:** [library/guides/physics-mechanics-waves-em.md](../../library/guides/physics-mechanics-waves-em.md) and the catalog IDs it cites. Book text stays local. Examples below cite catalog IDs only.
+
+
+## 0. Revision, 2026-12-09 (Opus review)
+
+The merged plan has the right principles but three gaps against what Jordan asked for. Jordan chose the reordered sequence below on 2026-12-09.
+
+1. **Too few exercises, and the plan accepted it.** The course has 22 written problems plus a quiz of 3–4 items per chapter. A good algebra-based textbook has 40–80 problems per chapter. The old table listed "exhaustive problem count" as a gap the plan leaves open. Jordan asked for ample exercises with expert, first-principles guidance, so this is now batch 2. It is also what the mastery and exam model (PR #108) needs, because it spends fresh checks.
+2. **Python came fifth.** Jordan asked for tight Python–Physics integration and chose Pyodide. The bundled Pyodide runs in Node tests too (`tests/physics.test.mjs` already loads it), so simulations can be checked numerically in CI. Simulations move to batch 3. Every problem-set batch also carries one "compute it" problem per chapter that uses a skill from the Python course.
+3. **The misconception data had no shared home.** Diagnostics now write to one catalog, `public/misconceptions-physics.mjs`, in the shape agreed with the tutor thread (`phys.<id>`: belief, model, sources, confront, prereq, plus appeal and breaker). Spaced review, the tutor and mastery can all read the same tags.
+
+Smaller corrections: B1 now probes each misconception twice, before and after the chapter, in different situations (misconceptions are context-bound, which is the FCI's central finding). It asks for confidence, so a confident wrong answer (a settled belief) is told apart from a guess (a gap); this follows the certainty-of-response idea of Hasan, Bagayoko and Kelley (1999), cited from memory and not yet in the catalog. B2's fading becomes backward fading with a self-explanation prompt at each faded step (`chi-1989-self-explanations`), not "blank the last two steps".
+
+### Revised batches
+
+| Batch | What it adds | Done when |
+| --- | --- | --- |
+| **B1. Misconception diagnostics** (built) | 3 pre and 3 post items per chapter (60 items, 52 catalogued misconceptions). Every wrong option names a misconception; feedback gives the belief, why it is reasonable, what breaks it, the expert idea, and the lesson that repairs it. Confidence rating. Answers saved under `python-desk:physics-diagnostics` and included in Export. | `tests/physics-diagnostics.test.mjs` and `browser-tests/physics-diagnostics.spec.mjs` pass. |
+| **B2. Problem sets with expert coaching** (3 PRs: Mechanics, Waves, E&M) | About 8 graded problems per chapter on a ladder: warm-up, standard, two-principle, context-rich, and one challenge with a limiting-case or estimation check. Each problem's hints follow one expert sequence: picture and system, principle and why it applies, symbols before numbers, solve, check units, signs, limits and size. One "compute it" Python problem per chapter. | Each answer is recomputed in a test, one plausible mistake per problem fails, and every problem has an objective and new ID. |
+| **B3. Python simulations in Pyodide** | Euler and semi-implicit Euler labs: a launched ball with drag, a mass on a spring, RC charging, and a planet orbit. Predict, run, compare with the analytic answer, then break the model (time step too large, energy drift). | Tests run the labs in Pyodide, match analytic results within tolerance and show the failure at the broken step. |
+| **B4. Backward-faded examples with self-explanation** | One faded example per block, steps removed from the end first, each blank paired with "which principle justifies this step?" | Answers recomputed in tests. |
+| **B5. Estimation and ranking** | Fermi estimates and ranking tasks with stated tolerance. | Tolerance rules tested. |
+| **B6. Representation switches** | Linked graph, diagram and equation for 10 central ideas. | Figures registered with `places` and text alternatives. |
+| **B7. Spaced retrieval** | Delayed items, including diagnostic misconceptions the learner held, scheduled through the shared spaced-review model. | Uses the shared learner model; no new evidence identity. |
+| **B8. Accessibility** | Screen-reader text and keyboard control for every figure; browser tests. | CI passes; native screen-reader check stays open for Jordan. |
+
+The section 3 table below is kept as the original record.
 
 ## 1. Where the course stands (checked on main, 64fe85c)
 

@@ -1315,3 +1315,15 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
 @media print {
   .editor textarea:not([data-reason-field]) { border: 1px solid #000; background: none; box-shadow: none; }
 }
+
+/* Physics chapter diagnostics (Physics rework batch 1) */
+.physics-diagnostic { border-top: 3px solid var(--accent-line); }
+.physics-diagnostic .diagnostic-item { margin: .9rem 0; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: .4rem; min-width: 0; }
+.physics-diagnostic .diagnostic-item legend { font-weight: 600; padding: 0 .25rem; }
+.physics-diagnostic .diagnostic-item > label { display: block; margin: .3rem 0; }
+.physics-diagnostic .diagnostic-item[disabled] > label { opacity: .85; }
+.physics-diagnostic .diagnostic-feedback { margin-top: .6rem; padding: .7rem .85rem; border-radius: .4rem; background: var(--accent-soft); }
+.physics-diagnostic .diagnostic-feedback.is-right { border-left: 3px solid var(--role-verified); }
+.physics-diagnostic .diagnostic-feedback.is-wrong { border-left: 3px solid var(--role-attempted); }
+.physics-diagnostic .misconception-card { margin: .5rem 0; padding: .55rem .75rem; border: 1px dashed var(--line); border-radius: .4rem; background: var(--paper); }
+.physics-diagnostic .misconception-card p { margin: .3rem 0; }
