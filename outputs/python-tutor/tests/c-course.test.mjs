@@ -13,7 +13,8 @@ import { liveCoverage } from '../tools/prerequisite-coverage.mjs'
 const chapters = [cChapter, cPointerChapter, cStringChapter]
 const allBlocks = chapters.flatMap(chapter => chapter.blocks)
 const blocks = Object.fromEntries(allBlocks.map(block => [block.id, block]))
-const codeTasks = [...cTrack.bank.filter(task => task.tests), ...cCourse.quizzes.flatMap(quiz => quiz.items).filter(item => item.kind === 'code')]
+// Capstone milestones are graded in tests/capstones.test.mjs, so this file checks the course's own tasks.
+const codeTasks = [...cTrack.bank.filter(task => task.tests && task.skill !== 'c-capstone-crc'), ...cCourse.quizzes.flatMap(quiz => quiz.items).filter(item => item.kind === 'code')]
 const passes = result => result.results?.every(row => row.ok)
 
 test('the engine compiles C as C17 and keeps C++ as the default', async () => {
@@ -31,7 +32,8 @@ test('the engine compiles C as C17 and keeps C++ as the default', async () => {
 test('the C track is a live course on the roadmap, with notes and the C bar', () => {
   assert.equal(tracks.c.language, 'C')
   assert.equal(tracks.c.course, cCourse)
-  assert.deepEqual(tracks.c.skills.map(skill => skill.id), [cSkill.id, cPointerSkill.id, cStringSkill.id])
+  // The CRC-32 capstone adds one optional skill; its tasks are checked in tests/capstones.test.mjs.
+  assert.deepEqual(tracks.c.skills.map(skill => skill.id), [cSkill.id, cPointerSkill.id, cStringSkill.id, 'c-capstone-crc'])
   assert.deepEqual(cPointerSkill.requires, [cSkill.id])
   assert.deepEqual(cStringSkill.requires, [cPointerSkill.id])
   assert.deepEqual(cCourse.units[0].members, [cSkill.id, cPointerSkill.id, cStringSkill.id])

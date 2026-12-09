@@ -8,6 +8,7 @@ import { physicsModelNotes } from './physics-model-notes.mjs'
 import { torqueSign, turningLabel } from './physics-equilibrium.mjs'
 import { createPhysicsVisuals } from './physics-visual-ui.mjs'
 import { physicsBookURL, physicsBridges, physicsSourceReturn } from './physics-routes.mjs'
+import { createPhysicsDiagnostics, diagnosticStage } from './physics-diagnostic-ui.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
 const findChapter = id => physicsBook.chapters.find(chapter => chapter.id === id)
@@ -16,6 +17,8 @@ const practiceURL = (task, origin) => '/physics#practice/' + taskKey(task) + (or
 
 export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPractice, pythonCourse, runner, status, busy }) {
   const link = (url, label, css) => `<a href="${escape(url)}"${css ? ' class="' + css + '"' : ''}>${escape(label)}</a>`
+  const diagnostics = createPhysicsDiagnostics({ escape, storage: localStorage, lessonURL })
+  diagnostics.attach(main)
   const applications = part => physicsTrack.bank.filter(task => task.objective === part.id && (task.optional || task.kind === 'transfer'))
   const bridge = (key, surface) => {
     if (!key) return ''
@@ -287,7 +290,13 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
             ['Beam weight and pin reaction', '0', 'Act through pivot', '0'], ['Net torque', '—', '—', torqueSign(state.net)]] })
       }
     },
+    beforeLesson(chapter, block) {
+      const stage = diagnosticStage(findChapter(chapter.id), block)
+      return stage === 'pre' ? diagnostics.markup(findChapter(chapter.id), stage) : ''
+    },
+    exportDiagnostics: diagnostics.exportData,
     lesson(chapter, block) {
+      const stage = diagnosticStage(findChapter(chapter.id), block)
       const part = findChapter(chapter.id).parts.find(item => item.id === block.id)
       const exercise = chapter.practice && physicsTrack.bank.find(task => task.id === chapter.practice && task.objective === block.id)
       return '<section class="physics-example" aria-label="Worked example">' +
@@ -299,7 +308,8 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
         '<details class="study-disclosure"><summary>Show worked reasoning</summary><p>' + escape(part.worked[1]) + '</p></details>' +
         '<p>' + link(physicsBookURL(chapter.id, block.id), 'Textbook · ' + part.title) + '</p>' +
         extraPart(part, chapter, 'lesson') + (exercise ? '<p>' + link(practiceURL(exercise, 'lesson:' + chapter.id + ':' + block.id),
-          'Fresh problem · ' + exercise.title) + '</p>' : '') + '</section>'
+          'Fresh problem · ' + exercise.title) + '</p>' : '') + '</section>' +
+        (stage === 'post' ? diagnostics.markup(findChapter(chapter.id), stage) : '')
     },
     afterPractice(task, passed) {
       const chapter = findChapter(task.skill)

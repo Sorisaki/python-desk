@@ -1,0 +1,44 @@
+// The misconception registry for every course, and the Learn item index the
+// diagnosis reads. Course files own their entries (misconceptions-<course>.mjs);
+// this module only joins them.
+//
+// Items can be tagged two ways, and both are read:
+//   - in the registry's tag table, keyed by item id@version (no course file edit)
+//   - on the item itself: `misconceptions: { [optionIndex or answer]: id }`
+import { indexItems, chancesByMisconception } from './diagnose.mjs'
+import { pythonMisconceptions, pythonTags } from './misconceptions-python.mjs'
+
+export const registrySets = { python: pythonMisconceptions }
+export const tagSets = { python: pythonTags }
+
+// An entry needs this many tagged items, across this many lesson blocks,
+// before the rule can ever be confident; below it the entry is a draft.
+export const READY = Object.freeze({ items: 3, objectives: 2 })
+
+// Every choice or short-answer Learn item of a track: checkpoints and quizzes.
+export function learnItems(course) {
+  const items = []
+  for (const chapter of course.chapters) for (const block of chapter.blocks) {
+    for (const item of [block.checkpoint, ...(block.checkpoints ?? [])]) if (item) items.push(item)
+  }
+  for (const quiz of course.quizzes) items.push(...quiz.items)
+  return items.filter(item => ['choice', 'short'].includes(item.kind))
+}
+
+export function buildIndex(tracks) {
+  const items = Object.values(tracks).flatMap(track => track.course ? learnItems(track.course) : [])
+  return indexItems(items, Object.assign({}, ...Object.values(tagSets)))
+}
+
+// The joined registry, with `draft` set on entries that have too few chances.
+export function buildRegistry(index) {
+  const offered = chancesByMisconception(index)
+  const registry = {}
+  for (const entries of Object.values(registrySets)) for (const [id, entry] of Object.entries(entries)) {
+    const items = offered.get(id) ?? []
+    const objectives = new Set(items.map(item => item.objective))
+    registry[id] = { ...entry, id, items: items.length, objectives: objectives.size,
+      draft: items.length < READY.items || objectives.size < READY.objectives }
+  }
+  return registry
+}

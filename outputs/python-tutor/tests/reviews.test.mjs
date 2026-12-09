@@ -19,7 +19,7 @@ const pass = { results: [{ ok: true }] }
 const miss = { results: [{ ok: false, category: 'return' }] }
 
 for (const { skills, bank } of [pythonPractical, cppPractical, pythonCombine, pythonAlgorithms, pythonStructures, pythonStreams,
-  { skills: [listStateSkill], bank: listStateBank }, { skills: cTrack.skills, bank: cTrack.bank }]) {
+  { skills: [listStateSkill], bank: listStateBank }, { skills: cTrack.skills.filter(skill => !skill.optional), bank: cTrack.bank }]) {
   for (const skill of skills) {
     test(`${skill.title}: three fresh due reviews, a shorter retry gap, and a refresher`, () => {
       const original = bank.find(task => task.skill === skill.id && task.kind === 'independent')
