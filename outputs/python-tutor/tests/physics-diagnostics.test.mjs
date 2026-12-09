@@ -36,8 +36,9 @@ test('every distractor names a catalogued misconception and every key is untagge
       for (const tag of Object.values(question.misconceptions)) assert.ok(physicsMisconceptions[tag], tag)
       assert.notEqual(item.pre.prompt, item.post.prompt)
     }
-    const targeted = [...Object.values(item.pre.misconceptions), ...Object.values(item.post.misconceptions)]
-    assert.ok(targeted.includes(item.misconception), item.id + ' probes its own misconception')
+    // The recheck compares pre and post answers, so both must probe the item's own misconception.
+    for (const stage of ['pre', 'post'])
+      assert.ok(Object.values(item[stage].misconceptions).includes(item.misconception), item.id + ' ' + stage + ' probes its own misconception')
   }
   for (const [id, tags] of Object.entries(physicsCheckTags)) {
     const quiz = physicsTrack.course.quizzes.flatMap(form => form.items).find(entry => entry.id === id)
@@ -92,6 +93,7 @@ test('answers persist under one key and a retry keeps the earlier attempt', () =
   assert.match(pre, /3 of 3 matched/)
   assert.match(pre, /Answer again/)
   assert.doesNotMatch(ui.markup(chapter, 'post'), /nothing to compare/)
+  assert.ok(DIAGNOSTIC_KEY.startsWith('python-desk.physics.v1.'), 'the Physics reset clears diagnostic answers')
   store.set(DIAGNOSTIC_KEY, '{broken')
   assert.deepEqual(ui.exportData(), {})
   assert.match(ui.markup(chapter, 'post'), /nothing to compare/)

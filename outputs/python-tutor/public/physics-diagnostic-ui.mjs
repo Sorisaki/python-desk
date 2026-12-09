@@ -6,7 +6,8 @@ import { physicsBook } from './physics-course.mjs'
 // Answers are unscored and never enter Practice evidence. They are kept under one storage key so a
 // rerender, a later visit, or the post-check can show what the learner chose before.
 
-export const DIAGNOSTIC_KEY = 'python-desk:physics-diagnostics'
+// Inside the Physics subject namespace, so the course's "Reset local data" clears it with everything else.
+export const DIAGNOSTIC_KEY = 'python-desk.physics.v1.diagnostics'
 export const confidenceLevels = [['guess', 'Guessing'], ['fairly', 'Fairly sure'], ['certain', 'Certain']]
 const stages = { pre: 'Before you start', post: 'Recheck the same ideas in new situations' }
 
