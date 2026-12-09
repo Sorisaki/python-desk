@@ -458,14 +458,14 @@ const inverseChapter = {
       id: 'affine', title: 'Build and break the affine cipher',
       prose: [
         'The affine cipher sends x to a·x + b mod 26 and needs a to be a unit, so that decryption x = s·(y − b), with s the inverse of a, is possible. Twelve choices of a and 26 of b give 312 keys.',
-        'Two known letters break it. If plaintext x₁, x₂ became y₁, y₂, then a·(x₁ − x₂) ≡ y₁ − y₂ is a linear congruence for a, and b follows. Even without known text, 312 keys take no time to try.',
+        'Two known letters usually break it. If plaintext x₁, x₂ became y₁, y₂, then a·(x₁ − x₂) ≡ y₁ − y₂ is a linear congruence for a, and b follows from y₁ = a·x₁ + b. When x₁ − x₂ is a unit mod 26, the congruence has exactly one solution and the key is found. When it shares a factor with 26, the congruence can have several solutions, as the previous part showed: A → A and N → N fits every unit a with b = 0, so more known text is needed. Even without known text, 312 keys take no time to try.',
       ],
       example: {
         code: ['def affine(text, a, b):', '    return \'\'.join(chr((a * (ord(ch) - 65) + b) % 26 + 65) for ch in text)', '', 'secret = affine(\'ATTACKATDAWN\', 7, 3)', 'print(secret)', 's = pow(7, -1, 26)', 'print(\'\'.join(chr(s * (ord(ch) - 65 - 3) % 26 + 65) for ch in secret))', 'keys = [(a, b) for a in range(26) for b in range(26) if len({affine(ch, a, b) for ch in \'ABCDEFGHIJKLMNOPQRSTUVWXYZ\'}) == 26]', 'print(len(keys))'].join('\n'),
         observed: 'DGGDRVDGYDBQ\nATTACKATDAWN\n312',
         label: 'Encrypt, decrypt with the inverse, and count the working keys',
       },
-      questions: [['A ciphertext from an affine cipher begins DG, and the message is known to begin AT. Find a and b.', 'A = 0 goes to D = 3, so b = 3. T = 19 goes to G = 6, so 19a + 3 ≡ 6 and 19a ≡ 3. The inverse of 19 mod 26 is 11, so a ≡ 33 ≡ 7. The key is (7, 3).']],
+      questions: [['A ciphertext from an affine cipher begins DG, and the message is known to begin AT. Find a and b.', 'A = 0 goes to D = 3, so b = 3. T = 19 goes to G = 6, so 19a + 3 ≡ 6 and 19a ≡ 3. T − A = 19 is a unit mod 26, so a is determined: the inverse of 19 mod 26 is 11, so a ≡ 33 ≡ 7. The key is (7, 3).']],
       source: hps('§1.3 Modular arithmetic')
     },
   ],
