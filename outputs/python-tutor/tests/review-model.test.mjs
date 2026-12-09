@@ -147,3 +147,18 @@ test('a refresher still sets a cooldown once a skill’s fresh delayed checks ar
   const after = schedule(events, 'expressions', at(10), undefined, bank, states)
   assert.equal(after.ready, false, 'the refresher just done is not offered again at once')
 })
+
+test('a delayed check is timed by its own lesson, not by an overdue lesson without one', async () => {
+  const { recordGrade, schedule } = await import('../public/model.mjs')
+  const { bank } = (await import('../public/tracks.mjs')).tracks.python
+  const events = recordGrade([], bank.find(task => task.id === 'expressions-tickets'), 's', 'g0', { results: [{ ok: true }] }, at(0))
+  const states = new Map([
+    ['expressions-update', { objective: 'expressions-update', due: at(2), lastOk: true }],
+    ['expressions-values', { objective: 'expressions-values', due: at(20), lastOk: true }],
+    ['expressions-order', { objective: 'expressions-order', due: at(30), lastOk: true }]
+  ])
+  const review = schedule(events, 'expressions', at(10), undefined, bank, states)
+  assert.equal(review.ready, false, 'expressions-update has no delayed check, so it does not open another lesson’s')
+  assert.equal(review.due, at(20))
+  assert.equal(review.task.objective, 'expressions-values')
+})
