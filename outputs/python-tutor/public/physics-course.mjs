@@ -15,6 +15,7 @@ import { mechanicsCode, mechanicsProblems } from './physics-problems-mechanics.m
 import { wavesCode, wavesProblems } from './physics-problems-waves.mjs'
 import { emCode, emProblems } from './physics-problems-em.mjs'
 import { physicsCheckTags, physicsDiagnostics } from './misconceptions-physics.mjs'
+import { physicsQuizExtras } from './physics-quiz-extra.mjs'
 
 export const physicsTopics = [
   { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit] },
@@ -59,6 +60,6 @@ export const physicsTrack = {
       ...(part.teaching ? { teaching: part.teaching } : {})
     })),
     quiz: versioned(id + '-quiz', { title: title + ' quiz', chapter: id,
-      items: quiz.map(item => physicsCheckTags[item.id] ? { ...item, misconceptions: physicsCheckTags[item.id] } : item) })
+      items: [...quiz, ...(physicsQuizExtras[id] ?? [])].map(item => physicsCheckTags[item.id] ? { ...item, misconceptions: physicsCheckTags[item.id] } : item) })
   })), physicsUnits.map(({ id, title }) => unit(id + '-unit', title, [id])))
 }
