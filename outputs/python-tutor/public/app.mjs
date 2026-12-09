@@ -924,7 +924,8 @@ function exportData(link) {
   const drafts = Object.fromEntries(draftKeys().map(key => [key.slice(DRAFTS.length), read(key, null)]))
   const payload = { schema: 1, ...(subject === 'python' ? {} : { language: subject }), exportedAt: new Date().toISOString(), settings: settings(), session: ui(), events: history(), drafts, learn: learn.exportData(),
     ...(mathematics ? { readiness: mathUI.exportReadiness() } : {}),
-    ...(projectUI ? { projects: projectUI.exportData() } : {}) }
+    ...(projectUI ? { projects: projectUI.exportData() } : {}),
+    ...(physicsUI ? { physicsDiagnostics: physicsUI.exportDiagnostics() } : {}) }
   clearExport()
   exportUrl = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
   link.href = exportUrl
