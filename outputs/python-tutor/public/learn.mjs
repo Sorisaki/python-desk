@@ -1,6 +1,7 @@
 import { projectsForUnit, projectReturn, projectURL } from './python-projects.mjs'
 import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
+import { capstoneShelf } from './capstones.mjs'
 import { courseArt } from './course-art.mjs'
 import { lessonFigures } from './study-figures.mjs'
 import { lessonProse, noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
@@ -303,7 +304,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           return `<a class="unit-cover" href="${escape(unitLink(unit))}">${courseArt(unit.id)}
             <span class="cover-copy"><small>Unit ${index + 1}</small><strong>${escape(unit.title)}</strong>
             <span>${escape(description)}</span></span><span class="cover-arrow" aria-hidden="true">→</span></a>`
-        }).join('')}</nav>${studyShelf(relevantStudies)}`
+        }).join('')}</nav>${studyShelf(relevantStudies)}${capstoneShelf({ track: ({ '/c': 'c', '/math': 'math' })[location.pathname], escape })}`
       return
     }
     const unit = selected
@@ -412,6 +413,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${savedWork ? `<p class="saved-work">${anchor('#practice/' + taskKey(savedWork), 'Resume ' + savedWork.title, 'button primary')}</p>` : ''}
           ${mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
             '<p class="study-start">Start here. No programming experience required.</p>' : ''}
+          ${physicsUI?.beforeLesson ? physicsUI.beforeLesson(chapter, block) : ''}
           ${lessonProse(block.prose)}
           ${noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}

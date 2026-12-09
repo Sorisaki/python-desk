@@ -25,6 +25,7 @@ import { createMathUI } from './math-ui.mjs'
 import { createPhysicsUI } from './physics-ui.mjs'
 import { practicePlace, studyPlace } from './roadmap-locate.mjs'
 import { createReviewUI } from './review-ui.mjs'
+import { capstonePage, findCapstone, milestoneNote } from './capstones.mjs'
 
 const subject = ({ '/cpp': 'cpp', '/c': 'c', '/math': 'math', '/physics': 'physics' })[location.pathname] ?? 'python'
 const cpp = subject === 'cpp'
@@ -147,7 +148,7 @@ function route() {
   const bookAddress = location.pathname === '/textbook' || location.pathname === '/textbook/'
   const destination = location.hash.slice(1) || (bookAddress ? 'textbook' : 'today')
   const [section, key, detail, subsection, focus] = destination.split('/')
-  return ['today', 'learn', 'quiz', 'practice', 'progress', 'textbook', 'applications', 'math-reading', 'math-book', 'field-study', 'roadmap', 'project', 'review'].includes(section) ?
+  return ['today', 'learn', 'quiz', 'practice', 'progress', 'textbook', 'applications', 'math-reading', 'math-book', 'field-study', 'roadmap', 'project', 'review', 'capstone'].includes(section) ?
     { section, key, detail, subsection, focus } : { section: 'today' }
 }
 
@@ -182,7 +183,7 @@ function render() {
     mathStrand = strands.find(strand => [strand.id, strand.skill, 'math-unit-' + strand.id].includes(skill)) ?? mathStrand
   }
   const textbookPage = page === 'math-book' || (page === 'math-reading' && bookChapter(mathStrand, next.detail))
-  const view = textbookPage ? 'textbook' : (['quiz', 'math-reading', 'field-study', 'project'].includes(page) ||
+  const view = textbookPage ? 'textbook' : (['quiz', 'math-reading', 'field-study', 'project', 'capstone'].includes(page) ||
     (page === 'textbook' && subject === 'python')) ? 'learn' : page === 'progress' ? 'roadmap' : page
   studyLinks.forEach(link => {
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page')
@@ -208,6 +209,7 @@ function renderView(next) {
   if (page === 'review') return reviewUI.render()
   if (page === 'roadmap') return roadmap.render(next.key, mathematics ? mathStrand.id : subject, next.detail, next.subsection)
   if (page === 'field-study') return fieldUI.render(next.key, next.detail)
+  if (page === 'capstone') return renderCapstone(next.key)
   if (page === 'applications' && (mathematics || subject === 'python')) return mathUI.renderApplications(mathStrand)
   if (page === 'math-book' && mathematics) return mathUI.bookContents(mathStrand)
   if (page === 'math-reading' && mathematics) return mathUI.renderReading(next.key, next.detail, next.subsection, next.focus)
@@ -367,6 +369,7 @@ function renderWorked(task, draft) {
     <div class="stack">
       <section class="card">
         <p class="task-copy">${escape(task.prompt)}</p>
+        ${milestoneNote(task, escape)}
         ${isCapstone(task) ? capstoneBrief(task) : ''}
         <pre class="code"><code>${escape(task.example.code)}</code></pre>
       </section>
@@ -396,6 +399,12 @@ function feedbackCase(task, grade) {
   const index = grade?.feedback?.caseDetail?.index
   if (!Number.isInteger(index) || !task.tests?.[index] || grade.feedback.results[index]?.ok !== false) return null
   return task.tests[index]
+}
+
+function renderCapstone(id) {
+  const capstone = findCapstone(id)
+  main.innerHTML = capstone ? capstonePage(capstone, { storage: localStorage, escape, heading, breadcrumbs }) :
+    heading('Capstone') + '<p>This capstone could not be found. <a href="#learn">Browse the course map</a></p>'
 }
 
 function renderPractice(task, events, attempt, mathOrigin) {
@@ -470,6 +479,7 @@ function renderPractice(task, events, attempt, mathOrigin) {
     <section class="task-brief" aria-label="Task">
       <div class="task-meta"><span class="tag check">${escape(activity(task))}</span><span>${escape(checkCaption)}</span></div>
       <p class="task-copy">${escape(task.prompt)}</p>
+      ${milestoneNote(task, escape)}
       ${mathematics ? mathUI.practiceLinks(task, mathOrigin, { unfinished: isUnfinishedDraft(events, task, draft), grade, gated }) :
         physics ? physicsUI.practiceLinks(task, draft.physicsOrigin, gated) : subject === 'python' && !gated ? mathUI.pythonPracticeConnections(task) : ''}
       ${origin ? `<p class="small spaced"><strong>Practices</strong> · ${escape(origin.block.objective)}</p>
@@ -929,7 +939,8 @@ function exportData(link) {
   const payload = { schema: 1, ...(subject === 'python' ? {} : { language: subject }), exportedAt: new Date().toISOString(), settings: settings(), session: ui(), events: history(), drafts, learn: learn.exportData(),
     reviews: reviewUI.exportData(),
     ...(mathematics ? { readiness: mathUI.exportReadiness() } : {}),
-    ...(projectUI ? { projects: projectUI.exportData() } : {}) }
+    ...(projectUI ? { projects: projectUI.exportData() } : {}),
+    ...(physicsUI ? { physicsDiagnostics: physicsUI.exportDiagnostics() } : {}) }
   clearExport()
   exportUrl = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
   link.href = exportUrl

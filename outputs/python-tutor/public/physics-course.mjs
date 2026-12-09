@@ -11,6 +11,7 @@ import { circuitsUnit, circuitTask, circuitLab } from './physics-circuits.mjs'
 import { magneticFieldsUnit, magneticTask } from './physics-magnetic-fields.mjs'
 import { inductionUnit, inductionTask, inductionLab, lightTask } from './physics-induction.mjs'
 import { physicsProblems } from './physics-problems.mjs'
+import { physicsCheckTags, physicsDiagnostics } from './misconceptions-physics.mjs'
 
 export const physicsTopics = [
   { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit] },
@@ -23,7 +24,7 @@ export const physicsBook = {
   introduction: 'An algebra-based course in mechanics, wave motion, electricity, and magnetism.',
   groups: physicsTopics.map(topic => ({ title: topic.title, chapters: topic.units.map(unit => unit.id) })),
   start: 'Start with motion if you are new to physics. You can also begin at Wave mechanics or Electricity and magnetism. You can read the chapters, do their checkpoints, and solve the core problems without writing Python.',
-  chapters: physicsUnits.map(chapter => ({ ...chapter, lesson: chapter.parts[0].id,
+  chapters: physicsUnits.map(chapter => ({ ...chapter, lesson: chapter.parts[0].id, diagnostic: physicsDiagnostics[chapter.id],
     parts: chapter.parts.map(part => {
       const [prompt, choices, correct, explain] = part.check
       return { ...part, check: { prompt, choices, correct, explain } }
@@ -52,6 +53,7 @@ export const physicsTrack = {
       ),
       ...(part.teaching ? { teaching: part.teaching } : {})
     })),
-    quiz: versioned(id + '-quiz', { title: title + ' quiz', chapter: id, items: quiz })
+    quiz: versioned(id + '-quiz', { title: title + ' quiz', chapter: id,
+      items: quiz.map(item => physicsCheckTags[item.id] ? { ...item, misconceptions: physicsCheckTags[item.id] } : item) })
   })), physicsUnits.map(({ id, title }) => unit(id + '-unit', title, [id])))
 }
