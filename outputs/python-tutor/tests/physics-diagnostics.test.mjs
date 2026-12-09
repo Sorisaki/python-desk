@@ -40,8 +40,9 @@ test('every distractor names a catalogued misconception and every key is untagge
     for (const stage of ['pre', 'post'])
       assert.ok(Object.values(item[stage].misconceptions).includes(item.misconception), item.id + ' ' + stage + ' probes its own misconception')
   }
+  const checks = [...physicsTrack.course.quizzes.flatMap(form => form.items), ...physicsTrack.course.chapters.flatMap(chapter => chapter.blocks.map(block => block.checkpoint))]
   for (const [id, tags] of Object.entries(physicsCheckTags)) {
-    const quiz = physicsTrack.course.quizzes.flatMap(form => form.items).find(entry => entry.id === id)
+    const quiz = checks.find(entry => entry.id === id)
     assert.ok(quiz, id)
     assert.deepEqual(quiz.misconceptions, tags)
     for (const [index, tag] of Object.entries(tags)) {
@@ -52,7 +53,8 @@ test('every distractor names a catalogued misconception and every key is untagge
 })
 
 test('the catalog follows the shared tutor shape and every repair lesson precedes or matches its chapter', () => {
-  const used = new Set(items.flatMap(item => [...Object.values(item.pre.misconceptions), ...Object.values(item.post.misconceptions)]))
+  const used = new Set([...items.flatMap(item => [...Object.values(item.pre.misconceptions), ...Object.values(item.post.misconceptions)]),
+    ...Object.values(physicsCheckTags).flatMap(Object.values), ...physicsTrack.bank.flatMap(task => Object.values(task.misconceptions ?? {}))])
   for (const [id, entry] of Object.entries(physicsMisconceptions)) {
     assert.match(id, /^phys\.[a-z0-9]+(-[a-z0-9]+)*$/)
     for (const field of ['belief', 'appeal', 'breaker', 'model']) assert.ok(entry[field]?.length > 20, id + ' ' + field)
@@ -62,7 +64,7 @@ test('the catalog follows the shared tutor shape and every repair lesson precede
       assert.ok(order.indexOf(prereq) < order.indexOf(entry.confront), id + ' prereq comes before the repair')
     }
     assert.ok(entry.sources.length && entry.sources.every(source => /^[a-z0-9.-]+$/.test(source)))
-    assert.ok(used.has(id), id + ' is probed by at least one diagnostic option')
+    assert.ok(used.has(id), id + ' is probed by at least one tagged option or answer')
   }
 })
 

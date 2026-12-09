@@ -39,6 +39,19 @@ export function diagnosticFeedback(item, stage, { choice, sure }, before) {
   return { right, verdict, change, why: question.why, misconception: right ? undefined : entry && { id: tag, ...entry } }
 }
 
+// The same card the diagnostics show, for a Practice answer that matches a known misconception.
+export function misconceptionCard(id, escape, lessonURL) {
+  const m = physicsMisconceptions[id]
+  if (!m) return ''
+  const [chapterId, title] = partIndex[m.confront] ?? []
+  return '<div class="misconception-card"><p class="small muted">Your answer matches a common idea, and here is why it fails</p>' +
+    '<p><strong>' + escape(m.belief) + '</strong></p>' +
+    '<p><em>Why it is reasonable:</em> ' + escape(m.appeal) + '</p>' +
+    '<p><em>What breaks it:</em> ' + escape(m.breaker) + '</p>' +
+    '<p><em>The expert idea:</em> ' + escape(m.model) + '</p>' +
+    (chapterId ? '<p class="small">Repaired in <a href="' + escape(lessonURL(chapterId, m.confront)) + '">' + escape(title) + '</a></p>' : '') + '</div>'
+}
+
 export function createPhysicsDiagnostics({ escape, storage, lessonURL }) {
   const read = () => {
     try { return JSON.parse(storage.getItem(DIAGNOSTIC_KEY) ?? 'null') ?? {} } catch { return {} }

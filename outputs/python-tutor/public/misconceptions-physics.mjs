@@ -109,6 +109,20 @@ export const physicsMisconceptions = {
     model: 'Any surface in contact can push, through tiny deformations. The normal force adjusts to whatever is needed, up to breaking.',
     confront: 'physics-system', prereq: [], sources: [fci, college]
   },
+  'phys.contact-equals-weight': {
+    belief: 'A supporting force, such as a floor’s normal force or a string’s tension, always equals the weight it supports.',
+    appeal: 'For an object resting on a level floor with nothing else acting, it does, and that is the first case everyone meets.',
+    breaker: 'A bathroom scale in a lift reads more while the lift speeds up going up and less while it speeds up going down. A rope lowering a bucket that is speeding up pulls with less than the bucket’s weight, or the bucket could not accelerate.',
+    model: 'Supporting forces take whatever value Newton’s second law requires: N or T follows from the other forces and the acceleration.',
+    confront: 'physics-components', prereq: ['physics-system'], sources: [fci, college]
+  },
+  'phys.static-friction-max': {
+    belief: 'Static friction always equals μ_sN.',
+    appeal: 'μ_sN is the formula you are given, so it looks like the value of the force.',
+    breaker: 'Push a heavy box gently and it does not move. If friction were always its maximum, it would push the box backward toward you.',
+    model: 'Static friction matches whatever is needed to prevent slipping, up to the limit μ_sN.',
+    confront: 'physics-contact', prereq: ['physics-system'], sources: [college, 'mit-8.01sc']
+  },
   'phys.circular-needs-outward': {
     belief: 'An object moving in a circle feels an outward force that must be balanced.',
     appeal: 'In a turning car you feel thrown outward, so an outward force seems real.',
@@ -702,8 +716,13 @@ export const physicsDiagnostics = {
   ]
 }
 
-// Existing checkpoints and quiz items whose distractors diagnose a catalogued misconception.
-// physics-course.mjs merges these into the items so every misconception has several chances to show.
+// Existing checkpoints (part id + '-check') and quiz items whose distractors diagnose a catalogued
+// misconception. physics-course.mjs merges these into the items so a misconception has several chances to show.
 export const physicsCheckTags = {
-  'physics-q-circle': { 0: 'phys.constant-speed-no-force' }
+  'physics-q-circle': { 0: 'phys.constant-speed-no-force' },
+  'physics-acceleration-check': { 0: 'phys.zero-velocity-zero-acceleration', 2: 'phys.impetus' },
+  'physics-components-check': { 1: 'phys.contact-equals-weight' },
+  'physics-contact-check': { 1: 'phys.static-friction-max' },
+  'physics-q-friction': { 1: 'phys.static-friction-max' },
+  'physics-q-torque-through': { 0: 'phys.arm-is-distance', 2: 'phys.torque-one-factor' }
 }

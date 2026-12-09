@@ -625,7 +625,7 @@ function gradeFeedback(grade, archived = false) {
   const now = Date.now()
   const next = todayPlan(history(), now, settings())
   const scheduled = grade.outcome === 'pass' && grade.evidence === 'independent' && review
-  const action = mathematics ? mathUI.afterPractice(task) : physics && task ? physicsUI.afterPractice(task, grade.outcome === 'pass') : task?.kind === 'extra' && destination ?
+  const action = mathematics ? mathUI.afterPractice(task) : physics && task ? physicsUI.afterPractice(task, grade.outcome === 'pass', grade) : task?.kind === 'extra' && destination ?
     `<a href="${escape(lessonLink(destination.chapter, destination.block))}">Return to the practice objective</a>` : grade.outcome === 'miss' && chapter ?
     `<a href="${lessonLink(chapter, destination?.block ?? chapter.blocks[0])}">Review the lesson</a>` :
     isCapstone(task) ? (task.kind === 'guided' ? linkTo(capstone.bank[2], 'Build independently', 'button') :
