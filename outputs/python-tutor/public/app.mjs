@@ -21,6 +21,7 @@ import { pythonLiteral, studySample } from './python-study.mjs'
 import { deepReadingForBlock, sectionForBlock, textbookURL } from './python-textbook-data.mjs'
 import { createLearnStore } from './learn-model.mjs'
 import { createExamUI } from './exam-ui.mjs'
+import { createDiagnosisUI } from './diagnosis-ui.mjs'
 import { MATH_PREFIX, PYTHON_PREFIX, strands, strandFor, validMathOrigin, mathBookURL, bookChapter } from './math-model.mjs'
 import { createMathUI } from './math-ui.mjs'
 import { createPhysicsUI } from './physics-ui.mjs'
@@ -129,6 +130,10 @@ const examUI = createExamUI({
   locked, history, writeLog: events => write(LOG, events), epoch: () => read(EPOCH, ''),
   learnStore: createLearnStore(localStorage, PREFIX),
   eligible: task => !isCapstone(task) && !isFollowup(task) && (!mathematics || mathUI.ready(task))
+})
+const diagnosisUI = mathematics ? null : createDiagnosisUI({
+  main, escape, tracks, course: subject, learnStore: createLearnStore(localStorage, PREFIX), storage: localStorage, prefix: PREFIX,
+  locked, history, rerender, status
 })
 const textbook = subject === 'python' ? createTextbook({ main, heading, escape, runner, course, bank, capstone, practiceBusy: () => Boolean(running) }) : null
 
@@ -302,6 +307,7 @@ function renderToday() {
         <div class="actions spaced"><button data-action="starting">Try starting check</button><button class="quiet" data-action="skip-starting">Skip</button></div></details>` : ''}
     </aside>` : ''}
     </div>
+    ${diagnosisUI?.panel('today') ?? ''}
   `
 }
 
@@ -711,7 +717,7 @@ function renderProgress() {
     const task = latest?.outcome === 'pass' && findTask(keyOfEvent(latest))
     return task ? [{ task, latest }] : []
   })
-  main.innerHTML = heading('Results and evidence', `Evidence from the past ${config.windowDays} days · ${language}`, journeyTrail) + examUI.readinessPanel() + `
+  main.innerHTML = heading('Results and evidence', `Evidence from the past ${config.windowDays} days · ${language}`, journeyTrail) + examUI.readinessPanel() + (diagnosisUI?.panel('progress') ?? '') + `
     <section class="card capability-card" aria-labelledby="capabilities-title"><h2 id="capabilities-title">Demonstrated capabilities</h2>
       ${mastered.length ? `<ul class="evidence capability-list">${mastered.map(({ task, latest }) =>
         `<li><span class="tag check">Verified</span> <strong>${attemptLink(task, latest, task.title)}</strong><span class="evidence-meta">${escape(labels[latest.activity])} · ${escape(latest.evidence)} · ${escape(date.format(new Date(latest.at)))}</span></li>`).join('')}</ul>` :
@@ -933,7 +939,8 @@ function exportData(link) {
   const payload = { schema: 1, ...(subject === 'python' ? {} : { language: subject }), exportedAt: new Date().toISOString(), settings: settings(), session: ui(), events: history(), drafts, learn: learn.exportData(),
     ...(mathematics ? { readiness: mathUI.exportReadiness() } : {}),
     ...(projectUI ? { projects: projectUI.exportData() } : {}),
-    ...(physicsUI ? { physicsDiagnostics: physicsUI.exportDiagnostics() } : {}) }
+    ...(physicsUI ? { physicsDiagnostics: physicsUI.exportDiagnostics() } : {}),
+    ...(diagnosisUI?.enabled ? { diagnosisFeedback: diagnosisUI.exportData() } : {}) }
   clearExport()
   exportUrl = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
   link.href = exportUrl

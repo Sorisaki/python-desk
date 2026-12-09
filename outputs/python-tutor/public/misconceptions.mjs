@@ -6,10 +6,11 @@
 //   - in the registry's tag table, keyed by item id@version (no course file edit)
 //   - on the item itself: `misconceptions: { [optionIndex or answer]: id }`
 import { indexItems, chancesByMisconception, posterior, RULE } from './diagnose.mjs'
-import { pythonMisconceptions, pythonTags } from './misconceptions-python.mjs'
+import { pythonMisconceptions, pythonTags, pythonProbes } from './misconceptions-python.mjs'
 
 export const registrySets = { python: pythonMisconceptions }
 export const tagSets = { python: pythonTags }
+export const probeSets = { python: pythonProbes }
 
 // An entry needs this many tagged items, across this many lesson blocks, and
 // enough of them that picking its distractor every time reaches the naming
@@ -26,8 +27,13 @@ export function learnItems(course) {
   return items.filter(item => ['choice', 'short'].includes(item.kind))
 }
 
+// Every Learn item the diagnosis can read, probes included.
+export function diagnosticItems(tracks) {
+  return [...Object.values(tracks).flatMap(track => track.course ? learnItems(track.course) : []), ...Object.values(probeSets).flat()]
+}
+
 export function buildIndex(tracks) {
-  const items = Object.values(tracks).flatMap(track => track.course ? learnItems(track.course) : [])
+  const items = diagnosticItems(tracks)
   return indexItems(items, Object.assign({}, ...Object.values(tagSets)))
 }
 
