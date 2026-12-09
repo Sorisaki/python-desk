@@ -1,4 +1,5 @@
 import { crcMathBank } from './capstone-crc.mjs'
+import { circuitMathBank } from './capstone-circuit.mjs'
 import { taskKey } from './bank.mjs'
 import { physicsReturn } from './physics-routes.mjs'
 import { contentKey, makeCourse, lessonLink } from './course.mjs'
@@ -30,7 +31,7 @@ export const mathTrack = {
     choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice, primeDivisorPractice,
     eliminatePractice, eigenPractice, fitPractice, accumulatePractice, newtonPractice,
     divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice, primesUpToPractice, factorPractice,
-    crackShiftPractice, inversePractice, crtPractice, powerPractice, phiPractice, millerRabinPractice, ...crcMathBank],
+    crackShiftPractice, inversePractice, crtPractice, powerPractice, phiPractice, millerRabinPractice, ...crcMathBank, ...circuitMathBank],
   skills: strands.map(({ skill, title, summary }) => ({ id: skill, title, summary, requires: [] })),
   course: makeCourse(strands.map(strand => versioned(strand.skill, {
     title: strand.title + ' foundations', blocks: strand.blocks, quiz: strand.checks[0]

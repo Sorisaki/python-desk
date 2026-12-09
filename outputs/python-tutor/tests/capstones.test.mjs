@@ -128,7 +128,102 @@ test('the capstone page and shelf read progress from each course without writing
   assert.match(page, /href="\/c#learn\/c-strings-records@1\/c-stream-report"/)
   assert.match(capstoneShelf({ course: 'discrete', escape }), /#capstone\/crc32/)
   assert.match(capstoneShelf({ track: 'c', escape }), /#capstone\/crc32/)
-  assert.equal(capstoneShelf({ course: 'physics', escape }), '')
+  assert.doesNotMatch(capstoneShelf({ course: 'physics', escape }), /#capstone\/crc32/)
   assert.match(milestoneNote(second.task, escape), /Capstone milestone 2 of 9/)
   assert.equal(milestoneNote(tracks.c.bank[0], escape), '')
+})
+
+// ---------- Capstone 2: circuit simulator ---------------------------------------------------------
+import { circuitMathBank, circuitPhysicsBank, workedNetlist } from '../public/capstone-circuit.mjs'
+const circuitTasks = [...circuitPhysicsBank, ...circuitMathBank]
+const circuitTask = id => circuitTasks.find(task => task.id === id)
+
+test('circuit answers satisfy Kirchhoff’s laws and a power balance, checked without the reference solver', () => {
+  const solve = circuitTask('math-circuit-solve')
+  for (const row of solve.tests.filter(row => Array.isArray(row.want) && row.want.length)) {
+    const parts = row.args[0], n = Math.max(0, ...parts.flatMap(([, a, b]) => [a, b]))
+    const sources = parts.filter(([name]) => name[0] === 'V'), v = [0, ...row.want.slice(0, n)], delivered = row.want.slice(n)
+    assert.equal(delivered.length, sources.length, row.label)
+    // Every voltage source holds its difference.
+    sources.forEach(([, a, b, e]) => assert.ok(Math.abs(v[a] - v[b] - e) < 1e-6, row.label + ' source voltage'))
+    // Kirchhoff's current law: net current out of each non-ground node is zero.
+    const out = Array(n + 1).fill(0)
+    for (const [name, a, b, value] of parts) {
+      const current = name[0] === 'R' ? (v[a] - v[b]) / value : name[0] === 'I' ? value : null
+      if (current !== null) { out[a] += current; out[b] -= current }
+    }
+    sources.forEach(([, a, b], k) => { out[a] -= delivered[k]; out[b] += delivered[k] })
+    for (let node = 1; node <= n; node++) assert.ok(Math.abs(out[node]) < 1e-6, row.label + ' KCL at node ' + node)
+    // Power delivered by voltage sources equals power taken by resistors when there are no current sources.
+    if (!parts.some(([name]) => name[0] === 'I')) {
+      const given = sources.reduce((sum, [, , , e], k) => sum + e * delivered[k], 0)
+      const taken = parts.filter(([name]) => name[0] === 'R').reduce((sum, [, a, b, r]) => sum + (v[a] - v[b]) ** 2 / r, 0)
+      assert.ok(Math.abs(given - taken) < 1e-6, row.label + ' power balance')
+    }
+  }
+  // The physics course's worked circuit: 3 A from the source, 2.25 A and 0.75 A in the branches, 36 W.
+  assert.deepEqual(solve.tests[0].want, [12, 9, 3])
+  assert.deepEqual(circuitTask('physics-circuit-parse').tests[0].args[0].trim().split('\n').slice(1).join('\n'), workedNetlist)
+  // Stamps: G times the voltages from the solved circuit gives the source vector.
+  const stamp = circuitTask('physics-circuit-stamp')
+  const [[[g]], [s]] = stamp.tests[1].want
+  assert.ok(Math.abs(g * 10 - s) < 1e-9, 'G v = s at v = 10 V')
+  // Every resistor stamp is symmetric, and a circuit with no part touching ground has rows that sum to 0.
+  for (const row of stamp.tests) row.want[0].forEach((r, i) => r.forEach((x, j) => assert.equal(x, row.want[0][j][i], row.label + ' symmetric')))
+  const triangle = stamp.tests.find(row => row.args[0].every(([, a, b]) => a && b))
+  triangle.want[0].forEach(r => assert.ok(Math.abs(r.reduce((a, b) => a + b, 0)) < 1e-9, 'rows of an ungrounded circuit sum to 0'))
+  // RC: forward Euler multiplies the gap by 1 - h/RC; backward Euler divides it by 1 + h/RC.
+  const rc = circuitTask('physics-circuit-rc')
+  for (const row of rc.tests) {
+    const [r, c, v, h, steps, method] = row.args, a = h / (r * c)
+    let gap = v
+    const want = Array.from({ length: steps }, () => { gap = method === 'forward' ? gap * (1 - a) : gap / (1 + a); return Number((v - gap).toFixed(6)) })
+    assert.deepEqual(row.want, want, row.label)
+  }
+  // Backward Euler with RC = 1 s, h = 0.1 s runs a little behind the exact curve 5(1 − e^(−t)), as the feedback says.
+  rc.tests[0].want.forEach((value, k) => {
+    const exact = 5 * (1 - Math.exp(-(k + 1) * 0.1))
+    assert.ok(value < exact && exact - value < 0.1, 'step ' + (k + 1))
+  })
+  // First order: halving h roughly halves the error at t = RC (the claim in the last case's feedback).
+  const errorAt1 = h => { let vc = 0; for (let k = 0; k < 1 / h; k++) vc = (vc + h * 10) / (1 + h); return 10 * (1 - Math.exp(-1)) - vc }
+  assert.ok(Math.abs(errorAt1(0.5) - (10 * (1 - Math.exp(-1)) - rc.tests[4].want[1])) < 1e-5)
+  for (const h of [0.5, 0.25]) assert.ok(errorAt1(h) / errorAt1(h / 2) > 1.7 && errorAt1(h) / errorAt1(h / 2) < 2, 'ratio at h = ' + h)
+})
+
+test('every circuit milestone accepts its solution, refuses its starter and refuses a plausible mistake', async () => {
+  const run = await python
+  for (const task of circuitTasks) {
+    assert.ok(passes(run(task.solution, task.tests)), task.id + ' solution ' + JSON.stringify(run(task.solution, task.tests)).slice(0, 400))
+    assert.ok(!passes(run(task.starter, task.tests)), task.id + ' starter')
+  }
+  const refuses = (id, find, replace, why) => {
+    const wrong = circuitTask(id).solution.replace(find, replace)
+    assert.notEqual(wrong, circuitTask(id).solution, why)
+    assert.ok(!passes(run(wrong, circuitTask(id).tests)), id + ' refuses: ' + why)
+  }
+  refuses('physics-circuit-parse', 'for number, line in enumerate(text.split("\\n"), 1):\n        fields = line.split()\n        if not fields or', 'lines = [l for l in text.split("\\n") if l.strip()]\n    for number, line in enumerate(lines, 1):\n        fields = line.split()\n        if', 'numbering only the non-blank lines')
+  refuses('physics-circuit-parse', 'if not a.isdigit() or not b.isdigit():', 'if False:', 'accepting negative nodes')
+  refuses('physics-circuit-stamp', '                if p and q:', '                if True:', 'stamping ground into row −1')
+  refuses('physics-circuit-stamp', 'rhs[a - 1] -= value', 'rhs[a - 1] += value', 'a current source pushing the wrong way')
+  refuses('math-circuit-solve', '        m[k], m[best] = m[best], m[k]', '        best = k\n        if abs(m[k][k]) < 1e-12:\n            return None', 'eliminating without row swaps')
+  refuses('math-circuit-solve', '[round(-v, 9) + 0.0 for v in x[n:]]', '[round(v, 9) + 0.0 for v in x[n:]]', 'reporting the current into the + terminal')
+  refuses('math-circuit-floating', 'if name[0] in "RV":', 'if True:', 'counting a current source as a path to ground')
+  refuses('physics-circuit-rc', 'vc = (vc + a * v) / (1 + a)', 'vc = vc + a * (v - vc)', 'using forward Euler for "backward"')
+})
+
+test('the circuit capstone shows on the Physics, Linear Algebra and Calculus journeys and links each milestone to its own course', () => {
+  const circuit = findCapstone('circuit')
+  assert.deepEqual([...new Set(circuit.milestones.map(milestone => milestone.track))].sort(), ['math', 'physics'])
+  assert.match(capstoneShelf({ course: 'physics', escape }), /#capstone\/circuit/)
+  assert.match(capstoneShelf({ course: 'linear', escape }), /#capstone\/circuit/)
+  assert.match(capstoneShelf({ track: 'physics', escape }), /#capstone\/circuit/)
+  const storage = { getItem: () => null, setItem() { throw Error('read only') } }
+  const page = capstonePage(circuit, { storage, escape, heading: title => '<h1>' + title + '</h1>', breadcrumbs: () => '' })
+  assert.match(page, /0 of 5 milestones done/)
+  assert.match(page, /Each milestone opens in Physics or Maths Practice/)
+  assert.match(page, /href="\/physics#practice\/physics-circuit-parse@1@original"/)
+  assert.match(page, /href="\/math#practice\/math-circuit-solve@1@original"/)
+  assert.match(page, /href="\/math#learn\/[^"]*\/math-elimination"/)
+  assert.match(milestoneNote(circuitTask('physics-circuit-rc'), escape), /Capstone milestone 5 of 5/)
 })

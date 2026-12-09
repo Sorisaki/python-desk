@@ -1,6 +1,6 @@
 # Cross-course capstones (plan)
 
-Status: revised 2026-12-09. Capstone 1 (CRC-32) is built; see `public/capstones.mjs` and `public/capstone-crc.mjs`. Each other capstone becomes its own build PR.
+Status: revised 2026-12-09. Capstone 1 (CRC-32) is built; see `public/capstones.mjs` and `public/capstone-crc.mjs`. Capstone 2 (circuit simulator) is built in `public/capstone-circuit.mjs`, after its gap block `math-elimination` (PRs #117 and #118). Each other capstone becomes its own build PR.
 
 This revision replaces the first draft of the same day. The first draft listed four ideas in one line each. Three problems made it too thin to build from:
 
@@ -58,7 +58,7 @@ Change from the first version of this plan: timing comparisons were dropped. Wal
 
 **Why it matters.** This is SPICE in miniature. The physics course solves circuits by hand with Kirchhoff's laws. Here the learner writes the program that solves any such circuit, and checks it against the circuits they already solved by hand.
 
-**Milestones**
+**Milestones** (built 2026-12-09: 1, 2 and 5 in Physics Practice, 3 and 4 in Maths Practice. As built, milestone 1 stops at the first bad line and names it; milestone 3 adds voltage sources by modified nodal analysis; milestone 4 is a graph search for nodes with no path to ground, with the determinant argument in its prompt.)
 
 1. *Read a netlist.* Parse lines such as `R1 a b 4` and `V1 a 0 12` into records, reporting malformed lines without stopping (as in the Python stream lessons).
 2. *Stamp the conductance matrix.* Each resistor adds `1/R` in a fixed pattern. Kirchhoff's current law at every node becomes one row of `G v = i`.
