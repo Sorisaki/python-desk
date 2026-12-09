@@ -9,7 +9,7 @@ test('elimination figure solves each preset or names why it cannot', () => {
   assert.deepEqual(verdicts, ['unique', 'unique', 'none', 'many', 'none'])
   for (const [p, [, rows]] of eliminatePresets.entries()) {
     const t = eliminateTrace(p)
-    assert.ok(t.states.length - 1 >= 2 && t.states.length - 1 <= 3, 'every preset fits the step slider (0 to 3)')
+    assert.equal(t.states.length - 1, [3, 3, 3, 3, 2][p], 'row operations in preset ' + p)
     const end = t.states.at(-1).rows
     for (let i = 1; i < 3; i++) for (let j = 0; j < i; j++) assert.equal(end[i][j], 0, 'upper triangular')
     if (t.x) for (const row of rows) assert.ok(Math.abs(row[0] * t.x[0] + row[1] * t.x[1] + row[2] * t.x[2] - row[3]) < 1e-9)
