@@ -115,3 +115,35 @@ test('a retried opening check never replaces the baseline the post-check compare
   assert.match(result.change, /missed this before the chapter and got it now/)
   assert.equal(firstPre({ pre: record.pre }).choice, item.pre.correct)
 })
+
+test('extra quiz items each offer a catalogued belief through one option, in a block of their chapter, with feedback for every wrong option', async () => {
+  const { physicsQuizExtras } = await import('../public/physics-quiz-extra.mjs')
+  const ids = new Set()
+  for (const [chapterId, items] of Object.entries(physicsQuizExtras)) {
+    const chapter = physicsTrack.course.chapters.find(entry => entry.id === chapterId)
+    assert.ok(chapter, chapterId)
+    const quiz = physicsTrack.course.quizzes.find(form => form.unit === chapterId + '-unit')
+    for (const item of items) {
+      assert.ok(!ids.has(item.id), item.id + ' is unique'); ids.add(item.id)
+      assert.ok(quiz.items.some(entry => entry.id === item.id), item.id + ' is in its unit ideas check')
+      assert.ok(chapter.blocks.some(block => block.id === item.objective), item.id + ' objective')
+      assert.equal(item.options.length, 3)
+      assert.ok(item.explanation.length > 60, item.id)
+      for (let i = 0; i < 3; i++) if (i !== item.correct) assert.ok(item.mistakes[i]?.length > 20, item.id + ' mistake ' + i)
+      const tags = Object.entries(item.misconceptions)
+      assert.ok(tags.length > 0, item.id)
+      for (const [option, id] of tags) {
+        assert.ok(physicsMisconceptions[id], id)
+        assert.notEqual(Number(option), item.correct, item.id + ' tags a wrong option')
+      }
+      assert.equal(new Set(tags.map(([, id]) => id)).size, tags.length, item.id + ' offers each belief through one option')
+    }
+  }
+})
+
+test('the keyed answer of the extra quiz items is spread over every slot, not always first', async () => {
+  const { physicsQuizExtras } = await import('../public/physics-quiz-extra.mjs')
+  const counts = [0, 0, 0]
+  for (const item of Object.values(physicsQuizExtras).flat()) counts[item.correct]++
+  assert.ok(counts.every(n => n >= 10), 'each slot holds at least 10 correct answers: ' + counts)
+})

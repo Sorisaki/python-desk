@@ -16,6 +16,7 @@ import { wavesCode, wavesProblems } from './physics-problems-waves.mjs'
 import { emCode, emProblems } from './physics-problems-em.mjs'
 import { physicsCheckTags, physicsDiagnostics } from './misconceptions-physics.mjs'
 import { circuitPhysicsBank } from './capstone-circuit.mjs'
+import { physicsQuizExtras } from './physics-quiz-extra.mjs'
 
 export const physicsTopics = [
   { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit] },
@@ -61,5 +62,9 @@ export const physicsTrack = {
     })),
     quiz: versioned(id + '-quiz', { title: title + ' quiz', chapter: id,
       items: quiz.map(item => physicsCheckTags[item.id] ? { ...item, misconceptions: physicsCheckTags[item.id] } : item) })
-  })), physicsUnits.map(({ id, title }) => unit(id + '-unit', title, [id])))
+  })), physicsUnits.map(({ id, title }) => ({
+    ...unit(id + '-unit', title, [id]),
+    // A separate form, so a learner who already took the chapter quiz answers these as first attempts.
+    ...(physicsQuizExtras[id] ? { quiz: versioned(id + '-ideas', { title: title + ': ideas check', unit: id + '-unit', items: physicsQuizExtras[id] }) } : {})
+  })))
 }
