@@ -1,4 +1,4 @@
-// Number Theory and Cryptography, Parts A to C: the figures driven with the keyboard only, in the
+// Number Theory and Cryptography, Parts A to D: the figures driven with the keyboard only, in the
 // lesson view and the reading view, plus the strand's place in the Maths course switcher.
 import { test, expect } from './fixtures.mjs'
 
@@ -113,5 +113,40 @@ for (const route of ['/math#learn/math-discrete@1/math-proof-contradiction', '/m
     const figure = await openFigure(page, route, 'Look for a fraction equal to √2')
     await slide(figure, 'Denominator q', 12)
     await expect(figure.locator('.study-readout')).toContainText('289 − 288 = 1')
+  })
+}
+
+// Part D: the power trace, the power-cycle wheel and the base grid, driven with the keyboard and the readout.
+const partD = {
+  powerBits: ['nt-fast-power', 'Square and multiply, bit by bit'],
+  powerCycles: ['nt-fermat-euler', 'Walk the powers of a around a wheel'],
+  baseGrid: ['nt-primality', 'Which bases fool the Fermat test']
+}
+
+for (const route of routes(partD.powerBits[0])) {
+  test(`square and multiply at ${route}: 2 to the 13th mod 13 is 2`, async ({ page }) => {
+    const figure = await openFigure(page, route, partD.powerBits[1])
+    await expect(figure.locator('.study-readout')).toContainText('2^13 mod 13 = 2')
+    await expect(figure.locator('.study-readout')).toContainText('against 12 for the naive method')
+    await slide(figure, 'Modulus m', 99)
+    await expect(figure.locator('.study-readout')).toContainText('2^13 mod 99 = ')
+  })
+}
+
+for (const route of routes(partD.powerCycles[0])) {
+  test(`power cycle at ${route}: 3 has order 6 mod 7, and 2 has order 3`, async ({ page }) => {
+    const figure = await openFigure(page, route, partD.powerCycles[1])
+    await expect(figure.locator('.study-readout')).toContainText('3 has order 6 mod 7')
+    await slide(figure, 'Base a', 2)
+    await expect(figure.locator('.study-readout')).toContainText('2 has order 3 mod 7')
+  })
+}
+
+for (const route of routes(partD.baseGrid[0])) {
+  test(`base grid at ${route}: 561 is composite, 97 is prime`, async ({ page }) => {
+    const figure = await openFigure(page, route, partD.baseGrid[1])
+    await expect(figure.locator('.study-readout')).toContainText('561 is composite')
+    await figure.getByRole('combobox', { name: 'Number n' }).selectOption({ label: '97' })
+    await expect(figure.locator('.study-readout')).toContainText('97 is prime')
   })
 }

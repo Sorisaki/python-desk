@@ -1406,3 +1406,117 @@ Object.assign(mathFigures, {
     draw: crtFigure, key: 'Rows are x mod the first modulus and columns x mod the second. Each cell shows the smallest x that lands there; a dash means no x ever does. The heavily outlined cell is the chosen x.',
     places: { lesson: ['nt-crt'], parts: ['construct'] } }
 })
+
+// ---------- Number theory, Part D: square and multiply, power cycles, and primality witnesses ----------
+export function powerModTrace(a, n, m) {
+  const passes = []
+  let result = 1 % m, base = a % m, squarings = 0, mults = 0, e = n
+  while (e) {
+    const bit = e % 2
+    if (bit) { result = result * base % m; mults++ }
+    base = base * base % m; squarings++
+    passes.push({ bit, result, base })
+    e = Math.floor(e / 2)
+  }
+  return { result, mults, squarings, passes }
+}
+function powerBitsFigure(s) {
+  const { n, a, m } = s, t = powerModTrace(a, n, m), width = Math.max(340, 60 + t.passes.length * 46)
+  let body = ''
+  t.passes.forEach((p, i) => {
+    const x = 30 + i * 46, y = 60
+    body += '<rect class="' + (p.bit ? 'study-probe' : 'study-open') + '" x="' + x + '" y="' + y + '" width="36" height="36" rx="4"/>'
+    body += label(x + 18, y + 23, p.bit, 'middle', '')
+    body += label(x + 18, y - 8, 'pass ' + (i + 1), 'middle', 'study-tick')
+    body += label(x + 18, y + 56, p.bit ? 'S, M' : 'S', 'middle', 'study-tick')
+  })
+  body += label(30, 150, 'base after squaring: ' + t.passes.map(p => p.base).join(', '), 'start', 'study-tick')
+  body += label(30, 170, 'result after each pass: ' + t.passes.map(p => p.result).join(', '), 'start', 'study-tick')
+  return {
+    plot: svg(width, 190, 'Bits of ' + n + ' read from the lowest up, with the squaring and multiplying passes for ' + a + '^' + n + ' mod ' + m, body),
+    result: a + '^' + n + ' mod ' + m + ' = ' + t.result + '. In binary ' + n + ' is ' + n.toString(2) + ', which takes ' + t.squarings + ' squarings and ' + t.mults + ' multiplications, against ' + Math.max(n - 1, 0) + ' for the naive method.',
+    detail: '<p class="small">Each pass squares the base (S). An outlined box is a 1 bit, which also multiplies the base into the result (M). Passes run from the lowest bit up.</p>'
+  }
+}
+
+export function cycleOf(a, m) {
+  const powers = []
+  let x = 1 % m
+  for (let k = 1; k <= m; k++) { x = x * a % m; powers.push(x) }
+  const unit = gcdOf(a, m) === 1
+  const order = unit ? powers.indexOf(1) + 1 : null
+  return { unit, order, powers: unit ? powers.slice(0, order) : powers }
+}
+function powerCyclesFigure(s) {
+  const { m, a } = s, t = cycleOf(a, m), cx = 170, cy = 150, r = 105
+  let body = '<circle class="study-set" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>'
+  const at = (x, radius) => { const ang = -Math.PI / 2 + x * 2 * Math.PI / m; return [Number((cx + radius * Math.cos(ang)).toFixed(2)), Number((cy + radius * Math.sin(ang)).toFixed(2))] }
+  for (let x = 0; x < m; x++) {
+    const [px, py] = at(x, r), step = t.powers.indexOf(x) + 1
+    body += '<circle class="' + (step ? 'study-probe' : 'study-open') + '" cx="' + px + '" cy="' + py + '" r="11"/>'
+    body += label(px, py + 4, x, 'middle', step ? '' : 'study-tick')
+  }
+  t.powers.forEach((v, i) => { const [ox, oy] = at(v, r + 22); body += label(ox, oy + 4, i + 1, 'middle', 'study-tick') })
+  body += label(cx, cy - 4, a + '^k mod ' + m, 'middle', 'study-tick')
+  const phi = unitsMod(m).units.length
+  return {
+    plot: svg(340, 300, 'Residues mod ' + m + ' on a wheel, with the powers of ' + a + ' numbered in order', body),
+    result: t.unit
+      ? a + ' has order ' + t.order + ' mod ' + m + ': its powers ' + t.powers.join(', ') + ' repeat. There are φ(' + m + ') = ' + phi + ' units, and the order divides that number.'
+      : a + ' shares a factor with ' + m + ', so none of its powers is 1 mod ' + m + '. Its powers visit ' + t.powers.length + ' residues, then repeat.',
+    detail: '<p class="small">The order of a is the least k with a^k ≡ 1 (mod m). Euler’s theorem says a^φ(m) ≡ 1 for units, so the order always divides φ(m).</p>'
+  }
+}
+
+export function modPow(a, e, m) {
+  let result = 1 % m, base = a % m
+  while (e > 0) { if (e % 2 === 1) result = result * base % m; base = base * base % m; e = Math.floor(e / 2) }
+  return result
+}
+export function millerRabinPasses(n, a) {
+  let d = n - 1, s = 0
+  while (d % 2 === 0) { d /= 2; s++ }
+  let x = modPow(a, d, n)
+  if (x === 1 || x === n - 1) return true
+  for (let r = 0; r < s - 1; r++) { x = x * x % n; if (x === n - 1) return true }
+  return false
+}
+export function baseVerdicts(n) {
+  const out = []
+  for (let a = 2; a <= Math.min(40, n - 2); a++) out.push({ a, fermat: modPow(a, n - 1, n) === 1, mr: millerRabinPasses(n, a) })
+  return out
+}
+function baseGridFigure(s) {
+  const n = [91, 97, 341, 561][s.n], verdicts = baseVerdicts(n), cols = 10, cell = 30
+  let body = ''
+  verdicts.forEach(({ a, fermat, mr }, i) => {
+    const x = 30 + (i % cols) * 32, y = 30 + Math.floor(i / cols) * 36
+    body += '<rect class="' + (mr ? 'study-probe' : fermat ? 'study-above' : 'study-open') + '" x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell + '" rx="3"/>'
+    body += label(x + cell / 2, y + cell / 2 + 4, a, 'middle', mr || fermat ? '' : 'study-tick')
+  })
+  const rows = Math.ceil(verdicts.length / cols), h = 30 + rows * 36 + 40
+  body += label(30, h - 26, 'Outlined: passes both tests. Shaded: passes Fermat, caught by Miller–Rabin.', 'start', 'study-tick')
+  body += label(30, h - 10, 'Open: Fermat catches it.', 'start', 'study-tick')
+  const f = verdicts.filter(v => v.fermat).length, g = verdicts.filter(v => v.mr).length, truth = (() => { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true })()
+  return {
+    plot: svg(340, h, 'Bases from 2 to ' + Math.min(40, n - 2) + ' for n = ' + n + ', each marked by whether it passes the Fermat and Miller–Rabin tests', body),
+    result: n + ' is ' + (truth ? 'prime' : 'composite') + '. The Fermat test accepts ' + f + ' of the ' + verdicts.length + ' bases from 2 to ' + Math.min(40, n - 2) + '; Miller–Rabin accepts ' + g + '. ' +
+      (truth ? 'A prime passes every base.' : g === 0 ? 'Miller–Rabin rejects every base, so each one is a witness.' : 'These ' + g + ' bases do not expose n, so one base alone is never a proof.'),
+    detail: '<p class="small">A base that Miller–Rabin accepts also passes Fermat, so the outlined cells are a subset of the shaded and outlined ones together. Only a witness proves n composite.</p>'
+  }
+}
+
+Object.assign(mathFigures, {
+  powerBits: { title: 'Square and multiply, bit by bit', prompt: 'Change the exponent. Before moving a slider, predict the number of squarings, which is the number of binary digits of n, and the number of multiplications, which is the number of 1 bits.',
+    controls: [slider('n', 'Exponent n', 1, 64, 13), slider('a', 'Base a', 2, 9, 2), slider('m', 'Modulus m', 5, 99, 13)],
+    draw: powerBitsFigure, key: 'Each box is one bit of n, read from the lowest bit up. Each pass squares the base (S). An outlined box is a 1 bit, which also multiplies the base into the result (M).',
+    places: { lesson: ['nt-fast-power'], parts: ['square-and-multiply'] } },
+  powerCycles: { title: 'Walk the powers of a around a wheel', prompt: 'Pick a modulus and a base. Before moving the sliders, predict the order of the base: the first power that returns to 1.',
+    controls: [slider('m', 'Modulus m', 3, 13, 7), slider('a', 'Base a', 2, 12, 3)],
+    draw: powerCyclesFigure, key: 'Each number on the rim is a residue. Outlined residues are the powers of a, numbered in the order they appear. The cycle closes when a power returns to 1.',
+    places: { lesson: ['nt-fermat-euler'], parts: ['power-cycles'] } },
+  baseGrid: { title: 'Which bases fool the Fermat test', prompt: 'Choose a number. Before reading the result, predict how many bases pass the Fermat test, and whether any base passes Miller–Rabin for a composite.',
+    controls: [choice('n', 'Number n', ['91', '97', '341', '561'], 3)],
+    draw: baseGridFigure, key: 'Each cell is a base a. Outlined: the base passes both tests. Shaded: it passes Fermat, but Miller–Rabin catches the composite. Open: Fermat catches it.',
+    places: { lesson: ['nt-primality'], parts: ['miller-rabin'] } }
+})
