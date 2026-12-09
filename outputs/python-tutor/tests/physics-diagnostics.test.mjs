@@ -140,3 +140,10 @@ test('extra quiz items each offer a catalogued belief through one option, in a b
     }
   }
 })
+
+test('the keyed answer of the extra quiz items is spread over every slot, not always first', async () => {
+  const { physicsQuizExtras } = await import('../public/physics-quiz-extra.mjs')
+  const counts = [0, 0, 0]
+  for (const item of Object.values(physicsQuizExtras).flat()) counts[item.correct]++
+  assert.ok(counts.every(n => n >= 10), 'each slot holds at least 10 correct answers: ' + counts)
+})

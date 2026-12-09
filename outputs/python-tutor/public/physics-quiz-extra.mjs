@@ -5,8 +5,18 @@
 // than the ones that already probe it, and gives feedback for every wrong option.
 import { choice } from './studio-defs.mjs'
 
-const q = (id, objective, prompt, options, correct, explanation, mistakes, misconceptions) =>
-  ({ ...choice(id, objective, prompt, options, correct, explanation), mistakes, misconceptions })
+// Items are written with the correct option first. Each is rotated by its position in the file, so the
+// keyed answer is spread evenly over the three slots, and `correct`, `mistakes` and `misconceptions`
+// move with the options.
+let written = 0
+const q = (id, objective, prompt, written_options, written_correct, explanation, written_mistakes, written_tags) => {
+  const shift = written++ % written_options.length
+  const place = i => (i + shift) % written_options.length
+  const options = []
+  written_options.forEach((text, i) => { options[place(i)] = text })
+  const remap = table => Object.fromEntries(Object.entries(table).map(([i, value]) => [place(Number(i)), value]))
+  return { ...choice(id, objective, prompt, options, place(written_correct), explanation), mistakes: remap(written_mistakes), misconceptions: remap(written_tags) }
+}
 
 export const physicsQuizExtras = {
   'physics-motion': [
