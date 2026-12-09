@@ -94,6 +94,11 @@ export const richText = value => esc(value).replace(/\[\[([a-z]+):([^\]]+)\]\]/g
 // ---- Markup ------------------------------------------------------------------------------------------------
 function controlMarkup(def, state) {
   return (def.controls ?? []).map(control => {
+    if (control.kind === 'range') {
+      const id = 'stage-' + def.id + '-' + control.key
+      return `<label class="stage-range" for="${esc(id)}">${esc(control.label)} <input id="${esc(id)}" type="range" data-stage-range="${esc(control.key)}" min="${control.min}" max="${control.max}" step="${control.step}" value="${state[control.key]}">` +
+        `<output data-stage-range-out="${esc(control.key)}">${fmt(state[control.key])}${esc(control.unit ?? '')}</output></label>`
+    }
     if (control.kind === 'toggle') return `<button type="button" class="stage-chip" data-stage-toggle="${esc(control.key)}" aria-pressed="${Boolean(state[control.key])}">${esc(control.label)}</button>`
     const id = 'stage-' + def.id + '-' + control.key
     return `<label class="stage-select" for="${esc(id)}">${esc(control.label)} <select id="${esc(id)}" data-stage-select="${esc(control.key)}">` +
@@ -122,6 +127,31 @@ function predictMarkup(def, state) {
     <div class="stage-levels">${levels.map((level, i) => `<label>${esc(level.label)} <output data-stage-level-out="${i}">${signed(values[i], 1)}</output>
       <input type="range" data-stage-level="${i}" min="${level.min}" max="${level.max}" step="${level.step}" value="${values[i]}"></label>`).join('')}</div>
     <div class="actions"><button type="button" class="primary" data-stage-reveal>Compare with the graph</button><button type="button" data-stage-skip>Show it without sketching</button></div></div>`
+}
+
+// Explain it back: the learner writes the idea in their own words first, then compares with an expert's
+// version and a checklist of the ideas it should contain. Nothing is scored or stored; the point is the
+// self-explanation itself, and the checklist only hints which ideas their words seem to mention.
+function explainMarkup(def) {
+  if (!def.explain) return ''
+  const id = 'stage-explain-' + def.id
+  return `<details class="stage-explain" data-stage-explain><summary>Explain it back</summary>
+    <label class="field-label" for="${esc(id)}">${richText(def.explain.prompt)}</label>
+    <textarea id="${esc(id)}" rows="3" data-stage-explain-text></textarea>
+    <div class="actions"><button type="button" data-stage-explain-compare>Compare with an expert</button></div>
+    <div data-stage-explain-result></div></details>`
+}
+export function explainCompare(explain, words) {
+  const said = String(words).toLowerCase()
+  const ideas = explain.ideas.map(idea => ({ text: idea.text, found: idea.words.some(word => new RegExp(word, 'i').test(said)) }))
+  return { ideas, empty: said.trim().length < 12 }
+}
+function explainResult(explain, words) {
+  const { ideas, empty } = explainCompare(explain, words)
+  return `${empty ? '<p class="small">Writing even one sentence first makes the comparison far more useful. Here is the expert version anyway.</p>' : ''}
+    <blockquote class="stage-expert" tabindex="-1"><p>${richText(explain.expert)}</p></blockquote>
+    <p class="small">Ideas a complete explanation contains. A tick means your words seem to mention it; judge for yourself.</p>
+    <ul class="stage-ideas">${ideas.map(idea => `<li class="${idea.found ? 'found' : 'missing'}"><span aria-hidden="true">${idea.found ? '✓' : '○'}</span> ${richText(idea.text)}<span class="visually-hidden">${idea.found ? ' (mentioned)' : ' (not spotted)'}</span></li>`).join('')}</ul>`
 }
 
 function pythonMarkup(def, state) {
@@ -171,6 +201,7 @@ export function stageMarkup(def, state = initialState(def)) {
     <div data-stage-readout>${view.readout}</div>
     <div class="stage-controls" data-stage-controls>${controlMarkup(def, state)}</div>
     <div data-stage-predict-slot>${predictMarkup(def, state)}</div>
+    ${explainMarkup(def)}
     ${pythonMarkup(def, state)}
     </div>${def.labs ? '<div data-stage-lab hidden></div>' : ''}
     <p class="visually-hidden" aria-live="polite" data-stage-live></p></section>`
@@ -279,6 +310,10 @@ export function bindStage(element, def, { run } = {}) {
     }
     if (target.dataset.stageMode !== undefined) return mode(target)
     if (target.closest('[data-stage-lab]')) return
+    if (target.matches('[data-stage-explain-compare]')) {
+      $('[data-stage-explain-result]').innerHTML = explainResult(def.explain, $('[data-stage-explain-text]').value)
+      return $('.stage-expert')?.focus?.()
+    }
     stop()
     if (target.dataset.stageStep !== undefined) {
       const index = Number(target.dataset.stageStep)
@@ -331,6 +366,11 @@ export function bindStage(element, def, { run } = {}) {
     const target = event.target
     if (target.closest('[data-stage-lab]')) return
     if (target.matches('[data-stage-clock]')) { stop(); set({ [def.clock(state).key]: Number(target.value) }) }
+    else if (target.dataset.stageRange) {
+      const control = def.controls.find(item => item.key === target.dataset.stageRange)
+      set({ [control.key]: Number(target.value) })
+      $(`[data-stage-range-out="${control.key}"]`).textContent = fmt(state[control.key]) + (control.unit ?? '')
+    }
     else if (target.dataset.stageLevel !== undefined) {
       const sketch = def.predict.levels(state).map((_, i) => Number($(`[data-stage-level="${i}"]`).value))
       $(`[data-stage-level-out="${target.dataset.stageLevel}"]`).textContent = signed(Number(target.value), 1)

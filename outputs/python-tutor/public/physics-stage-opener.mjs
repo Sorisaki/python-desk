@@ -66,12 +66,89 @@ function motionScene(g, p, W, H) {
   }
 }
 
+
+// Forces and Newton's laws: every force is one end of an interaction. The pairs appear, then a loop picks
+// the box and only the ends that land on it stay bright.
+function forcesScene(g, p, W, H) {
+  const force = '#ff9d8b', faint = '#ffd2c8', ground = H * 0.93
+  g.font = '15px system-ui, sans-serif'
+  const box = [W * 0.36, H * 0.33, W * 0.17, H * 0.37], bookR = [W * 0.38, H * 0.25, W * 0.13, H * 0.08]
+  const tableTop = box[1] + box[3]
+  const draw = (alpha, fn) => { g.globalAlpha = alpha; fn(); g.globalAlpha = 1 }
+  // Ground, labelled Earth
+  g.strokeStyle = palette.rail; g.lineWidth = 3; g.beginPath(); g.moveTo(W * 0.08, ground); g.lineTo(W * 0.92, ground); g.stroke()
+  g.fillStyle = palette.muted; g.font = '13px system-ui, sans-serif'; g.textAlign = 'left'; g.fillText('Earth', W * 0.08, ground + 20)
+  // Table, box and book
+  const appear = span(p, 0, 0.1)
+  draw(appear, () => {
+    g.fillStyle = '#5a4030'; g.strokeStyle = palette.ink; g.lineWidth = 1.2
+    g.beginPath(); g.roundRect(W * 0.27, tableTop, W * 0.35, 12, 3); g.fill(); g.stroke()
+    for (const x of [W * 0.29, W * 0.59]) { g.beginPath(); g.roundRect(x, tableTop + 10, 10, ground - tableTop - 10, 2); g.fill(); g.stroke() }
+    g.fillStyle = '#9a7c55'; g.beginPath(); g.roundRect(...box, 4); g.fill(); g.stroke()
+    g.fillStyle = '#3a6584'; g.beginPath(); g.roundRect(...bookR, 3); g.fill(); g.stroke()
+    g.fillStyle = palette.ink; g.textAlign = 'center'; g.fillText('box', box[0] + box[2] / 2, box[1] + box[3] * 0.62)
+    g.textAlign = 'left'; g.fillText('book', bookR[0] + bookR[2] + 8, bookR[1] + 13); g.fillText('table', W * 0.63, tableTop + 10)
+  })
+  const cx = box[0] + box[2] / 2
+  // Each pair: [on-box end, partner end], drawn as arrows joined by a glowing arc.
+  const pairs = [
+    { onBox: [cx, box[1] + box[3] / 2, 0, 44], other: [cx, ground - 4, 0, -44], label: 'Earth ↔ box' },
+    { onBox: [cx + W * 0.045, box[1] + 2, 0, 26], other: [cx + W * 0.045, bookR[1] - 2, 0, -26], label: 'book ↔ box' },
+    { onBox: [cx - W * 0.05, tableTop - 2, 0, -66], other: [cx - W * 0.05, tableTop + 14, 0, 54], label: 'table ↔ box' }
+  ]
+  const focus = span(p, 0.74, 0.86)
+  pairs.forEach((pair, i) => {
+    const grow = span(p, 0.14 + i * 0.17, 0.26 + i * 0.17)
+    if (grow <= 0) return
+    for (const [end, isBox] of [[pair.onBox, true], [pair.other, false]]) {
+      const [x, y, dx, dy] = end
+      draw(grow * (isBox ? 1 : 1 - focus * 0.82), () => {
+        g.strokeStyle = isBox ? force : faint; g.fillStyle = g.strokeStyle; g.lineWidth = 3.5; g.shadowColor = force; g.shadowBlur = 10
+        const tx = x + dx * grow, ty = y + dy * grow
+        g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke()
+        const sgn = Math.sign(dy) || 1
+        g.beginPath(); g.moveTo(tx, ty + sgn * 2); g.lineTo(tx - 6, ty - sgn * 9); g.lineTo(tx + 6, ty - sgn * 9); g.closePath(); g.fill(); g.shadowBlur = 0
+      })
+    }
+    // The arc that ties the two ends of one interaction together.
+    draw(grow * 0.55 * (1 - focus * 0.7), () => {
+      const [x1, y1, , d1] = pair.onBox, [x2, y2, , d2] = pair.other
+      const side = W * [0.17, 0.1, 0.12][i]
+      g.strokeStyle = faint; g.setLineDash([4, 5]); g.lineWidth = 1.4
+      g.beginPath(); g.moveTo(x1 + 8, y1 + d1 / 2); g.bezierCurveTo(x1 + side, y1 + d1 / 2, x2 + side, y2 + d2 / 2, x2 + 8, y2 + d2 / 2); g.stroke(); g.setLineDash([])
+      g.fillStyle = faint; g.textAlign = 'left'; g.font = '12px system-ui, sans-serif'
+      g.fillText(pair.label, x1 + side * 0.82, (y1 + y2) / 2 + d1 / 4)
+      g.font = '13px system-ui, sans-serif'
+    })
+  })
+  // The system loop around the box
+  const loop = span(p, 0.66, 0.76)
+  if (loop > 0) draw(loop, () => {
+    g.strokeStyle = palette.gold; g.setLineDash([8, 6]); g.lineWidth = 2
+    g.beginPath(); g.roundRect(box[0] - 10, box[1] - 8, box[2] + 20, box[3] + 14, 12); g.stroke(); g.setLineDash([])
+    g.fillStyle = palette.gold; g.textAlign = 'right'; g.fillText('system: the box', box[0] - 16, box[1] + 10)
+  })
+  const notes = span(p, 0.88, 0.97)
+  if (notes > 0) draw(notes, () => {
+    g.font = '600 14px system-ui, sans-serif'; g.textAlign = 'left'; g.fillStyle = force
+    g.fillText('3 arrows act on the box.', W * 0.72, H * 0.3)
+    g.fillStyle = palette.muted; g.font = '14px system-ui, sans-serif'
+    g.fillText('Their partners act on Earth,', W * 0.72, H * 0.38); g.fillText('the book and the table.', W * 0.72, H * 0.45)
+  })
+}
+
 export const openers = {
   'physics-motion': {
     title: 'The motion becomes a graph',
     question: 'A cart leaves a trail of dots on the rail, one every half second. Lift each dot to the height of its position at the moment it was made, and the trail becomes a graph. What does the graph’s steepness tell you that the trail alone hides?',
     description: 'Animation: a cart moves right from 2 m to 6 m in 2 s, waits 2 s, then returns to 0 m in 2 s, dropping a dot every half second. The dots then rise to form a position–time graph: a steep rise, a flat stretch, and a steeper fall.',
     scene: motionScene
+  },
+  'physics-forces': {
+    title: 'Every force has two ends',
+    question: 'A book rests on a box on a table. Each push or pull is one end of an interaction between two objects. Which ends belong on the box’s diagram, and where do their partners act?',
+    description: 'Animation: a book on a box on a table. Three interactions appear as pairs of equal and opposite arrows joined by arcs: Earth and box, book and box, table and box. A dashed loop then circles the box, and only the three arrows acting on the box stay bright; their partners on Earth, the book and the table fade.',
+    scene: forcesScene
   }
 }
 

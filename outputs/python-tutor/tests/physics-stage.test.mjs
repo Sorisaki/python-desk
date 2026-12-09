@@ -12,10 +12,12 @@ import { loadPyodide } from '../runtime/pyodide.mjs'
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-9, `${label}: ${actual} ≠ ${expected}`)
 const parts = new Map(physicsBook.chapters.flatMap(chapter => chapter.parts.map(part => [part.id, { chapter, part }])))
 
-test('every stage belongs to a real Physics block and the Motion chapter is fully staged', () => {
+test('every stage belongs to a real Physics block and the Motion and Forces chapters are fully staged', () => {
   for (const id of Object.keys(physicsStages)) assert.ok(parts.has(id), id + ' is a Physics block')
-  const motion = physicsBook.chapters.find(chapter => chapter.id === 'physics-motion')
-  for (const part of motion.parts) assert.ok(physicsStages[part.id], part.id + ' has a stage')
+  for (const chapterId of ['physics-motion', 'physics-forces']) {
+    const chapter = physicsBook.chapters.find(item => item.id === chapterId)
+    for (const part of chapter.parts) assert.ok(physicsStages[part.id], part.id + ' has a stage')
+  }
 })
 
 test('frame stage: shifting the zero keeps displacement, flipping the direction flips it', () => {

@@ -119,3 +119,53 @@ test('the chapter opener and both labs run, and the labs report what the learner
   await expect(samples.locator('[data-lab-result]')).toHaveText(/Not yet: the goal is \+5 m\..*ends at \+6 m/, { timeout: 10_000 })
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
 })
+
+test('Forces: illustrated stages take apart, predictions hide answers, and the three labs respond', async ({ page }) => {
+  const forces = '/physics#learn/physics-forces@1/'
+  await page.goto(forces + 'physics-system')
+  await expect(page.locator('[data-physics-opener="physics-forces"]').getByRole('heading', { name: 'Every force has two ends' })).toBeVisible()
+  const stage = page.locator('[data-physics-stage="physics-system"]')
+  const summary = stage.locator('[data-stage-summary]')
+  await expect(summary).toHaveText(/Showing the picture/)
+  await stage.getByRole('button', { name: 'Next step' }).click()
+  await expect(summary).toHaveText(/table on box up an unknown amount/)
+  await stage.locator('[data-stage-level="0"]').fill('20')
+  await stage.getByRole('button', { name: 'Compare with the graph' }).click()
+  await expect(stage.locator('.stage-verdict')).toContainText('A support does not always equal the weight')
+  await expect(summary).toHaveText(/table on box up 30 N/)
+
+  // Explain it back compares with an expert.
+  await stage.getByText('Explain it back').click()
+  await stage.locator('[data-stage-explain-text]').fill('Earth pulls the book, so that force acts on the book; the book only presses on the box by contact.')
+  await stage.getByRole('button', { name: 'Compare with an expert' }).click()
+  await expect(stage.locator('.stage-ideas li.found')).toHaveCount(3)
+
+  // Build the diagram: a fake force gets a reason.
+  await stage.getByRole('tab', { name: 'Build the diagram' }).click()
+  for (const id of ['earth-box', 'book-weight-on-box', 'table-box']) await stage.locator(`[data-fbd-card="${id}"]`).click()
+  await stage.getByRole('button', { name: 'Check my diagram' }).click()
+  await expect(stage.locator('[data-lab-result]')).toContainText('There is no such force')
+
+  // The rope stage's axes tilt re-expresses the same forces.
+  await page.goto(forces + 'physics-components')
+  const pull = page.locator('[data-physics-stage="physics-components"]')
+  await pull.getByRole('slider', { name: 'Tilt the axes' }).fill('30')
+  await expect(pull.locator('[data-stage-summary]')).toHaveText(/Axes tilted 30°/)
+
+  // Keep it sliding: a 28 N push breaks the box free.
+  await page.goto(forces + 'physics-contact')
+  const contact = page.locator('[data-physics-stage="physics-contact"]')
+  await contact.getByRole('tab', { name: 'Keep it sliding' }).click()
+  await contact.locator('[data-slip-push]').fill('28')
+  await expect(contact.getByRole('img', { name: /friction 15 N/ })).toBeVisible({ timeout: 5000 })
+
+  // Cut the string: predict, spin, cut, and the feedback names the tangent.
+  await page.goto(forces + 'physics-circular')
+  const curve = page.locator('[data-physics-stage="physics-circular"]')
+  await curve.getByRole('tab', { name: 'Cut the string' }).click()
+  await curve.getByLabel(/B: straight on/).check()
+  await curve.getByRole('button', { name: 'Start it spinning' }).click()
+  await page.keyboard.press('Space')
+  await expect(curve.locator('[data-lab-result]')).toContainText('As you predicted', { timeout: 8000 })
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+})
