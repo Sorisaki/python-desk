@@ -815,6 +815,23 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 @media (max-width:22rem) { .rail .theme-setting { grid-column:auto; grid-row:auto; justify-content:start; } }
 
 
+/* Cross-course capstones (capstones.mjs) */
+.capstone-page {max-width:80ch}
+.capstone-page section {margin-block:1.6rem}
+.capstone-page h2 {font:600 1.35rem/1.25 var(--heading);margin-bottom:.5rem}
+.capstone-subjects {color:var(--muted)}
+.capstone-idea {padding:1rem 1.2rem;border:1px solid var(--line);border-left:3px solid var(--accent-line);border-radius:var(--radius);background:var(--paper)}
+.capstone-milestones {display:grid;gap:.55rem;padding:0;list-style:none}
+.capstone-milestone {display:grid;grid-template-columns:1fr auto;gap:.8rem;align-items:center;padding:.65rem .85rem;border:1px solid var(--line);border-radius:.65rem;background:var(--surface)}
+.capstone-milestone :is(small,strong) {display:block}
+.capstone-milestone small,.capstone-milestone p {color:var(--muted);font-size:.85rem;margin:0}
+.capstone-state {font-size:.85rem;color:var(--muted);text-align:right}
+.capstone-milestone[data-state="passed"],.capstone-milestone[data-state="read"] {border-color:var(--role-verified)}
+.capstone-milestone[data-state="passed"] .capstone-state,.capstone-milestone[data-state="read"] .capstone-state {color:var(--role-verified)}
+.capstone-milestone[data-state="tried"] .capstone-state {color:var(--role-attempted)}
+.capstone-needs li {margin-block:.35rem}
+.capstone-needs span {display:block}
+
 /* Cross-course investigations */
 .field-shelf,.field-connections {margin-block:1.5rem}
 .field-shelf h2,.field-connections h2 {font:600 1.4rem/1.25 var(--heading);margin-bottom:.7rem}

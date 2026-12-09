@@ -1,0 +1,13 @@
+# Cross-course capstone 1: CRC-32 from scratch
+
+- **Goal:** the first capstone in [the capstone plan](../../../research/roadmap-plan/cross-course-capstones.md). The learner builds CRC-32 in Python and then in C, and checks every result against zlib (owner's choice on 2026-12-09, from the decision card in the capstones thread).
+- **In place:**
+  - [capstones.mjs](../public/capstones.mjs) is the shared capstone home. It holds the registry, prerequisite lookup (`lessonFor`, `missingLessons`), read-only progress drawn from each track's own log (`milestoneProgress`), the page at `#capstone/<id>` (served on every subject), the Journey and Learn shelf (`capstoneShelf`), and the "milestone n of 9" line on Practice (`milestoneNote`).
+  - [capstone-crc.mjs](../public/capstone-crc.mjs) holds the content. There are five optional Python milestones in the Maths track on the Discrete skill: `math-crc-adler32`, `math-crc-divide`, `math-crc32`, `math-crc-table` and `math-crc-detect`. There are four in the C track on the new optional skill `c-capstone-crc`: `c-crc-shift-example` (worked), `c-crc32-bitwise`, `c-crc32-table` and `c-crc-frames`. It also holds the brief, the XOR long-division primer, the planned breaks, the needs, the reflection and the sources.
+  - Wiring: `crcMathBank` in `math-model.mjs`, `crcCBank`/`crcCSkill` in `c-course.mjs`, the `capstone` route in `app.mjs`, the shelf in `learn.mjs` and `roadmap.mjs`, the `checksum` cover in `course-art.mjs`, the `.capstone-*` styles in `style.css`, and both modules in `start.mjs`.
+- **Evidence:**
+  - [capstones.test.mjs](../tests/capstones.test.mjs) checks that every need and milestone objective is a live lesson and every expected value matches Node's zlib. Every solution passes in Pyodide or Clang/WASI and every starter fails. Seven Python mistakes and two C mistakes are refused, among them a signed `int` register and a report that never checks the CRC. The page reads logs without writing.
+  - [capstones.spec.mjs](../../../browser-tests/capstones.spec.mjs) grades one Maths and one C milestone in the browser and sees both on the capstone page.
+  - Count changes: roadmap-locate 383 → 392. `c-course.test.mjs` leaves the capstone's C tasks out of its own count and expects the extra skill. `reviews.test.mjs` skips optional C skills, as it already does for the Python capstone.
+- **Not verified:** wall-clock timing in the WASI C runner, which is why the capstone compares counted steps (8 per byte against 1 lookup) rather than timings. Section numbers of the cited sources were checked online only.
+- **Resume with:** capstone 2 (circuit simulator), whose first step is the `math-elimination` gap block. Add it to `capstones` in `capstones.mjs` and `journeyCourses`/`shelfTracks`.
