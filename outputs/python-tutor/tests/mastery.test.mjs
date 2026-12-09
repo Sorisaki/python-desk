@@ -139,7 +139,7 @@ test('exam: fresh non-delayed items only, interleaved, weakest skill first, and 
   const later = grade(events, paper.tasks[0], 11, true, paper.session)
   const again = buildExam(later, stream(later), { seed: 42, startedAt: at(10), items: bank, skills, length: 4 })
   assert.deepEqual(again.tasks.map(taskKey), paper.tasks.map(taskKey))
-  assert.equal(paper.session, 'exam:' + paper.id)
+  assert.equal(paper.session, 'exam:' + paper.id + '-4')
 })
 
 test('exam: rested items fill the paper once fresh ones run out; revealed or recent ones never do', () => {
@@ -180,7 +180,7 @@ test('exam scoring: Wilson interval, first grade per item, and readiness needs a
   const { low, high } = wilson(10, 12)
   assert.ok(Math.abs(low - 0.6) < 0.03 && Math.abs(high - 0.94) < 0.03, `${low} ${high}`)
   assert.deepEqual(wilson(0, 0), { low: 0, high: 0 })
-  const session = 'exam:9-100'
+  const session = 'exam:9-100-3'
   let events = []
   const order = [['loops', 'independent', 1, 0], ['loops', 'independent', 2, 26], ['loops', 'transfer', 1, 50]]
   for (const [skill, kind, n, hours] of order) events = grade(events, find(skill, kind, n), hours, true, session)
@@ -205,4 +205,18 @@ test('every course can build an exam and a mastery report from its real bank', (
     assert.ok(paper.length >= 8, `${course} has ${paper.length} exam items`)
     assert.ok(paper.tasks.every(item => item.kind !== 'delayed'), course)
   }
+})
+
+test('exam: a paper cut short is unfinished and never counts as passed', () => {
+  const session = 'exam:5-100-4'
+  let events = grade([], find('loops', 'independent', 1), 0, true, session)
+  events = grade(events, find('loops', 'transfer', 1), 1, true, session)
+  const [paper] = examHistory(stream(events))
+  assert.equal(paper.complete, false)
+  assert.equal(paper.expected, 4)
+  assert.equal(paper.percent, 100)
+  assert.equal(paper.passedPaper, false)
+  const result = readiness(stream(events), { now: at(2), items: bank, skills: [{ id: 'loops', title: 'Loops' }] })
+  assert.equal(result.examReady, false)
+  assert.equal(result.lastExam, null)
 })

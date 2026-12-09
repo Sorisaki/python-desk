@@ -73,8 +73,9 @@ export function createExamUI({
         </form>
       </section>
       <section class="card" aria-labelledby="exam-history-title"><h2 id="exam-history-title">Past exams</h2>
-        ${report.exams.length ? `<ul class="evidence">${report.exams.map(exam => `<li><a href="#exam/${escape(exam.id)}">${escape(dateTime.format(exam.at))}</a>
-          <span class="evidence-meta">${exam.passed} of ${exam.total} · ${exam.percent}% · ${exam.passedPaper ? 'passed' : 'below ' + Math.round(100 * MASTERY.examPass) + '%'}</span></li>`).join('')}</ul>` :
+        ${report.exams.length ? `<ul class="evidence">${report.exams.map(exam => `<li><a href="#exam/${escape(exam.id + '-' + exam.expected)}">${escape(dateTime.format(exam.at))}</a>
+          <span class="evidence-meta">${exam.complete ? `${exam.passed} of ${exam.total} · ${exam.percent}% · ${exam.passedPaper ? 'passed' : 'below ' + Math.round(100 * MASTERY.examPass) + '%'}` :
+            `unfinished · ${exam.total} of ${exam.expected} graded · open it to finish`}</span></li>`).join('')}</ul>` :
           '<p class="muted">No exams yet.</p>'}
       </section>`
     main.querySelector('#exam-form').addEventListener('submit', event => {
@@ -94,16 +95,15 @@ export function createExamUI({
     const parsed = parsePaperId(seed + '-' + startedAt)
     if (!parsed) return null
     const kept = JSON.parse(storage?.getItem(paperKey(key)) ?? 'null')
-    const session = 'exam:' + parsed.seed + '-' + parsed.startedAt
     if (kept) {
       const entries = kept.entries.map(({ key: itemKey, cold }) => ({ task: bank.find(task => taskKey(task) === itemKey), cold })).filter(entry => entry.task)
       const fresh = entries.filter(entry => !entry.cold).length
-      return { ...kept, key, session, entries, tasks: entries.map(entry => entry.task), length: entries.length, fresh, cold: entries.length - fresh,
+      return { ...kept, key, entries, tasks: entries.map(entry => entry.task), length: entries.length, fresh, cold: entries.length - fresh,
         skills: [...new Set(entries.map(entry => entry.task.skill))] }
     }
     const paper = buildExam(history(), evidence(), {
       seed: parsed.seed, startedAt: parsed.startedAt, items: items(), skills,
-      length: lengths.includes(Number(length)) ? Number(length) : MASTERY.examLength
+      length: Number.isInteger(Number(length)) && Number(length) > 0 && Number(length) <= 50 ? Number(length) : MASTERY.examLength
     })
     if (paper.length && !history().some(event => event.session === paper.session)) {
       storage?.setItem(paperKey(key), JSON.stringify({ ...paper, entries: paper.entries.map(entry => ({ key: taskKey(entry.task), cold: entry.cold })), tasks: undefined }))
@@ -212,8 +212,11 @@ export function createExamUI({
       storage?.removeItem(answersKey(paper.key))
       storage?.removeItem(paperKey(paper.key))
       status('Exam graded.')
-      render(paper.key)
-      main.querySelector('h1')?.focus()
+      // The learner may have moved on while a slow paper was graded; only redraw the paper they are still on.
+      if (location.hash === '#exam/' + paper.key) {
+        render(paper.key)
+        main.querySelector('h1')?.focus()
+      }
     } finally {
       grading = undefined
     }
@@ -246,7 +249,7 @@ export function createExamUI({
     if (!key) return renderHome()
     const paper = paperFor(key)
     const graded = paper ? gradedIn(paper) : new Map()
-    if (paper && graded.size && (!storage?.getItem(paperKey(key)) || paper.tasks.every(task => graded.has(taskKey(task))))) return renderReport(paper)
+    if (paper && paper.length && paper.tasks.every(task => graded.has(taskKey(task)))) return renderReport(paper)
     if (!paper || !paper.length) {
       main.innerHTML = heading('Exam not found', language) + `<section class="card"><p>This exam address is not valid on this browser.</p><p><a href="#exam">Back to mastery and exams</a></p></section>`
       return

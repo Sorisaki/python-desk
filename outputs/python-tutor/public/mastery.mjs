@@ -136,8 +136,8 @@ const shuffle = (list, rng) => {
 
 export const paperId = (seed, startedAt) => `${seed >>> 0}-${Number(startedAt)}`
 export function parsePaperId(id) {
-  const match = /^(\d+)-(\d+)$/.exec(id ?? '')
-  return match ? { seed: Number(match[1]), startedAt: Number(match[2]) } : null
+  const match = /^(\d+)-(\d+)(?:-(\d+))?$/.exec(id ?? '')
+  return match ? { seed: Number(match[1]), startedAt: Number(match[2]), items: match[3] === undefined ? null : Number(match[3]) } : null
 }
 
 // An item is cold when it was graded before, its solution was never revealed, and nothing has touched it
@@ -187,7 +187,9 @@ export function buildExam(events, evidence, {
   const fresh = ordered.filter(entry => !entry.cold).length
   const shortfall = length - ordered.length
   return {
-    id: paperId(seed, start), seed, startedAt: start, session: EXAM_SESSION + paperId(seed, start),
+    // The session names how many items the paper holds, so a paper cut short by a runner failure is never
+    // scored as finished, without storing the paper anywhere.
+    id: paperId(seed, start), seed, startedAt: start, session: EXAM_SESSION + paperId(seed, start) + '-' + ordered.length,
     entries: ordered, tasks: ordered.map(entry => entry.task), length: ordered.length, requested: length,
     fresh, cold: ordered.length - fresh, shortfall,
     skills: [...new Set(ordered.map(entry => entry.task.skill))],
@@ -249,8 +251,15 @@ export function examHistory(evidence, config = MASTERY) {
     papers.set(row.session, list)
   }
   return [...papers].map(([session, rows]) => {
-    const id = session.slice(EXAM_SESSION.length)
-    return { id, session, at: Math.max(...rows.map(row => row.at)), startedAt: parsePaperId(id)?.startedAt ?? null, ...scoreExam(rows, config) }
+    const parsed = parsePaperId(session.slice(EXAM_SESSION.length))
+    const expected = parsed?.items ?? rows.length
+    const complete = rows.length >= expected
+    const score = scoreExam(rows, config)
+    return {
+      id: parsed ? paperId(parsed.seed, parsed.startedAt) : session.slice(EXAM_SESSION.length), session,
+      at: Math.max(...rows.map(row => row.at)), startedAt: parsed?.startedAt ?? null, expected, complete,
+      ...score, passedPaper: complete && score.passedPaper
+    }
   }).sort((a, b) => b.at - a.at)
 }
 
@@ -258,11 +267,11 @@ export function examHistory(evidence, config = MASTERY) {
 export function readiness(evidence, { now = Date.now(), items = [], skills = [], review = null, config = MASTERY } = {}) {
   const report = masteryReport(evidence, { now, items, skills, review, config })
   const exams = examHistory(evidence, config)
-  const recent = exams.find(exam => Number(now) - exam.at <= config.examValidDays * DAY)
+  const recent = exams.find(exam => exam.complete && Number(now) - exam.at <= config.examValidDays * DAY)
   const skillsReady = report.total > 0 && report.mastered === report.total
   const examReady = Boolean(recent?.passedPaper)
   return {
-    ...report, exams, lastExam: exams[0] ?? null, examReady, skillsReady,
+    ...report, exams, lastExam: exams.find(exam => exam.complete) ?? null, examReady, skillsReady,
     ready: skillsReady && examReady,
     summary: skillsReady && examReady ? 'Ready: every skill is mastered and a recent exam was passed.' :
       skillsReady ? 'Every skill is mastered. Pass an exam to confirm it under mixed conditions.' :
