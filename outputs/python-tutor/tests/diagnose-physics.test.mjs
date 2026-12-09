@@ -94,12 +94,17 @@ test('diagnostic rows are unscored for mastery', () => {
 
 test('physics entries join the registry; those with too few chances stay drafts', () => {
   const entries = Object.values(registry).filter(entry => entry.id.startsWith('phys.'))
-  assert.equal(entries.length, 52)
+  assert.equal(entries.length, 54)
   assert.ok(entries.every(entry => entry.items >= 1), 'every belief has at least one tagged item')
   const ready = entries.filter(entry => !entry.draft)
   assert.ok(ready.length >= 5, 'several physics beliefs are ready')
   for (const entry of ready) assert.ok(entry.items >= 3 && entry.objectives >= 2 && entry.ceiling >= 0.9, entry.id)
-  assert.ok(entries.some(entry => entry.draft), 'beliefs one item short stay hidden')
+  // Every physics belief now has enough chances (tag coverage, PR #122), so check the draft rule on a
+  // copy of the index that keeps only two of one belief's items.
+  const target = 'phys.motion-needs-force'
+  const kept = [...index.values()].filter(entry => [...entry.tags.values()].includes(target)).slice(0, 2).map(entry => entry.key)
+  const thinned = new Map([...index].filter(([key, entry]) => ![...entry.tags.values()].includes(target) || kept.includes(key)))
+  assert.equal(buildRegistry(thinned)[target].draft, true, 'a belief one item short stays hidden')
 })
 
 // A learner whose every first answer picks the distractor written for one belief.
