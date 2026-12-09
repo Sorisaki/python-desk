@@ -282,6 +282,253 @@ const factorizationChapter = {
   practice: factorPractice.id,
 }
 
+const shiftLine = 'chr((ord(ch) - 65 + k) % 26 + 65) if ch.isupper() else ch'
+
+export const crackShiftPractice = { ...codingTask('math-book-nt-crack-shift', skill, 'nt-residues', 'independent',
+  'Break a shift cipher with a known word',
+  'A message in capital letters, spaces and punctuation was encrypted with a shift cipher: each capital letter x became (x + k) mod 26, with A = 0, and other characters were left alone. Implement crack(secret, word): return the smallest key k from 0 to 25 for which decrypting secret produces text that contains word. Return None if no key works.',
+  'def crack(secret, word):\n    pass',
+  [
+    'def crack(secret, word):',
+    '    for k in range(26):',
+    '        plain = \'\'.join(chr((ord(ch) - 65 - k) % 26 + 65) if ch.isupper() else ch for ch in secret)',
+    '        if word in plain:',
+    '            return k',
+    '    return None',
+  ].join('\n'),
+  [
+    ['crack', ['WKH HQHPB LV QHDU', 'THE'], 3, 'The lesson message', 'Shifting back by 3 gives THE ENEMY IS NEAR.'],
+    ['crack', ['HELLO', 'HELLO'], 0, 'Key zero', 'k = 0 leaves the text unchanged, and it is the smallest key.'],
+    ['crack', ['ZEBRA', 'CHEUD'], 23, 'Wrapping around', 'Decrypting ZEBRA by 23 is the same as encrypting it by 3, which gives CHEUD.'],
+    ['crack', ['MEET AT NOON!', 'NOON!'], 0, 'Punctuation stays', 'The ! is not a letter, so it is left alone.'],
+    ['crack', ['PHHW DW QRRQ', 'NOON'], 3, 'A word at the end', 'MEET AT NOON contains NOON.'],
+    ['crack', ['ABC', 'ACE'], null, 'No key works', 'A shift keeps the gaps between letters, and ACE has gaps of 2.'],
+  ],
+  ['Loop k from 0 to 25. For each k, shift every capital letter back by k with (ord(ch) − 65 − k) % 26 + 65.', 'Return k as soon as word appears in the decryption, and None after the loop.'],
+  'Shifting forward instead of back finds 26 − k rather than k, except when k is 0 or 13. Shifting every character, spaces too, turns spaces into other symbols and the word is never found.'), optional: true }
+
+export const inversePractice = { ...codingTask('math-book-nt-inverse', skill, 'nt-inverse', 'independent',
+  'Find an inverse modulo m',
+  'Implement inverse(a, m) for whole numbers a ≥ 0 and m ≥ 2. Return the s from 0 to m − 1 with a·s ≡ 1 (mod m), or None when a has no inverse modulo m. Use extended Euclid or pow(a, -1, m), which raises ValueError when there is no inverse.',
+  'def inverse(a, m):\n    pass',
+  [
+    'def inverse(a, m):',
+    '    old, new = (a, 1, 0), (m, 0, 1)',
+    '    while new[0]:',
+    '        q = old[0] // new[0]',
+    '        old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])',
+    '    g, s, t = old',
+    '    return s % m if g == 1 else None',
+  ].join('\n'),
+  [
+    ['inverse', [7, 26], 15, 'Seven modulo 26', '7 × 15 = 105 = 4 × 26 + 1.'],
+    ['inverse', [13, 26], null, 'A zero divisor', 'gcd(13, 26) = 13, and 13 × 2 ≡ 0.'],
+    ['inverse', [3, 7], 5, 'Modulo a prime', '3 × 5 = 15 = 2 × 7 + 1.'],
+    ['inverse', [25, 26], 25, 'Its own inverse', '25 ≡ −1, and (−1) × (−1) = 1.'],
+    ['inverse', [1, 2], 1, 'The smallest case', '1 × 1 = 1.'],
+    ['inverse', [0, 5], null, 'Zero', '0 × s is always 0, never 1.'],
+    ['inverse', [30, 7], 4, 'a larger than m', '30 ≡ 2, and 2 × 4 = 8 ≡ 1.'],
+    ['inverse', [17, 3120], 2753, 'The classic RSA exponent', '17 × 2753 = 46801 = 15 × 3120 + 1. Part E uses this pair.'],
+  ],
+  ['Run extended Euclid on (a, 1, 0) and (m, 0, 1). The answer row is (g, s, t) with a·s + m·t = g.', 'If g is 1, s is an inverse; reduce it with s % m so it lies from 0 to m − 1. Otherwise return None.'],
+  'Returning s without % m gives a negative answer such as −11 for 7 mod 26. Returning s when the gcd is not 1 gives a number that does not undo a.'), optional: true }
+
+export const crtPractice = { ...codingTask('math-book-nt-crt', skill, 'nt-crt', 'independent',
+  'Rebuild a number from its remainders',
+  'Implement crt(remainders, moduli) for lists of the same length. The moduli are at least 2 and pairwise coprime, and each remainder is from 0 to its modulus minus 1. Return the unique x from 0 to M − 1, where M is the product of the moduli, with x % moduli[i] == remainders[i] for every i.',
+  'def crt(remainders, moduli):\n    pass',
+  [
+    'def crt(remainders, moduli):',
+    '    M = 1',
+    '    for m in moduli:',
+    '        M *= m',
+    '    x = 0',
+    '    for r, m in zip(remainders, moduli):',
+    '        N = M // m',
+    '        x += r * N * pow(N, -1, m)',
+    '    return x % M',
+  ].join('\n'),
+  [
+    ['crt', [[2, 3, 2], [3, 5, 7]], 23, 'Sunzi’s puzzle', '23 = 7 × 3 + 2 = 4 × 5 + 3 = 3 × 7 + 2.'],
+    ['crt', [[1, 4, 6], [3, 5, 7]], 34, 'Other remainders', 'The same pieces 70, 21 and 15 give 244 ≡ 34.'],
+    ['crt', [[3, 4], [10, 21]], 193, 'Two moduli', '193 = 19 × 10 + 3 = 9 × 21 + 4.'],
+    ['crt', [[0, 0, 1], [4, 9, 25]], 576, 'Prime powers', '576 = 24², a multiple of 36 that is 1 more than a multiple of 25.'],
+    ['crt', [[0, 0], [5, 7]], 0, 'All remainders zero', 'x = 0 is the only answer below 35.'],
+    ['crt', [[4], [9]], 4, 'One modulus', 'With a single congruence the answer is its remainder.'],
+    ['crt', [[3, 4], [7, 11]], 59, 'The RSA split', 'Part E splits work mod 77 into work mod 7 and mod 11, then joins the results like this.'],
+  ],
+  ['Multiply the moduli to get M. For each modulus m, N = M // m has an inverse modulo m.', 'Add r × N × inverse for every pair, then reduce the total with % M.'],
+  'Forgetting the final % M returns a correct but large x, such as 233 for Sunzi’s puzzle. A search over every x below M also works, but it takes M steps, and M can have hundreds of digits.'), optional: true }
+
+const residuesChapter = {
+  id: 'nt-residues', title: 'Calculate modulo m and break a shift cipher', lesson: 'nt-residues',
+  intro: 'Treat the remainders mod m as a number system, read its addition and multiplication tables, and break a shift cipher by trying every key and by counting letters.',
+  before: 'Read Calculate with remainders in Discrete Mathematics, and know Python’s % for negative numbers.',
+  parts: [
+    {
+      id: 'residue-system', title: 'Read the tables of ℤ/6ℤ',
+      prose: [
+        'ℤ/mℤ has m elements, 0 to m − 1. Each row of its addition table is the previous row shifted by one, so every row holds every element once: any equation a + x ≡ b has exactly one solution, x ≡ b − a.',
+        'The multiplication table is less tidy. Modulo 6, the rows for 1 and 5 hold every element, but the rows for 2, 3 and 4 repeat values and contain 0 in more than one place. Those are the numbers that share a factor with 6, and the next chapter shows why that matters.',
+      ],
+      example: {
+        code: ['m = 6', 'print("+", [b for b in range(m)])', 'for a in range(m):', '    print(a, [(a + b) % m for b in range(m)])', 'print("x", [b for b in range(m)])', 'for a in range(m):', '    print(a, [a * b % m for b in range(m)])'].join('\n'),
+        observed: '+ [0, 1, 2, 3, 4, 5]\n0 [0, 1, 2, 3, 4, 5]\n1 [1, 2, 3, 4, 5, 0]\n2 [2, 3, 4, 5, 0, 1]\n3 [3, 4, 5, 0, 1, 2]\n4 [4, 5, 0, 1, 2, 3]\n5 [5, 0, 1, 2, 3, 4]\nx [0, 1, 2, 3, 4, 5]\n0 [0, 0, 0, 0, 0, 0]\n1 [0, 1, 2, 3, 4, 5]\n2 [0, 2, 4, 0, 2, 4]\n3 [0, 3, 0, 3, 0, 3]\n4 [0, 4, 2, 0, 4, 2]\n5 [0, 5, 4, 3, 2, 1]',
+        label: 'Print the addition and multiplication tables modulo 6',
+      },
+      check: { prompt: 'Modulo 6, how many solutions does 2x ≡ 4 have among 0 to 5?', choices: ['Two: x = 2 and x = 5', 'One: x = 2', 'None'], correct: 0,
+        explain: 'The row for 2 is 0, 2, 4, 0, 2, 4, so 4 appears under x = 2 and x = 5. Halving is not well defined modulo 6, because 2 shares a factor with 6.' },
+      questions: [['In the multiplication table mod 6, which rows contain a 1? What do those numbers have in common?', 'Only the rows for 1 and 5, since 1 × 1 = 1 and 5 × 5 = 25 ≡ 1. They are the numbers from 1 to 5 with gcd 1 with 6.']],
+      source: hps('§1.3 Modular arithmetic')
+    },
+    {
+      id: 'shift-cipher', title: 'Shift letters in ℤ/26ℤ',
+      prose: [
+        'With A = 0, …, Z = 25, ord(ch) − 65 gives a capital letter’s number, because ord(\'A\') is 65. The shift cipher with key k sends x to (x + k) mod 26 and leaves spaces and punctuation alone. Its decryption is the shift by −k.',
+        'Writing a cipher as arithmetic makes its weaknesses visible. Keys add, so encrypting twice is encrypting once. And because the map is the same for every position, each plaintext letter always turns into the same ciphertext letter.',
+      ],
+      example: {
+        code: ['def shift(text, k):', '    return \'\'.join(' + shiftLine + ' for ch in text)', '', 'secret = shift(\'ATTACK AT DAWN\', 5)', 'print(secret)', 'print(shift(secret, 21), shift(secret, -5))', 'print([k for k in range(26) if shift(secret, -k) == \'ATTACK AT DAWN\'])'].join('\n'),
+        observed: 'FYYFHP FY IFBS\nATTACK AT DAWN ATTACK AT DAWN\n[5]',
+        label: 'Encrypt, decrypt two ways, and search every key',
+      },
+      questions: [['ROT13 is the shift cipher with k = 13. Why does applying it twice give back the original text?', '13 + 13 = 26 ≡ 0 (mod 26), so two shifts by 13 make the shift by 0. ROT13 is its own inverse because 13 is its own negative mod 26.']],
+      source: hps('§1.1 Simple substitution ciphers')
+    },
+    {
+      id: 'frequency', title: 'Count letters instead of trying keys',
+      prose: [
+        'In English text E is the most common letter, then T and A. A shift cipher moves every E to one letter, so the commonest ciphertext letter is a good guess for E, and the key follows from one subtraction. In a short message the guess can be wrong, so try the top few candidates in order.',
+        'Counting beats key search only when keys are many. For a general substitution cipher, which may send each letter to any other, there are 26! ≈ 4 × 10²⁶ keys, but letter counts still break it. A large key space alone does not make a cipher strong.',
+      ],
+      example: {
+        code: ['text = \'IT WAS THE BEST OF TIMES IT WAS THE WORST OF TIMES IT WAS THE AGE OF WISDOM IT WAS THE AGE OF FOOLISHNESS\'', 'k = 7', 'secret = \'\'.join(' + shiftLine + ' for ch in text)', 'counts = {}', 'for ch in secret:', '    if ch.isupper():', '        counts[ch] = counts.get(ch, 0) + 1', 'ranked = sorted(counts, key=lambda ch: -counts[ch])', 'print(ranked[:4], [counts[ch] for ch in ranked[:4]])', 'for guess in ranked[:3]:', '    key = (ord(guess) - ord(\'E\')) % 26', '    plain = \'\'.join(chr((ord(ch) - 65 - key) % 26 + 65) if ch.isupper() else ch for ch in secret)', '    print(guess, key, plain[:20])'].join('\n'),
+        observed: '[\'A\', \'Z\', \'L\', \'P\'] [12, 12, 10, 8]\nA 22 TE HLD ESP MPDE ZQ E\nZ 21 UF IME FTQ NQEF AR F\nL 7 IT WAS THE BEST OF T',
+        label: 'Rank ciphertext letters and test the top guesses for E',
+      },
+      margin: {
+        title: 'The first written cryptanalysis',
+        text: 'The ninth-century scholar al-Kindi described frequency analysis in Baghdad: count the letters of a long ciphertext, compare them with the letter counts of ordinary text in the same language, and match the two lists. It broke every simple substitution cipher for the next thousand years.',
+        source: hps('§1.1 Simple substitution ciphers')
+      },
+      questions: [['In the example the commonest ciphertext letters were A and Z, not the image of E. Why, and why did the third guess work?', 'The sample is short and full of IT, WAS and TIMES, so T and S, which become A and Z, outnumber E. The image of E, L, came third. With longer text the counts settle nearer to ordinary English.']]
+    },
+  ],
+  practice: crackShiftPractice.id,
+}
+
+const inverseChapter = {
+  id: 'nt-inverse', title: 'Divide modulo m with an inverse', lesson: 'nt-inverse',
+  intro: 'Decide when a number has an inverse modulo m, find it with extended Euclid, solve a·x ≡ b, and build and break the affine cipher.',
+  before: 'Read Calculate modulo m and break a shift cipher, and Write the gcd as a combination of the two numbers: an inverse is a Bézout coefficient.',
+  parts: [
+    {
+      id: 'units', title: 'Find the units and their inverses',
+      prose: [
+        'a·s ≡ 1 (mod m) says a·s + m·t = 1 for some whole t. That is Bézout’s identity with gcd 1, so a has an inverse exactly when gcd(a, m) = 1, and the Bézout coefficient s, reduced mod m, is the inverse. The inverse is unique: if s and s′ both work, s ≡ s·(a·s′) = (s·a)·s′ ≡ s′.',
+        'The units mod m are closed under multiplication, because a product of numbers coprime to m is coprime to m. Their count is written φ(m), Euler’s phi function, and Part D uses it: φ(26) = 12 and φ(p) = p − 1 for a prime p.',
+      ],
+      table: { caption: 'Inverses modulo 26', columns: ['a', 'Inverse', 'a × inverse', 'As 26q + 1'],
+        rows: [['1', '1', '1', '26 × 0 + 1'], ['3', '9', '27', '26 × 1 + 1'], ['5', '21', '105', '26 × 4 + 1'], ['7', '15', '105', '26 × 4 + 1'], ['11', '19', '209', '26 × 8 + 1'], ['17', '23', '391', '26 × 15 + 1'], ['25', '25', '625', '26 × 24 + 1']] },
+      example: {
+        code: ['import math', '', 'for m in [10, 12, 13]:', '    units = [a for a in range(1, m) if math.gcd(a, m) == 1]', '    print(m, len(units), [(a, pow(a, -1, m)) for a in units])'].join('\n'),
+        observed: '10 4 [(1, 1), (3, 7), (7, 3), (9, 9)]\n12 4 [(1, 1), (5, 5), (7, 7), (11, 11)]\n13 12 [(1, 1), (2, 7), (3, 9), (4, 10), (5, 8), (6, 11), (7, 2), (8, 5), (9, 3), (10, 4), (11, 6), (12, 12)]',
+        label: 'List the units and inverses for three moduli',
+      },
+      questions: [['Modulo 12, every unit is its own inverse. Check it for 5 and 7.', '5 × 5 = 25 = 2 × 12 + 1 and 7 × 7 = 49 = 4 × 12 + 1. So dividing by 5 mod 12 is the same as multiplying by 5.']],
+      source: hps('§1.3 Modular arithmetic')
+    },
+    {
+      id: 'linear-congruence', title: 'Solve a·x ≡ b (mod m)',
+      prose: [
+        'Let g = gcd(a, m). Any a·x − b that is a multiple of m is a combination of a and m plus −b, so a solution needs g ∣ b. When g ∣ b, divide everything by g: (a/g)·x ≡ b/g (mod m/g), where a/g is now a unit. That gives one solution x₀ mod m/g, and so exactly g solutions mod m: x₀, x₀ + m/g, …, x₀ + (g − 1)·m/g.',
+        'With g = 1 this is one solution, x ≡ s·b. Modulo a prime every equation with a ≢ 0 has exactly one solution, just as in ordinary arithmetic.',
+      ],
+      example: {
+        code: ['import math', '', 'def solve(a, b, m):', '    g = math.gcd(a, m)', '    if b % g:', '        return []', '    a, b, m2 = a // g, b // g, m // g', '    x = pow(a, -1, m2) * b % m2', '    return [x + k * m2 for k in range(g)]', '', 'print(solve(7, 3, 26))', 'print(solve(4, 6, 26))', 'print(solve(4, 3, 26))', 'print([x for x in range(26) if 4 * x % 26 == 6])'].join('\n'),
+        observed: '[19]\n[8, 21]\n[]\n[8, 21]',
+        label: 'Solve three congruences and check one by search',
+      },
+      check: { prompt: 'How many solutions does 6x ≡ 4 (mod 10) have among 0 to 9?', choices: ['Two', 'One', 'None'], correct: 0,
+        explain: 'gcd(6, 10) = 2 divides 4, so there are 2 solutions. Dividing by 2 gives 3x ≡ 2 (mod 5), so x ≡ 4 (mod 5): x = 4 and x = 9. Check: 24 and 54 both end in 4.' },
+      questions: [['Why can 4x ≡ 3 (mod 26) never be solved?', 'gcd(4, 26) = 2 and 2 does not divide 3. Directly: 4x is even, 26q + 3 is odd, so they are never equal.']],
+      source: crisman('Linear congruences')
+    },
+    {
+      id: 'affine', title: 'Build and break the affine cipher',
+      prose: [
+        'The affine cipher sends x to a·x + b mod 26 and needs a to be a unit, so that decryption x = s·(y − b), with s the inverse of a, is possible. Twelve choices of a and 26 of b give 312 keys.',
+        'Two known letters break it. If plaintext x₁, x₂ became y₁, y₂, then a·(x₁ − x₂) ≡ y₁ − y₂ is a linear congruence for a, and b follows. Even without known text, 312 keys take no time to try.',
+      ],
+      example: {
+        code: ['def affine(text, a, b):', '    return \'\'.join(chr((a * (ord(ch) - 65) + b) % 26 + 65) for ch in text)', '', 'secret = affine(\'ATTACKATDAWN\', 7, 3)', 'print(secret)', 's = pow(7, -1, 26)', 'print(\'\'.join(chr(s * (ord(ch) - 65 - 3) % 26 + 65) for ch in secret))', 'keys = [(a, b) for a in range(26) for b in range(26) if len({affine(ch, a, b) for ch in \'ABCDEFGHIJKLMNOPQRSTUVWXYZ\'}) == 26]', 'print(len(keys))'].join('\n'),
+        observed: 'DGGDRVDGYDBQ\nATTACKATDAWN\n312',
+        label: 'Encrypt, decrypt with the inverse, and count the working keys',
+      },
+      questions: [['A ciphertext from an affine cipher begins DG, and the message is known to begin AT. Find a and b.', 'A = 0 goes to D = 3, so b = 3. T = 19 goes to G = 6, so 19a + 3 ≡ 6 and 19a ≡ 3. The inverse of 19 mod 26 is 11, so a ≡ 33 ≡ 7. The key is (7, 3).']],
+      source: hps('§1.3 Modular arithmetic')
+    },
+  ],
+  practice: inversePractice.id,
+}
+
+const crtChapter = {
+  id: 'nt-crt', title: 'Rebuild a number from its remainders', lesson: 'nt-crt',
+  intro: 'Construct the unique number with given remainders for coprime moduli, see what goes wrong when moduli share a factor, and use the theorem to split one large calculation into two small ones.',
+  before: 'Read Divide modulo m with an inverse. The construction uses one inverse per modulus.',
+  parts: [
+    {
+      id: 'construct', title: 'Build x from one piece per modulus',
+      prose: [
+        'For pairwise coprime moduli with product M, the piece for modulus m is e = N·s, where N = M / m and s is the inverse of N mod m. Then e ≡ 1 (mod m) and e ≡ 0 for every other modulus. Weighting each piece by its remainder and adding gives the answer, reduced mod M.',
+        'The pieces depend only on the moduli. Once 70, 21 and 15 are known for 3, 5 and 7, every system with those moduli is a weighted sum of them.',
+      ],
+      example: {
+        code: ['def crt(remainders, moduli):', '    M = 1', '    for m in moduli:', '        M *= m', '    x = 0', '    for r, m in zip(remainders, moduli):', '        N = M // m', '        x += r * N * pow(N, -1, m)', '    return x % M', '', 'print(crt([2, 3, 2], [3, 5, 7]))', 'print(crt([1, 4, 6], [3, 5, 7]))', 'print(crt([3, 4], [10, 21]))', 'print(crt([0, 0, 1], [4, 9, 25]))'].join('\n'),
+        observed: '23\n34\n193\n576',
+        label: 'Solve four systems with the same construction',
+      },
+      questions: [['Find the three pieces for the moduli 4, 9 and 25.', 'M = 900. For 4: N = 225 ≡ 1 (mod 4), so the piece is 225. For 9: N = 100 ≡ 1 (mod 9), so 100. For 25: N = 36 ≡ 11 (mod 25), whose inverse is 16, so 36 × 16 = 576.']],
+      source: hps('§2.8 The Chinese remainder theorem')
+    },
+    {
+      id: 'shared-factors', title: 'Handle moduli that share a factor',
+      prose: [
+        'If d divides both moduli, then x mod m₁ and x mod m₂ each fix x mod d, and they must agree. When they do, there is exactly one solution modulo lcm(m₁, m₂); when they do not, there is none. For 4 and 6 only half of the 24 remainder pairs ever occur.',
+      ],
+      table: { caption: 'Which pairs x ≡ r₁ (mod 4), x ≡ r₂ (mod 6) can be solved', columns: ['r₁', 'r₂', 'Parities agree?', 'Smallest x'],
+        rows: [['1', '3', 'yes, both odd', '9'], ['1', '2', 'no', 'none'], ['0', '4', 'yes, both even', '4'], ['2', '0', 'yes, both even', '6'], ['3', '0', 'no', 'none']] },
+      check: { prompt: 'x ≡ 3 (mod 6) and x ≡ 5 (mod 9). Is there a solution?', choices: ['No: the first makes x ≡ 0 (mod 3), the second x ≡ 2 (mod 3)', 'Yes, x = 23', 'Yes, because 6 and 9 are both larger than the remainders'], correct: 0,
+        explain: '6 and 9 share the factor 3. The first congruence gives x ≡ 0 (mod 3) and the second x ≡ 2 (mod 3), so they contradict each other. 23 ≡ 5 (mod 6), not 3.' },
+      example: {
+        code: ['def solve(r1, m1, r2, m2):', '    for x in range(m1 * m2):', '        if x % m1 == r1 and x % m2 == r2:', '            return x', '    return None', '', 'for r1, r2 in [(1, 3), (1, 2), (0, 4), (2, 0), (3, 0)]:', '    print(r1, r2, solve(r1, 4, r2, 6))'].join('\n'),
+        observed: '1 3 9\n1 2 None\n0 4 4\n2 0 6\n3 0 None',
+        label: 'Search for solutions with moduli 4 and 6',
+      },
+      questions: [['Why is the solution for moduli 4 and 6 unique modulo 12 rather than 24?', 'Two solutions differ by a number divisible by both 4 and 6, that is, by a multiple of lcm(4, 6) = 12. So x and x + 12 always satisfy the same pair of congruences.']],
+      source: crisman('The Chinese Remainder Theorem')
+    },
+    {
+      id: 'split-work', title: 'Split one modulus into two',
+      prose: [
+        'For n = p·q with p and q coprime, x mod n and the pair (x mod p, x mod q) carry the same information. So a calculation mod n can be done mod p and mod q separately, with smaller numbers, and joined at the end. RSA implementations use this to decrypt about four times faster, and Part E uses it to explain why RSA decryption works.',
+      ],
+      example: {
+        code: ['n, p, q = 77, 7, 11', 'a, e = 5, 23', 'direct = pow(a, e, n)', 'rp, rq = pow(a, e, p), pow(a, e, q)', 'print(direct, rp, rq)', 'for x in range(n):', '    if x % p == rp and x % q == rq:', '        print(x)'].join('\n'),
+        observed: '59 3 4\n59',
+        label: 'Compute a power mod 77 directly and through mod 7 and mod 11',
+      },
+      margin: {
+        title: 'From a puzzle to a theorem',
+        text: 'The puzzle with remainders 2, 3 and 2 appears in the Sunzi Suanjing, a Chinese arithmetic text from around the fifth century. Qin Jiushao gave a general method in 1247, and Gauss stated and proved the theorem in modern form in his Disquisitiones Arithmeticae of 1801.',
+        source: shoup('Chapter 2, The Chinese remainder theorem')
+      },
+      questions: [['Using x mod 7 = 3 and x mod 11 = 4, explain how to find x mod 77 without a search.', 'Use the pieces for 7 and 11. N = 11 for 7, and 11 ≡ 4 has inverse 2 mod 7, so the piece is 22. N = 7 for 11, with inverse 8 mod 11, so the piece is 56. x = 3 × 22 + 4 × 56 = 290 ≡ 59 (mod 77).']]
+    },
+  ],
+  practice: crtPractice.id,
+}
+
 const divisibilityChapter = {
   id: 'nt-divisibility', title: 'Decide when one number divides another', lesson: 'nt-divisibility',
   intro: 'Read a ∣ b as a statement about multiples, settle the cases with 0 and negative numbers, show that a common divisor divides every combination, and find divisors in pairs up to √n.',
@@ -499,7 +746,7 @@ const linearChapter = {
 
 export const numberTheoryBook = {
   title: 'Number Theory and Cryptography',
-  introduction: 'Build the whole-number tools that public-key cryptography rests on: divisibility, the greatest common divisor, Euclid’s algorithm and Bézout’s identity, then primes and unique factorisation. Later parts add arithmetic modulo m, fast powers, Diffie–Hellman and RSA. ' + courseNote,
+  introduction: 'Build the whole-number tools that public-key cryptography rests on: divisibility, the greatest common divisor, Euclid’s algorithm and Bézout’s identity, then primes and unique factorisation, then arithmetic modulo m with inverses and the Chinese Remainder Theorem. Later parts add fast powers, Diffie–Hellman and RSA. ' + courseNote,
   start: 'Start with whole-number division and remainders. Every claim comes with a short Python program you can run and change.',
-  chapters: [divisibilityChapter, euclidChapter, bezoutChapter, linearChapter, primesChapter, factorizationChapter]
+  chapters: [divisibilityChapter, euclidChapter, bezoutChapter, linearChapter, primesChapter, factorizationChapter, residuesChapter, inverseChapter, crtChapter]
 }

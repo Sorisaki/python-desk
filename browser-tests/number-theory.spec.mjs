@@ -1,4 +1,4 @@
-// Number Theory and Cryptography, Parts A and B: the figures driven with the keyboard only, in the
+// Number Theory and Cryptography, Parts A to C: the figures driven with the keyboard only, in the
 // lesson view and the reading view, plus the strand's place in the Maths course switcher.
 import { test, expect } from './fixtures.mjs'
 
@@ -7,7 +7,10 @@ const lessons = {
   squares: ['nt-gcd-euclid', 'Cut squares off a rectangle'],
   bezout: ['nt-bezout', 'Fill the extended Euclid table'],
   sieve: ['nt-primes', 'Sieve the numbers up to 100'],
-  factorTree: ['nt-factorization', 'Split 360 any way you like']
+  factorTree: ['nt-factorization', 'Split 360 any way you like'],
+  shiftWheel: ['nt-residues', 'Turn the shift-cipher wheel'],
+  unitsTable: ['nt-inverse', 'Find the units in a multiplication table'],
+  crtGrid: ['nt-crt', 'Place numbers by their two remainders']
 }
 const routes = lesson => [`/math#learn/math-number-theory@1/${lesson}`, `/math#math-reading/number-theory/${lesson}`]
 
@@ -72,6 +75,36 @@ for (const route of routes(lessons.factorTree[0])) {
     await expect(figure.locator('.study-readout')).toContainText('360 = 2 × 180')
     await slide(figure, 'First split', 11)
     await expect(figure.locator('.study-readout')).toContainText('360 = 18 × 20, the tree ends at the primes 3, 2, 3, 2, 2, 5')
+  })
+}
+
+for (const route of routes(lessons.shiftWheel[0])) {
+  test(`shift wheel at ${route}: key 3 and key 0`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.shiftWheel[1])
+    await slide(figure, 'Key k', 3)
+    await expect(figure.locator('.study-readout')).toContainText('MEET AT NOON becomes PHHW DW QRRQ')
+    await slide(figure, 'Key k', 0)
+    await expect(figure.locator('.study-readout')).toContainText('the message is unchanged')
+  })
+}
+
+for (const route of routes(lessons.unitsTable[0])) {
+  test(`units table at ${route}: modulo 10 and the prime 13`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.unitsTable[1])
+    await slide(figure, 'Modulus m', 10)
+    await expect(figure.locator('.study-readout')).toContainText('the units are 1, 3, 7, 9 (4 of them)')
+    await slide(figure, 'Modulus m', 13)
+    await expect(figure.locator('.study-readout')).toContainText('13 is prime, so every number from 1 to 12 is a unit')
+  })
+}
+
+for (const route of routes(lessons.crtGrid[0])) {
+  test(`remainder grid at ${route}: 3 and 5 fill every cell, 4 and 6 leave 12 empty`, async ({ page }) => {
+    const figure = await openFigure(page, route, lessons.crtGrid[1])
+    await slide(figure, 'x', 23)
+    await expect(figure.locator('.study-readout')).toContainText('the numbers 0 to 14 fill every cell exactly once')
+    await figure.getByRole('combobox', { name: 'Moduli' }).selectOption({ label: '4 and 6' })
+    await expect(figure.locator('.study-readout')).toContainText('12 of the 24 cells stay empty')
   })
 }
 

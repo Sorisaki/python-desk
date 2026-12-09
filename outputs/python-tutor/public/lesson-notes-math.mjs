@@ -367,5 +367,38 @@ export const mathNotes = {
       why: 'Euclid’s lemma holds because a prime cannot split between `a` and `b` (unlike composite `6 ∣ 4 × 9`); stopping trial division at `d² > n` leaves any remaining `n > 1` as a prime factor.'
     },
     sources: ['`shoup-ntb-2e` (Ch. 1 unique factorisation)', '`stein-ent` (Ch. 1 fundamental theorem of arithmetic)', '`mit-18.781` (factorisation)', '`tall-vinner-1981-concept-image`']
+  },
+  'nt-residues': {
+    key: 'The remainders 0 to m − 1 form **ℤ/mℤ**: add or multiply, then reduce mod m. A shift cipher adds a key k in ℤ/26ℤ to each letter, so it has only **26 keys**, and two shifts make one.',
+    terms: [['ℤ/mℤ', 'the remainders 0 to m − 1 with addition and multiplication mod m'], ['shift cipher', 'encrypting letter x as (x + k) mod 26'], ['frequency analysis', 'matching the commonest ciphertext letters with the commonest letters of the language']],
+    pitfall: 'Thinking that encrypting twice, or a bigger-looking key, adds security. Shifts by 3 and then 10 are one shift by 13, still one of the 26 keys an attacker tries.',
+    contrast: {
+      bad: 'out += chr(ord(ch) + k)       # runs past Z: chr(90 + 3) is "]"',
+      fixed: 'out += chr((ord(ch) - 65 + k) % 26 + 65)  # wraps Z back to C',
+      why: 'The cipher lives in ℤ/26ℤ: subtract `65` to get 0 to 25, add the key, reduce with `% 26`, then add `65` back. Python’s `%` also keeps negative keys in range.'
+    },
+    sources: ['`hoffstein-pipher-silverman-1e` (§1.1 simple substitution ciphers)', '`hoffstein-pipher-silverman-1e` (§1.3 modular arithmetic)', '`crisman-ntic` (congruences)']
+  },
+  'nt-inverse': {
+    key: 'a has an **inverse** mod m, a number s with a·s ≡ 1, exactly when **gcd(a, m) = 1**. Extended Euclid finds it, and `pow(a, -1, m)` raises `ValueError` when it does not exist. A number sharing a factor with m is a zero divisor.',
+    terms: [['inverse mod m', 'a number s with a·s ≡ 1 (mod m)'], ['unit', 'a number with an inverse mod m'], ['zero divisor', 'a nonzero a with a·b ≡ 0 for some nonzero b'], ['affine cipher', 'encrypting x as a·x + b mod 26, with a a unit']],
+    pitfall: 'Dividing mod m as if it were a fraction. 1/7 is not an element of ℤ/26ℤ; dividing by 7 means multiplying by 15, and 13 cannot be divided by at all, since 13 × 2 ≡ 0.',
+    contrast: {
+      bad: 'x = 3 / 7 % 26      # 0.428..., not a residue',
+      fixed: 'x = pow(7, -1, 26) * 3 % 26   # 15 × 3 = 45 ≡ 19, and 7 × 19 ≡ 3',
+      why: 'Division in ℤ/mℤ is multiplication by an inverse. `pow(a, -1, m)` finds it with extended Euclid when `gcd(a, m) = 1`, and raises `ValueError` otherwise.'
+    },
+    sources: ['`hoffstein-pipher-silverman-1e` (§1.3 modular arithmetic)', '`shoup-ntb-2e` (Ch. 2 congruences)', '`crisman-ntic` (linear congruences)']
+  },
+  'nt-crt': {
+    key: 'For pairwise coprime moduli with product M, any remainders belong to **exactly one x from 0 to M − 1**. Build it from pieces N·s, where N = M / m and s is the inverse of N mod m. If moduli share a factor, the remainders must agree on it.',
+    terms: [['Chinese Remainder Theorem', 'coprime moduli: one x mod M for each choice of remainders'], ['pairwise coprime', 'every two of the numbers have gcd 1'], ['piece for m', 'a number that is 1 mod m and 0 mod the other moduli']],
+    pitfall: 'Applying the theorem to moduli that share a factor. x ≡ 1 (mod 4) and x ≡ 2 (mod 6) have no common solution, because one makes x odd and the other even.',
+    contrast: {
+      bad: 'M = 4 * 6\nx = sum(r * (M // m) * pow(M // m, -1, m) for r, m in [(1, 4), (2, 6)])  # ValueError: 6 has no inverse mod 4',
+      fixed: 'import math\nassert math.gcd(4, 6) != 1   # check coprime moduli first\n# x ≡ 1 (mod 4) is odd, x ≡ 2 (mod 6) is even: no solution',
+      why: 'The construction needs `M // m` to be a unit mod `m`, which holds only for pairwise coprime moduli. With a shared factor, solve only when the remainders agree on it, and then modulo the lcm.'
+    },
+    sources: ['`hoffstein-pipher-silverman-1e` (§2.8 Chinese remainder theorem)', '`shoup-ntb-2e` (Ch. 2 Chinese remainder theorem)', '`crisman-ntic` (Chinese Remainder Theorem)']
   }
 }

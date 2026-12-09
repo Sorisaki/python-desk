@@ -226,6 +226,57 @@ export const mathGuides = {
       trace: { columns: ['Pass', 'n before', 'n % 2', 'n after'],
         rows: [['1', '360', '0', '180'], ['2', '180', '0', '90'], ['3', '90', '0', '45'], ['check', '45', '1', 'stop']] },
       practice: 'math-book-nt-factor'
+    },
+    'python-letter-numbers': {
+      heading: 'Turn letters into numbers and back',
+      label: 'See how ord and chr move between letters and 0 to 25',
+      lesson: 'text-normalize',
+      objective: 'nt-residues',
+      goal: 'Use ord(ch) − 65 to number a capital letter from 0 to 25, and chr(n + 65) to turn a number back into a letter.',
+      prose: [
+        'Every character has a code number. ord(\'A\') is 65, ord(\'B\') is 66 and so on up to ord(\'Z\') = 90, so ord(ch) − 65 numbers the capitals from 0 to 25. chr does the opposite: chr(65) is \'A\'.',
+        'Doing arithmetic on the number and reducing it with % 26 keeps it between 0 and 25, so chr(n % 26 + 65) is always a capital letter, even after adding a key that runs past Z.'
+      ],
+      example: { code: 'for ch in \'AYZ\':\n    x = ord(ch) - 65\n    print(ch, x, (x + 3) % 26, chr((x + 3) % 26 + 65))', observed: 'A 0 3 D\nY 24 1 B\nZ 25 2 C' },
+      prompt: 'Predict each line. Why does Y become B rather than a symbol after Z?',
+      answer: 'Y is 24, and 24 + 3 = 27 ≡ 1 (mod 26), which is B. Without % 26, chr(27 + 65) would be chr(92), a backslash, not a letter.',
+      trace: { columns: ['ch', 'ord(ch) − 65', '+ 3, mod 26', 'Letter'],
+        rows: [['A', '0', '3', 'D'], ['Y', '24', '1', 'B'], ['Z', '25', '2', 'C']] },
+      practice: 'math-book-nt-crack-shift'
+    },
+    'python-value-error': {
+      heading: 'Catch the error when an inverse does not exist',
+      label: 'See how try and except handle pow(a, -1, m)',
+      lesson: 'debugging-errors',
+      objective: 'nt-inverse',
+      goal: 'Call pow(a, -1, m) inside try, and use except ValueError to handle a number that has no inverse.',
+      prose: [
+        'pow(a, -1, m) returns the inverse of a modulo m when gcd(a, m) = 1. When there is none, Python raises ValueError instead of returning a wrong number.',
+        'A try block runs code that might fail. If it raises ValueError, Python jumps to the matching except block and carries on from there, so one bad value does not stop the program.'
+      ],
+      example: { code: 'for a in [7, 13]:\n    try:\n        print(a, pow(a, -1, 26))\n    except ValueError:\n        print(a, \'has no inverse mod 26\')', observed: '7 15\n13 has no inverse mod 26' },
+      prompt: 'Predict both lines. Which line inside try never finishes for a = 13?',
+      answer: 'For 7, pow returns 15, since 7 × 15 = 105 ≡ 1. For 13, pow raises ValueError before print can run, so Python runs the except block instead.',
+      trace: { columns: ['a', 'gcd(a, 26)', 'pow(a, -1, 26)', 'Printed'],
+        rows: [['7', '1', '15', '7 15'], ['13', '13', 'raises ValueError', '13 has no inverse mod 26']] },
+      practice: 'math-book-nt-inverse'
+    },
+    'python-zip-total': {
+      heading: 'Walk two lists together and add up',
+      label: 'See how zip pairs each remainder with its modulus',
+      lesson: 'loops-total',
+      objective: 'nt-crt',
+      goal: 'Use for r, m in zip(remainders, moduli) to take matching entries in step, and keep a running total.',
+      prose: [
+        'zip(a, b) pairs the first entry of a with the first of b, the second with the second, and so on. for r, m in zip(...) unpacks each pair into two names.',
+        'A running total starts at 0 and grows on each pass with +=. In the Chinese Remainder construction each pass adds one remainder times its piece.'
+      ],
+      example: { code: 'remainders = [2, 3, 2]\npieces = [70, 21, 15]\nx = 0\nfor r, piece in zip(remainders, pieces):\n    x += r * piece\nprint(x, x % 105)', observed: '233 23' },
+      prompt: 'Predict x after each pass, then the final line.',
+      answer: 'x goes 0 → 140 → 203 → 233. Then 233 % 105 = 23, which leaves remainders 2, 3 and 2.',
+      trace: { columns: ['Pass', 'r', 'piece', 'x after'],
+        rows: [['1', '2', '70', '140'], ['2', '3', '21', '203'], ['3', '2', '15', '233']] },
+      practice: 'math-book-nt-crt'
     }
   }
 }
@@ -301,7 +352,10 @@ export const mathNavigation = {
       ['Know that a common divisor of a and b divides a − q·b, and know a loop invariant. Here that step becomes Euclid’s algorithm.', 'python-pair-update'],
       ['Be able to run Euclid’s algorithm by hand. Here each remainder carries two coefficients that rebuild it from the starting pair.', 'python-row-update'],
       ['Know that divisors pair up around √n, and the smallest-counterexample proof that every n ≥ 2 has a prime divisor. Here they become a primality test and Euclid’s proof.', 'python-mark-list'],
-      ['Know the lemma from Bézout’s identity: n ∣ m·x with gcd(m, n) = 1 forces n ∣ x. Here it proves that factorisation into primes is unique.', 'python-divide-out']
+      ['Know the lemma from Bézout’s identity: n ∣ m·x with gcd(m, n) = 1 forces n ∣ x. Here it proves that factorisation into primes is unique.', 'python-divide-out'],
+      ['Know congruence modulo m and Python’s % for negative numbers from Calculate with remainders. Here the remainders become a number system and a cipher.', 'python-letter-numbers'],
+      ['Be able to run extended Euclid and work in ℤ/mℤ. Here a Bézout coefficient becomes an inverse, the way to divide modulo m.', 'python-value-error'],
+      ['Be able to find an inverse modulo m and know unique factorisation. Here one inverse per modulus rebuilds a number from its remainders.', 'python-zip-total']
     ]
   }
 }
