@@ -49,7 +49,7 @@ while lo < hi:
     boundary: 'Using hi = mid - 1 with an exclusive hi also drops index mid - 1. That index might still hold the target. On the other side, keeping lo at mid can repeat a one-item interval forever.',
     use: 'Use binary search when you can use the existing sort order and have fast access to a position.',
     prediction: { question: 'If wanted becomes 11, how many lines show a midpoint?', answer: 'Two. Index 2 is too large, and index 1 matches on the next probe.' },
-    depth: { title: 'Why doubling adds at most one worst-case probe', text: 'For this midpoint rule the longest remaining interval has at most half as many indexes, rounded down. Repeated halving gets from n candidates to zero in a number of probes that grows logarithmically. Sorting the input just to run one search adds separate work.', sources: ['cs50-search'] },
+    depth: { title: 'Why doubling adds at most one worst-case probe', text: 'For this midpoint rule the longest remaining interval has at most half as many indexes, rounded down. Doubling n adds one more halving step, so it adds at most one worst-case probe. Repeated halving gets from n candidates to zero in a number of probes that grows logarithmically. Sorting the input just to run one search adds separate work.', sources: ['cs50-search'] },
     takeaways: ['An existing target remains inside the candidate interval.', 'Every miss update removes at least the midpoint.'],
     practice: ['py-search-badge', 'py-search-threshold'], sources: ['cs50-search'], related: ['scan-or-use-order', 'guards-and-contracts'],
     topics: [{ id: 'protect-the-neighbor-of-midpoint', title: 'Test the neighbor of a discarded midpoint', aliases: ['off by one', 'binary search boundaries'], paragraphs: [
@@ -92,7 +92,7 @@ while pos > 0 and badges[pos - 1] > held:
 badges[pos] = held
 print(badges)`, output: 'opening: 2\nopening: 1\n[1, 4, 6, 10]',
       trace: ['Save 4 before overwriting its position.', 'Move 10 right, then move 6 right, exposing position 1.', 'The 1 can stay to the left of 4. Place the held badge there.'] },
-    boundary: 'Writing the held item before shifting loses the opening. Reading pos - 1 at pos = 0 uses a negative index in Python. Guard pos > 0 first.',
+    boundary: 'Writing the held item before shifting loses the opening. At pos = 0, pos - 1 is -1, and Python silently reads the last item rather than failing. Guard pos > 0 first.',
     use: 'Use this hand-built algorithm to study how local changes can maintain a sorted region. Python’s sorted is the default for ordinary record sorting.',
     prediction: { question: 'If the held badge is 12, which larger numbers shift?', answer: 'None. 12 already belongs after 10.' },
     depth: { title: 'What grows quadratically in reverse order?', text: 'For n distinct reversed values, the shift count is 1 + 2 + … + (n − 1), or n(n − 1)/2. This is a statement about shifts in that worst case. Ordered data needs zero shifts but still makes one key comparison per new item.' },
@@ -142,7 +142,7 @@ for key in [lambda row: row[0], lambda row: (row[0], row[1])]:
     id: 'choose-removal-order', chapter: 'python-stack-queue', blocks: ['py-structure-undo', 'py-structure-serve'],
     title: 'Choose which waiting item to remove', terms: ['lifo', 'fifo'],
     reading: [
-      'Push three actions onto an undo history. Value from the most recent action is what you need to undo first. Appending and popping at the same end gives last-in-first-out, the rule of a stack.',
+      'Push three actions onto an undo history. The most recent action is the one you need to undo first. Appending and popping at the same end gives last-in-first-out, the rule of a stack.',
       'When customers are waiting, the first customer still waiting should be the next served. Appending at one end and removing from the other gives first-in-first-out, the rule of a queue. State that rule at the caller boundary before choosing how to store the waiting items.'
     ],
     example: { code: `labels = ["seal", "clip", "fold"]
@@ -207,7 +207,7 @@ print(moves, len(moving), len(orders))`, output: 'remove: watch\nremove: radio\n
     title: 'Look up neighbors and discover nodes in layers', terms: ['adjacency-list', 'breadth-first-search', 'visited-set'],
     reading: [
       'Map each node to the nodes it can reach in one step. To explore a kiosk, check the list at that kiosk. The list describes outgoing links only. A return link is a separate entry, and an empty list is a usable node with no outgoing links.',
-      'Put the start in the queue before exploring. FIFO means the queue visits the whole distance-one layer before the distance-two layer. As each neighbor joins, mark it seen. The mark means that some route to that node has already put it in the right layer.'
+      'Put the start in the queue before exploring. FIFO means the queue visits the whole distance-one layer before the distance-two layer. As each neighbor joins, mark it seen. The mark means that an earlier route has already queued that node. The first queueing is the shortest route, because the queue grows in layer order.'
     ],
     example: { code: `links = {"loft": ["yard", "shop"], "yard": ["loft", "lift"],
          "shop": ["lift"], "lift": []}

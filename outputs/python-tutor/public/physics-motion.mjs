@@ -203,7 +203,7 @@ export const motionUnit = {
     {
       id: 'physics-samples', title: 'Reconstruct displacement from a velocity log',
       lesson: [
-        'Between samples, choose a model. A straight velocity segment represents constant acceleration over that interval. Its signed area is duration times the mean of the two velocities.',
+        'Between samples, choose a model. A straight velocity segment represents constant acceleration over that interval. Its signed area is duration times the mean of the two velocities. Summing that over every interval is the trapezoid rule for the integral of velocity, the same method as the optional sampled_change coding task in this unit.',
         'Predict before reading on. A log reads 2 m/s at 0 s, 6 m/s at 2 s and 6 m/s at 5 s. Will an estimate that uses only the left reading of each interval come out larger or smaller than the straight-segment estimate?',
         'The straight-segment estimate multiplies each width by the mean of its ends: 2 × (2 + 6)/2 = 8 m, then 3 × (6 + 6)/2 = 18 m, for a total of 26 m. The left-reading estimate uses 2 × 2 = 4 m and 3 × 6 = 18 m, for 22 m. It is smaller because the velocity rose during the first interval and the left reading ignores that rise. Where the velocity holds steady, as in the second interval, the two methods agree. Both are models. The log alone cannot show whether the cart sped up smoothly, jumped suddenly, or wobbled between readings.'
       ],

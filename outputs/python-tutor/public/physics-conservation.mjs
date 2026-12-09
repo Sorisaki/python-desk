@@ -143,7 +143,7 @@ export const conservationUnit = {
       check: ['At the midpoint of a short collision the two carts exert equal and opposite forces on each other. Which conservation condition still needs attention?', ['The two carts have equal masses', 'The net external impulse on the two-cart system is negligible', 'The two carts keep all of their kinetic energy'], 1, 'Internal forces cancel in the total momentum equation. External impulse determines whether the total changes.'],
       mistakes: {
         0: 'Momentum conservation does not require equal masses: internal third-law pairs are equal and opposite regardless of mass ratio.',
-        2: 'Latching collisions always lose translational kinetic energy while conserving total momentum!'
+        2: 'A latch loses translational kinetic energy unless the carts already move at the same velocity, while still conserving total momentum.'
       },
       teaching: {
         predict: 'Compare stopping a ball vs bouncing it back at the same speed: predict which takes twice the impulse, and check whether latching conserves K.',
@@ -174,7 +174,7 @@ export const conservationUnit = {
         },
         reflection: {
           question: 'When a ball bounces off a rigid wall, why is the ball\'s momentum NOT conserved on its own?',
-          answer: 'The wall exerts an external impulse on the ball! Only the isolated ball + Earth system conserves total momentum.'
+          answer: 'The wall exerts an external impulse on the ball, so the ball alone is not isolated. Momentum is conserved for the ball, wall and Earth together, because the wall’s push on the ball is then internal.'
         }
       },
       source: ['Dourmashkin · Classical Mechanics, Chapter 15 §§15.3–15.4', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter15.pdf']

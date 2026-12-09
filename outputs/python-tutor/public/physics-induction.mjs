@@ -187,7 +187,7 @@ export const inductionUnit = {
         'Ignoring the small voltage lost along the line, the current is I = P/V: 10 A at 1000 V and 1 A at 10 000 V. The heating in the wires is I²R, which is 10² × 5 = 500 W in the first case and 1² × 5 = 5 W in the second. Raising the voltage tenfold cuts the loss a hundredfold. The transformer does not create energy. In the ideal case its higher secondary voltage comes with a proportionally lower current, so power in equals power out. This works only with alternating current, because a transformer needs a changing flux in its core.'
       ],
       prose: [
-        'In a simple generator a coil rotates in a magnetic field. The flux depends on the angle of the normal, so continuous rotation makes the flux change sign each half turn and gives an alternating emf. When the absolute flux is at a maximum, the instantaneous flux slope is zero. The largest emf occurs when the sinusoidal flux crosses zero, where its slope magnitude is greatest.',
+        'In a simple generator a coil rotates in a magnetic field. The flux depends on the angle of the normal, so continuous rotation makes the flux change sign each half turn and gives an alternating emf. When the flux reaches either extreme, its rate of change is momentarily zero. The largest emf occurs when the sinusoidal flux crosses zero, where its slope magnitude is greatest.',
         'In an ideal transformer both coils link the same changing core flux per turn. The ratio of secondary to primary voltage magnitudes equals the ratio of turn counts under ideal AC operation. In a loaded lossless transformer the input and output powers balance, so stepping up voltage steps down current. With a steady DC input there is no sustained change of flux and no sustained induced secondary voltage.'
       ],
       math: ['Ideal transformer: |V_secondary/V_primary| = N_secondary/N_primary'],
@@ -243,7 +243,7 @@ export const inductionUnit = {
       ],
       math: ['λ = c/f in vacuum', 'For a plane wave in vacuum: |E| = c|B|'],
       worked: ['Predict the wavelength of a 200 MHz signal in vacuum using c = 3 × 10⁸ m/s.', 'Convert 200 MHz to 2 × 10⁸ Hz. Dividing c by this frequency gives 1.5 m. A 100 MHz signal in vacuum goes at the same speed and has twice the wavelength.'],
-      check: ['Compare two vacuum radio waves. Which has the shorter wavelength?', ['The lower frequency wave', 'The higher frequency wave', 'Neither, because their speeds are equal'], 1, 'With a fixed speed, a shorter cycle gives the pattern less distance per cycle.'],
+      check: ['Compare two vacuum radio waves. Which has the shorter wavelength?', ['The lower frequency wave', 'The higher frequency wave', 'Neither, because their speeds are equal'], 1, 'Each cycle takes less time at higher frequency, so at the same speed it covers less distance: λ = c/f.'],
       mistakes: {
         0: 'Because λ = c/f at constant c, lower frequency gives a LONGER wavelength, not shorter.',
         2: 'Equal vacuum speed c means wavelength and frequency are inversely proportional: higher frequency yields shorter wavelength.'

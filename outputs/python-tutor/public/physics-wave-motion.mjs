@@ -153,7 +153,7 @@ export const waveMotionUnit = {
       prose: [
         'On an ideal taut string a transverse pulse travels along x while the displacement of each material point is perpendicular to x. Paint a small marker on the string. It moves up and down around its location as the pulse passes. The crest is a feature of the pattern and can pass many such markers. An air pressure wave is longitudinal: particle motion is along the direction the pattern travels.',
         'A periodic wave has a wavelength λ, the distance between neighboring crests in a snapshot, and a period T measured at a fixed sensor. In one period a crest moves one wavelength, so wave speed is λ/T = fλ. For a uniform ideal string under tension S with mass per unit length μ, the speed is √(S/μ). Shaking its end more often shortens the wavelength if the speed stays fixed.',
-        'For a wave moving right at constant speed v, the earlier shape g at x − vt gives the current height at x. To see the sign, follow one feature: x − vt stays constant as x increases with t. The symbol g denotes a function describing the original shape, with displacement as its output.'
+        'For a wave moving right at constant speed v, the earlier shape g at x − vt gives the current height at x. To see the sign, follow one feature. Its position x = x₀ + vt makes x − vt stay equal to x₀, so the feature moves right at speed v. The symbol g denotes a function describing the original shape, with displacement as its output.'
       ],
       math: ['v = λ/T = fλ', 'Right-going shape: y(x,t) = g(x − vt)'],
       investigation: {

@@ -221,7 +221,7 @@ for badges in [0, 2, 3, 4]:
     title: 'Trace what a one-to-many match repeats', terms: ['one-to-many', 'multiplicity', 'key'],
     reading: [
       'A pallet has two weigh slips and three inspection records. Each slip pairs with all three inspections if you combine the lists by pallet ID. Those pairs are real matches, but they do not represent six separate weight measurements.',
-      'With one slip and three inspections, the slip contributes to three pairs. That is a one-to-many relationship. When both collections contain repeats for the same key, the number of pairs is the product of their row counts. This can be useful when you need a result per pair, and misleading when you want a total per original collection.'
+      'With one slip and three inspections, the slip contributes to three pairs. That is a one-to-many relationship. When both collections contain repeats for the same key, that key produces the product of its two row counts. The total pair count adds those products across all shared keys. This can be useful when you need a result per pair, and misleading when you want a total per original collection.'
     ],
     example: { code: `loads = [("P4", 120), ("P4", 30)]
 inspections = [("P4", "seal"), ("P4", "label"), ("P4", "wrap")]

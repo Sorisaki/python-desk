@@ -106,7 +106,7 @@ export const circuitsUnit = {
       ],
       prose: [
         'An ideal wire connects all points along it at the same potential. Two resistors are parallel when each spans the same two nodes, even if drawn at different angles. Currents split at a junction and add again. Two resistors are in series when their shared node has no other route. Their drops add because the same current crosses both.',
-        'The ideal 12 V source feeds a common 2 Ω resistor, then a 6 Ω route and a switched 3 Ω route. With the switch closed, the branch equivalent is 2 Ω and the total is 4 Ω. Use the source current to find the voltage lost across the common resistor, then use the remaining voltage at both branches.'
+        'The ideal 12 V source feeds a common 2 Ω resistor, then a 6 Ω route and a switched 3 Ω route. With the switch closed, the branch equivalent is 2 Ω and the total is 4 Ω. Find the source current from the total resistance, multiply it by the common resistor to get the voltage lost there, then use the remaining voltage across both branches.'
       ],
       math: ['Series: R_total = R₁ + R₂', 'Parallel: 1/R_eq = 1/R₁ + 1/R₂'],
       investigation: { prompt: 'Hold the 12 V source, common 2 Ω resistor, and 6 Ω branch fixed. Predict what happens to the 6 Ω branch current when the 3 Ω branch is connected.',
