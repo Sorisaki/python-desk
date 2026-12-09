@@ -10,6 +10,13 @@ export const fieldTask = numericProblem('physics-check-field-direction', id, fie
   hints: ['Draw the field at the target from each source separately. Use a positive test charge to define those arrows.', 'Convert the actual test charge to coulombs before multiplying by the net field. Keep its sign.'],
   explanation: 'The positive source to the left contributes +1000 N/C, and the negative source to the right contributes +9000 N/C. The net field points right. Multiplying by −2 × 10⁻⁶ C gives −0.020 N = −20 mN.'
 })
+export const balancePointTask = numericProblem('physics-null-field-point', id, field, 'Find where two like charges cancel the field', [20], {
+  prompt: 'Two fixed positive point charges lie on the x-axis: +4 μC at x = 0 and +1 μC at x = 0.30 m. Use k = 9 × 10⁹ N·m²/C². Along the segment between them the net electric field is zero at one point. Enter the distance of that point from the +4 μC charge in whole centimetres as [distance].',
+  category: 'electric-field-direction',
+  hints: ['Between two like charges the two fields point in opposite directions. Zero net field needs equal magnitudes there.', 'Write kq/d² for each charge, with d measured from that charge, and set the two equal. Take the square root before solving.'],
+  explanation: 'Let x be the distance from the +4 μC charge. Equal magnitudes give 4/x² = 1/(0.30 − x)². Taking square roots gives 2(0.30 − x) = x, so x = 0.20 m = 20 cm. The point is closer to the weaker charge, as expected. The other root, x = 0.60 m, lies outside the segment, and there both fields point the same way.'
+})
+
 export const electricFieldsUnit = {
   id, title: 'Electric charge, field, and potential', requires: ['physics-forces', 'physics-conservation'],
   intro: 'Use a signed force law, add the field from more than one source, and distinguish field strength from energy per charge.',

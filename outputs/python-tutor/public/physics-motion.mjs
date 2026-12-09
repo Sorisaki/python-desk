@@ -1,4 +1,5 @@
 import { choice, practice } from './studio-defs.mjs'
+import { numericProblem } from './physics-study.mjs'
 import { codingTask } from './math-linear.mjs'
 
 const id = 'physics-motion'
@@ -26,6 +27,13 @@ export const displacementTask = { ...codingTask('physics-sampled-displacement', 
    ['sampled_change', [[]], 0, 'Empty log', 'Keep the initial total.']],
   ['For each loop visit identify both timestamps and both velocities.', 'Multiply the interval’s width by the signed mean of the endpoint velocities.'],
   'An interval may contain motion in both directions. Under the straight-line model the endpoint mean gives the signed change, even across a reversal.'), optional: true }
+
+export const kinematicsTask = numericProblem('physics-constant-acceleration', id, 'physics-graphs', 'Predict velocity and displacement under steady acceleration', [14, 32], {
+  prompt: 'A cart passes x = 0 m moving right at +2 m/s, then accelerates at a steady +3 m/s² for 4 s. Right is positive. Enter [final velocity in m/s, displacement during the 4 s in metres] as whole numbers.',
+  category: 'constant-acceleration',
+  hints: ['Acceleration is the rate at which velocity changes. Find the change in velocity first, then add it to the starting velocity.', 'For steady acceleration the average velocity is the mean of the start and end velocities, so displacement is that average times the time.'],
+  explanation: 'The velocity changes by a t = 3 × 4 = 12 m/s, so the final velocity is 2 + 12 = 14 m/s. The average velocity is (2 + 14)/2 = 8 m/s, and the displacement is 8 × 4 = 32 m. The same answer follows from x = v₀t + ½at² = 8 + 24 = 32 m.'
+})
 
 const positionPoints = [[0, 2], [2, 6], [4, 6], [6, 0]]
 export const motionUnit = {
