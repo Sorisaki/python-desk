@@ -75,7 +75,7 @@ Where a textbook still wins and the plan does not close the gap: exhaustive prob
 
 1. **Approve the plan and the order (B1 first).** Recommended.
 2. **Restricted sources (received 2026-12-09, local only):** Jordan supplied `hestenes-1992-fci` (the FCI instrument), `chi-1989-self-explanations`, and `ainsworth-2006-deft` (the DeFT framework). Copies sit in the gitignored `library/restricted/`. The FCI file is the test itself, not a taxonomy paper, so B1 uses its item distractors.
-3. **B5 direction:** Python simulations in the browser (Pyodide, offline, slower to write) or a figure-only lab (faster, less honest about the model). The plan assumes Pyodide.
+3. **B5 direction: decided 2026-12-09.** Jordan chose Pyodide, so batch 5 runs Python simulations in the browser. Plan approval and the batch order are still open.
 
 ## 6. Verification for this PR
 
