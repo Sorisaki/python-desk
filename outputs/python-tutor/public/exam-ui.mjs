@@ -11,7 +11,7 @@ const lengths = [8, 12, 16]
 
 export function createExamUI({
   main, heading, escape, status, runner, track, course: courseId, language, codeLanguage,
-  locked, history, writeLog, epoch, learnStore, eligible = () => true, review = () => null,
+  locked, history, writeLog, epoch, learnStore, eligible = () => true, review = () => null, explain = () => [],
   storage = globalThis.sessionStorage, now = () => Date.now()
 }) {
   const { bank, skills } = track
@@ -231,10 +231,19 @@ export function createExamUI({
     }
   }
 
+  // A single wrong answer is never a diagnosis: say what the answer fits and how far the pattern has got.
+  function fitNote(fit) {
+    if (!fit) return ''
+    const lead = fit.status === 'named' ? 'Your recent answers point to this idea' :
+      fit.status === 'cleared' ? 'This answer fits an idea you had cleared' : 'This one answer fits an idea, not yet a pattern'
+    return `<p class="small muted exam-fit">${lead}: ${escape(fit.belief)}</p>`
+  }
+
   function renderReport(paper) {
     const exam = examHistory(evidence()).find(entry => entry.session === paper.session)
     const report = readiness(evidence(), { now: now(), items: items(), skills, review: review() })
     const byKey = new Map(bank.map(task => [taskKey(task), task]))
+    const fits = new Map(explain(exam.misses).filter(entry => entry.misconception).map(entry => [entry.item, entry]))
     main.innerHTML = heading('Exam report', `${language} · ${dateTime.format(exam.at)}`) + `
       <section class="card exam-score" aria-labelledby="exam-score-title">
         <h2 id="exam-score-title">${exam.passed} of ${exam.total} · ${exam.percent}%</h2>
@@ -248,7 +257,7 @@ export function createExamUI({
         <p class="small muted">Open an item in Practice to see feedback, hints and the worked solution. Its grade is already saved, so new submissions there count as retries.</p>
         <ul class="evidence">${exam.misses.map(row => {
           const task = byKey.get(row.item)
-          return task ? `<li><a href="#practice/${escape(taskKey(task))}">${escape(task.title)}</a><span class="evidence-meta">${escape(skillTitle(task.skill))}${row.category && row.category !== 'unanswered' ? ' · ' + escape(row.category) : row.category === 'unanswered' ? ' · unanswered' : ''}</span></li>` : ''
+          return task ? `<li><a href="#practice/${escape(taskKey(task))}">${escape(task.title)}</a><span class="evidence-meta">${escape(skillTitle(task.skill))}${row.category && row.category !== 'unanswered' ? ' · ' + escape(row.category) : row.category === 'unanswered' ? ' · unanswered' : ''}</span>${fitNote(fits.get(row.item))}</li>` : ''
         }).join('')}</ul></section>` : ''}
       <section class="card"><h2>Readiness now</h2><p>${escape(report.summary)}</p><div class="actions"><a class="button" href="#exam">Back to mastery and exams</a></div></section>`
   }

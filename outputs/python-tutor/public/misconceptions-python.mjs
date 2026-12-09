@@ -178,3 +178,33 @@ export const pythonProbes = [
     'tax prints 5 but returns None, and None == 5 is false, so the assertion fails. A test sees only the returned value.',
     { 0: 'The 5 appears on screen, but assert compares the returned value, which is None.', 2: 'A function may print. The problem is that it returns nothing.' })
 ]
+
+// Code mutants: Practice tasks where a wrong program written from a belief gives a distinctive wrong
+// value on the first failing case. The key is the Practice task key (id@version@variant); the answer is
+// 'call => value' as evidence.mjs keeps it (a script task shows its bound values or the line
+// 'Uses the values in the exercise.' in place of the call). Only check tasks can carry tags: extra drills
+// are always guided, so their answers never count as a first answer. `None` after a call means the
+// function printed or fell through instead of returning; a boundary tag is allowed only at the exact-edge
+// case that a wrong comparison fails first.
+export const pythonMutantTags = {
+  'conditionals-garden@1@original': { "{'moisture': 30} => water": 'py.strict-inclusive-same' },
+  'conditionals-battery@1@original': { 'uses the values in the exercise. => ready': 'py.strict-inclusive-same' },
+  'functions-repair-return@1@original': { 'coupon(9) => none': 'py.print-is-return' },
+  'functions-trip@1@original': { 'trip_fare(6, 3) => none': 'py.print-is-return' },
+  'functions-inches@1@original': { 'inches(2, 3) => none': 'py.print-is-return' }
+}
+
+// The wrong programs behind those tags. tests/diagnose-mutants.test.mjs runs each in the Python runner and
+// checks it gives the keyed response, so a tag can never name a program nobody wrote.
+export const pythonMutants = [
+  { task: 'conditionals-garden@1@original', misconception: 'py.strict-inclusive-same',
+    code: 'moisture = 30\nif moisture <= 30:\n    print("water")\nelse:\n    print("wait")' },
+  { task: 'conditionals-battery@1@original', misconception: 'py.strict-inclusive-same',
+    code: 'battery = 15\nif battery < 15:\n    print("charge")\nelse:\n    print("ready")' },
+  { task: 'functions-repair-return@1@original', misconception: 'py.print-is-return',
+    code: 'def coupon(price):\n    print(price - 2)' },
+  { task: 'functions-trip@1@original', misconception: 'py.print-is-return',
+    code: 'def trip_fare(single, fee):\n    print(single * 2 + fee)' },
+  { task: 'functions-inches@1@original', misconception: 'py.print-is-return',
+    code: 'def inches(feet, extra):\n    print(12 * feet + extra)' }
+]
