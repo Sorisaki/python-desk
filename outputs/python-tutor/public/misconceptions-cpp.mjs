@@ -9,10 +9,14 @@
 // Probes with a deterministic answer carry a `check` program that
 // tests/diagnose-c-cpp.test.mjs builds and runs with the bundled Clang.
 //
-// Restricted or unheld papers (tshukudu-cutts-2020-transfer,
-// qian-lehman-2017-misconceptions, sorva-2013-notional-machines) are cited from
-// their catalog summaries; the wording of each belief still needs checking
-// against the papers.
+// Checked against the full text of Tshukudu and Cutts 2020 and Qian and
+// Lehman 2017 on 2026-12-09. `basis: 'research'` means a cited study reports
+// the belief or the same error; `'reference'` means only the correct rule is
+// documented, and the belief is the one the item's distractor was written for.
+// Tshukudu and Cutts studied Python and Java. The strongest direct evidence is
+// for integer division; the Python habits below are the same kind of transfer
+// but are not results of that study. Sorva 2013 and Fincher 2020 are still
+// read from summaries.
 
 export const cppMisconceptions = {
   'cpp.int-division-keeps-fraction': {
@@ -20,7 +24,7 @@ export const cppMisconceptions = {
     appeal: 'In Python 3, `7 / 2` is 3.5, and `double` on the left looks as if it should make the division exact.',
     breaker: '`int d = 7, t = 2; double s = d / t;` prints 3. The division finishes as int division before the result is converted for s.',
     model: 'The operand types choose the operation. int / int truncates toward zero; the result is converted only afterwards. Convert an operand first: `static_cast<double>(d) / t`.',
-    sources: ['tshukudu-cutts-2020-transfer', 'stroustrup-tour-cpp-3e'], basis: 'research', kind: 'belief',
+    sources: ['tshukudu-cutts-2020-transfer', 'qian-lehman-2017-misconceptions', 'stroustrup-tour-cpp-3e'], basis: 'research', kind: 'belief',
     confront: 'cpp-values-divide', prereq: []
   },
   'cpp.strict-inclusive-same': {
@@ -28,7 +32,7 @@ export const cppMisconceptions = {
     appeal: 'The two operators agree on every value except one, so they feel interchangeable.',
     breaker: 'For a limit of 9, `9 > 9` is false and `9 >= 9` is true. The boundary is the only input that tells them apart.',
     model: 'Only the inclusive form is true at the boundary value itself. Decide which side the boundary belongs to, then pick the operator.',
-    sources: ['qian-lehman-2017-misconceptions'], basis: 'research', kind: 'belief',
+    sources: ['stroustrup-tour-cpp-3e'], basis: 'reference', kind: 'belief',
     confront: 'cpp-branches-compare', prereq: []
   },
   'cpp.later-true-branch-wins': {
@@ -36,7 +40,7 @@ export const cppMisconceptions = {
     appeal: 'Reading top to bottom, the last matching rule feels like the most specific one, and it is the last thing seen.',
     breaker: 'With `delay = 16`, the chain `if (delay >= 5) … else if (delay >= 15) …` prints only the first branch: once it runs, the rest of the chain is skipped.',
     model: 'C++ runs the first branch whose condition is true and skips every `else if` after it. Put the narrower test first.',
-    sources: ['qian-lehman-2017-misconceptions'], basis: 'research', kind: 'belief',
+    sources: ['qian-lehman-2017-misconceptions'], basis: 'reference', kind: 'belief',
     confront: 'cpp-branches-order', prereq: []
   },
   'cpp.args-bind-by-name': {
@@ -44,7 +48,7 @@ export const cppMisconceptions = {
     appeal: 'When the caller\'s variables share the parameters\' names, matching by name looks like the obvious intent.',
     breaker: '`missing(used, total)` with `int missing(int total, int used)` binds used to total: the names at the call site are never compared with the parameter names.',
     model: 'Arguments fill parameters in order. The caller\'s names have no link to the parameter names.',
-    sources: ['qian-lehman-2017-misconceptions'], basis: 'research', kind: 'belief',
+    sources: ['qian-lehman-2017-misconceptions'], basis: 'reference', kind: 'belief',
     confront: 'cpp-functions-parameters', prereq: []
   },
   'cpp.print-is-return': {
@@ -60,7 +64,7 @@ export const cppMisconceptions = {
     appeal: 'In Python every parameter and loop variable is another name for the same object, so changing a list inside a function changes the caller\'s list.',
     breaker: 'A helper taking `Entry row` sets `row.priority = 2`; the caller\'s record still holds 6. `for (auto row : rows)` likewise changes copies and leaves rows untouched.',
     model: 'In C++ a plain parameter or `auto` loop variable is a new object initialised by copying. Only a reference (`&`) names the caller\'s object.',
-    sources: ['tshukudu-cutts-2020-transfer', 'sorva-2013-notional-machines', 'fincher-2020-notional-machines'], basis: 'research', kind: 'belief',
+    sources: ['sorva-2013-notional-machines', 'fincher-2020-notional-machines'], basis: 'reference', kind: 'belief',
     confront: 'cpp-param-value', prereq: ['lists-shared-state']
   },
   'cpp.map-read-no-insert': {
@@ -68,7 +72,7 @@ export const cppMisconceptions = {
     appeal: 'Square brackets read a value in a Python dict, and a read does not usually change anything.',
     breaker: 'After `std::cout << counts["Oak"];` on an empty map, `counts.size()` is 1: `operator[]` inserted "Oak" with the value 0.',
     model: '`m[key]` inserts a default value when the key is missing, then returns it. Use `count`, `find` or `contains` to test without inserting.',
-    sources: ['stroustrup-tour-cpp-3e', 'tshukudu-cutts-2020-transfer'], basis: 'reference', kind: 'belief',
+    sources: ['stroustrup-tour-cpp-3e'], basis: 'reference', kind: 'belief',
     confront: 'records-map', prereq: []
   },
   'cpp.map-keeps-insertion-order': {
@@ -76,7 +80,7 @@ export const cppMisconceptions = {
     appeal: 'A Python dict keeps insertion order, and both are written as key–value tables.',
     breaker: 'Insert "pine", then "ash", then "oak". A range loop visits ash, oak, pine: sorted by key.',
     model: '`std::map` keeps its keys sorted by `<`, so loops and `begin()` follow key order. Keep a separate vector if arrival order matters.',
-    sources: ['stroustrup-tour-cpp-3e', 'tshukudu-cutts-2020-transfer'], basis: 'reference', kind: 'belief',
+    sources: ['stroustrup-tour-cpp-3e'], basis: 'reference', kind: 'belief',
     confront: 'records-tally', prereq: ['records-map']
   },
   'cpp.extraction-reads-line': {

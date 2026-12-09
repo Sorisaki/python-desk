@@ -5,19 +5,22 @@
 //   appeal   why a sensible person holds the belief (feedback starts here)
 //   breaker  one run or calculation the belief cannot survive
 //
-// `basis`: research = the belief itself is reported in the cited study;
-// reference = only the correct rule is documented (the cited reference) and the
-// belief is the one the item's distractor was written for.
+// `basis`: research = a cited study reports the belief (or the same error) in
+// students; reference = only the correct rule is documented (the cited
+// reference) and the belief is the one the item's distractor was written for.
+// Checked against the full text of Craig and Petersen 2016 and Tshukudu and
+// Cutts 2020 on 2026-12-09; Adcock 2007 and Kaczmarczyk 2010 are still read
+// from summaries.
 //
 // Every snippet assumes the app's runner: 32-bit WebAssembly, where int, long,
 // size_t and pointers are 4 bytes. Probes with a deterministic answer carry a
 // `check` program that tests/diagnose-c-cpp.test.mjs builds and runs with the
 // bundled Clang, so the keyed answer is the one the runner prints.
 //
-// Restricted or unheld papers (craig-petersen-2016-pointers,
-// adcock-2007-pointer-errors, kaczmarczyk-2010-misconceptions) are cited from
-// their catalog summaries; the wording of each belief still needs checking
-// against the papers.
+// Craig and Petersen found that updating a pointer's address was no harder
+// than ordinary assignment; dereferencing was the hard part. So the
+// rebind-versus-write belief below is a distractor-led belief, not one that
+// paper reports.
 
 export const cMisconceptions = {
   'c.pointer-rebind-writes': {
@@ -25,7 +28,7 @@ export const cMisconceptions = {
     appeal: '`p = &b` and `*p = b` look almost alike, and in everyday speech "p is b now" sounds like a copy.',
     breaker: 'Run `int a = 1, b = 2; int *p = &a; p = &b; printf("%d", a);`. It prints 1: a was never written. Only a store through `*p` reaches an object.',
     model: 'A pointer holds an address. Assigning to the pointer changes where it points and writes nothing else; only `*p = value` stores into the object it points to.',
-    sources: ['craig-petersen-2016-pointers', 'modern-c'], basis: 'research', kind: 'belief',
+    sources: ['modern-c'], basis: 'reference', kind: 'belief',
     confront: 'c-pointer-address', prereq: []
   },
   'c.pointer-arith-bytes': {
@@ -46,10 +49,10 @@ export const cMisconceptions = {
   },
   'c.last-index-is-length': {
     belief: 'An array of n elements has a valid element at index n.',
-    appeal: 'Counting starts at 1 in daily life, so "the 8th element" sounds like it should be at index 8.',
+    appeal: 'Counting starts at 1 in daily life, so "the 8th element" sounds like it should be at index 8. Learners from Python also lean on negative indices for the last item and then have to compute length − 1.',
     breaker: '`int a[4]` has elements a[0], a[1], a[2] and a[3]: four of them. a[4] would be a fifth.',
     model: 'Indexes run from 0 to n − 1. The address `a + n` may be formed and compared as an end marker, but never read.',
-    sources: ['kaczmarczyk-2010-misconceptions', 'modern-c'], basis: 'research', kind: 'belief',
+    sources: ['craig-petersen-2016-pointers', 'kaczmarczyk-2010-misconceptions', 'modern-c'], basis: 'research', kind: 'belief',
     confront: 'c-bounds', prereq: ['c-arrays']
   },
   'c.unsigned-holds-negative': {
@@ -81,7 +84,7 @@ export const cMisconceptions = {
     appeal: 'In Python and in C++ `std::string`, `==` compares text, and C\'s string literals look the same.',
     breaker: 'Two arrays `char a[8] = "fir", b[8] = "fir";` hold identical text, yet `a == b` is false: it compares the two arrays\' addresses.',
     model: 'A C string used as a value is the address of its first char, so `==` compares addresses. Compare text with `strcmp(a, b) == 0`.',
-    sources: ['modern-c', 'beej-c'], basis: 'reference', kind: 'belief',
+    sources: ['modern-c', 'beej-c', 'tshukudu-cutts-2020-transfer'], basis: 'reference', kind: 'belief',
     confront: 'c-string-copy', prereq: ['c-strings']
   }
 }

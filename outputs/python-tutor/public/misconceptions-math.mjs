@@ -6,11 +6,12 @@
 // their third chance. Every number in a probe is checked by
 // tests/diagnose-math.test.mjs.
 //
-// Restricted or unheld papers (carlson-2002-covariation,
+// Papers not yet held (carlson-2002-covariation,
 // zazkis-campbell-1996-divisibility, batanero-1997-combinatorial,
 // bajracharya-2023-integral-signs, hardy-woodgold-2009-prime-simplicity) are
 // cited from their catalog summaries; the wording of each belief still needs
-// checking against the papers.
+// checking against the papers. Qian and Lehman 2017 (checked in full) reports
+// that learners expect program values to have no size limit, as in maths.
 
 export const mathMisconceptions = {
   'math.matrix-order-free': {
@@ -50,7 +51,7 @@ export const mathMisconceptions = {
     appeal: 'Python integers grow without limit, and on paper a sum is simply written with another digit.',
     breaker: 'In 8 bits, 250 + 10 = 260 needs a ninth bit worth 256. There is nowhere to keep it, so the counter holds 260 − 256 = 4.',
     model: 'n bits hold only 0 to 2ⁿ − 1. Bits carried or shifted past the top are dropped, so fixed-width arithmetic is arithmetic modulo 2ⁿ.',
-    sources: ['dive-into-systems', 'mit-6.004'], basis: 'reference', kind: 'belief',
+    sources: ['qian-lehman-2017-misconceptions', 'dive-into-systems', 'mit-6.004'], basis: 'research', kind: 'belief',
     confront: 'math-binary-representation', prereq: ['math-modular']
   },
   'math.divisible-only-if-listed': {

@@ -14,9 +14,15 @@ All 26 entries are **ready**: at least three tagged items in at least two lesson
 
 `tests/diagnose-c-cpp-math.test.mjs` checks readiness, appeal/breaker/probe coverage, that three distractor picks name a belief while correct answers never do, and that every probe `check` program prints its keyed answer (or fails to compile, for the two "names are checked before anything runs" probes) in the bundled Clang. It takes about 35 seconds.
 
-## Sources and what is still unverified
+## Sources: what was checked
 
-Papers read through summaries, not full text: Craig and Petersen 2016, Adcock et al. 2007, Kaczmarczyk et al. 2010, Tshukudu and Cutts 2020, Batanero et al. 1997, Bajracharya et al. 2023, Hardy and Woodgold 2009. Qian and Lehman 2017 and Sorva 2013 are still not held locally. For each belief, `basis: 'research'` means a cited study reports it; `basis: 'reference'` means only the correct rule is documented and the belief is the one a distractor was written for. The wording of each `research` belief needs checking against the paper once Jordan fetches it. Priority list: Craig and Petersen, Tshukudu and Cutts, Qian and Lehman.
+Jordan supplied Craig and Petersen 2016, Tshukudu and Cutts 2020 and Qian and Lehman 2017; all three were read in full on 2026-12-09 and the wording corrected. Their PDFs sit in the gitignored `library/restricted/<id>/` folders only. Corrections made: Craig and Petersen found that updating a pointer's address was *no harder* than ordinary assignment and dereferencing was the hard part, so `c.pointer-rebind-writes` is now `basis: 'reference'`; it gains no support from that paper. The same paper does support `c.last-index-is-length` (10.5% off-by-one, attributed to Python's negative indices). Tshukudu and Cutts support `cpp.int-division-keeps-fraction` directly (integer division is their example; 0.73 in Python, 0.54 in Java) but studied Python and Java, so `cpp.value-param-shares` and the two map beliefs no longer cite it: in Java objects share references, the opposite direction. Qian and Lehman report no belief about range stops, if/else-if order, comparison boundaries or arguments bound by name, so those C++ beliefs are `basis: 'reference'`; they do report that learners expect program values to have no size limit, which now backs `math.fixed-width-grows`. No belief id changed.
+
+Still read from summaries: Adcock 2007, Kaczmarczyk 2010, Sorva 2013, Fincher 2020, and the maths papers (Batanero 1997, Bajracharya 2023, Hardy and Woodgold 2009, Carlson 2002, Zazkis and Campbell 1996).
+
+**Not touched:** `misconceptions-python.mjs` (merged earlier) marks `py.range-includes-stop`, `py.later-true-branch-wins`, `py.strict-inclusive-same` and `py.args-bind-by-name` as `basis: 'research'` citing Qian and Lehman, which does not report them. They should be `'reference'`; a separate small PR.
+
+Candidate belief from the Craig and Petersen data, not added: passing a pointer variable where the address of an int is needed (27.6% of students).
 
 ## What the wiring thread does (Sonnet, medium)
 
