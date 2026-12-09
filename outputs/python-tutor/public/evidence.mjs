@@ -18,7 +18,8 @@
 //   at        epoch milliseconds
 //   ok        true | false, or null for self-reviewed explanations
 //   first     true only for the learner's first graded answer on that item
-//   response  raw answer where one is kept (choice index or trimmed, lower-cased text); null for code
+//   response  raw answer where one is kept (choice index or trimmed, lower-cased text); for a missed code task,
+//             'call => value' from its first failing case; null otherwise
 //   category  the grader's error category, untouched
 //   session   Practice session id (exam papers use 'exam:<paper id>')
 import { contentKey } from './course.mjs'
@@ -42,6 +43,15 @@ export function skillIndex(track) {
   return index
 }
 
+// A missed code task keeps what its first failing case showed: the call and the value it gave back,
+// as 'call => value' (lower-cased, like a short answer). Misconception tags for code mutants
+// (misconceptions-python.mjs) match this text. A pass, or a miss with no case detail, keeps none.
+export function wrongOutput(event) {
+  const detail = event.feedback?.caseDetail
+  if (event.outcome === 'pass' || typeof detail?.input !== 'string' || typeof detail?.actual !== 'string') return null
+  return normalised(detail.input + ' => ' + detail.actual.split('\n')[0])
+}
+
 export function practiceEvidence(events, { course, track } = {}) {
   const tasks = new Map((track?.bank ?? []).map(task => [keyOfEvent({ exercise: task.id, version: task.version, variant: task.variant }), task]))
   // A grade of an older version of a task still practised the same lesson, so fall back to the task id.
@@ -56,7 +66,7 @@ export function practiceEvidence(events, { course, track } = {}) {
       activity: event.activity, strength: event.evidence,
       item, objective: task?.objective ?? null, skill: event.skill,
       at: millis(event.at), ok: event.outcome === 'pass', first: event.evidence === 'independent',
-      response: null, category: event.category ?? null, session: event.session ?? null
+      response: wrongOutput(event), category: event.category ?? null, session: event.session ?? null
     }
   })
 }
