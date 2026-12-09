@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DAY } from '../public/fsrs.mjs'
-import { REVIEW_KEY, courseEvidence, createReviewLog, optionOrder, pickItem, reviewPlan, reviewPool } from '../public/review-session.mjs'
+import { evidenceFor, loadEvidence } from '../public/evidence.mjs'
+import { REVIEW_KEY, createReviewLog, optionOrder, pickItem, reviewPlan, reviewPool } from '../public/review-session.mjs'
 import { contentKey } from '../public/course.mjs'
 import { tracks } from '../public/tracks.mjs'
 import { roadmapCourses } from '../public/roadmap-graph.mjs'
@@ -47,18 +48,51 @@ test('a damaged review log reads as empty instead of breaking the app', () => {
 
 test('course evidence keeps the first answer and marks retries and help', () => {
   const task = tracks.python.bank.find(candidate => candidate.objective === block.id)
-  const evidence = courseEvidence({
-    bank: tracks.python.bank,
+  const evidence = evidenceFor({
+    course: 'python', track: tracks.python,
     checkpoints: [checkpointEvent(0, false), checkpointEvent(0.01, true), { action: 'skip', item: 'x', at: iso(0) },
       checkpointEvent(1, true, { id: 'self', grade: { ok: null, selfReview: true } }), checkpointEvent(3, true)],
     events: [{ id: 'g1', type: 'grade', exercise: task.id, evidence: 'guided', outcome: 'pass', at: iso(1) },
       { id: 'g2', type: 'grade', exercise: task.id, evidence: 'independent', outcome: 'pass', at: iso(2) },
       { id: 'h', type: 'hint', exercise: task.id, at: iso(2) }],
-    reviews: [{ id: 'r', item: contentKey(checkpoint), objective: checkpoint.objective, at: iso(3.5), ok: true }]
+    reviews: [{ id: 'r', item: contentKey(checkpoint), objective: checkpoint.objective, at: iso(3.5), ok: true, answer: '6' }]
   })
   const strengths = Object.fromEntries(evidence.map(record => [record.id, record.strength]))
-  assert.deepEqual(strengths, { c0: 'checkpoint', 'c0.01': 'retry', c3: 'checkpoint', r: 'review', g1: 'guided', g2: 'independent' })
+  // The self-reviewed row never counts, so it neither starts the retry window nor changes its strength.
+  assert.deepEqual(strengths, { c0: 'checkpoint', 'c0.01': 'retry', self: 'checkpoint', c3: 'checkpoint', r: 'review', g1: 'guided', g2: 'independent' })
+  assert.equal(evidence.find(record => record.id === 'self').ok, null)
   assert.ok(evidence.every(record => record.objective === block.id))
+  assert.equal(evidence.find(record => record.id === 'r').source, 'review')
+  assert.equal(evidence.find(record => record.id === 'r').first, false)
+  // The retry rule never changes `first`, which the diagnosing tutor reads.
+  assert.deepEqual(evidence.filter(record => record.source === 'checkpoint').map(record => record.first), [true, false, false, false])
+})
+
+test('a retry window ends after a day, is measured from the counted answer, and a review resets it', () => {
+  const rows = evidenceFor({
+    course: 'python', track: tracks.python,
+    checkpoints: [checkpointEvent(0, false), checkpointEvent(0.5, true, { id: 'half' }), checkpointEvent(0.99, true, { id: 'late' }),
+      checkpointEvent(1, true, { id: 'day' })]
+  })
+  assert.deepEqual(Object.fromEntries(rows.map(row => [row.id, row.strength])),
+    { c0: 'checkpoint', half: 'retry', late: 'retry', day: 'checkpoint' })
+  const afterReview = evidenceFor({
+    course: 'python', track: tracks.python, checkpoints: [checkpointEvent(0, true), checkpointEvent(2.2, true, { id: 'later' })],
+    reviews: [{ id: 'r', item: contentKey(checkpoint), objective: checkpoint.objective, at: iso(2), ok: true }]
+  })
+  assert.equal(afterReview.find(row => row.id === 'later').strength, 'retry')
+})
+
+test('stored evidence reads every course key, ignores damaged ones, and feeds the schedule', () => {
+  const prefix = 'python-desk.v1.'
+  const storage = memoryStorage({
+    [prefix + 'learn.checkpoints']: JSON.stringify([checkpointEvent(0, true)]),
+    [prefix + 'learn.reviews']: JSON.stringify([{ id: 'r', item: contentKey(checkpoint), objective: checkpoint.objective, at: iso(5), ok: true }]),
+    [prefix + 'events']: '{not json', [prefix + 'learn.results']: '{"not":"an array"}'
+  })
+  const rows = loadEvidence(storage, 'python', tracks.python)
+  assert.deepEqual(rows.map(row => row.source), ['checkpoint', 'review'])
+  assert.equal(reviewPlan({ course, evidence: rows, now: t0 + 6 * DAY }).states.get(block.id).reviews, 2)
 })
 
 test('every course has review questions for its lessons, and only gradable kinds', () => {
