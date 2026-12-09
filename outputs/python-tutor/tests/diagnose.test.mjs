@@ -105,6 +105,13 @@ test('only first answers count, and only the earliest on each item', () => {
   assert.equal(row.status, 'suspected')
 })
 
+test('times in milliseconds, as evidence.mjs gives them, order the same way', () => {
+  const millis = [answer('a@1', 1, 0), answer('b@1', 1, 1), answer('c@1', 1, 2)].map(record => ({ ...record, at: Date.parse(record.at) }))
+  const row = run(millis)
+  assert.equal(row.status, 'named')
+  assert.equal(row.namedAt, Date.parse(day(2)))
+})
+
 test('a draft entry is never named', () => {
   const evidence = [answer('a@1', 1, 0), answer('b@1', 1, 1), answer('c@1', 1, 2)]
   const row = run(evidence, { registry: { 'py.fixture': { ...fixtureRegistry['py.fixture'], draft: true } } })

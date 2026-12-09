@@ -8,7 +8,7 @@
 // Evidence records follow the shared stream in evidence.mjs. Only four fields
 // are read: `item` (stable item key, id@version), `response` (the raw answer:
 // a choice index or a short-answer string), `first` (true for a learner's
-// first graded answer on that item) and `at` (ISO time). `ok` and `objective`
+// first graded answer on that item) and `at` (milliseconds or ISO time). `ok` and `objective`
 // are read when present.
 //
 // The rule is a small Bayes update with published constants (RULE). A holder
@@ -58,7 +58,8 @@ export function chancesByMisconception(index) {
   return offered
 }
 
-const time = record => Date.parse(record.at)
+// evidence.mjs gives `at` in milliseconds; older fixtures and dismissals use ISO text.
+const time = record => typeof record.at === 'number' ? record.at : Date.parse(record.at)
 
 // First answers only, one per item (the earliest), in time order.
 export function firstAnswers(evidence, index) {
