@@ -67,6 +67,17 @@ export const mathNotes = {
     },
     sources: ['`interactive-linear-algebra` (characteristic polynomial & eigenvalues)', '`fcla-beezer` (eigenvalues)', '`tall-vinner-1981-concept-image`']
   },
+  'math-elimination': {
+    key: 'Replacing a row by itself **minus a multiple of another row** never changes the solutions. Use it to clear every entry below each pivot, then solve the triangular system from the bottom up.',
+    terms: [['pivot', 'the entry you divide by to clear the entries below it'], ['back substitution', 'solving the last equation first, then each earlier one with the later unknowns known'], ['partial pivoting', 'swapping in the row with the largest entry in the pivot column before each step']],
+    pitfall: 'Dividing by whatever pivot happens to be in place. A pivot of 0 stops the algorithm, and a tiny one gives a huge multiplier that rounding turns into a wrong answer. **Swap in the largest entry first.**',
+    contrast: {
+      bad: 'factor = rows[i][k] / rows[k][k]  # rows[k][k] may be 0 or 1e-20',
+      fixed: 'best = max(range(k, n), key=lambda i: abs(rows[i][k]))\nrows[k], rows[best] = rows[best], rows[k]\nfactor = rows[i][k] / rows[k][k]  # |factor| <= 1',
+      why: 'With the largest available pivot every multiplier has size at most 1, so rounding errors are not magnified. If the largest is 0, the matrix is **singular**.'
+    },
+    sources: ['`interactive-linear-algebra` (row reduction)', '`fcla-beezer` (reduced row-echelon form)', '`boyd-vandenberghe-vmls` (solving linear equations)']
+  },
   'math-least-squares': {
     key: 'When Au = b has no solution, least squares picks the u that makes the residual r = b − Au **perpendicular to every column** of A. That gives the normal equations AᵀAu = Aᵀb.',
     terms: [['residual', 'how far each reading is from the fitted value'], ['projection', 'the closest point to b that A can reach, namely Au'], ['normal equations', 'AᵀAu = Aᵀb']],
