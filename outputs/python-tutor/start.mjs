@@ -32,6 +32,7 @@ const appFiles = new Map([
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
   ['/runner-client.mjs', 'public/runner-client.mjs'],
   ['/learn.mjs', 'public/learn.mjs'], ...['lesson-notes', 'lesson-notes-python', 'lesson-notes-python-adv', 'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-c'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']), ['/learn-model.mjs', 'public/learn-model.mjs'],
+  ...['diagnose', 'misconceptions', 'misconceptions-python'].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']),
   ['/curriculum.mjs', 'public/curriculum.mjs'], ['/course.mjs', 'public/course.mjs'],
   ['/cpp-bank.mjs', 'public/cpp-bank.mjs'], ['/cpp-curriculum.mjs', 'public/cpp-curriculum.mjs'], ['/c-course.mjs', 'public/c-course.mjs'], ['/c-figures.mjs', 'public/c-figures.mjs'], ['/cpp-figures.mjs', 'public/cpp-figures.mjs'],
   ...['studio-defs', 'extensions', 'bridges', 'tracks', 'python-practical', 'cpp-practical', 'cpp-bridge-tallies', 'python-combine', 'python-study',
