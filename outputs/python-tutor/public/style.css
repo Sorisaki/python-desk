@@ -1362,3 +1362,17 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
 .exam-item input[type="text"] { width: 100%; max-width: 32rem; box-sizing: border-box; }
 .exam-item-title { font-size: 1.1rem; margin: 0; }
 .exam-clock { font-variant-numeric: tabular-nums; }
+
+/* Diagnosing tutor (diagnosis-ui.mjs): a named pattern, its evidence, probe questions */
+.diagnosis-panel { margin-top: 1rem; }
+.diagnosis-card { padding-top: .8rem; border-top: 1px solid var(--line); margin-top: .8rem; }
+.diagnosis-card h3 { margin: 0 0 .35rem; }
+.diagnosis-belief { padding: .55rem .75rem; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: .3rem; }
+.diagnosis-evidence { margin: .4rem 0 0; padding-left: 1.2rem; }
+.diagnosis-probe fieldset { border: 1px solid var(--line); border-radius: .4rem; padding: .7rem .85rem; margin: .7rem 0 .5rem; }
+.diagnosis-probe legend { font-weight: 600; padding: 0 .3rem; }
+.diagnosis-probe label { display: flex; align-items: flex-start; gap: .55rem; padding: .42rem .6rem; margin-top: .35rem; border: 1px solid var(--control); border-radius: .36rem; background: var(--surface); cursor: pointer; }
+.diagnosis-probe label:has(:checked) { background: var(--accent-soft); border-color: var(--accent); }
+.diagnosis-probe input[type="radio"] { flex: none; width: auto; min-height: 0; margin-top: .25rem; accent-color: var(--accent); }
+.diagnosis-feedback { margin: .6rem 0; }
+.diagnosis-cleared { padding-left: 1.2rem; }
