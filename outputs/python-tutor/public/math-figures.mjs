@@ -1072,6 +1072,79 @@ mathFigures.spread = { title: 'Summarise two sets of timings', prompt: 'Add runs
   draw: spreadFigure, key: 'Each dot is one run, stacked where runs tie. The shaded box spans Q1 to Q3, the vertical line is the median and the small triangle marks the mean. An outlined dot is flagged by the 1.5 × IQR rule.',
   places: { lesson: ['math-measurement-spread'], parts: ['middle-of-sorted'] } }
 
+// ---------- Linear algebra: elimination on an augmented matrix --------------------------------------
+export const eliminatePresets = [
+  ['Unique solution', [[2, 1, 1, 3], [4, 3, 3, 7], [8, 7, 9, 19]]],
+  ['Zero first pivot: swap rows', [[0, 2, 1, 7], [1, 1, 1, 6], [2, 1, 3, 13]]],
+  ['Contradiction: no solution', [[1, 1, 1, 3], [1, 2, 3, 6], [2, 3, 4, 10]]],
+  ['Repeated equation: many solutions', [[1, 1, 1, 3], [1, 2, 3, 6], [2, 3, 4, 9]]]
+]
+const tidy = v => Math.abs(v) < 1e-12 ? 0 : Number(v.toFixed(12))
+// Every state of forward elimination: swap only when a pivot is exactly zero, as the lesson's first example does.
+export function eliminateTrace(preset) {
+  let m = eliminatePresets[preset][1].map(row => [...row])
+  const states = [{ rows: m, op: 'Start: each row is one equation, and the last column holds the right-hand side.', changed: null, pivot: null }]
+  const n = m.length
+  for (let col = 0; col < n; col++) {
+    let p = col
+    while (p < n && m[p][col] === 0) p++
+    if (p === n) continue
+    if (p !== col) {
+      m = m.map(row => [...row]);
+      [m[col], m[p]] = [m[p], m[col]]
+      states.push({ rows: m, op: 'Swap row ' + col + ' and row ' + p + ', because the pivot position held 0.', changed: [col, p], pivot: [col, col] })
+    }
+    for (let r = col + 1; r < n; r++) {
+      if (m[r][col] === 0) continue
+      const k = m[r][col] / m[col][col]
+      m = m.map(row => [...row])
+      m[r] = m[r].map((v, j) => tidy(v - k * m[col][j]))
+      states.push({ rows: m, op: 'Row ' + r + ' minus ' + number(k) + ' × row ' + col + ' clears the entry under the pivot ' + number(m[col][col]) + '.', changed: [r], pivot: [col, col] })
+    }
+  }
+  const last = m[n - 1], zeroRow = last.slice(0, n).every(v => v === 0)
+  let verdict, x = null
+  if (zeroRow && last[n] !== 0) verdict = 'none'
+  else if (zeroRow) verdict = 'many'
+  else {
+    verdict = 'unique'
+    x = Array(n).fill(0)
+    for (let i = n - 1; i >= 0; i--) x[i] = tidy((m[i][n] - m[i].slice(i + 1, n).reduce((t, v, j) => t + v * x[i + 1 + j], 0)) / m[i][i])
+  }
+  return { states, verdict, x }
+}
+function eliminateFigure(s) {
+  const t = eliminateTrace(s.preset), k = Math.min(s.step, t.states.length - 1), state = t.states[k], done = k === t.states.length - 1
+  const cx = j => 40 + j * 62 + (j === 3 ? 14 : 0), cy = i => 46 + i * 44
+  let body = ['x', 'y', 'z', '= b'].map((h, j) => label(cx(j), 20, h, 'middle', 'study-tick')).join('') + line(cx(3) - 38, 26, cx(3) - 38, 166, 'study-axis')
+  state.rows.forEach((row, i) => {
+    body += label(8, cy(i) + 5, 'r' + i, 'start', 'study-tick')
+    if (state.changed?.includes(i)) body += '<rect class="study-area" x="18" y="' + (cy(i) - 16) + '" width="' + (cx(3) + 26 - 18) + '" height="30" rx="3"/>'
+    row.forEach((v, j) => {
+      if (state.pivot && state.pivot[0] === i && state.pivot[1] === j) body += '<rect class="study-probe" x="' + (cx(j) - 22) + '" y="' + (cy(i) - 15) + '" width="44" height="28" rx="3" fill="none"/>'
+      body += label(cx(j), cy(i) + 5, number(v))
+    })
+  })
+  const rows = state.rows.map(r => '[' + r.map(number).join(', ') + ']').join(', ')
+  let result = 'Step ' + k + ' of ' + (t.states.length - 1) + '. ' + state.op
+  if (done) result += t.verdict === 'unique' ? ' The matrix is now upper triangular, so back substitution from the bottom row gives (x, y, z) = ' + pair(t.x) + '.'
+    : t.verdict === 'none' ? ' The bottom row now says 0x + 0y + 0z = ' + number(state.rows[2][3]) + ', which no numbers satisfy: the system has no solution.'
+    : ' The bottom row is all zeros, 0 = 0: one equation repeated the others, so a free variable remains and there are infinitely many solutions.'
+  else result += ' Move the slider on to see the next row operation.'
+  return { plot: svg(300, 176, eliminatePresets[s.preset][0] + ', step ' + k + ': rows ' + rows, body), result,
+    detail: '<p class="small">Rows after this step: ' + rows + '.</p>' }
+}
+mathFigures.eliminate = { title: 'Clear the entries below each pivot', prompt: 'Before each step, predict the multiplier: the entry to clear divided by the pivot. Then choose the last two systems and predict what the bottom row will say before you reach it.',
+  presets: [
+    { label: 'Lesson example (unique)', values: { preset: 0, step: 3 } },
+    { label: 'Zero pivot forces a swap', values: { preset: 1, step: 1 } },
+    { label: 'Contradiction 0 = 1', values: { preset: 2, step: 3 } },
+    { label: 'Repeated row 0 = 0', values: { preset: 3, step: 3 } }
+  ],
+  controls: [choice('preset', 'System', eliminatePresets.map(([name]) => name)), slider('step', 'Row operations done', 0, 3, 0)],
+  draw: eliminateFigure, key: 'Each row is one equation, with the right-hand side after the vertical line. The outlined cell is the current pivot. The shaded row is the one the last operation changed.',
+  places: { lesson: ['math-elimination'], parts: ['row-operations'] } }
+
 // ---------- Number theory: divisor pairs as rectangles ---------------------------------------------
 export function divisorPairs(n) {
   const found = []

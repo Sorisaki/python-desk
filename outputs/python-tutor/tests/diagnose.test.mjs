@@ -57,8 +57,10 @@ test('item-level tags are read as well as the tag table', () => {
 
 test('ready entries have enough chances in enough blocks; the rest are drafts', () => {
   for (const entry of Object.values(registry)) {
-    assert.equal(entry.draft, entry.items < 3 || entry.objectives < 2, entry.id)
+    assert.equal(entry.draft, entry.items < 3 || entry.objectives < 2 || entry.ceiling < RULE.name, entry.id)
   }
+  // Four items each offering two tagged options cannot pass 0.9 even if every one is picked.
+  assert.equal(registry['py.interior-tests-find-boundary'].draft, true)
   assert.ok(Object.values(registry).filter(entry => !entry.draft).length >= 5, 'at least five Python beliefs are ready')
 })
 
