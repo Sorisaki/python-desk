@@ -97,3 +97,9 @@ test('each Python model round-trips through the bundled runner and rejects value
   const custom = run('points = [(0, 0), (2.5, 5), (4, 5)]' + pythonFooter(['points']))
   assert.deepEqual(readStageOutput(custom.output), { points: [[0, 0], [2.5, 5], [4, 5]] })
 })
+
+test('the throw stage rejects a gravity so small its drawing would be unbounded', () => {
+  const def = physicsStages['physics-acceleration']
+  assert.equal(typeof def.python.read({ v0: 15, g: 1e-8 }, initialState(def)), 'string')
+  assert.equal(typeof def.python.read({ v0: 15, g: 1 }, initialState(def)), 'object')
+})

@@ -287,7 +287,8 @@ const acceleration = {
     names: ['v0', 'g'],
     code: state => `# Launch speed (m/s, up is positive) and gravity (m/s²).\nv0 = ${state.v0}\ng = ${state.g}\n\nt_top = v0 / g\nprint("top at", t_top, "s, height", v0 * t_top - g * t_top**2 / 2, "m")`,
     read({ v0, g }) {
-      if (![v0, g].every(Number.isFinite) || v0 <= 0 || v0 > 40 || g <= 0 || g > 30) return 'Keep v0 between 0 and 40 m/s and g between 0 and 30 m/s².'
+      // g has a floor so the height and flight time, and with them the drawn ticks and dots, stay bounded.
+      if (![v0, g].every(Number.isFinite) || v0 <= 0 || v0 > 40 || g < 1 || g > 30) return 'Keep v0 between 0 and 40 m/s and g between 1 and 30 m/s².'
       return { v0, g, t: v0 / g }
     }
   },

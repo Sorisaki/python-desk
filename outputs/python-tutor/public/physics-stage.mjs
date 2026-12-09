@@ -384,7 +384,7 @@ export function bindStage(element, def, { run } = {}) {
     if (target.dataset.stageSelect) {
       stop()
       const control = def.controls.find(item => item.key === target.dataset.stageSelect)
-      set({ [control.key]: target.value, ...(control.resets ? { custom: undefined } : {}) }, { predict: true })
+      set({ [control.key]: target.value, ...(control.resets ? { custom: undefined, sketch: undefined, revealed: false } : {}) }, { predict: true })
     }
   })
 

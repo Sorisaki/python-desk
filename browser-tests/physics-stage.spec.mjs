@@ -39,6 +39,11 @@ test('the slope stage links the clock, steps, the velocity sketch and the Python
   await clock.fill('4')
   await expect(summary).toHaveText(/At 4 s the cart is at 6 m. It is not moving./)
 
+  // Switching the scene away and back discards the Python model and the old sketch without an error.
+  await stage.locator('[data-stage-select="scene"]').selectOption('two')
+  await stage.locator('[data-stage-select="scene"]').selectOption('one')
+  await expect(stage.locator('[data-stage-summary]')).toBeVisible()
+
   // Choosing a step restores the lesson's own model, so the narration matches the picture again.
   await stage.getByRole('button', { name: 'Next step' }).click()
   await stage.getByRole('button', { name: 'Back', exact: true }).click()

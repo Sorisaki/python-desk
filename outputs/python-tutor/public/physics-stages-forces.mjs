@@ -376,7 +376,7 @@ const contact = {
     names: ['m', 'mu_s', 'mu_k'],
     code: state => `# Box mass (kg) and friction coefficients.\nm = ${state.m}\nmu_s = ${state.muS}\nmu_k = ${state.muK}\n\nN = m * 10\nprint("starts sliding above", mu_s * N, "N; slides against", mu_k * N, "N")`,
     read({ m, mu_s, mu_k }) {
-      if (![m, mu_s, mu_k].every(Number.isFinite) || m <= 0 || m > 15 || mu_s < 0 || mu_s > 1 || mu_k < 0 || mu_k > mu_s) return 'Keep m between 0 and 15 kg and 0 ≤ mu_k ≤ mu_s ≤ 1.'
+      if (![m, mu_s, mu_k].every(Number.isFinite) || m < 0.5 || m > 15 || mu_s < 0 || mu_s > 1 || mu_k < 0 || mu_k > mu_s) return 'Keep m between 0.5 and 15 kg and 0 ≤ mu_k ≤ mu_s ≤ 1.'
       return { m, muS: mu_s, muK: mu_k }
     }
   },
