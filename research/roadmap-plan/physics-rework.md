@@ -62,5 +62,5 @@ Order: B1 first (it is the cheapest, it tests the principle directly, and it cha
 ## 6. Verification for this PR
 
 - This PR changes only this file. No learner-facing change.
-- Check: `node tools/prerequisite-coverage.mjs` (no new gap introduced by this plan, since no lesson changed).
+- Check: `node outputs/python-tutor/tools/prerequisite-coverage.mjs` (no new gap introduced by this plan, since no lesson changed).
 - Not verified: the citations' claims against the local copies of the restricted sources; the Pyodide timing for B5.
