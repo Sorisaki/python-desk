@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mathBooks, strands } from '../public/math-model.mjs'
 import { tracks } from '../public/tracks.mjs'
-import { divisorPairs, extendedRows, factorTree, nearestRootTwo, sieveState, splitPairs, squareCuts, squareDivisions, treeLeaves, mathFigures } from '../public/math-figures.mjs'
+import { crtCells, crtPairs, divisorPairs, extendedRows, factorTree, shiftText, unitsMod, nearestRootTwo, sieveState, splitPairs, squareCuts, squareDivisions, treeLeaves, mathFigures } from '../public/math-figures.mjs'
 import { lessonFigures, partFigures } from '../public/study-figures.mjs'
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
@@ -21,10 +21,10 @@ const runPython = loadPyodide().then(python => {
   return (code, cases = null) => JSON.parse(execute(code, JSON.stringify(cases)))
 })
 
-test('the strand registers Parts A and B in plan order with the course note', () => {
+test('the strand registers Parts A to C in plan order with the course note', () => {
   assert.ok(strand, 'number-theory strand')
   assert.equal(strand.skill, 'math-number-theory')
-  assert.deepEqual(strand.blocks.map(block => block.id), ['nt-divisibility', 'nt-gcd-euclid', 'nt-bezout', 'nt-primes', 'nt-factorization'])
+  assert.deepEqual(strand.blocks.map(block => block.id), ['nt-divisibility', 'nt-gcd-euclid', 'nt-bezout', 'nt-primes', 'nt-factorization', 'nt-residues', 'nt-inverse', 'nt-crt'])
   assert.match(strand.courseNote, /Never use code from this course to protect real data/)
   assert.ok(book.introduction.includes(strand.courseNote))
   for (const block of strand.blocks) assert.equal(chapter(block.id).title, strand.reading[block.id].heading)
@@ -219,7 +219,7 @@ const primeFactors = n => { const out = []; for (let d = 2; n > 1; d++) while (n
 
 test('Part B lessons, traces and book tables agree with independent arithmetic', async () => {
   const run = await runPython
-  const [primes, factorization] = strand.blocks.slice(3)
+  const [primes, factorization] = strand.blocks.slice(3, 5)
   const upTo100 = Array.from({ length: 101 }, (_, k) => k).filter(isPrime)
   assert.equal(primes.example.observed, '[' + upTo100.join(', ') + ']\n' + upTo100.length + ' primes up to 100')
   // Euclid numbers: the product of the first primes plus 1, and its smallest divisor above 1.
@@ -317,4 +317,115 @@ test('the sieve and factor-tree figures agree with independent models and sit on
   assert.match(lessonFigures('nt-primes'), /data-study-figure="sieve"/)
   assert.match(lessonFigures('nt-factorization'), /data-study-figure="factorTree"/)
   assert.match(partFigures('unique-factorisation'), /data-study-figure="factorTree"/)
+})
+
+// Part C: arithmetic modulo m. Shifts, inverses and the Chinese Remainder Theorem, all recomputed here.
+const shift = (text, k) => [...text].map(ch => /[A-Z]/.test(ch) ? String.fromCharCode(65 + ((ch.charCodeAt(0) - 65 + k) % 26 + 26) % 26) : ch).join('')
+const inv = (a, m) => { for (let s = 0; s < m; s++) if (a * s % m === 1) return s; return null }
+
+test('Part C lessons, traces and book tables agree with independent arithmetic', async () => {
+  const run = await runPython
+  const [residues, inverse, crtBlock] = strand.blocks.slice(5)
+  assert.equal(residues.example.observed, [shift('MEET AT NOON', 3), 'MEET AT NOON', 'True'].join('\n'))
+  for (const [ch, x, plus, mod, out] of residues.teaching.rows) {
+    const c = ch[0].charCodeAt(0) - 65
+    assert.deepEqual([Number(x), Number(plus), Number(mod), out], [c, c + 3, (c + 3) % 26, shift(ch[0], 3)])
+  }
+  assert.ok([...Array(26).keys()].every(k => shift(shift('ZEBRA', 3), 10) === shift('ZEBRA', 13)))
+  // Units mod 26 and their inverses.
+  const units = [...Array(26).keys()].filter(a => a && gcd(a, 26) === 1)
+  assert.equal(inverse.example.observed.split('\n')[0], units.length + ' [' + units.join(', ') + ']')
+  for (const [a, g, s] of inverse.teaching.rows) {
+    assert.equal(Number(g), gcd(Number(a), 26))
+    assert.equal(s === 'none' ? null : Number(s), inv(Number(a), 26))
+  }
+  assert.equal(inv(7, 26), 15)
+  assert.equal(7 * 19 % 26, 3)
+  for (const [a, s, product, form] of part('nt-inverse', 'units').table.rows) {
+    assert.equal(inv(Number(a), 26), Number(s))
+    assert.equal(Number(a) * Number(s), Number(product))
+    assert.equal(Number(product), 26 * Number(form.split('× ')[1].split(' ')[0]) + 1)
+  }
+  // Sunzi: the pieces, their remainders and the final answer.
+  for (const [m, N, s, , rems] of crtBlock.teaching.rows.filter(row => row[0] !== 'sum')) {
+    assert.equal(Number(N), 105 / Number(m))
+    assert.equal(Number(s), inv(Number(N) % Number(m), Number(m)))
+    const e = Number(N) * Number(s)
+    assert.equal(rems, [3, 5, 7].map(q => e % q).join(', '))
+  }
+  assert.deepEqual([23 % 3, 23 % 5, 23 % 7], [2, 3, 2])
+  for (const [r1, r2, agree, smallest] of part('nt-crt', 'shared-factors').table.rows) {
+    let found = null
+    for (let x = 0; x < 24 && found === null; x++) if (x % 4 === Number(r1) && x % 6 === Number(r2)) found = x
+    assert.equal(found === null ? 'none' : String(found), smallest)
+    assert.equal(agree.startsWith('yes'), Number(r1) % 2 === Number(r2) % 2)
+  }
+  // Checkpoint claims.
+  assert.ok(inv(7, 26) !== null && inv(13, 26) === null && inv(4, 26) === null)
+  assert.ok(![...Array(12).keys()].some(x => x % 4 === 1 && x % 6 === 2))
+  assert.equal([...Array(12).keys()].find(x => x % 4 === 1 && x % 6 === 3), 9)
+  for (const block of [residues, inverse, crtBlock]) {
+    assert.equal(run(block.example.code).output.trim(), block.example.observed, block.id)
+    for (const input of block.teaching.experiment.inputs) assert.equal(run(input.code).output.trim(), input.observed, input.id)
+    assert.ok(block.teaching.subgoals.every(goal => goal.lines[1] <= block.example.code.split('\n').length), block.id + ' subgoal lines')
+  }
+  const guides = (await import('../public/math-guides.mjs')).mathGuides['number-theory']
+  for (const id of ['python-letter-numbers', 'python-value-error', 'python-zip-total'])
+    assert.equal(run(guides[id].example.code).output.trim(), guides[id].example.observed, id)
+})
+
+test('Part C practice accepts alternatives and rejects the mistakes it warns about', async () => {
+  const run = await runPython
+  for (const { args: [secret, word], want } of task('math-book-nt-crack-shift').tests) {
+    const k = [...Array(26).keys()].find(key => shift(secret, -key).includes(word))
+    assert.equal(want, k ?? null)
+  }
+  for (const { args: [a, m], want } of task('math-book-nt-inverse').tests) assert.equal(want, inv(a % m, m))
+  for (const { args: [rs, ms], want } of task('math-book-nt-crt').tests) {
+    const M = ms.reduce((p, m) => p * m, 1)
+    assert.ok(want >= 0 && want < M)
+    rs.forEach((r, i) => assert.equal(want % ms[i], r))
+  }
+  const cases = {
+    'math-book-nt-crack-shift': {
+      accept: ['def crack(secret, word):\n    for k in range(26):\n        plain = \'\'\n        for ch in secret:\n            plain += chr((ord(ch) - 65 + 26 - k) % 26 + 65) if \'A\' <= ch <= \'Z\' else ch\n        if word in plain:\n            return k'],
+      reject: { 'shifts forward': 'def crack(secret, word):\n    for k in range(26):\n        plain = \'\'.join(chr((ord(ch) - 65 + k) % 26 + 65) if ch.isupper() else ch for ch in secret)\n        if word in plain:\n            return k\n    return None',
+        'shifts spaces': 'def crack(secret, word):\n    for k in range(26):\n        plain = \'\'.join(chr((ord(ch) - 65 - k) % 26 + 65) for ch in secret)\n        if word in plain:\n            return k\n    return None' } },
+    'math-book-nt-inverse': {
+      accept: ['def inverse(a, m):\n    try:\n        return pow(a, -1, m)\n    except ValueError:\n        return None', 'def inverse(a, m):\n    for s in range(m):\n        if a * s % m == 1:\n            return s'],
+      reject: { 'not reduced': 'def inverse(a, m):\n    old, new = (a, 1, 0), (m, 0, 1)\n    while new[0]:\n        q = old[0] // new[0]\n        old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])\n    g, s, t = old\n    return s if g == 1 else None',
+        'ignores the gcd': 'def inverse(a, m):\n    old, new = (a, 1, 0), (m, 0, 1)\n    while new[0]:\n        q = old[0] // new[0]\n        old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])\n    return old[1] % m' } },
+    'math-book-nt-crt': {
+      accept: ['def crt(remainders, moduli):\n    x, M = 0, 1\n    for r, m in zip(remainders, moduli):\n        while x % m != r:\n            x += M\n        M *= m\n    return x'],
+      reject: { 'no final reduction': 'def crt(remainders, moduli):\n    M = 1\n    for m in moduli:\n        M *= m\n    x = 0\n    for r, m in zip(remainders, moduli):\n        N = M // m\n        x += r * N * pow(N, -1, m)\n    return x',
+        'forgets the inverse': 'def crt(remainders, moduli):\n    M = 1\n    for m in moduli:\n        M *= m\n    return sum(r * (M // m) for r, m in zip(remainders, moduli)) % M' } }
+  }
+  for (const [id, { accept, reject }] of Object.entries(cases)) {
+    const entry = task(id)
+    assert.ok(entry?.optional && entry.kind === 'independent', id)
+    assert.ok(run(entry.solution, entry.tests).results?.every(row => row.ok), id + ' solution')
+    assert.ok(!run(entry.starter, entry.tests).results?.every(row => row.ok), id + ' starter')
+    for (const answer of accept) assert.ok(run(answer, entry.tests).results?.every(row => row.ok), id + ' accepts an alternative')
+    for (const [name, answer] of Object.entries(reject)) assert.ok(run(answer, entry.tests).results?.some(row => !row.ok), id + ' rejects: ' + name)
+  }
+})
+
+test('the shift wheel, units table and remainder grid agree with independent models', () => {
+  for (let k = 0; k < 26; k++) assert.equal(shiftText('MEET AT NOON', k), shift('MEET AT NOON', k))
+  for (let m = 2; m <= 16; m++) {
+    const { units, zeroDivisors } = unitsMod(m)
+    assert.deepEqual(units, [...Array(m).keys()].filter(a => a && gcd(a, m) === 1).map(a => [a, inv(a, m)]))
+    assert.equal(units.length + zeroDivisors.length, m - 1)
+  }
+  for (const [a, b] of crtPairs) {
+    const { lcm, cells } = crtCells(a, b)
+    assert.equal(lcm, a * b / gcd(a, b))
+    assert.equal(cells.size, lcm, 'each x below the lcm has its own cell')
+    for (const [key, x] of cells) assert.equal(key, (x % a) + ',' + (x % b))
+  }
+  for (const [id, block, partId] of [['shiftWheel', 'nt-residues', 'shift-cipher'], ['unitsTable', 'nt-inverse', 'units'], ['crtGrid', 'nt-crt', 'construct']]) {
+    assert.deepEqual(mathFigures[id].places, { lesson: [block], parts: [partId] })
+    assert.match(lessonFigures(block), new RegExp('data-study-figure="' + id + '"'))
+    assert.match(partFigures(partId), new RegExp('data-study-figure="' + id + '"'))
+  }
 })

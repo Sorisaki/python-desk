@@ -1313,3 +1313,96 @@ Object.assign(mathFigures, {
     draw: factorTreeFigure, key: 'Each box splits into two factors whose product it is. Boxes with a heavy outline are primes, which cannot split further.',
     places: { lesson: ['nt-factorization'], parts: ['unique-factorisation'] } }
 })
+
+// ---------- Number theory: a shift cipher as addition on a wheel of 26 letters -----------------------
+const letter = x => String.fromCharCode(65 + (((x % 26) + 26) % 26))
+export const shiftText = (text, k) => [...text].map(ch => ch >= 'A' && ch <= 'Z' ? letter(ch.charCodeAt(0) - 65 + k) : ch).join('')
+function shiftWheelFigure(s) {
+  const k = s.k, cx = 170, cy = 140, message = 'MEET AT NOON', used = new Set(message.replace(/ /g, ''))
+  let body = '<circle class="study-set" cx="' + cx + '" cy="' + cy + '" r="98"/>'
+  for (let x = 0; x < 26; x++) {
+    const angle = -Math.PI / 2 + x * 2 * Math.PI / 26, cos = Math.cos(angle), sin = Math.sin(angle)
+    const ox = cx + 116 * cos, oy = cy + 116 * sin, ix = cx + 78 * cos, iy = cy + 78 * sin
+    if (used.has(letter(x))) body += '<circle class="study-below study-probe" cx="' + Number(ox.toFixed(2)) + '" cy="' + Number(oy.toFixed(2)) + '" r="10"/>'
+    body += label(ox, oy + 4, letter(x)) + label(ix, iy + 4, letter(x + k), 'middle', used.has(letter(x)) ? '' : 'study-tick')
+  }
+  body += label(cx, cy - 4, 'k = ' + k) + label(cx, cy + 14, 'outer → inner', 'middle', 'study-tick')
+  const secret = shiftText(message, k), back = (26 - k) % 26
+  return { plot: svg(340, 280, 'Shift wheel with key ' + k + ': the outer ring is plaintext and the inner ring ciphertext. ' + message + ' becomes ' + secret, body),
+    result: (k === 0 ? 'Key 0 sends every letter to itself, so the message is unchanged. ' : 'With key ' + k + ', A → ' + letter(k) + ', E → ' + letter(4 + k) + ' and Z → ' + letter(25 + k) + '. ') +
+      message + ' becomes ' + secret + '. Decrypting adds ' + back + (k ? ', which is −' + k + ' mod 26.' : '.'),
+    detail: '<p class="small">There are only 26 keys, one per position of the inner ring. Two turns of the wheel make one turn, so encrypting twice never gives a 27th cipher.</p>' }
+}
+
+// ---------- Number theory: the multiplication table mod m with units and zero divisors ---------------
+const gcdOf = (a, b) => { while (b) [a, b] = [b, a % b]; return a }
+export function unitsMod(m) {
+  const units = []
+  for (let a = 1; a < m; a++) if (gcdOf(a, m) === 1) units.push([a, [...Array(m).keys()].find(s => a * s % m === 1)])
+  const zeroDivisors = []
+  for (let a = 1; a < m; a++) if (gcdOf(a, m) > 1) zeroDivisors.push(a)
+  return { units, zeroDivisors }
+}
+function unitsFigure(s) {
+  const m = s.m, cell = Math.min(20, 300 / m), x0 = 30, y0 = 26, { units, zeroDivisors } = unitsMod(m)
+  let body = ''
+  for (let b = 0; b < m; b++) body += label(x0 + (b + 0.5) * cell, y0 - 8, b, 'middle', 'study-tick')
+  for (let a = 0; a < m; a++) {
+    const unit = gcdOf(a, m) === 1
+    body += label(x0 - 6, y0 + (a + 0.5) * cell + 4, a, 'end', unit ? '' : 'study-tick')
+    for (let b = 0; b < m; b++) {
+      const v = a * b % m, x = Number((x0 + b * cell).toFixed(2)), y = Number((y0 + a * cell).toFixed(2))
+      const cls = v === 1 ? 'study-below study-probe' : a && b && v === 0 ? 'study-above' : unit ? 'study-below' : 'study-open'
+      body += '<rect class="' + cls + '" x="' + x + '" y="' + y + '" width="' + Number((cell - 1.5).toFixed(2)) + '" height="' + Number((cell - 1.5).toFixed(2)) + '"/>'
+      if (cell >= 18) body += label(x + cell / 2 - 0.75, y + cell / 2 + 3.5, v, 'middle', 'study-tick')
+    }
+  }
+  return { plot: svg(340, Number((y0 + m * cell + 8).toFixed(2)), 'Multiplication table modulo ' + m + '. ' + units.length + ' rows are units: ' + units.map(([a]) => a).join(', '), body),
+    result: 'Modulo ' + m + ' the units are ' + units.map(([a]) => a).join(', ') + ' (' + units.length + ' of them), with inverses ' + units.map(([a, inv]) => a + ' → ' + inv).join(', ') + '. ' +
+      (zeroDivisors.length ? 'The zero divisors ' + zeroDivisors.join(', ') + ' share a factor with ' + m + ', so their rows contain 0 more than once and no 1.' : m + ' is prime, so every number from 1 to ' + (m - 1) + ' is a unit.'),
+    detail: '<p class="small">A row contains 1 exactly when gcd(a, ' + m + ') = 1. Each unit row holds every residue once, so dividing by a unit is always possible.</p>' }
+}
+
+// ---------- Number theory: the Chinese Remainder grid -------------------------------------------------
+export const crtPairs = [[3, 5], [4, 6], [5, 7]]
+export function crtCells(a, b) {
+  const lcm = a * b / gcdOf(a, b), cells = new Map()
+  for (let x = 0; x < lcm; x++) cells.set((x % a) + ',' + (x % b), x)
+  return { lcm, cells }
+}
+function crtFigure(s) {
+  const [a, b] = crtPairs[s.pair], { lcm, cells } = crtCells(a, b), x = s.x, cell = Math.min(40, 300 / b), x0 = 34, y0 = 30
+  const ra = x % a, rb = x % b
+  let body = label(x0 + b * cell / 2, 12, 'x mod ' + b, 'middle', 'study-tick') + label(4, 12, 'x mod ' + a + ' ↓', 'start', 'study-tick')
+  for (let j = 0; j < b; j++) body += label(x0 + (j + 0.5) * cell, y0 - 4, j, 'middle', 'study-tick')
+  for (let i = 0; i < a; i++) {
+    body += label(x0 - 6, y0 + (i + 0.5) * cell + 4, i, 'end', 'study-tick')
+    for (let j = 0; j < b; j++) {
+      const v = cells.get(i + ',' + j), chosen = i === ra && j === rb
+      body += '<rect class="' + (chosen ? 'study-below study-probe' : v === undefined ? 'study-open' : 'study-below') + '" x="' + Number((x0 + j * cell).toFixed(2)) + '" y="' + Number((y0 + i * cell).toFixed(2)) +
+        '" width="' + Number((cell - 2).toFixed(2)) + '" height="' + Number((cell - 2).toFixed(2)) + '" rx="2"/>'
+      body += label(x0 + (j + 0.5) * cell - 1, y0 + (i + 0.5) * cell + 4, v === undefined ? '—' : v, 'middle', v === undefined ? 'study-tick' : '')
+    }
+  }
+  const empty = a * b - lcm
+  return { plot: svg(340, Number((y0 + a * cell + 8).toFixed(2)), 'Grid of remainders mod ' + a + ' and mod ' + b + '; ' + lcm + ' of ' + a * b + ' cells are filled', body),
+    result: 'x = ' + x + ' leaves ' + ra + ' mod ' + a + ' and ' + rb + ' mod ' + b + ', so it lands in the cell holding ' + (x % lcm) + (x >= lcm ? ', since ' + x + ' ≡ ' + (x % lcm) + ' (mod ' + lcm + ')' : '') + '. ' +
+      (empty ? a + ' and ' + b + ' share the factor ' + gcdOf(a, b) + ', so the pattern repeats every ' + lcm + ' and ' + empty + ' of the ' + a * b + ' cells stay empty: their remainders disagree mod ' + gcdOf(a, b) + '.' :
+        a + ' and ' + b + ' are coprime, so the numbers 0 to ' + (lcm - 1) + ' fill every cell exactly once.'),
+    detail: '<p class="small">Each cell is a pair (x mod ' + a + ', x mod ' + b + '). The Chinese Remainder Theorem says every cell is hit exactly once by 0 to ' + (a * b - 1) + ' when the moduli are coprime.</p>' }
+}
+
+Object.assign(mathFigures, {
+  shiftWheel: { title: 'Turn the shift-cipher wheel', prompt: 'The inner ring turns by the key. Before moving the slider, predict what MEET AT NOON becomes with key 3, and which key undoes it.',
+    controls: [slider('k', 'Key k', 0, 25, 3)],
+    draw: shiftWheelFigure, key: 'Read outward to inward: each outer letter encrypts to the inner letter beside it. Circled letters appear in the message.',
+    places: { lesson: ['nt-residues'], parts: ['shift-cipher'] } },
+  unitsTable: { title: 'Find the units in a multiplication table', prompt: 'Change the modulus. Before each change, predict which rows contain a 1, and which contain a 0 away from the edge. Try 10, 12 and 13.',
+    controls: [slider('m', 'Modulus m', 2, 16, 10)],
+    draw: unitsFigure, key: 'Row a, column b shows a × b mod m. Shaded rows are units. A heavily outlined cell is a 1, marking an inverse pair. A dashed cell is a 0 made from two nonzero numbers, a zero divisor.',
+    places: { lesson: ['nt-inverse'], parts: ['units'] } },
+  crtGrid: { title: 'Place numbers by their two remainders', prompt: 'Each x goes in the cell for its pair of remainders. Before moving x, predict its cell. Then switch to 4 and 6 and predict how many cells stay empty.',
+    controls: [choice('pair', 'Moduli', crtPairs.map(([a, b]) => a + ' and ' + b)), slider('x', 'x', 0, 34, 23)],
+    draw: crtFigure, key: 'Rows are x mod the first modulus and columns x mod the second. Each cell shows the smallest x that lands there; a dash means no x ever does. The heavily outlined cell is the chosen x.',
+    places: { lesson: ['nt-crt'], parts: ['construct'] } }
+})

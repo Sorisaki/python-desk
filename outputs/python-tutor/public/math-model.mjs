@@ -12,7 +12,8 @@ import { linearBook, systemsPractice, areaPractice, undoPractice, eigenPractice,
 import { calculusBook, approximationPractice, tangentPractice, eulerPractice, accumulatePractice, newtonPractice } from './math-book-calculus.mjs'
 import { discreteBook, windowPractice, probesPractice, countingPractice, inductionPractice,
   choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice, primeDivisorPractice } from './math-book-discrete.mjs'
-import { numberTheoryBook, divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice, primesUpToPractice, factorPractice } from './math-book-number-theory.mjs'
+import { numberTheoryBook, divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice, primesUpToPractice, factorPractice,
+  crackShiftPractice, inversePractice, crtPractice } from './math-book-number-theory.mjs'
 
 export const strands = [linear, calculus, discrete, numberTheory]
 export const mathBooks = { linear: linearBook, calculus: calculusBook, discrete: discreteBook, 'number-theory': numberTheoryBook }
@@ -26,7 +27,8 @@ export const mathTrack = {
     areaPractice, undoPractice, tangentPractice, eulerPractice, countingPractice, inductionPractice,
     choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice, primeDivisorPractice,
     eigenPractice, fitPractice, accumulatePractice, newtonPractice,
-    divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice, primesUpToPractice, factorPractice],
+    divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice, primesUpToPractice, factorPractice,
+    crackShiftPractice, inversePractice, crtPractice],
   skills: strands.map(({ skill, title, summary }) => ({ id: skill, title, summary, requires: [] })),
   course: makeCourse(strands.map(strand => versioned(strand.skill, {
     title: strand.title + ' foundations', blocks: strand.blocks, quiz: strand.checks[0]

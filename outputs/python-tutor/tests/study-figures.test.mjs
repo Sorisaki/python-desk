@@ -613,7 +613,7 @@ test('every main lesson block across all five courses has a placed figure with z
       }
     }
   }
-  assert.equal(checked, 162)
+  assert.equal(checked, 165)
 })
 
 test('Python core and advanced figure models agree with independent calculations', () => {

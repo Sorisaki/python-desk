@@ -123,7 +123,7 @@ test('lesson-notes and figure-kit support contrast, sources, choice prediction, 
       assert.match(summary, /class="lesson-note chapter-summary"/)
     }
   }
-  assert.equal(blockCount, 162)
+  assert.equal(blockCount, 165)
 
   // Verify choice prediction + presets on representative merged figures from Python, C++, C, and Physics.
   for (const id of ['pyListHeap', 'cppParamModes', 'cLifetimeMap', 'physSlopeSpeed']) {

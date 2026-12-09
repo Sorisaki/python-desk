@@ -1,10 +1,11 @@
 import { codingTask, mathBlock, mathCheck } from './math-linear.mjs'
 
-// Number Theory and Cryptography. Part A: divisibility and the greatest common divisor. Part B: primes.
+// Number Theory and Cryptography. Part A: divisibility and the greatest common divisor. Part B: primes. Part C: arithmetic modulo m.
 // Plan and sources: research/roadmap-plan/number-theory-crypto.md. Every later part builds on Part A.
 const skill = 'math-number-theory'
 const divisibility = 'nt-divisibility', euclid = 'nt-gcd-euclid', bezout = 'nt-bezout'
 const primes = 'nt-primes', factorization = 'nt-factorization'
+const residues = 'nt-residues', inverse = 'nt-inverse', crt = 'nt-crt'
 
 export const courseNote = 'This course shows how the mathematics behind cryptography works. Its keys are small enough that you can see every step and break them. Real systems use far larger keys, padding schemes, carefully generated randomness, code that does not leak timing, and libraries reviewed by specialists. Never use code from this course to protect real data.'
 
@@ -80,6 +81,51 @@ const factorCode = (leftover = true) => [
   'print(factor(30031))',
   'print(factor(97))',
   'print(factor(1001))'
+].join('\n')
+
+const shiftDef = [
+  'def shift(text, k):',
+  '    out = \'\'',
+  '    for ch in text:',
+  '        if \'A\' <= ch <= \'Z\':',
+  '            out += chr((ord(ch) - ord(\'A\') + k) % 26 + ord(\'A\'))',
+  '        else:',
+  '            out += ch',
+  '    return out',
+  ''
+]
+const shiftRun = [...shiftDef,
+  'secret = shift(\'MEET AT NOON\', 3)',
+  'print(secret)',
+  'print(shift(secret, -3))',
+  'print(shift(shift(\'MEET AT NOON\', 3), 10) == shift(\'MEET AT NOON\', 13))'
+].join('\n')
+
+const inverseRun = [
+  'import math',
+  '',
+  'm = 26',
+  'units = [a for a in range(1, m) if math.gcd(a, m) == 1]',
+  'print(len(units), units)',
+  'print([(a, pow(a, -1, m)) for a in [3, 7, 11, 25]])',
+  'try:',
+  '    pow(13, -1, m)',
+  'except ValueError as error:',
+  '    print("13:", error)',
+  'print(13 * 2 % m, 13 * 4 % m)'
+].join('\n')
+
+const crtRun = [
+  'moduli = [3, 5, 7]',
+  'remainders = [2, 3, 2]',
+  'M = 3 * 5 * 7',
+  'x = 0',
+  'for r, m in zip(remainders, moduli):',
+  '    N = M // m',
+  '    inverse = pow(N, -1, m)',
+  '    print(m, N, inverse, N * inverse % m)',
+  '    x += r * N * inverse',
+  'print(x, x % M)'
 ].join('\n')
 
 const blocks = [
@@ -267,6 +313,85 @@ const blocks = [
         explanation: 'Each pair is a product that 6 divides although 6 divides neither factor. Each time, one factor supplies the 2 and the other the 3. For the prime 7 there is no such pair, just as Euclid’s lemma says.' }
     ] },
     reflection: { question: 'Where does the proof of Euclid’s lemma use the fact that p is prime?', answer: 'It needs gcd(p, a) = 1 whenever p ∤ a. For a prime, the only positive divisors are 1 and p, and p is ruled out, so the gcd is 1. For 6 and 4 the gcd is 2, so the Part A lemma does not apply, and indeed 6 ∣ 4 × 9 while 6 divides neither factor.' } })
+,
+  mathBlock(residues, 'Calculate modulo m and break a shift cipher', [
+    'Calculate with remainders in Discrete Mathematics showed that a ≡ b (mod m) exactly when m ∣ a − b, and that sums and products may be reduced at any step. This lesson treats the remainders 0, 1, …, m − 1 as a number system of their own, written ℤ/mℤ. Add or multiply two of them, then reduce mod m, and the answer is again one of them. Every whole number belongs to exactly one remainder, so −1 and 25 are the same element of ℤ/26ℤ.',
+    'Most familiar rules survive. Addition and multiplication are commutative and associative, 0 and 1 behave as usual, and every a has a negative, m − a, because a + (m − a) ≡ 0. Subtraction is therefore always possible. Division is the exception, and the next lesson is about it.',
+    'A shift cipher, often called the Caesar cipher, is addition in ℤ/26ℤ. Number the letters A = 0, B = 1, …, Z = 25. Python’s ord gives a character’s code, and ord(ch) − ord(\'A\') turns A to Z into 0 to 25. To encrypt with key k, replace each letter x by (x + k) mod 26; chr turns the number back into a letter. To decrypt, add −k, the negative of k, which is the same as adding 26 − k.',
+    'The cipher has only 26 keys, and one of them, k = 0, changes nothing. An attacker simply tries them all. Encrypting twice does not help: shifting by 3 and then by 10 is a single shift by 13, so the combined key is still one of the 26. A second weakness needs no key search at all. A shift moves every E to the same letter, so the most common letter in a long English ciphertext is probably E in disguise.',
+    'The program encrypts and decrypts a message and checks that two shifts make one. Notice the % 26 that wraps Z back to A, and that Python’s % keeps the result between 0 and 25 even when k is negative.'
+  ], shiftRun,
+  'PHHW DW QRRQ\nMEET AT NOON\nTrue',
+  ['A message is encrypted with a shift by 3 and then the result with a shift by 10. How many different keys would an attacker need to try?', ['26, because the two shifts add up to one shift by 13', '26 × 26 = 676, one for each pair of keys', '52, the two key spaces together'], 0,
+    'Shifting by 3 and then by 10 sends x to x + 13 mod 26, a single shift. Every pair of keys gives one of the same 26 shifts, so trying 26 keys is still enough.'],
+  { predict: 'Before running, predict the encrypted message, letter by letter for MEET. Then predict whether the last line prints True.',
+    columns: ['Letter', 'x = ord − ord(\'A\')', 'x + 3', '(x + 3) mod 26', 'Cipher letter'],
+    rows: [['M', '12', '15', '15', 'P'], ['E', '4', '7', '7', 'H'], ['E', '4', '7', '7', 'H'], ['T', '19', '22', '22', 'W'], ['Z (wrap-around)', '25', '28', '2', 'C']],
+    subgoals: [
+      { lines: [1, 8], label: 'Shift each capital letter by k in ℤ/26ℤ and keep every other character', note: '% 26 wraps Z back to A, and works for negative k too.' },
+      { lines: [10, 12], label: 'Encrypt with k = 3 and decrypt with k = −3', note: 'Decrypting adds the negative of the key.' },
+      { lines: [13, 13], label: 'Check that two shifts make one', note: 'Keys add mod 26, so composing shifts adds no security.' }
+    ],
+    mistakes: { 1: 'Each pair of keys (a, b) acts as the single shift a + b mod 26. Many pairs give the same shift, so there are still only 26 different ciphers.', 2: 'The second shift does not open a new key space. It adds to the first, and the sum is reduced mod 26.' },
+    experiment: { prompt: 'Each program attacks or tests the cipher. Before running, predict what it prints.', inputs: [
+      { id: 'try-every-key', label: 'Try all 26 keys on a ciphertext', code: [...shiftDef, 'secret = \'WKH HQHPB LV QHDU\'', 'for k in range(26):', '    guess = shift(secret, -k)', '    if \'THE\' in guess:', '        print(k, guess)'].join('\n'), observed: '3 THE ENEMY IS NEAR',
+        explanation: 'Only one of the 26 trial decryptions contains an English word, so the key is found at once. A computer would try 26 keys in well under a millisecond.' },
+      { id: 'negative-key', label: 'Decrypt by adding 23 instead of −3', code: [...shiftDef, 'secret = shift(\'ZEBRA\', 3)', 'print(secret, shift(secret, 23), shift(secret, -3))'].join('\n'), observed: 'CHEUD ZEBRA ZEBRA',
+        explanation: '−3 and 23 are the same element of ℤ/26ℤ, because they differ by 26. Note how Z wraps to C on the way in and back to Z on the way out.' }
+    ] },
+    reflection: { question: 'Why does Python’s % make decryption with a negative key work, when the same formula in C++ could fail?', answer: 'Python’s % with a positive modulus always returns a value from 0 to m − 1, so (x − 3) % 26 for x = 1 gives 24, the letter Y. C++ rounds the quotient toward zero and would give −2, which is not a letter. In C++ you would add 26 before taking the remainder.' } }),
+  mathBlock(inverse, 'Divide modulo m with an inverse', [
+    'Dividing by a mod m means multiplying by a number that undoes a: an inverse of a, a whole number s with a·s ≡ 1 (mod m). Modulo 26, 7 × 15 = 105 = 4 × 26 + 1, so 15 is the inverse of 7, and dividing by 7 means multiplying by 15. Writing it as the fraction 1/7 makes no sense in ℤ/26ℤ; only the number 15 does.',
+    'Not every a has an inverse. If a·s ≡ 1 (mod m), then a·s + m·t = 1 for some whole t, so gcd(a, m) divides 1. Conversely, if gcd(a, m) = 1, Bézout gives a·s + m·t = 1, and that s is an inverse. So a has an inverse mod m exactly when gcd(a, m) = 1, and extended Euclid from Part A finds it. The numbers with inverses are called units. Modulo a prime p, every a from 1 to p − 1 is a unit.',
+    'When gcd(a, m) > 1, a can multiply a nonzero number to give 0: 13 × 2 = 26 ≡ 0 (mod 26). Such an a is a zero divisor, and it cannot have an inverse, because multiplying 13 × 2 ≡ 0 by an inverse of 13 would give 2 ≡ 0. Python’s pow(a, -1, m) computes an inverse with extended Euclid and raises ValueError when there is none.',
+    'An inverse solves equations. To solve a·x ≡ b (mod m) with gcd(a, m) = 1, multiply both sides by the inverse s: x ≡ s·b. For 7x ≡ 3 (mod 26), x ≡ 15 × 3 = 45 ≡ 19, and indeed 7 × 19 = 133 = 5 × 26 + 3.',
+    'The affine cipher encrypts a letter x as a·x + b mod 26 and decrypts with x = s·(y − b), where s is the inverse of a. The key a must be a unit, or two letters would collide: with a = 13, every even letter goes to b and every odd letter to 13 + b. There are 12 units mod 26 and 26 choices of b, so 12 × 26 = 312 keys, still few enough to try them all.'
+  ], inverseRun,
+  '12 [1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25]\n[(3, 9), (7, 15), (11, 19), (25, 25)]\n13: base is not invertible for the given modulus\n0 0',
+  ['Which of these numbers has an inverse modulo 26?', ['7', '13', '4'], 0,
+    'gcd(7, 26) = 1, so 7 is a unit, with inverse 15: 7 × 15 = 105 ≡ 1. 13 and 4 share the factor 13 or 2 with 26, so they are zero divisors: 13 × 2 ≡ 0 and 4 × 13 ≡ 0.'],
+  { predict: 'Before running, predict how many numbers from 1 to 25 have gcd 1 with 26, and the inverse of 25. What will pow(13, -1, 26) do?',
+    columns: ['a', 'gcd(a, 26)', 'Inverse s', 'a × s', 'mod 26'],
+    rows: [['3', '1', '9', '27', '1'], ['7', '1', '15', '105', '1'], ['11', '1', '19', '209', '1'], ['25', '1', '25', '625', '1'], ['13', '13', 'none', '13 × 2 = 26', '0, a zero divisor']],
+    subgoals: [
+      { lines: [1, 5], label: 'List the units modulo 26', note: 'The units are the a with gcd(a, 26) = 1: the odd numbers except 13.' },
+      { lines: [6, 6], label: 'Ask Python for four inverses', note: 'pow(a, -1, m) runs extended Euclid for you.' },
+      { lines: [7, 11], label: 'See 13 fail, and see why', note: '13 × 2 and 13 × 4 are both 0 mod 26.' }
+    ],
+    mistakes: { 1: '13 divides 26, so gcd(13, 26) = 13 and 13 × 2 ≡ 0. A number that multiplies something nonzero to 0 cannot be undone.', 2: 'gcd(4, 26) = 2. Every multiple 4s is even, and an even number is never 1 more than a multiple of 26.' },
+    experiment: { prompt: 'Each program changes one thing. Before running, predict what it prints.', inputs: [
+      { id: 'inverse-by-euclid', label: 'Find the inverse of 7 with extended Euclid', code: 'def inverse(a, m):\n    old, new = (a, 1, 0), (m, 0, 1)\n    while new[0]:\n        q = old[0] // new[0]\n        old, new = new, (old[0] - q * new[0], old[1] - q * new[1], old[2] - q * new[2])\n    g, s, t = old\n    return s % m if g == 1 else None\n\nprint(inverse(7, 26), inverse(13, 26), inverse(15, 26))\nprint(7 * inverse(7, 26) % 26)', observed: '15 None 7\n1',
+        explanation: 'Extended Euclid gives 7 × (−11) + 26 × 3 = 1, and −11 % 26 = 15. For 13 the gcd is 13, not 1, so there is no inverse. Inverses come in pairs: 15 is the inverse of 7 and 7 is the inverse of 15.' },
+      { id: 'affine-collision', label: 'Encrypt with a = 13, which is not a unit', code: 'def affine(text, a, b):\n    return \'\'.join(chr((a * (ord(ch) - 65) + b) % 26 + 65) for ch in text)\n\nprint(affine(\'ABCDEF\', 5, 8))\nprint(affine(\'ABCDEF\', 13, 8))', observed: 'INSXCH\nIVIVIV',
+        explanation: 'With a = 5, a unit, the six letters go to six different letters. With a = 13 every even letter goes to I and every odd letter to V, so the ciphertext cannot be decrypted. That is why a must have gcd 1 with 26.' }
+    ] },
+    reflection: { question: 'Modulo a prime p, why does every a from 1 to p − 1 have an inverse?', answer: 'The only positive divisors of p are 1 and p, and p does not divide a, so gcd(a, p) = 1. Bézout then gives a·s + p·t = 1, and s is the inverse. This is why cryptography often works modulo a prime: every nonzero number can be divided by.' } }),
+  mathBlock(crt, 'Rebuild a number from its remainders', [
+    'Some number leaves remainder 2 when divided by 3, remainder 3 when divided by 5 and remainder 2 when divided by 7. Which is it? Sunzi posed this puzzle in China around the fifth century, and the answer, 23, comes from what is now called the Chinese Remainder Theorem: if the moduli m₁, …, mₖ are pairwise coprime, then for any remainders there is exactly one x from 0 to M − 1, where M = m₁ × … × mₖ, with x ≡ rᵢ (mod mᵢ) for every i.',
+    'There is at most one such x below M. If x and y both work, every mᵢ divides x − y. Since the moduli share no factors, their product M divides x − y too, by unique factorisation from Part B. Two numbers from 0 to M − 1 can only differ by a multiple of M if they are equal.',
+    'There is at least one, and inverses build it. For each modulus mᵢ, let Nᵢ = M / mᵢ, the product of the other moduli. Nᵢ is coprime to mᵢ, so it has an inverse sᵢ mod mᵢ. Then eᵢ = Nᵢ·sᵢ leaves remainder 1 mod mᵢ and remainder 0 mod every other modulus, because the other moduli divide Nᵢ. So x = r₁e₁ + … + rₖeₖ has the right remainder for every modulus at once. Reduce it mod M to land in range.',
+    'The coprime condition matters. x ≡ 1 (mod 4) makes x odd, while x ≡ 2 (mod 6) makes x even, so no x satisfies both. When the moduli share a factor, let d = gcd(m₁, m₂): a solution exists exactly when r₁ ≡ r₂ (mod d), and then it is unique modulo the lcm, not the product. Agreeing on a smaller common factor is not enough: x ≡ 0 (mod 4) and x ≡ 2 (mod 8) agree mod 2 but not mod 4, and have no solution.',
+    'Seen another way, the theorem says that the remainder pairs (x mod 3, x mod 5) for x = 0 to 14 are all 15 possible pairs, each exactly once. Part E uses it to split RSA arithmetic mod n = p·q into separate work mod p and mod q, and Håstad’s attack uses it against RSA itself.'
+  ], crtRun,
+  '3 35 2 1\n5 21 1 1\n7 15 1 1\n233 23',
+  ['Which system of congruences has no solution at all?', ['x ≡ 1 (mod 4) and x ≡ 2 (mod 6)', 'x ≡ 1 (mod 4) and x ≡ 3 (mod 6)', 'x ≡ 2 (mod 3) and x ≡ 3 (mod 5)'], 0,
+    'x ≡ 1 (mod 4) makes x odd, and x ≡ 2 (mod 6) makes it even. The moduli 4 and 6 share the factor 2, so the theorem does not apply, and here the remainders disagree mod 2.'],
+  { predict: 'Before running, predict N for each modulus and the inverse of N. Then check that the final x leaves remainders 2, 3 and 2.',
+    columns: ['m', 'N = 105 / m', 'Inverse of N mod m', 'e = N × inverse', 'e mod 3, 5, 7'],
+    rows: [['3', '35', '2', '70', '1, 0, 0'], ['5', '21', '1', '21', '0, 1, 0'], ['7', '15', '1', '15', '0, 0, 1'], ['sum', '—', '—', '2 × 70 + 3 × 21 + 2 × 15 = 233', '233 mod 105 = 23']],
+    subgoals: [
+      { lines: [1, 4], label: 'Set the moduli, the remainders and M = 105', note: '3, 5 and 7 are pairwise coprime.' },
+      { lines: [5, 9], label: 'Build each piece from N = M / m and its inverse mod m', note: 'N × inverse is 1 mod m and 0 mod the others.' },
+      { lines: [10, 10], label: 'Add the pieces and reduce mod M', note: 'x = 233 reduces to 23, the unique answer below 105.' }
+    ],
+    mistakes: { 1: 'x ≡ 1 (mod 4) and x ≡ 3 (mod 6) are both odd conditions, so they agree mod 2, and x = 9 satisfies both.', 2: '3 and 5 are coprime, so the theorem promises a solution: x = 8.' },
+    experiment: { prompt: 'Each program tests the theorem. Before running, predict what it prints.', inputs: [
+      { id: 'search-pairs', label: 'Search for x with two remainders', code: 'def solve(r1, m1, r2, m2):\n    for x in range(m1 * m2):\n        if x % m1 == r1 and x % m2 == r2:\n            return x\n    return None\n\nprint(solve(2, 3, 3, 5), solve(8, 15, 2, 7))\nprint(solve(1, 4, 3, 6), solve(1, 4, 2, 6))', observed: '8 23\n9 None',
+        explanation: '8 solves the first two congruences, and solving 8 mod 15 together with 2 mod 7 gives 23 again. With 4 and 6, the pair (1, 3) has a solution because both remainders are odd, while (1, 2) has none.' },
+      { id: 'every-pair-once', label: 'Count the remainder pairs for 0 to 14 and for 0 to 11', code: 'print(len({(x % 3, x % 5) for x in range(15)}))\nprint(len({(x % 4, x % 6) for x in range(24)}))', observed: '15\n12',
+        explanation: 'For 3 and 5 all 15 pairs appear. For 4 and 6 only 12 of the 24 pairs ever appear, however far x goes, because the pattern repeats after lcm(4, 6) = 12. The other 12 pairs disagree about parity.' }
+    ] },
+    reflection: { question: 'Why does the construction need N = M / m to have an inverse modulo m?', answer: 'The piece for modulus m must be 1 mod m and 0 mod the other moduli. Any multiple of N is 0 mod the others, and multiplying N by its inverse mod m makes it 1 mod m. The inverse exists because N is a product of moduli coprime to m, so gcd(N, m) = 1.' } })
 ]
 
 const pair = (fn, args, want, label, next) => [fn, args, want, label, next]
@@ -362,6 +487,9 @@ export const numberTheory = {
     [euclid]: { heading: 'Find the gcd with Euclid’s algorithm', prose: ['Euclid’s algorithm never factors anything. It replaces (a, b) by (b, a % b), which keeps the same common divisors, until the second number is 0. Then the first number is the gcd.', 'Its cost depends on the shape of the pair, not its size. Consecutive Fibonacci numbers are the slowest case, and even they need only about five steps per decimal digit, which is why the same loop works on numbers with hundreds of digits.'], prompt: 'Run Euclid on 1071 and 462 by hand. How many divisions does it take, and what is the gcd?', answer: '1071 = 2 × 462 + 147, 462 = 3 × 147 + 21, 147 = 7 × 21 + 0. Three divisions, and gcd(1071, 462) = 21.' },
     [bezout]: { heading: 'Write the gcd as a combination of the two numbers', prose: ['Extended Euclid carries two coefficients beside each remainder so that every row says r = a·s + b·t. The row just before the 0 row gives gcd(a, b) = a·s + b·t.', 'The pair is never unique: adding the zero combination from the last row gives another. What is unique is the set of all combinations a·x + b·y, which is exactly the multiples of gcd(a, b).'], prompt: 'Use extended Euclid to find s and t with 30·s + 12·t = 6. Then give a second pair.', answer: 'Rows: (30, 1, 0), (12, 0, 1), then q = 2 gives (6, 1, −2), then q = 2 gives (0, −2, 5). So 30 × 1 + 12 × (−2) = 6. Adding the zero row (−2, 5) gives (−1, 3): 30 × (−1) + 12 × 3 = 6.' },
     [primes]: { heading: 'Find primes and prove they never run out', prose: ['A prime has exactly two positive divisors, 1 and itself, so 1 is not prime. Trial division up to √n decides whether n is prime, because a composite number always has a factor no larger than its square root.', 'Euclid’s proof assumes a complete list of primes, multiplies them and adds 1. The result has a prime factor, and no listed prime divides it, so the list was not complete. The sieve of Eratosthenes finds every prime up to N by crossing out multiples of each prime from p × p, and stops once p × p > N.'], prompt: 'Use the sieve to list the primes up to 30. Which values of p cross anything out, and why does the sieve stop before p = 7?', answer: 'p = 2 crosses 4, 6, …, 30; p = 3 crosses 9, 15, 21 and 27, the multiples of 3 still left; p = 5 crosses 25. 7 × 7 = 49 > 30, so nothing remains to cross. The primes are 2, 3, 5, 7, 11, 13, 17, 19, 23 and 29.', source: ['Hoffstein, Pipher and Silverman, An Introduction to Mathematical Cryptography (2008) · §1.4 Prime numbers, unique factorization, and finite fields', 'https://link.springer.com/book/10.1007/978-0-387-77993-5'] },
-    [factorization]: { heading: 'Factor a number into primes, uniquely', prose: ['Euclid’s lemma, if a prime divides a × b then it divides a or b, follows from Bézout. It fails for composite numbers: 6 ∣ 4 × 9 but divides neither factor.', 'Applying the lemma one prime at a time shows that every whole number above 1 has exactly one factorisation into primes, apart from order. Trial division finds it, and the part left over above 1 after the loop is one last prime.'], prompt: 'Factor 1260 by trial division. Then write 1260 in a second way as a product of two numbers and factor both of them. Compare the primes.', answer: '1260 = 2 × 2 × 3 × 3 × 5 × 7. From 1260 = 28 × 45: 28 = 2 × 2 × 7 and 45 = 3 × 3 × 5, the same six primes, as unique factorisation promises.', source: ['Lehman, Leighton and Meyer, Mathematics for Computer Science (MIT 6.042J) · 9.4 The Fundamental Theorem of Arithmetic', 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/'] }
+    [factorization]: { heading: 'Factor a number into primes, uniquely', prose: ['Euclid’s lemma, if a prime divides a × b then it divides a or b, follows from Bézout. It fails for composite numbers: 6 ∣ 4 × 9 but divides neither factor.', 'Applying the lemma one prime at a time shows that every whole number above 1 has exactly one factorisation into primes, apart from order. Trial division finds it, and the part left over above 1 after the loop is one last prime.'], prompt: 'Factor 1260 by trial division. Then write 1260 in a second way as a product of two numbers and factor both of them. Compare the primes.', answer: '1260 = 2 × 2 × 3 × 3 × 5 × 7. From 1260 = 28 × 45: 28 = 2 × 2 × 7 and 45 = 3 × 3 × 5, the same six primes, as unique factorisation promises.', source: ['Lehman, Leighton and Meyer, Mathematics for Computer Science (MIT 6.042J) · 9.4 The Fundamental Theorem of Arithmetic', 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/'] },
+    [residues]: { heading: 'Calculate modulo m and break a shift cipher', prose: ['The remainders 0 to m − 1, with addition and multiplication followed by reduction, form the number system ℤ/mℤ. Every element has a negative, so subtraction always works. Division is the subject of the next chapter.', 'A shift cipher adds a key k in ℤ/26ℤ to each letter. Its 26 keys fall to a search, and composing two shifts only gives another shift. Letter frequencies also give it away, because each plaintext letter always maps to the same ciphertext letter.'], prompt: 'Decrypt the shift-cipher message KHOOR by trying keys. Which key works, and what single shift undoes encrypting with key 5 and then key 24?', answer: 'Shifting back by 3 gives HELLO, so the key is 3. Keys 5 and 24 add to 29 ≡ 3 (mod 26), so the pair acts as one shift by 3, undone by a shift of 23.', source: ['Hoffstein, Pipher and Silverman, An Introduction to Mathematical Cryptography (2008) · §1.1 Simple substitution ciphers', 'https://link.springer.com/book/10.1007/978-0-387-77993-5'] },
+    [inverse]: { heading: 'Divide modulo m with an inverse', prose: ['a has an inverse mod m, a number s with a·s ≡ 1, exactly when gcd(a, m) = 1. Extended Euclid finds it, and Python’s pow(a, -1, m) raises ValueError when there is none.', 'A number that shares a factor with m is a zero divisor: it multiplies some nonzero number to 0. An affine cipher y = a·x + b only works when a is a unit, which leaves 12 × 26 = 312 keys.'], prompt: 'Solve 5x ≡ 3 (mod 26). Then explain why 4x ≡ 3 (mod 26) has no solution.', answer: '5 × 21 = 105 ≡ 1, so the inverse of 5 is 21 and x ≡ 21 × 3 = 63 ≡ 11. Check: 5 × 11 = 55 = 2 × 26 + 3. For 4x ≡ 3, 4x − 3 would have to be a multiple of 26, but 4x is even and 4x − 3 is odd, so it never is.', source: ['Hoffstein, Pipher and Silverman, An Introduction to Mathematical Cryptography (2008) · §1.3 Modular arithmetic', 'https://link.springer.com/book/10.1007/978-0-387-77993-5'] },
+    [crt]: { heading: 'Rebuild a number from its remainders', prose: ['For pairwise coprime moduli, any choice of remainders belongs to exactly one x from 0 to M − 1, where M is the product of the moduli. Uniqueness comes from unique factorisation, and existence from inverses.', 'Each modulus m contributes the piece N·s, where N = M / m and s is the inverse of N mod m. That piece is 1 mod m and 0 mod the others, so adding r times each piece hits every remainder at once.'], prompt: 'Find x with x ≡ 1 (mod 3), x ≡ 4 (mod 5) and x ≡ 6 (mod 7).', answer: 'The pieces are 70, 21 and 15, as for Sunzi’s puzzle. x = 1 × 70 + 4 × 21 + 6 × 15 = 244, and 244 mod 105 = 34. Check: 34 = 11 × 3 + 1 = 6 × 5 + 4 = 4 × 7 + 6.', source: ['Hoffstein, Pipher and Silverman, An Introduction to Mathematical Cryptography (2008) · §2.8 The Chinese remainder theorem', 'https://link.springer.com/book/10.1007/978-0-387-77993-5'] }
   }
 }
