@@ -22,8 +22,9 @@ test('every registry entry is complete and cites catalog sources', () => {
     assert.match(id, /^(py|c|cpp|math|phys)\.[a-z0-9]+(-[a-z0-9]+)*$/, `${course}: bad id ${id}`)
     assert.ok(entry.belief?.length > 30, `${id}: belief missing or too short`)
     assert.ok(entry.model?.length > 30, `${id}: model missing or too short`)
-    assert.ok(['research', 'reference'].includes(entry.basis), `${id}: basis must be research or reference`)
-    assert.ok(['belief', 'gap'].includes(entry.kind), `${id}: kind must be belief or gap`)
+    // Physics owns its entry shape (tests/physics-diagnostics.test.mjs) and has no basis; buildRegistry defaults kind to belief.
+    if (course !== 'physics') assert.ok(['research', 'reference'].includes(entry.basis), `${id}: basis must be research or reference`)
+    if (course !== 'physics' || entry.kind) assert.ok(['belief', 'gap'].includes(entry.kind), `${id}: kind must be belief or gap`)
     assert.ok(entry.sources?.length, `${id}: no sources`)
     for (const source of entry.sources) assert.ok(catalogIds.has(source), `${id}: source ${source} is not in library/catalog.mjs`)
     assert.ok(blockIds.has(entry.confront), `${id}: confront block ${entry.confront} does not exist`)
