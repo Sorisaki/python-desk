@@ -9,7 +9,7 @@
 // with the rest of the course prefix, and Export includes it.
 import { diagnose, routeFor } from './diagnose.mjs'
 import { buildIndex, buildRegistry, diagnosticItems, probeSets } from './misconceptions.mjs'
-import { evidenceFor } from './evidence.mjs'
+import { evidenceFor, readDiagnostics } from './evidence.mjs'
 import { evaluateItem } from './learn-model.mjs'
 import { contentKey, lessonLink } from './course.mjs'
 import { inline } from './lesson-notes.mjs'
@@ -30,7 +30,7 @@ export function createDiagnosisUI({
   let feedback = null
 
   const dismissals = () => JSON.parse(storage.getItem(prefix + FEEDBACK_KEY) ?? 'null') ?? []
-  const evidence = () => evidenceFor({ course: courseId, track, events: history(), checkpoints: learnStore.checkpoints(), quizResults: learnStore.results() })
+  const evidence = () => evidenceFor({ course: courseId, track, events: history(), checkpoints: learnStore.checkpoints(), quizResults: learnStore.results(), diagnostics: readDiagnostics(storage, courseId) })
   const answered = probe => learnStore.checkpoints().some(event => event.item === contentKey(probe) && event.action === 'response')
   const nextProbe = id => probes.find(probe => Object.values(probe.misconceptions).includes(id) && !answered(probe))
 
@@ -82,9 +82,11 @@ export function createDiagnosisUI({
     return note
   }
 
-  function namedCard(row) {
+  // `here` is the lesson block the card is shown in; a Revisit link to that same block would go nowhere.
+  function namedCard(row, here) {
     const entry = registry[row.misconception]
-    const target = place(routeFor(row, evidence()))
+    const route = routeFor(row, evidence())
+    const target = route === here ? null : place(route)
     const probe = nextProbe(row.misconception)
     const gap = row.kind === 'gap'
     return `<article class="diagnosis-card" aria-labelledby="diagnosis-${escape(row.misconception)}">
@@ -121,6 +123,23 @@ export function createDiagnosisUI({
     </section>`
   }
 
+  // The same named card inside the lesson block it concerns: the block that confronts the belief, or one
+  // where an answer fitting it was given. Only named beliefs show here; a suspicion stays on Today.
+  function lessonPanel(blockId) {
+    if (!enabled || !blockId) return ''
+    const proof = evidence()
+    const named = rows().filter(row => row.status === 'named' &&
+      (routeFor(row, proof) === blockId || row.confront === blockId || row.hits.some(hit => (hit.objective ?? items.get(hit.item)?.objective) === blockId)))
+    const note = feedbackNote()
+    if (!named.length && !note) return ''
+    return `<section class="diagnosis-panel diagnosis-in-lesson" aria-labelledby="diagnosis-lesson-title">
+      <h3 id="diagnosis-lesson-title">A pattern in your answers, about this lesson</h3>
+      ${note}
+      <p class="small muted">Several first answers on different questions point the same way. It is a likely explanation, not a verdict.</p>
+      ${named.map(row => namedCard(row, blockId)).join('')}
+    </section>`
+  }
+
   async function answer(form) {
     const item = items.get(form.dataset.probe)
     const value = new FormData(form).get('answer')
@@ -153,5 +172,5 @@ export function createDiagnosisUI({
     if (control) dismiss(control.dataset.id)
   })
 
-  return { panel, rows, enabled, exportData: () => dismissals() }
+  return { panel, lessonPanel, rows, enabled, exportData: () => dismissals() }
 }

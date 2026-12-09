@@ -123,7 +123,9 @@ const learn = createLearn({
   main, runner, prefix: PREFIX, locked, epoch: () => read(EPOCH, ''), practiceBusy: () => Boolean(running),
   rerender, escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics,
   draftForBlock: objective => resumePractice(history(), Date.now(), settings(), objective),
-  currentMathChapter: () => mathStrand?.skill
+  currentMathChapter: () => mathStrand?.skill,
+  // diagnosisUI is created below; this runs only when a lesson renders.
+  diagnosisPanel: blockId => diagnosisUI?.lessonPanel(blockId) ?? ''
 })
 const examUI = createExamUI({
   main, heading, escape, status, runner, track: tracks[subject], course: subject, language, codeLanguage,
