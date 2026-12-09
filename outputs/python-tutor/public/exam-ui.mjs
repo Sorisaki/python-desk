@@ -195,6 +195,11 @@ export function createExamUI({
     try {
       for (const [index, task] of paper.tasks.entries()) {
         if (gradedIn(paper).has(taskKey(task))) continue
+        const closed = () => {
+          if (message) message.textContent = `Item ${index + 1} can no longer be graded because its prerequisite evidence changed. The paper stays unfinished and does not count.`
+          if (button) button.disabled = false
+        }
+        if (!eligible(task)) return closed()
         if (message) message.textContent = `Checking item ${index + 1} of ${paper.length}…`
         const feedback = await gradeTask(task, saved[taskKey(task)])
         if (feedback.infrastructure) {
@@ -203,11 +208,15 @@ export function createExamUI({
           return
         }
         let reset = false
+        let ineligible = false
         await locked(() => {
           if (epoch() !== started) { reset = true; return }
+          // Same gate as Practice: a Maths application whose readiness lapsed mid-paper is not recorded.
+          if (!eligible(task)) { ineligible = true; return }
           writeLog(recordGrade(history(), task, paper.session, 'exam/' + paper.id + '/' + taskKey(task), feedback, new Date(now())))
         })
         if (reset) return status('Progress was reset while grading. The exam was not recorded.')
+        if (ineligible) return closed()
       }
       storage?.removeItem(answersKey(paper.key))
       storage?.removeItem(paperKey(paper.key))
