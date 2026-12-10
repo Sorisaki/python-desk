@@ -3,6 +3,7 @@ import test from 'node:test'
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
 import { physicsBook } from '../public/physics-course.mjs'
+import { describePlot } from '../public/physics-sim-ui.mjs'
 import { cleanSimParams, physicsSims, physicsSimsByPart, planSimRuns, plotSeries, readSimOutput, simProgram, simQuantities } from '../public/physics-sims.mjs'
 
 // Every model is run in the same restricted Python as the practice runner: only math, no classes, a short builtin list.
@@ -404,4 +405,33 @@ test('drag: the summary states the Euler step bound only for Euler, as a bound n
   // The case Codex found: a fast quadratic launch at a low terminal speed blows up under RK4 inside the Euler bound.
   const fast = simulate(sim, { model: 'quadratic', vt: 5, v0: 60, method: 'rk4' }, { dt: 0.2 })
   assert.ok(events(fast, 'diverged').length > 0 || maxAbs(fast.series.v_error) > 1e3, 'the bound is not a guarantee')
+})
+
+// ---- Round 5: thinning keeps both sides of a jump, and charts do not hide large values -------------------------------
+test('collision: thinning the output keeps both contact samples, so the velocity chart shows the instant jump', () => {
+  const sim = byId['sim-collision']
+  const values = { m1: 0.2, m2: 4.9, v1: 5.5, v2: -5.5, e: 0.55, offset: 0.85 }
+  const full = simulate(sim, values)
+  const hit = one(full, 'contact').t
+  const pair = full.t.map((t, i) => [t, i]).filter(([t, i]) => i > 0 && full.t[i] - full.t[i - 1] === 0 && Math.abs(t - hit) < 1e-9)
+  assert.ok(pair.length >= 1, 'the model places two samples at contact')
+  for (const points of [120, 60, 30]) {
+    const batch = planSimRuns(sim).find(item => item.plots.includes('velocity'))
+    const result = JSON.parse(runTask(simProgram(sim, values, { emit: batch.emit, points }), 'null'))
+    const data = readSimOutput(result.output)
+    const close = data.t.findIndex((t, i) => i > 0 && t - data.t[i - 1] === 0 && Math.abs(t - hit) < 1e-3)
+    assert.ok(close > 0, `both contact samples survive thinning to ${points}`)
+    const vx = data.series[sim.plots.find(plot => plot.id === 'velocity').curves[0].series]
+    assert.ok(Math.abs(vx[close] - vx[close - 1]) > 1e-3, 'the two samples straddle the velocity jump')
+  }
+})
+
+test('drag: a chart of a diverging run reports the true size of the values instead of clipping them', () => {
+  const sim = byId['sim-drag']
+  const data = simulate(sim, { model: 'quadratic', vt: 5, v0: 60, method: 'rk4' }, { dt: 0.5 })
+  const peak = Math.max(...data.series.v.filter(Number.isFinite).map(Math.abs))
+  assert.ok(peak > 1e9, 'the run really grows past a billion')
+  const text = describePlot(sim.plots[0], data)
+  assert.ok(/\d{11,}|e\+?1\d/.test(text), 'the description quotes the huge value, not a clipped 10^9: ' + text)
+  assert.ok(!/1000000000[^0-9]/.test(text), 'no clipped value')
 })

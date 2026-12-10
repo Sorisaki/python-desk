@@ -31,7 +31,7 @@ function curvePoints(plot, curve, data) {
     const x = xs[i]
     let y = raw
     if (plot.log && finite(y)) y = Math.log10(Math.max(Math.abs(y), 1e-16))
-    if (finite(x) && finite(y)) run.push([x, Math.max(-1e9, Math.min(1e9, y))])
+    if (finite(x) && finite(y)) run.push([x, y])
     else if (run.length) { out.push(run); run = [] }
   })
   if (run.length) out.push(run)

@@ -687,6 +687,11 @@ def _js(v):
 def _build(count):
     n = len(_RES['t'])
     rows = sorted(set(int(round(i * (n - 1) / (count - 1))) for i in range(count))) if n > count else list(range(n))
+    if n > count and n > 1:
+        # Keep both sides of a jump: two samples far closer in time than the usual spacing mark an instant change.
+        mean_gap = (_RES['t'][-1] - _RES['t'][0]) / (n - 1)
+        close = [i for i in range(1, n) if _RES['t'][i] - _RES['t'][i - 1] < 0.05 * mean_gap]
+        rows = sorted(set(rows) | set(close) | set(i - 1 for i in close))
     body = {'t': [_RES['t'][i] for i in rows], 'series': {k: [_RES['series'][k][i] for i in rows] for k in _EMIT if k in _RES['series']}, 'events': _RES['events']}
     return _js(body)
 
