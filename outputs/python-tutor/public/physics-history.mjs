@@ -174,7 +174,57 @@ export const physicsHistory = {
     ],
     bench: 'Slide e from 0 to 1 in the eigenbasis. The momentum coordinate never moves; only the relative-motion coordinate is flipped and scaled.',
     primary: ['Wren · Lex naturae de collisione corporum (1668), Royal Society Classified Papers CLP/3i/43 · Science in the Making', 'https://makingscience.royalsociety.org/items/clp_3i_43/paper-lex-naturae-de-collisione-corporum-the-law-of-nature-concerning-the-collision-of-bodies-by-christopher-wren'],
-    secondary: [['Capecchi · “Newton’s Laws of Motion”, Encyclopedia 3(2), 705–720 (2023)', 'https://www.mdpi.com/2673-8392/3/2/51/htm']]
+    secondary: [['Capecchi · “Newton’s Laws of Motion”, Encyclopedia 3(2), 705–720 (2023)', 'https://www.mdpi.com/2673-8392/3/2/51/htm']]  },
+  'physics-repeat-motion': {
+    year: 1638, when: '1602 and 1638', who: 'Galileo Galilei',
+    title: 'Can a swinging weight keep time?',
+    puzzle: 'A pendulum’s swings die away. If each smaller swing took less time, a pendulum would be useless as a clock. Do they?',
+    story: [
+      'In Two New Sciences Galileo has Salviati claim that each vibration, “whether of ninety, fifty, twenty, ten, or four degrees occupies the same time”. Sagredo then shows how to find a cord’s length by counting its vibrations against a cord of known length.',
+      'Galileo also gives the scaling: the times of swing go as the square roots of the lengths, so “the lengths are to each other as the squares of the times”.',
+      'Modern reconstructions treat the equal-time claim as an approximation that holds only for small swings, which is why a pendulum clock’s amplitude has to be kept small.'
+    ],
+    bench: 'Shrink the amplitude slider and the period stays put: the phasor turns at the same rate whatever its length. That is exactly true for the ideal model on the stage, and only approximately true for a real pendulum.',
+    contested: 'Vincenzo Viviani’s 1654 life of Galileo says the law came from watching a lamp swing in Pisa Cathedral in 1583. The Museo Galileo presents the story with the warning that such episodes may be “merely part of the legend”. Palmieri’s study of the pendulum experiments begins from the modern fact that “simple pendulums are not isochronous”.',
+    primary: ['Galileo · Two New Sciences (1638), the pendulum passages (Crew and de Salvio translation), in Fowler’s University of Virginia edition', 'https://galileoandeinstein.phys.virginia.edu/tns_draft/tns_061to108.html'],
+    secondary: [
+      ['Palmieri · “A phenomenology of Galileo’s experiments with pendulums”, British Journal for the History of Science 42(4), 479–513 (2009)', 'https://www.cambridge.org/core/journals/british-journal-for-the-history-of-science/article/phenomenology-of-galileos-experiments-with-pendulums/494C00BA710DB3244C683CDE216457B9'],
+      ['Museo Galileo · Galileo’s first researches on time, the pendulum and the Pisa lamp', 'https://brunelleschi.imss.fi.it/pencil/eng/html/Time/02%20PrimeRicerche.htm']
+    ]
+  },
+  'physics-spring-motion': {
+    year: 1678, when: '1676 and 1678', who: 'Robert Hooke',
+    title: 'A law hidden in an anagram',
+    puzzle: 'Springs drive watches. Why should a balance spring keep steady time when its swings grow small as the watch runs down?',
+    story: [
+      'In 1676 Hooke printed a scrambled string of letters at the end of a book on helioscopes, to claim priority without revealing anything. In Lectures de potentia restitutiva (1678) he unscrambled it: “Vt tensio sic vis; That is, The Power of any Spring is in the same proportion with the Tension thereof”.',
+      'He drew the consequence for timekeeping: the vibrations “shall be of equal duration whether they be greater or less”.',
+      'That is the linearity argument in words. Force proportional to stretch makes the motion scale with the release, so the clock does not care how far the spring is wound.'
+    ],
+    bench: 'Switch the release from 4 cm to 8 cm: the trace doubles and the period does not move. Then add damping and watch the eigenvalues leave the imaginary axis: Hooke’s rule survives friction, but the steady period becomes a decaying one.',
+    primary: ['Hooke · Lectures de potentia restitutiva, or Of spring (London, 1678), transcription in the Early English Books Online Text Creation Partnership, Oxford Text Archive A44322', 'https://ota.bodleian.ox.ac.uk/repository/xmlui/handle/20.500.12024/A44322?show=full'],
+    secondary: [
+      ['MacTutor · Robert Hooke quotations: the 1676 anagram and its 1678 solution', 'https://mathshistory.st-andrews.ac.uk/Biographies/Hooke/quotations/'],
+      ['Hooke · Lectures de potentia restitutiva (1678), page images, Internet Archive', 'https://archive.org/details/bim_early-english-books-1641-1700_lectures-de-potentia-res_hooke-robert_1678']
+    ]
+  },
+  'physics-wave-travel': {
+    year: 1759, when: '1747 to 1759', who: 'Jean d’Alembert, Leonhard Euler, Daniel Bernoulli, Joseph-Louis Lagrange',
+    title: 'A string made of beads',
+    puzzle: 'A plucked string can take almost any shape. Can every one of those shapes be built from simple sine waves?',
+    story: [
+      'In 1747 d’Alembert wrote the vibrating string as a partial differential equation and found its general solution as two shapes travelling in opposite directions. Euler extended it to kinked starting shapes, and in 1753 Daniel Bernoulli argued that every motion is a sum of a fundamental sine and its harmonics.',
+      'The argument that followed was, in one modern account, “somewhat bitter”. Nobody yet knew how to find the coefficients of Bernoulli’s sum, or whether an arbitrary shape had one.',
+      'The young Lagrange, in his 1759 memoir on the propagation of sound, took a different route: a string of n masses joined by weightless threads. He solved the n equations, then let n grow without bound. In modern words he diagonalised the matrix of the bead system and proved the solutions converge to the string’s.'
+    ],
+    bench: 'Go from 2 beads to 40. The eigenvectors stay sampled sines, the frequencies bend away from the ideal straight line only at short wavelengths, and a projected pulse travels at the wave speed: Lagrange’s limit, in miniature.',
+    contested: 'Who was right is still weighed. One recent analysis concludes that “D’Alembert was both right and wrong”: he doubted kinked starting shapes, Euler accepted them, and Bernoulli could not yet compute the coefficients of his sums.',
+    primary: ['Lagrange · “Recherches sur la nature et la propagation du son”, Miscellanea Taurinensia I (1759), reprinted in Œuvres de Lagrange, ed. Serret, vol. 1 (Paris, 1867), BnF catalogue record', 'https://catalogue.bnf.fr/ark:/12148/cb41682102r'],
+    secondary: [
+      ['MacTutor · Joseph-Louis Lagrange biography (the n-mass model of the string)', 'https://mathshistory.st-andrews.ac.uk/Biographies/Lagrange/'],
+      ['Villarini · “Lagrange’s discrete model of the wave equation in dimension greater than one”, arXiv:2307.06347', 'https://arxiv.org/abs/2307.06347'],
+      ['Ciblak · “Resolution of the 300-year-old vibrating string controversy”, arXiv:1803.05287', 'https://arxiv.org/abs/1803.05287']
+    ]
   }
 }
 

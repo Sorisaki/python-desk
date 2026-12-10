@@ -309,3 +309,6 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .physics-stage svg .art-cart-a { fill: light-dark(#3f6f8f, #5d8db0); stroke: light-dark(#244a63, #1c2f40); stroke-width: 1.2; }
 .physics-stage svg .art-cart-b { fill: light-dark(#b9834f, #8a6440); stroke: light-dark(#6d4c30, #3b2a1a); stroke-width: 1.2; }
 .stage-panel .st-bar-outline { fill: color-mix(in oklab, var(--q) 10%, transparent); stroke: var(--q); stroke-width: 1; stroke-opacity: .7; }
+/* Oscillations chapter: the spring coil and the phase-angle arc. */
+.stage-panel .st-spring { stroke: var(--ink); stroke-width: 2; fill: none; stroke-linejoin: round; opacity: .8; }
+.stage-panel .st-arc { stroke: var(--control); stroke-width: 1.4; fill: none; }

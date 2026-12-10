@@ -35,3 +35,13 @@
 - Crate stage: tilted axes show F′ = Rᵀ(φ)F with the numeric rotation matrix and RᵀR = I ⇒ |F| unchanged; the level-axes view shows da/dθ = (T/m)(μ cos θ − sin θ) with a tangent on the angle sweep, level at tan θ = μ. The phone layout breaks the matrix row in two.
 - Curve stage: r(t) = R(ωt)r₀, ṙ = ωJr, a = ω²J²r = −ω²r with J the quarter-turn matrix (hidden once the grip runs out).
 - Engine: `mml.dot` (ẋ, ẍ) and `mml.sp`. Matrix brackets are drawn by CSS (`.stage-mat`) because without a bundled math font a stretchy `<mo>[` stays one line tall; vectors get `.stage-vec` (bold upright) because Chromium ignores `mathvariant="bold"`. `mml.t` keeps outer spaces as no-break spaces, since MathML trims them.
+
+## 2026-12-10 addendum: Oscillations and travelling waves chapter
+
+- `public/physics-stages-oscillations.mjs` (allowlisted in `start.mjs`, spread into `physicsStages`):
+  - `physics-repeat-motion`: a phasor z = A e^(i(ωt+φ)) whose shadow is the lesson's cart (+4, 0, −4, 0, +4 cm); velocity phasor iωz; trace over two periods; (x, v/ω) phase plane showing that a cycle returns the whole state. The prediction (2 s and 3 s) freezes the picture at 1 s.
+  - `physics-spring-motion`: the lesson's 0.50 kg on 50 N/m (T ≈ 0.63 s). Exact solution X(t) = e^(At)X₀ per regime (free, under, critical at b = 10 kg/s, over). Phase plane with the field AX and, when real, the eigenvector lines; an eigenvalue plane with equal axes showing the root locus (circle of radius ω₀, then the real axis).
+  - `physics-wave-travel`: N beads (2, 3, 8, 40) on a 12 m string, wave speed 4 m/s. Modes are K's orthonormal eigenvectors (sampled sines), ω_k = 2ω₀ sin(kπ/2(N+1)); the motion is the exact modal sum, with coordinates by projection. Starts: pull one bead (beats), a single mode, or a right-moving pulse that reaches the marked bead at 9 m at 1.5 s.
+- History strips: Galileo's pendulum (Viviani's lamp flagged as contested), Hooke's anagram and "Vt tensio sic vis", and Lagrange's beaded string within the vibrating-string controversy (contested).
+- Equation rows use `line(phone, …, BR, …)` so long rows break on phones.
+- Tests: `tests/physics-stage-oscillations.test.mjs` (4: the lesson numbers, the exact solution against RK4 in every regime, K φ = λ φ with orthonormality, and pulse arrival) plus a browser case.
