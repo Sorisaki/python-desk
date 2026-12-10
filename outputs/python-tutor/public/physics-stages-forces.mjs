@@ -331,8 +331,8 @@ const pull = {
 
     const n = v => mml.n(v, 'force'), hideN = hide ? mml.n('?', 'force') : n(fmt(model.N, 1))
     const rows2 = tilt ? [
-      mml.row(mml.o('Σ'), mml.sub(mml.v('F', 'force'), mml.v('x′')), mml.o('='), ...rows.flatMap(([, [a]], i) => [...(i ? [mml.o(a < 0 ? '−' : '+')] : []), hide && i > 0 && i !== 2 ? mml.n('?') : n(fmt(Math.abs(a), 1))]), mml.o('='), mml.n(signed(netVec[0], 1), 'acceleration'), mml.u('N')),
-      mml.row(mml.o('Σ'), mml.sub(mml.v('F', 'force'), mml.v('y′')), mml.o('='), ...rows.flatMap(([, [, b]], i) => [...(i ? [mml.o(b < 0 ? '−' : '+')] : []), hide && i > 0 && i !== 2 ? mml.n('?') : n(fmt(Math.abs(b), 1))]), mml.o('='), mml.n(signed(netVec[1], 1), 'acceleration'), mml.u('N')),
+      mml.row(mml.o('Σ'), mml.sub(mml.v('F', 'force'), mml.v('x′')), mml.o('='), ...rows.flatMap(([, [a]], i) => [...(i ? [mml.o(a < 0 ? '−' : '+')] : a < 0 ? [mml.o('−')] : []), hide && i > 0 && i !== 2 ? mml.n('?') : n(fmt(Math.abs(a), 1))]), mml.o('='), mml.n(signed(netVec[0], 1), 'acceleration'), mml.u('N')),
+      mml.row(mml.o('Σ'), mml.sub(mml.v('F', 'force'), mml.v('y′')), mml.o('='), ...rows.flatMap(([, [, b]], i) => [...(i ? [mml.o(b < 0 ? '−' : '+')] : b < 0 ? [mml.o('−')] : []), hide && i > 0 && i !== 2 ? mml.n('?') : n(fmt(Math.abs(b), 1))]), mml.o('='), mml.n(signed(netVec[1], 1), 'acceleration'), mml.u('N')),
       ...rotRows(phone, [mml.col([mml.sub(mml.v('F', 'force'), mml.v('x′')), mml.sub(mml.v('F', 'force'), mml.v('y′'))]), mml.o('='), mml.sup(mml.v('R'), mml.up('T')), mml.paren(mml.v('φ')), mml.vec('F', 'force')], [mml.o('='),
         mml.matrix([[fmt(Math.cos(tilt * deg), 3), fmt(Math.sin(tilt * deg), 3)], [fmt(-Math.sin(tilt * deg), 3), fmt(Math.cos(tilt * deg), 3)]].map(row => row.map(x => mml.n(x)))),
         mml.col([signed(model.tx - model.f, 1), signed(model.ty + model.N - 40, 1)], 'acceleration'), mml.o('='), mml.col([signed(netVec[0], 1), signed(netVec[1], 1)], 'acceleration')]),

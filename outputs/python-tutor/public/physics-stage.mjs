@@ -288,8 +288,8 @@ export function bindStage(element, def, { run } = {}) {
   }
 
   function play() {
-    const clock = def.clock(state)
-    if (state[clock.key] >= clock.max - 1e-9) state[clock.key] = clock.min
+    const start = def.clock(state)
+    if (state[start.key] >= start.max - 1e-9) state[start.key] = start.min
     const button = $('[data-stage-play]')
     button.textContent = '❚❚'; button.setAttribute('aria-label', 'Pause')
     const jump = reducedMotion()
@@ -299,6 +299,8 @@ export function bindStage(element, def, { run } = {}) {
       const elapsed = last === undefined ? 0 : (now - last) / 1000
       if (jump && last !== undefined && elapsed < 0.6) { frame = requestAnimationFrame(tick); return }
       last = now
+      // Read the clock on every tick: a range control may change its length while playing.
+      const clock = def.clock(state)
       // Reduced motion moves in visible jumps of a tenth of the run instead of animating smoothly.
       const advance = jump ? (clock.max - clock.min) / 10 : elapsed * (clock.speed ?? 1)
       const next = Math.min(clock.max, state[clock.key] + advance)

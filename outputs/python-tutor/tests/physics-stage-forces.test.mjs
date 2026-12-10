@@ -145,3 +145,9 @@ test('calculus and linear algebra on the Forces stages: tilted axes are an ortho
   assert.match(eq, /<mn>0\.20<\/mn>|<mn>0\.2<\/mn>/, 'ω = v/r = 0.2 rad/s')
   assert.doesNotMatch(curve.view({ ...initialState(curve), ...curve.steps[4].set }, { w: 560 }).equation, /J/, 'no circular-motion rows once the car runs wide')
 })
+
+test('tilted axes past the rope keep the sign of the rope’s first component', () => {
+  const pull = physicsStages['physics-components']
+  const eq = pull.view({ ...initialState(pull), ...pull.steps[4].set, tilt: 60 }, { w: 560 }).equation
+  assert.match(eq, /<mi>y′<\/mi><\/mrow><\/msub><mo>=<\/mo><mo>−<\/mo><mn class="q-force">7\.9<\/mn>/)
+})

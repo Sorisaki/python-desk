@@ -238,6 +238,12 @@ test('Oscillations: damping moves the eigenvalues, a single mode keeps its shape
   await expect(string.locator('[data-stage-summary]')).toContainText('Mode 1 carries 100% of the energy')
   await string.locator('[data-stage-step="5"]').click()
   await expect(string.locator('[data-stage-summary]')).toContainText('40 beads, a pulse launched right')
+  // Shortening the period while playing shortens the run, and playback still ends.
+  await page.goto('/physics#learn/physics-wave-motion@1/physics-repeat-motion')
+  const cycle = page.locator('[data-physics-stage="physics-repeat-motion"]')
+  await cycle.getByRole('button', { name: 'Play' }).click()
+  await cycle.getByRole('slider', { name: /Period T/ }).fill('1')
+  await expect(cycle.getByRole('button', { name: 'Play' })).toBeVisible({ timeout: 6000 })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/physics#learn/physics-wave-motion@1/physics-repeat-motion')
   await expect(page.locator('[data-physics-stage="physics-repeat-motion"]')).toBeVisible()
