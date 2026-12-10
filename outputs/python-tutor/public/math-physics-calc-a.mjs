@@ -236,7 +236,7 @@ export const calcABlocks = [
       { id: 'rod-setup', label: 'Set up the mass and centre of a rod with density 3x² kg/m', code: rodCode, observed: '8.0 1.5\n8.0 1.5',
         explanation: 'Each slice has mass dm = λ(x) dx. The total mass is ∫λ dx = cL³/3 = 8 kg. The centre is ∫x λ dx divided by the mass, and the antiderivative gives 3L/4 = 1.5 m, beyond the middle because the far end is heavier.' },
       { id: 'inverse-square', label: 'Apply the midpoint sum to 1/x² across x = 0', code: blowCode, observed: '10 47.4\n100 491.5\n1000 4932.8\nantiderivative -1/x gives -2.0',
-        explanation: 'The sums grow roughly tenfold with every tenfold increase in n, so they do not settle. The antiderivative formula still returns −2, which is meaningless because 1/x² is not bounded near 0. The theorem needs a continuous integrand on the whole interval.' }
+        explanation: 'The sums grow roughly tenfold with every tenfold increase in n, so they do not settle. The antiderivative formula still returns −2, which is meaningless because 1/x² is not bounded near 0. The theorem needs a continuous integrand on the whole interval. Across a singularity you must take one-sided limits, and for 1/x² they diverge.' }
     ] },
     reflection: { question: 'Why does a physicist set up the sum before looking for an antiderivative?', answer: 'The setup states what the physics claims: that a thin slice contributes its own piece and that the pieces add. Whether an antiderivative exists in closed form is a separate question about the function. With the sum written down, the midpoint rule still gives a number when no formula exists, and it checks any formula you do find.' } }),
   mathBlock(taylor, 'Linearise and expand with Taylor series', [

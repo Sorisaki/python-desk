@@ -8,7 +8,7 @@ import { tracks } from '../public/tracks.mjs'
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
 import { areaPrerequisites, physicsMathNeeds } from '../public/roadmap-prerequisites.mjs'
-import { dragModel, gradientModel, impulseSum, kineticModel, pathWork, shmCoefficients, taylorModel } from '../public/math-figures-physics-calculus.mjs'
+import { arrowScale, tangentReach, dragModel, gradientModel, impulseSum, kineticModel, pathWork, shmCoefficients, taylorModel } from '../public/math-figures-physics-calculus.mjs'
 import { powerRatePractice, rodCentrePractice, sinTermsPractice, shmInitialPractice, dragSpeedPractice,
   trapForcePractice, quarterTurnPractice } from '../public/math-book-physics-calc.mjs'
 import { maxAnglePractice } from '../public/math-book-physics.mjs'
@@ -89,6 +89,41 @@ test('figure models agree with independent calculations', () => {
     close(pathWork(0, bend).work, 1, 1e-4)
     close(pathWork(1, bend).work, -bend / 3, 1e-4)
   }
+})
+
+test('the oscillator plot range grows with the amplitude so no displacement is clipped', () => {
+  const draw = state => mathFigures.mpOscillator.draw(state).plot
+  // Largest selectable motion: x0 = 0.5, v0 = 1.5, w = 1 gives amplitude 1.58 m, so the axis must reach 1.75 m.
+  close(shmCoefficients(0.5, 1.5, 1).A, Math.hypot(0.5, 1.5))
+  assert.ok(draw({ x0: 0.5, v0: 1.5, w: 1 }).includes('1.75'))
+  assert.ok(draw({ x0: 0, v0: 1.5, w: 1 }).includes('1.5'))
+  assert.ok(draw({ x0: 0.2, v0: 0.6, w: 3 }).includes('0.5'))
+})
+
+test('the oscillator tangent keeps the slope v0 and stays inside the plot', () => {
+  // x0 = 0.5, v0 = 1.5, w = 6 gives amplitude 0.52, so the axis stops at 0.75 m and the segment must be shortened, not flattened.
+  const lim = 0.75, reach = tangentReach(0.5, 1.5, lim)
+  assert.ok(reach < 0.35)
+  close((0.5 + 1.5 * reach - 0.5) / reach, 1.5)
+  assert.ok(0.5 + 1.5 * reach <= lim + 1e-12)
+  close(tangentReach(0.2, 0.6, 0.5), 0.35)
+  close(tangentReach(-0.5, -1.5, 0.75), 0.25 / 1.5)
+  assert.equal(tangentReach(0.1, 0, 0.5), 0.35)
+})
+
+test('gradient and force arrows share one scale and stay inside the plot over the whole control range', () => {
+  for (let x = -2; x <= 2; x += 0.25) for (let y = -2; y <= 2; y += 0.25) {
+    const { g } = gradientModel(x, y), scale = arrowScale(x, y, g)
+    assert.ok(scale > 0 && scale <= 0.22)
+    for (const sign of [1, -1]) {
+      assert.ok(Math.abs(x + sign * scale * g[0]) <= 3.3 + 1e-9, 'x tip at ' + x + ', ' + y)
+      assert.ok(Math.abs(y + sign * scale * g[1]) <= 3.3 + 1e-9, 'y tip at ' + x + ', ' + y)
+    }
+  }
+  // At (2, 2) the gradient is (10, 6): the old fixed scale 0.22 put the tip at x = 4.2, outside a plot that ends at 3.
+  assert.deepEqual(gradientModel(2, 2).g, [10, 6])
+  close(arrowScale(2, 2, [10, 6]), 0.13)
+  assert.equal(arrowScale(0, 0, [0, 0]), 0.22)
 })
 
 test('lesson tables and checkpoints agree with independent arithmetic', () => {

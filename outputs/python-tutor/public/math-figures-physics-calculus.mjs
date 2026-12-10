@@ -95,11 +95,18 @@ export function shmCoefficients(x0, v0, w) {
   const a = x0, b = v0 / w, A = Math.hypot(a, b)
   return { a, b, A, phase: A === 0 ? 0 : Math.atan2(b, a), position: t => a * Math.cos(w * t) + b * Math.sin(w * t) }
 }
+// Time extent of the dashed segment with slope v0 at t = 0: 0.35 s, shortened so the segment stays inside the plot and keeps its slope.
+export function tangentReach(x0, v0, lim) {
+  if (v0 === 0) return 0.35
+  const room = v0 > 0 ? lim - x0 : lim + x0
+  return Math.min(0.35, room / Math.abs(v0))
+}
 function oscillatorFigure(s) {
-  const r = shmCoefficients(s.x0, s.v0, s.w), b = box(320, 200, [0, 3], [-1, 1])
+  const r = shmCoefficients(s.x0, s.v0, s.w), lim = Math.max(0.5, Math.ceil(r.A * 4) / 4), b = box(320, 200, [0, 3], [-lim, lim])
+  const reach = tangentReach(s.x0, s.v0, lim)
   const env = line(b.tx(0), b.ty(r.A), b.tx(3), b.ty(r.A), 'study-grid') + line(b.tx(0), b.ty(-r.A), b.tx(3), b.ty(-r.A), 'study-grid')
-  const body = frame(b, [0, 1, 2, 3], [-1, -0.5, 0, 0.5, 1], 't (s)', 'x (m)') + env + curve(b, r.position, 0, 3, 'study-curve', 160) +
-    dot(b.tx(0), b.ty(b.clampY(s.x0)), 'study-new') + line(b.tx(0), b.ty(s.x0), b.tx(0.35), b.ty(b.clampY(s.x0 + s.v0 * 0.35)), 'study-tangent')
+  const body = frame(b, [0, 1, 2, 3], [-lim, -lim / 2, 0, lim / 2, lim], 't (s)', 'x (m)') + env + curve(b, r.position, 0, 3, 'study-curve', 160) +
+    dot(b.tx(0), b.ty(b.clampY(s.x0)), 'study-new') + line(b.tx(0), b.ty(s.x0), b.tx(reach), b.ty(s.x0 + s.v0 * reach), 'study-tangent')
   return { plot: svg(320, 200, 'x(t) = ' + number(round(r.a)) + ' cos(' + number(s.w) + 't) + ' + number(round(r.b)) + ' sin(' + number(s.w) + 't), amplitude ' + number(round(r.A)) + ' m', body),
     result: 'With x₀ = ' + number(s.x0) + ' m, v₀ = ' + number(s.v0) + ' m/s and ω = ' + number(s.w) + ' rad/s: a = x₀ = ' + number(round(r.a)) + ' m and b = v₀/ω = ' + number(round(r.b)) + ' m. The amplitude is √(a² + b²) = ' + number(round(r.A)) +
       ' m and the phase is ' + number(round(r.phase)) + ' rad, so x = ' + number(round(r.A)) + ' cos(' + number(s.w) + 't − ' + number(round(r.phase)) + ').',
@@ -135,21 +142,27 @@ export function gradientModel(x, y) {
   const angle = toOrigin === 0 || size === 0 ? null : Math.acos(Math.max(-1, Math.min(1, (force[0] * -x + force[1] * -y) / (size * toOrigin)))) * 180 / Math.PI
   return { g, size, force, angle, U: potential(x, y) }
 }
+// One scale for both arrows (the gradient and the force are equal and opposite), reduced where needed so both tips stay inside the plot.
+export function arrowScale(x, y, g, edge = 3.3, base = 0.22) {
+  let scale = base
+  for (const [p, component] of [[x, g[0]], [y, g[1]]]) if (component !== 0) scale = Math.min(scale, (edge - Math.abs(p)) / Math.abs(component))
+  return scale
+}
 function gradientFigure(s) {
-  const r = gradientModel(s.x, s.y), b = box(280, 280, [-3, 3], [-3, 3], { l: 14, r: 14, t: 14, b: 14 })
-  let body = line(b.tx(-3), b.ty(0), b.tx(3), b.ty(0), 'study-grid') + line(b.tx(0), b.ty(-3), b.tx(0), b.ty(3), 'study-grid')
+  const r = gradientModel(s.x, s.y), b = box(280, 280, [-3.5, 3.5], [-3.5, 3.5], { l: 14, r: 14, t: 14, b: 14 })
+  let body = line(b.tx(-3.5), b.ty(0), b.tx(3.5), b.ty(0), 'study-grid') + line(b.tx(0), b.ty(-3.5), b.tx(0), b.ty(3.5), 'study-grid')
   for (const c of [1, 3, 6, 10, 15]) {
     const pts = Array.from({ length: 121 }, (_, i) => { const a = 2 * Math.PI * i / 120, q = potential(Math.cos(a), Math.sin(a)), rad = Math.sqrt(c / q); return [b.tx(rad * Math.cos(a)), b.ty(rad * Math.sin(a))] })
     body += path(pts, 'study-leg')
   }
-  const p = [b.tx(s.x), b.ty(s.y)], scale = 0.22
+  const p = [b.tx(s.x), b.ty(s.y)], scale = arrowScale(s.x, s.y, r.g)
   body += line(p[0], p[1], b.tx(0), b.ty(0), 'study-grid') + arrow(p, [b.tx(s.x + scale * r.g[0]), b.ty(s.y + scale * r.g[1])], 'study-second') +
     arrow(p, [b.tx(s.x + scale * r.force[0]), b.ty(s.y + scale * r.force[1])], 'study-vector') + dot(p[0], p[1], 'study-new') + dot(b.tx(0), b.ty(0), 'study-dot', 3)
   const text = r.angle === null ? 'At the origin the gradient is zero: the minimum of U is an equilibrium.' :
     'The force points ' + number(round(r.angle, 1)) + '° away from the direction straight to the origin' + (r.angle < 0.5 ? ', along it.' : ', so it does not aim at the minimum.')
   return { plot: svg(280, 280, 'Level curves of U = 2x² + xy + y² with the gradient (dashed arrow) and force (solid arrow) at (' + number(s.x) + ', ' + number(s.y) + ')', body),
     result: 'At (' + number(s.x) + ', ' + number(s.y) + ') m, U = ' + number(round(r.U)) + ' J and ∇U = (4x + y, x + 2y) = (' + number(round(r.g[0])) + ', ' + number(round(r.g[1])) + ') N, with length ' + number(round(r.size)) + ' N. The force F = −∇U = (' + number(round(r.force[0])) + ', ' + number(round(r.force[1])) + ') N. ' + text,
-    detail: '<p class="small">Both arrows are drawn at a fifth of their length. The gradient crosses each level curve at a right angle and points uphill. The force is its opposite.</p>' }
+    detail: '<p class="small">Both arrows are drawn at ' + number(round(100 * scale)) + ' % of their length, the same for each, so that neither leaves the plot. The gradient crosses each level curve at a right angle and points uphill. The force is its opposite.</p>' }
 }
 
 // ---------- Line integral: work along paths with a conservative or a swirling field --------------------
