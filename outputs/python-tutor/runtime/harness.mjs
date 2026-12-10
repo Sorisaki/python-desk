@@ -9,6 +9,9 @@ import traceback
 
 LIMIT = 8000
 IS_CLOSE = math.isclose
+SQRT = math.sqrt
+IS_FINITE = math.isfinite
+PI = math.pi
 SAFE = (
     "abs all any bin bool chr dict divmod enumerate Exception False filter float "
     "format frozenset hex int isinstance len list map max min None oct ord pow "
@@ -81,6 +84,141 @@ def matches(actual, expected):
         )
     return type(actual) is type(expected) and actual == expected
 
+def _isnum(x):
+    return type(x) in (int, float)
+
+def _vec(x):
+    if type(x) in (list, tuple) and x and all(_isnum(v) for v in x):
+        found = [float(v) for v in x]
+        if all(IS_FINITE(v) for v in found):
+            return found
+    return None
+
+def _dot(a, b):
+    return sum(p * q for p, q in zip(a, b))
+
+def _norm(a):
+    return SQRT(_dot(a, a))
+
+def _near(a, b, scale=1.0):
+    return abs(a - b) <= 1e-9 * max(1.0, abs(scale))
+
+def _same_value(a, b):
+    return _isnum(a) and _isnum(b) and (a == b or IS_CLOSE(a, b, rel_tol=1e-9, abs_tol=1e-9))
+
+def _scales_of(judge):
+    return judge.get("scales", [2, 0.5, 3, 1 / 3, 4, 0.25, PI, 1 / PI, 10, 0.1])
+
+def _named_other(actual, judge):
+    for name, value in judge.get("others", {}).items():
+        if _isnum(value):
+            if _same_value(actual, value):
+                return name
+        else:
+            a, v = _vec(actual), _vec(value)
+            if a is not None and v is not None and len(a) == len(v) and all(_same_value(p, q) for p, q in zip(a, v)):
+                return name
+    return None
+
+def judge_value(actual, want, judge):
+    if type(want) is bool or not _isnum(want):
+        return (matches(actual, want), None)
+    if type(actual) is bool or not _isnum(actual):
+        return (False, "not-a-number")
+    if matches(actual, want) or (actual == actual and abs(actual) != float("inf") and _same_value(actual, want)):
+        return (True, None)
+    if actual != actual or actual in (float("inf"), float("-inf")):
+        return (False, "not-finite")
+    named = _named_other(actual, judge)
+    if named:
+        return (False, named)
+    if _same_value(actual, 0) and not _same_value(want, 0):
+        return (False, "zero")
+    if _same_value(actual, -want):
+        return (False, "sign")
+    if want != 0 and actual != 0:
+        ratio = actual / want
+        for scale in _scales_of(judge):
+            if _same_value(ratio, scale):
+                return (False, "factor")
+            if _same_value(ratio, -scale):
+                return (False, "factor-sign")
+    return (False, "other")
+
+def _unit(vector):
+    # Rescale first so very large or very small components cannot overflow or vanish.
+    top = max(abs(v) for v in vector)
+    if top == 0:
+        return None
+    scaled = [v / top for v in vector]
+    length = SQRT(sum(v * v for v in scaled))
+    return [v / length for v in scaled]
+
+def judge_direction(actual, want, judge):
+    a, w = _vec(actual), _vec(want)
+    if a is None:
+        return (False, "not-a-vector")
+    if len(a) != len(w):
+        return (False, "wrong-size")
+    ua, uw = _unit(a), _unit(w)
+    if ua is None:
+        return (False, "zero")
+    if abs(_dot(ua, uw)) >= 1 - 1e-9:
+        return (True, None)
+    for name, value in judge.get("others", {}).items():
+        v = _vec(value)
+        uv = _unit(v) if v is not None and len(v) == len(a) else None
+        if uv is not None and abs(_dot(ua, uv)) >= 1 - 1e-9:
+            return (False, name)
+    return (False, "other-direction")
+
+def _rows(actual):
+    if type(actual) not in (list, tuple) or not actual:
+        return None
+    rows = [_vec(r) for r in actual]
+    return rows if all(r is not None for r in rows) else None
+
+def judge_orthonormal(actual, want, judge):
+    rows = _rows(actual)
+    target = _rows(want)
+    if rows is None:
+        return (False, "not-a-basis")
+    if len({len(r) for r in rows}) != 1 or len(rows[0]) != len(target[0]):
+        return (False, "wrong-size")
+    if len(rows) != len(target):
+        return (False, "wrong-count")
+    units = [_unit(r) for r in rows]
+    if any(u is None for u in units):
+        return (False, "zero")
+    for i in range(len(units)):
+        for j in range(i + 1, len(units)):
+            if abs(_dot(units[i], units[j])) > 1e-6:
+                return (False, "not-orthogonal")
+    for r in rows:
+        length = _norm(r)
+        if not IS_FINITE(length) or abs(length - 1) > 1e-6:
+            return (False, "not-normalised")
+    for t in target:
+        ut = _unit(t)
+        if ut is None:
+            continue
+        rest = list(ut)
+        for u in units:
+            c = _dot(rest, u)
+            rest = [p - c * q for p, q in zip(rest, u)]
+        if _norm(rest) > 1e-6:
+            return (False, "wrong-span")
+    return (True, None)
+
+def judge_case(actual, case):
+    judge = case["judge"]
+    mode = judge.get("mode", "value")
+    if mode == "direction":
+        return judge_direction(actual, case["want"], judge)
+    if mode == "orthonormal":
+        return judge_orthonormal(actual, case["want"], judge)
+    return judge_value(actual, case["want"], judge)
+
 def same_input(actual, expected):
     # Test arguments come from JSON. Compare their types, values, and order.
     if type(actual) is not type(expected):
@@ -139,7 +277,18 @@ def run_task(code, tests_json, feedback_run=False):
                     args = case["args"]
                     before = copy.deepcopy(args) if case.get("preserveArgs") else None
                     actual = fn(*args)
-                    row = {"ok": matches(actual, case["want"])}
+                    if case.get("judge"):
+                        ok, diagnosis = judge_case(actual, case)
+                        row = {"ok": ok}
+                        if diagnosis:
+                            row["diagnosis"] = diagnosis
+                            row["category"] = "answer-" + diagnosis
+                            judge = case["judge"]
+                            row["hint"] = judge.get("messages", {}).get(diagnosis, "")
+                            if judge.get("tags", {}).get(diagnosis):
+                                row["misconception"] = judge["tags"][diagnosis]
+                    else:
+                        row = {"ok": matches(actual, case["want"])}
                     if row["ok"] and before is not None and not same_input(args, before):
                         input_changed = True
                         row = {"ok": False, "category": "mutation"}
@@ -164,6 +313,10 @@ def run_task(code, tests_json, feedback_run=False):
                 "expected": preview(case["want"]),
                 "actual": display_error if display_error else preview(actual)
             }
+            if row.get("hint"):
+                case_detail["hint"] = row["hint"]
+            if row.get("diagnosis"):
+                case_detail["diagnosis"] = row["diagnosis"]
             if input_changed:
                 case_detail["inputChanged"] = True
                 case_detail["expected"] += "\\nInput stays unchanged."

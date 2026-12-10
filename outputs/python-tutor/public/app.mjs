@@ -667,7 +667,7 @@ function gradeFeedback(grade, archived = false) {
   const example = task && feedbackCase(task, grade)
   const nextMove = example && (result.caseDetail.inputChanged
     ? 'Compare the input before and after the call. Trace which object each name refers to when the first edit happens, then rerun this case.'
-    : task.study?.feedback?.[result.caseDetail.index])
+    : result.caseDetail.hint || task.study?.feedback?.[result.caseDetail.index])
   const diagnostic = !example && issues.find(issue => issue.error)
   return `<div class="feedback ${grade.outcome === 'miss' ? 'miss' : ''}" id="grade" tabindex="-1">
     <div class="feedback-title"><h3>${verdict}</h3><span class="tag">Verified</span></div>
