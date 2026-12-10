@@ -372,7 +372,8 @@ export function bindStage(element, def, { run } = {}) {
       set({ ...fresh, ...def.steps[index].set, _step: index }, { steps: true, controls: true, predict: true })
       $('.stage-step-title').focus()
     } else if (target.dataset.stageToggle) {
-      set({ [target.dataset.stageToggle]: !state[target.dataset.stageToggle] }, { controls: true })
+      // A toggle may change the model the verdict is computed from, so redraw a revealed verdict too.
+      set({ [target.dataset.stageToggle]: !state[target.dataset.stageToggle] }, { controls: true, predict: Boolean(state.revealed) })
       $(`[data-stage-toggle="${target.dataset.stageToggle}"]`).focus()
     } else if (target.dataset.stageTab) {
       set({ _tab: target.dataset.stageTab }, { announce: false })

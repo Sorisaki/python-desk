@@ -201,6 +201,11 @@ test('Energy: the line integral, phase space and collision map respond, and irre
 
   await page.goto('/physics#learn/physics-conservation@1/physics-energy')
   const energy = page.locator('[data-physics-stage="physics-energy"]')
+  // A revealed verdict follows a toggle that changes the model.
+  await energy.getByRole('button', { name: 'Show it without sketching' }).click()
+  await expect(energy.locator('.stage-verdict')).toContainText('Both reach √(2gh)')
+  await energy.locator('[data-stage-toggle="drag"]').click()
+  await expect(energy.locator('.stage-verdict')).toContainText('With friction on, the chute reaches 8.93 m/s')
   await expect(energy.locator('[data-stage-range="v0"]')).toHaveCount(0)
   await energy.locator('[data-stage-step="5"]').click()
   await expect(energy.locator('[data-stage-range="v0"]')).toHaveCount(1)
