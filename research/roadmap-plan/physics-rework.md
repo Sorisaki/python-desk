@@ -125,11 +125,26 @@ Jordan's direction (2026-12-10): the calculus and linear algebra must be applied
 | **A1. Symbolic grader with named wrong-answer classes** | Does not depend on the Maths tranches, so it can start now. Function answers, eigenvector-up-to-scale, basis and orthogonality checks, dimension and limit checks. A plausible wrong answer per class in tests. |
 | **M1, M2** (Maths) | Analytic calculus and ODEs, then vectors, bases and rotations. |
 | **P1. Mechanics rewrite** | Motion, Forces, Conservation rewritten calculus-first, rigid bodies new (inertia tensor, principal axes), gravitation and orbits, with the pyodide simulations that belong to them (drag, spring, orbit with Euler against RK4 and error scaling). Gateways and qualifying sets for each chapter. |
-| **M3** (Maths) | Eigen-structure, linear ODEs, Fourier. |
-| **P2. Oscillators and waves rewrite** | SHM, damped and driven, coupled oscillators and normal modes, the wave equation, Fourier. Sim: coupled oscillators, eigen-decomposition against time stepping. |
+| **M3** (Maths) | Replaced by the Differential equations route D1-D4 (section 0c). |
+| **P2. Oscillators and waves rewrite** (split P2a, P2b, P2c in section 0c) | SHM, damped and driven, coupled oscillators and normal modes, the wave equation, Fourier. Sim: coupled oscillators, eigen-decomposition against time stepping. |
 | **M4** (Maths) | Multivariable and vector calculus. |
 | **P3. Electricity, magnetism and Maxwell rewrite** | Gauss, Ampère, inductance, AC and RLC, Maxwell, EM waves, relativity at the end. Sim: Laplace relaxation. |
 | **B4, B5, B7, B8** | Unchanged in purpose; B5 (estimation, dimensional analysis, order of magnitude) moves up. B6 belongs to the visuals thread. |
+
+### 0c. Differential equations as a dedicated route (2026-12-10, Jordan's direction)
+
+Jordan asked for differential equations to be explicit: a dedicated Maths route, in the spirit of MIT 18.03, used throughout Physics as calculus and linear algebra are. Yes, and it replaces M3. Today `mp-calc-first-order-ode` (M1) is the on-ramp; the route below is a new strand, "Differential equations for physics" (`de-*` lessons), in four tranches, each built just before the physics that needs it.
+
+| Tranche | Contents | Unlocks |
+| --- | --- | --- |
+| **D1. First-order toolkit** | Slope fields and the phase line, equilibria and their stability, integrating factors, existence and uniqueness (and a problem that breaks it), linearising near an equilibrium, Euler against RK4 with error scaling | Drag and terminal velocity (retro-linked), RC and RL, P2a |
+| **D2. Second-order linear equations** | x'' + 2γx' + ω₀²x = f(t): characteristic equation, over, critical and under damping, complex exponentials and phasors, superposition, forced response, resonance and Q, the impulse response | P2a: SHM, damped and driven oscillators, series RLC |
+| **D3. Systems and the phase plane** | x' = Ax solved by eigenvectors; the matrix exponential; generalised eigenproblems K φ = λ M φ; normal modes; phase-plane types from trace and determinant; stability; linearising a nonlinear system (the pendulum) | P2b: coupled oscillators, RC and RLC networks |
+| **D4. Fourier series and first PDEs** | Inner products on functions and orthogonality; Fourier series and convergence; separation of variables for the wave and heat equations; Laplace's equation on a rectangle | P2c: waves, standing waves and harmonics; P3: potentials, diffusion, EM waves |
+
+Same lesson rules as every Maths part: a motivating physical problem first, a runnable Python check, a graded coded task, prerequisite edges in `roadmap-prerequisites.mjs`. Each tranche ends with a physics application that uses an eigenvector or change of basis (D3 normal modes of CO2, D4 mode decomposition of a plucked string), so the linear algebra stays applied.
+
+**Order from here (replaces the M3 and P2 rows):** D1 and D2, then P2a Oscillators; D3, then P2b Coupled oscillators and circuits; D4, then P2c Waves; M4; P3 Electricity, magnetism and Maxwell. B4, B5, B7, B8 as before.
 
 ### Textbook comparison, updated
 
