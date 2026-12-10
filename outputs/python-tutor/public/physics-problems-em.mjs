@@ -303,7 +303,7 @@ export const emCode = [
      ['field', [[[-2, 0]], 3], -2, 'Right of a negative charge', 'The field points toward a negative charge, here to the left.'],
      ['field', [[[1, 0]], 0], null, 'At the charge itself', 'A point charge’s field grows without limit as d → 0; the model breaks there.']],
     ['Each contribution needs a direction as well as a size. Which way does a positive charge push a positive test charge?', 'The sign of x − p tells you which side of the charge you are on.'],
-    'Fields add as vectors, even on a line: signs carry the directions, and contributions can cancel.'), optional: true, rung: 'two' },
+    'Fields add as vectors, even on a line: signs carry the directions, and contributions can cancel.'), optional: true, level: 'foundation', rung: 'two' },
   { ...codingTask('physics-code-parallel', 'physics-circuits', 'physics-resistor-network', 'independent', 'Combine resistors in parallel',
     'Finish parallel(resistors), the equivalent resistance in Ω of resistors connected in parallel. Round the result to 3 decimal places with round(value, 3). A 0 Ω branch is a short circuit: the whole combination is then 0 Ω.',
     'def parallel(resistors):\n    return round(sum(resistors), 3)',
@@ -313,7 +313,7 @@ export const emCode = [
      ['parallel', [[6, 3, 2]], 1, 'Three branches', '1/6 + 2/6 + 3/6 = 1, so 1 Ω.'],
      ['parallel', [[5, 0]], 0, 'A short circuit', 'Dividing by zero is the model telling you all the current takes the 0 Ω path.']],
     ['Add the conductances 1/R, then take the reciprocal.', 'Check that your answer is smaller than the smallest resistor.'],
-    'Adding a parallel branch always lowers the total resistance; a short circuit lowers it to zero.'), optional: true, rung: 'standard' },
+    'Adding a parallel branch always lowers the total resistance; a short circuit lowers it to zero.'), optional: true, level: 'foundation', rung: 'standard' },
   { ...codingTask('physics-code-cross', 'physics-magnetic-fields', 'physics-magnetic-force', 'independent', 'Compute a magnetic force direction',
     'Finish force(q, v, B). q is +1 or −1, and v and B are [x, y, z] lists of integers (x right, y up, z out of the page). Return q(v × B) as an [x, y, z] list.',
     'def force(q, v, B):\n    return [q * v[0] * B[0], q * v[1] * B[1], q * v[2] * B[2]]',
@@ -322,7 +322,7 @@ export const emCode = [
      ['force', [-1, [1, 0, 0], [0, 0, -1]], [0, -1, 0], 'Same, negative charge', 'The sign of the charge flips the force.'],
      ['force', [1, [1, 0, 0], [2, 0, 0]], [0, 0, 0], 'Moving along the field', 'Parallel motion gives no magnetic force at all.']],
     ['Write out the cross product component by component.', 'Check that the force is perpendicular to both v and B.'],
-    'The magnetic force is perpendicular to both the velocity and the field, so it vanishes along the field and never does work.'), optional: true, rung: 'two' },
+    'The magnetic force is perpendicular to both the velocity and the field, so it vanishes along the field and never does work.'), optional: true, level: 'foundation', rung: 'two' },
   { ...codingTask('physics-code-rod', 'physics-induction', 'physics-faraday-lenz', 'independent', 'Compute a sliding-rod generator',
     'Finish rod(B, L, v, R) for a rod of length L (m) sliding at speed v (m/s) on rails joined by a resistance R (Ω), in a perpendicular field B (T). Return [emf, current, force, power]: the emf in V, the current in A, the force needed to keep the rod moving in N, and the mechanical power in W. If R is 0, the ideal model predicts infinite current: return None.',
     'def rod(B, L, v, R):\n    emf = B * L * v\n    current = emf / R\n    return [emf, current, 0, 0]',
@@ -331,7 +331,7 @@ export const emCode = [
      ['rod', [1, 1, 2, 4], [2, 0.5, 0.5, 1], 'Stronger field', 'Power in = 0.5 N × 2 m/s = 1 W = 2 V × 0.5 A.'],
      ['rod', [1, 1, 2, 0], null, 'No resistance', 'A real rod and rails always have some resistance; the ideal model breaks.']],
     ['The induced current in the field feels a force F = BIL, opposing the motion.', 'Power you supply is force times speed.'],
-    'Energy is conserved: the push you supply equals the electrical power delivered. That opposition is Lenz’s law at work.'), optional: true, rung: 'challenge' }
+    'Energy is conserved: the push you supply equals the electrical power delivered. That opposition is Lenz’s law at work.'), optional: true, level: 'foundation', rung: 'challenge' }
 ]
 
 export const emProblems = [...electricSet, ...circuitSet, ...magneticSet, ...inductionSet]
