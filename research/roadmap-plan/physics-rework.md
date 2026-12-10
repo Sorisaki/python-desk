@@ -1,7 +1,7 @@
 # Physics course rework: plan
 
 - **Issue:** #103 (`agent:claude`), continued by this plan. Physics prose and worked problems shipped in PR #104; this plan supersedes the rest of that scope.
-- **Status:** Approved 2026-12-09 (PR #106 merged). Revised the same day: see [section 0](#0-revision-2026-12-09-opus-review), which replaces the batch table and order below. Batch 1 is built on `claude/project-thread-phawop`.
+- **Status:** Approved 2026-12-09 (PR #106 merged). Revised 2026-12-10 for advanced learners: see [section 0b](#0b-revision-2026-12-10-advanced-and-returning-learners-mitharvard-target). Revised the same day: see [section 0](#0-revision-2026-12-09-opus-review), which replaces the batch table and order below. Batch 1 is built on `claude/project-thread-phawop`.
 - **Grounding:** [library/guides/physics-mechanics-waves-em.md](../../library/guides/physics-mechanics-waves-em.md) and the catalog IDs it cites. Book text stays local. Examples below cite catalog IDs only.
 
 
@@ -29,6 +29,62 @@ Smaller corrections: B1 now probes each misconception twice, before and after th
 | **B8. Accessibility** | Screen-reader text and keyboard control for every figure; browser tests. | CI passes; native screen-reader check stays open for Jordan. |
 
 The section 3 table below is kept as the original record.
+
+## 0b. Revision, 2026-12-10: advanced and returning learners (MIT/Harvard target)
+
+Jordan's new standing target (2026-12-10): the course should serve someone who has met the material before, or an advanced student, and give "ivy-league" comprehension. The problems should be hard, and the learner should feel supported by lessons and a personalised tutor. Going through it should feel equivalent to an MIT or Harvard course. This section changes the plan; sections 0 to 6 stay as the record.
+
+### What the course is today, against the real syllabi
+
+The live course is algebra-based, 10 chapters, 36 parts, 90 coached problems and 54 catalogued misconceptions. The open syllabi it must be measured against (fetched 2026-12-10): [MIT 8.01SC](https://www.ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/syllabus) (calculus-based; 18.01 is a corequisite), [MIT 8.02](https://web.mit.edu/8.02t/www/coursedocs/current/topics.htm) topic list, and [Harvard Physics 15a](https://qrd.college.harvard.edu/?p=523) (Math 1b level calculus, with some multivariable ideas, plus relativity, fluids, gravitation and experimental methods). MIT 8.03SC is in the catalog (`mit-8.03sc`).
+
+| Topic in MIT 8.01 / 8.02 / 8.03 or Harvard 15a | In the course today |
+| --- | --- |
+| Kinematics, Newton's laws, circular motion, work and energy, impulse | Yes, algebra-based. No calculus derivations. |
+| Drag, constraints and continuous systems, rocket (variable mass) | No (drag appears only in the planned B3 sim) |
+| Collision theory (2D, centre-of-mass frame) | 1D only |
+| **Rotation, angular momentum, rolling, moment of inertia** | **Missing.** Statics (torque) only. |
+| **Gravitation, central forces, orbits** | **Missing** (planned only as a B3 sim) |
+| Fictitious forces, fluids, special relativity (Harvard 15a) | Missing |
+| Oscillators: SHM | Yes. **Damped and driven, resonance, coupled modes: missing.** |
+| Waves: pulses, superposition, standing waves, beats, Doppler | Yes. **Wave equation, dispersion, reflection and transmission, Fourier: missing.** |
+| Coulomb, field, potential, capacitance | Yes. **Gauss's law, continuous charge, dielectrics: missing.** |
+| DC circuits, RC | Yes. **Inductors, RL and RLC, AC circuits: missing.** |
+| Magnetic force, sources, Faraday and Lenz | Qualitative. **Biot-Savart, Ampère's law, inductance: missing.** |
+| EM waves | Qualitative. **Maxwell's equations, wave energy, interference and diffraction: missing.** |
+| Experimental methods, error analysis, programming | Python bridges only. |
+
+So the honest answer is that the course is a strong on-ramp, not yet an MIT or Harvard course. About a third of the 8.01, 8.02 and 8.03 topic lists are absent, and everything that exists stops before calculus.
+
+### Four changes
+
+1. **Three levels, one ecosystem.** Every chapter gets three levels that share one set of misconception tags, problems, tutor evidence and review schedule: **Core** (today's algebra-based lessons, the on-ramp), **Depth** (the calculus-based version: F = dp/dt, work as a line integral, Gauss and Ampère in integral form, derivations from first principles) and **Qualifying** (exam-style problems). A learner who has seen the material starts at Qualifying and falls back only where they miss. This needs a `level` field on a part and on a problem; the visuals thread owns how the page shows it.
+2. **Test out, then support on demand.** Each chapter opens with a gateway: two hard problems and a short explanation prompt. Passing both with no hints marks the Core level as tested out and puts Depth next. Missing one names the sub-skill (from the misconception tags and the wrong-answer fingerprint), links the one lesson that repairs it, and returns the learner to the problem. Hints are never bought with a loss of credit, only recorded, as today.
+3. **Hard problems that teach.** New rung `qualifying`: multi-principle, symbolic, with required limiting-case and dimension checks. The answer is a Python function of the parameters, graded at random parameter points in Pyodide, which is how the Python course already grades. A wrong answer is classified by which check it fails: wrong dimensions, wrong limit (for example it does not reduce to the right answer when the mass goes to infinity), a factor of two or a sign error (the ratio to the correct value is constant), or a missing term. Each class is a named tutor hint and a tag on the shared learner model. This is the "personalised tutor" for physics: it explains why this answer is wrong in the way it is wrong.
+4. **Close the topic gaps, in a stated order.** New chapters, each with the full ecosystem (lessons, diagnostics, coached problems, qualifying problems, tags): (a) rotation, angular momentum and rolling; (b) Gauss's law and continuous charge; (c) Ampère, Biot-Savart and inductance; (d) damped, driven and coupled oscillators; (e) gravitation and orbits; (f) Maxwell's equations, EM wave energy and interference; (g) fluids, fictitious forces and special relativity last. The order follows what is missing from the core of 8.01 and 8.02 first.
+
+### Dependencies to flag
+
+- **Maths.** The Maths course today teaches numerical calculus (signed accumulation, Euler steps), not analytic calculus. The Depth level needs derivatives and integrals of standard functions, separable and linear first-order ODEs (drag, RC), constant-coefficient second-order ODEs (oscillators), and vector calculus (line and surface integrals, divergence and curl for Maxwell). Per the lesson standard, prerequisites are taught before the topic, so this needs a "Calculus for physics" strand in Maths, built before or alongside Depth. I will check `roadmap-prerequisites.mjs` for what is already there and write the dependency into the plan before building.
+- **Exam mode (mastery thread).** Qualifying problems are the natural content for timed, no-hints mock exams written to the OCW topic lists.
+- **Visuals thread.** A `level` toggle and a gateway page need their layout; I send the data shape.
+
+### Revised batches (replaces the section 0 table from B3 on)
+
+| Batch | What changes |
+| --- | --- |
+| **A0. Plan, coverage matrix, calculus dependency** (this PR) | The table above, the three levels, the Maths dependency, the order of new chapters. |
+| **A1. Symbolic grading and error classes** | A grader for function answers, with dimension, limit and ratio checks and named wrong-answer classes. Tests with a plausible wrong answer per class. Everything below depends on it. |
+| **A2. Qualifying sets for the 10 existing chapters** (3 PRs by strand) | About 6 per chapter on the Core ideas, written to need two or three principles each, with limiting-case checks. |
+| **A3. Gateways and routing** | Test-out opening for each chapter, wired to the tutor so a miss links one lesson. |
+| **B3. Pyodide simulations** (as planned) | Upgraded: add RK4 beside Euler and show error scaling with step size, energy drift and orbit precession as the step grows. These are the computational-physics skills MIT expects, and they land with the gravitation and oscillator chapters. |
+| **A4. Depth layer, Mechanics** then **E and M** | Calculus-based parts for existing chapters, after the Maths strand exists. |
+| **A5. New chapters** in the order (a) to (g) above | One chapter per PR. |
+| **B4, B5, B7, B8** | Unchanged in purpose. B5 (estimation, dimensional analysis, order of magnitude) moves up, because MIT problem sets rely on it. B6 belongs to the visuals thread. |
+
+### Textbook comparison, updated
+
+The course-equivalence claim is measurable only in parts. What each PR can show: topic coverage against the OCW lists in the table (target: every 8.01SC, 8.02 and 8.03 topic present, tracked per PR), problem difficulty (qualifying problems cite the principles and checks they need), and tutor specificity (each wrong answer named). What no PR can show is that a learner reaches MIT-level comprehension: that needs Jordan's own timed results on mock exams, and the plan treats those results as the real test.
 
 ## 1. Where the course stands (checked on main, 64fe85c)
 
