@@ -92,3 +92,19 @@ test('every Oscillations stage renders each step at both widths with no gaps in 
     assert.equal(typeof def.python.read(Object.fromEntries(def.python.names.map(name => [name, null])), initialState(def)), 'string', id + ' rejects nulls')
   }
 })
+
+test('Codex round: prediction ranges cover accepted parameters, and a mode envelope passes through its beads', () => {
+  const string = physicsStages['physics-wave-travel']
+  const slow = { ...initialState(string), v: 1 }
+  assert.ok(string.predict.levels(slow)[0].max >= 6, 'a 6 s arrival fits')
+  const spring = physicsStages['physics-spring-motion']
+  const soft = { ...initialState(spring), k: 5 }
+  assert.ok(spring.predict.levels(soft).every(level => level.max >= 2 * Math.PI * Math.sqrt(2 / 5)), 'a 3.97 s period fits')
+  assert.ok(spring.clock(soft).max >= 3 * 2 * Math.PI * Math.sqrt(0.5 / 5) - 1e-9, 'the clock runs three periods')
+  const def = string, state = { ...initialState(def), N: 8, start: 'mode', mode: 3, t: 0 }
+  const svgText = def.view(state, { w: 560 }).panels[0].svg
+  const ys = [...svgText.matchAll(/<path class="st-line q-displacement st-thin st-faint" d="M([^"]+)"/g)].flatMap(m => m[1].split('L').map(pt => Number(pt.split(',')[1])))
+  assert.ok(ys.length > 0 && ys.every(y => y >= 0 && y <= 200), 'envelope stays inside the scene')
+  const beads = beadString(8), motion = stringMotion(beads, 'mode', 3), size = Math.abs(motion.c[2]) * Math.sqrt(2 / 9)
+  beads.xs.forEach((x, j) => near(Math.abs(motion.y0[j]), Math.abs(size * Math.sin(3 * Math.PI * x / beads.L)), 'bead on its envelope', 1e-9))
+})

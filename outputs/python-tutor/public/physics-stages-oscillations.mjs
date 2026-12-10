@@ -39,6 +39,8 @@ export function springModel({ m, k, b, x0, v0 = 0 }) {
     at: t => { const e1 = Math.exp(l1 * t), e2 = Math.exp(l2 * t); return { x: c1 * e1 + c2 * e2, v: c1 * l1 * e1 + c2 * l2 * e2 } } }
 }
 export const criticalB = ({ m, k }) => 2 * Math.sqrt(k * m)
+// Time window: at least 2 s, and at least three undamped periods for a soft spring set from Python.
+export const springWindow = ({ m, k }) => Math.max(2, Math.ceil(3 * tau * Math.sqrt(Number(m) / Number(k))))
 
 // A string of N equal beads, length L, wave speed v. Bead spacing a = L/(N+1) and ω₀ = v/a, so
 // ÿ = −ω₀² K y with K = tridiag(−1, 2, −1). K's orthonormal eigenvectors are sampled sines and
@@ -212,7 +214,7 @@ const cycle = {
 const spring = {
   id: 'physics-spring-motion', title: 'The spring as a flow in phase space', legend: ['position', 'velocity', 'force', 'acceleration'],
   initial: { ...springLesson, t: 0, _tab: 'scene' },
-  clock: () => ({ key: 't', min: 0, max: 2, step: 0.01, unit: 's', label: 't (time since release)', speed: 0.5 }),
+  clock: state => ({ key: 't', min: 0, max: springWindow(state), step: 0.01, unit: 's', label: 't (time since release)', speed: 0.5 }),
   normalize: state => ({ ...state, m: Number(state.m), k: Number(state.k), b: Number(state.b), x0: Number(state.x0) }),
   controls: [
     { key: 'm', kind: 'select', label: 'Mass', options: [['0.5', '0.50 kg (lesson)'], ['2', '2.0 kg (four times)']] },
@@ -230,7 +232,11 @@ const spring = {
     title: 'Predict the periods',
     prompt: 'Undamped spring, k = 50 N/m. Period (s) for:',
     when: state => state._step === 2,
-    levels: () => [{ label: '0.50 kg from 4 cm', min: 0, max: 2, step: 0.01 }, { label: '0.50 kg from 8 cm', min: 0, max: 2, step: 0.01 }, { label: '2.0 kg from 4 cm', min: 0, max: 2, step: 0.01 }],
+    // The Python model accepts k from 5 N/m, so the range covers the slowest answer for the active k.
+    levels: state => {
+      const top = Math.max(2, Math.ceil(tau * Math.sqrt(2 / state.k) * 1.25 * 2) / 2)
+      return ['0.50 kg from 4 cm', '0.50 kg from 8 cm', '2.0 kg from 4 cm'].map(label => ({ label, min: 0, max: top, step: 0.01 }))
+    },
     verdict(state, guesses) {
       const k = state.k, actual = [0.5, 0.5, 2].map(m => tau * Math.sqrt(m / k))
       const close = guesses.every((guess, i) => Math.abs(guess - actual[i]) <= 0.04)
@@ -296,7 +302,7 @@ const spring = {
     phase += dot(P.X(now.x * cm), P.Y(now.v / w0 * cm), 'st-fill q-velocity', 5)
 
     // Trace with the e^{−γt} envelope.
-    const T2 = 2, G = plot({ w, h: 180, x: [0, T2], y: [-9, 9], xTicks: ticks(0, T2, 0.5), yTicks: ticks(-8, 8, 4), xLabel: 't (s)', yLabel: 'x (cm)' })
+    const T2 = springWindow(state), G = plot({ w, h: 180, x: [0, T2], y: [-9, 9], xTicks: ticks(0, T2, T2 > 4 ? 1 : 0.5), yTicks: ticks(-8, 8, 4), xLabel: 't (s)', yLabel: 'x (cm)' })
     let trace = G.frame
     if (model.gamma > 0 && model.kind === 'under') {
       const amp = Math.hypot(x0, x0 * model.gamma / model.wd) * cm
@@ -364,7 +370,8 @@ const string = {
     title: 'Predict the arrival',
     prompt: 'The crest starts at 3 m and moves right at 4 m/s. When does it reach the bead at 9 m?',
     when: state => state._step === 4,
-    levels: () => [{ label: 'arrival time (s)', min: 0, max: 4, step: 0.05 }],
+    // The Python model accepts v from 1 to 10 m/s, so the range follows the active speed.
+    levels: state => [{ label: 'arrival time (s)', min: 0, max: Math.max(4, Math.ceil((stringLesson.marker - stringLesson.pulseAt) / state.v) + 1), step: 0.05 }],
     verdict(state, [guess]) {
       const arrival = (stringLesson.marker - stringLesson.pulseAt) / state.v
       return (Math.abs(guess - arrival) <= 0.1 ? 'Right on time. ' : '') + `The crest covers ${stringLesson.marker - stringLesson.pulseAt} m at ${fmt(state.v)} m/s: it arrives at ${fmt(arrival, 2)} s. ` +
@@ -403,9 +410,9 @@ const string = {
     const h = 200, X0 = 20, X1 = w - 20, mid = 100, amp = 62, SX = x => X0 + x / chain.L * (X1 - X0)
     let scene = seg(X0, mid, X1, mid, 'st-guide') + `<rect class="art-wall" x="${X0 - 10}" y="${mid - 40}" width="10" height="80" rx="2"/><rect class="art-wall" x="${X1}" y="${mid - 40}" width="10" height="80" rx="2"/>`
     if (state.start === 'mode') {
-      const k = state.mode, peak = Math.max(...chain.modes[k - 1].shape.map(Math.abs)), scale = coords[k - 1] / motion.c[k - 1]
-      for (const sign of [1, -1]) scene += poly(ticks(0, chain.L, chain.L / 200).map(x => [SX(x), mid - sign * amp * Math.sin(k * Math.PI * x / chain.L) * Math.abs(motion.c[k - 1] * peak) / peak]), 'st-line q-displacement st-thin st-faint')
-      void scale
+      // The mode's own sine, with the eigenvector's normalisation √(2/(N+1)), so it passes through the beads at release.
+      const k = state.mode, size = Math.abs(motion.c[k - 1]) * Math.sqrt(2 / (chain.N + 1))
+      for (const sign of [1, -1]) scene += poly(ticks(0, chain.L, chain.L / 200).map(x => [SX(x), mid - sign * amp * size * Math.sin(k * Math.PI * x / chain.L)]), 'st-line q-displacement st-thin st-faint')
     }
     const pts = [[SX(0), mid], ...chain.xs.map((x, j) => [SX(x), mid - y[j] * amp]), [SX(chain.L), mid]]
     scene += poly(pts, 'st-line q-displacement')
