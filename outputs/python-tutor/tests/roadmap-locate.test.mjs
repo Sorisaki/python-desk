@@ -85,7 +85,7 @@ test('every lesson block and Practice entry resolves to exactly the unit the inv
       }
     }
   }
-  assert.equal(mapped + unmapped, 508) // 393 plus 36 Mechanics, 18 Waves and 36 E&M coached and Python problems (Physics batch 2), plus 5 circuit capstone milestones, plus 13 Mathematics for physics tasks (M1), plus 7 linear algebra tasks (M2)
+  assert.equal(mapped + unmapped, 532) // 393 plus 36 Mechanics, 18 Waves and 36 E&M coached and Python problems (Physics batch 2), plus 5 circuit capstone milestones, plus 13 Mathematics for physics tasks (M1), plus 7 linear algebra tasks (M2), plus 24 calculus-first Mechanics tasks (P1b)
   // Only the capstone prediction has no lesson block; practice-objectives.mjs links the older core tasks.
   assert.equal(unmapped, 1)
 })
