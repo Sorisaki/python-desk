@@ -123,3 +123,25 @@ export function prerequisiteCoverage(liveBlocks, liveCourses = []) {
   const next = Object.keys(plannedBlocks).find(id => !blocks.has(id))
   return { areas, problems, next: next && { id: next, ...plannedBlocks[next] } }
 }
+
+// Which Mathematics for physics lessons each Physics lesson draws on (strand physics-maths, tranche M1: calculus).
+// Physics lessons link back to these as prerequisites and refreshers. This is a separate list on purpose: areaPrerequisites
+// above describes planned areas only, and its test requires the list to equal the planned map nodes.
+// tests/physics-maths.test.mjs checks that every key is a Physics lesson and every value a Mathematics for physics lesson.
+export const physicsMathNeeds = {
+  'physics-graphs': ['mp-calc-derivative-rules'],
+  'physics-acceleration': ['mp-calc-derivative-rules'],
+  'physics-samples': ['mp-calc-ftc-substitution'],
+  'physics-circular': ['mp-calc-derivative-rules', 'mp-calc-exp-trig'],
+  'physics-work': ['mp-calc-ftc-substitution', 'mp-calc-line-integral'],
+  'physics-energy': ['mp-calc-gradient', 'mp-calc-line-integral'],
+  'physics-impulse': ['mp-calc-ftc-substitution'],
+  'physics-moments': ['mp-calc-ftc-substitution'],
+  'physics-repeat-motion': ['mp-calc-exp-trig', 'mp-calc-taylor'],
+  'physics-spring-motion': ['mp-calc-exp-trig', 'mp-calc-first-order-ode'],
+  'physics-wave-travel': ['mp-calc-derivative-rules'],
+  'physics-electric-field': ['mp-calc-ftc-substitution', 'mp-calc-gradient'],
+  'physics-electric-potential': ['mp-calc-gradient', 'mp-calc-line-integral'],
+  'physics-capacitor-time': ['mp-calc-first-order-ode', 'mp-calc-exp-trig'],
+  'physics-faraday-lenz': ['mp-calc-derivative-rules']
+}

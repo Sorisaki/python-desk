@@ -1,3 +1,4 @@
+import { physicsNotes } from './math-physics-parts.mjs'
 // Maths lesson notes, keyed by block ID. See lesson-notes.mjs for the fields.
 export const mathNotes = {
   // Linear Algebra
@@ -444,5 +445,7 @@ export const mathNotes = {
       why: 'Miller–Rabin splits n − 1 = 2^s · d and checks the square roots of 1 that a prime cannot have. Its fixed base list is exact below 3.317 × 10²⁴.'
     },
     sources: ['`shoup-ntb-2e` (Ch. 10 primality testing)', '`hoffstein-pipher-silverman-1e` (primality testing; section to check locally)', 'Sorenson and Webster (2015), the 13-base bound (not in the local library; verify before quoting)']
-  }
+  },
+  // Mathematics for physics (lessons are listed in math-physics-calc-*.mjs and math-physics-linear.mjs)
+  ...physicsNotes
 }

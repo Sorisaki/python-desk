@@ -32,7 +32,7 @@ async function inspector(page) {
 }
 
 const filters = [
-  { name: 'all topics', pathway: '', availability: 'all', count: 18 },
+  { name: 'all topics', pathway: '', availability: 'all', count: 19 },
   { name: 'kernel pathway plus planned', pathway: 'kernel', availability: 'planned', count: 6 }, // C is a live course, so 6 planned remain
   { name: 'modeling pathway plus planned', pathway: 'modeling', availability: 'planned', count: 0 }
 ]
@@ -46,7 +46,7 @@ for (const filter of filters) {
       await page.locator('#atlas-availability').selectOption(filter.availability)
       seen[mode] = await visiblePairs(page, mode)
       if (filter.count === 0) await expect(page.locator('.atlas-filter-count')).toHaveText('No topics match this pathway and availability filter.')
-      else if (filter.pathway) await expect(page.locator('.atlas-filter-count')).toHaveText(filter.count + ' of 18 topics shown')
+      else if (filter.pathway) await expect(page.locator('.atlas-filter-count')).toHaveText(filter.count + ' of 19 topics shown')
     }
     expect(seen.map).toHaveLength(filter.count)
     expect(seen.index).toEqual(seen.map)
@@ -56,7 +56,7 @@ for (const filter of filters) {
 test('every topic has one shared inspector with the same heading, status and destinations in both views', async ({ page }) => {
   await openAtlas(page, 'map')
   const ids = await page.locator('[data-node]').evaluateAll(elements => elements.map(element => element.dataset.node))
-  expect(ids).toHaveLength(18)
+  expect(ids).toHaveLength(19)
   for (const id of ids) {
     const views = {}
     for (const mode of modes) {
@@ -140,5 +140,5 @@ test('Fit and the zoom buttons are named and keep the map usable', async ({ page
     await page.getByRole('button', { name, exact: true }).click()
   }
   await expect(page.getByRole('group', { name: 'Interactive curriculum map' })).toBeVisible()
-  await expect(page.locator('[data-node]')).toHaveCount(18)
+  await expect(page.locator('[data-node]')).toHaveCount(19)
 })

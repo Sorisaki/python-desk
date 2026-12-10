@@ -1,3 +1,5 @@
+import { physicsGuides, physicsStarts } from './math-physics-parts.mjs'
+
 export const mathGuides = {
   linear: {
     'python-coordinates': {
@@ -413,6 +415,17 @@ export const mathNavigation = {
       ['Know how break leaves a loop early. Here one failed base settles the question, so the remaining bases are never tried.', 'python-witness-loop']
     ]
   }
+}
+
+mathGuides['physics-maths'] = physicsGuides
+mathNavigation['physics-maths'] = {
+  applicationName: 'the time-to-terminal-speed application',
+  applicationGoal: 'Solve a drag equation for the time to reach a fraction of terminal speed, without stepping it numerically.',
+  explanationLabel: 'See how the lessons set up the mathematics',
+  checkLabel: 'Check a relaxation equation',
+  diagnosticLabel: 'Check math.exp and a stepping loop',
+  readinessGuide: 'python-euler-loop',
+  starts: physicsStarts
 }
 
 const indexing = ['lists-index', 'Read how Python counts list positions']

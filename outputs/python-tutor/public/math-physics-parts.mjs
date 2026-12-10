@@ -1,0 +1,12 @@
+import { calcPart } from './math-physics-calculus.mjs'
+import { linearPart } from './math-physics-linear.mjs'
+
+// One place that merges the calculus (M1) and linear algebra (M2) parts of Mathematics for physics.
+// math-guides, lesson-notes-math, math-figures and the strand module all read from here.
+export const parts = [calcPart, linearPart]
+export const physicsBlocks = parts.flatMap(part => part.blocks)
+export const physicsReading = Object.assign({}, ...parts.map(part => part.reading))
+export const physicsNotes = Object.assign({}, ...parts.map(part => part.notes))
+export const physicsGuides = Object.assign({}, ...parts.map(part => part.guides))
+export const physicsStarts = parts.flatMap(part => part.starts)
+export const physicsFigures = Object.assign({}, ...parts.map(part => part.figures))

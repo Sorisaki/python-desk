@@ -1,6 +1,7 @@
 // Interactive figures for the Maths strands. Models are pure and exported for tests; drawing turns
 // model output into SVG and a text equivalent. Figure definitions follow the contract in figure-kit.mjs.
 import { number, pair, path, line, label, dot, svg, arrow } from './figure-kit.mjs'
+import { physicsFigures } from './math-physics-parts.mjs'
 
 const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
 const choice = (key, name, options, value = 0) => ({ type: 'select', key, name, options, value })
@@ -1602,3 +1603,5 @@ Object.assign(mathFigures, {
     draw: baseGridFigure, key: 'Each cell is a base a. Outlined: the base passes both tests. Shaded: it passes Fermat, but Miller–Rabin catches the composite. Open: Fermat catches it.',
     places: { lesson: ['nt-primality'], parts: ['miller-rabin'] } }
 })
+
+Object.assign(mathFigures, physicsFigures)
