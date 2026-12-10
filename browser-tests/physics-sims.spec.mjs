@@ -32,6 +32,17 @@ test('drag: the run draws the speed, the slope and the error, and Euler with a l
   await expect(sim.locator('[data-sim-param="dt"]')).toHaveValue('1.5')
 })
 
+test('drag: a setting changed while the first run is going is queued and the result matches the final setting', async ({ page }) => {
+  await page.goto(lessons['sim-drag'])
+  const sim = panel(page, 'sim-drag')
+  await sim.getByRole('button', { name: 'Run the simulation' }).click()
+  await sim.locator('[data-sim-param="vt"]').fill('5')
+  await sim.locator('[data-sim-param="vt"]').dispatchEvent('change')
+  await expect(sim.locator('[data-sim-status]')).toHaveText(/^Done\./, { timeout: 60_000 })
+  await expect(sim.locator('.sim-summary')).toContainText('terminal speed (5 m/s)')
+  await expect(sim.locator('.sim-summary')).not.toContainText('t = 5.6 s') // the 30 m/s run's time, which the 5 m/s label must not describe
+})
+
 test('spring: the harmonic period fails for a stiffening spring and the phase portrait is drawn', async ({ page }) => {
   await page.goto(lessons['sim-spring'])
   const sim = await run(page, 'sim-spring')

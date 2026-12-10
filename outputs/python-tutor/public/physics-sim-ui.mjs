@@ -174,7 +174,7 @@ export function bindSim(element, sim, { run } = {}) {
   function show() {
     const box = $('[data-sim-results]')
     box.hidden = !results
-    if (results) box.innerHTML = resultsMarkup(sim, results, active, cleanSimParams(sim, values), element.clientWidth - 34)
+    if (results) box.innerHTML = resultsMarkup(sim, results, active, results.values, element.clientWidth - 34)
     const note = $('[data-sim-why]')
     note.hidden = !why
     note.textContent = why
@@ -183,9 +183,12 @@ export function bindSim(element, sim, { run } = {}) {
   async function runOnce() {
     const button = $('[data-sim-run]')
     status('Running the simulation…')
-    const fresh = { events: null, byPlot: {} }
+    // Snapshot the settings and code once, so every batch of this run and its summary describe the same simulation
+    // even if the learner moves a slider while Python is busy.
+    const used = cleanSimParams(sim, values), code = codeBox.value
+    const fresh = { events: null, byPlot: {}, values: used }
     for (const batch of planSimRuns(sim)) {
-      const result = await run(button, simProgram(sim, values, { emit: batch.emit, code: codeBox.value }))
+      const result = await run(button, simProgram(sim, used, { emit: batch.emit, code }))
       if (!element.isConnected) return
       if (!result) return void status('Python is busy with another run. Press Run again when it finishes.')
       if (result.infrastructure) return void status(result.infrastructure)
@@ -195,9 +198,10 @@ export function bindSim(element, sim, { run } = {}) {
       fresh.events ??= data.events
       for (const id of batch.plots) fresh.byPlot[id] = data
     }
+    if (dirty) return // settings changed while this run was going: a replacement run follows, so skip the stale picture
     results = fresh
     show()
-    const lines = sim.summarize ? sim.summarize(fresh.events, cleanSimParams(sim, values)) : []
+    const lines = sim.summarize ? sim.summarize(fresh.events, used) : []
     status('Done. ' + (lines[0] ?? ''))
   }
   async function execute() {
@@ -218,13 +222,13 @@ export function bindSim(element, sim, { run } = {}) {
     if (!key) return
     values = cleanSimParams(sim, { ...values, [key]: event.target.value })
     why = ''
-    if (results) execute()
+    if (results || running) execute()
   })
   element.addEventListener('click', event => {
     const target = event.target.closest('button')
     if (!target || !element.contains(target)) return
     if (target.matches('[data-sim-run]')) execute()
-    else if (target.matches('[data-sim-reset]')) { values = { ...defaults }; codeBox.value = original; why = ''; syncControls(); if (results) execute(); else show() }
+    else if (target.matches('[data-sim-reset]')) { values = { ...defaults }; codeBox.value = original; why = ''; syncControls(); if (results || running) execute(); else show() }
     else if (target.dataset.simBreak) {
       const way = sim.breakIt.find(item => item.id === target.dataset.simBreak)
       values = cleanSimParams(sim, { ...defaults, ...way.set }); why = way.why; syncControls(); show(); execute()
