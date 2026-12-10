@@ -9,6 +9,9 @@ import traceback
 
 LIMIT = 8000
 IS_CLOSE = math.isclose
+SQRT = math.sqrt
+IS_FINITE = math.isfinite
+PI = math.pi
 SAFE = (
     "abs all any bin bool chr dict divmod enumerate Exception False filter float "
     "format frozenset hex int isinstance len list map max min None oct ord pow "
@@ -87,7 +90,7 @@ def _isnum(x):
 def _vec(x):
     if type(x) in (list, tuple) and x and all(_isnum(v) for v in x):
         found = [float(v) for v in x]
-        if all(math.isfinite(v) for v in found):
+        if all(IS_FINITE(v) for v in found):
             return found
     return None
 
@@ -95,7 +98,7 @@ def _dot(a, b):
     return sum(p * q for p, q in zip(a, b))
 
 def _norm(a):
-    return math.sqrt(_dot(a, a))
+    return SQRT(_dot(a, a))
 
 def _near(a, b, scale=1.0):
     return abs(a - b) <= 1e-9 * max(1.0, abs(scale))
@@ -104,7 +107,7 @@ def _same_value(a, b):
     return _isnum(a) and _isnum(b) and (a == b or IS_CLOSE(a, b, rel_tol=1e-9, abs_tol=1e-9))
 
 def _scales_of(judge):
-    return judge.get("scales", [2, 0.5, 3, 1 / 3, 4, 0.25, math.pi, 1 / math.pi, 10, 0.1])
+    return judge.get("scales", [2, 0.5, 3, 1 / 3, 4, 0.25, PI, 1 / PI, 10, 0.1])
 
 def _named_other(actual, judge):
     for name, value in judge.get("others", {}).items():
@@ -148,7 +151,7 @@ def _unit(vector):
     if top == 0:
         return None
     scaled = [v / top for v in vector]
-    length = math.sqrt(sum(v * v for v in scaled))
+    length = SQRT(sum(v * v for v in scaled))
     return [v / length for v in scaled]
 
 def judge_direction(actual, want, judge):
@@ -193,7 +196,7 @@ def judge_orthonormal(actual, want, judge):
                 return (False, "not-orthogonal")
     for r in rows:
         length = _norm(r)
-        if not math.isfinite(length) or abs(length - 1) > 1e-6:
+        if not IS_FINITE(length) or abs(length - 1) > 1e-6:
             return (False, "not-normalised")
     for t in target:
         ut = _unit(t)

@@ -128,3 +128,11 @@ test('direction and span checks do not depend on the scale of the numbers', asyn
   assert.ok(python('def b():\n    return [[0, 1, 0], [1, 0, 0]]\n', basis).results[0].ok)
   assert.equal(python('def b():\n    return [[1e200, 0, 0], [0, 1e200, 0]]\n', basis).results[0].ok, false)
 })
+
+test('a submission that patches the math module cannot change how it is judged', async () => {
+  const python = await run
+  const direction = [{ fn: 'v', args: [], want: [2, 1], label: 'direction', category: 'return', judge: { mode: 'direction' } }]
+  assert.equal(python('import math\nmath.sqrt = lambda x: 0.1\nmath.isfinite = lambda x: True\ndef v():\n    return [1, 0]\n', direction).results[0].ok, false)
+  const basis = [{ fn: 'b', args: [], want: [[1, 0], [0, 1]], label: 'basis', category: 'return', judge: { mode: 'orthonormal' } }]
+  assert.equal(python('import math\nmath.sqrt = lambda x: 1 if x else 0\ndef b():\n    return [[2, 0], [0, 2]]\n', basis).results[0].ok, false)
+})
