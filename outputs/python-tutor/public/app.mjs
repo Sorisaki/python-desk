@@ -1277,7 +1277,7 @@ function renderCourseSwitch(currentId) {
   document.querySelector('#course-ring').innerHTML = miniRing(current.tried, current.total, current.correct, courseFamily.get(current.id))
   document.querySelector('#course-name').textContent = current.title
   document.querySelector('#course-count').textContent = current.tried + ' of ' + current.total + ' tried'
-  const groups = [['Programming', ['python', 'cpp', 'c']], ['Maths', ['linear', 'calculus', 'discrete', 'number-theory']], ['Science', ['physics']]]
+  const groups = [['Programming', ['python', 'cpp', 'c']], ['Maths', ['linear', 'calculus', 'discrete', 'number-theory', 'physics-maths']], ['Science', ['physics']]]
   const listed = new Set(groups.flatMap(([, ids]) => ids))
   const extra = tallies.filter(entry => !listed.has(entry.id)).map(entry => entry.id)
   courseMenu.innerHTML = [...groups, ...(extra.length ? [['More', extra]] : [])].map(([group, ids]) => {

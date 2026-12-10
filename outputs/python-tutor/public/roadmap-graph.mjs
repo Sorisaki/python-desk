@@ -17,7 +17,7 @@ export const relationships = {
 // extension is appended only when a new course has no editorial anchor yet.
 const anchors = {
   linear: [111, 139, 'n', 'models'], calculus: [116, 250, 's', 'models'], physics: [280, 108, 'e', 'models'],
-  discrete: [347, 213, 'n', 'theory'], 'number-theory': [545, 225, 'e', 'theory'], python: [263, 350, 'w', 'code'], cpp: [112, 453, 's', 'code'],
+  discrete: [347, 213, 'n', 'theory'], 'number-theory': [545, 225, 'e', 'theory'], 'physics-maths': [208, 188, 'n', 'models'], python: [263, 350, 'w', 'code'], cpp: [112, 453, 's', 'code'],
   algorithms: [433, 319, 'n', 'theory'], structures: [437, 452, 'se', 'theory'], shell: [282, 530, 's', 'code'],
   c: [575, 365, 'n', 'systems'], architecture: [619, 173, 'n', 'systems'], systems: [631, 523, 's', 'systems'],
   os: [749, 336, 's', 'systems'], concurrency: [823, 178, 'n', 'systems'], kernel: [960, 299, 'e', 'systems'],
@@ -32,6 +32,7 @@ const courseNotes = {
   calculus: 'Estimate rates and recover accumulated change from samples of a moving system.',
   discrete: 'Use truth tables, loop invariants, and finite-state machines to reason about conditions, searches, and machines.',
   'number-theory': 'Build from divisibility and Euclid’s algorithm towards the public-key ideas behind Diffie–Hellman and RSA, then break small keys in Python.',
+  'physics-maths': 'Set up derivatives, integrals, series, and first-order equations from a physical description, and use gradients and line integrals for forces and potentials.',
   physics: 'Model motion, forces, waves, and circuits. Use diagrams, measurements, and programs to test predictions.'
 }
 
@@ -65,6 +66,9 @@ const connections = [
   ['python', 'structures', 'contains', 'Stacks, queues, and graph exploration are taught within Python.'],
   ['discrete', 'algorithms', 'related', 'Invariants explain why search is correct, and growth rates describe how much work it does.'],
   ['discrete', 'python', 'related', 'Python dictionary lookups run a state machine’s transition table, and truth tables explain and, or, and not.'],
+  ['calculus', 'physics-maths', 'preparation', 'Rates, accumulation and Euler steps from Numerical Calculus become derivative rules, the fundamental theorem and first-order equations solved exactly.'],
+  ['linear', 'physics-maths', 'preparation', 'Vectors and linear maps from Linear Algebra are extended to three dimensions, bases and eigenvectors in the physics mathematics.'],
+  ['physics-maths', 'physics', 'preparation', 'Physics lessons on energy, oscillation and conservation use these tools, and each links back to the lesson that teaches them.'],
   ['discrete', 'number-theory', 'preparation', 'Remainders, loop invariants and induction from Discrete Mathematics carry Euclid’s algorithm and the proofs in Number Theory.'],
   ['number-theory', 'algorithms', 'related', 'Euclid’s algorithm was the first algorithm whose worst case was proved, and its bound is a halving argument like the search’s.'],
   ['discrete', 'architecture', 'related', 'Boolean algebra and finite-state models help describe logic and registers.'],

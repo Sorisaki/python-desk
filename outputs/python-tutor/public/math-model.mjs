@@ -9,6 +9,7 @@ import { linear } from './math-linear.mjs'
 import { calculus } from './math-calculus.mjs'
 import { discrete } from './math-discrete.mjs'
 import { numberTheory } from './math-number-theory.mjs'
+import { physicsMaths } from './math-physics.mjs'
 import { mathCodeNotes } from './math-guides.mjs'
 import { linearBook, systemsPractice, areaPractice, undoPractice, eliminatePractice, eigenPractice, fitPractice } from './math-book-linear.mjs'
 import { calculusBook, approximationPractice, tangentPractice, eulerPractice, accumulatePractice, newtonPractice } from './math-book-calculus.mjs'
@@ -17,9 +18,10 @@ import { discreteBook, windowPractice, probesPractice, countingPractice, inducti
 import { numberTheoryBook, divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice, primesUpToPractice, factorPractice,
   crackShiftPractice, inversePractice, crtPractice } from './math-book-number-theory.mjs'
 import { powerPractice, phiPractice, millerRabinPractice } from './math-book-number-theory-powers.mjs'
+import { physicsMathBook, physicsMathPractice } from './math-book-physics.mjs'
 
-export const strands = [linear, calculus, discrete, numberTheory]
-export const mathBooks = { linear: linearBook, calculus: calculusBook, discrete: discreteBook, 'number-theory': numberTheoryBook }
+export const strands = [linear, calculus, discrete, numberTheory, physicsMaths]
+export const mathBooks = { linear: linearBook, calculus: calculusBook, discrete: discreteBook, 'number-theory': numberTheoryBook, 'physics-maths': physicsMathBook }
 export const PYTHON_PREFIX = 'python-desk.v1.'
 export const MATH_PREFIX = 'python-desk.math.v1.'
 
@@ -31,7 +33,7 @@ export const mathTrack = {
     choosePractice, checkDigitPractice, unrollPractice, layersPractice, topoPractice, fixedWidthPractice, bitFieldPractice, outlierPractice, primeDivisorPractice,
     eliminatePractice, eigenPractice, fitPractice, accumulatePractice, newtonPractice,
     divisorPairsPractice, euclidStepsPractice, bezoutPractice, linearEquationPractice, primesUpToPractice, factorPractice,
-    crackShiftPractice, inversePractice, crtPractice, powerPractice, phiPractice, millerRabinPractice, ...crcMathBank, ...circuitMathBank],
+    crackShiftPractice, inversePractice, crtPractice, powerPractice, phiPractice, millerRabinPractice, ...physicsMathPractice, ...crcMathBank, ...circuitMathBank],
   skills: strands.map(({ skill, title, summary }) => ({ id: skill, title, summary, requires: [] })),
   course: makeCourse(strands.map(strand => versioned(strand.skill, {
     title: strand.title + ' foundations', blocks: strand.blocks, quiz: strand.checks[0]
