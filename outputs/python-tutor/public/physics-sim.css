@@ -1,0 +1,37 @@
+/* Physics simulation panel (physics-sim-ui.mjs). Charts reuse the stage's .stage-panel and st-* drawing classes. */
+.physics-sim { padding: 1rem; margin-block: 1rem; display: grid; gap: .8rem; }
+.physics-sim h3 { margin: 0; font-size: 1.1rem; }
+.sim-tag { margin: 0 0 .15rem; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.sim-predict { margin: 0; padding: .6rem .8rem; border: 1px dashed var(--accent-line); border-radius: var(--radius); }
+.sim-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem 1rem; }
+.sim-field { display: grid; grid-template-columns: 1fr auto; gap: .15rem .5rem; font-size: .88rem; align-content: start; }
+.sim-field input[type="range"] { grid-column: 1 / -1; accent-color: var(--accent); width: 100%; }
+.sim-field select { grid-column: 1 / -1; font-size: .88rem; min-height: 2.2rem; }
+.sim-field output { font-variant-numeric: tabular-nums; font-weight: 650; }
+.sim-note { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; }
+.sim-actions, .sim-break ul, .sim-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.sim-break-title, .sim-heading { margin: 0 0 .35rem; font-size: .9rem; font-weight: 650; }
+.sim-why { margin: .6rem 0 0; padding: .6rem .8rem; border-left: 3px solid var(--q-force); background: color-mix(in oklab, var(--q-force) 8%, transparent); }
+.sim-tabs button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+.sim-chart { border: 1px solid var(--line); border-radius: var(--radius); margin-top: .5rem; padding: .3rem 0 0; }
+.sim-chart svg { max-height: 22rem; }
+.sim-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .5rem 0; padding: 0; list-style: none; font-size: .85rem; }
+.sim-legend li { display: inline-flex; align-items: center; gap: .35rem; }
+.sim-key { width: 1.9rem; height: .7rem; }
+.stage-panel .st-line.sim-dashed { stroke-dasharray: 8 5; }
+.stage-panel .st-line.sim-dotted { stroke-dasharray: 2 5; stroke-width: 3; }
+.stage-panel svg text.sim-slope { font-size: .8rem; }
+.sim-summary { margin: 0 0 .6rem; padding-left: 1.2rem; }
+.sim-summary li { margin-bottom: .25rem; }
+.sim-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.sim-table caption { text-align: left; color: var(--muted); padding-bottom: .3rem; }
+.sim-table th, .sim-table td { border-bottom: 1px solid var(--line); padding: .2rem .4rem; text-align: right; }
+.sim-table thead th { text-align: right; }
+.sim-table tbody th { text-align: left; font-weight: 600; }
+.sim-model ul { padding-left: 1.2rem; }
+.sim-model li { margin-bottom: .35rem; }
+@media (forced-colors: active) { .stage-panel .st-line { stroke: CanvasText; } }
+.sim-key .st-line { stroke: var(--q); fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.sim-key .st-line.sim-dashed { stroke-dasharray: 6 3; }
+.sim-key .st-line.sim-dotted { stroke-dasharray: 2 4; stroke-width: 3; }
+@media (forced-colors: active) { .sim-key .st-line { stroke: CanvasText; } }
