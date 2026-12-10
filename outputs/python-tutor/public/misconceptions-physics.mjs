@@ -593,9 +593,9 @@ export const physicsDiagnostics = {
         ['A steady torque in the direction of the spin', 'Zero', 'A torque equal to Iω'], 1,
         'Constant angular velocity means constant angular momentum, so the net torque is zero.',
         { 0: 'phys.spin-needs-torque', 2: 'phys.spin-needs-torque' }),
-      post: item('A skater spins on smooth ice with arms out, then pulls them in. No external torque acts. Which quantity stays the same?',
-        ['Angular velocity', 'Angular momentum', 'Kinetic energy'], 1,
-        'No external torque means angular momentum is constant. Pulling in lowers I, so ω and the kinetic energy both rise.',
+      post: item('A frictionless turntable is spinning at 2 rad/s, and you want it to keep spinning at exactly 2 rad/s for the next hour. What must you do?',
+        ['Keep pushing it with a steady torque along the spin', 'Nothing: with no net torque its angular momentum, and so its spin rate, stays constant', 'Apply a torque that grows with time to make up for its inertia'], 1,
+        'Constant angular velocity means constant angular momentum, so the net torque is zero. A torque would change the spin rate, not keep it.',
         { 0: 'phys.spin-needs-torque', 2: 'phys.spin-needs-torque' }) }
   ],
   'physics-wave-motion': [
