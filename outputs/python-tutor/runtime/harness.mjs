@@ -86,7 +86,9 @@ def _isnum(x):
 
 def _vec(x):
     if type(x) in (list, tuple) and x and all(_isnum(v) for v in x):
-        return [float(v) for v in x]
+        found = [float(v) for v in x]
+        if all(math.isfinite(v) for v in found):
+            return found
     return None
 
 def _dot(a, b):
@@ -120,7 +122,7 @@ def judge_value(actual, want, judge):
         return (matches(actual, want), None)
     if type(actual) is bool or not _isnum(actual):
         return (False, "not-a-number")
-    if matches(actual, want):
+    if matches(actual, want) or (actual == actual and abs(actual) != float("inf") and _same_value(actual, want)):
         return (True, None)
     if actual != actual or actual in (float("inf"), float("-inf")):
         return (False, "not-finite")

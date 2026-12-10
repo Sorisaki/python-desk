@@ -102,3 +102,17 @@ test('symbolicProblem builds parameter-point cases with named slips and messages
   assert.equal(halved.caseDetail.hint, symbolicDiagnoses.factor)
   assert.throws(() => symbolicProblem({ fn: 'T', reference: period, points: [[1, 9.8]] }), /three parameter points/)
 })
+
+test('integer-valued references get the same tolerance, and non-finite vectors never pass', async () => {
+  const python = await run
+  const integer = [{ fn: 'f', args: [], want: 2, label: 'integer reference', category: 'return', judge: { mode: 'value' } }]
+  assert.ok(python('import math\ndef f():\n    return math.sqrt(2) ** 2\n', integer).results[0].ok)
+  assert.equal(python('def f():\n    return 2.1\n', integer).results[0].diagnosis, 'other')
+  const inf = python('def f():\n    return float("inf")\n', integer).results[0]
+  assert.equal(inf.ok, false)
+  const direction = [{ fn: 'v', args: [], want: [1, 1], label: 'direction', category: 'return', judge: { mode: 'direction' } }]
+  assert.equal(python('def v():\n    return [float("inf"), 0]\n', direction).results[0].ok, false)
+  assert.equal(python('def v():\n    return [float("inf"), float("inf")]\n', direction).results[0].ok, false)
+  const basis = [{ fn: 'b', args: [], want: [[1, 0], [0, 1]], label: 'basis', category: 'return', judge: { mode: 'orthonormal' } }]
+  assert.equal(python('def b():\n    return [[float("nan"), 0], [0, 1]]\n', basis).results[0].ok, false)
+})
