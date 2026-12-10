@@ -241,6 +241,11 @@ test('Oscillations: damping moves the eigenvalues, a single mode keeps its shape
   // Shortening the period while playing shortens the run, and playback still ends.
   await page.goto('/physics#learn/physics-wave-motion@1/physics-repeat-motion')
   const cycle = page.locator('[data-physics-stage="physics-repeat-motion"]')
+  // A revealed verdict follows a range control that changes the model.
+  await cycle.getByRole('button', { name: 'Show it without sketching' }).click()
+  await expect(cycle.locator('.stage-verdict')).toContainText('−4 cm at 2 s')
+  await cycle.getByRole('slider', { name: /Period T/ }).fill('8')
+  await expect(cycle.locator('.stage-verdict')).toContainText('−2.8 cm at 3 s')
   await cycle.getByRole('button', { name: 'Play' }).click()
   await cycle.getByRole('slider', { name: /Period T/ }).fill('1')
   await expect(cycle.getByRole('button', { name: 'Play' })).toBeVisible({ timeout: 6000 })

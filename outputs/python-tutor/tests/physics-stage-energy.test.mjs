@@ -149,3 +149,15 @@ test('no force and path reachable from the controls shows negative kinetic energ
   const spring = { ...initialState(work), force: 'spring', path: 'detour', s: 1.5 }
   assert.doesNotMatch(work.view(spring, { w: 560 }).equation, /<mn class="q-kinetic">−/)
 })
+
+test('a bead that leaves the hills track ends the clock there, and strong gravity keeps the energy line in view', () => {
+  const energy = physicsStages['physics-energy']
+  const fast = { ...initialState(energy), track: 'waves', v0: 12 }
+  const end = energy.clock(fast).max
+  assert.ok(end < 2, 'the clock stops when the bead reaches the end: ' + end)
+  assert.equal(energy.clock({ ...fast, v0: 6 }).max, 12)
+  const heavy = { ...initialState(energy), g: 30, revealed: true, _step: 1, track: 'curve' }
+  const svgText = energy.view(heavy, { w: 560 }).panels.find(panel => panel.id === 'landscape').svg
+  const guide = svgText.match(/<path class="st-guide" d="M[\d.]+,([\d.-]+)L/)
+  assert.ok(guide && Number(guide[1]) >= 0, 'the starting energy line is inside the plot')
+})

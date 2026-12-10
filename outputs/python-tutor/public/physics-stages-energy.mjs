@@ -340,11 +340,13 @@ const work = {
 // ---- Stage 2: energy landscape and phase space ---------------------------------------------------------------
 // A race runs until both slides have reached the bottom, whatever g the Python model chose.
 const raceEnd = state => Math.max(...['chute', 'curve'].map(name => bottomSpeed(name, state.drag ? curveDrag : 0, state.g)?.t ?? 3)) + 0.5
+// On the hills track a fast launch can leave the wire's end; the clock then stops at that moment.
+const wavesEnd = state => Number(Math.min(12, energyRun(state).at(-1).t).toFixed(2))
 const energyRun = state => simulate({ track: state.track, v0: state.track === 'waves' ? Number(state.v0) : 0, b: state.drag ? curveDrag : 0, g: state.g, integrator: state.integrator, T: state.track === 'waves' ? 12 : raceEnd(state), dt: state.integrator === 'euler' ? 0.02 : 0.004 })
 const energy = {
   id: 'physics-energy', title: 'Energy landscape and phase space', legend: ['velocity', 'force', 'kinetic', 'potential', 'thermal'],
   initial: { track: 'chute', t: 0, v0: 6, drag: false, integrator: 'symplectic', g: g0, _tab: 'scene' },
-  clock: state => ({ key: 't', min: 0, max: state.track === 'waves' ? 12 : Number(raceEnd(state).toFixed(2)), step: 0.01, unit: 's', label: 't (time)', speed: 1 }),
+  clock: state => ({ key: 't', min: 0, max: state.track === 'waves' ? wavesEnd(state) : Number(raceEnd(state).toFixed(2)), step: 0.01, unit: 's', label: 't (time)', speed: 1 }),
   normalize: state => ({ ...state, v0: Number(state.v0), g: Number(state.g) }),
   controls: [
     { key: 'track', kind: 'select', label: 'Track', options: [['chute', 'steep chute (drop 5 m)'], ['curve', 'long curve (drop 5 m)'], ['waves', 'hills and valleys']] },
@@ -433,7 +435,9 @@ const energy = {
 
     // Landscape: U/m = g y(s) against arc length, the energy line, K/m as the gap, and −dU/ds as an arrow.
     const L = table.length
-    const LG = plot({ w, h: 220, x: [0, Math.ceil(L)], y: [0, 70], xTicks: ticks(0, Math.ceil(L), L > 12 ? 4 : 2), yTicks: ticks(0, 70, 10), xLabel: 's (m)', yLabel: 'energy per kg (J/kg)' })
+    // The vertical range follows the active gravity and launch, so the starting energy line stays in view.
+    const eTop = Math.max(70, Math.ceil(Math.max(E0, g * Math.max(...table.ss.map(s => heightAt(state.track, s)))) * 1.1 / 10) * 10)
+    const LG = plot({ w, h: 220, x: [0, Math.ceil(L)], y: [0, eTop], xTicks: ticks(0, Math.ceil(L), L > 12 ? 4 : 2), yTicks: ticks(0, eTop, eTop > 140 ? 40 : eTop > 70 ? 20 : 10), xLabel: 's (m)', yLabel: 'energy per kg (J/kg)' })
     const curveU = ticks(0, L, L / 240).map(s => [s, g * heightAt(state.track, s)])
     const Enow = 0.5 * now.v ** 2 + g * y
     let landscape = LG.frame + area([[LG.X(0), LG.Y(0)], ...curveU.map(([s, value]) => [LG.X(s), LG.Y(value)]), [LG.X(L), LG.Y(0)]], 'st-area q-potential') +

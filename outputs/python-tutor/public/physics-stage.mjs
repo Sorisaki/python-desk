@@ -387,7 +387,8 @@ export function bindStage(element, def, { run } = {}) {
     if (target.matches('[data-stage-clock]')) { stop(); set({ [def.clock(state).key]: Number(target.value) }) }
     else if (target.dataset.stageRange) {
       const control = def.controls.find(item => item.key === target.dataset.stageRange)
-      set({ [control.key]: Number(target.value) })
+      // A range may change the model the prediction verdict is computed from, so redraw the verdict too.
+      set({ [control.key]: Number(target.value) }, { predict: Boolean(state.revealed) })
       $(`[data-stage-range-out="${control.key}"]`).textContent = fmt(state[control.key]) + (control.unit ?? '')
     }
     else if (target.dataset.stageLevel !== undefined) {
