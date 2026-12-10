@@ -103,6 +103,13 @@ test('lesson tables and checkpoints agree with independent arithmetic', () => {
   assert.ok(ftc.example.observed.includes(String(Math.round(2 * 10 * 0.2 / Math.PI * 1e5) / 1e5)))
   // Block 3 errors of the cubic Taylor model at 0.5: sin 0.5 - (0.5 - 0.5^3/6) is about 2.59e-4.
   assert.ok(Math.abs(Math.sin(0.5) - (0.5 - 0.125 / 6) - 2.5887e-4) < 1e-7)
+  // Book table of the oscillator: both forms at t = 0.7 s with x0 = 0.2, v0 = 0.6, w = 3 give +0.0717 m.
+  const oscillator = book.chapters.find(chapter => chapter.id === 'mp-calc-exp-trig').parts.find(part => part.id === 'oscillator-solutions')
+  const at = (a, b, t) => a * Math.cos(3 * t) + b * Math.sin(3 * t)
+  const value = at(0.2, 0.2, 0.7)
+  close(value, 0.071673, 1e-5)
+  close(0.2828 * Math.cos(3 * 0.7 - 0.7854), value, 1e-3)
+  for (const row of oscillator.table.rows) assert.equal(Number(row[2].replace('−', '-')), Math.round(value * 1e4) / 1e4)
   // Block 5: terminal speed g m / b = 39.2 and time constant 4 s.
   assert.ok(ode.example.observed.includes('39.2'))
   // Block 6: force at (1, 1).

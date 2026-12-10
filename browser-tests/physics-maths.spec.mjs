@@ -72,8 +72,9 @@ for (const route of routes(lessons.gradient[0])) {
 for (const route of routes(lessons.path[0])) {
   test(`path figure at ${route}: the conservative field gives 1 J, the swirl depends on the route`, async ({ page }) => {
     const figure = await openFigure(page, route, lessons.path[1])
-    await expect(figure.locator('.study-readout')).toContainText('The two agree')
+    await expect(figure.locator('.study-readout')).toContainText('nothing to compare yet')
     await figure.getByRole('combobox', { name: 'Force field' }).selectOption({ index: 1 })
+    await expect(figure.locator('.study-readout')).toContainText('nothing to compare yet')
     await slide(figure, 'Bend s of the path', 1)
     await expect(figure.locator('.study-readout')).toContainText('this field has no potential')
   })

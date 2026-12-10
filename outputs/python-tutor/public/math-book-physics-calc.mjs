@@ -289,7 +289,7 @@ const expTrigChapter = {
       ],
       example: { code: 'import math\n\nw, x0, v0 = 3.0, 0.2, 0.6\na, b = x0, v0 / w\nA = math.hypot(a, b)\nphi = math.atan2(b, a)\nt = 0.7\nprint(round(a * math.cos(w * t) + b * math.sin(w * t), 6), round(A * math.cos(w * t - phi), 6))', observed: '0.071673 0.071673', label: 'Write one motion in two forms' },
       table: { caption: 'Two forms of the same motion for x₀ = 0.2 m, v₀ = 0.6 m/s, ω = 3 rad/s', columns: ['Form', 'Constants', 'Value at t = 0.7 s'],
-        rows: [['a cos ωt + b sin ωt', 'a = 0.2, b = 0.2', '−0.0756'], ['A cos(ωt − φ)', 'A = 0.2828, φ = 0.7854', '−0.0756']] },
+        rows: [['a cos ωt + b sin ωt', 'a = 0.2, b = 0.2', '0.0717'], ['A cos(ωt − φ)', 'A = 0.2828, φ = 0.7854', '0.0717']] },
       questions: [['A mass starts at the centre with speed 0.9 m/s and ω = 6 rad/s. Find the amplitude and the maximum acceleration.', 'a = 0 and b = 0.9/6 = 0.15 m, so the amplitude is 0.15 m. The maximum acceleration is ω²A = 36 × 0.15 = 5.4 m/s².']],
       source: mit801('simple harmonic motion')
     },
