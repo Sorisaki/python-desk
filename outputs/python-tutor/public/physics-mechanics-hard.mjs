@@ -258,7 +258,7 @@ export const dragSpeedTask = symbolicTask('forces', 'drag-speed', 'contact', 'se
   'A ball of mass m (kg) falls through a fluid. Take downward as positive: gravity gives +mg and the fluid’s drag force is −kv (k in kg/s). The ball enters the fluid with downward speed v0. Implement speed_at(m, k, g, v0, t): return the speed after t seconds in m/s. Write m dv/dt = mg − kv, separate the variables, integrate with the initial condition, and solve for v.',
   'import math\n\ndef speed_at(m, k, g, v0, t):\n    pass',
   'import math\n\ndef speed_at(m, k, g, v0, t):\n    terminal = m * g / k\n    return terminal + (v0 - terminal) * math.exp(-k * t / m)',
-  { fn: 'speed_at', reference: dragSpeed, label: 'speed after t', points: [[2, 0.5, 9.8, 3, 3], [1.5, 0.8, 9.8, 30, 2], [3, 1.2, 9.8, 5, 4], [0.5, 0.2, 9.8, 0, 1.5]],
+  { fn: 'speed_at', reference: dragSpeed, label: 'speed after t', points: [[2, 0.5, 9.8, 3, 3], [1.5, 0.8, 9.8, 30, 2], [3, 1.2, 3.7, 5, 4], [0.5, 0.2, 1.62, 0, 1.5]],
     others: {
       'forgot-the-entry-speed': (m, k, g, v0, t) => (m * g / k) * (1 - exp(-k * t / m)),
       'inverted-time-constant': (m, k, g, v0, t) => { const vt = m * g / k; return vt + (v0 - vt) * exp(-m * t / k) },
@@ -272,7 +272,7 @@ export const dragSpeedTask = symbolicTask('forces', 'drag-speed', 'contact', 'se
     },
   ['Separate: dv/(g − (k/m) v) = dt. The left side integrates to −(m/k) ln|g − (k/m) v|.', 'Apply v(0) = v0, then solve for v. The speed relaxes to v_t = mg/k with time constant τ = m/k.'],
   'A velocity-dependent force makes a separable first-order ODE. v(t) = v_t + (v0 − v_t)e^(−t/τ): the gap to terminal speed decays exponentially, from above or from below.',
-  ['A ball entering the fluid at a modest speed.', 'Entry faster than terminal speed: the ball slows down.', 'A heavier ball in a thicker fluid, entering slowly.', 'A ball released from rest, the usual picture, with weak drag so it is still near the start of its exponential.'])
+  ['A ball entering the fluid at a modest speed.', 'Entry faster than terminal speed: the ball slows down.', 'A heavier ball in a thicker fluid on Mars (g = 3.7), entering slowly.', 'A ball released from rest on the Moon (g = 1.62), with weak drag so it is still near the start of its exponential.'])
 
 const fallDistance = (m, k, g, t) => { const tau = m / k, vt = m * g / k; return vt * t - vt * tau * (1 - exp(-t / tau)) }
 export const dragDistance = symbolicTask('forces', 'drag-distance', 'contact', 'setup', 'Integrate the speed to find how far it fell',

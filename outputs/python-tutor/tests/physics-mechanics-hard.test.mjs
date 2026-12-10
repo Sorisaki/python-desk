@@ -256,14 +256,25 @@ test('cheap wrong methods that ignore a parameter or a regime are rejected', asy
     'physics-hard-slope-range': ['range_on_slope', 'def range_on_slope(v0, alpha, beta, g):\n    phi = 0.7\n    t = 2 * v0 * math.sin(phi) / (g * math.cos(beta))\n    return v0 * math.cos(phi) * t - 0.5 * g * math.sin(beta) * t * t'],
     'physics-hard-drag-distance': ['fall_distance', 'def fall_distance(m, k, g, t):\n    g = 9.8\n    tau = m / k\n    vt = m * g / k\n    return vt * t - vt * tau * (1 - math.exp(-t / tau))'],
     'physics-hard-drag-speed': ['speed_at', 'def speed_at(m, k, g, v0, t):\n    vt = m * g / k\n    return vt - abs(v0 - vt) * math.exp(-k * t / m)'],
+    'physics-hard-drag-speed-constant-g': ['speed_at', 'def speed_at(m, k, g, v0, t):\n    g = 9.8\n    vt = m * g / k\n    return vt + (v0 - vt) * math.exp(-k * t / m)'],
     'physics-hard-rocket-speed': ['rocket_speed', 'def rocket_speed(u, m0, mu, g, t):\n    return u * math.log(1 / (1 - 0.01 * t)) - g * t'],
     'physics-hard-pendulum-rise': ['rise_height', 'def rise_height(m, M, v, g):\n    return (m * v / (m + M)) ** 2 / 19.6'],
     'physics-hard-collision-verdict': ['classify_collision', 'def classify_collision(m1, v1, m2, v2, u1, u2):\n    if m1 * v1 + m2 * v2 != m1 * u1 + m2 * u2:\n        return 0\n    k0 = 0.5 * m1 * v1 ** 2 + 0.5 * m2 * v2 ** 2\n    k1 = 0.5 * m1 * u1 ** 2 + 0.5 * m2 * u2 ** 2\n    if k0 == k1:\n        return 3\n    return 1 if k1 > k0 else 2']
   }
   for (const [id, [, body]] of Object.entries(wrong)) {
-    const task = mechanicsHard.find(entry => entry.id === id)
+    const task = mechanicsHard.find(entry => entry.id === id.replace('-constant-g', ''))
     assert.ok(task, id)
     const result = run('import math\n\n' + body, task.tests)
     assert.ok(result.results.some(row => !row.ok), id + ' wrong method must fail at least one case')
+  }
+})
+
+// No parameter may be constant across a task's fixtures, or a hard-coded value would pass.
+test('every argument of every symbolic task varies across its fixtures', () => {
+  for (const task of symbolic) {
+    const rows = task.tests.map(row => row.args)
+    for (let i = 0; i < rows[0].length; i++) {
+      assert.ok(rows.some(row => row[i] !== rows[0][i]), task.id + ' argument ' + i + ' is constant')
+    }
   }
 })
