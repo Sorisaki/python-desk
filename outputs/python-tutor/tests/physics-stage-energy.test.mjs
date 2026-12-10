@@ -119,3 +119,22 @@ test('prediction ranges cover every accepted model value, and a slow-gravity rac
   const view = energy.view({ ...slow, t: end, revealed: true }, { w: 560 })
   assert.match(view.summary, /height 0 m/)
 })
+
+test('Codex round: stopping sleds are refused, drag stays in the equation, friction changes the race answer, and damping turns centres into spirals', () => {
+  const work = physicsStages['physics-work']
+  assert.equal(typeof work.python.read({ P: 0, f: 5 }, initialState(work)), 'string', 'a sled that stops is refused')
+  assert.equal(typeof work.python.read({ P: 5, f: 1 }, initialState(work)), 'object', 'the lesson values are accepted')
+  const energy = physicsStages['physics-energy']
+  const friction = { ...initialState(energy), ...energy.steps[3].set }
+  assert.match(energy.view(friction, { w: 560 }).equation, new RegExp(`<mn>${curveDrag.toFixed(3).replace(/0+$/, '')}`), 'the expanded force keeps −bṡ')
+  const verdict = energy.predict.verdict({ ...initialState(energy), drag: true }, [10, 10])
+  assert.doesNotMatch(verdict, /^Both right/)
+  assert.match(verdict, /8\.93 m\/s.*8 m\/s/)
+  const valley = linearise('waves', 8, 10, curveDrag), hill = linearise('waves', 4, 10, curveDrag)
+  assert.equal(valley.kind, 'focus')
+  assert.ok(valley.re < 0)
+  assert.equal(hill.kind, 'saddle')
+  for (const l of hill.lambdas) near(l * l + curveDrag * l + hill.J[1][0] * -1, 0, 'hilltop eigenvalue', 1e-9)
+  const waves = { ...initialState(energy), ...energy.steps[5].set, drag: true }
+  assert.match(energy.view(waves, { w: 560 }).summary, /stable spiral|saddle with eigenvalues [+]/)
+})

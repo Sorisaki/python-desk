@@ -144,11 +144,17 @@ export const curveDrag = (() => {
 })()
 
 // Linearisation about an equilibrium s*: d/dt (δs, δv) = J (δs, δv) with J = [[0, 1], [−g y''(s*), 0]].
-export function linearise(track, x, g = g0) {
-  const k = g * tracks[track].d2y(x)
-  if (k > 0) { const w = Math.sqrt(k); return { J: [[0, 1], [-k, 0]], kind: 'centre', omega: w, period: 2 * Math.PI / w } }
-  const lam = Math.sqrt(-k)
-  return { J: [[0, 1], [-k, 0]], kind: 'saddle', lambda: lam, vectors: [[1, lam], [1, -lam]] }
+// Linearise s̈ = −g y′(s) − b ṡ at an equilibrium (y′ = 0, where d²y/ds² = d²y/dx²): J = [[0, 1], [−g y″, −b]].
+// Valleys are centres without drag and stable spirals (or nodes) with it; hilltops are saddles either way.
+export function linearise(track, x, g = g0, b = 0) {
+  const k = g * tracks[track].d2y(x), J = [[0, 1], [-k, -b]], disc = b * b - 4 * k
+  if (k > 0 && disc < 0) {
+    const w = Math.sqrt(-disc) / 2
+    return { J, kind: b > 0 ? 'focus' : 'centre', re: -b / 2, omega: w, period: 2 * Math.PI / w }
+  }
+  if (k > 0) { const r = Math.sqrt(disc) / 2; return { J, kind: 'node', lambdas: [-b / 2 + r, -b / 2 - r] } }
+  const r = Math.sqrt(disc) / 2, up = -b / 2 + r, down = -b / 2 - r
+  return { J, kind: 'saddle', lambda: up, lambdas: [up, down], vectors: [[1, up], [1, down]] }
 }
 
 // ---- 3. Impulse and collisions --------------------------------------------------------------------------------
@@ -233,6 +239,10 @@ const work = {
     code: state => `# Pull east (N) and friction (N) on the 2 kg sled; it slides 3 m east from 2 m/s.\nP = ${state.P}\nf = ${state.f}\nd = 3\n\nW = (P - f) * d          # the dot products F·Δr added along a straight path\nK = 0.5 * 2 * 2**2 + W\nprint("net work", W, "J; final speed", (2 * K / 2) ** 0.5 if K > 0 else 0, "m/s")`,
     read({ P, f }) {
       if (![P, f].every(Number.isFinite) || !(P >= 0 && P <= 20 && f >= 0 && f <= 5)) return 'Choose a pull from 0 to 20 N and a friction from 0 to 5 N.'
+      // The stage moves the sled along a prescribed path, so its kinetic energy must stay non-negative on every path.
+      const K0 = 0.5 * workLesson.m * workLesson.v0 ** 2
+      const stops = ['straight', 'arc', 'detour'].find(path => ticks(0, 1, 1 / 60).some(u => K0 + workAlong({ force: 'sled', path, P, f }, u, 60).net < -1e-9))
+      if (stops) return `With P = ${fmt(P)} N and f = ${fmt(f)} N the sled runs out of its 4 J of kinetic energy before the end of the ${stops === 'detour' ? 'detour' : stops === 'arc' ? 'semicircle' : 'straight path'}. Use more pull or less friction.`
       return { P, f, force: 'sled', path: 'straight', s: 3 }
     }
   },
@@ -352,6 +362,13 @@ const energy = {
     // g follows the active model (the Python editor may change it); the answer is √(2gh) for both slides.
     verdict(state, [steep, gentle]) {
       const g = Number(state.g), v = Math.sqrt(2 * g * 5), close = x => Math.abs(x - v) <= 0.5
+      if (state.drag) {
+        // With friction the shape matters again: each bead's speed comes from the active simulation.
+        const [chute, curve] = ['chute', 'curve'].map(name => bottomSpeed(name, curveDrag, g).v)
+        const right = Math.abs(steep - chute) <= 0.5 && Math.abs(gentle - curve) <= 0.5
+        return (right ? 'Both right. ' : '') + `With friction on, the chute reaches ${fmt(chute, 2)} m/s and the long curve ${fmt(curve, 2)} m/s, both below √(2gh) = ${fmt(v, 2)} m/s. ` +
+          'Friction’s work grows with the time and distance spent sliding, so the longer path loses more: the energy balance now needs the path.'
+      }
       return (close(steep) && close(gentle) ? 'Both right. ' : '') + `Both reach √(2gh) = √(2 × ${fmt(g)} × 5) = ${fmt(v, 2)} m/s. ` +
         (steep !== gentle ? 'The shapes differ, but only the drop enters the energy balance. ' : '') + 'The chute wins on time, not on speed.'
     }
@@ -442,14 +459,14 @@ const energy = {
     let lin = null
     if (state.track === 'waves') {
       for (const ex of [4, 8, 12]) {
-        const es = table.ss[Math.round(1600 * ex / 16)], info = linearise('waves', ex, g)
+        const es = table.ss[Math.round(1600 * ex / 16)], info = linearise('waves', ex, g, state.drag ? curveDrag : 0)
         if (info.kind === 'saddle') {
           for (const [a, b] of info.vectors) { const n = Math.hypot(a, b), d = 2.2; phase += seg(PG.X(es - a / n * d * 3), PG.Y(-b / n * d * 3), PG.X(es + a / n * d * 3), PG.Y(b / n * d * 3), 'st-line q-acceleration') }
           phase += dot(PG.X(es), PG.Y(0), 'st-fill q-acceleration', 4) + text(PG.X(es), PG.Y(0) + 18, 'saddle', { anchor: 'middle', q: 'acceleration', cls: 'st-halo' })
-        } else phase += dot(PG.X(es), PG.Y(0), 'st-fill q-potential', 4) + text(PG.X(es), PG.Y(0) + 18, 'centre', { anchor: 'middle', q: 'potential', cls: 'st-halo' })
+        } else phase += dot(PG.X(es), PG.Y(0), 'st-fill q-potential', 4) + text(PG.X(es), PG.Y(0) + 18, info.kind === 'centre' ? 'centre' : 'stable spiral', { anchor: 'middle', q: 'potential', cls: 'st-halo' })
       }
       const nearest = [4, 8, 12].reduce((best, ex) => Math.abs(ex - x) < Math.abs(best - x) ? ex : best, 8)
-      lin = { x: nearest, ...linearise('waves', nearest, g) }
+      lin = { x: nearest, ...linearise('waves', nearest, g, state.drag ? curveDrag : 0) }
     }
     const drift = 0.5 * now.v ** 2 + g * y + now.q - E0
     phase += text(w - 20, 36, `E now − E start = ${signed(drift, 2)} J/kg${state.drag ? ' (heat counted)' : ''}`, { anchor: 'end', cls: 'st-tick st-halo' })
@@ -457,19 +474,24 @@ const energy = {
     const rows = [
       mml.row(mml.frac(mml.v('E'), mml.v('m')), mml.o('='), mml.frac(mml.n(1), mml.n(2)), mml.sup(mml.v('ṡ', 'velocity'), mml.n(2)), mml.o('+'), mml.v('g'), mml.v('y', 'potential'), mml.paren(mml.v('s')), mml.o('='),
         mml.n(hide ? '?' : fmt(0.5 * now.v ** 2, 1), 'kinetic'), mml.o('+'), mml.n(fmt(g * y, 1), 'potential'), mml.u('J/kg')),
-      mml.row(mml.v('m'), mml.v('s̈'), mml.o('='), mml.o('−'), mml.frac(mml.row(mml.d(mml.v('U', 'potential'))), mml.row(mml.d(mml.v('s')))), ...(state.drag ? [mml.o('−'), mml.v('b'), mml.v('ṡ')] : []), mml.o('='),
-        mml.o('−'), mml.v('m'), mml.v('g'), mml.frac(mml.row(mml.d(mml.v('y'))), mml.row(mml.d(mml.v('s')))))
+      // Per unit mass, as simulate() integrates it: b is the drag rate in 1/s.
+      mml.row(mml.v('s̈'), mml.o('='), mml.o('−'), mml.frac(mml.n(1), mml.v('m')), mml.frac(mml.row(mml.d(mml.v('U', 'potential'))), mml.row(mml.d(mml.v('s')))), ...(state.drag ? [mml.o('−'), mml.v('b'), mml.v('ṡ')] : []), mml.o('='),
+        mml.o('−'), mml.v('g'), mml.frac(mml.row(mml.d(mml.v('y'))), mml.row(mml.d(mml.v('s')))), ...(state.drag ? [mml.o('−'), mml.n(fmt(curveDrag, 3)), mml.v('ṡ')] : []))
     ]
     if (racing && state.drag) rows.push(mml.row(mml.frac(mml.n(1), mml.n(2)), mml.sup(mml.v('ṡ', 'velocity'), mml.n(2)), mml.o('+'), mml.v('g'), mml.v('y', 'potential'), mml.o('+'), mml.frac(mml.v('Q', 'thermal'), mml.v('m')), mml.o('='),
       mml.n(fmt(0.5 * now.v ** 2, 1), 'kinetic'), mml.o('+'), mml.n(fmt(g * y, 1), 'potential'), mml.o('+'), mml.n(fmt(now.q, 1), 'thermal'), mml.o('='), mml.n(fmt(E0, 1)), mml.u('J/kg')))
     if (racing && !state.drag) rows.push(mml.row(mml.sub(mml.v('v', 'velocity'), mml.t('bottom')), mml.o('='), `<msqrt><mn>2</mn><mi>g</mi><mi>h</mi></msqrt>`, mml.o('='), `<msqrt><mn>2</mn><mo>×</mo><mn>${fmt(g)}</mn><mo>×</mo><mn>5</mn></msqrt>`, mml.o('='), mml.n(hide ? '?' : fmt(Math.sqrt(2 * g * 5), 2), 'velocity'), mml.u('m/s')))
-    if (lin) rows.push(mml.row(mml.v('J'), mml.o('='), mml.matrix(matrixRows(lin.J))), lin.kind === 'centre'
-      ? mml.row(mml.v('λ'), mml.o('='), mml.o('±'), mml.v('i'), mml.n(fmt(lin.omega, 3)), mml.gap, mml.v('T'), mml.o('='), mml.frac(mml.row(mml.n(2), mml.v('π')), mml.v('ω')), mml.o('='), mml.n(fmt(lin.period, 3)), mml.u('s'))
-      : mml.row(mml.v('λ'), mml.o('='), mml.o('±'), mml.n(fmt(lin.lambda, 3)), mml.gap, mml.vec('v'), mml.o('='), mml.col([1, '±' + fmt(lin.lambda, 3)])))
+    if (lin) rows.push(mml.row(mml.v('J'), mml.o('='), mml.matrix(matrixRows(lin.J))), lin.kind === 'centre' || lin.kind === 'focus'
+      ? mml.row(mml.v('λ'), mml.o('='), ...(lin.kind === 'focus' ? [mml.n(fmt(lin.re, 3))] : []), mml.o('±'), mml.v('i'), mml.n(fmt(lin.omega, 3)), mml.gap, mml.v('T'), mml.o('='), mml.frac(mml.row(mml.n(2), mml.v('π')), mml.v('ω')), mml.o('='), mml.n(fmt(lin.period, 3)), mml.u('s'))
+      : lin.kind === 'node' ? mml.row(mml.v('λ'), mml.o('='), mml.n(fmt(lin.lambdas[0], 3)), mml.t(', '), mml.n(fmt(lin.lambdas[1], 3)))
+        : mml.row(mml.v('λ'), mml.o('='), mml.n(signed(lin.lambdas[0], 3)), mml.t(', '), mml.n(fmt(lin.lambdas[1], 3)), mml.gap, mml.vec('v'), mml.o('='), mml.col([1, signed(lin.lambdas[0], 3)]), mml.t(', '), mml.col([1, fmt(lin.lambdas[1], 3)])))
     const equation = mml.math(...rows)
     const summary = `${tracks[state.track].label}, t = ${fmt(state.t)} s: the bead is ${fmt(now.s, 2)} m along the wire at height ${fmt(y, 2)} m, moving at ${hide ? 'a speed you are predicting' : fmt(Math.abs(now.v), 2) + ' m/s'}. ` +
       (state.drag ? `Friction has turned ${fmt(now.q, 1)} J/kg into thermal energy. ` : '') +
-      (lin ? (lin.kind === 'centre' ? `The nearest valley is a centre: small oscillations have period ${fmt(lin.period, 2)} s. ` : `The nearest hilltop is a saddle with eigenvalues ±${fmt(lin.lambda, 2)} per second. `) : '') +
+      (lin ? (lin.kind === 'centre' ? `The nearest valley is a centre: small oscillations have period ${fmt(lin.period, 2)} s. `
+        : lin.kind === 'focus' ? `The nearest valley is a stable spiral: eigenvalues ${fmt(lin.re, 2)} ± ${fmt(lin.omega, 2)}i, so small oscillations decay. `
+          : lin.kind === 'node' ? 'The nearest valley is a stable node. '
+            : Math.abs(lin.lambdas[0] + lin.lambdas[1]) < 1e-9 ? `The nearest hilltop is a saddle with eigenvalues ±${fmt(lin.lambda, 2)} per second. ` : `The nearest hilltop is a saddle with eigenvalues ${signed(lin.lambdas[0], 2)} and ${fmt(lin.lambdas[1], 2)} per second. `) : '') +
       (state.integrator === 'euler' ? `Explicit Euler has drifted the energy by ${signed(drift, 2)} J/kg.` : '')
     return {
       panels: [
