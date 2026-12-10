@@ -1,0 +1,15 @@
+**Goal:** Physics plan batch B3, slice P1c: four Pyodide simulations for Mechanics that make derivatives, integrals and numerical-method error visible. Spec: `research/roadmap-plan/physics-p1-specs.md`.
+
+**In place:**
+
+- `public/physics-sims.mjs` is the contract: `physicsSims` entries `{id, title, chapter, part, python, params, quantities, model, breakIt, plots, predict, summarize}` plus `cleanSimParams`, `simProgram`, `readSimOutput`, `planSimRuns`. The Python defines `simulate(**params) -> {t, series, events}` and uses only `math` and the practice runner's builtins, because the runner prints at most 8000 characters and stops at 2.5 s. `simProgram` therefore asks for only the series a chart needs, thins them to fit, and a chart batch groups plots so one run covers several charts.
+- The four sims, each attached to an existing part: **Drag** (`physics-acceleration`: linear and quadratic drag, closed forms for rise and fall, Euler against RK4, the slope of v drawn against a), **Spring** (`physics-spring-motion`: Hooke plus a cubic term, Lindstedt correction, phase portrait, and the step matrix with its determinant), **Orbit** (`physics-circular`: Euler, RK4 and velocity Verlet against an exact Kepler orbit, energy and angular momentum drift, the measured order from a log-log fit) and **Collision** (`physics-impulse`: 1D and 2D with restitution, momentum and energy ledgers, and the 4×4 matrix S = I − (1 + e) n nᵀ in mass-weighted velocities with eigenvalues 1, 1, 1, −e).
+- `public/physics-sim-ui.mjs` and `public/physics-sim.css` are the fallback host. They add a panel to the lesson surface only (three lines in `physics-ui.mjs`): settings, Run, "Break it" presets, charts on the stage's `st-*` drawing classes with a text alternative and a data table, and the model's equations and editable Python. Charts redraw with the panel width. When the shared stage mounts sims itself, delete this panel and the three `physics-ui.mjs` lines.
+- `public/physics-problems-sims.mjs` adds 10 problems (4 predict-run-explain, 6 graded functions with named slips) on the same parts, registered in `physics-course.mjs`.
+- Tests: `tests/physics-sims.test.mjs` (22: every model runs in the restricted runner and is checked against closed forms or an independent integrator, every break-it setting is checked to break the property it names while its baseline keeps it), `tests/physics-sim-problems.test.mjs` (4: answers recomputed from the sims, every named slip diagnosed), `browser-tests/physics-sims.spec.mjs` (5).
+
+**Counts that moved:** the Practice total in `tests/roadmap-locate.test.mjs` went 508 → 518 (add 10 again if another task PR lands first).
+
+**Not done:** mounting on the shared stage (the visuals thread); the drag sim has no 2D projectile (P1b covers the vector ODE); wave and E&M sims; a screen-reader pass; sim problems are optional Practice, so they add no required evidence yet.
+
+**Resume with:** `node --test tests/physics-sims.test.mjs tests/physics-sim-problems.test.mjs`, then `npx playwright test physics-sims` from `browser-tests`.

@@ -14,6 +14,8 @@ import { physicsStages } from './physics-stages.mjs'
 import { bindStage, stageMarkup } from './physics-stage.mjs'
 import { bindOpener, openerMarkup } from './physics-stage-opener.mjs'
 import { historyMarkup } from './physics-history.mjs'
+import { physicsSimsByPart } from './physics-sims.mjs'
+import { bindSim, simById, simMarkup } from './physics-sim-ui.mjs'
 import { equationLine } from './math-typeset.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
@@ -142,7 +144,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     const staged = surface === 'lesson' && physicsStages[part.id] && figures
     return physicalSetup + (staged ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + figures + '</details>' : figures) + (part.experiment ? balanceModel(part.experiment) : '') +
       (part.investigation && !part.graph ? investigation(part) : '') +
-      modelNote(part) + refresherList(refreshers, surface) + applications(part).map(task => '<p>' +
+      modelNote(part) + (surface === 'lesson' && physicsSimsByPart[part.id] ? simMarkup(physicsSimsByPart[part.id]) : '') + refresherList(refreshers, surface) + applications(part).map(task => '<p>' +
         link(practiceURL(task, origin),
           (task.kind === 'lab' ? 'Guided Python · ' : task.optional ? 'Fresh Python · ' : (task.id === 'physics-check-support-reactions' ? 'Apply both balance equations · ' : 'Transfer · ')) + task.title) +
         '</p>').join('')
@@ -257,6 +259,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
         if (def) bindStage(element, def, { run: runExample })
         placeStage(element)
       }
+      for (const element of main.querySelectorAll('[data-physics-sim]')) bindSim(element, simById(element.dataset.physicsSim), { run: runExample })
       for (const button of main.querySelectorAll('[data-physics-model-run]')) {
         button.onclick = async () => {
           const example = physicsModelNotes[button.dataset.physicsModelRun].example
