@@ -180,7 +180,8 @@ function pathFigure(s) {
   const same = Math.abs(r.work - line0.work) < 1e-3
   return { plot: svg(280, 280, 'Path from (0, 0) to (1, 1) bending by ' + number(s.bend) + ' in the field ' + fields[s.field].name + ', with force arrows along it; work ' + number(round(r.work)) + ' J', body),
     result: 'In the field ' + fields[s.field].name + ' the work along this path is ' + number(round(r.work, 4)) + ' J (exact value ' + number(round(r.exact, 4)) + ' J). Along the straight line it is ' + number(round(line0.work, 4)) + ' J. ' +
-      (same ? 'The two agree, as they must for a field with a potential, which depends only on the endpoints.' : 'They differ, so this field has no potential: the work depends on the route.'),
+      (s.bend === 0 ? 'This is the straight path itself, so there is nothing to compare yet: bend the path and watch whether the work changes.' :
+        same ? 'The two agree on this bend. A field with a potential gives the same work on every path, but agreement on one bend does not prove there is a potential. Try other bends.' : 'They differ, so this field has no potential: one change of route is enough to show that the work depends on the route.'),
     detail: '<p class="small">The path is r(t) = (t, t + s(t − t²)) for t from 0 to 1, so every bend starts and ends at the same two points. Arrows show the force at five points, drawn at 0.18 of their length.</p>' }
 }
 
