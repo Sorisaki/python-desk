@@ -198,7 +198,7 @@ const ftcChapter = {
       id: 'fundamental-theorem', title: 'Evaluate with an antiderivative',
       prose: [
         'If G′ = f on [a, b] and f is continuous, then ∫ₐᵇ f = G(b) − G(a). The proof idea is the one from Numerical Calculus: the running total A(x) = ∫ₐˣ f has slope f(x), so A and G differ by a constant, and the constant cancels in the difference.',
-        'The hypotheses matter. A function with a vertical asymptote inside the interval has no finite integral, even though a formula for an antiderivative may exist. Check the integrand for singularities before using the theorem.'
+        'The hypotheses matter. The theorem as stated needs an integrand that is continuous on the whole interval. If the integrand has a vertical asymptote inside it, the ordinary theorem does not apply, even though a formula for an antiderivative may exist. Split the interval at the singularity and take one-sided limits: the integral is then either finite or divergent, and you must check which. ∫ from −1 to 1 of dx/x² diverges, but ∫ from −1 to 1 of dx/√|x| converges to 4. Check the integrand for singularities before using the theorem, and never plug the endpoints into an antiderivative across one.'
       ],
       example: { code: 'def midpoint(f, a, b, n):\n    h = (b - a) / n\n    return sum(f(a + (i + 0.5) * h) for i in range(n)) * h\n\nprint(round(midpoint(lambda x: 3 * x * x, 0, 2, 1000), 5), 2 ** 3 - 0 ** 3)', observed: '8.0 8', label: 'Compare a sum with G(b) − G(a) for 3x²' },
       table: { caption: 'Common antiderivatives', columns: ['f(x)', 'An antiderivative G(x)', 'Check by differentiating'],
