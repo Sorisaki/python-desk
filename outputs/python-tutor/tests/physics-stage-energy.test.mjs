@@ -138,3 +138,14 @@ test('Codex round: stopping sleds are refused, drag stays in the equation, frict
   const waves = { ...initialState(energy), ...energy.steps[5].set, drag: true }
   assert.match(energy.view(waves, { w: 560 }).summary, /stable spiral|saddle with eigenvalues [+]/)
 })
+
+test('no force and path reachable from the controls shows negative kinetic energy', async () => {
+  const { startEnergy } = await import('../public/physics-stages-energy.mjs')
+  for (const force of ['sled', 'rope', 'spring']) for (const path of ['straight', 'arc', 'detour']) {
+    const state = { force, path, P: 5, f: 1 }
+    for (let i = 0; i <= 60; i++) assert.ok(startEnergy(state) + workAlong(state, i / 60, 60).net >= -1e-9, `${force} on ${path} at ${i}/60`)
+  }
+  const work = physicsStages['physics-work']
+  const spring = { ...initialState(work), force: 'spring', path: 'detour', s: 1.5 }
+  assert.doesNotMatch(work.view(spring, { w: 560 }).equation, /<mn class="q-kinetic">−/)
+})

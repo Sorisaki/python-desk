@@ -189,6 +189,15 @@ export function afterCollision(e, carts = cartLesson) {
 const matrixRows = A => A.map(row => row.map(value => mml.n(fmt(value, 3))))
 
 // ---- Stage 1: work -------------------------------------------------------------------------------------------
+// Starting kinetic energy: the sled's 4 J, raised for the rope and the spring if any path would otherwise need
+// negative kinetic energy somewhere (the sled is launched faster so it can complete every path).
+export function startEnergy(state) {
+  const base = 0.5 * workLesson.m * workLesson.v0 ** 2
+  if (state.force === 'sled') return base
+  const lowest = Math.min(...['straight', 'arc', 'detour'].flatMap(path => ticks(0, 1, 1 / 60).map(u => workAlong({ ...state, path }, u, 60).net)))
+  return Math.max(base, Math.ceil(-lowest) + 1)
+}
+
 const work = {
   id: 'physics-work', title: 'Work along a path', legend: ['force', 'velocity', 'energy', 'kinetic'],
   initial: { force: 'sled', path: 'straight', slices: 6, s: 1.5, P: workLesson.P, f: workLesson.f, _tab: 'scene' },
@@ -204,7 +213,7 @@ const work = {
     { title: 'Slice a curved path', text: 'On a curve, cut the path into N chords Δrᵢ and add F(rᵢ*)·Δrᵢ. With N = 4 the chords cut corners, so friction’s share is too small.', set: { force: 'sled', path: 'arc', slices: 4, s: 2.4, _tab: 'integrand' } },
     { title: 'Let the slices shrink', text: 'As N grows the Riemann sum converges to the line integral W = ∫ F·dr = ∫₀ᴸ (F·T̂) ds: the signed [[energy:area]] under the tangential component.', set: { force: 'sled', path: 'arc', slices: 48, s: 4.71, _tab: 'integrand' } },
     { title: 'Which work depends on the path?', text: 'Predict the work done by the pull and by friction on the three-sided detour before it is drawn.', set: { force: 'sled', path: 'detour', slices: 12, s: 6, _tab: 'scene' } },
-    { title: 'A force that gives the work back', text: 'A spring to a peg is a gradient field, F = −∇U with U = ½k|r − r_peg|². It does positive work, then negative, and its total depends only on the endpoints. A and B are equally far from the peg, so the total is zero along every path.', set: { force: 'spring', path: 'arc', slices: 24, s: 4.71, _tab: 'integrand' } }
+    { title: 'A force that gives the work back', text: 'A spring to a peg is a gradient field, F = −∇U with U = ½k|r − r_peg|². It does positive work, then negative, and its total depends only on the endpoints. A and B are equally far from the peg, so the total is zero along every path. (The sled starts here with 6 J, enough to climb the spring’s potential on every path.)', set: { force: 'spring', path: 'arc', slices: 24, s: 4.71, _tab: 'integrand' } }
   ],
   predict: {
     title: 'Predict the work on the detour',
@@ -256,7 +265,7 @@ const work = {
     const F = forceAt(state.force, here.r, T, state)
     const R = riemann(state, state.slices)
     const exact = workAlong(state, 1), sofar = workAlong(state, u)
-    const K0 = 0.5 * workLesson.m * workLesson.v0 ** 2
+    const K0 = startEnergy(state)
 
     // Scene: the plane from above, the path, its chords, and the force split along the tangent.
     let scene = wash('work', w, h) + artDefs('work')
