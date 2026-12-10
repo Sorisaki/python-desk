@@ -393,3 +393,15 @@ test('collision: the break-it settings break the properties they name', () => {
   const sticky = one(simulate(sim, { e: 0 }), 'contact')
   near(sticky.v1_after[0], sticky.v2_after[0], 1e-12, 'with e = 0 they leave together')
 })
+
+test('drag: the summary states the Euler step bound only for Euler, as a bound near terminal speed', () => {
+  const sim = byId['sim-drag']
+  const euler = { ...cleanSimParams(sim), model: 'linear', vt: 20, method: 'euler' }, rk4 = { ...euler, method: 'rk4' }
+  const data = simulate(sim, euler)
+  const says = (values, pattern) => sim.summarize(data.events, values).some(line => pattern.test(line))
+  assert.ok(says(euler, /Euler is stable near terminal speed only for Δt < 4\.08 s/))
+  assert.ok(!says(rk4, /stable|Stable/) && says(rk4, /no fixed step is safe/))
+  // The case Codex found: a fast quadratic launch at a low terminal speed blows up under RK4 inside the Euler bound.
+  const fast = simulate(sim, { model: 'quadratic', vt: 5, v0: 60, method: 'rk4' }, { dt: 0.2 })
+  assert.ok(events(fast, 'diverged').length > 0 || maxAbs(fast.series.v_error) > 1e3, 'the bound is not a guarantee')
+})

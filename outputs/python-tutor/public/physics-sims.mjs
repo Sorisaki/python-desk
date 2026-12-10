@@ -184,7 +184,9 @@ const drag = {
     if (terminal) out.push(`Within 5% of terminal speed (${num(values.vt)} m/s) at t = ${num(terminal.t)} s, which is ${num(terminal.t / (values.vt / 9.81))} τ with τ = v_t/g = ${num(values.vt / 9.81)} s.`)
     if (impact) out.push(`Hits the ground at t = ${num(impact.t)} s moving at ${num(Math.abs(impact.v))} m/s. A no-drag prediction says ${num(vacuum)} m/s.`)
     else out.push('It has not reached the ground by the end of the run.')
-    if (check) out.push(`Largest gap between the simulated and the closed-form v: ${num(check.v_error_max)} m/s. Stable step size limit for this law: Δt < ${num(check.dt_limit)} s.`)
+    if (check) out.push(`Largest gap between the simulated and the closed-form v: ${num(check.v_error_max)} m/s.`)
+    if (check && values.model !== 'none' && values.method === 'euler') out.push(`Euler is stable near terminal speed only for Δt < ${num(check.dt_limit)} s (this is the linearised bound there). A fast launch can need a smaller step.`)
+    else if (check && values.model !== 'none') out.push(`RK4 tolerates a longer step than Euler, but no fixed step is safe: when Δt is long compared with τ = ${num(values.vt / 9.81)} s it can still diverge.`)
     return out
   }
 }
