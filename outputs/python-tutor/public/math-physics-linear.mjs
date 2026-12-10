@@ -77,18 +77,18 @@ export const eliminateDef = `def eliminate(a, b, pivot=True, tol=1e-12):
     sign, rank = 1, 0
     det = 1.0
     for col in range(n):
-        best = max(range(col, n), key=lambda r: abs(m[r][col])) if pivot else col
+        best = max(range(rank, n), key=lambda r: abs(m[r][col])) if pivot else rank
         if abs(m[best][col]) <= tol:
             det = 0.0
             continue
-        if best != col:
-            m[col], m[best] = m[best], m[col]
+        if best != rank:
+            m[rank], m[best] = m[best], m[rank]
             sign = -sign
-        det *= m[col][col]
+        det *= m[rank][col]
+        for r in range(rank + 1, n):
+            factor = m[r][col] / m[rank][col]
+            m[r] = [x - factor * y for x, y in zip(m[r], m[rank])]
         rank += 1
-        for r in range(col + 1, n):
-            factor = m[r][col] / m[col][col]
-            m[r] = [x - factor * y for x, y in zip(m[r], m[col])]
     return m, sign * det + 0.0, rank
 `
 
@@ -391,16 +391,16 @@ for name, method in (("classical", classical), ("modified", modified)):
     ] },
     reflection: { question: 'Why does R₁₁R₂₂R₃₃ equal the volume of the box spanned by the three original vectors?', answer: 'Each Rⱼⱼ is the height of vⱼ above the span of the earlier vectors, measured perpendicularly. A box has volume length × height over the line × height over the plane. For the example 1.4142 × 1.2247 × 1.1547 = 2, and the matrix with these rows has determinant −2, so the volume is 2.' } }),
   mathBlock(lin.elimination, 'Solve n equations, find the rank and read volume from the determinant', [
-    'A joint is held by three cables. Cable i pulls along its direction dᵢ with an unknown tension tᵢ, and the three pulls must cancel the load: t₁d₁ + t₂d₂ + t₃d₃ = F. That is a 3 × 3 system whose columns are the cable directions. For a symmetric tripod with d₁ = (1, 0, 2), d₂ = (0, 1, 2) and d₃ = (−1, −1, 2) and a load that needs a total pull of (0, 0, 12), every tension is 2. If the three cables lie in one plane, for instance with d₃ = (1, 1, 4), no tensions can hold a load that has a component out of that plane.',
+    'A joint is held by three cables. Cable i pulls with the force cᵢdᵢ along its direction vector dᵢ, so its tension is cᵢ|dᵢ|, and the three pulls must supply the load: c₁d₁ + c₂d₂ + c₃d₃ = F. That is a 3 × 3 system whose columns are the cable directions. For a symmetric tripod with d₁ = (1, 0, 2), d₂ = (0, 1, 2) and d₃ = (−1, −1, 2) and a load that needs a total pull of (0, 0, 12), every coefficient is 2, so the tensions are 2√5, 2√5 and 2√6 newtons. If the three cables lie in one plane, for instance with d₃ = (1, 1, 4), no tensions can hold a load that has a component out of that plane.',
     'Gaussian elimination solves the system by subtracting multiples of a pivot row to clear the entries below it, then substituting back from the last row. Partial pivoting first swaps in the row with the largest entry in the column. That is not tidiness: dividing by a tiny pivot amplifies rounding error until the answer is wrong (see the experiment, where a pivot of 10⁻²⁰ turns an answer of 1 into 0). The work is about n³/3 multiplications, and in practice one solves with elimination and does not form A⁻¹.',
     'Elimination also reports two numbers for free. The determinant is the product of the pivots, with a sign flip for every row swap. The rank is the number of nonzero pivots, which equals the number of independent columns. If the rank is below n the system either has no solution, because the load lies outside the span of the columns, or has infinitely many. For cables the second case means the tensions are statically indeterminate: a self-balancing pattern of tensions can be added to any solution. So rank, and not the count of equations, tells you whether statics alone can determine the forces.',
     'The determinant has a geometric meaning from the first lesson: |det A| = |a·(b × c)| is the volume of the box spanned by the columns a, b and c, and its sign records handedness. It is 0 exactly when the columns lie in one plane, which is exactly when the rank drops. Volumes multiply under composition, det(AB) = det A det B, and a rotation has determinant 1 because it keeps both volume and handedness.'
   ], solveDef + `
-# the cable directions are the columns of a
+# the cable direction vectors (not unit vectors) are the columns of a; the answers are the coefficients c
 cols = [[1, 0, 2], [0, 1, 2], [-1, -1, 2]]
 a = [[cols[j][i] for j in range(3)] for i in range(3)]
 x, det, rank = solve(a, [0, 0, 12])
-print([round(t, 6) for t in x], round(det, 6), rank)
+print([round(c, 6) for c in x], round(det, 6), rank)
 flat = [[1, 0, 2], [0, 1, 2], [1, 1, 4]]
 a2 = [[flat[j][i] for j in range(3)] for i in range(3)]
 print(solve(a2, [0, 0, 12]))`,
@@ -409,7 +409,7 @@ print(solve(a2, [0, 0, 12]))`,
     'Coplanar columns enclose no volume, so the determinant is 0 and the rank is 2. Combinations of the cables stay in their plane, so an out-of-plane load cannot be balanced.'],
   { predict: 'Before running, check the tripod answer by adding 2d₁ + 2d₂ + 2d₃. Then predict the determinant of the coplanar system, and say what rank means for the cables.',
     columns: ['Quantity', 'Symmetric tripod', 'Coplanar cables'],
-    rows: [['Cable directions (columns)', '(1, 0, 2), (0, 1, 2), (−1, −1, 2)', '(1, 0, 2), (0, 1, 2), (1, 1, 4)'], ['Determinant = volume of the box', '6', '0'], ['Rank', '3', '2'], ['Tensions for the load (0, 0, 12)', '2, 2, 2', 'none: the system has no solution']],
+    rows: [['Cable directions (columns)', '(1, 0, 2), (0, 1, 2), (−1, −1, 2)', '(1, 0, 2), (0, 1, 2), (1, 1, 4)'], ['Determinant = volume of the box', '6', '0'], ['Rank', '3', '2'], ['Coefficients cᵢ for the load (0, 0, 12)', '2, 2, 2', 'none: the system has no solution']],
     subgoals: [
       { lines: [1, 19], label: 'Eliminate with partial pivoting and count the pivots', note: 'The row swap flips the sign of the determinant. A pivot below 10⁻¹² counts as zero.' },
       { lines: [21, 29], label: 'Substitute back from the last row', note: 'Only possible when every pivot is nonzero, so rank equals n.' },

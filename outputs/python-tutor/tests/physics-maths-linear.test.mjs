@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
-import { lin, linPractice, linearPart } from '../public/math-physics-linear.mjs'
+import { eliminateDef, lin, linPractice, linearPart } from '../public/math-physics-linear.mjs'
 import { linearBook, principalDirectionPractice, middleMomentPractice, torquePractice, orthonormalPractice,
   solvePractice, framePractice, rotatePractice } from '../public/math-book-physics-linear.mjs'
 import { linearFigures, crossTrace, frameTrace, rotationMatrix, rotationOrder, gramStep, cableTrace,
@@ -145,12 +145,15 @@ test('the figure models agree with independent calculations', () => {
   for (const lean of [0, 0.1, 0.25, 0.4, 0.6, 1]) {
     const f = cableTrace(lean)
     assert.equal(f.rank, 3)
-    const sum = [0, 1, 2].map(k => f.tensions[0] * f.d1[k] + f.tensions[1] * f.d2[k] + f.tensions[2] * f.d3[k])
+    const sum = [0, 1, 2].map(k => f.coefficients[0] * f.d1[k] + f.coefficients[1] * f.d2[k] + f.coefficients[2] * f.d3[k])
     sum.forEach((x, k) => near(x, f.load[k], 1e-9))
+    // The direction vectors are not unit vectors, so each tension is the coefficient times the length of its direction.
+    ;[f.d1, f.d2, f.d3].forEach((d, i) => near(f.tensions[i], f.coefficients[i] * Math.hypot(...d)))
   }
   const flat = cableTrace(0.5)
   assert.equal(flat.rank, 2)
   assert.equal(flat.tensions, null)
+  near(cableTrace(-1).tensions[0], 2 * Math.sqrt(5)); near(cableTrace(-1).tensions[2], 2 * Math.sqrt(6))
   for (const [a, b, d] of [[3, 1, 3], [2, 0, 5], [1, -2, 4], [4, 3, -1]]) {
     const f = symmetricTrace(a, b, d, 0)
     near(f.lambdaMax + f.lambdaMin, a + d)
@@ -205,6 +208,12 @@ test('every Practice solution passes, and every starter does not', async () => {
     assert.equal(task.study.feedback.length, task.tests.length, task.id)
     assert.ok(task.tests.length >= 4, task.id)
   }
+})
+
+test('elimination reports the rank of a matrix whose first column is zero', async () => {
+  const execute = await run
+  const code = eliminateDef + '\nprint(eliminate([[0, 1], [0, 0]], [0, 0])[2], eliminate([[0, 1, 2], [0, 2, 4], [0, 0, 1]], [0, 0, 0])[2], eliminate([[1, 2], [2, 4]], [0, 0])[2], eliminate([[0, 2, 1], [1, 1, 0], [2, 0, 1]], [0, 0, 0])[2])'
+  assert.equal(execute(code).output.trim(), '1 2 1 3')
 })
 
 test('the torque task names its slips', async () => {
@@ -271,6 +280,7 @@ test('the principal-axis tasks name the eigenvalue slips', async () => {
   const solution = principalDirectionPractice.solution
   const verdict = (task, code) => execute(code, task.tests).results.map(row => row.diagnosis ?? (row.ok ? 'ok' : 'wrong'))
   assert.ok(verdict(principalDirectionPractice, solution.replace('vectors[-1]', '[-x for x in vectors[-1]]')).every(v => v === 'ok'), 'either sign')
+  assert.ok(verdict(principalDirectionPractice, solution.replace('vectors[-1]', '[10 * x for x in vectors[-1]]')).every(v => v === 'ok'), 'any length')
   assert.ok(verdict(principalDirectionPractice, solution.replace('vectors[-1]', 'vectors[0]')).includes('smallest-axis'))
   assert.ok(verdict(principalDirectionPractice, solution.replace('vectors[-1]', 'vectors[1]')).includes('middle-axis'))
   const middle = middleMomentPractice.solution

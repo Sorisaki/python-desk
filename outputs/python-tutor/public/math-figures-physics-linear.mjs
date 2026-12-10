@@ -138,10 +138,13 @@ function gramFigure(s) {
 export function cableTrace(lean, load = [0, 0, 12]) {
   const d1 = [1, 0, 2], d2 = [0, 1, 2], d3 = [lean, lean, 2]
   const det = dot3(d1, cross3(d2, d3))
-  let tensions = null
-  if (Math.abs(det) > 1e-9)
-    tensions = [dot3(load, cross3(d2, d3)) / det, dot3(d1, cross3(load, d3)) / det, dot3(d1, cross3(d2, load)) / det]
-  return { d1, d2, d3, det, rank: Math.abs(det) > 1e-9 ? 3 : 2, tensions, load }
+  let coefficients = null, tensions = null
+  if (Math.abs(det) > 1e-9) {
+    // The direction vectors are not unit vectors: cable i pulls with the force c_i d_i, so its tension is c_i |d_i|.
+    coefficients = [dot3(load, cross3(d2, d3)) / det, dot3(d1, cross3(load, d3)) / det, dot3(d1, cross3(d2, load)) / det]
+    tensions = coefficients.map((c, i) => c * Math.hypot(...[d1, d2, d3][i]))
+  }
+  return { d1, d2, d3, det, rank: Math.abs(det) > 1e-9 ? 3 : 2, coefficients, tensions, load }
 }
 function cableFigure(s) {
   const t = cableTrace(s.lean), size = 280, to = p => { const [u, w] = oblique(p); return [size / 2 + u * 52, size / 2 + 40 - w * 38] }
@@ -160,7 +163,7 @@ function cableFigure(s) {
   return {
     plot,
     result: 'd₃ = (' + number(s.lean) + ', ' + number(s.lean) + ', 2). The determinant, the volume of the box, is a·(b × c) = ' + num(t.det) + ', so the rank is ' + t.rank + '. ' +
-      (t.tensions ? 'For the load (0, 0, 12) the tensions are ' + t.tensions.map(num).join(', ') + (t.tensions.some(v => v < -1e-9) ? '. A negative tension means that cable would have to push, so a real cable cannot do it.' : '.') : 'The three cables lie in one plane, so no tensions balance the out-of-plane load (0, 0, 12). A load in that plane would have a whole family of solutions.'),
+      (t.tensions ? 'For the load (0, 0, 12) the coefficients c in c₁d₁ + c₂d₂ + c₃d₃ are ' + t.coefficients.map(num).join(', ') + ', so the cable tensions c|d| are ' + t.tensions.map(num).join(', ') + (t.tensions.some(v => v < -1e-9) ? '. A negative tension means that cable would have to push, so a real cable cannot do it.' : '.') : 'The three cables lie in one plane, so no tensions balance the out-of-plane load (0, 0, 12). A load in that plane would have a whole family of solutions.'),
     detail: '<p class="small">The slider leans the third cable. At d₃ = (0.5, 0.5, 2) it equals the average of d₁ and d₂, the box is flat, and elimination ends with a zero pivot. At d₃ = (−1, −1, 2) the symmetric tripod has volume 6.</p>'
   }
 }

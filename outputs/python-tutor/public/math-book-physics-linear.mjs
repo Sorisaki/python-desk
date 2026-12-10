@@ -154,7 +154,7 @@ const eigenOf = new Map(spectra.map(mu => [JSON.stringify(fromEigen(mu)), mu]))
 const axisWhere = pick => a => { const mu = eigenOf.get(JSON.stringify(a)); return triple[mu.indexOf(pick(...mu))] }
 const middleOf = (...mu) => [...mu].sort((x, y) => x - y)[1]
 export const principalDirectionPractice = judged(linPractice[lin.symmetric], lin.symmetric, 'Find the axis of largest stretch',
-  'A symmetric 3 × 3 matrix a is given as a list of rows, and its three eigenvalues are distinct. Implement top_axis(a): return a unit vector along the eigenvector with the largest eigenvalue. Either sign is accepted.',
+  'A symmetric 3 × 3 matrix a is given as a list of rows, and its three eigenvalues are distinct. Implement top_axis(a): return a nonzero vector along the eigenvector with the largest eigenvalue. Its length and its sign do not matter, so you may return the unit vector that your method produces.',
   'import math\n\ndef top_axis(a):\n    pass',
   jacobiDef + '\ndef top_axis(a):\n    values, vectors = jacobi(a)\n    return vectors[-1]',
   symbolicProblem({
@@ -541,7 +541,7 @@ const eliminationChapter = chapter(lin.elimination,
     {
       id: 'rank-and-statics', title: 'Decide from the rank whether the load can be held',
       prose: [
-        'A load hangs from cables. Each cable pulls along a known direction, its tension is an unknown, and balance says the tensions times the direction vectors add up to the load. That is A T = F with the directions as the columns of A. Three cables in different directions give a unique answer. If the three directions lie in one plane the rank of A is only 2, and a load with a component out of that plane cannot be held at all.',
+        'A load hangs from cables. Each cable pulls along a known unit direction, its tension is an unknown, and balance says the tensions times the direction vectors add up to the load. That is A T = F with the directions as the columns of A. Three cables in different directions give a unique answer. If the three directions lie in one plane the rank of A is only 2, and a load with a component out of that plane cannot be held at all.',
         'The program solves a tripod for the load (10, 0, 100) N, finds tensions 52.778, 36.111 and 36.111 N, and then tries three cables that all lie in one plane with a sideways load. The solver reports rank 2 and determinant 0, so there is no solution to find.'
       ],
       example: { code: run.cables, observed: '[52.778, 36.111, 36.111] 3\n(0.0, 2)', label: 'Solve a tripod, then a flat set of cables' },
@@ -552,13 +552,13 @@ const eliminationChapter = chapter(lin.elimination,
       id: 'determinant-volume', title: 'Read the determinant as the volume of the three columns',
       prose: [
         'The determinant is the signed volume of the box spanned by the columns, and elimination gives it for free: the product of the pivots, times −1 for every row swap. It is 0 exactly when the columns lie in a plane, which is exactly when elimination runs out of pivots.',
-        'Cramer’s rule makes the physical point: each tension is a ratio of two volumes, Tᵢ = det Aᵢ / det A. When the cables are nearly coplanar the denominator is small and the tensions are large, which is why a nearly flat tripod is a dangerous design even though a solution exists.'
+        'Cramer’s rule shows how the determinant enters: each unknown is a ratio of two volumes, cᵢ = det Aᵢ / det A, where Aᵢ has the load in place of column i. When the cables are nearly coplanar the denominator is small. A load with a part out of that nearly flat plane then makes the numerator large compared with it, and the cable forces are huge. A load that lies in the plane makes the numerators small too, so the determinant alone does not fix the size of the forces: it says where they can blow up.'
       ],
-      math: ['det A = (−1)^(swaps) × (product of the pivots)', 'Tᵢ = det Aᵢ / det A'],
-      table: { caption: 'What the determinant of a cable matrix says', columns: ['det A', 'Cables', 'What happens to the tensions'],
-        rows: [['Near 1', 'Spread widely apart', 'Moderate for a moderate load'], ['Small', 'Nearly in one plane', 'Large, and sensitive to the load direction'], ['0', 'Exactly in one plane', 'No solution for loads out of the plane']] },
-      check: { prompt: 'Two cable layouts have determinants 0.8 and 0.02. For the same load, which has the larger tensions?', choices: ['The layout with determinant 0.02', 'The layout with determinant 0.8', 'They are equal, since the load is the same'], correct: 0,
-        explain: 'The tensions are ratios of volumes with det A in the denominator, so the nearly flat layout gives tensions about 40 times larger.' },
+      math: ['det A = (−1)^(swaps) × (product of the pivots)', 'cᵢ = det Aᵢ / det A'],
+      table: { caption: 'What the determinant of a cable matrix says', columns: ['det A', 'Cables', 'What happens to the forces'],
+        rows: [['Not small', 'Spread widely apart', 'Every load direction is held by moderate forces'], ['Small', 'Nearly in one plane', 'Forces become large for loads with a part out of that plane'], ['0', 'Exactly in one plane', 'No solution for loads with a part out of the plane']] },
+      check: { prompt: 'The matrix whose columns are three cable directions has determinant exactly 0. What follows?', choices: ['The cables lie in one plane, so no forces balance a load with a part out of that plane', 'The cables can hold any load, with larger forces than usual', 'The cables can hold any load if one of the forces is allowed to be negative'], correct: 0,
+        explain: 'A zero determinant means the three columns span a flat box with no volume. Every combination of the cables stays in their plane, so a load with a part out of it cannot be balanced, whatever the signs of the forces.' },
       source: ila('the determinants chapter, determinants and volumes')
     }
   ])
@@ -663,7 +663,7 @@ const applied = [
   {
     id: 'lin-moment-about-an-axis', title: 'Take the moment of a force about a line',
     prose: [
-      'A door swings on a hinge, so only the component of the torque along the hinge line matters; the other components are resisted by the hinge. The recipe has two steps: form τ = r × F from any point r on the line of action of F to any point on the axis, then take τ·û for the unit vector û along the axis. The result does not depend on which point of the axis you measure from.',
+      'A door swings on a hinge, so only the component of the torque along the hinge line matters; the other components are resisted by the hinge. The recipe has two steps: form τ = r × F, where r is the vector from a point on the axis to a point on the line of action of F, then take τ·û for the unit vector û along the axis. The result does not depend on which point of the axis you measure from.',
       'The program pushes with F = (30, 0, 40) N at r = (0, 0.5, 0) m. The torque vector is (20, 0, −15) N·m, so the moments about the three axes are 20, 0 and −15 N·m. The axis along y feels nothing, because τ has no y component.'
     ],
     example: { code: run.moment, observed: '[20.0, 0, -15.0]\n[1, 0, 0] 20.0\n[0, 1, 0] 0.0\n[0, 0, 1] -15.0', label: 'Resolve a torque onto each axis' },
