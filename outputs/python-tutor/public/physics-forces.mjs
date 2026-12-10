@@ -17,17 +17,20 @@ export const forcesUnit = {
   parts: [
     {
       id: 'physics-system', title: 'Draw only forces on the chosen system',
+      foundations: ['physics-lift-scale', 'physics-table-pulley', 'physics-skater-push'],
       lesson: [
-        'Circle the object whose motion you are explaining. For each arrow, name an outside object pulling or pushing it. Add the arrows as vectors to find the net force.',
+        'Newton’s second law in its general form is F = dp/dt: the net external force on a fixed collection of particles is the rate of change of their total momentum P. For one body of constant mass, P = mv and this reduces to F = ma. Mass that enters or leaves a region carries momentum across its boundary, so when mass changes, follow a fixed set of particles instead (the next paragraphs do), and the choice of system decides which forces count. Circle the thing whose motion you are explaining, name an outside object for every arrow, and add the arrows as vectors to find the net force.',
         'Predict before reading on. A 1 kg book rests on a 2 kg box, which rests on a table. Use g = 10 m/s². Choose the box alone as your system. How many vertical forces act on it, and how hard does the table push?',
-        'Name each outside object that touches or pulls the box. Earth pulls it down with 20 N. The book presses down on it with 10 N. The table pushes up. Nothing accelerates, so the table must push up with 30 N. The book’s weight does not belong on the box diagram, because Earth pulls on the book, not on the box. The book affects the box only through the contact force it exerts. Now redraw with the book and box together as the system. Their contact forces become an internal pair and drop out, leaving 30 N down from Earth and 30 N up from the table. Changing the system changes the list of arrows, not the physics.'
+        'Name each outside object that touches or pulls the box. Earth pulls it down with 20 N. The book presses down on it with 10 N. The table pushes up. Nothing accelerates, so the table must push up with 30 N. The book’s weight does not belong on the box diagram, because Earth pulls on the book, not on the box. The book affects the box only through the contact force it exerts. Now redraw with the book and box together as the system. Their contact forces become an internal pair and drop out, leaving 30 N down from Earth and 30 N up from the table. Changing the system changes the list of arrows, not the physics.',
+        'Write the law for a system of parts. The total momentum is P = Σpᵢ, and dP/dt = ΣFᵢ,ext + ΣFᵢ,int. The third law pairs the internal forces equal and opposite, so they cancel in the sum and dP/dt = ΣF_ext. That is exactly why the book and box needed no contact arrow once they were one system. Because forces are vectors, the law is one equation in R², and its components are independent: you may write it in any basis you like, which the next lesson does deliberately.',
+        'Now let the mass change, where F = ma gives the wrong answer. Rain falls vertically into a cart that is pulled by a horizontal force F. Take as your system the cart together with every drop that will land in it: a fixed set of particles, so F = dP/dt applies. The airborne drops have no horizontal momentum, so the system’s horizontal momentum is just m(t)v, where m(t) is the cart plus the drops already landed. Hence F = d(mv)/dt = m dv/dt + v dm/dt with dm/dt = λ, and the acceleration is (F − λv)/m(t), not F/m. The extra term λv is the force that brings each new drop up to the cart’s speed. (This shortcut works because the incoming mass has zero horizontal momentum; for mass that arrives or leaves with momentum, count that momentum too, as the rocket does.) With F = 50 N, m₀ = 20 kg, λ = 2 kg/s, the cart reaches 8.33 m/s after 5 s, against 12.5 m/s if you forgot the rain. The cells below integrate this numerically.'
       ],
       prose: [
         'Newton’s first law describes an inertial frame: with zero net force, an object stays at rest or continues with constant velocity. A rolling cart on an ordinary floor slows because it interacts with the floor and air. Motion alone tells you neither which forces act nor whether they cancel.',
         'In an inertial frame Newton’s second law relates net external force to acceleration for constant mass. One newton (N) is 1 kg·m/s². A 2 kg cart with 7 N right and 3 N left has net force 4 N right and acceleration 2 m/s² right, even if it is currently moving left.',
         'Newton’s third-law pair acts on different objects. If a hand pushes right on a cart, the cart pushes left on the hand with equal magnitude. Only the first force belongs on a cart-only diagram. For a system containing both hand and cart, the pair is internal and cancels from the net force on that larger system.'
       ],
-      math: ['ΣF_external = ma'],
+      math: ['F_net,ext = dp/dt', 'dP/dt = ΣF_ext, because internal pairs cancel', 'Constant mass: ΣF = ma', 'Fixed set of particles: F_ext = dP/dt', 'Cart gathering rain (drops have no horizontal momentum): F = m dv/dt + v dm/dt'],
       worked: ['A cart moves right steadily while its tow rope pulls right and the floor resists left. Predict the horizontal net force.', 'The velocity is constant. Its horizontal acceleration is zero and the two horizontal forces cancel.'],
       check: ['Your system is the cart. Where does the reaction to the hand’s push belong?', ['On the cart diagram too', 'On a diagram for the hand', 'Nowhere because it cancels gravity'], 1, 'The second force is exerted by the cart on the hand. The object receiving each arrow decides which diagram it belongs on.'],
       mistakes: {
@@ -58,6 +61,13 @@ export const forcesUnit = {
               code: 'a = -12 / (4 + 2)\nprint("a:", a, "contact on 4kg:", 4 * a)',
               observed: 'a: -2.0 contact on 4kg: -8.0',
               explanation: 'When pushing the 2 kg cart, contact must accelerate the heavier 4 kg cart (4 × −2 = −8 N).'
+            },
+            {
+              id: 'rain-cart',
+              label: 'Integrate a cart gathering rain: F = d(mv)/dt',
+              code: 'F, m0, lam = 50.0, 20.0, 2.0\ndt, v = 0.001, 0.0\nfor step in range(5000):\n    t = step * dt\n    v += dt * (F - lam * v) / (m0 + lam * t)\nprint(round(v, 2), round(F * 5 / (m0 + lam * 5), 2), round(F * 5 / m0, 2))',
+              observed: '8.33 8.33 12.5',
+              explanation: 'The numerical speed matches F t/(m₀ + λt), the momentum F t divided by the current mass. Using F = m₀a throughout would give 12.5 m/s.'
             }
           ]
         },
@@ -71,10 +81,14 @@ export const forcesUnit = {
     },
     {
       id: 'physics-components', title: 'Turn a free-body diagram into two equations',
+      foundations: ['physics-angled-pull', 'physics-ring-balance', 'physics-ramp-slide'],
       lesson: [
+        'A force is a vector, and a component is a projection: the part of F along a chosen unit vector ê is F·ê. How many numbers you write depends on the basis you pick, but the vector, and so the acceleration, does not. The skill in this lesson is choosing the basis that makes the equations short. Start with a crate where the obvious basis works.',
         'A 4 kg crate slides right on a level floor. Use g = 10 m/s². The rope pulls 12 N right and 5 N up. Kinetic friction is 4 N left. The crate stays on the floor.',
         'Plan before you compute. Draw the crate as a dot and attach every arrow to it: weight, normal force, friction and the rope. Then sort each arrow into a horizontal and a vertical column. The diagonal rope appears in both columns, and every other arrow here appears in just one. Write one Newton equation per column. The crate stays on the floor, so its vertical acceleration is zero even while it speeds up horizontally.',
-        'Predict a variation. Suppose the rope’s full 13 N, which is √(12² + 5²) N, pulled horizontally instead. Would the normal force be larger or smaller than with the tilted rope? Without any upward pull, the floor must hold the whole 40 N weight. In the sliding-friction model, friction is proportional to the normal force, so it would rise from 4 N to about 4.6 N. The net force would be about 8.4 N, giving about 2.1 m/s². A tilted rope trades some forward pull for less push from the floor and less friction. Which angle works best depends on the friction coefficient.'
+        'Predict a variation. Suppose the rope’s full 13 N, which is √(12² + 5²) N, pulled horizontally instead. Would the normal force be larger or smaller than with the tilted rope? Without any upward pull, the floor must hold the whole 40 N weight. In the sliding-friction model, friction is proportional to the normal force, so it would rise from 4 N to about 4.6 N. The net force would be about 8.4 N, giving about 2.1 m/s². A tilted rope trades some forward pull for less push from the floor and less friction. Which angle works best depends on the friction coefficient.',
+        'For an orthonormal basis (ê₁, ê₂) the components are Fᵢ = F·êᵢ and F = F₁ê₁ + F₂ê₂, with no cross terms because ê₁·ê₂ = 0. Now tilt the axes by θ as for an incline: ê₁′ = (cos θ, sin θ) along the slope and ê₂′ = (−sin θ, cos θ) perpendicular to it. The new components are F′ = Rᵀ(θ)F, the same matrix that turned axes in the Motion chapter. Weight (0, −mg) becomes (−mg sin θ, −mg cos θ). A rotation preserves lengths, so |F′| = |F|, and recomputing the length is a check on any resolution you do.',
+        'Choose the basis that puts the unknown on an axis. On an incline the normal force lies along ê₂′ and friction along ê₁′, so the perpendicular equation gives N, the friction law gives μN, and the along-slope equation gives a. In the horizontal and vertical basis friction would appear in both equations and couple them. The acceleration is the same either way; only the bookkeeping changes. The cells below resolve weight in a tilted basis and confirm that its length is unchanged.'
       ],
       prose: [
         'Weight is Earth’s gravitational force, directed down near the surface. The floor pushes perpendicular to its surface with a normal force. Friction acts parallel to the contact surface. A taut rope pulls along itself, so its tension can have both horizontal and vertical components.',
@@ -92,7 +106,7 @@ export const forcesUnit = {
       },
       table: { caption: 'Only matching components add', columns: ['Force', 'Horizontal (N)', 'Vertical (N)'],
         rows: [['Rope', '+12', '+5'], ['Friction', '−4', '0'], ['Weight', '0', '−40'], ['Normal', '0', 'N'], ['Net', '+8', 'N − 35']] },
-      math: ['12 − 4 = 4a_x', 'N + 5 − 40 = 4(0)'],
+      math: ['Fᵢ = F·êᵢ for an orthonormal basis', 'F′ = Rᵀ(θ)F, |F′| = |F|', '12 − 4 = 4a_x', 'N + 5 − 40 = 4(0)'],
       worked: ['Predict the horizontal acceleration and the normal force. Is the normal force equal to the weight?', 'The horizontal net force is +8 N, giving +2 m/s². The vertical equation gives N = 35 N. Adding +5 N from the rope and −40 N from gravity leaves zero.'],
       check: ['If the upward rope component increases while the crate keeps contact, how does the normal force change?', ['It increases', 'It holds at 40 N', 'It decreases'], 2, 'The vertical acceleration stays zero, so a larger upward rope component requires less upward force from the floor.'],
       mistakes: {
@@ -123,6 +137,13 @@ export const forcesUnit = {
               code: 'from math import cos, sin, radians\nt, ang = 50, radians(60)\ntx, ty = round(t * cos(ang), 2), round(t * sin(ang), 2)\nn = max(0, round(40 - ty, 2))\nprint(tx, ty, n, ty > 40)',
               observed: '25.0 43.3 0 True',
               explanation: 'Once T_y = 43.3 N exceeds 40 N weight, a resting floor cannot pull down (N = 0) and a_y becomes nonzero upward.'
+            },
+            {
+              id: 'tilted-basis',
+              label: 'Resolve a 50 N weight in a basis tilted by 25°',
+              code: 'from math import cos, sin, radians, hypot\nm, g, th = 5, 10, radians(25)\nW = (0, -m * g)\nalong = W[0] * cos(th) + W[1] * sin(th)\nperp = -W[0] * sin(th) + W[1] * cos(th)\nprint(round(along, 3), round(perp, 3), round(hypot(along, perp), 3), hypot(*W))',
+              observed: '-21.131 -45.315 50.0 50.0',
+              explanation: 'The two components are −mg sin θ and −mg cos θ. Their length is still 50 N, because the tilted unit vectors are orthonormal.'
             }
           ]
         },
@@ -136,17 +157,20 @@ export const forcesUnit = {
     },
     {
       id: 'physics-contact', title: 'Decide whether a contact is slipping',
+      foundations: ['physics-ramp-slide'],
       lesson: [
-        'Static friction resists impending slip and can take values up to a limit. Use kinetic friction along a sliding contact. First decide which model applies.',
+        'Contact forces obey three different kinds of law. Static friction is a constraint: it takes whatever value stops the slip, up to a limit. Kinetic friction has a fixed size. Drag depends on the velocity itself, which turns Newton’s law into a differential equation. Decide which law applies before any arithmetic. Start with the friction pair.',
         'Predict before reading on. A 5 kg box rests on a level floor with μ_s = 0.50 and μ_k = 0.30. Use g = 10 m/s². A worker pushes horizontally with 20 N, then with 30 N. For each push, is the box at rest or sliding, and how large is the friction force?',
-        'Find the limit before choosing a model. The normal force is 50 N, so static friction can supply up to 25 N. The 20 N push is within that limit, so the box stays at rest and friction is exactly 20 N, not 25 N. The 30 N push exceeds the limit, so the box slips and kinetic friction of 0.30 × 50 = 15 N acts. The net force is 15 N, giving 3 m/s². Friction drops from as much as 25 N just before slipping to 15 N just after, which is why a heavy box can lurch once it starts to move. The most common error is to use μ_sN as the friction for every push on a resting box.'
+        'Find the limit before choosing a model. The normal force is 50 N, so static friction can supply up to 25 N. The 20 N push is within that limit, so the box stays at rest and friction is exactly 20 N, not 25 N. The 30 N push exceeds the limit, so the box slips and kinetic friction of 0.30 × 50 = 15 N acts. The net force is 15 N, giving 3 m/s². Friction drops from as much as 25 N just before slipping to 15 N just after, which is why a heavy box can lurch once it starts to move. The most common error is to use μ_sN as the friction for every push on a resting box.',
+        'Drag is the first force that depends on the motion. For a ball falling through a fluid, with downward positive, gravity gives +mg and linear drag −kv, so m dv/dt = mg − kv. Separate the variables: dv/(g − kv/m) = dt. Integrating from rest gives v(t) = v_t(1 − e^(−t/τ)), where v_t = mg/k is the terminal speed, the value at which the right-hand side vanishes, and τ = m/k is the time constant. For m = 2 kg and k = 0.5 kg/s, v_t = 39.2 m/s and τ = 4 s: the ball reaches 63% of v_t after 4 s and 95% after 12 s.',
+        'You can read the solution without solving it. The acceleration is g − kv/m, so the speed climbs fastest when it is small and stops climbing when drag balances weight. Integrating once more gives the distance fallen, x(t) = v_t t − v_t τ(1 − e^(−t/τ)), and expanding the exponential to second order recovers ½gt² at small t, which is the check that the formula is not off by a factor. For quadratic drag kv², the terminal speed is √(mg/k), and the speed as a function of distance is simpler than as a function of time, because v dv/dx = g − (k/m)v² is linear in v². The cells below step the linear ODE forward and compare with the closed form.'
       ],
       prose: [
         'A crate weighing 20 N rests on a level surface. There are no other vertical forces, so N = 20 N. In the simple dry-friction model with μ_s = 0.40, the maximum static friction is 8 N. A horizontal 6 N push calls for just 6 N in the opposite direction. The coefficient is dimensionless.',
         'Change the push to 10 N. Remaining at rest would require more than 8 N, so it slips. With μ_k = 0.25, kinetic friction is approximately 5 N left once the crate is sliding right. Its net horizontal force is +5 N. A 2 kg crate then accelerates right at 2.5 m/s². These coefficient rules are models for these contacts.',
         'Resolve tension along the direction of the rope, pulling away from the object. With an ideal massless rope and ideal frictionless pulley of negligible rotational inertia, a continuous taut rope has the same tension throughout. A real pulley with inertia can require different tensions on its two sides.'
       ],
-      math: ['Static: 0 ≤ |f_s| ≤ μ_sN', 'Sliding model: |f_k| = μ_kN'],
+      math: ['Static: 0 ≤ |f_s| ≤ μ_sN', 'Sliding model: |f_k| = μ_kN', 'Linear drag: m dv/dt = mg − kv, v = v_t(1 − e^(−t/τ)), v_t = mg/k, τ = m/k'],
       worked: ['Predict the friction force for a 3 N push on the same resting crate.', 'Static friction is 3 N left. The 8 N is an upper limit; using it directly would incorrectly predict acceleration to the left.'],
       check: ['With the 8 N limit, you push with 7 N right while the crate is still at rest. What is the friction magnitude?', ['7 N', '8 N', '5 N'], 0, 'Static friction supplies the amount needed to prevent sliding, up to 8 N.'],
       mistakes: {
@@ -177,6 +201,13 @@ export const forcesUnit = {
               code: 'limit, fk = 0.50 * 50, 0.30 * 50\nprint("just before slip:", limit, "just after slip:", fk)',
               observed: 'just before slip: 25.0 just after slip: 15.0',
               explanation: 'Once the threshold 25 N is exceeded, kinetic friction drops to 15 N, leaving a sudden 10 N+ net force.'
+            },
+            {
+              id: 'drag-ode',
+              label: 'Step m dv/dt = mg − kv for 12 s and compare with the closed form',
+              code: 'from math import exp\nm, k, g = 2.0, 0.5, 9.8\ntau, vt = m / k, m * g / k\ndt, v = 0.01, 0.0\nfor _ in range(int(12 / dt)):\n    v += dt * (g - k / m * v)\nprint(round(v, 2), round(vt * (1 - exp(-12 / tau)), 2), vt)',
+              observed: '37.26 37.25 39.2',
+              explanation: 'After three time constants the speed is within 5% of the terminal speed 39.2 m/s, and the stepped solution tracks the exponential.'
             }
           ]
         },
@@ -189,17 +220,20 @@ export const forcesUnit = {
     },
     {
       id: 'physics-circular', title: 'Explain inward acceleration at steady speed',
+      foundations: ['physics-hump-bridge', 'physics-flat-curve'],
       lesson: [
-        'A moving object can keep the magnitude of its velocity and change its direction. For a circle at constant speed the acceleration points toward the centre.',
+        'A bead on a circle at constant speed is accelerating, and a rotation matrix says why with no similar-triangle geometry. Its position is r(t) = R(ωt)r₀, where R turns a vector by a given angle, and differentiating twice gives a = −ω²r. The same move, differentiating a rotation, will give the fictitious forces of a rotating frame. A moving object can keep the size of its velocity and change its direction, and for a circle the acceleration points toward the centre.',
         'Predict before reading on. A 1000 kg car rounds a level curve of radius 50 m at a steady 10 m/s. Which force points toward the centre, and how large must it be? What changes at 20 m/s?',
-        'The required inward acceleration is v²/r = 100/50 = 2 m/s², so the net inward force is 2000 N. On a level road the only horizontal force from outside the car is the road’s friction on the tyres. Static friction must therefore point toward the centre and supply the 2000 N. No separate outward force acts on the car. The feeling of being thrown outward is your body tending to continue in a straight line while the car turns. At 20 m/s the requirement quadruples to 8000 N. If the tyres cannot grip that hard, the car cannot follow the curve and runs wide.'
+        'The required inward acceleration is v²/r = 100/50 = 2 m/s², so the net inward force is 2000 N. On a level road the only horizontal force from outside the car is the road’s friction on the tyres. Static friction must therefore point toward the centre and supply the 2000 N. No separate outward force acts on the car. The feeling of being thrown outward is your body tending to continue in a straight line while the car turns. At 20 m/s the requirement quadruples to 8000 N. If the tyres cannot grip that hard, the car cannot follow the curve and runs wide.',
+        'Take R(φ) with rows (cos φ, −sin φ) and (sin φ, cos φ). Differentiating each entry gives R′(φ) = J R(φ), where J has rows (0, −1) and (1, 0): J turns a vector a quarter turn and J² = −I. Then r = R(ωt)r₀ gives v = ωJr and a = ω²J²r = −ω²r. The velocity is r turned a quarter turn and scaled by ω, so v ⊥ r and |v| = ω|r|, and the acceleration points back along −r with |a| = ω²|r| = v²/|r|. For the car, ω = v/r = 0.2 rad/s, so a = 0.04 × 50 = 2 m/s², as before.',
+        'Now describe the same world from a turntable rotating at constant Ω. A point with turntable coordinates s has inertial position r = R(Ωt)s. Differentiating twice with R′ = ΩJR gives r″ = R(s″ + 2ΩJs′ − Ω²s). A free particle has r″ = 0, so on the turntable s″ = −2ΩJs′ + Ω²s. The first term is the Coriolis acceleration, perpendicular to the velocity, and the second is the centrifugal one, pointing away from the axis. No force acts: they are the cost of using a rotating description for a straight-line motion. In the inertial frame there is no outward force, which is why the car’s diagram has friction alone. The cells below differentiate a rotation numerically and draw a straight line as the turntable sees it.'
       ],
       prose: [
         'At every instant the velocity is tangent to the path. If you compare two nearby velocity arrows tail to tail, their difference points approximately inward. The limiting direction as the time interval shrinks is radial and inward. A shorter radius requires a quicker change in direction at the same speed.',
         'Take a 0.5 kg puck circling on a level low-friction table with radius 2 m and speed 4 m/s. Weight and normal force cancel vertically. Its horizontal net force must be 4 N inward. If a string supplies this entire net force, draw the tension inward once. “Centripetal” describes the inward net force required by the motion.',
         'If the string is cut, the puck initially travels tangent to the circle. With negligible horizontal forces afterward it continues in that tangent direction. It had no outward velocity component immediately before the cut.'
       ],
-      math: ['a_inward = v²/r', 'F_net,inward = mv²/r'],
+      math: ['r(t) = R(ωt)r₀, R′ = ωJR, J² = −I', 'a = −ω²r, |a| = v²/r', 'F_net,inward = mv²/r', 'Rotating frame: s″ = −2ΩJs′ + Ω²s for a free particle'],
       worked: ['Predict the net inward force if the same puck doubles its speed at the same radius.', 'The required inward net force quadruples, from 4 N to 16 N, because speed is squared.'],
       check: ['At the rightmost point of a circle, a puck is moving upward at steady speed. Where does its acceleration point?', ['Up', 'Right', 'Left'], 2, 'The centre is left of the puck at that instant. The tangent points up.'],
       mistakes: {
@@ -230,6 +264,20 @@ export const forcesUnit = {
               code: 'm, v = 0.5, 2\nfor r in [0.5, 0.25]:\n    print(r, v * v / r, m * v * v / r)',
               observed: '0.5 8.0 4.0\n0.25 16.0 8.0',
               explanation: 'Halving radius at steady speed doubles curvature and doubles the inward net force.'
+            },
+            {
+              id: 'differentiate-rotation',
+              label: 'Differentiate R(ωt)r₀ twice numerically and compare with −ω²r',
+              code: 'from math import cos, sin\nw, r0, t, h = 3.0, (2.0, 1.0), 0.4, 1e-3\ndef pos(s):\n    return (r0[0] * cos(w * s) - r0[1] * sin(w * s), r0[0] * sin(w * s) + r0[1] * cos(w * s))\na = [(pos(t + h)[i] - 2 * pos(t)[i] + pos(t - h)[i]) / h ** 2 for i in range(2)]\nprint([round(c, 2) for c in a], [round(-w ** 2 * c, 2) for c in pos(t)])',
+              observed: '[1.87, -20.04] [1.87, -20.04]',
+              explanation: 'The second difference of the rotating position equals −ω² times the position: the acceleration points at the centre with size ω² |r|.'
+            },
+            {
+              id: 'turntable-line',
+              label: 'A straight inertial path, seen from a turntable rotating at 0.5 rad/s',
+              code: 'from math import cos, sin\nOm = 0.5\ndef seen(p, t):\n    c, s = cos(Om * t), sin(Om * t)\n    return (c * p[0] + s * p[1], -s * p[0] + c * p[1])\npts = [seen((1.0 + t, 0.0), t) for t in (0, 1, 2, 3)]\nprint([(round(x, 3), round(y, 3)) for x, y in pts])',
+              observed: '[(1.0, 0.0), (1.755, -0.959), (1.621, -2.524), (0.283, -3.99)]',
+              explanation: 'The particle moves at constant velocity along a straight line, with no force on it, but the turntable’s coordinates trace a curve. The apparent sideways push is the Coriolis term.'
             }
           ]
         },

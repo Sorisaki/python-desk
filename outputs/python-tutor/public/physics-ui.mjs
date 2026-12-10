@@ -237,8 +237,9 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       main.innerHTML = heading('Practice', 'Try a fresh problem or choose an optional Python lab.') +
         '<div class="learn-units">' + physicsBook.chapters.map(chapter => '<section class="card learn-unit"><header class="unit-heading">' +
           courseArt(chapter.id + '-unit') + '<h2>' + escape(chapter.title) + '</h2></header><ul class="library">' + physicsTrack.bank.filter(task => task.skill === chapter.id)
+            .sort((a, b) => (a.level === 'foundation') - (b.level === 'foundation'))
             .map(task => '<li>' + link(practiceURL(task), task.title) + ' <span class="small muted">· ' +
-              escape(labels[task.kind] + (task.rung ? ' · ' + rungs[task.rung] : '') + (task.optional ? ' · Optional Python' : '')) + '</span></li>').join('') +
+              escape(labels[task.kind] + (task.rung ? ' · ' + rungs[task.rung] : '') + (task.gateway ? ' · Gateway' : '') + (task.level === 'foundation' ? ' · Foundation' : '') + (task.optional && task.level !== 'core' ? ' · Optional Python' : '')) + '</span></li>').join('') +
           '</ul></section>').join('') + '</div>'
     },
     focusBook: reader.focus,

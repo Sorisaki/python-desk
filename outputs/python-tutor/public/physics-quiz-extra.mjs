@@ -313,3 +313,57 @@ export const physicsQuizExtras = {
       { 1: 'phys.flux-orientation' })
   ]
 }
+
+// Calculus-first Mechanics items (P1b, 2026-12-10). They are appended after every earlier item so the rotation above, and so the
+// keyed slot of every existing item, is unchanged. Each offers one catalogued belief through exactly one option.
+physicsQuizExtras['physics-motion'].push(
+  q('physics-q-integral-reversal', 'physics-samples',
+    'A cart’s velocity is v(t) = 4 − 2t in m/s. What does the integral of v from 0 to 4 s give?',
+    ['The displacement, 0 m', 'The distance travelled, 0 m', 'The distance travelled, 8 m'], 0,
+    'The integral of v is the signed area, which is the net displacement: +4 m for the first 2 s and −4 m for the last 2 s. The distance travelled is the integral of |v|, which is 8 m.',
+    { 1: 'A zero net displacement does not mean the cart did not travel. Distance adds the two legs: 4 m forward and 4 m back.',
+      2: '8 m is the integral of |v|. The integral of v itself keeps the sign of each leg and so gives the displacement.' },
+    { 1: 'phys.distance-is-displacement' }),
+  q('physics-q-apex-derivative', 'physics-acceleration',
+    'A ball’s height is y(t) = 15t − 5t² in metres. At t = 1.5 s its velocity y′ is zero. What is its acceleration y″ at that moment?',
+    ['−10 m/s², the same as at every other moment', '0 m/s², because the velocity is zero', '+10 m/s², because it is about to fall'], 0,
+    'Differentiating y′ = 15 − 10t again gives y″ = −10 for every t. The velocity passes through zero because its slope is nonzero there.',
+    { 1: 'A function can be zero at a moment while its slope is not. Here y′ = 15 − 10t crosses zero with slope −10.',
+      2: 'The second derivative of 15t − 5t² is −10 throughout, a downward acceleration. It does not change sign at the top.' },
+    { 1: 'phys.zero-velocity-zero-acceleration' })
+)
+physicsQuizExtras['physics-forces'].push(
+  q('physics-q-terminal-net-force', 'physics-contact',
+    'A ball released from rest in oil gains speed ever more slowly and levels off at its terminal speed. Why does the speed stop increasing?',
+    ['Drag has grown until it equals the weight, so the net force is zero', 'The push the ball got at release has run out', 'Gravity weakens as the ball sinks through the oil'], 0,
+    'In m dv/dt = mg − kv the drag kv grows with the speed. The speed levels off where kv = mg, the point at which the net force and the acceleration are zero.',
+    { 1: 'Nothing stored in the ball ever drove it. Gravity pulls throughout, and the speed stops growing only because drag has risen to match it.',
+      2: 'Gravity is essentially the same at every depth of the oil. The difference is the drag, which grows with the speed.' },
+    { 1: 'phys.impetus' }),
+  q('physics-q-turntable-outward', 'physics-circular',
+    'A camera on a rotating turntable sees a free puck drift outward and sideways, though no horizontal force acts on it. What explains this?',
+    ['The camera’s frame rotates, which adds centrifugal and Coriolis terms to the accelerations it measures', 'A real outward centrifugal force acts on the puck', 'Friction with the table pushes it outward'], 0,
+    'In an inertial frame the puck moves in a straight line. In a rotating frame, differentiating the rotation matrix twice adds the terms Ω²s and −2ΩJs′ to the apparent acceleration, with no force behind them.',
+    { 1: 'No interaction pushes the puck outward. The centrifugal term is a feature of the rotating description, not an arrow in the inertial free-body diagram.',
+      2: 'The table is frictionless here, and friction would oppose the puck’s motion, not push it outward.' },
+    { 1: 'phys.circular-needs-outward' })
+)
+physicsQuizExtras['physics-conservation'].push(
+  q('physics-q-line-integral-weight', 'physics-work',
+    'Gravity (0, −10) N acts on a 1 kg ball that moves along a ramp from (0, 0) to (4, 3) m. What work does gravity do?',
+    ['−30 J, from F·Δr, where only the 3 m rise counts', '−50 J, from the force times the 5 m path', '+30 J, because gravity pulls the ball downhill'], 0,
+    'W = F·Δr = (0)(4) + (−10)(3) = −30 J. The ball rises 3 m against gravity, so gravity does negative work, whatever the length of the ramp.',
+    { 1: 'Work is the dot product of force and displacement, not force times path length. The 4 m across is perpendicular to gravity and contributes nothing.',
+      2: 'The ball rises, so the displacement has a component opposite to gravity, which makes the work negative.' },
+    { 1: 'phys.work-any-direction' }),
+  q('physics-q-latch-map', 'physics-impulse',
+    'In mass-weighted velocities, a latch (e = 0) moves the velocity point onto the momentum line. Kinetic energy is half the squared distance from the origin. What happens to it?',
+    ['It falls, because the point moves closer to the origin, while momentum is kept', 'It is kept, because the point stays on its circle', 'It rises, because the point moves along the momentum line'], 0,
+    'A projection onto a line never lengthens a vector, and it shortens it unless the vector was already on the line. The momentum component is untouched; the relative-motion component is removed, and its energy is lost.',
+    { 1: 'Only an elastic collision (e = 1) keeps the point on its circle, as a reflection. A latch projects it, which shortens it.',
+      2: 'A projection cannot increase a length, so the energy cannot rise. Moving along the momentum line only changes which point of that line you reach.' },
+    { 1: 'phys.momentum-energy-same' })
+)
+
+// Chapters whose ideas check gained items: a new version, so a learner who took the shorter form is offered the full one.
+export const physicsQuizExtraVersions = { 'physics-motion': 2, 'physics-forces': 2, 'physics-conservation': 2 }
