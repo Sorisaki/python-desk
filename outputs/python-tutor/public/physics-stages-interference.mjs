@@ -427,7 +427,8 @@ const sound = {
     title: 'Predict what you hear',
     prompt: '258 Hz and 262 Hz sounded together:',
     when: state => state._step === 0,
-    levels: () => [{ label: 'loudness swells per second', min: 0, max: 10, step: 0.5 }, { label: 'pitch you hear (Hz)', min: 250, max: 270, step: 1 }],
+    // Both tones range over 250–270 Hz, so the beat rate can reach 20 per second; the slider covers all of it.
+    levels: () => [{ label: 'loudness swells per second', min: 0, max: 20, step: 0.5 }, { label: 'pitch you hear (Hz)', min: 250, max: 270, step: 1 }],
     verdict(state, [beats, pitch]) {
       const b = beatRate(state), f = heardPitch(state), right = Math.abs(beats - b) <= 0.5 && Math.abs(pitch - f) <= 1
       return (right ? 'Both right. ' : '') + `The envelope 2 cos(2π·${fmt(b / 2, 2)}·t) swells to full size ${fmt(b, 1)} times a second (it reaches +2 and −2 once each per cycle), and the tone inside it is the mean, ${fmt(f, 1)} Hz.` +

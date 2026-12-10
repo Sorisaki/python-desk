@@ -97,6 +97,10 @@ test('sound: beats at |Δf|, pitch at the mean, peaks resolve once T ≥ 1/Δf, 
   const def = physicsStages['physics-wave-sound']
   assert.match(def.predict.verdict(initialState(def), [4, 260]), /^Both right\./)
   assert.match(def.predict.verdict(initialState(def), [2, 260]), /twice per envelope cycle/)
+  // Codex round: the beat slider covers every rate the tone controls allow.
+  const widest = { ...initialState(def), f1: 250, f2: 270 }
+  assert.ok(def.predict.levels(widest)[0].max >= beatRate(widest), 'the beat slider reaches 20 per second')
+  assert.match(def.predict.verdict(widest, [20, 260]), /^Both right\./)
 })
 
 test('every Interference stage renders each step at both widths, and Listen describes what it plays', () => {
