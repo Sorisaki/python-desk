@@ -25,8 +25,8 @@ const part = (chapter, id) => physicsBook.chapters.find(entry => entry.id === 'p
 
 test('Physics has ten browsable chapters and validates broken bridge and practice destinations', () => {
   assert.deepEqual(checkPhysics(), [])
-  assert.deepEqual(physicsBook.chapters.map(chapter => chapter.parts.length), [4, 4, 3, 4, 3, 3, 4, 4, 3, 4])
-  assert.deepEqual(physicsTrack.course.quizzes.map(form => form.items.length), [3, 3, 3, 3, 3, 3, 4, 4, 3, 4, 8, 5, 5, 2, 3, 5, 6, 2, 2, 1])
+  assert.deepEqual(physicsBook.chapters.map(chapter => chapter.parts.length), [4, 4, 3, 4, 4, 3, 3, 4, 4, 3, 4])
+  assert.deepEqual(physicsTrack.course.quizzes.map(form => form.items.length), [3, 3, 3, 3, 3, 3, 3, 4, 4, 3, 4, 8, 5, 5, 2, 3, 3, 5, 6, 2, 2, 1])
   const broken = { ...physicsBook, chapters: physicsBook.chapters.map(chapter =>
     chapter.id === 'physics-forces' ? { ...chapter, practice: 'missing-task' } : chapter) }
   assert.match(checkPhysics(physicsTrack, broken).join('\n'), /missing fresh problem/)
@@ -168,8 +168,8 @@ test('every Physics example runs offline through the bundled Python harness', as
 })
 
 test('new model comparisons cover every chapter and run against independent benchmarks', async () => {
-  assert.equal(Object.keys(physicsModelNotes).length, 10)
-  assert.equal(new Set(Object.keys(physicsModelNotes).map(id => physicsTrack.course.objectiveFor(id).chapter.id)).size, 10)
+  assert.equal(Object.keys(physicsModelNotes).length, 11)
+  assert.equal(new Set(Object.keys(physicsModelNotes).map(id => physicsTrack.course.objectiveFor(id).chapter.id)).size, 11)
   const broken = { ...physicsModelNotes }
   delete broken['physics-system']
   assert.match(checkPhysics(physicsTrack, physicsBook, physicsBridges, broken).join('\n'), /missing model comparison in physics-forces/)

@@ -406,5 +406,49 @@ export const physicsNotes = {
       why: 'All electromagnetic waves share the exact same vacuum speed `c = fλ` (no material medium required); raising frequency `f` shortens wavelength `λ` proportionally while `|E| = c|B|`.'
     },
     sources: ['`mit-8.02t` (Ch. 13 plane EM waves)', '`openstax-college-physics-2e` (§24.1–§24.3)']
+  },
+  'physics-rotation': {
+    key: 'Rotation has its own kinematics: **ω = dθ/dt** and v = ωR. For a wheel that **rolls without slipping**, the contact patch is momentarily at rest and the top moves at twice the centre’s speed.',
+    terms: [['angular velocity', 'the rate of change of orientation, in radians per second'], ['rolling without slipping', 'the contact point does not slide, so v_centre = ωR']],
+    pitfall: 'Giving every point of a rolling wheel the centre’s speed. The spin adds ωR backward at the bottom and forward at the top, so the speeds are 0, v and 2v.',
+    contrast: {
+      bad: '# Wheel centre at 6 m/s, R = 0.30 m:\nbottom = 6.0                        # "the wheel moves at 6 m/s everywhere"',
+      fixed: 'omega = 6.0 / 0.30                  # 20 rad/s without slipping\nbottom = 6.0 - omega * 0.30         # 0.0 m/s: the contact patch is at rest\ntop = 6.0 + omega * 0.30            # 12.0 m/s',
+      why: 'Every point has the centre’s velocity plus the spin velocity `ω × r`. At the contact point the two cancel.'
+    },
+    sources: ['`openstax-university-physics-1` (Ch. 10 fixed-axis rotation)']
+  },
+  'physics-inertia': {
+    key: 'The moment of inertia is **I = ∫ r² dm**, measured from a chosen axis. It belongs to the body and the axis together, and the parallel-axis theorem I = I_cm + Md² moves it.',
+    terms: [['moment of inertia', 'resistance to a change in spin about a given axis'], ['parallel-axis theorem', 'I about any axis equals I about the parallel axis through the centre of mass plus Md²']],
+    pitfall: 'Quoting one moment of inertia for a whole body. The same rod has ML²/12 about its centre and ML²/3 about its end, a factor of four apart.',
+    contrast: {
+      bad: '# 3 kg rod, 1.2 m:\nI = 3 * 1.2 ** 2 / 12               # used for every axis',
+      fixed: 'I_centre = 3 * 1.2 ** 2 / 12        # 0.36 kg m^2\nI_end = I_centre + 3 * 0.6 ** 2     # 1.44 kg m^2',
+      why: 'Moving the axis changes each mass element’s distance, so the integral `∫ r² dm` changes; the parallel-axis term `Md²` accounts for the shift.'
+    },
+    sources: ['`openstax-university-physics-1` (Ch. 10 moment of inertia)']
+  },
+  'physics-angular-momentum': {
+    key: '**τ = dL/dt**: torque changes angular momentum, and with no net external torque L = Iω is constant. A steady spin needs no torque.',
+    terms: [['angular momentum', 'r × p summed over the body; Iω about a fixed axis'], ['conservation of angular momentum', 'L is constant when the net external torque is zero']],
+    pitfall: 'Saying a spinning body needs a torque to keep spinning, or that conserving L also conserves kinetic energy. Torque changes ω, and internal work can change the energy at fixed L.',
+    contrast: {
+      bad: '# Skater: I from 4.0 to 1.6, spin 2 rad/s\nw2 = 2.0                            # "no torque, so spin is unchanged"',
+      fixed: 'L = 4.0 * 2.0                       # conserved: 8.0\nw2 = L / 1.6                        # 5.0 rad/s',
+      why: 'No external torque keeps the product `Iω` fixed, not `ω`. When `I` falls, `ω` rises by the same factor.'
+    },
+    sources: ['`openstax-university-physics-1` (Ch. 11 angular momentum)']
+  },
+  'physics-spin-axes': {
+    key: 'Angular momentum is **L = Iω** with I a symmetric matrix. L is parallel to ω only along a **principal axis**, an eigenvector of I. Spin about the middle axis is unstable.',
+    terms: [['inertia tensor', 'the symmetric matrix that maps angular velocity to angular momentum'], ['principal axes', 'the orthonormal eigenvectors of the inertia tensor']],
+    pitfall: 'Using a single moment of inertia for a body that is not spinning about a principal axis. L = Iω then tilts away from ω, and the axis wobbles.',
+    contrast: {
+      bad: '# I = diag(2, 5, 9), w = (1, 1, 0):\nL = [5 * 1, 5 * 1, 0]                # one number for I',
+      fixed: 'L = [2 * 1, 5 * 1, 9 * 0]            # (2, 5, 0): each axis has its own moment',
+      why: 'In the principal frame each component of ω is scaled by its own principal moment, so unequal moments turn L away from ω.'
+    },
+    sources: ['`openstax-university-physics-1` (Ch. 11 angular momentum)']
   }
 }

@@ -418,6 +418,35 @@ export const physicsMisconceptions = {
     breaker: 'Pull a magnet away from a coil. The induced field now points the same way as the magnet’s field inside the coil, trying to keep the falling flux up.',
     model: 'The induced current opposes the change in flux, not the flux itself.',
     confront: 'physics-faraday-lenz', prereq: ['physics-magnetic-flux'], sources: [teal, college]
+  },
+  // Rigid bodies
+  'phys.rolling-contact-moves': {
+    belief: 'The bottom of a rolling wheel moves forward at the same speed as the wheel’s centre.',
+    appeal: 'The whole wheel visibly travels along the road, so every part seems to travel at the wheel’s speed.',
+    breaker: 'A wheel rolling at 6 m/s with radius 0.30 m spins at 20 rad/s. The spin gives the bottom point 6 m/s backward, which cancels the 6 m/s forward. The patch touching the road is at rest.',
+    model: 'Every point has the centre’s velocity plus the spin velocity ω × r. At the contact point they cancel, so it is momentarily at rest, and at the top they add to twice the centre’s speed.',
+    confront: 'physics-rotation', prereq: ['physics-measure'], sources: [college, 'mit-8.01sc']
+  },
+  'phys.inertia-ignores-axis': {
+    belief: 'A body has one moment of inertia, set by its mass alone, whichever axis it turns about.',
+    appeal: 'Mass is a single number for a body, and moment of inertia is introduced as the rotational version of mass.',
+    breaker: 'A 3 kg, 1.2 m rod has I = 0.36 kg·m² about its centre and 1.44 kg·m² about one end. The same torque gives a spin acceleration four times larger about the centre.',
+    model: 'The moment of inertia is ∫ r² dm, with r measured from the chosen axis. It belongs to the body and the axis together.',
+    confront: 'physics-inertia', prereq: ['physics-moments'], sources: [college, 'mit-8.01sc']
+  },
+  'phys.spin-needs-torque': {
+    belief: 'A body needs a net torque to keep spinning at a steady rate.',
+    appeal: 'Everyday spinning things slow down unless pushed, so a continuing push seems necessary.',
+    breaker: 'A flywheel in a frictionless mount keeps its spin indefinitely. The slowing in daily life comes from friction torque.',
+    model: 'τ = dL/dt. Zero net torque means constant angular momentum, so a steady spin needs no torque. Torque changes the spin.',
+    confront: 'physics-angular-momentum', prereq: ['physics-rotation'], sources: [college, 'mit-8.01sc']
+  },
+  'phys.l-parallel-omega': {
+    belief: 'The angular momentum of a spinning body always points along its angular velocity.',
+    appeal: 'For a symmetric body about its axis, L = Iω with a single number I, so L and ω do point the same way.',
+    breaker: 'With I = [[8, −2, 0], [−2, 8, 0], [0, 0, 4]] and ω = (1, 0, 0), L = (8, −2, 0), tilted 14° from ω.',
+    model: 'L = Iω with I a tensor. L is parallel to ω only when ω lies along a principal axis, an eigenvector of I.',
+    confront: 'physics-spin-axes', prereq: ['physics-angular-momentum'], sources: [college, 'mit-8.01sc']
   }
 }
 
@@ -539,6 +568,35 @@ export const physicsDiagnostics = {
         ['50 N·m, from the perpendicular component 50 sin 30° = 25 N', '100 N·m, from 50 N × 2 m', '87 N·m, from 50 cos 30° × 2 m'], 0,
         'Only the component perpendicular to the beam turns it: 50 sin 30° = 25 N, times 2 m, gives 50 N·m.',
         { 1: 'phys.arm-is-distance', 2: 'phys.cosine-always' }) }
+  ],
+  'physics-rigid-bodies': [
+    { id: 'physics-diag-rolling-contact', misconception: 'phys.rolling-contact-moves',
+      pre: item('A wheel rolls along a road without slipping. At one instant its centre moves at 4 m/s. How fast is the part of the tyre touching the road moving, relative to the road?',
+        ['4 m/s forward', '0 m/s', '8 m/s forward'], 1,
+        'The spin velocity of the contact point is equal and opposite to the centre’s velocity. They cancel, so the contact patch is momentarily at rest.',
+        { 0: 'phys.rolling-contact-moves', 2: 'phys.rolling-contact-moves' }),
+      post: item('A car’s tyre radius is 0.35 m and the car moves at 14 m/s without skidding. How fast does the highest point of the tyre move, relative to the road?',
+        ['14 m/s', '28 m/s', '0 m/s'], 1,
+        'The top has the centre’s 14 m/s plus the spin velocity ωR = 14 m/s in the same direction: 28 m/s.',
+        { 0: 'phys.rolling-contact-moves', 2: 'phys.rolling-contact-moves' }) },
+    { id: 'physics-diag-axis-inertia', misconception: 'phys.inertia-ignores-axis',
+      pre: item('A uniform rod is turned about its centre, then about one end, by the same torque. How do the angular accelerations compare?',
+        ['Equal, since it is the same rod', 'Larger about the end', 'Larger about the centre'], 2,
+        'Less of the mass is far from the axis when it is at the centre, so I is smaller there and the same torque gives a larger angular acceleration.',
+        { 0: 'phys.inertia-ignores-axis', 1: 'phys.inertia-ignores-axis' }),
+      post: item('A solid disc is spun about its centre and then about a point on its rim, parallel to the first axis. Compare the two moments of inertia.',
+        ['The rim axis gives the larger one', 'They are equal, since the mass is unchanged', 'The centre axis gives the larger one'], 0,
+        'The parallel-axis theorem adds Md² to the moment about the centre, so any other parallel axis gives a larger value.',
+        { 1: 'phys.inertia-ignores-axis', 2: 'phys.inertia-ignores-axis' }) },
+    { id: 'physics-diag-spin-torque', misconception: 'phys.spin-needs-torque',
+      pre: item('A flywheel spins at a steady 30 rad/s in a mount with no friction. What net torque is needed to keep it at 30 rad/s?',
+        ['A steady torque in the direction of the spin', 'Zero', 'A torque equal to Iω'], 1,
+        'Constant angular velocity means constant angular momentum, so the net torque is zero.',
+        { 0: 'phys.spin-needs-torque', 2: 'phys.spin-needs-torque' }),
+      post: item('A skater spins on smooth ice with arms out, then pulls them in. No external torque acts. Which quantity stays the same?',
+        ['Angular velocity', 'Angular momentum', 'Kinetic energy'], 1,
+        'No external torque means angular momentum is constant. Pulling in lowers I, so ω and the kinetic energy both rise.',
+        { 0: 'phys.spin-needs-torque', 2: 'phys.spin-needs-torque' }) }
   ],
   'physics-wave-motion': [
     { id: 'physics-diag-wave-speed', misconception: 'phys.source-sets-speed',
@@ -752,5 +810,11 @@ export const physicsCheckTags = {
   'physics-q-wavelength': { 0: 'phys.source-sets-speed' },
   'physics-q-magnetic-work': { 1: 'phys.magnetic-force-changes-speed' },
   'physics-q-flux-angle': { 1: 'phys.flux-orientation' },
-  'physics-q-lenz': { 1: 'phys.lenz-opposes-field' }
+  'physics-q-lenz': { 1: 'phys.lenz-opposes-field' },
+  'physics-rotation-check': { 0: 'phys.rolling-contact-moves' },
+  'physics-inertia-check': { 0: 'phys.inertia-ignores-axis' },
+  'physics-spin-axes-check': { 0: 'phys.l-parallel-omega' },
+  'physics-q-rolling-top': { 0: 'phys.rolling-contact-moves' },
+  'physics-q-inertia-axis': { 0: 'phys.inertia-ignores-axis' },
+  'physics-q-spin-continues': { 2: 'phys.spin-needs-torque' }
 }

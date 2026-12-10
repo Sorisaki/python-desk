@@ -94,7 +94,7 @@ test('diagnostic rows are unscored for mastery', () => {
 
 test('physics entries join the registry; those with too few chances stay drafts', () => {
   const entries = Object.values(registry).filter(entry => entry.id.startsWith('phys.'))
-  assert.equal(entries.length, 54)
+  assert.equal(entries.length, 58)
   assert.ok(entries.every(entry => entry.items >= 1), 'every belief has at least one tagged item')
   const ready = entries.filter(entry => !entry.draft)
   assert.ok(ready.length >= 5, 'several physics beliefs are ready')

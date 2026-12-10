@@ -311,5 +311,28 @@ export const physicsQuizExtras = {
       { 1: '0.1 Wb is BA, which holds only when the field is along the normal. Tilting the loop lets fewer field lines through.',
         2: 'Flux depends on the area too, and on the tilt: multiply B by A and by cos θ.' },
       { 1: 'phys.flux-orientation' })
+  ],
+  'physics-rigid-bodies': [
+    q('physics-q-puck-spin', 'physics-angular-momentum',
+      'A hockey puck spins at a steady rate on smooth ice, with friction too small to notice. What keeps it spinning?',
+      ['Nothing; with no net torque the angular momentum stays constant', 'A small continuing torque along the direction of the spin', 'Its angular momentum, which acts as a torque on itself'], 0,
+      'τ = dL/dt, so with no net torque L stays constant and the spin continues. A torque is needed to change the spin, not to maintain it.',
+      { 1: 'A torque along the spin would increase the spin rate steadily. Constant spin means zero net torque.',
+        2: 'Angular momentum is a quantity of rotation, not a torque. It changes only when a net torque acts.' },
+      { 1: 'phys.spin-needs-torque' }),
+    q('physics-q-thin-rod-spin', 'physics-angular-momentum',
+      'A thin rod turns about a line through its centre, tilted 45° from the rod’s length. The moment of inertia about the rod’s length is almost zero, and about a line across it is ML²/12. Which way does its angular momentum point?',
+      ['Perpendicular to the rod, which is not along ω', 'Along ω, because L = Iω', 'Along the rod’s length'], 0,
+      'Only the part of ω across the rod contributes to L, so L is perpendicular to the rod. That is not along ω, which is tilted 45°.',
+      { 1: 'L = Iω has a tensor I. Its two principal values differ here, so the components of ω are scaled by different amounts and L turns away from ω.',
+        2: 'The moment about the rod’s length is almost zero, so the component of ω along the length adds almost nothing to L.' },
+      { 1: 'phys.l-parallel-omega' }),
+    q('physics-q-tensor-product', 'physics-spin-axes',
+      'A body has principal moments 2, 5 and 9 kg·m² about axes x, y and z. It spins with ω = (1, 1, 0) rad/s. What is its angular momentum?',
+      ['(2, 5, 0) kg·m²/s, which is not parallel to ω', '(5, 5, 0) kg·m²/s, parallel to ω', '(3.5, 3.5, 0) kg·m²/s, the average moment times ω'], 0,
+      'In the principal frame each component is scaled by its own moment: (2·1, 5·1, 9·0) = (2, 5, 0). The unequal moments tilt L away from ω.',
+      { 1: 'That uses a single moment of 5 for both components. Each principal axis has its own moment.',
+        2: 'Averaging the moments throws away the structure of the tensor. Scale each component by its own principal moment.' },
+      { 1: 'phys.l-parallel-omega' })
   ]
 }

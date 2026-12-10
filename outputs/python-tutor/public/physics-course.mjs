@@ -4,6 +4,7 @@ import { motionUnit, graphTask, displacementTask, kinematicsTask } from './physi
 import { forcesUnit, forceTask } from './physics-forces.mjs'
 import { conservationUnit, collisionTask, elasticTask, energyDropTask } from './physics-conservation.mjs'
 import { equilibriumUnit, balanceTask, torqueLab, torqueTask, supportsTask } from './physics-equilibrium.mjs'
+import { rigidBodiesUnit, rodTask } from './physics-rigid-bodies.mjs'
 import { waveMotionUnit, crestTask, waveArrivalLab, wavelengthTask } from './physics-wave-motion.mjs'
 import { waveInterferenceUnit, harmonicTask, waveOverlapLab } from './physics-wave-interference.mjs'
 import { electricFieldsUnit, fieldTask, balancePointTask } from './physics-electric-fields.mjs'
@@ -19,7 +20,7 @@ import { circuitPhysicsBank } from './capstone-circuit.mjs'
 import { physicsQuizExtras } from './physics-quiz-extra.mjs'
 
 export const physicsTopics = [
-  { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit] },
+  { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit, rigidBodiesUnit] },
   { title: 'Wave mechanics', units: [waveMotionUnit, waveInterferenceUnit] },
   { title: 'Electricity and magnetism', units: [electricFieldsUnit, circuitsUnit, magneticFieldsUnit, inductionUnit] }
 ]
@@ -39,7 +40,7 @@ export const physicsBook = {
 
 export const physicsTrack = {
   language: 'Physics',
-  bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, crestTask, waveArrivalLab, harmonicTask, waveOverlapLab,
+  bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, rodTask, crestTask, waveArrivalLab, harmonicTask, waveOverlapLab,
     fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, kinematicsTask, elasticTask, balancePointTask, wavelengthTask, energyDropTask, ...physicsProblems,
     ...mechanicsProblems, ...mechanicsCode, ...wavesProblems, ...wavesCode, ...emProblems, ...emCode, ...circuitPhysicsBank],
   skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({

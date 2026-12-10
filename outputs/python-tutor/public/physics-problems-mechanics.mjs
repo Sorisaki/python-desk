@@ -324,7 +324,7 @@ export const equilibriumSet = [
 
 // Python "compute it" problems: one per Mechanics chapter. Each turns a hand calculation from the
 // lesson into a function, and the last case in each pushes the model to an edge worth noticing.
-export const mechanicsCode = [
+export const mechanicsCodeBase = [
   { ...codingTask('physics-code-stopping', 'physics-motion', 'physics-acceleration', 'independent', 'Compute a car’s stopping distance',
     'Finish stopping_distance(speed, reaction, decel). A driver travelling at speed (m/s) reacts after reaction seconds at constant speed, then brakes with constant deceleration decel (m/s², a positive number). Return the total distance in metres from seeing the hazard to stopping. Before running, predict how the result changes when the speed doubles.',
     'def stopping_distance(speed, reaction, decel):\n    thinking = speed * reaction\n    braking = 0  # use v² = 2 a d\n    return thinking + braking',
@@ -363,4 +363,93 @@ export const mechanicsCode = [
     'A negative support force is the model telling you the beam would lift off that support: real supports only push.'), optional: true, rung: 'challenge' }
 ]
 
-export const mechanicsProblems = [...motionSet, ...forcesSet, ...conservationSet, ...equilibriumSet]
+export const rigidBodiesSet = [
+  coached('spin-up', 'rigid-bodies', 'rotation', 'warmup', 'Spin up a flywheel from rest', [20, 50, 10], {
+    prompt: 'A flywheel starts from rest and speeds up at a steady 4 rad/s² for 5 s. Its radius is 0.5 m. Enter [angular velocity after 5 s in rad/s, angle turned in those 5 s in rad, speed of a point on the rim after 5 s in m/s].',
+    picture: 'Draw the wheel with a rim point. Mark the spin direction as positive and note that the wheel starts at rest.',
+    principle: 'Constant angular acceleration, so the rotational kinematics mirror the straight-line ones. A rim point moves at v = ωR.',
+    setup: 'ω = αt. θ = ½αt². v_rim = ωR.',
+    check: 'Average ω is 10 rad/s over 5 s, so θ should be 50 rad. Does your angle agree?',
+    explanation: 'ω = 4 × 5 = 20 rad/s. θ = ½ × 4 × 25 = 50 rad. The rim speed is 20 × 0.5 = 10 m/s. Check: the average ω of 10 rad/s times 5 s is 50 rad.',
+    mistake: [[20, 100, 20], null]
+  }),
+  coached('tyre-no-slip', 'rigid-bodies', 'rotation', 'standard', 'Find the speed of the top and bottom of a tyre', [40, 28, 0], {
+    prompt: 'A car travels at 14 m/s without skidding. Its tyres have radius 0.35 m. Enter [angular velocity of a tyre in rad/s, speed of the highest point of a tyre relative to the road in m/s, speed of the point touching the road relative to the road in m/s].',
+    picture: 'Draw the tyre with the centre moving forward. Mark the spin velocity at the top and at the contact point.',
+    principle: 'Every point has the centre’s velocity plus the spin velocity. Not skidding means the contact point is at rest.',
+    setup: 'ω = v/R. Top: v + ωR. Bottom: v − ωR.',
+    check: 'The top should move faster than the centre and the bottom slower than the centre.',
+    explanation: 'ω = 14 / 0.35 = 40 rad/s. The spin speed of a rim point is ωR = 14 m/s. At the top it adds to the centre’s 14 m/s, giving 28 m/s. At the contact point it cancels, giving 0 m/s.',
+    mistake: [[40, 14, 14], 'phys.rolling-contact-moves']
+  }),
+  coached('rod-integral', 'rigid-bodies', 'inertia', 'standard', 'Compare two axes on the same rod', [1, 4, 5], {
+    prompt: 'A uniform rod has mass 12 kg and length 1 m. Enter [moment of inertia about an axis through its centre, perpendicular to it, in kg·m², moment of inertia about an axis through one end in kg·m², angular acceleration in rad/s² when a torque of 20 N·m acts about the end axis].',
+    picture: 'Draw the rod with the two axes marked, one at the middle and one at an end.',
+    principle: 'I = ∫ r² dm for a chosen axis. The end axis is parallel to the centre axis, so I_end = I_cm + Md².',
+    setup: 'I_cm = ML²/12. d = L/2, so I_end = I_cm + M(L/2)². α = τ/I.',
+    check: 'The end value should be four times the centre value for a uniform rod.',
+    explanation: 'I_cm = 12 × 1 / 12 = 1 kg·m². I_end = 1 + 12 × 0.25 = 4 kg·m². The torque 20 N·m gives α = 20 / 4 = 5 rad/s². Check: ML²/3 = 4 as well.',
+    mistake: [[4, 4, 5], 'phys.inertia-ignores-axis']
+  }),
+  coached('disc-rim-axis', 'rigid-bodies', 'inertia', 'two', 'Move the axis of a disc to its rim', [1, 3, 6], {
+    prompt: 'A uniform solid disc has mass 8 kg and radius 0.5 m, so its moment of inertia about its centre is ½MR². Enter [moment of inertia about its centre in kg·m², moment of inertia about an axis through a point on the rim, parallel to the first, in kg·m², torque in N·m needed to give it α = 2 rad/s² about the rim axis].',
+    picture: 'Sketch the disc and mark two parallel axes: one through the centre and one through the rim.',
+    principle: 'The parallel-axis theorem relates the two axes. A larger distance from the centre of mass always gives a larger I.',
+    setup: 'I_cm = ½MR². I_rim = I_cm + MR². τ = I_rim α.',
+    check: 'For a disc I_rim = 3/2 MR², three times the centre value.',
+    explanation: 'I_cm = ½ × 8 × 0.25 = 1 kg·m². I_rim = 1 + 8 × 0.25 = 3 kg·m². τ = 3 × 2 = 6 N·m.',
+    mistake: [[1, 1, 2], 'phys.inertia-ignores-axis']
+  }),
+  coached('skater-pull', 'rigid-bodies', 'angular-momentum', 'standard', 'Pull in the arms', [12, 6, 24], {
+    prompt: 'A skater spins at 2 rad/s with moment of inertia 6 kg·m². She pulls her arms in until her moment of inertia is 2 kg·m². No external torque acts. Enter [angular momentum in kg·m²/s, final angular velocity in rad/s, increase in kinetic energy in J].',
+    picture: 'Draw the skater from above with arms out, then arms in. Mark the spin axis.',
+    principle: 'No external torque, so L = Iω is constant. Energy is a separate quantity and is not conserved here.',
+    setup: 'L = I₁ω₁. ω₂ = L/I₂. ΔK = ½I₂ω₂² − ½I₁ω₁².',
+    check: 'Her spin rate must rise because her moment of inertia fell by the same factor.',
+    explanation: 'L = 6 × 2 = 12 kg·m²/s. ω₂ = 12 / 2 = 6 rad/s. K goes from ½ × 6 × 4 = 12 J to ½ × 2 × 36 = 36 J, an increase of 24 J, supplied by her muscles.',
+    mistake: [[12, 2, 0], null]
+  }),
+  coached('disc-descent', 'rigid-bodies', 'angular-momentum', 'two', 'Roll a disc down a drop', [120, 24, 12], {
+    prompt: 'A solid disc of mass 3 kg rolls without slipping from rest and reaches 4 m/s at the bottom of a slope. Use g = 10 m/s² and I = ½MR². Enter [height of the drop in cm, translational kinetic energy at the bottom in J, rotational kinetic energy at the bottom in J].',
+    picture: 'Draw the slope, the disc at the top and at the bottom, and mark the height.',
+    principle: 'Energy conservation with rolling: the potential energy becomes translational and rotational kinetic energy, and ω = v/R links them.',
+    setup: 'K_trans = ½Mv². K_rot = ½Iω² = ¼Mv². Mgh = K_trans + K_rot.',
+    check: 'Two thirds of the energy should be translational for a solid disc.',
+    explanation: 'K_trans = ½ × 3 × 16 = 24 J. K_rot = ½ × (½ × 3 × R²) × (4/R)² = ¼ × 3 × 16 = 12 J. Total 36 J = 3 × 10 × h, so h = 1.2 m = 120 cm.',
+    mistake: [[80, 24, 24], null]
+  }),
+  coached('flywheel-brake', 'rigid-bodies', 'angular-momentum', 'context', 'Brake a flywheel to a stop', [60, 10, 150], {
+    prompt: 'A flywheel with moment of inertia 2 kg·m² spins at 30 rad/s. A brake applies a constant torque of 6 N·m opposing the spin. Enter [initial angular momentum in kg·m²/s, time to stop in s, angle turned while stopping in rad].',
+    picture: 'Draw the flywheel with the spin direction and the opposing brake torque.',
+    principle: 'τ = dL/dt. A constant torque changes L at a constant rate until it reaches zero.',
+    setup: 'L₀ = Iω₀. t = L₀/τ. θ = ½ω₀t for a steady slow-down.',
+    check: 'α = τ/I = 3 rad/s², so ω₀²/(2α) should give the same angle.',
+    explanation: 'L₀ = 2 × 30 = 60 kg·m²/s. t = 60 / 6 = 10 s. The average ω is 15 rad/s, so θ = 150 rad. Check: 30² / (2 × 3) = 150.',
+    mistake: [[60, 5, 150], null]
+  }),
+  coached('tensor-spin', 'rigid-bodies', 'spin-axes', 'challenge', 'Find L when the spin is off a principal axis', [16, -4, 16], {
+    prompt: 'A body has inertia tensor I = [[8, −2, 0], [−2, 8, 0], [0, 0, 4]] kg·m² in a fixed frame. It spins with ω = (2, 0, 0) rad/s. Enter [x-component of L in kg·m²/s, y-component of L in kg·m²/s, kinetic energy ½ ω·L in J].',
+    picture: 'Write I as a table and ω as a column. Note that I has a nonzero off-diagonal entry.',
+    principle: 'L = Iω with I a matrix. Because ω is not along a principal axis, L will not be parallel to it.',
+    setup: 'Multiply row by column to get each component of L. Then take the dot product ω·L.',
+    check: 'If L were parallel to ω its y-component would be zero. Is it?',
+    explanation: 'L = (8·2 + (−2)·0, (−2)·2 + 8·0, 0) = (16, −4, 0). K = ½(2·16 + 0·(−4) + 0·0) = 16 J. L has a y-component, so L is not parallel to ω.',
+    mistake: [[16, 0, 16], 'phys.l-parallel-omega']
+  })
+]
+
+export const rigidBodiesCode = [
+  { ...codingTask('physics-code-angular-momentum', 'physics-rigid-bodies', 'physics-spin-axes', 'independent', 'Compute L = Iω for a spinning body',
+    'Finish angular_momentum(I, w). I is a 3 by 3 inertia tensor as a list of three rows (kg·m²) and w is the angular velocity [wx, wy, wz] in rad/s. Return L = Iω as a list of three numbers. Before running, predict whether L is parallel to w for I = [[8, -2, 0], [-2, 8, 0], [0, 0, 4]] and w = [1, 0, 0].',
+    'def angular_momentum(I, w):\n    # one moment of inertia times each component\n    return [I[0][0] * w[0], I[0][0] * w[1], I[0][0] * w[2]]',
+    'def angular_momentum(I, w):\n    return [sum(I[i][j] * w[j] for j in range(3)) for i in range(3)]',
+    [['angular_momentum', [[[8, -2, 0], [-2, 8, 0], [0, 0, 4]], [1, 0, 0]], [8, -2, 0], 'Off a principal axis', 'The off-diagonal entry tilts L away from ω.'],
+     ['angular_momentum', [[[8, -2, 0], [-2, 8, 0], [0, 0, 4]], [1, 1, 0]], [6, 6, 0], 'Along a principal axis', 'L = 6ω, so L is parallel to ω.'],
+     ['angular_momentum', [[[2, 0, 0], [0, 5, 0], [0, 0, 9]], [1, 1, 0]], [2, 5, 0], 'Diagonal tensor', 'Each component is scaled by its own moment, so L is not parallel to ω.']],
+    ['Each component of L is a row of I dotted with w.', 'Test a diagonal tensor with unequal entries: a single number for I fails.'],
+    'The tensor scales each principal direction by its own moment, so L equals Iω in general but is parallel to ω only along an eigenvector.'), optional: true, rung: 'two' }
+]
+
+export const mechanicsProblems = [...motionSet, ...forcesSet, ...conservationSet, ...equilibriumSet, ...rigidBodiesSet]
+
+export const mechanicsCode = [...mechanicsCodeBase, ...rigidBodiesCode]

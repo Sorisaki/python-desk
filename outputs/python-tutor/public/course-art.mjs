@@ -22,7 +22,7 @@ const units = {
   'python-bridge-unit':'records','cpp-bridge-unit':'records','python-practical-unit':'modules','cpp-practical-unit':'sort',
   'python-combine-unit':'combine','python-algorithms-unit':'sort','python-structures-unit':'graph',
   'math-unit-linear':'vectors','math-unit-calculus':'motion','math-unit-discrete':'states','math-unit-number-theory':'squares','math-unit-physics-maths':'motion','physics-motion-unit':'motion','physics-forces-unit':'force',
-  'physics-conservation-unit':'motion','physics-equilibrium-unit':'balance','physics-wave-motion-unit':'wave',
+  'physics-conservation-unit':'motion','physics-equilibrium-unit':'balance','physics-rigid-bodies-unit':'balance','physics-wave-motion-unit':'wave',
   'physics-wave-interference-unit':'wave','physics-circuits-unit':'circuit','physics-electric-fields-unit':'field',
   'physics-magnetic-fields-unit':'field','physics-induction-unit':'wave','capstone-crc32':'checksum','capstone-circuit':'circuit'
 }

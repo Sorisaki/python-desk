@@ -1119,6 +1119,71 @@ function drawTransformerEm(s) {
 }
 
 // ---------- Exported figure catalog covering 36/36 Physics blocks ------------------------------
+// ---------- Rigid bodies (physics-rotation, -inertia, -angular-momentum, -spin-axes) -----------
+export const wheelSpins = [20, 10, 30]
+export function rollingWheelModel(caseIdx) {
+  const R = 0.3, v = 6, omega = wheelSpins[caseIdx]
+  const bottom = clean(v - omega * R), top = clean(v + omega * R)
+  const state = bottom === 0 ? 'rolling without slipping' : bottom > 0 ? 'skidding forward (spin too slow)' : 'spinning in place faster than it travels (spin too fast)'
+  return { R, v, omega, bottom, top, state }
+}
+export const rodOffsets = [0, 0.15, 0.3, 0.45, 0.6]
+export function rodAxisModel(offsetIdx) {
+  const M = 3, L = 1.2, tau = 3.6, d = rodOffsets[offsetIdx]
+  const I = M * L * L / 12 + M * d * d
+  return { M, L, tau, d, I, alpha: tau / I }
+}
+export const skaterRadii = [4.0, 2.5, 1.6]
+export function skaterModel(armsIdx) {
+  const I1 = 4.0, w1 = 2, I = skaterRadii[armsIdx], L = I1 * w1, omega = L / I
+  return { I, L, omega, kinetic: 0.5 * I * omega * omega }
+}
+export const tensorI = [[8, -2, 0], [-2, 8, 0], [0, 0, 4]]
+export const tensorSpins = [[1, 0, 0], [1, 1, 0], [0, 0, 1], [1, 1, 1]]
+export function tensorSpinModel(spinIdx) {
+  const w = tensorSpins[spinIdx]
+  const L = tensorI.map(row => row[0] * w[0] + row[1] * w[1] + row[2] * w[2])
+  const dotWL = L[0] * w[0] + L[1] * w[1] + L[2] * w[2]
+  const cosine = dotWL / (Math.hypot(...L) * Math.hypot(...w))
+  const angle = clean(Math.acos(Math.min(1, cosine)) * 180 / Math.PI)
+  return { w, L, angle, principal: angle < 1e-6 }
+}
+
+function drawRollingWheel(s) {
+  const m = rollingWheelModel(s.spin), cx = 120, cy = 84, r = 40, k = 6
+  const point = (y, v, text, cls) => arrow([cx, y], [cx + v * k, y], cls) + label(cx + Math.max(v, 0) * k + 8, y + 4, text, 'start', 'study-tick')
+  let body = '<circle class="study-open" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>' + line(20, cy + r, 330, cy + r, 'study-axis')
+  body += point(cy - r, m.top, `top ${number(m.top)} m/s`, 'study-vector') + point(cy, m.v, `centre ${number(m.v)} m/s`, 'study-first') + point(cy + r, m.bottom, `contact ${number(m.bottom)} m/s`, 'study-second')
+  const result = `Centre 6 m/s, radius 0.30 m, spin ${number(m.omega)} rad/s: top ${number(m.top)} m/s, bottom ${number(m.bottom)} m/s relative to the road. The wheel is ${m.state}.`
+  return { plot: svg(350, 150, 'Speeds of the top, centre and contact point of a wheel: ' + result, body), result, detail: '<p class="small">Each point moves at the centre’s velocity plus the spin velocity ωR.</p>' }
+}
+
+function drawRodAxis(s) {
+  const m = rodAxisModel(s.offset), scale = 200, x0 = 60, y = 80
+  let body = rect(x0, y - 6, m.L * scale, 12, 'study-open') + dot(x0 + m.L * scale / 2, y, 'study-dot', 3) + label(x0 + m.L * scale / 2, y + 28, 'centre of mass', 'middle', 'study-tick')
+  body += dot(x0 + m.L * scale / 2 + m.d * scale, y, 'study-open study-probe', 6) + label(x0 + m.L * scale / 2 + m.d * scale, y - 18, `axis ${number(m.d)} m from centre`, 'middle', 'study-tick')
+  const result = `Rod 3 kg, 1.2 m, torque 3.6 N·m about an axis ${number(m.d)} m from the centre: I = ${number(m.I)} kg·m², angular acceleration ${number(m.alpha)} rad/s².`
+  return { plot: svg(350, 130, 'Rod with a movable axis: ' + result, body), result, detail: '<p class="small">I = ML²/12 + Md², so the axis position changes the response to the same torque.</p>' }
+}
+
+function drawSkater(s) {
+  const m = skaterModel(s.arms), cx = 175, cy = 80, reach = 12 + m.I * 12
+  let body = dot(cx, cy, 'study-dot', 5) + line(cx - reach, cy, cx + reach, cy, 'study-first') + dot(cx - reach, cy, 'study-open', 5) + dot(cx + reach, cy, 'study-open', 5)
+  body += label(cx, cy + 36, `ω = ${number(m.omega)} rad/s`, 'middle', 'study-tick')
+  const result = `Moment of inertia ${number(m.I)} kg·m² at ω = ${number(m.omega)} rad/s: L = ${number(m.L)} kg·m²/s (unchanged), kinetic energy ${number(m.kinetic)} J.`
+  return { plot: svg(350, 130, 'Skater with arms at different radii: ' + result, body), result, detail: '<p class="small">L = Iω stays 8 kg·m²/s with no external torque, while kinetic energy changes.</p>' }
+}
+
+function drawTensorSpin(s) {
+  const m = tensorSpinModel(s.spin), ox = 90, oy = 90, kw = 28, kl = 10
+  let body = line(ox - 10, oy, 330, oy, 'study-axis') + line(ox, oy + 10, ox, 10, 'study-axis')
+  body += arrow([ox, oy], [ox + m.w[0] * kw, oy - m.w[1] * kw], 'study-first') + arrow([ox, oy], [ox + m.L[0] * kl, oy - m.L[1] * kl], 'study-second')
+  body += label(330, oy + 16, 'x (view along z)', 'end', 'study-tick') + label(ox + 6, 14, 'y', 'start', 'study-tick')
+  const lText = '(' + m.L.map(number).join(', ') + ')'
+  const result = `ω = (${m.w.join(', ')}) rad/s gives L = ${lText} kg·m²/s, an angle of ${number(m.angle)}° from ω. ` + (m.principal ? 'ω lies along a principal axis, so L is parallel to ω.' : 'ω is not along a principal axis, so L tilts away from ω.')
+  return { plot: svg(350, 130, 'L and ω projected on the xy plane: ' + result, body), result, detail: '<p class="small">Green is ω scaled up; the second arrow is L (scaled down), both projected onto the xy plane.</p>' }
+}
+
 export const physicsFigures = {
   physReferenceFrame: {
     title: 'Compare position, displacement, and distance across frames',
@@ -1461,5 +1526,41 @@ export const physicsFigures = {
     draw: drawTransformerEm,
     key: 'Transformers require changing flux (AC); vacuum EM waves share speed c = fλ with |E| = c|B|.',
     places: { lesson: ['physics-generator-transformer', 'physics-electromagnetic-waves'] }
+  },
+  physRollingWheel: {
+    title: 'Compare the top, centre and contact point of a wheel',
+    prompt: 'A wheel with its centre moving at 6 m/s spins at 20, 10 or 30 rad/s. Find which point is at rest, and which wheel skids.',
+    presets: [{ label: 'Rolling (20 rad/s)', values: { spin: 0 } }, { label: 'Skidding (10 rad/s)', values: { spin: 1 } }, { label: 'Spinning too fast (30 rad/s)', values: { spin: 2 } }],
+    controls: [choice('spin', 'Spin rate', wheelSpins.map(w => `${w} rad/s`))],
+    draw: drawRollingWheel,
+    key: 'Without slipping, the contact point is at rest and the top moves at twice the centre’s speed.',
+    places: { lesson: ['physics-rotation'] }
+  },
+  physRodAxis: {
+    title: 'Move the axis along a rod and watch I change',
+    prompt: 'The same 3.6 N·m torque acts on a rod about axes at different distances from its centre. Compare the angular accelerations.',
+    presets: [{ label: 'Through the centre', values: { offset: 0 } }, { label: 'Through one end', values: { offset: 4 } }],
+    controls: [choice('offset', 'Axis position', rodOffsets.map(d => `${number(d)} m from centre`))],
+    draw: drawRodAxis,
+    key: 'I = ML²/12 + Md²: the axis is part of the question.',
+    places: { lesson: ['physics-inertia'] }
+  },
+  physSkaterSpin: {
+    title: 'Pull in the arms: angular momentum fixed, spin rate not',
+    prompt: 'A skater spins at 2 rad/s with I = 4.0 kg·m². Move her arms in and compare ω, L and the kinetic energy.',
+    presets: [{ label: 'Arms out', values: { arms: 0 } }, { label: 'Arms in', values: { arms: 2 } }],
+    controls: [choice('arms', 'Arm position', ['Arms out (I = 4.0)', 'Half in (I = 2.5)', 'Arms in (I = 1.6)'])],
+    draw: drawSkater,
+    key: 'With no external torque L = Iω stays constant, so ω rises as I falls.',
+    places: { lesson: ['physics-angular-momentum'] }
+  },
+  physTensorSpin: {
+    title: 'Spin a body about different axes and compare L with ω',
+    prompt: 'A body has I = [[8, −2, 0], [−2, 8, 0], [0, 0, 4]] kg·m². Choose a spin direction and see whether L points along ω.',
+    presets: [{ label: 'Off a principal axis', values: { spin: 0 } }, { label: 'Along a principal axis (1, 1, 0)', values: { spin: 1 } }],
+    controls: [choice('spin', 'Spin ω (rad/s)', ['(1, 0, 0)', '(1, 1, 0)', '(0, 0, 1)', '(1, 1, 1)'])],
+    draw: drawTensorSpin,
+    key: 'L = Iω is parallel to ω only along an eigenvector of I, a principal axis.',
+    places: { lesson: ['physics-spin-axes'] }
   }
 }

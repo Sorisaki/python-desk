@@ -143,5 +143,9 @@ export const physicsMathNeeds = {
   'physics-electric-field': ['mp-calc-ftc-substitution', 'mp-calc-gradient'],
   'physics-electric-potential': ['mp-calc-gradient', 'mp-calc-line-integral'],
   'physics-capacitor-time': ['mp-calc-first-order-ode', 'mp-calc-exp-trig'],
-  'physics-faraday-lenz': ['mp-calc-derivative-rules']
+  'physics-faraday-lenz': ['mp-calc-derivative-rules'],
+  'physics-rotation': ['mp-calc-derivative-rules', 'mp-lin-dot-cross'],
+  'physics-inertia': ['mp-calc-ftc-substitution'],
+  'physics-angular-momentum': ['mp-calc-derivative-rules', 'mp-lin-dot-cross'],
+  'physics-spin-axes': ['mp-lin-symmetric', 'mp-lin-principal-axes']
 }
