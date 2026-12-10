@@ -447,7 +447,7 @@ export const rigidBodiesCode = [
     'def angular_momentum(I, w):\n    return [sum(I[i][j] * w[j] for j in range(3)) for i in range(3)]',
     [['angular_momentum', [[[8, -2, 0], [-2, 8, 0], [0, 0, 4]], [1, 0, 0]], [8, -2, 0], 'Off a principal axis', 'The off-diagonal entry tilts L away from ω.'],
      ['angular_momentum', [[[8, -2, 0], [-2, 8, 0], [0, 0, 4]], [1, 1, 0]], [6, 6, 0], 'Along a principal axis', 'L = 6ω, so L is parallel to ω.'],
-     ['angular_momentum', [[[2, 0, 0], [0, 5, 0], [0, 0, 9]], [1, 1, 0]], [2, 5, 0], 'Diagonal tensor', 'Each component is scaled by its own moment, so L is not parallel to ω.']],
+     ['angular_momentum', [[[2, 0, 0], [0, 5, 0], [0, 0, 6]], [1, 1, 0]], [2, 5, 0], 'Diagonal tensor', 'Each component is scaled by its own moment, so L is not parallel to ω.']],
     ['Each component of L is a row of I dotted with w.', 'Test a diagonal tensor with unequal entries: a single number for I fails.'],
     'The tensor scales each principal direction by its own moment, so L equals Iω in general but is parallel to ω only along an eigenvector.'), optional: true, rung: 'two', level: 'core' }
 ]

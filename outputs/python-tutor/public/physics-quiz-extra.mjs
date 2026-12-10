@@ -328,9 +328,9 @@ export const physicsQuizExtras = {
         2: 'The moment about the rod’s length is almost zero, so the component of ω along the length adds almost nothing to L.' },
       { 1: 'phys.l-parallel-omega' }),
     q('physics-q-tensor-product', 'physics-spin-axes',
-      'A body has principal moments 2, 5 and 9 kg·m² about axes x, y and z. It spins with ω = (1, 1, 0) rad/s. What is its angular momentum?',
+      'A body has principal moments 2, 5 and 6 kg·m² about axes x, y and z. It spins with ω = (1, 1, 0) rad/s. What is its angular momentum?',
       ['(2, 5, 0) kg·m²/s, which is not parallel to ω', '(5, 5, 0) kg·m²/s, parallel to ω', '(3.5, 3.5, 0) kg·m²/s, the average moment times ω'], 0,
-      'In the principal frame each component is scaled by its own moment: (2·1, 5·1, 9·0) = (2, 5, 0). The unequal moments tilt L away from ω.',
+      'In the principal frame each component is scaled by its own moment: (2·1, 5·1, 6·0) = (2, 5, 0). The unequal moments tilt L away from ω.',
       { 1: 'That uses a single moment of 5 for both components. Each principal axis has its own moment.',
         2: 'Averaging the moments throws away the structure of the tensor. Scale each component by its own principal moment.' },
       { 1: 'phys.l-parallel-omega' })

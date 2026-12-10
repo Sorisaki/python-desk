@@ -445,7 +445,7 @@ export const physicsNotes = {
     terms: [['inertia tensor', 'the symmetric matrix that maps angular velocity to angular momentum'], ['principal axes', 'the orthonormal eigenvectors of the inertia tensor']],
     pitfall: 'Using a single moment of inertia for a body that is not spinning about a principal axis. L = Iω then tilts away from ω, and the axis wobbles.',
     contrast: {
-      bad: '# I = diag(2, 5, 9), w = (1, 1, 0):\nL = [5 * 1, 5 * 1, 0]                # one number for I',
+      bad: '# I = diag(2, 5, 6), w = (1, 1, 0):\nL = [5 * 1, 5 * 1, 0]                # one number for I',
       fixed: 'L = [2 * 1, 5 * 1, 9 * 0]            # (2, 5, 0): each axis has its own moment',
       why: 'In the principal frame each component of ω is scaled by its own principal moment, so unequal moments turn L away from ω.'
     },
