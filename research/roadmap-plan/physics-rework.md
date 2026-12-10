@@ -102,6 +102,21 @@ Each Maths part follows the same rules as every lesson: a motivating problem fir
 - **Hard problems graded symbolically.** A new `qualifying` rung. The answer is a Python function of the parameters, graded at random parameter points in Pyodide, with required dimension and limiting-case checks. A wrong answer is classified: wrong dimensions, fails a limit, a factor of two or a sign (the ratio to the correct value is constant), or a missing term. Each class is a named tutor hint and a tag on the shared learner model. Linear algebra gets the same treatment: an eigenvector answer is checked up to scale and sign, a basis answer by whether it spans and is orthonormal, an orthogonalisation by the inner-product table.
 - The tutor, spaced review and mastery/exam threads read the same tags.
 
+### Fluency progression: using the maths the way a practising physicist does
+
+Jordan's direction (2026-12-10): the calculus and linear algebra must be applied fluently, never as token uses. Every chapter climbs the same ladder of mathematical agency, and the problem sets tag each problem with its rung.
+
+1. **Recognise.** Name the tool a situation calls for (an eigenproblem, a line integral, a Taylor expansion).
+2. **Set up.** From a physical description alone, write the integral, the equation of motion, or the matrix (stiffness, inertia, transfer) yourself. Graded as a value: the learner returns the matrix or integrand, not just a final number.
+3. **Choose coordinates or a basis, and justify it.** Pick polar, principal axes, normal modes or a Fourier basis, then show it simplifies the problem (P^T A P diagonal, graded by a "diagonalising basis" mode).
+4. **Approximate and judge.** Expand to a stated order, then state the regime where it holds. Graded by an expansion and validity check: the grader compares against the exact result across a range and reports where the approximation breaks.
+5. **Model from scratch.** Build the model, solve it analytically and numerically in Pyodide, and reconcile the two.
+6. **Verify like a physicist.** Check limits, symmetry, dimensions and conservation laws, and say what each check ruled out.
+
+**Toolkit named in lessons and graded in problems:** symmetry, dimensional analysis and scaling, limiting cases, perturbation and Taylor expansion, choosing a basis, order-of-magnitude estimation, numerical cross-check.
+
+**Rules.** Each chapter has at least one problem where choosing the tool is the question. No problem hands over the matrix or integral unless it sits on rung 1. Each Maths tranche ends with applied exercises in a physical setting (CO2 normal modes, coupled pendulums, inertia tensor and principal axes, a perturbed orbit, a vibrating string as Fourier modes, an LC ladder, a Lorentz boost).
+
 ### Revised batches (replaces the section 0 table from B3 on)
 
 | Batch | What it adds |
