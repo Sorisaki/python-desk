@@ -132,14 +132,14 @@ function railView(w, x, { v = 0, label = '' } = {}) {
   if (label) body += text(X(x), base - 38, label, { anchor: 'middle', cls: 'st-strong' })
   return { body, X, h: 104 }
 }
-const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
+export const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
 const toUnits = (svgElement, clientX, clientY) => {
   const box = svgElement.getBoundingClientRect(), view = svgElement.viewBox.baseVal
   return [(clientX - box.left) / box.width * view.width, (clientY - box.top) / box.height * view.height]
 }
-const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+export const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 // Redraws inside one persistent <svg>, so pointer capture, listeners and keyboard focus survive every frame.
-function paint(container, w, h, label, body, attributes = {}) {
+export function paint(container, w, h, label, body, attributes = {}) {
   let element = container.firstElementChild
   if (!element || element.viewBox?.baseVal?.height !== h) {
     container.innerHTML = svg(w, h, label, '')
