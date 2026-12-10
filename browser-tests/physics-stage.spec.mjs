@@ -174,3 +174,18 @@ test('Forces: illustrated stages take apart, predictions hide answers, and the t
   await expect(curve.locator('[data-lab-result]')).toContainText('As you predicted', { timeout: 8000 })
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
 })
+
+test('each staged lesson opens with a sourced history strip that keeps the rest of its story one click away', async ({ page }) => {
+  await page.goto('/physics#learn/physics-motion@1/physics-acceleration')
+  const story = page.locator('[data-physics-story="physics-acceleration"]')
+  await expect(story.getByRole('heading', { name: 'Slow gravity down without changing its character' })).toBeVisible()
+  await expect(story.locator('.story-puzzle')).toBeVisible()
+  await expect(story.locator('.story-contested')).toBeHidden()
+  await story.getByText('The rest of the story and its sources').click()
+  await expect(story.locator('.story-contested')).toContainText('Leaning Tower')
+  await expect(story.locator('.story-sources a')).toHaveCount(3)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/physics#learn/physics-forces@1/physics-circular')
+  await expect(page.locator('[data-physics-story="physics-circular"]')).toBeVisible()
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+})

@@ -13,6 +13,7 @@ import { rungs } from './physics-problems-mechanics.mjs'
 import { physicsStages } from './physics-stages.mjs'
 import { bindStage, stageMarkup } from './physics-stage.mjs'
 import { bindOpener, openerMarkup } from './physics-stage-opener.mjs'
+import { historyMarkup } from './physics-history.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
 const findChapter = id => physicsBook.chapters.find(chapter => chapter.id === id)
@@ -325,6 +326,9 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
           rows: [...state.loads.map(load => [load.side, torqueSign(load.x), torqueSign(load.force), torqueSign(load.torque)]),
             ['Beam weight and pin reaction', '0', 'Act through pivot', '0'], ['Net torque', '—', '—', torqueSign(state.net)]] })
       }
+    },
+    story(chapter, block) {
+      return findChapter(chapter.id)?.parts.some(part => part.id === block.id) ? historyMarkup(block.id) : ''
     },
     beforeLesson(chapter, block) {
       const stage = diagnosticStage(findChapter(chapter.id), block)

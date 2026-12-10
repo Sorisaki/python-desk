@@ -126,14 +126,14 @@ const system = {
     const phone = w < 400, h = 280, cx = phone ? 160 : 250, p = 'sys'
     const hide = this.predict.when(state) && !state.revealed
     const top = phone ? { table: 176, box: 96, book: 78 } : { table: 182, box: 88, book: 66 }
-    const boxW = phone ? 120 : 150, bookW = phone ? 98 : 122, boxH = top.table - top.box, bookH = top.box - top.book
+    const boxW = phone ? 110 : 150, bookW = phone ? 90 : 122, boxH = top.table - top.box, bookH = top.box - top.book
     const geometry = {
       book: { x: cx - bookW / 2, y: top.book, w: bookW, h: bookH },
       box: { x: cx - boxW / 2, y: top.box, w: boxW, h: boxH }
     }
     let picture = wash(p, w, h) + floor(p, 0, w, h - 24, 24) + table(p, cx - (phone ? 140 : 170), top.table, phone ? 280 : 340, h - 24 - top.table) +
       shadow(p, cx, top.table + 1, boxW + 10, 4) + box(p, geometry.box.x, geometry.box.y, boxW, boxH, '2 kg box') + book(p, geometry.book.x, geometry.book.y, bookW, bookH) +
-      text(cx + bookW / 2 + 8, top.book + 14, '1 kg book', { cls: 'st-tick st-halo' })
+      (state.show === 'diagram' ? '' : text(cx + bookW / 2 + 8, top.book + 14, '1 kg book', { cls: 'st-tick st-halo' }))
     const loop = state.system === 'book' ? [geometry.book.x - 8, top.book - 8, bookW + 16, bookH + 14] :
       state.system === 'both' ? [geometry.box.x - 8, top.book - 10, boxW + 16, top.table - top.book + 14] : [geometry.box.x - 8, top.box - 5, boxW + 16, boxH + 10]
     const name = { box: 'the box', book: 'the book', both: 'book and box' }[state.system]
@@ -151,9 +151,13 @@ const system = {
         const [ax, ay] = anchor(force)
         const tableHidden = hide && force.by === 'table'
         arrows += arrow(ax, ay, ax, ay - force.fy * k, 'force', { width: 3 })
-        const side = force.at === 'bottom' ? -1 : 1
-        arrows += text(ax + side * 10, ay - force.fy * k / 2 + 4, `${force.by} on ${force.on}: ${tableHidden ? '?' : fmt(Math.abs(force.fy))} N`,
-          { anchor: side < 0 ? 'end' : 'start', q: 'force', ...halo })
+        // Labels sit outside the system, joined to their arrow by a faint leader, so none crosses the art or another arrow.
+        const body = loop, side = force.at === 'bottom' ? -1 : 1, my = ay - force.fy * k / 2
+        const lx = side < 0 ? body[0] - 10 : body[0] + body[2] + 10
+        arrows += `<line class="st-leader q-force" x1="${ax + side * 4}" y1="${my}" x2="${lx - side * 3}" y2="${my}"/>` +
+          (phone
+            ? text(lx, my - 3, (state.system === 'both' ? `from ${force.by}:` : `${force.by} on ${force.on}:`), { anchor: side < 0 ? 'end' : 'start', q: 'force', ...halo }) + text(lx, my + 12, `${tableHidden ? '?' : fmt(Math.abs(force.fy))} N`, { anchor: side < 0 ? 'end' : 'start', q: 'force', ...halo })
+            : text(lx, my + 4, `${force.by} on ${force.on}: ${tableHidden ? '?' : fmt(Math.abs(force.fy))} N`, { anchor: side < 0 ? 'end' : 'start', q: 'force', ...halo }))
       }
       if (state.system === 'both') arrows += text(cx, top.box + 4, 'book–box contact pair: internal, cancels', { anchor: 'middle', cls: 'st-tick st-halo' })
       if (state.pairs && state.system !== 'both') {
@@ -165,13 +169,15 @@ const system = {
           }
           const [ax, ay] = anchor(force)
           const y0 = force.at === 'top' ? ay - 2 : ay + 2
-          arrows += `<g class="st-dashed">${arrow(ax + 16, y0, ax + 16, y0 - partner.fy * k * 0.6, 'force', { width: 2 })}</g>` +
-            text(ax + 24, y0 - partner.fy * k * 0.3, `${partner.by} on ${partner.on}`, { q: 'force', cls: 'st-halo' })
+          const tip = y0 - partner.fy * k * 0.6
+          arrows += `<g class="st-dashed">${arrow(ax + 16, y0, ax + 16, tip, 'force', { width: 2 })}</g>` +
+            (force.at === 'top' ? text(loop[0] + loop[2] + 10, tip - 2, `${partner.by} on ${partner.on}${phone ? '' : ' (partner)'}`, { q: 'force', cls: 'st-halo' })
+              : text(ax + 24, tip + 12, `${partner.by} on ${partner.on}${phone ? '' : ' (partner)'}`, { q: 'force', cls: 'st-halo' }))
         }
       }
     }
     const scene = `<g class="${state.show === 'diagram' ? 'art-ghost' : ''}">${artDefs(p)}${picture}</g>` + lasso(...loop) +
-      text(loop[0] - 8, loop[1] + 16, 'system:', { anchor: 'end', cls: 'art-lasso-label st-halo' }) + text(loop[0] - 8, loop[1] + 32, name, { anchor: 'end', cls: 'art-lasso-label st-halo' }) + arrows
+      text(loop[0], loop[1] - 7, 'system: ' + name, { cls: 'art-lasso-label st-halo' }) + arrows
 
     // Free-body diagram: a dot and its arrows, plus a tally of who acts.
     const fh = 210, fx = phone ? 80 : 110, fy = 105
@@ -400,7 +406,7 @@ const contact = {
     picture += seg(cx + 10, ground - 2, inset[0] - inset[2] * 0.7, inset[1] + inset[2] * 0.7, 'st-guide') +
       contactInset(inset[0], inset[1], inset[2], { load: 0.6, shear, slip: model.slides, p }) +
       text(inset[0], inset[1] + inset[2] + 16, model.slides ? 'bumps skip past' : P > 0 ? 'bumps strain' : 'at rest', { anchor: 'middle', cls: 'st-tick st-halo' })
-    let arrows = arrow(cx - s / 2 - P * k - 2, cy + 22, cx - s / 2 - 2, cy + 22, 'force', { width: 3.5 }) + text(cx - s / 2 - 6, cy + 40, 'push ' + fmt(P) + ' N', { anchor: 'end', q: 'force', ...halo })
+    let arrows = arrow(cx - s / 2 - P * k - 2, cy + 22, cx - s / 2 - 2, cy + 22, 'force', { width: 3.5 }) + text(cx - s / 2 - 8, ground + 38, 'push ' + fmt(P) + ' N →', { anchor: 'end', q: 'force', ...halo })
     arrows += arrow(cx, ground - 2, cx - model.f * k, ground - 2, 'force', { width: 3 }) +
       text(cx - model.f * k / 2, ground + 18, 'friction ' + (hide ? '?' : fmt(model.f, 1) + ' N'), { anchor: 'middle', q: 'force', ...halo })
     if (model.slides) arrows += arrow(cx, cy - s / 2 - 12, cx + model.a * 14, cy - s / 2 - 12, 'acceleration', { width: 3 }) + text(cx + model.a * 14 + 6, cy - s / 2 - 8, 'a = ' + fmt(model.a, 1) + ' m/s²', { q: 'acceleration', ...halo })

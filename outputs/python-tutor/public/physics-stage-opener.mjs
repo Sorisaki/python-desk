@@ -117,7 +117,9 @@ function forcesScene(g, p, W, H) {
       g.strokeStyle = faint; g.setLineDash([4, 5]); g.lineWidth = 1.4
       g.beginPath(); g.moveTo(x1 + 8, y1 + d1 / 2); g.bezierCurveTo(x1 + side, y1 + d1 / 2, x2 + side, y2 + d2 / 2, x2 + 8, y2 + d2 / 2); g.stroke(); g.setLineDash([])
       g.fillStyle = faint; g.textAlign = 'left'; g.font = '12px system-ui, sans-serif'
-      g.fillText(pair.label, x1 + side * 0.82, (y1 + y2) / 2 + d1 / 4)
+      // Labels sit clear of the table and the box: Earth's pair below the table top, the table's pair beside the box.
+      const at = [[W * 0.64, (tableTop + ground) / 2 + 18], [x1 + side * 0.82, (y1 + y2) / 2 + d1 / 4], [box[0] + box[2] + 18, tableTop - 10]][i]
+      g.fillText(pair.label, ...at)
       g.font = '13px system-ui, sans-serif'
     })
   })
