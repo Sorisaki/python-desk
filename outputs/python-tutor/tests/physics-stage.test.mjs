@@ -103,3 +103,17 @@ test('the throw stage rejects a gravity so small its drawing would be unbounded'
   assert.equal(typeof def.python.read({ v0: 15, g: 1e-8 }, initialState(def)), 'string')
   assert.equal(typeof def.python.read({ v0: 15, g: 1 }, initialState(def)), 'object')
 })
+
+test('the throw stage turns a secant into the tangent: the error is exactly −gh/2', () => {
+  const def = physicsStages['physics-acceleration']
+  const step = def.steps.findIndex(s => /limit of secants/.test(s.title))
+  assert.ok(step > 0)
+  const state = { ...initialState(def), ...def.steps[step].set }
+  for (const h of [1, 0.5, 0.1]) {
+    const { summary } = def.view({ ...state, h }, { w: 560 })
+    const slope = Number(summary.match(/has slope ([+−-][\d.]+)/)[1].replace('−', '-'))
+    assert.ok(Math.abs(slope - (9 - 10 * h / 2)) < 0.006, `h = ${h}: ${slope}`)
+  }
+  assert.doesNotMatch(def.view({ ...state, h: 0 }, { w: 560 }).summary, /secant/)
+  assert.match(def.view({ ...state, shade: true, tangent: false }, { w: 560 }).equation, /largeop/, 'the area step shows y as an integral')
+})

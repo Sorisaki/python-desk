@@ -77,6 +77,13 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .stage-equation { padding: .65rem 1rem; overflow-x: auto; border-bottom: 1px solid var(--line); }
 .stage-math { font-size: 1.2rem; margin: 0; color: var(--ink); }
 .stage-math mtd { padding-block: .15rem; }
+/* Matrix brackets: side rules plus short serifs at each corner. */
+.stage-math .stage-vec { text-transform: none; font-style: normal; font-weight: 700; }
+.stage-mat { margin-inline: .12em; }
+.stage-mat > mtable { padding: 0 .3em; border-inline: 1.5px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) left top / .3em 1.5px no-repeat, linear-gradient(currentColor, currentColor) left bottom / .3em 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) right top / .3em 1.5px no-repeat, linear-gradient(currentColor, currentColor) right bottom / .3em 1.5px no-repeat; }
+.stage-mat > mtable mtd { padding: .05em .3em; }
 .stage-unit { color: var(--muted); }
 .stage-summary { margin: 0; padding: .55rem 1rem; font-size: .85rem; color: var(--muted); border-bottom: 1px solid var(--line); }
 

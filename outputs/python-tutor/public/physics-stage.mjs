@@ -79,7 +79,8 @@ export const mml = {
   n: (value, q) => `<mn${q ? ' class="q-' + quantity(q) + '"' : ''}>${esc(typeof value === 'number' ? fmt(value) : value)}</mn>`,
   o: op => `<mo>${esc(op)}</mo>`,
   u: unit => `<mtext class="stage-unit">&#8202;${esc(unit)}</mtext>`,
-  t: words => `<mtext>${esc(words)}</mtext>`,
+  // MathML trims an mtext's outer spaces, so keep them as no-break spaces.
+  t: words => `<mtext>${esc(words).replace(/^ +| +$/g, run => '\u00a0'.repeat(run.length))}</mtext>`,
   gap: '<mspace width="1em"/>',
   frac: (top, bottom) => `<mfrac><mrow>${top}</mrow><mrow>${bottom}</mrow></mfrac>`,
   sub: (base, index) => `<msub>${base}<mrow>${index}</mrow></msub>`,
@@ -88,14 +89,19 @@ export const mml = {
   // A signed number in parentheses when negative, so "15 + (−10)" reads as it is written by hand.
   sn: (value, q) => clean(value) < 0 ? mml.paren(mml.n(value, q)) : mml.n(value, q),
   // Calculus and linear algebra. Vectors are bold upright, as in print; unit vectors carry a hat.
-  vec: (name, q) => `<mi mathvariant="bold"${q ? ' class="q-' + quantity(q) + '"' : ''}>${esc(name)}</mi>`,
-  hat: (name, q) => `<mover accent="true"><mi mathvariant="bold"${q ? ' class="q-' + quantity(q) + '"' : ''}>${esc(name)}</mi><mo stretchy="false">ˆ</mo></mover>`,
+  // Chromium ignores mathvariant="bold", so the stage-vec class sets the weight (upright, ISO 80000-2 style).
+  vec: (name, q) => `<mi mathvariant="bold" class="stage-vec${q ? ' q-' + quantity(q) : ''}">${esc(name)}</mi>`,
+  hat: (name, q) => `<mover accent="true"><mi mathvariant="bold" class="stage-vec${q ? ' q-' + quantity(q) : ''}">${esc(name)}</mi><mo stretchy="false">ˆ</mo></mover>`,
   int: (lower, upper, op = '∫') => lower || upper ? `<msubsup><mo largeop="true">${op}</mo><mrow>${lower ?? ''}</mrow><mrow>${upper ?? ''}</mrow></msubsup>` : `<mo largeop="true">${op}</mo>`,
   sum: (lower, upper) => `<munderover><mo largeop="true">∑</mo><mrow>${lower}</mrow><mrow>${upper}</mrow></munderover>`,
   d: name => `<mi mathvariant="normal">d</mi>${name}`,
+  // Newton's dots for time derivatives: ẋ (order 1) and ẍ (order 2).
+  dot: (base, order = 1) => `<mover accent="true">${base}<mo>${order === 2 ? '¨' : '˙'}</mo></mover>`,
   partial: (top, bottom) => `<mfrac><mrow><mo>∂</mo>${top}</mrow><mrow><mo>∂</mo>${bottom}</mrow></mfrac>`,
   // A bracketed matrix (rows of MathML cells); a column vector is a matrix with one column.
-  matrix: (rows, q) => `<mrow${q ? ' class="q-' + quantity(q) + '"' : ''}><mo>[</mo><mtable>${rows.map(row => '<mtr>' + row.map(cell => '<mtd>' + cell + '</mtd>').join('') + '</mtr>').join('')}</mtable><mo>]</mo></mrow>`,
+  // Brackets are drawn by CSS (.stage-mat) because, with no bundled math font, a stretchy <mo>[ stays one line tall.
+  matrix: (rows, q) => `<mrow class="stage-mat${q ? ' q-' + quantity(q) : ''}"><mtable>${rows.map(row => '<mtr>' + row.map(cell => '<mtd>' + cell + '</mtd>').join('') + '</mtr>').join('')}</mtable></mrow>`,
+  sp: '<mspace width="0.35em"/>',
   col: (values, q) => mml.matrix(values.map(value => [typeof value === 'string' && value.startsWith('<') ? value : mml.n(value, q)]))
 }
 

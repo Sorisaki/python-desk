@@ -28,3 +28,10 @@
 - Engine: `mml.vec/hat/int/sum/d/partial/matrix/col` helpers. Controls accept `when(state)`, and the controls redraw after a select changes, with focus returned to that select. The equation box is focusable and scrolls sideways on phones.
 - History strips for the three parts: Coriolis (work), du Châtelet and ’s Gravesande (vis viva, with a contested note) and Wren and Newton (collisions). There is also a chapter opener: a bead in a valley, an energy bar and a phase loop.
 - Tests: `tests/physics-stage-energy.test.mjs` (9). It checks the lesson numbers, Riemann convergence, path independence, J v = λ v, the similarity D M D⁻¹, the eigenvalues 1 and −e, and integrator drift. It is backed by a browser case.
+
+## 2026-12-10 addendum: calculus and linear algebra in Motion and Forces
+
+- Throw stage: new step "A tangent is a limit of secants" with a `h` range (shown only with the tangent on). The secant slope is v(t) − gh/2, so the error is visibly linear in h. The area step now writes y(t) as ∫₀ᵗ(v₀ − gs) ds.
+- Crate stage: tilted axes show F′ = Rᵀ(φ)F with the numeric rotation matrix and RᵀR = I ⇒ |F| unchanged; the level-axes view shows da/dθ = (T/m)(μ cos θ − sin θ) with a tangent on the angle sweep, level at tan θ = μ. The phone layout breaks the matrix row in two.
+- Curve stage: r(t) = R(ωt)r₀, ṙ = ωJr, a = ω²J²r = −ω²r with J the quarter-turn matrix (hidden once the grip runs out).
+- Engine: `mml.dot` (ẋ, ẍ) and `mml.sp`. Matrix brackets are drawn by CSS (`.stage-mat`) because without a bundled math font a stretchy `<mo>[` stays one line tall; vectors get `.stage-vec` (bold upright) because Chromium ignores `mathvariant="bold"`. `mml.t` keeps outer spaces as no-break spaces, since MathML trims them.

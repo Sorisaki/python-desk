@@ -114,7 +114,7 @@ test('explain-it-back finds the ideas a learner mentions, and every Forces stage
 test('curve stage at 20 m/s shows the needed and the actual acceleration separately', () => {
   const def = physicsStages['physics-circular']
   const view = def.view({ ...initialState(def), v: 20, t: 1, revealed: true, _step: 4 }, { w: 560 })
-  assert.match(view.equation, /needed: .*8<\/mn>.*actual: .*7<\/mn>.*57\.1/s)
+  assert.match(view.equation, /needed:\s.*8<\/mn>.*actual:\s.*7<\/mn>.*57\.1/s)
   assert.match(view.summary, /actual acceleration is 7 m\/s², not the 8 m\/s²/)
   assert.doesNotMatch(def.view({ ...initialState(def), v: 10 }, { w: 560 }).equation, /actual/)
 })
@@ -127,4 +127,21 @@ test('prediction verdicts follow the stage’s current model after a Python edit
   assert.match(contact.predict.verdict(initialState(contact), [25, 15]), /not 25 N: that is only the most/)
   const pull = physicsStages['physics-components']
   assert.match(pull.predict.verdict({ ...initialState(pull), T: 20 }, [40, 35, 28]), /N = 40 − 20 sin θ/)
+})
+
+test('calculus and linear algebra on the Forces stages: tilted axes are an orthonormal change of basis, da/dθ vanishes at the best angle, and a rotating r gives −ω²r', () => {
+  const pull = physicsStages['physics-components']
+  const tilted = pull.view({ ...initialState(pull), ...pull.steps[4].set }, { w: 560 }).equation
+  assert.match(tilted, /<msup><mi>R<\/mi><mrow><mi mathvariant="normal">T<\/mi><\/mrow><\/msup>/, 'shows Rᵀ')
+  assert.match(tilted, /<mn class="q-acceleration">8(\.00)?<\/mn>/, 'the net force keeps its length, 8 N')
+  // Rotation preserves the length of every vector.
+  for (const tilt of [0, 17, 45, 60]) near(Math.hypot(...components([7, -3], tilt)), Math.hypot(7, -3), 'length at ' + tilt + '°', 1e-12)
+  const best = pull.view({ ...initialState(pull), ...pull.steps[3].set, angle: pullModel({ ...crateLesson }).best }, { w: 560 }).equation
+  assert.match(best, /level: the best angle/)
+  assert.match(pull.view({ ...initialState(pull), ...pull.steps[2].set, angle: 30 }, { w: 560 }).equation, /past the peak/)
+  const curve = physicsStages['physics-circular']
+  const eq = curve.view({ ...initialState(curve), ...curve.steps[2].set }, { w: 560 }).equation
+  assert.match(eq, /<mo>˙<\/mo>/, 'ṙ = ωJr')
+  assert.match(eq, /<mn>0\.20<\/mn>|<mn>0\.2<\/mn>/, 'ω = v/r = 0.2 rad/s')
+  assert.doesNotMatch(curve.view({ ...initialState(curve), ...curve.steps[4].set }, { w: 560 }).equation, /J/, 'no circular-motion rows once the car runs wide')
 })

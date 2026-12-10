@@ -209,6 +209,9 @@ const system = {
   }
 }
 
+// A long equation stays on one row on a desktop and breaks after its first half on a phone.
+const rotRows = (phone, first, rest) => phone ? [mml.row(...first), mml.row(...rest)] : [mml.row(...first, ...rest)]
+
 // ---- 2. Components ------------------------------------------------------------------------------------------
 const pull = {
   id: 'physics-components', title: 'Pull a crate with a tilted rope', legend: ['force', 'acceleration'],
@@ -223,8 +226,8 @@ const pull = {
     { title: 'Sort every arrow into two columns', text: 'Weight, normal and friction each lie along one axis. Only the diagonal rope appears in both columns: (12, 5) N.', set: { angle: crateLesson.angle, tilt: 0, T: 13, show: 'diagram' } },
     { title: 'The vertical column', text: 'The crate stays on the floor, so its vertical acceleration is zero even as it speeds up. Predict the [[force:normal force]] for three rope angles before it is shown.', set: { angle: crateLesson.angle, tilt: 0, T: 13 } },
     { title: 'Flatten the rope', text: 'Pulled level, the full 13 N goes forward, but the floor now holds all 40 N and friction grows to about 4.6 N. The [[acceleration:acceleration]] is about 2.1 m/s².', set: { angle: 0, tilt: 0, T: 13, revealed: true } },
-    { title: 'There is a best angle', text: 'Steeper pulls lose forward pull but save friction. With μ = 0.114 the [[acceleration:acceleration]] peaks where tan θ = μ, near 6.5°. Scrub θ and watch the curve.', set: { angle: 6.5, tilt: 0, T: 13, revealed: true } },
-    { title: 'Tilt the axes, keep the physics', text: 'Turn the axes to lie along the rope. Now the rope sits in one column while weight, normal and friction each split. The net force is still 8 N forward, now shared as 7.4 N along x′ and −3.1 N along y′. Any axes work; level ones simply make a_y = 0.', set: { angle: crateLesson.angle, tilt: crateLesson.angle, T: 13, revealed: true } }
+    { title: 'There is a best angle', text: 'Steeper pulls lose forward pull but save friction. On the floor a(θ) = [T(cos θ + μ sin θ) − μmg]/m, so da/dθ = (T/m)(μ cos θ − sin θ), which is zero where tan θ = μ, near 6.5°. Scrub θ and watch the tangent to the [[acceleration:acceleration]] curve turn level.', set: { angle: 6.5, tilt: 0, T: 13, revealed: true } },
+    { title: 'Tilt the axes, keep the physics', text: 'Turn the axes to lie along the rope. Now the rope sits in one column while weight, normal and friction each split. The net force is still 8 N forward, now shared as 7.4 N along x′ and −3.1 N along y′. Any axes work; level ones simply make a_y = 0. The new components are Rᵀ(φ)F for the rotation R(φ): an orthonormal change of basis, so RᵀR = I and every length, the net force’s included, survives.', set: { angle: crateLesson.angle, tilt: crateLesson.angle, T: 13, revealed: true } }
   ],
   predict: {
     title: 'Predict the normal force',
@@ -313,6 +316,12 @@ const pull = {
     const ar = niceRange(curve.map(c => c.ax), 0.1)
     const A = plot({ w, h: 140, x: [0, 70], y: [Math.min(0, ar.min), ar.max], xTicks: ticks(0, 70, 10), yTicks: ticks(Math.min(0, ar.min), ar.max, ar.step), xLabel: 'θ (°)', yLabel: 'forward a (m/s²)' })
     let sweep = A.frame + poly(angles.map((a, i) => [A.X(a), A.Y(curve[i].ax)]), 'st-line q-acceleration') + dot(A.X(angle), A.Y(model.ax), 'st-fill q-acceleration') + A.cursor(angle)
+    // Tangent to a(θ) while the crate stays on the floor: its slope is da/dθ, zero at the best angle.
+    const slope = model.N > 0 ? T * (mu * Math.cos(angle * deg) - Math.sin(angle * deg)) / 4 : null
+    if (slope !== null && !hide) {
+      const perDeg = slope * deg, a0 = Math.max(0, angle - 12), a1 = Math.min(70, angle + 12)
+      sweep += seg(A.X(a0), A.Y(model.ax + perDeg * (a0 - angle)), A.X(a1), A.Y(model.ax + perDeg * (a1 - angle)), 'st-line q-acceleration st-thin st-faint')
+    }
     if (model.best < 70 && T <= 20) sweep += seg(A.X(model.best), A.Y(ar.max), A.X(model.best), A.Y(Math.min(0, ar.min)), 'st-guide') + text(A.X(model.best) + 4, 30, 'best: tan θ = μ', { cls: 'st-tick' })
     const nr = niceRange([40], 0.15)
     const Nn = plot({ w, h: 120, x: [0, 70], y: [0, nr.max], xTicks: ticks(0, 70, 10), yTicks: ticks(0, nr.max, 20), xLabel: 'θ (°)', yLabel: 'normal force (N)' })
@@ -324,10 +333,15 @@ const pull = {
     const rows2 = tilt ? [
       mml.row(mml.o('Σ'), mml.sub(mml.v('F', 'force'), mml.v('x′')), mml.o('='), ...rows.flatMap(([, [a]], i) => [...(i ? [mml.o(a < 0 ? '−' : '+')] : []), hide && i > 0 && i !== 2 ? mml.n('?') : n(fmt(Math.abs(a), 1))]), mml.o('='), mml.n(signed(netVec[0], 1), 'acceleration'), mml.u('N')),
       mml.row(mml.o('Σ'), mml.sub(mml.v('F', 'force'), mml.v('y′')), mml.o('='), ...rows.flatMap(([, [, b]], i) => [...(i ? [mml.o(b < 0 ? '−' : '+')] : []), hide && i > 0 && i !== 2 ? mml.n('?') : n(fmt(Math.abs(b), 1))]), mml.o('='), mml.n(signed(netVec[1], 1), 'acceleration'), mml.u('N')),
-      mml.row(mml.t('both are '), mml.v('m'), mml.v('a', 'acceleration'), mml.t(' split along the tilted axes'))
+      ...rotRows(phone, [mml.col([mml.sub(mml.v('F', 'force'), mml.v('x′')), mml.sub(mml.v('F', 'force'), mml.v('y′'))]), mml.o('='), mml.sup(mml.v('R'), mml.up('T')), mml.paren(mml.v('φ')), mml.vec('F', 'force')], [mml.o('='),
+        mml.matrix([[fmt(Math.cos(tilt * deg), 3), fmt(Math.sin(tilt * deg), 3)], [fmt(-Math.sin(tilt * deg), 3), fmt(Math.cos(tilt * deg), 3)]].map(row => row.map(x => mml.n(x)))),
+        mml.col([signed(model.tx - model.f, 1), signed(model.ty + model.N - 40, 1)], 'acceleration'), mml.o('='), mml.col([signed(netVec[0], 1), signed(netVec[1], 1)], 'acceleration')]),
+      mml.row(mml.sup(mml.v('R'), mml.up('T')), mml.v('R'), mml.o('='), mml.v('I'), mml.gap, mml.o('⇒'), mml.o('|'), mml.vec('F', 'force'), mml.o('|'), mml.o('='), mml.n(fmt(Math.hypot(...netVec), 2), 'acceleration'), mml.u('N'), mml.sp, mml.t('in both bases'))
     ] : [
       mml.row(n(fmt(model.tx, 1)), mml.o('−'), hide ? mml.n('?', 'force') : n(fmt(model.f, 1)), mml.o('='), mml.n(4), mml.sub(mml.v('a', 'acceleration'), mml.v('x')), mml.gap, mml.sub(mml.v('a', 'acceleration'), mml.v('x')), mml.o('='), mml.n(hide ? '?' : fmt(model.ax, 2), 'acceleration'), mml.u('m/s²')),
-      mml.row(hideN, mml.o('+'), n(fmt(model.ty, 1)), mml.o('−'), n(40), mml.o('='), mml.n(4), mml.paren(mml.n(model.lifts ? fmt(model.ay, 2) : 0, 'acceleration')))
+      mml.row(hideN, mml.o('+'), n(fmt(model.ty, 1)), mml.o('−'), n(40), mml.o('='), mml.n(4), mml.paren(mml.n(model.lifts ? fmt(model.ay, 2) : 0, 'acceleration'))),
+      ...(slope !== null && !hide ? [mml.row(mml.frac(mml.row(mml.d(mml.v('a', 'acceleration'))), mml.row(mml.d(mml.v('θ')))), mml.o('='), mml.frac(mml.v('T'), mml.v('m')), mml.paren(mml.row(mml.v('μ'), mml.up('cos'), mml.v('θ'), mml.o('−'), mml.up('sin'), mml.v('θ'))),
+        mml.o('='), mml.n(signed(slope, 2), 'acceleration'), mml.u('m/s² per rad'), mml.gap, mml.t(Math.abs(slope) < 0.03 ? 'level: the best angle' : slope > 0 ? 'still rising' : 'past the peak'))] : [])
     ]
     const equation = mml.math(...rows2)
     const summary = `Rope ${fmt(T)} N at ${fmt(angle, 1)}° pulls ${fmt(model.tx, 1)} N forward and ${fmt(model.ty, 1)} N up. ` +
@@ -555,6 +569,13 @@ const circular = {
         mml.frac(mml.sup(mml.n(v, 'velocity'), mml.n(2)), mml.n(curveLesson.r)), mml.o('='), mml.n(fmt(model.a, 2), 'acceleration'), mml.u('m/s²')),
       mml.row(...tag('needed: '), mml.v('F', 'force'), mml.o('='), mml.v('m'), mml.v('a', 'acceleration'), mml.o('='), mml.n(hide ? '?' : fmt(model.need), 'force'), mml.u('N'),
         mml.o(model.holds ? '≤' : '>'), mml.n(fmt(model.grip)), mml.u('N grip'))]
+    // The same result without a picture: position is a rotated vector, and differentiating a rotation is
+    // multiplying by J (a quarter turn), so two derivatives give J² = −I: acceleration is −ω² r, inward.
+    if (model.holds) rows.splice(1, 0,
+      mml.row(mml.vec('r', 'position'), mml.paren(mml.v('t')), mml.o('='), mml.v('R'), mml.paren(mml.row(mml.v('ω'), mml.v('t'))), mml.sub(mml.vec('r', 'position'), mml.n(0)), mml.gap,
+        mml.dot(mml.vec('r', 'position')), mml.o('='), mml.v('ω'), mml.v('J'), mml.vec('r', 'position'), mml.gap, mml.v('J'), mml.o('='), mml.matrix([[mml.n(0), mml.n(-1)], [mml.n(1), mml.n(0)]])),
+      mml.row(mml.vec('a', 'acceleration'), mml.o('='), mml.sup(mml.v('ω'), mml.n(2)), mml.sup(mml.v('J'), mml.n(2)), mml.vec('r', 'position'), mml.o('='), mml.o('−'), mml.sup(mml.v('ω'), mml.n(2)), mml.vec('r', 'position'), mml.gap,
+        mml.v('ω'), mml.o('='), mml.frac(mml.v('v', 'velocity'), mml.v('r')), mml.o('='), mml.n(fmt(v / curveLesson.r, 2)), mml.u('rad/s')))
     if (!model.holds) rows.push(
       mml.row(mml.t('actual: '), mml.v('a', 'acceleration'), mml.o('='), mml.frac(mml.n(fmt(model.grip), 'force'), mml.n(curveLesson.m)), mml.o('='), mml.n(fmt(model.grip / curveLesson.m, 2), 'acceleration'), mml.u('m/s²')),
       mml.row(mml.t('actual: '), mml.v('r'), mml.o('='), mml.frac(mml.sup(mml.v('v', 'velocity'), mml.n(2)), mml.v('a', 'acceleration')), mml.o('='), mml.n(fmt(model.path, 1)), mml.u('m')))

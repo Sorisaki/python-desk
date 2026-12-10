@@ -272,12 +272,14 @@ const graphs = {
 // ---- 3. Constant acceleration: a vertical throw -----------------------------------------------------------
 const acceleration = {
   id: 'physics-acceleration', title: 'A ball thrown straight up', legend: ['position', 'velocity', 'acceleration'],
-  initial: { v0: 15, g: 10, t: 1, tangent: true, shade: false },
+  initial: { v0: 15, g: 10, t: 1, tangent: true, shade: false, h: 0 },
   clock: state => ({ key: 't', min: 0, max: Number((2 * state.v0 / state.g).toFixed(2)), step: 0.05, unit: 's', label: 't (time since release)' }),
-  controls: [{ key: 'tangent', kind: 'toggle', label: 'Tangent on height graph' }, { key: 'shade', kind: 'toggle', label: 'Area under velocity' }],
+  controls: [{ key: 'tangent', kind: 'toggle', label: 'Tangent on height graph' }, { key: 'shade', kind: 'toggle', label: 'Area under velocity' },
+    { key: 'h', kind: 'range', label: 'Secant width h', min: 0, max: 1.5, step: 0.05, unit: ' s', when: state => state.tangent }],
   steps: [
     { title: 'Equal times, equal changes', text: 'Each second takes 10 m/s off the [[velocity:velocity]]: +15, +5, −5, −15. The dots, one every 0.25 s, bunch up near the top because the ball covers less ground there.', set: { t: 1, tangent: false, shade: false } },
     { title: 'Slope of height is velocity', text: 'The tangent to the height graph has the slope of the [[velocity:velocity]] at that instant. It is steep at release and flattens as the ball slows.', set: { t: 0.6, tangent: true, shade: false } },
+    { title: 'A tangent is a limit of secants', text: 'Join the point at t to a later point t + h. That secant’s slope is an average [[velocity:velocity]] over the interval. Shrink h with the slider: the error is exactly −gh/2, so it falls in proportion to h and the secant turns into the tangent. The derivative is that limit.', set: { t: 0.6, tangent: true, shade: false, h: 1 } },
     { title: 'At the top, v is zero but a is not', text: 'At 1.5 s the [[velocity:velocity]] is zero, but the [[acceleration:acceleration]] is still −10 m/s². The velocity line crosses zero without bending, so its slope never changed.', set: { t: 1.5, tangent: true, shade: false } },
     { title: 'Area under velocity is height', text: 'The shaded triangle under the [[velocity:velocity]] line, ½ × 1.5 s × 15 m/s, is 11.25 m: the [[position:height]] gained.', set: { t: 1.5, tangent: false, shade: true } },
     { title: 'Back down at the same speed', text: 'At 3 s the ball is back at hand height moving at −15 m/s. The straight [[velocity:velocity]] line is symmetric about its zero crossing, so the speed matches the launch.', set: { t: 3, tangent: false, shade: true } }
@@ -313,6 +315,15 @@ const acceleration = {
     const P = plot({ w, h: 180, x: [0, end], y: [0, yr.max], xTicks: ticks(0, end, step), yTicks: ticks(0, yr.max, yr.step), xLabel: 't (s)', yLabel: 'height y (m)' })
     const curve = n => Array.from({ length: n + 1 }, (_, i) => i * end / n)
     let yt = P.frame + poly(curve(60).map(s => [P.X(s), P.Y(throwModel(v0, g, s).y)]), 'st-line q-position')
+    const hs = state.tangent ? Math.min(Number(state.h) || 0, end - t) : 0
+    if (hs > 0.001) {
+      // Secant from t to t + h: an average velocity that tends to the tangent's slope as h shrinks.
+      const y2 = throwModel(v0, g, t + hs).y, slope = (y2 - m.y) / hs, span = end / 4
+      const a = Math.max(0, t - span * 0.4), b = Math.min(end, t + hs + span * 0.4)
+      yt += `<g class="st-dashed">${seg(P.X(a), P.Y(m.y + slope * (a - t)), P.X(b), P.Y(m.y + slope * (b - t)), 'st-line q-velocity st-thin')}</g>`
+      yt += seg(P.X(t), P.Y(m.y), P.X(t + hs), P.Y(m.y), 'st-guide') + seg(P.X(t + hs), P.Y(m.y), P.X(t + hs), P.Y(y2), 'st-guide') + dot(P.X(t + hs), P.Y(y2), 'st-fill q-position st-faint', 3.5)
+      yt += text(P.X(b) + 4, P.Y(m.y + slope * (b - t)) + 4, 'secant ' + signed(slope, 2), { q: 'velocity' })
+    }
     if (state.tangent) {
       const span = end / 5
       const a = Math.max(0, t - span), b = Math.min(end, t + span)
@@ -341,9 +352,15 @@ const acceleration = {
       mml.row(mml.v('v', 'velocity'), mml.o('='), mml.sub(mml.v('v', 'velocity'), mml.n(0)), mml.o('+'), mml.v('a', 'acceleration'), mml.v('t'), mml.o('='),
         mml.n(v0, 'velocity'), mml.o('+'), mml.paren(mml.n(-g, 'acceleration')), mml.o('×'), mml.n(fmt(t)), mml.o('='), mml.n(signed(m.v), 'velocity'), mml.u('m/s')),
       mml.row(mml.v('y', 'position'), mml.o('='), mml.sub(mml.v('v', 'velocity'), mml.n(0)), mml.v('t'), mml.o('+'), mml.frac(mml.n(1), mml.n(2)), mml.v('a', 'acceleration'), mml.sup(mml.v('t'), mml.n(2)),
-        mml.o('='), mml.n(fmt(v0 * t)), mml.o('−'), mml.n(fmt(g * t * t / 2)), mml.o('='), mml.n(fmt(m.y), 'position'), mml.u('m')))
+        mml.o('='), mml.n(fmt(v0 * t)), mml.o('−'), mml.n(fmt(g * t * t / 2)), mml.o('='), mml.n(fmt(m.y), 'position'), mml.u('m')),
+      ...(hs > 0.001 ? [mml.row(mml.frac(mml.row(mml.v('y', 'position'), mml.paren(mml.row(mml.v('t'), mml.o('+'), mml.v('h'))), mml.o('−'), mml.v('y', 'position'), mml.paren(mml.v('t'))), mml.v('h')),
+        mml.o('='), mml.v('v', 'velocity'), mml.paren(mml.v('t')), mml.o('−'), mml.frac(mml.row(mml.v('g'), mml.v('h')), mml.n(2)), mml.o('='), mml.n(signed(m.v, 2), 'velocity'), mml.o('−'), mml.n(fmt(g * hs / 2, 2)),
+        mml.o('='), mml.n(signed(m.v - g * hs / 2, 2), 'velocity'), mml.u('m/s'), mml.gap, mml.o('→'), mml.v('v', 'velocity'), mml.paren(mml.v('t')), mml.sp, mml.t('as'), mml.sp, mml.v('h'), mml.o('→'), mml.n(0))] : []),
+      ...(state.shade ? [mml.row(mml.v('y', 'position'), mml.paren(mml.v('t')), mml.o('='), mml.int(mml.n(0), mml.v('t')), mml.paren(mml.row(mml.sub(mml.v('v', 'velocity'), mml.n(0)), mml.o('−'), mml.v('g'), mml.v('s'))), mml.d(mml.v('s')),
+        mml.o('='), mml.n(fmt(m.y), 'position'), mml.u('m'))] : []))
     const summary = `At ${fmt(t)} s the ball is ${fmt(m.y)} m above the hand, ` +
-      (Math.abs(m.v) < 0.05 ? 'momentarily at rest at the top, ' : `moving ${m.v > 0 ? 'up' : 'down'} at ${fmt(Math.abs(m.v))} m/s, `) + `with acceleration ${signed(-g)} m/s².`
+      (Math.abs(m.v) < 0.05 ? 'momentarily at rest at the top, ' : `moving ${m.v > 0 ? 'up' : 'down'} at ${fmt(Math.abs(m.v))} m/s, `) + `with acceleration ${signed(-g)} m/s².` +
+      (hs > 0.001 ? ` The secant over the next ${fmt(hs, 2)} s has slope ${signed(m.v - g * hs / 2, 2)} m/s, off the tangent by ${fmt(g * hs / 2, 2)} m/s.` : '')
     return {
       panels: [
         { id: 'scene', label: 'The throw', svg: svg(w, h, 'The throw. ' + summary, scene) },
