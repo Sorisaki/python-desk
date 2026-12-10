@@ -128,3 +128,11 @@ test('every Interference stage renders each step at both widths, and Listen desc
   assert.match(stageMarkup(physicsStages['physics-wave-superpose']), /^(?![\s\S]*data-stage-listen)/, 'no Listen without a sound')
   assert.equal(overlapLesson.h2, -3)
 })
+
+test('Codex round: every Interference clock plays its whole run in a few seconds (speed is clock units per real second)', () => {
+  for (const id of ids) {
+    const def = physicsStages[id]
+    const clock = def.clock(initialState(def)), seconds = (clock.max - clock.min) / (clock.speed ?? 1)
+    assert.ok(seconds >= 2 && seconds <= 30, `${id} plays in ${seconds} s`)
+  }
+})

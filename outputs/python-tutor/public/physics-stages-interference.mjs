@@ -230,7 +230,7 @@ export const gramCosines = (B, size = 3) => B.slice(0, size).map(f => B.slice(0,
 const standing = {
   id: 'physics-wave-nodes', title: 'Standing waves are eigenfunctions', legend: ['displacement', 'energy', 'time'],
   initial: { p: guitarLesson.p, terms: 1, basis: 'sine', touch: false, t: 0, _tab: 'string' },
-  clock: () => ({ key: 't', min: 0, max: 20, step: 0.05, unit: 'ms', label: 't (time since the pluck)', speed: 0.004 }),
+  clock: () => ({ key: 't', min: 0, max: 20, step: 0.05, unit: 'ms', label: 't (time since the pluck)', speed: 4 })  // 4 ms of string time per real second: a 110 Hz cycle in about 2.3 s,
   normalize: state => {
     const basis = ['sine', 'poly', 'gs'].includes(state.basis) ? state.basis : 'sine'
     const terms = Math.max(1, Math.min(basis === 'sine' ? 12 : POLY_MAX, Math.round(Number(state.terms))))
