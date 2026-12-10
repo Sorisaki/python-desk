@@ -127,6 +127,7 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .stage-panel .st-stroke, .stage-panel .st-line { stroke: var(--q); fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .stage-panel .st-line { stroke-width: 2.5; }
 .stage-panel .st-thin { stroke-width: 1.6; stroke-dasharray: 6 3; }
+.stage-panel .st-fine { stroke-width: 1.4; }
 .stage-panel .st-dashed { stroke-dasharray: 7 4; }
 .stage-panel .st-ghost { opacity: .3; }
 .stage-panel .st-fill { fill: var(--q); }

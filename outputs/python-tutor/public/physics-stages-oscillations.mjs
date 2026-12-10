@@ -76,22 +76,22 @@ export const markerIndex = (chain, x = stringLesson.marker) => Math.min(chain.N 
 
 // ---- Small drawing helpers
 // An equation row with break points: one row on a desktop (the breaks become spaces), one row per piece on a phone.
-const BR = Symbol('break')
-const line = (phone, ...parts) => {
+export const BR = Symbol('break')
+export const line = (phone, ...parts) => {
   if (!phone) return [mml.row(...parts.map(part => part === BR ? mml.gap : part))]
   const pieces = [[]]
   for (const part of parts) part === BR ? pieces.push([]) : pieces.at(-1).push(part)
   return pieces.filter(piece => piece.length).map(piece => mml.row(...piece))
 }
 // Margins that make a plot's inner box square (plot() keeps 22 px above and 30 below the frame).
-const square = (w, h) => { const inner = h - 52, spare = Math.max(64, w - inner); return { left: spare / 2 + 14, right: spare / 2 - 14 } }
+export const square = (w, h) => { const inner = h - 52, spare = Math.max(64, w - inner); return { left: spare / 2 + 14, right: spare / 2 - 14 } }
 const springPath = (x0, x1, y, coils = 9, amp = 9) => {
   const lead = 12, step = (x1 - x0 - 2 * lead) / (coils * 2)
   let d = `M${x0.toFixed(1)},${y}H${(x0 + lead).toFixed(1)}`
   for (let i = 0; i < coils * 2; i++) d += `L${(x0 + lead + step * (i + 0.5)).toFixed(1)},${(y + (i % 2 ? amp : -amp)).toFixed(1)}`
   return `<path class="st-spring" d="${d}L${(x1 - lead).toFixed(1)},${y}H${x1.toFixed(1)}"/>`
 }
-const matrixRows = rows => rows.map(row => row.map(value => mml.n(fmt(value, 2))))
+export const matrixRows = rows => rows.map(row => row.map(value => mml.n(fmt(value, 2))))
 const complex = ([re, im], digits = 2) => Math.abs(im) < 1e-9 ? fmt(re, digits) : `${Math.abs(re) < 1e-9 ? '' : fmt(re, digits) + ' '}${im < 0 ? '−' : Math.abs(re) < 1e-9 ? '' : '+'} ${fmt(Math.abs(im), digits)}i`.trim()
 
 // ---- 1. A full cycle: a rotation seen edge-on ------------------------------------------------------------

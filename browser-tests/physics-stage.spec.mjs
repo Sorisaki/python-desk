@@ -254,3 +254,37 @@ test('Oscillations: damping moves the eigenvalues, a single mode keeps its shape
   await expect(page.locator('[data-physics-stage="physics-repeat-motion"]')).toBeVisible()
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
 })
+
+test('Interference: the flat string moves, the touch keeps even modes, Listen describes its sound, and short windows blur peaks', async ({ page }) => {
+  await page.goto('/physics#learn/physics-wave-interference@1/physics-wave-superpose')
+  const pulses = page.locator('[data-physics-stage="physics-wave-superpose"]')
+  await pulses.locator('[data-stage-step="2"]').click()
+  await expect(pulses.locator('[data-stage-summary]')).toContainText('100% kinetic')
+  await pulses.getByRole('slider', { name: /Second pulse height/ }).fill('3')
+  await expect(pulses.locator('[data-stage-summary]')).toContainText('0% kinetic and 100% potential')
+
+  await page.goto('/physics#learn/physics-wave-interference@1/physics-wave-nodes')
+  const nodes = page.locator('[data-physics-stage="physics-wave-nodes"]')
+  await nodes.locator('[data-stage-step="3"]').click()
+  await expect(nodes.locator('[data-stage-summary]')).toContainText('Lowest ringing frequency 110 Hz')
+  await nodes.getByRole('button', { name: 'Touch the middle lightly' }).click()
+  await expect(nodes.locator('[data-stage-summary]')).toContainText('Lowest ringing frequency 220 Hz')
+  await nodes.getByRole('button', { name: 'Listen' }).click()
+  await expect(nodes.locator('[data-stage-live]')).toContainText('220, 440')
+  await nodes.locator('[data-stage-select="basis"]').selectOption('gs')
+  await expect(nodes.locator('[data-stage-summary]')).toContainText('orthogonalised polynomial terms')
+  await expect(page.locator('[data-physics-story="physics-wave-nodes"]')).toContainText('Noble')
+
+  await page.goto('/physics#learn/physics-wave-interference@1/physics-wave-sound')
+  const sound = page.locator('[data-physics-stage="physics-wave-sound"]')
+  await sound.locator('[data-stage-step="4"]').click()
+  await expect(sound.locator('[data-stage-summary]')).toContainText('blurs them into one')
+  await sound.getByRole('slider', { name: /Listening window/ }).fill('1000')
+  await expect(sound.locator('[data-stage-summary]')).toContainText('separates the two peaks')
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const part of ['physics-wave-superpose', 'physics-wave-nodes', 'physics-wave-sound']) {
+    await page.goto('/physics#learn/physics-wave-interference@1/' + part)
+    await expect(page.locator(`[data-physics-stage="${part}"]`)).toBeVisible()
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+  }
+})

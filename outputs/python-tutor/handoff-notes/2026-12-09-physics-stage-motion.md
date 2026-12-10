@@ -45,3 +45,14 @@
 - History strips: Galileo's pendulum (Viviani's lamp flagged as contested), Hooke's anagram and "Vt tensio sic vis", and Lagrange's beaded string within the vibrating-string controversy (contested).
 - Equation rows use `line(phone, …, BR, …)` so long rows break on phones.
 - Tests: `tests/physics-stage-oscillations.test.mjs` (4: the lesson numbers, the exact solution against RK4 in every regime, K φ = λ φ with orthonormality, and pulse arrival) plus a browser case.
+
+## Addendum 2026-12-10: Interference chapter
+
+- `public/physics-stages-interference.mjs` (allowlisted in `start.mjs`, spread into `physics-stages.mjs`) stages the three Interference parts:
+  - `physics-wave-superpose`: two pulses with d'Alembert's solution; string velocity arrows, energy densities ½μy_t² and ½Ty_x² with integrals, a space-time waterfall. The first-order system ∂/∂t(u, w) = vA ∂/∂x(u, w), A = [[0,1],[1,0]], whose eigenvectors (1, ∓1) are the right and left movers. The prediction is the kinetic share at full overlap (100% inverted, 0% upright).
+  - `physics-wave-nodes`: the 0.65 m, 110 Hz guitar string as eigenfunctions of −d²/dx²; exact Fourier coefficients of the pluck, a Parseval error, the light touch that removes odd modes, and a Basis view comparing sines, raw polynomials sᵏ(1 − s) (coefficients drift, Gram cosines ≈ 0.9) and Gram–Schmidt polynomials (identity Gram matrix, but not modes).
+  - `physics-wave-sound`: beats as a product identity, a 20 ms zoom, the spectrum of a T ms window with its DFT bins (resolution 1/T), and Doppler wavefronts with f_obs = f dτ/dt.
+- Engine: `def.listen(state) → { label, tones }` adds a Listen button (Web Audio sine tones, decaying for the plucked string, sequential for a passing source). The live region announces the label, including when audio is unavailable. New `.st-fine` CSS class: a thin solid line.
+- History strips: Young 1801 (Bakerian lecture), Noble, Pigot, Wallis and Sauveur (paper riders and nodes), Doppler 1842 and Buys Ballot 1845.
+- Tests: `tests/physics-stage-interference.test.mjs` (5) and a browser case in `browser-tests/physics-stage.spec.mjs`. Screenshots are in `/mnt/project-files/physics-visuals/interference/`.
+- Not verified: how the Listen sound comes out on real speakers (headless Chromium only checks the announced label), and screen-reader output.

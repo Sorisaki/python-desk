@@ -181,12 +181,36 @@ function pythonMarkup(def, state) {
     <p class="small" role="status" data-stage-python-status></p></details>`
 }
 
-function transportMarkup(clock, state, sonify) {
+// ---- Listen: a short sound a stage composes from its state -------------------------------------------------
+// tones: [{ f (Hz), gain (the gains of tones sounding together should sum to at most 1), start (s), duration (s), decay }].
+export function playTones(tones) {
+  const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext
+  if (!Audio || !tones.length) return null
+  const context = new Audio(), out = context.createGain()
+  out.gain.value = 0.2
+  out.connect(context.destination)
+  let end = 0
+  for (const { f, gain = 1, start = 0, duration = 2, decay = false } of tones) {
+    const oscillator = context.createOscillator(), level = context.createGain(), t0 = context.currentTime + 0.05 + start
+    oscillator.type = 'sine'; oscillator.frequency.value = f
+    level.gain.setValueAtTime(0, t0)
+    level.gain.linearRampToValueAtTime(gain, t0 + 0.02)
+    if (decay) level.gain.exponentialRampToValueAtTime(0.0001, t0 + duration)
+    else { level.gain.setValueAtTime(gain, t0 + duration - 0.06); level.gain.linearRampToValueAtTime(0, t0 + duration) }
+    oscillator.connect(level); level.connect(out)
+    oscillator.start(t0); oscillator.stop(t0 + duration + 0.05)
+    end = Math.max(end, start + duration)
+  }
+  const timer = setTimeout(() => context.close(), (end + 0.4) * 1000)
+  return { stop() { clearTimeout(timer); context.close() } }
+}
+
+function transportMarkup(clock, state, sonify, listen) {
   if (!clock) return ''
   return `<div class="stage-transport"><button type="button" data-stage-play aria-label="Play">▶</button>
     <label class="visually-hidden" for="stage-clock-${esc(clock.key)}">${esc(clock.label)}</label>
     <input id="stage-clock-${esc(clock.key)}" type="range" data-stage-clock min="${clock.min}" max="${clock.max}" step="${clock.step}" value="${state[clock.key]}">
-    <output data-stage-clock-out>${esc(clock.label.split(' ')[0])} = ${fmt(state[clock.key])} ${esc(clock.unit)}</output>${sonify ? '<button type="button" class="stage-chip" data-stage-sound aria-pressed="false" title="A tone rises with speed and moves left or right with direction">Sound</button>' : ''}</div>`
+    <output data-stage-clock-out>${esc(clock.label.split(' ')[0])} = ${fmt(state[clock.key])} ${esc(clock.unit)}</output>${sonify ? '<button type="button" class="stage-chip" data-stage-sound aria-pressed="false" title="A tone rises with speed and moves left or right with direction">Sound</button>' : ''}${listen ? '<button type="button" class="stage-chip" data-stage-listen title="Play what this stage describes">Listen</button>' : ''}</div>`
 }
 
 function viewMarkup(def, state, ctx) {
@@ -214,7 +238,7 @@ export function stageMarkup(def, state = initialState(def)) {
     <div data-stage-explore>
     ${stepMarkup(def, state._step)}
     <div class="stage-view" data-stage-view>${view.panels}</div>
-    ${transportMarkup(clock, state, def.sonify)}
+    ${transportMarkup(clock, state, def.sonify, def.listen)}
     <div data-stage-readout>${view.readout}</div>
     <div class="stage-controls" data-stage-controls>${controlMarkup(def, state)}</div>
     <div data-stage-predict-slot>${predictMarkup(def, state)}</div>
@@ -251,7 +275,7 @@ const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: re
 
 export function bindStage(element, def, { run } = {}) {
   let state = initialState(def)
-  let frame, last, sound = false, unmount
+  let frame, last, sound = false, unmount, player
   const tone = createTone()
   const $ = selector => element.querySelector(selector)
   const live = message => { const node = $('[data-stage-live]'); if (node) node.textContent = message }
@@ -326,6 +350,12 @@ export function bindStage(element, def, { run } = {}) {
       target.setAttribute('aria-pressed', String(sound))
       if (!sound) tone.stop()
       return
+    }
+    if (target.matches('[data-stage-listen]')) {
+      player?.stop()
+      const heard = def.listen(state)
+      player = playTones(heard.tones)
+      return live(player ? heard.label : 'Sound is not available in this browser. ' + heard.label)
     }
     if (target.dataset.stageMode !== undefined) return mode(target)
     if (target.closest('[data-stage-lab]')) return

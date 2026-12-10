@@ -225,6 +225,56 @@ export const physicsHistory = {
       ['Villarini · “Lagrange’s discrete model of the wave equation in dimension greater than one”, arXiv:2307.06347', 'https://arxiv.org/abs/2307.06347'],
       ['Ciblak · “Resolution of the 300-year-old vibrating string controversy”, arXiv:1803.05287', 'https://arxiv.org/abs/1803.05287']
     ]
+  },
+  'physics-wave-superpose': {
+    year: 1801, when: '1800 to 1802', who: 'Thomas Young',
+    title: 'Waves that unite their motions',
+    puzzle: 'Two waves arrive at the same place at the same time. Does one push the other aside, or do they simply add?',
+    story: [
+      'Young came to light through sound. In 1800 he set out what he called “a close and material analogy between light and sound”, and he knew from music that two notes heard together can swell and fade.',
+      'In his Bakerian Lecture, read to the Royal Society on 12 November 1801, he made the addition a proposition: when two undulations from different origins coincide in direction, “their joint effect is a Combination of the Motions belonging to each.”',
+      'His first corollary turned it into a test. Send two parts of one wave along paths of different length: where the difference is half a wave they destroy each other, and where it is a whole wave they double. Cancellation, not collision, became the signature of a wave.'
+    ],
+    bench: 'Make the second pulse inverted, then upright. The displacements and the velocities each add, point by point: Young’s combination of motions, with the energy that the sum hides in plain sight.',
+    contested: 'The theory had, in one historian’s words, “limited success” when it appeared; its acceptance came later, through Fresnel’s work after 1815.',
+    primary: ['Young · “On the Theory of Light and Colours”, the Bakerian Lecture, Philosophical Transactions 92 (1802), 12–48 (Project Gutenberg transcription)', 'https://www.gutenberg.org/cache/epub/79490/pg79490-images.html'],
+    secondary: [
+      ['Morizot · “The wavelength of light as Thomas Young invented it”, arXiv:2609.24793 (Archive for History of Exact Sciences, 2026)', 'https://arxiv.org/pdf/2609.24793']
+    ]
+  },
+  'physics-wave-nodes': {
+    year: 1677, when: '1673 to 1701', who: 'William Noble, Thomas Pigot, John Wallis, Joseph Sauveur',
+    title: 'Paper riders on a trembling string',
+    puzzle: 'Sound one string and a second string tuned an octave higher starts to hum by itself. Does all of it move, or only parts?',
+    story: [
+      'At Oxford in the 1670s, William Noble and then Thomas Pigot hung small bits of paper on a string and sounded a neighbouring string. Wallis reported it to the Royal Society in March 1677: the string split into trembling segments, while certain points stayed still.',
+      'He was careful about credit. The effect was “first of all, (that I know of) discovered by Mr. William Noble”, and Pigot found it again independently.',
+      'In 1701 Joseph Sauveur gave the Paris Academy the general account: a string vibrates in whole-number parts, separated by still points he called noeuds, and these harmonics sound together in every musical tone and shape its timbre. He also used beats between two pipes to measure frequencies outright.'
+    ],
+    bench: 'Touch the middle lightly. The odd modes, with their antinode at the middle, are struck out, and the string rings an octave higher: the paper riders’ experiment in projection coefficients.',
+    contested: 'Priority is muddled. Sauveur apparently did not know of the Oxford paper riders until someone in his audience raised Wallis’s report, and Huygens had already noticed that touching a string at these points gives higher notes.',
+    primary: ['Wallis · “Letter to the Publisher, Concerning a New Musical Discovery”, Philosophical Transactions 12 (1677), transcription', 'https://jimclifford.ca/philosophical-transactions-ocr-1665-1869/articles/jstor-101761/'],
+    secondary: [
+      ['Royal Society · Wallis to Oldenburg, 14 March 1677, on the nodes of a string (manuscript record)', 'https://makingscience.royalsociety.org/items/el_w2_36'],
+      ['Dostrovsky · “Sauveur, Joseph”, Complete Dictionary of Scientific Biography', 'https://www.encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/sauveur-joseph'],
+      ['Fix · “A Science Superior to Music: Joseph Sauveur and the Estrangement between Music and Acoustics”, Physics in Perspective 17 (2015)', 'https://link.springer.com/article/10.1007/s00016-015-0164-x']
+    ]
+  },
+  'physics-wave-sound': {
+    year: 1842, when: '1842 to 1845', who: 'Christian Doppler, C. H. D. Buys Ballot',
+    title: 'Trumpeters on a train',
+    puzzle: 'A source moves toward you while it sounds a steady note. Does the note you hear change, and if so, why?',
+    story: [
+      'On 25 May 1842 Christian Doppler read a paper in Prague on the coloured light of double stars. His key step: for an observer moving toward the source, the interval between successive wave crests “sich verkürzen muss”, must shorten. Approach should shift light toward blue and recession toward red.',
+      'In June 1845 the young Dutch scientist Buys Ballot tested the idea with sound on the railway between Utrecht and Maarssen. Trumpeters on the train held a steady note; listeners by the track heard it about a half-tone higher as the train came and a half-tone lower as it left.',
+      'A first attempt that February had been spoiled by hail and snow. The June result, in one historian’s words: “The experiment validated Doppler’s theory for sound.”'
+    ],
+    bench: 'Move the source and play it. Crests bunch ahead and spread behind, and the derivative dτ/dt of the emission time gives the heard frequency, f/(1 − u/c): Buys Ballot’s half-tone, at railway speeds.',
+    contested: 'Doppler was right about the frequency and wrong about the stars: motion does not change a star’s broad colour, and Buys Ballot refused to accept that light could change colour at all. In 1852, after an attack by Joseph Petzval, the academy in Vienna ruled that Doppler’s theory must be “abandoned, since it is false, as has been demonstrated.”',
+    primary: ['Doppler · “Ueber das farbige Licht der Doppelsterne und einiger anderer Gestirne des Himmels”, Abhandlungen der königl. böhmischen Gesellschaft der Wissenschaften 5/2 (1842), 465–482 (scan)', 'https://www.zobodat.at/pdf/Abhandlungen-Boehmische-Ges-Wissenschaften_5_2_0465-0482.pdf'],
+    secondary: [
+      ['Nolte · “The fall and rise of the Doppler effect”, Physics Today 73(3), 2020', 'https://physicstoday.aip.org/features/the-fall-and-rise-of-the-doppler-effect']
+    ]
   }
 }
 
