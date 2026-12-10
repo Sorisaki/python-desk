@@ -13,6 +13,10 @@ import { rungs } from './physics-problems-mechanics.mjs'
 import { physicsStages } from './physics-stages.mjs'
 import { bindStage, stageMarkup } from './physics-stage.mjs'
 import { bindOpener, openerMarkup } from './physics-stage-opener.mjs'
+import { historyMarkup } from './physics-history.mjs'
+import { physicsSimsByPart } from './physics-sims.mjs'
+import { bindSim, simById, simMarkup } from './physics-sim-ui.mjs'
+import { equationLine } from './math-typeset.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
 const findChapter = id => physicsBook.chapters.find(chapter => chapter.id === id)
@@ -140,7 +144,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     const staged = surface === 'lesson' && physicsStages[part.id] && figures
     return physicalSetup + (staged ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + figures + '</details>' : figures) + (part.experiment ? balanceModel(part.experiment) : '') +
       (part.investigation && !part.graph ? investigation(part) : '') +
-      modelNote(part) + refresherList(refreshers, surface) + applications(part).map(task => '<p>' +
+      modelNote(part) + (surface === 'lesson' && physicsSimsByPart[part.id] ? simMarkup(physicsSimsByPart[part.id]) : '') + refresherList(refreshers, surface) + applications(part).map(task => '<p>' +
         link(practiceURL(task, origin),
           (task.kind === 'lab' ? 'Guided Python · ' : task.optional ? 'Fresh Python · ' : (task.id === 'physics-check-support-reactions' ? 'Apply both balance equations · ' : 'Transfer · ')) + task.title) +
         '</p>').join('')
@@ -233,8 +237,9 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       main.innerHTML = heading('Practice', 'Try a fresh problem or choose an optional Python lab.') +
         '<div class="learn-units">' + physicsBook.chapters.map(chapter => '<section class="card learn-unit"><header class="unit-heading">' +
           courseArt(chapter.id + '-unit') + '<h2>' + escape(chapter.title) + '</h2></header><ul class="library">' + physicsTrack.bank.filter(task => task.skill === chapter.id)
+            .sort((a, b) => (a.level === 'foundation') - (b.level === 'foundation'))
             .map(task => '<li>' + link(practiceURL(task), task.title) + ' <span class="small muted">· ' +
-              escape(labels[task.kind] + (task.rung ? ' · ' + rungs[task.rung] : '') + (task.optional ? ' · Optional Python' : '')) + '</span></li>').join('') +
+              escape(labels[task.kind] + (task.rung ? ' · ' + rungs[task.rung] : '') + (task.gateway ? ' · Gateway' : '') + (task.level === 'foundation' ? ' · Foundation' : '') + (task.optional && task.level !== 'core' ? ' · Optional Python' : '')) + '</span></li>').join('') +
           '</ul></section>').join('') + '</div>'
     },
     focusBook: reader.focus,
@@ -254,6 +259,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
         if (def) bindStage(element, def, { run: runExample })
         placeStage(element)
       }
+      for (const element of main.querySelectorAll('[data-physics-sim]')) bindSim(element, simById(element.dataset.physicsSim), { run: runExample })
       for (const button of main.querySelectorAll('[data-physics-model-run]')) {
         button.onclick = async () => {
           const example = physicsModelNotes[button.dataset.physicsModelRun].example
@@ -326,6 +332,9 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
             ['Beam weight and pin reaction', '0', 'Act through pivot', '0'], ['Net torque', '—', '—', torqueSign(state.net)]] })
       }
     },
+    story(chapter, block) {
+      return findChapter(chapter.id)?.parts.some(part => part.id === block.id) ? historyMarkup(block.id) : ''
+    },
     beforeLesson(chapter, block) {
       const stage = diagnosticStage(findChapter(chapter.id), block)
       return stage === 'pre' ? diagnostics.markup(findChapter(chapter.id), stage) : ''
@@ -336,7 +345,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       const part = findChapter(chapter.id).parts.find(item => item.id === block.id)
       const exercise = chapter.practice && physicsTrack.bank.find(task => task.id === chapter.practice && task.objective === block.id)
       return (physicsStages[block.id] ? '<div data-stage-slot></div>' : '') + '<section class="physics-example" aria-label="Worked example">' +
-        (part.math ? '<div class="math-book-equations">' + part.math.map(line => '<p>' + escape(line) + '</p>').join('') + '</div>' : '') +
+        (part.math ? '<div class="math-book-equations">' + part.math.map(equationLine).join('') + '</div>' : '') +
         (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
         (physicsStages[block.id] ? (part.table ? '<details class="study-disclosure"><summary>The same numbers as a table</summary>' + reader.table(part.table) + '</details>' : '') : primaryFigure(part) ?? (part.graph ? '<details class="study-disclosure"><summary>Reveal the graph</summary>' +
           reader.graph(part.graph) + (part.table ? reader.table(part.table) : '') + '</details>' : '')) +

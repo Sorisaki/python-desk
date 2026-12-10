@@ -12,11 +12,13 @@ import { magneticFieldsUnit, magneticTask } from './physics-magnetic-fields.mjs'
 import { inductionUnit, inductionTask, inductionLab, lightTask } from './physics-induction.mjs'
 import { physicsProblems } from './physics-problems.mjs'
 import { mechanicsCode, mechanicsProblems } from './physics-problems-mechanics.mjs'
+import { mechanicsHard } from './physics-mechanics-hard.mjs'
 import { wavesCode, wavesProblems } from './physics-problems-waves.mjs'
 import { emCode, emProblems } from './physics-problems-em.mjs'
 import { physicsCheckTags, physicsDiagnostics } from './misconceptions-physics.mjs'
 import { circuitPhysicsBank } from './capstone-circuit.mjs'
-import { physicsQuizExtras } from './physics-quiz-extra.mjs'
+import { physicsQuizExtras, physicsQuizExtraVersions } from './physics-quiz-extra.mjs'
+import { simProblems } from './physics-problems-sims.mjs'
 
 export const physicsTopics = [
   { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit] },
@@ -41,7 +43,7 @@ export const physicsTrack = {
   language: 'Physics',
   bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, crestTask, waveArrivalLab, harmonicTask, waveOverlapLab,
     fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, kinematicsTask, elasticTask, balancePointTask, wavelengthTask, energyDropTask, ...physicsProblems,
-    ...mechanicsProblems, ...mechanicsCode, ...wavesProblems, ...wavesCode, ...emProblems, ...emCode, ...circuitPhysicsBank],
+    ...mechanicsProblems, ...mechanicsCode, ...mechanicsHard, ...wavesProblems, ...wavesCode, ...emProblems, ...emCode, ...simProblems, ...circuitPhysicsBank],
   skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({
     id, title, summary: intro, requires: requires ?? (i ? [physicsUnits[i - 1].id] : [])
   })),
@@ -65,6 +67,6 @@ export const physicsTrack = {
   })), physicsUnits.map(({ id, title }) => ({
     ...unit(id + '-unit', title, [id]),
     // A separate form, so a learner who already took the chapter quiz answers these as first attempts.
-    ...(physicsQuizExtras[id] ? { quiz: versioned(id + '-ideas', { title: title + ': ideas check', unit: id + '-unit', items: physicsQuizExtras[id] }) } : {})
+    ...(physicsQuizExtras[id] ? { quiz: versioned(id + '-ideas', { version: physicsQuizExtraVersions[id] ?? 1, title: title + ': ideas check', unit: id + '-unit', items: physicsQuizExtras[id] }) } : {})
   })))
 }

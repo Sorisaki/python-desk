@@ -26,7 +26,7 @@ const part = (chapter, id) => physicsBook.chapters.find(entry => entry.id === 'p
 test('Physics has ten browsable chapters and validates broken bridge and practice destinations', () => {
   assert.deepEqual(checkPhysics(), [])
   assert.deepEqual(physicsBook.chapters.map(chapter => chapter.parts.length), [4, 4, 3, 4, 3, 3, 4, 4, 3, 4])
-  assert.deepEqual(physicsTrack.course.quizzes.map(form => form.items.length), [3, 3, 3, 3, 3, 3, 4, 4, 3, 4, 8, 5, 5, 2, 3, 5, 6, 2, 2, 1])
+  assert.deepEqual(physicsTrack.course.quizzes.map(form => form.items.length), [3, 3, 3, 3, 3, 3, 4, 4, 3, 4, 10, 7, 7, 2, 3, 5, 6, 2, 2, 1])
   const broken = { ...physicsBook, chapters: physicsBook.chapters.map(chapter =>
     chapter.id === 'physics-forces' ? { ...chapter, practice: 'missing-task' } : chapter) }
   assert.match(checkPhysics(physicsTrack, broken).join('\n'), /missing fresh problem/)

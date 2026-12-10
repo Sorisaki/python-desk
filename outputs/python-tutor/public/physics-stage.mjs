@@ -5,7 +5,8 @@
 //
 // Definition shape:
 //   { id, title, legend: [quantity ids], initial: state, clock?: state => { key, min, max, step, unit, label },
-//     controls?: [{ key, kind: 'toggle'|'select', label, options?: [[value, label]], resets?: drops Python values }],
+//     controls?: [{ key, kind: 'toggle'|'select'|'range', label, options?: [[value, label]], resets?: drops Python values,
+//                   when?: state => bool (shown only then; the controls redraw after any select changes) }],
 //     steps: [{ title, text, set: partial state }],   text may mark quantities as [[velocity:slope]]
 //     predict?: { title, prompt, when: state => bool, levels: state => [{ label, min, max, step }],
 //                 verdict: (state, levels) => text },
@@ -15,6 +16,7 @@
 //     normalize?: state => state }
 // ctx is { w } (the drawing width in SVG units, narrower on phones so labels stay legible).
 import { createTone, labKinds } from './physics-stage-labs.mjs'
+import { proseWithMath } from './math-typeset.mjs'
 
 export const quantities = ['time', 'position', 'velocity', 'acceleration', 'force', 'momentum', 'kinetic', 'potential',
   'thermal', 'energy', 'charge', 'current', 'voltage', 'efield', 'bfield', 'displacement']
@@ -78,22 +80,45 @@ export const mml = {
   n: (value, q) => `<mn${q ? ' class="q-' + quantity(q) + '"' : ''}>${esc(typeof value === 'number' ? fmt(value) : value)}</mn>`,
   o: op => `<mo>${esc(op)}</mo>`,
   u: unit => `<mtext class="stage-unit">&#8202;${esc(unit)}</mtext>`,
-  t: words => `<mtext>${esc(words)}</mtext>`,
+  // MathML trims an mtext's outer spaces, so keep them as no-break spaces.
+  t: words => `<mtext>${esc(words).replace(/^ +| +$/g, run => '\u00a0'.repeat(run.length))}</mtext>`,
   gap: '<mspace width="1em"/>',
   frac: (top, bottom) => `<mfrac><mrow>${top}</mrow><mrow>${bottom}</mrow></mfrac>`,
   sub: (base, index) => `<msub>${base}<mrow>${index}</mrow></msub>`,
   sup: (base, power) => `<msup>${base}<mrow>${power}</mrow></msup>`,
   paren: inner => '<mrow><mo>(</mo>' + inner + '<mo>)</mo></mrow>',
   // A signed number in parentheses when negative, so "15 + (−10)" reads as it is written by hand.
-  sn: (value, q) => clean(value) < 0 ? mml.paren(mml.n(value, q)) : mml.n(value, q)
+  sn: (value, q) => clean(value) < 0 ? mml.paren(mml.n(value, q)) : mml.n(value, q),
+  // Calculus and linear algebra. Vectors are bold upright, as in print; unit vectors carry a hat.
+  // Chromium ignores mathvariant="bold", so the stage-vec class sets the weight (upright, ISO 80000-2 style).
+  vec: (name, q) => `<mi mathvariant="bold" class="stage-vec${q ? ' q-' + quantity(q) : ''}">${esc(name)}</mi>`,
+  hat: (name, q) => `<mover accent="true"><mi mathvariant="bold" class="stage-vec${q ? ' q-' + quantity(q) : ''}">${esc(name)}</mi><mo stretchy="false">ˆ</mo></mover>`,
+  int: (lower, upper, op = '∫') => lower || upper ? `<msubsup><mo largeop="true">${op}</mo><mrow>${lower ?? ''}</mrow><mrow>${upper ?? ''}</mrow></msubsup>` : `<mo largeop="true">${op}</mo>`,
+  sum: (lower, upper) => `<munderover><mo largeop="true">∑</mo><mrow>${lower}</mrow><mrow>${upper}</mrow></munderover>`,
+  d: name => `<mi mathvariant="normal">d</mi>${name}`,
+  // Newton's dots for time derivatives: ẋ (order 1) and ẍ (order 2).
+  dot: (base, order = 1) => `<mover accent="true">${base}<mo>${order === 2 ? '¨' : '˙'}</mo></mover>`,
+  partial: (top, bottom) => `<mfrac><mrow><mo>∂</mo>${top}</mrow><mrow><mo>∂</mo>${bottom}</mrow></mfrac>`,
+  // A bracketed matrix (rows of MathML cells); a column vector is a matrix with one column.
+  // Brackets are drawn by CSS (.stage-mat) because, with no bundled math font, a stretchy <mo>[ stays one line tall.
+  matrix: (rows, q) => `<mrow class="stage-mat${q ? ' q-' + quantity(q) : ''}"><mtable>${rows.map(row => '<mtr>' + row.map(cell => '<mtd>' + cell + '</mtd>').join('') + '</mtr>').join('')}</mtable></mrow>`,
+  sp: '<mspace width="0.35em"/>',
+  col: (values, q) => mml.matrix(values.map(value => [typeof value === 'string' && value.startsWith('<') ? value : mml.n(value, q)]))
 }
 
 // Marks [[velocity:slope]] in step text as a quantity-coloured term.
-export const richText = value => esc(value).replace(/\[\[([a-z]+):([^\]]+)\]\]/g, (_, q, words) => `<span class="q-term q-${quantity(q)}">${words}</span>`)
+// $…$ spans are equations, typeset as MathML (math-typeset.mjs).
+const terms = value => esc(value).replace(/\[\[([a-z]+):([^\]]+)\]\]/g, (_, q, words) => `<span class="q-term q-${quantity(q)}">${words}</span>`)
+export const richText = value => proseWithMath(value, terms)
 
 // ---- Markup ------------------------------------------------------------------------------------------------
 function controlMarkup(def, state) {
-  return (def.controls ?? []).map(control => {
+  return (def.controls ?? []).filter(control => !control.when || control.when(state)).map(control => {
+    if (control.kind === 'range') {
+      const id = 'stage-' + def.id + '-' + control.key
+      return `<label class="stage-range" for="${esc(id)}">${esc(control.label)} <input id="${esc(id)}" type="range" data-stage-range="${esc(control.key)}" min="${control.min}" max="${control.max}" step="${control.step}" value="${state[control.key]}">` +
+        `<output data-stage-range-out="${esc(control.key)}">${fmt(state[control.key])}${esc(control.unit ?? '')}</output></label>`
+    }
     if (control.kind === 'toggle') return `<button type="button" class="stage-chip" data-stage-toggle="${esc(control.key)}" aria-pressed="${Boolean(state[control.key])}">${esc(control.label)}</button>`
     const id = 'stage-' + def.id + '-' + control.key
     return `<label class="stage-select" for="${esc(id)}">${esc(control.label)} <select id="${esc(id)}" data-stage-select="${esc(control.key)}">` +
@@ -124,6 +149,31 @@ function predictMarkup(def, state) {
     <div class="actions"><button type="button" class="primary" data-stage-reveal>Compare with the graph</button><button type="button" data-stage-skip>Show it without sketching</button></div></div>`
 }
 
+// Explain it back: the learner writes the idea in their own words first, then compares with an expert's
+// version and a checklist of the ideas it should contain. Nothing is scored or stored; the point is the
+// self-explanation itself, and the checklist only hints which ideas their words seem to mention.
+function explainMarkup(def) {
+  if (!def.explain) return ''
+  const id = 'stage-explain-' + def.id
+  return `<details class="stage-explain" data-stage-explain><summary>Explain it back</summary>
+    <label class="field-label" for="${esc(id)}">${richText(def.explain.prompt)}</label>
+    <textarea id="${esc(id)}" rows="3" data-stage-explain-text></textarea>
+    <div class="actions"><button type="button" data-stage-explain-compare>Compare with an expert</button></div>
+    <div data-stage-explain-result></div></details>`
+}
+export function explainCompare(explain, words) {
+  const said = String(words).toLowerCase()
+  const ideas = explain.ideas.map(idea => ({ text: idea.text, found: idea.words.some(word => new RegExp(word, 'i').test(said)) }))
+  return { ideas, empty: said.trim().length < 12 }
+}
+function explainResult(explain, words) {
+  const { ideas, empty } = explainCompare(explain, words)
+  return `${empty ? '<p class="small">Writing even one sentence first makes the comparison far more useful. Here is the expert version anyway.</p>' : ''}
+    <blockquote class="stage-expert" tabindex="-1"><p>${richText(explain.expert)}</p></blockquote>
+    <p class="small">Ideas a complete explanation contains. A tick means your words seem to mention it; judge for yourself.</p>
+    <ul class="stage-ideas">${ideas.map(idea => `<li class="${idea.found ? 'found' : 'missing'}"><span aria-hidden="true">${idea.found ? '✓' : '○'}</span> ${richText(idea.text)}<span class="visually-hidden">${idea.found ? ' (mentioned)' : ' (not spotted)'}</span></li>`).join('')}</ul>`
+}
+
 function pythonMarkup(def, state) {
   if (!def.python) return ''
   const id = 'stage-code-' + def.id
@@ -134,12 +184,36 @@ function pythonMarkup(def, state) {
     <p class="small" role="status" data-stage-python-status></p></details>`
 }
 
-function transportMarkup(clock, state, sonify) {
+// ---- Listen: a short sound a stage composes from its state -------------------------------------------------
+// tones: [{ f (Hz), gain (the gains of tones sounding together should sum to at most 1), start (s), duration (s), decay }].
+export function playTones(tones) {
+  const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext
+  if (!Audio || !tones.length) return null
+  const context = new Audio(), out = context.createGain()
+  out.gain.value = 0.2
+  out.connect(context.destination)
+  let end = 0
+  for (const { f, gain = 1, start = 0, duration = 2, decay = false } of tones) {
+    const oscillator = context.createOscillator(), level = context.createGain(), t0 = context.currentTime + 0.05 + start
+    oscillator.type = 'sine'; oscillator.frequency.value = f
+    level.gain.setValueAtTime(0, t0)
+    level.gain.linearRampToValueAtTime(gain, t0 + 0.02)
+    if (decay) level.gain.exponentialRampToValueAtTime(0.0001, t0 + duration)
+    else { level.gain.setValueAtTime(gain, t0 + duration - 0.06); level.gain.linearRampToValueAtTime(0, t0 + duration) }
+    oscillator.connect(level); level.connect(out)
+    oscillator.start(t0); oscillator.stop(t0 + duration + 0.05)
+    end = Math.max(end, start + duration)
+  }
+  const timer = setTimeout(() => context.close(), (end + 0.4) * 1000)
+  return { stop() { clearTimeout(timer); context.close() } }
+}
+
+function transportMarkup(clock, state, sonify, listen) {
   if (!clock) return ''
   return `<div class="stage-transport"><button type="button" data-stage-play aria-label="Play">▶</button>
     <label class="visually-hidden" for="stage-clock-${esc(clock.key)}">${esc(clock.label)}</label>
     <input id="stage-clock-${esc(clock.key)}" type="range" data-stage-clock min="${clock.min}" max="${clock.max}" step="${clock.step}" value="${state[clock.key]}">
-    <output data-stage-clock-out>${esc(clock.label.split(' ')[0])} = ${fmt(state[clock.key])} ${esc(clock.unit)}</output>${sonify ? '<button type="button" class="stage-chip" data-stage-sound aria-pressed="false" title="A tone rises with speed and moves left or right with direction">Sound</button>' : ''}</div>`
+    <output data-stage-clock-out>${esc(clock.label.split(' ')[0])} = ${fmt(state[clock.key])} ${esc(clock.unit)}</output>${sonify ? '<button type="button" class="stage-chip" data-stage-sound aria-pressed="false" title="A tone rises with speed and moves left or right with direction">Sound</button>' : ''}${listen ? '<button type="button" class="stage-chip" data-stage-listen title="Play what this stage describes">Listen</button>' : ''}</div>`
 }
 
 function viewMarkup(def, state, ctx) {
@@ -149,7 +223,7 @@ function viewMarkup(def, state, ctx) {
     `<button type="button" role="tab" data-stage-tab="${esc(panel.id)}" aria-selected="${panel.id === tab}">${esc(panel.label)}</button>`).join('')}</div>` +
     view.panels.map(panel => `<div class="stage-panel" data-stage-panel="${esc(panel.id)}"${panel.id === tab ? '' : ' data-stage-off'}>
       <p class="stage-panel-tag">${esc(panel.label)}</p>${panel.svg}</div>`).join('')
-  const readout = `<div class="stage-equation">${view.equation}</div><p class="stage-summary" data-stage-summary>${esc(view.summary)}</p>`
+  const readout = `<div class="stage-equation" tabindex="0" role="group" aria-label="Equation (scrolls sideways if wide)">${view.equation}</div><p class="stage-summary" data-stage-summary>${esc(view.summary)}</p>`
   return { panels, readout }
 }
 
@@ -167,10 +241,11 @@ export function stageMarkup(def, state = initialState(def)) {
     <div data-stage-explore>
     ${stepMarkup(def, state._step)}
     <div class="stage-view" data-stage-view>${view.panels}</div>
-    ${transportMarkup(clock, state, def.sonify)}
+    ${transportMarkup(clock, state, def.sonify, def.listen)}
     <div data-stage-readout>${view.readout}</div>
     <div class="stage-controls" data-stage-controls>${controlMarkup(def, state)}</div>
     <div data-stage-predict-slot>${predictMarkup(def, state)}</div>
+    ${explainMarkup(def)}
     ${pythonMarkup(def, state)}
     </div>${def.labs ? '<div data-stage-lab hidden></div>' : ''}
     <p class="visually-hidden" aria-live="polite" data-stage-live></p></section>`
@@ -203,7 +278,7 @@ const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: re
 
 export function bindStage(element, def, { run } = {}) {
   let state = initialState(def)
-  let frame, last, sound = false, unmount
+  let frame, last, sound = false, unmount, player
   const tone = createTone()
   const $ = selector => element.querySelector(selector)
   const live = message => { const node = $('[data-stage-live]'); if (node) node.textContent = message }
@@ -240,8 +315,8 @@ export function bindStage(element, def, { run } = {}) {
   }
 
   function play() {
-    const clock = def.clock(state)
-    if (state[clock.key] >= clock.max - 1e-9) state[clock.key] = clock.min
+    const start = def.clock(state)
+    if (state[start.key] >= start.max - 1e-9) state[start.key] = start.min
     const button = $('[data-stage-play]')
     button.textContent = '❚❚'; button.setAttribute('aria-label', 'Pause')
     const jump = reducedMotion()
@@ -251,6 +326,8 @@ export function bindStage(element, def, { run } = {}) {
       const elapsed = last === undefined ? 0 : (now - last) / 1000
       if (jump && last !== undefined && elapsed < 0.6) { frame = requestAnimationFrame(tick); return }
       last = now
+      // Read the clock on every tick: a range control may change its length while playing.
+      const clock = def.clock(state)
       // Reduced motion moves in visible jumps of a tenth of the run instead of animating smoothly.
       const advance = jump ? (clock.max - clock.min) / 10 : elapsed * (clock.speed ?? 1)
       const next = Math.min(clock.max, state[clock.key] + advance)
@@ -277,8 +354,18 @@ export function bindStage(element, def, { run } = {}) {
       if (!sound) tone.stop()
       return
     }
+    if (target.matches('[data-stage-listen]')) {
+      player?.stop()
+      const heard = def.listen(state)
+      player = playTones(heard.tones)
+      return live(player ? heard.label : 'Sound is not available in this browser. ' + heard.label)
+    }
     if (target.dataset.stageMode !== undefined) return mode(target)
     if (target.closest('[data-stage-lab]')) return
+    if (target.matches('[data-stage-explain-compare]')) {
+      $('[data-stage-explain-result]').innerHTML = explainResult(def.explain, $('[data-stage-explain-text]').value)
+      return $('.stage-expert')?.focus?.()
+    }
     stop()
     if (target.dataset.stageStep !== undefined) {
       const index = Number(target.dataset.stageStep)
@@ -288,7 +375,8 @@ export function bindStage(element, def, { run } = {}) {
       set({ ...fresh, ...def.steps[index].set, _step: index }, { steps: true, controls: true, predict: true })
       $('.stage-step-title').focus()
     } else if (target.dataset.stageToggle) {
-      set({ [target.dataset.stageToggle]: !state[target.dataset.stageToggle] }, { controls: true })
+      // A toggle may change the model the verdict is computed from, so redraw a revealed verdict too.
+      set({ [target.dataset.stageToggle]: !state[target.dataset.stageToggle] }, { controls: true, predict: Boolean(state.revealed) })
       $(`[data-stage-toggle="${target.dataset.stageToggle}"]`).focus()
     } else if (target.dataset.stageTab) {
       set({ _tab: target.dataset.stageTab }, { announce: false })
@@ -331,6 +419,12 @@ export function bindStage(element, def, { run } = {}) {
     const target = event.target
     if (target.closest('[data-stage-lab]')) return
     if (target.matches('[data-stage-clock]')) { stop(); set({ [def.clock(state).key]: Number(target.value) }) }
+    else if (target.dataset.stageRange) {
+      const control = def.controls.find(item => item.key === target.dataset.stageRange)
+      // A range may change the model the prediction verdict is computed from, so redraw the verdict too.
+      set({ [control.key]: Number(target.value) }, { predict: Boolean(state.revealed) })
+      $(`[data-stage-range-out="${control.key}"]`).textContent = fmt(state[control.key]) + (control.unit ?? '')
+    }
     else if (target.dataset.stageLevel !== undefined) {
       const sketch = def.predict.levels(state).map((_, i) => Number($(`[data-stage-level="${i}"]`).value))
       $(`[data-stage-level-out="${target.dataset.stageLevel}"]`).textContent = signed(Number(target.value), 1)
@@ -344,7 +438,8 @@ export function bindStage(element, def, { run } = {}) {
     if (target.dataset.stageSelect) {
       stop()
       const control = def.controls.find(item => item.key === target.dataset.stageSelect)
-      set({ [control.key]: target.value, ...(control.resets ? { custom: undefined } : {}) }, { predict: true })
+      set({ [control.key]: target.value, ...(control.resets ? { custom: undefined, sketch: undefined, revealed: false } : {}) }, { predict: true, controls: def.controls.some(item => item.when) })
+      $(`[data-stage-select="${control.key}"]`)?.focus()
     }
   })
 

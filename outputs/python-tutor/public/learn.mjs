@@ -416,6 +416,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${savedWork ? `<p class="saved-work">${anchor('#practice/' + taskKey(savedWork), 'Resume ' + savedWork.title, 'button primary')}</p>` : ''}
           ${mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
             '<p class="study-start">Start here. No programming experience required.</p>' : ''}
+          ${!extension && physicsUI?.story ? physicsUI.story(chapter, block) : ''}
           ${physicsUI?.beforeLesson ? physicsUI.beforeLesson(chapter, block) : ''}
           ${diagnosisPanel(block.id)}
           ${lessonProse(block.prose)}

@@ -12,10 +12,12 @@ import { loadPyodide } from '../runtime/pyodide.mjs'
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-9, `${label}: ${actual} ≠ ${expected}`)
 const parts = new Map(physicsBook.chapters.flatMap(chapter => chapter.parts.map(part => [part.id, { chapter, part }])))
 
-test('every stage belongs to a real Physics block and the Motion chapter is fully staged', () => {
+test('every stage belongs to a real Physics block and the Motion and Forces chapters are fully staged', () => {
   for (const id of Object.keys(physicsStages)) assert.ok(parts.has(id), id + ' is a Physics block')
-  const motion = physicsBook.chapters.find(chapter => chapter.id === 'physics-motion')
-  for (const part of motion.parts) assert.ok(physicsStages[part.id], part.id + ' has a stage')
+  for (const chapterId of ['physics-motion', 'physics-forces']) {
+    const chapter = physicsBook.chapters.find(item => item.id === chapterId)
+    for (const part of chapter.parts) assert.ok(physicsStages[part.id], part.id + ' has a stage')
+  }
 })
 
 test('frame stage: shifting the zero keeps displacement, flipping the direction flips it', () => {
@@ -94,4 +96,24 @@ test('each Python model round-trips through the bundled runner and rejects value
   }
   const custom = run('points = [(0, 0), (2.5, 5), (4, 5)]' + pythonFooter(['points']))
   assert.deepEqual(readStageOutput(custom.output), { points: [[0, 0], [2.5, 5], [4, 5]] })
+})
+
+test('the throw stage rejects a gravity so small its drawing would be unbounded', () => {
+  const def = physicsStages['physics-acceleration']
+  assert.equal(typeof def.python.read({ v0: 15, g: 1e-8 }, initialState(def)), 'string')
+  assert.equal(typeof def.python.read({ v0: 15, g: 1 }, initialState(def)), 'object')
+})
+
+test('the throw stage turns a secant into the tangent: the error is exactly −gh/2', () => {
+  const def = physicsStages['physics-acceleration']
+  const step = def.steps.findIndex(s => /limit of secants/.test(s.title))
+  assert.ok(step > 0)
+  const state = { ...initialState(def), ...def.steps[step].set }
+  for (const h of [1, 0.5, 0.1]) {
+    const { summary } = def.view({ ...state, h }, { w: 560 })
+    const slope = Number(summary.match(/has slope ([+−-][\d.]+)/)[1].replace('−', '-'))
+    assert.ok(Math.abs(slope - (9 - 10 * h / 2)) < 0.006, `h = ${h}: ${slope}`)
+  }
+  assert.doesNotMatch(def.view({ ...state, h: 0 }, { w: 560 }).summary, /secant/)
+  assert.match(def.view({ ...state, shade: true, tangent: false }, { w: 560 }).equation, /largeop/, 'the area step shows y as an integral')
 })
