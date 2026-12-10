@@ -95,3 +95,14 @@ test('energy stages render at both widths, hide answers before a prediction, and
   assert.match(carts, /data-stage-range="e"/); assert.doesNotMatch(carts, /data-stage-range="T"/)
   assert.match(wall, /Hidden until you predict/)
 })
+
+test('prediction verdicts follow the active model, and friction swaps √(2gh) for an energy balance', () => {
+  const energy = physicsStages['physics-energy'], work = physicsStages['physics-work']
+  assert.match(energy.predict.verdict({ ...initialState(energy), g: 2.5 }, [5, 5]), /^Both right\. .*= 5 m\/s/)
+  assert.doesNotMatch(energy.predict.verdict({ ...initialState(energy), g: 2.5 }, [10, 10]), /Both right/)
+  assert.match(work.predict.verdict({ ...initialState(work), P: 8, f: 2 }, [24, -12]), /^Both right\./)
+  const frictionStep = { ...initialState(energy), ...energy.steps[3].set }
+  const view = energy.view(frictionStep, { w: 560 })
+  assert.doesNotMatch(view.equation, /bottom/)
+  assert.match(view.equation, /class="q-thermal">Q</)
+})

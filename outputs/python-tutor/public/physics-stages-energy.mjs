@@ -202,14 +202,16 @@ const work = {
   ],
   predict: {
     title: 'Predict the work on the detour',
-    prompt: 'The detour goes 1.5 m north, 3 m east and 1.5 m south. Predict the work done by each force from A to B.',
+    prompt: 'The detour goes 1.5 m north, 3 m east and 1.5 m south under the pull and friction shown. Predict the work done by each force from A to B.',
     when: state => state._step === 4,
     levels: () => [{ label: 'by the 5 N pull (J)', min: -20, max: 20, step: 1 }, { label: 'by friction (J)', min: -20, max: 20, step: 1 }],
+    // The expected answers follow the active pull and friction, which the Python model may have changed.
     verdict(state, [pull, friction]) {
-      const right = pull === 15 && friction === -6
-      return (right ? 'Both right. ' : '') + 'The pull is constant, so the slices telescope: Σ P·Δrᵢ = P·(B − A) = 5 × 3 = +15 J, whatever the path. ' +
-        'Friction always opposes the motion, so each slice costs f |Δrᵢ| and the total is −f × length = −1 × 6 = −6 J. ' +
-        (pull !== 15 ? 'The north and south legs are perpendicular to the pull: zero work there. ' : '') + 'A force whose work depends only on the endpoints is conservative.'
+      const P = Number(state.P), f = Number(state.f), wantPull = P * 3, wantFriction = -f * 6
+      const right = Math.abs(pull - wantPull) < 0.5 && Math.abs(friction - wantFriction) < 0.5
+      return (right ? 'Both right. ' : '') + `The pull is constant, so the slices telescope: Σ P·Δrᵢ = P·(B − A) = ${fmt(P)} × 3 = ${signed(wantPull)} J, whatever the path. ` +
+        `Friction always opposes the motion, so each slice costs f |Δrᵢ| and the total is −f × length = −${fmt(f)} × 6 = ${fmt(wantFriction)} J. ` +
+        (Math.abs(pull - wantPull) >= 0.5 ? 'The north and south legs are perpendicular to the pull: zero work there. ' : '') + 'A force whose work depends only on the endpoints is conservative.'
     }
   },
   explain: {
@@ -335,11 +337,13 @@ const energy = {
   ],
   predict: {
     title: 'Predict the speeds at the bottom',
-    prompt: 'Each bead starts from rest and drops 5 m (g = 10 m/s²). How fast is each going at the bottom?',
+    prompt: 'Each bead starts from rest and drops 5 m (g as set, 10 m/s² in the lesson). How fast is each going at the bottom?',
     when: state => state._step === 0,
     levels: () => [{ label: 'steep chute (m/s)', min: 0, max: 15, step: 0.5 }, { label: 'long curve (m/s)', min: 0, max: 15, step: 0.5 }],
+    // g follows the active model (the Python editor may change it); the answer is √(2gh) for both slides.
     verdict(state, [steep, gentle]) {
-      return (steep === 10 && gentle === 10 ? 'Both right. ' : '') + 'Both reach √(2gh) = √(2 × 10 × 5) = 10 m/s. ' +
+      const g = Number(state.g), v = Math.sqrt(2 * g * 5), close = x => Math.abs(x - v) <= 0.5
+      return (close(steep) && close(gentle) ? 'Both right. ' : '') + `Both reach √(2gh) = √(2 × ${fmt(g)} × 5) = ${fmt(v, 2)} m/s. ` +
         (steep !== gentle ? 'The shapes differ, but only the drop enters the energy balance. ' : '') + 'The chute wins on time, not on speed.'
     }
   },
@@ -447,7 +451,9 @@ const energy = {
       mml.row(mml.v('m'), mml.v('s̈'), mml.o('='), mml.o('−'), mml.frac(mml.row(mml.d(mml.v('U', 'potential'))), mml.row(mml.d(mml.v('s')))), ...(state.drag ? [mml.o('−'), mml.v('b'), mml.v('ṡ')] : []), mml.o('='),
         mml.o('−'), mml.v('m'), mml.v('g'), mml.frac(mml.row(mml.d(mml.v('y'))), mml.row(mml.d(mml.v('s')))))
     ]
-    if (racing) rows.push(mml.row(mml.v('v', 'velocity'), mml.o('='), `<msqrt><mn>2</mn><mi>g</mi><mi>h</mi></msqrt>`, mml.o('='), `<msqrt><mn>2</mn><mo>×</mo><mn>${fmt(g)}</mn><mo>×</mo><mn>5</mn></msqrt>`, mml.o('='), mml.n(hide ? '?' : fmt(Math.sqrt(2 * g * 5), 2), 'velocity'), mml.u('m/s')))
+    if (racing && state.drag) rows.push(mml.row(mml.frac(mml.n(1), mml.n(2)), mml.sup(mml.v('ṡ', 'velocity'), mml.n(2)), mml.o('+'), mml.v('g'), mml.v('y', 'potential'), mml.o('+'), mml.frac(mml.v('Q', 'thermal'), mml.v('m')), mml.o('='),
+      mml.n(fmt(0.5 * now.v ** 2, 1), 'kinetic'), mml.o('+'), mml.n(fmt(g * y, 1), 'potential'), mml.o('+'), mml.n(fmt(now.q, 1), 'thermal'), mml.o('='), mml.n(fmt(E0, 1)), mml.u('J/kg')))
+    if (racing && !state.drag) rows.push(mml.row(mml.sub(mml.v('v', 'velocity'), mml.t('bottom')), mml.o('='), `<msqrt><mn>2</mn><mi>g</mi><mi>h</mi></msqrt>`, mml.o('='), `<msqrt><mn>2</mn><mo>×</mo><mn>${fmt(g)}</mn><mo>×</mo><mn>5</mn></msqrt>`, mml.o('='), mml.n(hide ? '?' : fmt(Math.sqrt(2 * g * 5), 2), 'velocity'), mml.u('m/s')))
     if (lin) rows.push(mml.row(mml.v('J'), mml.o('='), mml.matrix(matrixRows(lin.J))), lin.kind === 'centre'
       ? mml.row(mml.v('λ'), mml.o('='), mml.o('±'), mml.v('i'), mml.n(fmt(lin.omega, 3)), mml.gap, mml.v('T'), mml.o('='), mml.frac(mml.row(mml.n(2), mml.v('π')), mml.v('ω')), mml.o('='), mml.n(fmt(lin.period, 3)), mml.u('s'))
       : mml.row(mml.v('λ'), mml.o('='), mml.o('±'), mml.n(fmt(lin.lambda, 3)), mml.gap, mml.vec('v'), mml.o('='), mml.col([1, '±' + fmt(lin.lambda, 3)])))
