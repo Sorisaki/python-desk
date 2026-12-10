@@ -149,7 +149,7 @@ export const solvePractice = plain(codingTask(linPractice[lin.elimination], skil
 // a = sum of mu_k u_k u_kᵀ over an orthonormal triple, so the eigenvalues mu and eigenvectors u are known by construction.
 const triple = [[1 / 3, 2 / 3, 2 / 3], [2 / 3, 1 / 3, -2 / 3], [2 / 3, -2 / 3, 1 / 3]]
 const fromEigen = mu => [0, 1, 2].map(i => [0, 1, 2].map(j => triple.reduce((sum, u, k) => sum + mu[k] * u[i] * u[j], 0)))
-const spectra = [[3, 2, 1], [1, 3, 2], [2, 1, 3], [1, 2, 5]]
+const spectra = [[3, 2, 1], [1, 3, 2], [2, 1, 3], [1, 2, 5], [-5, 2, 1], [2, -4, 1]]
 const eigenOf = new Map(spectra.map(mu => [JSON.stringify(fromEigen(mu)), mu]))
 const axisWhere = pick => a => { const mu = eigenOf.get(JSON.stringify(a)); return triple[mu.indexOf(pick(...mu))] }
 const middleOf = (...mu) => [...mu].sort((x, y) => x - y)[1]
@@ -168,7 +168,7 @@ export const principalDirectionPractice = judged(linPractice[lin.symmetric], lin
   }),
   ['Rotate away the largest off-diagonal entry again and again, collecting the rotations as columns of Q.', 'When the off-diagonal part is negligible the diagonal holds the eigenvalues and the columns of Q hold the eigenvectors. Return the column that matches the largest value.'],
   'Because the matrix is symmetric its eigenvectors are perpendicular, so the rotations that diagonalise it are ordinary rotations, and the columns of Q need no inverse to be read as axes.',
-  ['The largest eigenvalue 3 belongs to the first axis (1, 2, 2) ÷ 3.', 'The largest eigenvalue 3 belongs to the second axis (2, 1, −2) ÷ 3.', 'The largest eigenvalue 3 belongs to the third axis (2, −2, 1) ÷ 3.', 'Eigenvalues 1, 2 and 5: the third axis carries the 5.'])
+  ['The largest eigenvalue 3 belongs to the first axis (1, 2, 2) ÷ 3.', 'The largest eigenvalue 3 belongs to the second axis (2, 1, −2) ÷ 3.', 'The largest eigenvalue 3 belongs to the third axis (2, −2, 1) ÷ 3.', 'Eigenvalues 1, 2 and 5: the third axis carries the 5.', 'Eigenvalues −5, 2 and 1: the largest is 2, on the second axis, even though −5 has the largest size.', 'Eigenvalues 2, −4 and 1: the largest is 2, on the first axis, even though −4 has the largest size.'])
 
 // ---- 7. The middle principal moment (set up the tensor from point masses, then diagonalise it) -------------------
 const inertiaOf = bodies => [0, 1, 2].map(i => [0, 1, 2].map(j => bodies.reduce((sum, [m, r]) => sum + m * ((i === j ? dot(r, r) : 0) - r[i] * r[j]), 0)))

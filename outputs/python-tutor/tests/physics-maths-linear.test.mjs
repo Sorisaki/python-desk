@@ -282,6 +282,11 @@ test('the principal-axis tasks name the eigenvalue slips', async () => {
   assert.ok(verdict(principalDirectionPractice, solution.replace('vectors[-1]', '[-x for x in vectors[-1]]')).every(v => v === 'ok'), 'either sign')
   assert.ok(verdict(principalDirectionPractice, solution.replace('vectors[-1]', '[10 * x for x in vectors[-1]]')).every(v => v === 'ok'), 'any length')
   assert.ok(verdict(principalDirectionPractice, solution.replace('vectors[-1]', 'vectors[0]')).includes('smallest-axis'))
+  // Power iteration finds the eigenvalue of largest size, which is the wrong one for a matrix with a large negative eigenvalue.
+  const power = 'def top_axis(a):\n    v = [1.0, 0.5, 0.25]\n    for _ in range(300):\n        w = [sum(a[i][j] * v[j] for j in range(3)) for i in range(3)]\n        n = sum(x * x for x in w) ** 0.5\n        v = [x / n for x in w]\n    return v'
+  const powered = verdict(principalDirectionPractice, power)
+  assert.deepEqual(powered.slice(0, 4), ['ok', 'ok', 'ok', 'ok'])
+  assert.deepEqual(powered.slice(4), ['smallest-axis', 'smallest-axis'])
   assert.ok(verdict(principalDirectionPractice, solution.replace('vectors[-1]', 'vectors[1]')).includes('middle-axis'))
   const middle = middleMomentPractice.solution
   assert.ok(verdict(middleMomentPractice, middle.replace('moments[1]', 'moments[2]')).includes('largest-moment'))
