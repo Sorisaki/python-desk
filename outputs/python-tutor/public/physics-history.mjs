@@ -14,12 +14,12 @@ export const physicsHistory = {
     title: 'Below decks, nothing tells you the ship is moving',
     puzzle: 'If the Earth turns, why does a stone dropped from a tower land at its foot, and why does nobody feel the motion?',
     story: [
-      'In the Dialogue on the two chief world systems, Galileo’s Salviati shuts the reader in a cabin below decks with “gnats, flies, and such other small winged creatures”, fishes in a tub, and a bottle dripping into a narrow vessel.',
+      'In the Dialogue on the two chief world systems, Galileo’s Salviati (in the English translation MacTutor quotes) shuts the reader in a cabin below decks with “gnats, flies, and such other small winged creatures”, fishes in a tub, and a bottle dripping into a narrow vessel.',
       'At anchor or under smooth sail, every one of those motions looks the same: “nor can you gather by any of them whether the ship moves or stands still.”',
       'The argument answered a real objection to a moving Earth. It also made the reference frame something the observer chooses, not something nature supplies.'
     ],
     bench: 'When you set an origin and a positive direction, you are choosing a frame. Galileo’s claim is that the laws you then write must come out the same in any frame moving steadily relative to it.',
-    primary: ['Galileo · Dialogue Concerning the Two Chief World Systems (1632), the ship passage · MacTutor extract', 'https://mathshistory.st-andrews.ac.uk/Extras/Galileo_Dialogue'],
+    primary: ['Galileo · Dialogue Concerning the Two Chief World Systems (1632), the ship passage · MacTutor extract (an English translation whose translator the page does not name)', 'https://mathshistory.st-andrews.ac.uk/Extras/Galileo_Dialogue'],
     secondary: [['Machamer · “Galileo Galilei”, Stanford Encyclopedia of Philosophy (Summer 2006 archive)', 'https://plato.stanford.edu/archives/sum2006/entries/galileo/']]
   },
   'physics-graphs': {
@@ -48,7 +48,7 @@ export const physicsHistory = {
       'The ramp slows the motion so it can be timed, and the argument depends on the slowing not changing the kind of motion. That assumption is worth testing, not just accepting.'
     ],
     bench: 'Distance growing as the square of time is the parabola on the position graph. Use the stage to check that doubling the time quadruples the distance from rest.',
-    contested: 'Historians have doubted that Galileo could time runs to the “one-tenth of a pulse-beat” he claims. A 2025 water-clock reconstruction found that precision reachable only by repeating runs and averaging. The famous drop from the Leaning Tower of Pisa is a legend, and it is not the experiment reported here.',
+    contested: 'Historians have doubted that Galileo could time runs to the “one-tenth of a pulse-beat” he claims. A 2025 water-clock reconstruction concluded that “such accuracy can only be achieved through repeated measurements and statistical analysis of the data”. The famous drop from the Leaning Tower of Pisa is a legend, and it is not the experiment reported here.',
     primary: ['Galileo · Two New Sciences (1638), Third Day, the inclined-plane passage, quoted in Fowler’s University of Virginia lecture', 'https://galileo.phys.virginia.edu/classes/109/lectures/gal_accn96.htm'],
     secondary: [
       ['Schirripa Spagnolo, Satta, Fina, De Angelis & Leccese · Reconstructing Galileo’s inclined plane experiments: problems of time measurements, IMEKO TC26 MetroArchaeo (2025)', 'https://iris.uniroma3.it/retrieve/2964f211-6914-4ab8-a2df-bcef04c77ab7/MetroArchaeo_Galileo_12_09.pdf'],
@@ -61,12 +61,12 @@ export const physicsHistory = {
     puzzle: 'A body speeds up steadily. You know only its first and last speeds. How far did it go?',
     story: [
       'In the Tractatus de configurationibus, Nicole Oresme drew time as a base line and stood the intensity of speed on it as perpendiculars, so a uniformly accelerating motion became a right triangle.',
-      'Comparing the triangle with a rectangle of the middle speed’s height gives the mean-speed rule, which the Stanford Encyclopedia calls the first proof of the Merton theorem.',
+      'The mean-speed rule had been discovered at Oxford in the 1330s. Comparing the triangle with a rectangle of the middle speed’s height gave what the Stanford Encyclopedia calls its first proof.',
       'Oresme’s figures were about the shape of a quality, not yet about measured motion. Centuries later, the same triangle sits under every straight velocity graph.'
     ],
     bench: 'Rebuild a displacement from a velocity log by adding up strips. When the velocity is a straight line, the strips fill Oresme’s triangle exactly.',
     contested: 'Oresme speaks of figures and their configurations, not explicitly of the area under a curve. Reading his triangle as an early integral is a modern interpretation.',
-    primary: ['Oresme · Tractatus de configurationibus qualitatum et motuum, ed. and trans. Clagett (Madison: University of Wisconsin Press, 1968)', 'https://exhibit.xavier.edu/oresme_2023feb/4'],
+    primary: ['Oresme · Tractatus de configurationibus qualitatum et motuum, edited and translated in Clagett, Nicole Oresme and the Medieval Geometry of Qualities and Motions (1968) · record on Xavier University’s ORESME reading-group site', 'https://exhibit.xavier.edu/oresme_2023feb/4'],
     secondary: [['Kirschner · “Nicole Oresme”, Stanford Encyclopedia of Philosophy, §2.6', 'https://plato.stanford.edu/ENTRIES/nicole-oresme/']]
   },
   'physics-system': {
@@ -89,7 +89,7 @@ export const physicsHistory = {
     story: [
       'In De Beghinselen der Weeghconst, Simon Stevin hung a closed loop of fourteen spheres over a triangle whose two slopes differ in length.',
       'If the loop started to turn, it would come back to the same arrangement and turn forever; Stevin rejected that perpetual motion, so “the wreath will not begin to rotate by itself”.',
-      'Cut away the hanging part and four spheres on the long slope still balance two on the short one. The pull along a slope per unit weight is therefore inversely proportional to the slope’s length, which Minnaert calls in principle the parallelogram of forces.'
+      'Cut away the hanging part and four spheres on the long slope still balance two on the short one. The pull along a slope per unit weight is therefore inversely proportional to the slope’s length, a result Minnaert connects to the parallelogram of forces.'
     ],
     bench: 'Tilt the axes to lie along the slope. The weight’s component along the slope is the pull that Stevin’s spheres balance.',
     primary: ['Stevin · De Beghinselen der Weeghconst (Leiden, 1586) · ECHO facsimile, Max Planck Institute for the History of Science', 'https://echo.mpiwg-berlin.mpg.de/content/scientific_revolution/stevin/stevi_weegc_085_nl_1586'],
@@ -121,8 +121,8 @@ export const physicsHistory = {
     puzzle: 'A stone whirled on a sling seems to pull outward. Why does physics say its acceleration points in?',
     story: [
       'In a 1659 manuscript, De vi centrifuga, published only in 1703, Christiaan Huygens showed that a whirled body’s tendency to recede from the centre grows as the square of its speed and falls as the radius grows.',
-      'In letters of 1679, Robert Hooke proposed to Newton that an orbit be compounded from straight tangential motion and an attraction toward the centre, the inward picture this lesson uses. Newton later denied having learned it from him.',
-      'Both describe the same circle with the same v²/r. They differ in what they take as the body’s natural motion, and that choice decides which way the force points.'
+      'In letters of 1679, Robert Hooke proposed to Newton that an orbit be compounded from straight tangential motion and an attraction toward the centre, the inward picture this lesson uses.',
+      'Both had the same v²/r. Huygens measured the pull the whirler feels on the string; Hooke described what the string does to the stone. In the ground’s frame only the inward force acts on the stone.'
     ],
     bench: 'Cut the string at any instant and the puck leaves along the tangent: the straight motion Hooke started from. The inward pull is what bends that line into a circle.',
     contested: 'How much Newton’s orbital dynamics owed to Hooke’s letters was disputed at the time and is still argued over by historians.',
