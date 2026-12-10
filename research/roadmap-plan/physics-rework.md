@@ -1,7 +1,7 @@
 # Physics course rework: plan
 
 - **Issue:** #103 (`agent:claude`), continued by this plan. Physics prose and worked problems shipped in PR #104; this plan supersedes the rest of that scope.
-- **Status:** Approved 2026-12-09 (PR #106 merged). Revised the same day: see [section 0](#0-revision-2026-12-09-opus-review), which replaces the batch table and order below. Batch 1 is built on `claude/project-thread-phawop`.
+- **Status:** Approved 2026-12-09 (PR #106 merged). Revised 2026-12-10 for advanced learners and a calculus and linear algebra basis: see [section 0b](#0b-revision-2026-12-10-calculus-and-linear-algebra-throughout-mitharvard-target). Revised the same day: see [section 0](#0-revision-2026-12-09-opus-review), which replaces the batch table and order below. Batch 1 is built on `claude/project-thread-phawop`.
 - **Grounding:** [library/guides/physics-mechanics-waves-em.md](../../library/guides/physics-mechanics-waves-em.md) and the catalog IDs it cites. Book text stays local. Examples below cite catalog IDs only.
 
 
@@ -29,6 +29,111 @@ Smaller corrections: B1 now probes each misconception twice, before and after th
 | **B8. Accessibility** | Screen-reader text and keyboard control for every figure; browser tests. | CI passes; native screen-reader check stays open for Jordan. |
 
 The section 3 table below is kept as the original record.
+
+## 0b. Revision, 2026-12-10: calculus and linear algebra throughout (MIT/Harvard target)
+
+Jordan's standing direction on 2026-12-10, in his words and in three steps:
+
+1. The course should serve someone who has met the material before, or an advanced student, and give "ivy-league" comprehension: hard problems, and a learner who feels supported by lessons and a personalised tutor, as in an MIT or Harvard course.
+2. "It should be strictly calculus and linear algebra based. I want you to use as much linear algebra and calculus as is feasible."
+3. "Utilize eigenvectors (etc.), change of basis, orthogonalization, etc., when relevant and not just doing systems of equations in matrices."
+
+This section replaces the first version of 0b (three levels: Core, Depth, Qualifying). With direction 2 there is no algebra-based main path to build on, so the levels collapse into one path. Sections 0 to 6 stay as the record.
+
+### What the course is today, against the real syllabi
+
+The live course is algebra-based: 10 chapters, 36 parts, 90 coached problems, 54 catalogued misconceptions. The open syllabi it must be measured against (fetched 2026-12-10): [MIT 8.01SC](https://www.ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/syllabus) (calculus-based; 18.01 is a corequisite), [MIT 8.02](https://web.mit.edu/8.02t/www/coursedocs/current/topics.htm) topic list, and [Harvard Physics 15a](https://qrd.college.harvard.edu/?p=523) (calculus, some multivariable ideas, plus relativity, fluids, gravitation and experimental methods). MIT 8.03SC is in the catalog (`mit-8.03sc`).
+
+| Topic in MIT 8.01 / 8.02 / 8.03 or Harvard 15a | In the course today |
+| --- | --- |
+| Kinematics, Newton's laws, circular motion, work and energy, impulse | Yes, with algebra only. |
+| Drag, constraints and continuous systems, rocket (variable mass) | No |
+| Collision theory (2D, centre-of-mass frame) | 1D only |
+| **Rotation, angular momentum, rolling, moment of inertia** | **Missing.** Statics (torque) only. |
+| **Gravitation, central forces, orbits** | **Missing** |
+| Fictitious forces, fluids, special relativity | Missing |
+| Oscillators: SHM | Yes. **Damped and driven, resonance, coupled modes: missing.** |
+| Waves: pulses, superposition, standing waves, beats, Doppler | Yes. **Wave equation, dispersion, reflection and transmission, Fourier: missing.** |
+| Coulomb, field, potential, capacitance | Yes. **Gauss's law, continuous charge, dielectrics: missing.** |
+| DC circuits, RC | Yes. **Inductors, RL and RLC, AC circuits: missing.** |
+| Magnetic force, sources, Faraday and Lenz | Qualitative. **Biot-Savart, Ampère's law, inductance: missing.** |
+| EM waves | Qualitative. **Maxwell's equations, wave energy, interference and diffraction: missing.** |
+| Experimental methods, error analysis, programming | Python bridges only. |
+
+About a third of the topics are absent, and nothing that exists uses calculus or more than component-wise vectors.
+
+### One path, calculus and linear algebra throughout
+
+Each chapter is rewritten calculus-first. Part IDs and routes stay (editorial revision); a checkpoint, quiz item or problem whose answer or meaning changes gets a new ID, per the evidence rules in `AGENTS.md`. The 90 algebra-based problems stay in the bank, marked `level: 'foundation'`, and move to a "Foundations" shelf of warm-ups that lessons link to when a learner is missing a step. They are not the main path, and they keep their evidence.
+
+Where calculus and linear algebra do the work. "Linear algebra" here means eigenvectors, change of basis, orthogonalisation and operators, not only solving Ax = b.
+
+| Chapter | Calculus | Linear algebra, beyond systems of equations |
+| --- | --- | --- |
+| Motion | v = dx/dt, a = dv/dt, displacement as an integral; projectile as a vector ODE | Position, velocity, acceleration as vectors in R³; a fixed frame's axes as a basis and a rotation of axes as a change of basis; a Galilean boost is an affine map (r′ = r − ut, v′ = v − u), taught as a frame change that is not a change of basis (it moves the origin), and shown as a linear map only in the extended (r, t) space |
+| Forces | F = dp/dt; drag as a separable ODE; terminal velocity | Components as projections onto a chosen orthonormal basis; circular motion as r(t) = R(ωt)r₀ with a rotation matrix, so a = −ω²r follows from differentiating R; rotating frames, Coriolis and centrifugal terms from the derivative of R(t) |
+| Conservation | Work as a line integral; F = −∇U; impulse as ∫F dt; the rocket equation | Elastic collisions as a reflection in momentum space; centre-of-mass frame as an affine shift of origin and velocity (not a change of basis), with the relative-momentum coordinates then a genuine basis choice; conserved quantities as invariants of an orthogonal map |
+| Rigid bodies (new, replaces Equilibrium's statics-only scope) | τ = dL/dt; moment of inertia as an integral | Torque as r × F (the cross product as an antisymmetric matrix); the **inertia tensor** as a symmetric matrix, its **principal axes as eigenvectors**, L = Iω with L not parallel to ω off the axes; statics as a 6 × 6 system whose rank decides whether a structure is determinate |
+| Wave motion and oscillators | SHM, damped and driven oscillators from linear ODEs, with complex exponentials and phasors; resonance | The solution space of x″ = −kx as a 2D vector space; **coupled oscillators: Mẍ = −Kx, normal modes as eigenvectors of M⁻¹K, frequencies from eigenvalues, a general motion as a sum over the eigenbasis** |
+| Wave interference | The wave equation from the continuum limit; separation of variables | **Fourier series as an orthogonal basis expansion** (inner products, Parseval, the standing-wave modes as an orthonormal basis of the string's function space); superposition as linearity; Gram-Schmidt on non-orthogonal modes; a low-pass filter or a sampled signal as a change of basis (DFT) |
+| Electric fields | Field as −∇V; Gauss's law as a surface integral and ∇·E = ρ/ε₀ | Charge distributions through multipole expansion as an orthogonal expansion (Legendre as an orthogonal basis on the sphere); field of several charges as a linear map from charges to field values; Laplace's equation solved numerically as a sparse linear system |
+| Circuits | RC, RL and RLC as ODEs | Nodal analysis as a conductance matrix G (symmetric positive semidefinite); with capacitance matrix C, C v̇ + G v = 0 is solved by the generalised eigenproblem G φ = λ C φ (symmetric, so orthogonal in the C inner product), and each decaying mode has time constant τ = 1/λ (one resistor and capacitor: G = 1/R, C, τ = RC); least squares to fit a measured RC decay |
+| Magnetic fields | Biot-Savart as a line integral, Ampère's law and ∇×B = μ₀J | Lorentz force as a matrix (v × B is a skew matrix acting on v), so charged-particle motion is x′ = Ωx with a **matrix exponential**: rotation (cyclotron motion) is the eigenvalue structure ±iω |
+| Induction and Maxwell | Faraday's law, ∇×E = −∂B/∂t, the displacement current, the wave equation from Maxwell | Transformers and mutual inductance as a symmetric inductance matrix; **plane-wave polarisation as a 2D vector space and a change of basis**; special relativity: the Lorentz boost as a hyperbolic rotation, invariants as eigen-structure |
+
+The phrase "as much as is feasible" has a limit I will name: tensor index notation and general relativity stay out, and no part uses a technique only to display it. Each use must change what the learner can predict or check.
+
+### Maths prerequisites (must precede the physics that needs them)
+
+The lesson standard is that prerequisites are taught before the topic, across courses. Today's Maths course has Linear Algebra foundations (vectors, matrix rows, composition, determinant, inverse, elimination, eigen-directions, least squares: 8 parts) and **Numerical** Calculus (average rate, secant refinement, signed accumulation, tangent line, Euler steps, accumulation rate, Newton: 7 parts). Both are the right base and not enough. New Maths strand, "Mathematics for physics", built in four tranches in step with the physics that needs each:
+
+| Tranche | Contents | Unlocks |
+| --- | --- | --- |
+| **M1. Analytic calculus and first-order ODEs** | Derivative rules and chain rule; the fundamental theorem and substitution; Taylor series and linearisation; exp and trig; separable and linear first-order ODEs; **partial derivatives, the gradient of a scalar field and line integrals along a path** (the minimum needed for work and F = −∇U; the full vector calculus stays in M4) | Motion, Forces, Conservation |
+| **M2. Vectors in R³, bases and rotations** | Dot and cross product; orthonormal bases and projection; coordinate change; rotation matrices; Gram-Schmidt; n × n elimination; determinant as volume; **symmetric matrices, eigenvectors beyond 2 × 2 and orthogonal diagonalisation (the spectral theorem)**, needed for the inertia tensor | Forces (rotating frames), Rigid bodies |
+| **M3. Eigen-structure and linear ODEs** | Generalised eigenproblems (K φ = λ M φ); diagonalising a dynamical system; x″ = −Kx and x′ = Ax; matrix exponential; complex exponentials and phasors; inner products on functions; Fourier series | Oscillators, Waves, Circuits, Lorentz force |
+| **M4. Multivariable and vector calculus** | Partial derivatives, gradient, multiple integrals, line and surface integrals, divergence, curl, the divergence and Stokes theorems with a numerical check of each | Electric and magnetic fields, Induction, Maxwell |
+
+Each Maths part follows the same rules as every lesson: a motivating problem first, a runnable Python check where it helps, a coded task graded in Pyodide, and cross-course prerequisite edges in `roadmap-prerequisites.mjs` so a physics part cannot be reached before the Maths it needs. Physics parts also link back into the Maths tranche as a "refresh" when a learner misses a step.
+
+### Support for hard problems (unchanged from the first 0b)
+
+- **Test-out gateways.** Each chapter opens with two hard problems and a short explanation. Passing both with no hints marks the chapter's lessons as tested out. Missing one names the sub-skill from the misconception tags and links the one lesson that repairs it.
+- **Hard problems graded symbolically.** A new `qualifying` rung. The answer is a Python function of the parameters, graded at random parameter points in Pyodide, with required dimension and limiting-case checks. A wrong answer is classified: wrong dimensions, fails a limit, a factor of two or a sign (the ratio to the correct value is constant), or a missing term. Each class is a named tutor hint and a tag on the shared learner model. Linear algebra gets the same treatment: an eigenvector answer is checked up to scale and sign, a basis answer by whether it spans and is orthonormal, an orthogonalisation by the inner-product table.
+- The tutor, spaced review and mastery/exam threads read the same tags.
+
+### Fluency progression: using the maths the way a practising physicist does
+
+Jordan's direction (2026-12-10): the calculus and linear algebra must be applied fluently, never as token uses. Every chapter climbs the same ladder of mathematical agency, and the problem sets tag each problem with its rung.
+
+1. **Recognise.** Name the tool a situation calls for (an eigenproblem, a line integral, a Taylor expansion).
+2. **Set up.** From a physical description alone, write the integral, the equation of motion, or the matrix (stiffness, inertia, transfer) yourself. Graded as a value: the learner returns the matrix or integrand, not just a final number.
+3. **Choose coordinates or a basis, and justify it.** Pick polar, principal axes, normal modes or a Fourier basis, then show it simplifies the problem (P^T A P diagonal, graded by a "diagonalising basis" mode).
+4. **Approximate and judge.** Expand to a stated order, then state the regime where it holds. Graded by an expansion and validity check: the grader compares against the exact result across a range and reports where the approximation breaks.
+5. **Model from scratch.** Build the model, solve it analytically and numerically in Pyodide, and reconcile the two.
+6. **Verify like a physicist.** Check limits, symmetry, dimensions and conservation laws, and say what each check ruled out.
+
+**Toolkit named in lessons and graded in problems:** symmetry, dimensional analysis and scaling, limiting cases, perturbation and Taylor expansion, choosing a basis, order-of-magnitude estimation, numerical cross-check.
+
+**Rules.** Each chapter has at least one problem where choosing the tool is the question. No problem hands over the matrix or integral unless it sits on rung 1. Each Maths tranche ends with applied exercises in a physical setting (CO2 normal modes, coupled pendulums, inertia tensor and principal axes, a perturbed orbit, a vibrating string as Fourier modes, an LC ladder, a Lorentz boost).
+
+### Revised batches (replaces the section 0 table from B3 on)
+
+| Batch | What it adds |
+| --- | --- |
+| **A0. Plan, coverage matrix, Maths prerequisites** (this PR) | The tables above. |
+| **A1. Symbolic grader with named wrong-answer classes** | Does not depend on the Maths tranches, so it can start now. Function answers, eigenvector-up-to-scale, basis and orthogonality checks, dimension and limit checks. A plausible wrong answer per class in tests. |
+| **M1, M2** (Maths) | Analytic calculus and ODEs, then vectors, bases and rotations. |
+| **P1. Mechanics rewrite** | Motion, Forces, Conservation rewritten calculus-first, rigid bodies new (inertia tensor, principal axes), gravitation and orbits, with the pyodide simulations that belong to them (drag, spring, orbit with Euler against RK4 and error scaling). Gateways and qualifying sets for each chapter. |
+| **M3** (Maths) | Eigen-structure, linear ODEs, Fourier. |
+| **P2. Oscillators and waves rewrite** | SHM, damped and driven, coupled oscillators and normal modes, the wave equation, Fourier. Sim: coupled oscillators, eigen-decomposition against time stepping. |
+| **M4** (Maths) | Multivariable and vector calculus. |
+| **P3. Electricity, magnetism and Maxwell rewrite** | Gauss, Ampère, inductance, AC and RLC, Maxwell, EM waves, relativity at the end. Sim: Laplace relaxation. |
+| **B4, B5, B7, B8** | Unchanged in purpose; B5 (estimation, dimensional analysis, order of magnitude) moves up. B6 belongs to the visuals thread. |
+
+### Textbook comparison, updated
+
+What each PR can show is topic coverage against the OCW lists in the table (tracked per PR), the calculus and linear-algebra moves each chapter makes (the table above, ticked per part), and tutor specificity (every wrong answer named). What no PR can show is that a learner reaches MIT-level comprehension: that needs Jordan's own timed results on mock exams, and the plan treats those results as the real test.
 
 ## 1. Where the course stands (checked on main, 64fe85c)
 
