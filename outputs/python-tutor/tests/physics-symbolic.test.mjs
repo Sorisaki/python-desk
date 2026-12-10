@@ -116,3 +116,15 @@ test('integer-valued references get the same tolerance, and non-finite vectors n
   const basis = [{ fn: 'b', args: [], want: [[1, 0], [0, 1]], label: 'basis', category: 'return', judge: { mode: 'orthonormal' } }]
   assert.equal(python('def b():\n    return [[float("nan"), 0], [0, 1]]\n', basis).results[0].ok, false)
 })
+
+test('direction and span checks do not depend on the scale of the numbers', async () => {
+  const python = await run
+  const direction = [{ fn: 'v', args: [], want: [2, 1], label: 'direction', category: 'return', judge: { mode: 'direction' } }]
+  assert.equal(python('def v():\n    return [1e308, 0]\n', direction).results[0].ok, false)
+  assert.ok(python('def v():\n    return [4e300, 2e300]\n', direction).results[0].ok)
+  assert.ok(python('def v():\n    return [4e-300, 2e-300]\n', direction).results[0].ok)
+  const basis = [{ fn: 'b', args: [], want: [[1e-8, 0, 0], [0, 1e-8, 0]], label: 'tiny reference', category: 'return', judge: { mode: 'orthonormal' } }]
+  assert.equal(python('def b():\n    return [[1, 0, 0], [0, 0, 1]]\n', basis).results[0].diagnosis, 'wrong-span')
+  assert.ok(python('def b():\n    return [[0, 1, 0], [1, 0, 0]]\n', basis).results[0].ok)
+  assert.equal(python('def b():\n    return [[1e200, 0, 0], [0, 1e200, 0]]\n', basis).results[0].ok, false)
+})

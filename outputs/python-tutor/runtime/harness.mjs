@@ -142,19 +142,30 @@ def judge_value(actual, want, judge):
                 return (False, "factor-sign")
     return (False, "other")
 
+def _unit(vector):
+    # Rescale first so very large or very small components cannot overflow or vanish.
+    top = max(abs(v) for v in vector)
+    if top == 0:
+        return None
+    scaled = [v / top for v in vector]
+    length = math.sqrt(sum(v * v for v in scaled))
+    return [v / length for v in scaled]
+
 def judge_direction(actual, want, judge):
     a, w = _vec(actual), _vec(want)
     if a is None:
         return (False, "not-a-vector")
     if len(a) != len(w):
         return (False, "wrong-size")
-    if _norm(a) < 1e-12:
+    ua, uw = _unit(a), _unit(w)
+    if ua is None:
         return (False, "zero")
-    if abs(_dot(a, w)) >= _norm(a) * _norm(w) * (1 - 1e-9):
+    if abs(_dot(ua, uw)) >= 1 - 1e-9:
         return (True, None)
     for name, value in judge.get("others", {}).items():
         v = _vec(value)
-        if v is not None and len(v) == len(a) and abs(_dot(a, v)) >= _norm(a) * _norm(v) * (1 - 1e-9):
+        uv = _unit(v) if v is not None and len(v) == len(a) else None
+        if uv is not None and abs(_dot(ua, uv)) >= 1 - 1e-9:
             return (False, name)
     return (False, "other-direction")
 
@@ -163,14 +174,6 @@ def _rows(actual):
         return None
     rows = [_vec(r) for r in actual]
     return rows if all(r is not None for r in rows) else None
-
-def _residual(vector, rows):
-    # Remove the span of rows (assumed orthonormal) from vector.
-    rest = list(vector)
-    for r in rows:
-        c = _dot(rest, r)
-        rest = [p - c * q for p, q in zip(rest, r)]
-    return rest
 
 def judge_orthonormal(actual, want, judge):
     rows = _rows(actual)
@@ -181,16 +184,26 @@ def judge_orthonormal(actual, want, judge):
         return (False, "wrong-size")
     if len(rows) != len(target):
         return (False, "wrong-count")
-    if any(_norm(r) < 1e-12 for r in rows):
+    units = [_unit(r) for r in rows]
+    if any(u is None for u in units):
         return (False, "zero")
-    for i in range(len(rows)):
-        for j in range(i + 1, len(rows)):
-            if abs(_dot(rows[i], rows[j])) > 1e-6 * _norm(rows[i]) * _norm(rows[j]):
+    for i in range(len(units)):
+        for j in range(i + 1, len(units)):
+            if abs(_dot(units[i], units[j])) > 1e-6:
                 return (False, "not-orthogonal")
-    if any(abs(_norm(r) - 1) > 1e-6 for r in rows):
-        return (False, "not-normalised")
+    for r in rows:
+        length = _norm(r)
+        if not math.isfinite(length) or abs(length - 1) > 1e-6:
+            return (False, "not-normalised")
     for t in target:
-        if _norm(_residual(t, rows)) > 1e-6 * max(1.0, _norm(t)):
+        ut = _unit(t)
+        if ut is None:
+            continue
+        rest = list(ut)
+        for u in units:
+            c = _dot(rest, u)
+            rest = [p - c * q for p, q in zip(rest, u)]
+        if _norm(rest) > 1e-6:
             return (False, "wrong-span")
     return (True, None)
 
