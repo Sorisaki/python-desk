@@ -44,6 +44,16 @@ export const physicsModelNotes = {
     check: 'For the first trial, moments about the right support give −4(17.5) + 2(20) + 1(30) = 0 N·m. For the second trial, the two weights give a net −60 N·m about that support when the left contact lifts.',
     related: ['physics-magnetic-fields', 'physics-magnetic-paths', 'Compare with two opposing forces that still turn a loop']
   },
+  'physics-inertia': {
+    title: 'Change the axis and the shape, not the mass',
+    model: 'A uniform rod of mass 3 kg and length 1.2 m is spun by a steady 3.6 N·m torque, once about an axis through its centre and once about one end. Both axes are perpendicular to the rod. Treat the rod as thin and ignore friction.',
+    predict: 'Which axis gives the larger angular acceleration, and by what factor? Then predict how a hoop of the same mass would compare with a disc.',
+    comparison: { caption: 'The same rod and the same torque, two axes', columns: ['Axis', 'Moment of inertia', 'I (kg·m²)', 'Angular acceleration τ/I (rad/s²)'],
+      rows: [['Through the centre', 'ML²/12', '0.36', '10'], ['Through one end', 'ML²/3', '1.44', '2.5']] },
+    reason: 'More of the mass is far from an end axis, and distance enters squared. The parallel-axis term M(L/2)² = 1.08 kg·m² added to 0.36 gives 1.44, so the end axis resists the same torque four times as strongly.',
+    check: 'Run the slice sums in the lesson: with 100 slices the end sum is 1.44 and the centre sum is 0.36, matching the formulas. Dividing the same 3.6 N·m by each gives 2.5 and 10 rad/s².',
+    related: ['physics-equilibrium', 'physics-moments', 'Compare with torque as force times perpendicular arm']
+  },
   'physics-wave-travel': {
     title: 'Separate what the driver changes from what the string changes',
     model: 'A uniform ideal string has linear density 0.25 kg/m, tension 4 N and a driver at 2 Hz. The wave speed is √(tension/density). Change either the driver frequency or tension, one at a time. Treat the waves as small and ignore reflections. Start the clock when a marked crest leaves the driver.',

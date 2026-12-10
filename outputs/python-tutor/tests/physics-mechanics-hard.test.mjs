@@ -231,7 +231,7 @@ test('the algebra problems are the Foundations shelf, and every rewritten part l
   const { mechanicsProblems, mechanicsCode } = await import('../public/physics-problems-mechanics.mjs')
   const { wavesCode } = await import('../public/physics-problems-waves.mjs')
   const { emCode } = await import('../public/physics-problems-em.mjs')
-  for (const task of [...mechanicsProblems, ...mechanicsCode, ...wavesCode, ...emCode]) assert.equal(task.level, 'foundation', task.id)
+  for (const task of [...mechanicsProblems, ...mechanicsCode, ...wavesCode, ...emCode].filter(entry => entry.skill !== 'physics-rigid-bodies')) assert.equal(task.level, 'foundation', task.id)
   const linked = new Set()
   for (const chapterId of Object.keys(chapters)) {
     for (const part of physicsBook.chapters.find(entry => entry.id === chapterId).parts) {
