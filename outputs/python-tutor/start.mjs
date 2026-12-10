@@ -31,6 +31,7 @@ const appFiles = new Map([
   ['/review-session.mjs', 'public/review-session.mjs'], ['/review-ui.mjs', 'public/review-ui.mjs'],
   ['/roadmap-tree-art.mjs', 'public/roadmap-tree-art.mjs'],
   ['/roadmap-course-sky.mjs', 'public/roadmap-course-sky.mjs'], ['/course-sky.css', 'public/course-sky.css'], ['/physics-stage.css', 'public/physics-stage.css'],
+  ['/physics-sim.css', 'public/physics-sim.css'],
   ['/model.mjs', 'public/model.mjs'], ['/bank.mjs', 'public/bank.mjs'],
   ['/evidence.mjs', 'public/evidence.mjs'], ['/mastery.mjs', 'public/mastery.mjs'], ['/exam-ui.mjs', 'public/exam-ui.mjs'],
   ['/runner-client.mjs', 'public/runner-client.mjs'],
@@ -46,7 +47,8 @@ const appFiles = new Map([
     'math-model', 'math-linear', 'math-calculus', 'math-discrete', 'math-number-theory', 'math-guides', 'math-ui',
     'math-book-linear', 'math-book-calculus', 'math-book-discrete', 'math-book-number-theory', 'math-book-number-theory-powers', 'math-number-theory-powers', 'math-physics', 'math-physics-parts', 'math-physics-calculus', 'math-physics-calc-a', 'math-physics-calc-b', 'math-physics-calc-support', 'math-physics-linear', 'math-book-physics', 'math-book-physics-calc', 'math-book-physics-linear', 'math-figures-physics-calculus', 'math-figures-physics-linear', 'math-textbook', 'study-figures', 'figure-kit', 'math-figures', 'python-figures-core', 'python-figures-adv', 'course-art', 'field-studies', 'field-ui', 'capstones', 'capstone-crc', 'capstone-circuit', 'roadmap', 'python-course-book', 'python-projects', 'project-ui', 'python-list-state',
     'physics-course', 'physics-routes', 'physics-motion', 'physics-forces', 'physics-conservation', 'physics-equilibrium', 'physics-study', 'physics-wave-motion', 'physics-wave-interference', 'physics-electric-fields', 'physics-circuits',
-    'physics-magnetic-fields', 'physics-induction', 'physics-model-notes', 'physics-visuals', 'physics-visual-ui', 'physics-ui', 'physics-problems', 'physics-figures', 'misconceptions-physics', 'physics-diagnostic-ui', 'physics-problems-mechanics', 'physics-mechanics-hard', 'physics-problems-waves', 'physics-problems-em', 'physics-quiz-extra', 'physics-symbolic', 'physics-stage', 'physics-stage-labs', 'physics-stage-opener', 'physics-stages', 'physics-stages-motion', 'physics-stages-forces', 'physics-stage-labs-forces', 'physics-art', 'physics-history', 'physics-stages-energy', 'physics-stages-oscillations', 'physics-stages-interference', 'math-typeset']
+    'physics-magnetic-fields', 'physics-induction', 'physics-model-notes', 'physics-visuals', 'physics-visual-ui', 'physics-ui', 'physics-problems', 'physics-figures', 'misconceptions-physics', 'physics-diagnostic-ui', 'physics-problems-mechanics', 'physics-mechanics-hard', 'physics-problems-waves', 'physics-problems-em', 'physics-quiz-extra', 'physics-symbolic', 'physics-stage', 'physics-stage-labs', 'physics-stage-opener', 'physics-stages', 'physics-stages-motion', 'physics-stages-forces', 'physics-stage-labs-forces', 'physics-art', 'physics-history', 'physics-stages-energy', 'physics-stages-oscillations', 'physics-stages-interference', 'math-typeset',
+    'physics-sims', 'physics-sim-ui', 'physics-problems-sims']
     .map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs'])
 ])
 const runtimeFiles = new Map([
