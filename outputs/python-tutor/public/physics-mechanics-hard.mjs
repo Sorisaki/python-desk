@@ -117,7 +117,7 @@ export const slopeRangeTask = symbolicTask('motion', 'slope-range', 'acceleratio
   'A ball is launched from the foot of a straight hillside that rises at angle β (radians) to the horizontal. The launch velocity has speed v0 and makes angle α (radians) with the horizontal, with α > β, in the vertical plane that contains the slope’s line of steepest ascent. Implement range_on_slope(v0, alpha, beta, g): return the distance along the hillside, in metres, from the launch point to where the ball lands on it. A neat route uses axes along and perpendicular to the slope, in which gravity has two components, and then a vector version of the constant-acceleration equations.',
   'import math\n\ndef range_on_slope(v0, alpha, beta, g):\n    pass',
   'import math\n\ndef range_on_slope(v0, alpha, beta, g):\n    phi = alpha - beta\n    perpendicular = g * math.cos(beta)\n    along = g * math.sin(beta)\n    t = 2 * v0 * math.sin(phi) / perpendicular\n    return v0 * math.cos(phi) * t - 0.5 * along * t * t',
-  { fn: 'range_on_slope', reference: slopeRange, label: 'range along the slope', points: [[20, 1.0, 0.3, 9.8], [15, 0.9, 0.2, 9.8], [25, 1.2, 0.5, 9.8], [18, 0.8, 0.1, 3.7]],
+  { fn: 'range_on_slope', reference: slopeRange, label: 'range along the slope', points: [[20, 1.0, 0.3, 9.8], [15, 0.9, 0.5, 9.8], [25, 1.3, 0.4, 9.8], [18, 0.8, 0.7, 3.7]],
     others: {
       'flat-ground-range': (v0, alpha, beta, g) => 2 * v0 ** 2 * sin(alpha) * cos(alpha) / g,
       'forgot-the-cosine-squared': (v0, alpha, beta, g) => 2 * v0 ** 2 * sin(alpha - beta) * cos(alpha) / g,
@@ -130,7 +130,7 @@ export const slopeRangeTask = symbolicTask('motion', 'slope-range', 'acceleratio
     } },
   ['In slope axes the launch angle is φ = α − β, and gravity is (−g sin β, −g cos β).', 'Perpendicular motion fixes the flight time: t = 2 v0 sin φ/(g cos β). Then integrate the along-slope motion for that time.'],
   'Rotating the axes to the slope turns an awkward landing condition into y′ = 0. R = 2 v0² sin(α − β) cos α/(g cos²β) reduces to the flat range when β = 0 and to zero when α = β.',
-  ['A moderate hill; the flat-ground answer is clearly off.', 'A shallow hill, where the three slips are closer together.', 'A steep launch on a steep hill.', 'Low gravity, so g really is a parameter.'])
+  ['A moderate hill; the flat-ground answer is clearly off.', 'A launch only 0.4 rad above the slope, a steeper hill.', 'A launch 0.9 rad above a shallow slope: the angle α − β changes, not just the hill.', 'A near-tangent launch (α − β = 0.1 rad) with low gravity: a short hop along the slope.'])
 
 const distanceReversal = (v0, k, T) => {
   const x = t => v0 * t - k * t ** 3 / 3
@@ -205,7 +205,7 @@ export const motionHard = [frameAxes, boost, velocityFromPosition, timeOfFlight,
 
 const rainAcceleration = (F, m0, lam, v, t) => (F - lam * v) / (m0 + lam * t)
 export const cartRain = symbolicTask('forces', 'cart-rain', 'system', 'setup', 'Write the equation of motion for a cart in the rain',
-  'A cart of initial mass m0 (kg) is pulled along a level track with a steady horizontal force F (N). Rain falls vertically into it at λ kg/s and stays in the cart, so its mass is m(t) = m0 + λt. There is no friction. Implement cart_acceleration(F, m0, lam, v, t): return its acceleration in m/s² when its velocity is v and the time is t. Start from F = dp/dt for the cart plus the rain that has landed in it, not from F = ma, since the mass changes.',
+  'A cart of initial mass m0 (kg) is pulled along a level track with a steady horizontal force F (N). Rain falls vertically into it at λ kg/s and stays in the cart, so its mass is m(t) = m0 + λt. There is no friction. Implement cart_acceleration(F, m0, lam, v, t): return its acceleration in m/s² when its velocity is v and the time is t. Start from F = dP/dt for the cart together with all the rain that will land in it (a fixed set of particles whose horizontal momentum is m(t)v, because airborne drops have none), not from F = ma, since the mass changes.',
   'def cart_acceleration(F, m0, lam, v, t):\n    pass',
   'def cart_acceleration(F, m0, lam, v, t):\n    m = m0 + lam * t\n    # F = d(m v)/dt = m dv/dt + v dm/dt, and dm/dt = lam\n    return (F - lam * v) / m',
   { fn: 'cart_acceleration', reference: rainAcceleration, label: 'acceleration', points: [[50, 20, 2, 3, 1.5], [80, 15, 1.2, 4, 3], [30, 10, 0.5, 2, 6], [100, 40, 3, 5, 0.5]],
@@ -219,8 +219,8 @@ export const cartRain = symbolicTask('forces', 'cart-rain', 'system', 'setup', '
       'frozen-mass': 'The mass in the denominator is the current mass m0 + λt, not the starting mass.',
       'all-of-it-to-acceleration': 'That ignores both the extra mass and the force that goes into speeding up the rain.'
     } },
-  ['Take the system to be the cart with all the rain that has landed in it by time t, and write F = d(mv)/dt.', 'Expand the product rule: m dv/dt + v dm/dt, with dm/dt = λ.'],
-  'F = dp/dt is the general law: m a = F only when the mass is constant. Newly gathered mass starts with no horizontal velocity, so part of F speeds it up, and a = (F − λv)/m(t).',
+  ['Take the system to be the cart with all the rain that will land in it: a fixed set of particles, with horizontal momentum m(t)v since airborne drops have none. Then F = d(mv)/dt.', 'Expand the product rule: m dv/dt + v dm/dt, with dm/dt = λ.'],
+  'F = dP/dt is the general law for a fixed set of particles: m a = F only when the mass is constant. Newly gathered mass starts with no horizontal velocity, so part of F speeds it up, and a = (F − λv)/m(t).',
   ['A heavy start with a modest rain rate.', 'A lighter cart where the rain matters more.', 'A late time, when the cart has gained much mass.', 'A fast cart with heavy rain: λv is comparable to F.'])
 
 const pullAcceleration = (m, mu, theta, phi, F, g) => {
@@ -258,7 +258,7 @@ export const dragSpeedTask = symbolicTask('forces', 'drag-speed', 'contact', 'se
   'A ball of mass m (kg) falls through a fluid. Take downward as positive: gravity gives +mg and the fluid’s drag force is −kv (k in kg/s). The ball enters the fluid with downward speed v0. Implement speed_at(m, k, g, v0, t): return the speed after t seconds in m/s. Write m dv/dt = mg − kv, separate the variables, integrate with the initial condition, and solve for v.',
   'import math\n\ndef speed_at(m, k, g, v0, t):\n    pass',
   'import math\n\ndef speed_at(m, k, g, v0, t):\n    terminal = m * g / k\n    return terminal + (v0 - terminal) * math.exp(-k * t / m)',
-  { fn: 'speed_at', reference: dragSpeed, label: 'speed after t', points: [[2, 0.5, 9.8, 3, 3], [1.5, 0.8, 9.8, 12, 2], [3, 1.2, 9.8, 5, 4], [0.5, 0.2, 9.8, 0, 1.5]],
+  { fn: 'speed_at', reference: dragSpeed, label: 'speed after t', points: [[2, 0.5, 9.8, 3, 3], [1.5, 0.8, 9.8, 30, 2], [3, 1.2, 9.8, 5, 4], [0.5, 0.2, 9.8, 0, 1.5]],
     others: {
       'forgot-the-entry-speed': (m, k, g, v0, t) => (m * g / k) * (1 - exp(-k * t / m)),
       'inverted-time-constant': (m, k, g, v0, t) => { const vt = m * g / k; return vt + (v0 - vt) * exp(-m * t / k) },
@@ -279,7 +279,7 @@ export const dragDistance = symbolicTask('forces', 'drag-distance', 'contact', '
   'A ball of mass m (kg) is released from rest in a fluid that exerts a drag force kv (k in kg/s) against its motion. Implement fall_distance(m, k, g, t): return how far it has fallen after t seconds, in metres. Use the speed from the drag ODE and integrate it from 0 to t. As a check, for small t the answer should look like free fall, ½ g t².',
   'import math\n\ndef fall_distance(m, k, g, t):\n    pass',
   'import math\n\ndef fall_distance(m, k, g, t):\n    tau = m / k\n    terminal = m * g / k\n    return terminal * t - terminal * tau * (1 - math.exp(-t / tau))',
-  { fn: 'fall_distance', reference: fallDistance, label: 'distance fallen', points: [[2, 0.5, 9.8, 3], [1.5, 0.8, 9.8, 2], [3, 1.2, 9.8, 4], [0.5, 0.2, 9.8, 1.5]],
+  { fn: 'fall_distance', reference: fallDistance, label: 'distance fallen', points: [[2, 0.5, 9.8, 3], [1.5, 0.8, 3.7, 2], [3, 1.2, 1.62, 4], [0.5, 0.2, 9.8, 1.5]],
     others: {
       'terminal-speed-throughout': (m, k, g, t) => m * g / k * t,
       'free-fall': (m, k, g, t) => 0.5 * g * t * t,
@@ -449,7 +449,7 @@ export const rocketTask = symbolicTask('conservation', 'rocket-speed', 'impulse'
   'A rocket of initial mass m0 (kg) burns fuel at a steady rate μ (kg/s) and ejects it at speed u (m/s) relative to the rocket, straight down, near the ground where gravity g is constant. It starts at rest and rises vertically. Ignore air resistance and take the burn to last longer than t, with the rocket still powered. Implement rocket_speed(u, m0, mu, g, t): return its upward speed after t seconds in m/s. Write the momentum balance for a small interval dt, take the limit to get m dv/dt = μu − mg, then integrate.',
   'import math\n\ndef rocket_speed(u, m0, mu, g, t):\n    pass',
   'import math\n\ndef rocket_speed(u, m0, mu, g, t):\n    # m dv/dt = mu u - m g with m = m0 - mu t, so dv = (mu u/m - g) dt\n    return u * math.log(m0 / (m0 - mu * t)) - g * t',
-  { fn: 'rocket_speed', reference: rocket, label: 'speed after t', points: [[2500, 500, 5, 9.8, 20], [3000, 800, 8, 9.8, 30], [1800, 200, 2, 9.8, 40], [2200, 1000, 10, 3.7, 50]],
+  { fn: 'rocket_speed', reference: rocket, label: 'speed after t', points: [[2500, 500, 5, 9.8, 20], [3000, 800, 16, 9.8, 30], [1800, 200, 2, 9.8, 40], [2200, 1000, 4, 3.7, 50]],
     others: {
       'no-gravity': (u, m0, mu, g, t) => u * log(m0 / (m0 - mu * t)),
       'constant-mass': (u, m0, mu, g, t) => mu * u * t / m0 - g * t,
@@ -463,7 +463,7 @@ export const rocketTask = symbolicTask('conservation', 'rocket-speed', 'impulse'
     },
   ['In dt the rocket ejects mass μ dt at speed u relative to it, so the thrust is μu and m dv/dt = μu − mg.', 'Substitute m(t) = m0 − μt, divide by m, and integrate dv = (μu/(m0 − μt) − g) dt.'],
   'The rocket equation is momentum conservation integrated with a changing mass: Δv = u ln(m0/m) in the absence of gravity. Gravity subtracts g t, so slow burns lose more of the exhaust speed’s benefit.',
-  ['A moderate burn, with gravity visible.', 'A larger rocket with a fast burn.', 'A late time with the mass nearly halved.', 'Moon gravity, where the −g t term shrinks.'])
+  ['A moderate burn, with gravity visible.', 'A faster burn: μ/m0 is 0.02 per second, not 0.01.', 'A late time, with 40% of the starting mass burned.', 'A slow burn (0.004 per second) with Moon gravity, where the −g t term shrinks.'])
 
 const velocityAfter = (m1, m2, v1, v2, e) => ((m1 - e * m2) * v1 + (1 + e) * m2 * v2) / (m1 + m2)
 export const collideTask = symbolicTask('conservation', 'collide-velocity', 'impulse', 'setup', 'Build the collision map for any restitution',
@@ -512,7 +512,7 @@ export const pendulumRiseTask = symbolicTask('conservation', 'pendulum-rise', 'i
   'A bullet of mass m (kg) travelling horizontally at v (m/s) embeds in a block of mass M (kg) hanging at rest from light strings. The block then swings up. Implement rise_height(m, M, v, g): return the greatest height in metres that the block and bullet reach. The collision and the swing need different conservation laws, so decide which stage uses which, and why, before you write an equation.',
   'def rise_height(m, M, v, g):\n    pass',
   'def rise_height(m, M, v, g):\n    # stage 1 (brief impact): momentum, not energy\n    u = m * v / (m + M)\n    # stage 2 (the swing): mechanical energy, not momentum\n    return u ** 2 / (2 * g)',
-  { fn: 'rise_height', reference: pendulumRise, label: 'greatest height', points: [[0.01, 2, 400, 9.8], [0.02, 1.5, 300, 9.8], [0.005, 0.8, 250, 9.8], [0.05, 3, 120, 9.8]],
+  { fn: 'rise_height', reference: pendulumRise, label: 'greatest height', points: [[0.01, 2, 400, 9.8], [0.02, 1.5, 300, 3.7], [0.005, 0.8, 250, 9.8], [0.05, 3, 120, 1.62]],
     others: {
       'energy-through-the-collision': (m, M, v, g) => m * v * v / (2 * (m + M) * g),
       'forgot-the-bullet-mass-in-the-sum': (m, M, v, g) => (m * v / M) ** 2 / (2 * g),
@@ -537,14 +537,16 @@ const classify = (m1, v1, m2, v2, u1, u2) => {
   if (Math.abs(k0 - k1) <= 1e-9 * Math.max(1, k0)) return 3
   return k1 > k0 ? 1 : 2
 }
-const claimed = [[2, 6, 4, 0, -2, 4], [2, 6, 4, 0, 2, 2], [2, 6, 4, 0, 0, 3], [2, 6, 4, 0, 3, 2.25], [2, 6, 4, 0, -6, 6], [1, 4, 1, -4, -4, 4]]
+const claimed = [[2, 6, 4, 0, -2, 4], [2, 6, 4, 0, 2, 2], [2, 6, 4, 0, 0, 3], [2, 6, 4, 0, 3, 2.25], [2, 6, 4, 0, -6, 6], [1, 4, 1, -4, -4, 4],
+  [1.3, 2.9, 2.5, 1.6, 1.1894736842105262, 2.4894736842105267], [1.4, -1, 3.1, -1.7, -1.9644444444444444, -1.2644444444444443],
+  [2, 6, 4, 0, -2.002, 4], [1, 1, 1, 0, 0.01, 0.99]]
 export const collisionVerdict = {
   ...codingTask('physics-hard-collision-verdict', 'physics-conservation', 'physics-impulse', 'independent', 'Test a claimed collision outcome against the conservation laws',
     'A student reports the velocities after a head-on collision on a frictionless track. Implement classify_collision(m1, v1, m2, v2, u1, u2): the masses are in kg, v1 and v2 are the velocities before and u1 and u2 after, all in m/s. Return 0 if the claim breaks momentum conservation; otherwise return 1 if the kinetic energy has grown, 2 if it has fallen, and 3 if it is kept (to within rounding error). Check momentum first, then energy.',
     'def classify_collision(m1, v1, m2, v2, u1, u2):\n    return 3',
     'def classify_collision(m1, v1, m2, v2, u1, u2):\n    p_before = m1 * v1 + m2 * v2\n    p_after = m1 * u1 + m2 * u2\n    if abs(p_before - p_after) > 1e-9 * max(1, abs(p_before)):\n        return 0\n    k_before = 0.5 * m1 * v1 ** 2 + 0.5 * m2 * v2 ** 2\n    k_after = 0.5 * m1 * u1 ** 2 + 0.5 * m2 * u2 ** 2\n    if abs(k_before - k_after) <= 1e-9 * max(1, k_before):\n        return 3\n    return 1 if k_after > k_before else 2',
-    claimed.map((row, i) => ['classify_collision', row, classify(...row), ['Elastic bounce', 'A latch', 'A partly inelastic bounce', 'Momentum not conserved', 'An explosion, energy gained', 'Equal masses exchanging velocity'][i],
-      ['Momentum and energy both kept: an elastic collision.', 'Momentum kept and energy lost: a perfectly inelastic latch.', 'Momentum kept, half the energy lost.', 'Momentum is 6 + 0 = 12 before and 6 + 9 = 15 after, so the claim is impossible whatever happens to the energy.', 'Momentum is kept, but the energy triples: nothing supplies it.', 'Momentum zero both ways; the carts simply swap velocities and energy is kept.'][i]]),
+    claimed.map((row, i) => ['classify_collision', row, classify(...row), ['Elastic bounce', 'A latch', 'A partly inelastic bounce', 'Momentum not conserved', 'An explosion, energy gained', 'Equal masses exchanging velocity', 'Elastic, with float rounding in the momentum and energy sums', 'Elastic again, both signs of velocity', 'Momentum off by 0.004 kg m/s: small but not rounding', 'Momentum kept, 2% of the energy lost'][i],
+      ['Momentum and energy both kept: an elastic collision.', 'Momentum kept and energy lost: a perfectly inelastic latch.', 'Momentum kept, half the energy lost.', 'Momentum is 6 + 0 = 12 before and 6 + 9 = 15 after, so the claim is impossible whatever happens to the energy.', 'Momentum is kept, but the energy triples: nothing supplies it.', 'Momentum zero both ways; the carts simply swap velocities and energy is kept.', 'Momentum 7.77 before and 7.770000000000001 after, and the energies differ in the last digit: that is rounding, so the collision is elastic.', 'The same story with negative velocities: sums that differ only in the last digits still count as kept.', 'Momentum 12 before and 11.996 after. The gap is far larger than rounding error, so the claim is impossible.', 'Momentum is kept exactly, and the energy falls from 0.5 J to about 0.49 J: a real loss, not rounding.'][i]]),
     ['Compute the total momentum before and after first. If they differ the claim is impossible, and energy does not matter.', 'Compare the two kinetic energies with a tolerance; do not compare floats with ==.'],
     'Momentum and energy answer different questions. A claim must pass momentum before energy is even looked at, and the energy tells you which kind of collision it was.'),
   rung: 'verify', level: 'core', optional: true, category: 'hard-conservation'

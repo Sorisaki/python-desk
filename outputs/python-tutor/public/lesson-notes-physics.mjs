@@ -47,7 +47,7 @@ export const physicsNotes = {
 
   // Forces
   'physics-system': {
-    key: 'The general law is **F = dp/dt**: net external force is the rate of change of momentum. Choose one system and draw **only forces exerted on it** by outside objects; internal pairs cancel. With changing mass, F = m dv/dt + v dm/dt, not ma.',
+    key: 'The general law is **F = dP/dt** for a fixed set of particles: net external force is the rate of change of their total momentum. Choose one system and draw **only forces exerted on it** by outside objects; internal pairs cancel. For a cart gathering rain at rest, F = m dv/dt + v dm/dt, not ma.',
     terms: [['free-body diagram', 'a sketch of one system with every external force on it'], ['Newton\'s third law', 'A pushes B exactly as hard as B pushes A, in the opposite direction, on a different object']],
     pitfall: 'Adding a "force of motion" because the object is moving. Every force needs an outside object that exerts it; if you cannot name one, the arrow does not belong.',
     contrast: {
