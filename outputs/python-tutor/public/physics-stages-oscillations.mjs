@@ -348,11 +348,13 @@ const spring = {
   }
 }
 
+// The clock and trace cover a pulse's trip to the far end and back at the active wave speed (6 s at 4 m/s).
+const stringHorizon = state => Number(state.N) <= 3 ? 24 : Math.max(6, Math.ceil(2 * stringLesson.L / (Number(state.v) || stringLesson.v)))
 // ---- 3. Beads on a string: modes, then a travelling pulse --------------------------------------------------------
 const string = {
   id: 'physics-wave-travel', title: 'From coupled beads to a wave', legend: ['displacement', 'velocity', 'energy'],
   initial: { N: 2, start: 'one', mode: 1, t: 0, v: stringLesson.v, _tab: 'scene' },
-  clock: state => ({ key: 't', min: 0, max: Number(state.N) <= 3 ? 24 : 6, step: Number(state.N) <= 3 ? 0.05 : 0.01, unit: 's', label: 't (time)', speed: Number(state.N) <= 3 ? 3 : 0.75 }),
+  clock: state => ({ key: 't', min: 0, max: stringHorizon(state), step: Number(state.N) <= 3 ? 0.05 : 0.01, unit: 's', label: 't (time)', speed: Number(state.N) <= 3 ? 3 : stringHorizon(state) / 8 }),
   normalize: state => ({ ...state, N: Number(state.N), mode: Math.min(Number(state.N), Math.max(1, Number(state.mode))), v: Number(state.v) }),
   controls: [
     { key: 'N', kind: 'select', label: 'Beads', options: [['2', '2'], ['3', '3'], ['8', '8'], ['40', '40']] },
@@ -441,7 +443,7 @@ const string = {
     modes += `<g transform="translate(0 150)">${disp}</g>`
 
     // Trace: each bead for two or three beads; the marked bead for a pulse; otherwise the first bead.
-    const end = state.N <= 3 ? 24 : 6, G = plot({ w, h: 170, x: [0, end], y: [-1.2, 1.2], xTicks: ticks(0, end, end > 10 ? 4 : 1), yTicks: ticks(-1, 1, 1), xLabel: 't (s)', yLabel: 'y' })
+    const end = stringHorizon(state), G = plot({ w, h: 170, x: [0, end], y: [-1.2, 1.2], xTicks: ticks(0, end, end > 10 ? 4 : 1), yTicks: ticks(-1, 1, 1), xLabel: 't (s)', yLabel: 'y' })
     let trace = G.frame
     const samples = ticks(0, end, end / 400).map(s => motion.at(s))
     const show = state.start === 'pulse' ? [marker] : state.N <= 3 ? chain.xs.map((_, j) => j) : [0]

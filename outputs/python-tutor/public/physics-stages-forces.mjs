@@ -416,7 +416,7 @@ const contact = {
       worker(cx - s / 2 - 2, cy - 2, 1, Math.min(1, P / 30)) + hand(cx - s / 2, cy - 4, 1, { arm: 28 })
     if (model.slides) picture += `<path class="st-guide" d="M${cx - s / 2 - 70},${ground - 20}h-40M${cx - s / 2 - 76},${ground - 40}h-30M${cx - s / 2 - 72},${ground - 60}h-36"/>`
     const inset = phone ? [w - 56, 58, 42] : [w - 84, 70, 56]
-    const shear = Math.min(1, model.f / model.limit)
+    const shear = model.limit > 0 ? Math.min(1, model.f / model.limit) : 0
     picture += seg(cx + 10, ground - 2, inset[0] - inset[2] * 0.7, inset[1] + inset[2] * 0.7, 'st-guide') +
       contactInset(inset[0], inset[1], inset[2], { load: 0.6, shear, slip: model.slides, p }) +
       text(inset[0], inset[1] + inset[2] + 16, model.slides ? 'bumps skip past' : P > 0 ? 'bumps strain' : 'at rest', { anchor: 'middle', cls: 'st-tick st-halo' })

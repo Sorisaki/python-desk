@@ -151,3 +151,11 @@ test('tilted axes past the rope keep the sign of the rope’s first component', 
   const eq = pull.view({ ...initialState(pull), ...pull.steps[4].set, tilt: 60 }, { w: 560 }).equation
   assert.match(eq, /<mi>y′<\/mi><\/mrow><\/msub><mo>=<\/mo><mo>−<\/mo><mn class="q-force">7\.9<\/mn>/)
 })
+
+test('a frictionless floor still draws the magnified contact', () => {
+  const push = physicsStages['physics-contact']
+  for (const P of [0, 10]) {
+    const html = stageMarkup(push, { ...initialState(push), muS: 0, muK: 0, P })
+    assert.doesNotMatch(html, /NaN/, `push ${P} N`)
+  }
+})

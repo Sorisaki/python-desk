@@ -108,3 +108,13 @@ test('Codex round: prediction ranges cover accepted parameters, and a mode envel
   const beads = beadString(8), motion = stringMotion(beads, 'mode', 3), size = Math.abs(motion.c[2]) * Math.sqrt(2 / 9)
   beads.xs.forEach((x, j) => near(Math.abs(motion.y0[j]), Math.abs(size * Math.sin(3 * Math.PI * x / beads.L)), 'bead on its envelope', 1e-9))
 })
+
+test('the pulse clock stretches with a slower wave, so the crest still reaches the marked bead', () => {
+  const string = physicsStages['physics-wave-travel']
+  for (const v of [1, 4, 10]) {
+    const state = string.normalize({ ...initialState(string), N: 40, start: 'pulse', v })
+    const arrival = (stringLesson.marker - stringLesson.pulseAt) / v
+    assert.ok(string.clock(state).max >= arrival + 2, `v = ${v}: clock reaches past the arrival at ${arrival} s`)
+  }
+  assert.equal(string.clock(string.normalize({ ...initialState(string), N: 40, start: 'pulse' })).max, 6, 'the lesson speed keeps its 6 s window')
+})
