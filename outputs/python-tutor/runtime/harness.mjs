@@ -81,6 +81,126 @@ def matches(actual, expected):
         )
     return type(actual) is type(expected) and actual == expected
 
+def _isnum(x):
+    return type(x) in (int, float)
+
+def _vec(x):
+    if type(x) in (list, tuple) and x and all(_isnum(v) for v in x):
+        return [float(v) for v in x]
+    return None
+
+def _dot(a, b):
+    return sum(p * q for p, q in zip(a, b))
+
+def _norm(a):
+    return math.sqrt(_dot(a, a))
+
+def _near(a, b, scale=1.0):
+    return abs(a - b) <= 1e-9 * max(1.0, abs(scale))
+
+def _same_value(a, b):
+    return _isnum(a) and _isnum(b) and (a == b or IS_CLOSE(a, b, rel_tol=1e-9, abs_tol=1e-9))
+
+def _scales_of(judge):
+    return judge.get("scales", [2, 0.5, 3, 1 / 3, 4, 0.25, math.pi, 1 / math.pi, 10, 0.1])
+
+def _named_other(actual, judge):
+    for name, value in judge.get("others", {}).items():
+        if _isnum(value):
+            if _same_value(actual, value):
+                return name
+        else:
+            a, v = _vec(actual), _vec(value)
+            if a is not None and v is not None and len(a) == len(v) and all(_same_value(p, q) for p, q in zip(a, v)):
+                return name
+    return None
+
+def judge_value(actual, want, judge):
+    if type(want) is bool or not _isnum(want):
+        return (matches(actual, want), None)
+    if type(actual) is bool or not _isnum(actual):
+        return (False, "not-a-number")
+    if matches(actual, want):
+        return (True, None)
+    if actual != actual or actual in (float("inf"), float("-inf")):
+        return (False, "not-finite")
+    named = _named_other(actual, judge)
+    if named:
+        return (False, named)
+    if _same_value(actual, 0) and not _same_value(want, 0):
+        return (False, "zero")
+    if _same_value(actual, -want):
+        return (False, "sign")
+    if want != 0 and actual != 0:
+        ratio = actual / want
+        for scale in _scales_of(judge):
+            if _same_value(ratio, scale):
+                return (False, "factor")
+            if _same_value(ratio, -scale):
+                return (False, "factor-sign")
+    return (False, "other")
+
+def judge_direction(actual, want, judge):
+    a, w = _vec(actual), _vec(want)
+    if a is None:
+        return (False, "not-a-vector")
+    if len(a) != len(w):
+        return (False, "wrong-size")
+    if _norm(a) < 1e-12:
+        return (False, "zero")
+    if abs(_dot(a, w)) >= _norm(a) * _norm(w) * (1 - 1e-9):
+        return (True, None)
+    for name, value in judge.get("others", {}).items():
+        v = _vec(value)
+        if v is not None and len(v) == len(a) and abs(_dot(a, v)) >= _norm(a) * _norm(v) * (1 - 1e-9):
+            return (False, name)
+    return (False, "other-direction")
+
+def _rows(actual):
+    if type(actual) not in (list, tuple) or not actual:
+        return None
+    rows = [_vec(r) for r in actual]
+    return rows if all(r is not None for r in rows) else None
+
+def _residual(vector, rows):
+    # Remove the span of rows (assumed orthonormal) from vector.
+    rest = list(vector)
+    for r in rows:
+        c = _dot(rest, r)
+        rest = [p - c * q for p, q in zip(rest, r)]
+    return rest
+
+def judge_orthonormal(actual, want, judge):
+    rows = _rows(actual)
+    target = _rows(want)
+    if rows is None:
+        return (False, "not-a-basis")
+    if len({len(r) for r in rows}) != 1 or len(rows[0]) != len(target[0]):
+        return (False, "wrong-size")
+    if len(rows) != len(target):
+        return (False, "wrong-count")
+    if any(_norm(r) < 1e-12 for r in rows):
+        return (False, "zero")
+    for i in range(len(rows)):
+        for j in range(i + 1, len(rows)):
+            if abs(_dot(rows[i], rows[j])) > 1e-6 * _norm(rows[i]) * _norm(rows[j]):
+                return (False, "not-orthogonal")
+    if any(abs(_norm(r) - 1) > 1e-6 for r in rows):
+        return (False, "not-normalised")
+    for t in target:
+        if _norm(_residual(t, rows)) > 1e-6 * max(1.0, _norm(t)):
+            return (False, "wrong-span")
+    return (True, None)
+
+def judge_case(actual, case):
+    judge = case["judge"]
+    mode = judge.get("mode", "value")
+    if mode == "direction":
+        return judge_direction(actual, case["want"], judge)
+    if mode == "orthonormal":
+        return judge_orthonormal(actual, case["want"], judge)
+    return judge_value(actual, case["want"], judge)
+
 def same_input(actual, expected):
     # Test arguments come from JSON. Compare their types, values, and order.
     if type(actual) is not type(expected):
@@ -139,7 +259,18 @@ def run_task(code, tests_json, feedback_run=False):
                     args = case["args"]
                     before = copy.deepcopy(args) if case.get("preserveArgs") else None
                     actual = fn(*args)
-                    row = {"ok": matches(actual, case["want"])}
+                    if case.get("judge"):
+                        ok, diagnosis = judge_case(actual, case)
+                        row = {"ok": ok}
+                        if diagnosis:
+                            row["diagnosis"] = diagnosis
+                            row["category"] = "answer-" + diagnosis
+                            judge = case["judge"]
+                            row["hint"] = judge.get("messages", {}).get(diagnosis, "")
+                            if judge.get("tags", {}).get(diagnosis):
+                                row["misconception"] = judge["tags"][diagnosis]
+                    else:
+                        row = {"ok": matches(actual, case["want"])}
                     if row["ok"] and before is not None and not same_input(args, before):
                         input_changed = True
                         row = {"ok": False, "category": "mutation"}
@@ -164,6 +295,10 @@ def run_task(code, tests_json, feedback_run=False):
                 "expected": preview(case["want"]),
                 "actual": display_error if display_error else preview(actual)
             }
+            if row.get("hint"):
+                case_detail["hint"] = row["hint"]
+            if row.get("diagnosis"):
+                case_detail["diagnosis"] = row["diagnosis"]
             if input_changed:
                 case_detail["inputChanged"] = True
                 case_detail["expected"] += "\\nInput stays unchanged."
