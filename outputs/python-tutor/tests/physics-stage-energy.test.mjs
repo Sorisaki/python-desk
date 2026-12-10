@@ -1,0 +1,97 @@
+// Energy chapter stages: the calculus and linear algebra behind each picture reproduce the lesson's numbers.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { physicsStages } from '../public/physics-stages.mjs'
+import { initialState, stageMarkup } from '../public/physics-stage.mjs'
+import { afterCollision, apply, bottomSpeed, collision, curveDrag, linearise, pulse, riemann, simulate, workAlong } from '../public/physics-stages-energy.mjs'
+
+const near = (actual, expected, label, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: ${actual} ≠ ${expected}`)
+
+test('work: the lesson sled gains 12 J and the tilted rope does 20 J over 4 m', () => {
+  const sled = workAlong({ force: 'sled', path: 'straight' })
+  near(sled.totals.pull, 15, 'pull'); near(sled.totals.friction, -3, 'friction'); near(sled.net, 12, 'net')
+  near(Math.sqrt(2 * (4 + sled.net) / 2), 4, 'final speed')
+  near(workAlong({ force: 'rope', path: 'straight' }).net, 20, 'rope work')
+})
+
+test('work: a constant pull is path independent, friction scales with length, the spring returns its work', () => {
+  for (const path of ['straight', 'arc', 'detour']) near(workAlong({ force: 'sled', path }).totals.pull, 15, path + ' pull', 1e-6)
+  near(workAlong({ force: 'sled', path: 'detour' }).totals.friction, -6, 'detour friction')
+  near(workAlong({ force: 'sled', path: 'arc' }).totals.friction, -1.5 * Math.PI, 'arc friction', 1e-4)
+  for (const path of ['straight', 'arc', 'detour']) near(workAlong({ force: 'spring', path }).net, 0, path + ' spring', 1e-6)
+})
+
+test('work: Riemann sums of chords converge to the line integral from the side the chords cut', () => {
+  const exact = workAlong({ force: 'sled', path: 'arc' }).net
+  const errors = [2, 4, 16, 64].map(n => riemann({ force: 'sled', path: 'arc' }, n).sum - exact)
+  assert.ok(errors.every(error => error > 0), 'chords are shorter than the arc, so friction is underestimated')
+  assert.ok(errors.every((error, i) => i === 0 || error < errors[i - 1]), 'the error shrinks as N grows: ' + errors)
+  near(errors.at(-1), 0, 'N = 64', 0.01)
+})
+
+test('energy: both slides end at 10 m/s, the chute sooner; tuned friction leaves 8 m/s and 540 J for a 30 kg child', () => {
+  const chute = bottomSpeed('chute'), curve = bottomSpeed('curve')
+  near(chute.v, 10, 'chute speed', 0.05); near(curve.v, 10, 'curve speed', 0.05)
+  assert.ok(chute.t < curve.t, 'the steep chute is faster in time')
+  const slowed = bottomSpeed('curve', curveDrag)
+  near(slowed.v, 8, 'speed with friction', 1e-3)
+  near(30 * 10 * 5 - 0.5 * 30 * 8 * 8, 540, 'internal energy')
+})
+
+test('energy: valleys are centres and hilltops saddles; the saddle eigenvectors satisfy J v = λ v', () => {
+  const valley = linearise('waves', 8)
+  assert.equal(valley.kind, 'centre'); near(valley.omega, Math.PI / Math.sqrt(8) * Math.sqrt(10), 'ω = π√(g/8)', 1e-9)
+  const hill = linearise('waves', 4)
+  assert.equal(hill.kind, 'saddle')
+  for (const [vector, lambda] of [[hill.vectors[0], hill.lambda], [hill.vectors[1], -hill.lambda]]) {
+    const image = apply(hill.J, vector)
+    near(image[0], lambda * vector[0], 'J v = λ v (row 1)', 1e-9); near(image[1], lambda * vector[1], 'J v = λ v (row 2)', 1e-9)
+  }
+})
+
+test('energy: semi-implicit Euler keeps an undamped orbit’s energy bounded; explicit Euler pumps it up', () => {
+  const symplectic = simulate({ track: 'waves', v0: 6, T: 12 }), euler = simulate({ track: 'waves', v0: 6, integrator: 'euler', T: 12, dt: 0.02 })
+  const peak = run => Math.max(...run.map(sample => Math.abs(sample.v)))
+  assert.ok(Math.abs(peak(symplectic) - 6) < 0.1, 'semi-implicit speed peak stays near 6 m/s: ' + peak(symplectic))
+  assert.ok(peak(euler) > 6.5, 'explicit Euler gains speed: ' + peak(euler))
+})
+
+test('impulse: stop −3 N·s, bounce −6 N·s; 0.01 s averages 600 N and 0.05 s 120 N; the area is the impulse', () => {
+  near(pulse({ outcome: 'stop', T: 0.01, shape: 'sine' }).J, -3, 'stop')
+  const fast = pulse({ outcome: 'bounce', T: 0.01, shape: 'sine' }), slow = pulse({ outcome: 'bounce', T: 0.05, shape: 'sine' })
+  near(fast.J, -6, 'bounce'); near(fast.average, -600, 'fast average'); near(slow.average, -120, 'padded average')
+  let area = 0
+  for (let i = 0; i < 2000; i++) area += fast.F((i + 0.5) / 2000 * 0.01) * 0.01 / 2000
+  near(area, -6, 'numerical area', 1e-4); near(fast.impulse(0.01), -6, 'running integral at the end')
+  near(fast.p(0.01), -3, 'momentum after the bounce')
+})
+
+test('collision map: latch and elastic match the lesson; eigenvectors are momentum and relative motion', () => {
+  const latch = afterCollision(0), elastic = afterCollision(1)
+  assert.deepEqual(latch.v.map(v => Number(v.toFixed(9))), [1, 1]); near(latch.K, 1.5, 'latched K'); near(latch.p, 3, 'momentum')
+  assert.deepEqual(elastic.v.map(v => Number(v.toFixed(9))), [-1, 5]); near(elastic.K, 13.5, 'elastic K')
+  for (const e of [0, 0.4, 1]) {
+    const C = collision(e)
+    near(C.Mu[0][1], C.Mu[1][0], 'symmetric in mass-weighted coordinates')
+    // D M D⁻¹ equals the mass-weighted matrix: a change of basis.
+    near(C.D[0] * C.Mv[0][1] / C.D[1], C.Mu[0][1], 'similarity D M D⁻¹')
+    const along = apply(C.Mu, C.n), across = apply(C.Mu, C.perp)
+    near(along[0], C.n[0], 'n̂ has eigenvalue 1'); near(along[1], C.n[1], 'n̂ has eigenvalue 1')
+    near(across[0], -e * C.perp[0], 'n̂⊥ has eigenvalue −e'); near(across[1], -e * C.perp[1], 'n̂⊥ has eigenvalue −e')
+    near(C.n[0] * C.perp[0] + C.n[1] * C.perp[1], 0, 'orthonormal eigenbasis')
+  }
+})
+
+test('energy stages render at both widths, hide answers before a prediction, and show only relevant controls', () => {
+  for (const id of ['physics-work', 'physics-energy', 'physics-impulse']) {
+    const def = physicsStages[id]
+    const html = stageMarkup(def, initialState(def))
+    assert.match(html, /<math display="block"/)
+    assert.doesNotMatch(html, /NaN|undefined/, id)
+  }
+  const impulse = physicsStages['physics-impulse']
+  const wall = stageMarkup(impulse, initialState(impulse)), carts = stageMarkup(impulse, { ...initialState(impulse), scene: 'carts', t: 2 })
+  assert.match(wall, /data-stage-range="T"/); assert.doesNotMatch(wall, /data-stage-range="e"/)
+  assert.match(carts, /data-stage-range="e"/); assert.doesNotMatch(carts, /data-stage-range="T"/)
+  assert.match(wall, /Hidden until you predict/)
+})

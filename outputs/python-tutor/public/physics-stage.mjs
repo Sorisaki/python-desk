@@ -5,7 +5,8 @@
 //
 // Definition shape:
 //   { id, title, legend: [quantity ids], initial: state, clock?: state => { key, min, max, step, unit, label },
-//     controls?: [{ key, kind: 'toggle'|'select', label, options?: [[value, label]], resets?: drops Python values }],
+//     controls?: [{ key, kind: 'toggle'|'select'|'range', label, options?: [[value, label]], resets?: drops Python values,
+//                   when?: state => bool (shown only then; the controls redraw after any select changes) }],
 //     steps: [{ title, text, set: partial state }],   text may mark quantities as [[velocity:slope]]
 //     predict?: { title, prompt, when: state => bool, levels: state => [{ label, min, max, step }],
 //                 verdict: (state, levels) => text },
@@ -85,7 +86,17 @@ export const mml = {
   sup: (base, power) => `<msup>${base}<mrow>${power}</mrow></msup>`,
   paren: inner => '<mrow><mo>(</mo>' + inner + '<mo>)</mo></mrow>',
   // A signed number in parentheses when negative, so "15 + (−10)" reads as it is written by hand.
-  sn: (value, q) => clean(value) < 0 ? mml.paren(mml.n(value, q)) : mml.n(value, q)
+  sn: (value, q) => clean(value) < 0 ? mml.paren(mml.n(value, q)) : mml.n(value, q),
+  // Calculus and linear algebra. Vectors are bold upright, as in print; unit vectors carry a hat.
+  vec: (name, q) => `<mi mathvariant="bold"${q ? ' class="q-' + quantity(q) + '"' : ''}>${esc(name)}</mi>`,
+  hat: (name, q) => `<mover accent="true"><mi mathvariant="bold"${q ? ' class="q-' + quantity(q) + '"' : ''}>${esc(name)}</mi><mo stretchy="false">ˆ</mo></mover>`,
+  int: (lower, upper, op = '∫') => lower || upper ? `<msubsup><mo largeop="true">${op}</mo><mrow>${lower ?? ''}</mrow><mrow>${upper ?? ''}</mrow></msubsup>` : `<mo largeop="true">${op}</mo>`,
+  sum: (lower, upper) => `<munderover><mo largeop="true">∑</mo><mrow>${lower}</mrow><mrow>${upper}</mrow></munderover>`,
+  d: name => `<mi mathvariant="normal">d</mi>${name}`,
+  partial: (top, bottom) => `<mfrac><mrow><mo>∂</mo>${top}</mrow><mrow><mo>∂</mo>${bottom}</mrow></mfrac>`,
+  // A bracketed matrix (rows of MathML cells); a column vector is a matrix with one column.
+  matrix: (rows, q) => `<mrow${q ? ' class="q-' + quantity(q) + '"' : ''}><mo>[</mo><mtable>${rows.map(row => '<mtr>' + row.map(cell => '<mtd>' + cell + '</mtd>').join('') + '</mtr>').join('')}</mtable><mo>]</mo></mrow>`,
+  col: (values, q) => mml.matrix(values.map(value => [typeof value === 'string' && value.startsWith('<') ? value : mml.n(value, q)]))
 }
 
 // Marks [[velocity:slope]] in step text as a quantity-coloured term.
@@ -93,7 +104,7 @@ export const richText = value => esc(value).replace(/\[\[([a-z]+):([^\]]+)\]\]/g
 
 // ---- Markup ------------------------------------------------------------------------------------------------
 function controlMarkup(def, state) {
-  return (def.controls ?? []).map(control => {
+  return (def.controls ?? []).filter(control => !control.when || control.when(state)).map(control => {
     if (control.kind === 'range') {
       const id = 'stage-' + def.id + '-' + control.key
       return `<label class="stage-range" for="${esc(id)}">${esc(control.label)} <input id="${esc(id)}" type="range" data-stage-range="${esc(control.key)}" min="${control.min}" max="${control.max}" step="${control.step}" value="${state[control.key]}">` +
@@ -179,7 +190,7 @@ function viewMarkup(def, state, ctx) {
     `<button type="button" role="tab" data-stage-tab="${esc(panel.id)}" aria-selected="${panel.id === tab}">${esc(panel.label)}</button>`).join('')}</div>` +
     view.panels.map(panel => `<div class="stage-panel" data-stage-panel="${esc(panel.id)}"${panel.id === tab ? '' : ' data-stage-off'}>
       <p class="stage-panel-tag">${esc(panel.label)}</p>${panel.svg}</div>`).join('')
-  const readout = `<div class="stage-equation">${view.equation}</div><p class="stage-summary" data-stage-summary>${esc(view.summary)}</p>`
+  const readout = `<div class="stage-equation" tabindex="0" role="group" aria-label="Equation (scrolls sideways if wide)">${view.equation}</div><p class="stage-summary" data-stage-summary>${esc(view.summary)}</p>`
   return { panels, readout }
 }
 
@@ -384,7 +395,8 @@ export function bindStage(element, def, { run } = {}) {
     if (target.dataset.stageSelect) {
       stop()
       const control = def.controls.find(item => item.key === target.dataset.stageSelect)
-      set({ [control.key]: target.value, ...(control.resets ? { custom: undefined, sketch: undefined, revealed: false } : {}) }, { predict: true })
+      set({ [control.key]: target.value, ...(control.resets ? { custom: undefined, sketch: undefined, revealed: false } : {}) }, { predict: true, controls: def.controls.some(item => item.when) })
+      $(`[data-stage-select="${control.key}"]`)?.focus()
     }
   })
 

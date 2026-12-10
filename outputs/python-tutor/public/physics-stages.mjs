@@ -2,5 +2,6 @@
 // lesson layout; every other block keeps the standard page. Add a chapter's stages here.
 import { motionStages } from './physics-stages-motion.mjs'
 import { forcesStages } from './physics-stages-forces.mjs'
+import { energyStages } from './physics-stages-energy.mjs'
 
-export const physicsStages = { ...motionStages, ...forcesStages }
+export const physicsStages = { ...motionStages, ...forcesStages, ...energyStages }

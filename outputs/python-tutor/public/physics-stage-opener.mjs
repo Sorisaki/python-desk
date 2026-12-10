@@ -139,6 +139,50 @@ function forcesScene(g, p, W, H) {
   })
 }
 
+// Work and energy: a bead rocks in a valley while its energy bar keeps a constant height and its state
+// (position, velocity) traces a closed loop in phase space.
+function conservationScene(g, p, W, H) {
+  const blue = '#a8c9eb', gold = palette.gold
+  const left = W * 0.05, right = W * 0.5, base = H * 0.86, top = H * 0.14
+  const TX = u => left + u * (right - left), TY = u => base - (2 * u - 1) ** 2 * (base - top)
+  const cycles = 2, run = span(p, 0.04, 0.86), phase = run * cycles * 2 * Math.PI
+  const u = 0.5 - 0.42 * Math.cos(phase), v = 0.42 * Math.sin(phase)
+  // Valley
+  g.strokeStyle = blue; g.lineWidth = 3; g.beginPath()
+  for (let i = 0; i <= 80; i++) { const s = i / 80; i ? g.lineTo(TX(s), TY(s)) : g.moveTo(TX(s), TY(s)) }
+  g.stroke()
+  g.fillStyle = gold; g.beginPath(); g.arc(TX(u), TY(u) - 9, 9, 0, 2 * Math.PI); g.fill()
+  // Energy bar: potential (blue) below, kinetic (gold) above, total fixed
+  const bx = W * 0.54, bw = W * 0.035, total = base - top, Uh = (2 * u - 1) ** 2 / (0.84 ** 2) * total
+  g.fillStyle = blue; g.fillRect(bx, base - Uh, bw, Uh)
+  g.fillStyle = gold; g.fillRect(bx, top, bw, total - Uh)
+  g.strokeStyle = palette.ink; g.lineWidth = 1; g.strokeRect(bx, top, bw, total)
+  g.fillStyle = palette.muted; g.font = '13px system-ui, sans-serif'; g.textAlign = 'center'
+  g.fillText('K', bx + bw / 2, top - 6); g.fillText('U', bx + bw / 2, base + 18)
+  // Phase space: position across, velocity up; the trail is the motion so far
+  const cx = W * 0.8, cy = H * 0.5, rx = W * 0.14, ry = H * 0.34
+  const axes = span(p, 0.02, 0.12)
+  g.globalAlpha = axes; g.strokeStyle = palette.rail; g.lineWidth = 1.2
+  g.beginPath(); g.moveTo(cx - rx - 16, cy); g.lineTo(cx + rx + 16, cy); g.moveTo(cx, cy + ry + 14); g.lineTo(cx, cy - ry - 14); g.stroke()
+  g.fillStyle = palette.muted; g.textAlign = 'left'; g.fillText('velocity', cx + 6, cy - ry - 4); g.textAlign = 'right'; g.fillText('position', cx + rx + 16, cy + 18)
+  g.globalAlpha = 1
+  g.strokeStyle = gold; g.lineWidth = 2.5; g.beginPath()
+  const steps = Math.max(1, Math.round(run * 240))
+  for (let i = 0; i <= steps; i++) {
+    const a = i / 240 * cycles * 2 * Math.PI, x = cx - rx * Math.cos(a), y = cy - ry * Math.sin(a)
+    i ? g.lineTo(x, y) : g.moveTo(x, y)
+  }
+  g.stroke()
+  g.fillStyle = gold; g.beginPath(); g.arc(cx + (u - 0.5) / 0.42 * rx, cy - v / 0.42 * ry, 5, 0, 2 * Math.PI); g.fill()
+  const notes = span(p, 0.88, 0.97)
+  if (notes > 0) {
+    g.globalAlpha = notes; g.font = '600 14px system-ui, sans-serif'; g.fillStyle = gold; g.textAlign = 'left'
+    g.fillText('K + U never changes,', W * 0.6, H * 0.94 - 18); g.fillStyle = palette.muted; g.font = '14px system-ui, sans-serif'
+    g.fillText('so the state goes round one closed loop.', W * 0.6, H * 0.94)
+    g.globalAlpha = 1
+  }
+}
+
 export const openers = {
   'physics-motion': {
     title: 'The motion becomes a graph',
@@ -151,6 +195,12 @@ export const openers = {
     question: 'A book rests on a box on a table. Each push or pull is one end of an interaction between two objects. Which ends belong on the box’s diagram, and where do their partners act?',
     description: 'Animation: a book on a box on a table. Three interactions appear as pairs of equal and opposite arrows joined by arcs: Earth and box, book and box, table and box. A dashed loop then circles the box, and only the three arrows acting on the box stay bright; their partners on Earth, the book and the table fade.',
     scene: forcesScene
+  },
+  'physics-conservation': {
+    title: 'What refuses to change?',
+    question: 'A bead rocks back and forth in a valley. Its height and speed change all the time, yet one number stays fixed, and plotting position against velocity turns the motion into a single closed curve. What is conserved, and what does the shape of that curve tell you?',
+    description: 'Animation: a bead oscillates in a U-shaped valley. Beside it an energy bar keeps a constant height while its potential part (bottom) and kinetic part (top) trade places. On the right, the bead’s position and velocity trace the same closed oval twice in phase space.',
+    scene: conservationScene
   }
 }
 

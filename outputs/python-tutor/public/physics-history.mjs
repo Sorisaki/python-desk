@@ -131,6 +131,50 @@ export const physicsHistory = {
       ['Bos · “Huygens”, Dictionary of Scientific Biography · MacTutor copy', 'https://mathshistory.st-andrews.ac.uk/DSB/Huygens.pdf'],
       ['Nauenberg · “Robert Hooke’s seminal contribution to orbital dynamics”, Physics in Perspective 7 (2005)', 'https://link.springer.com/content/pdf/10.1007%2Fs00016-004-0226-y.pdf']
     ]
+  },
+  'physics-work': {
+    year: 1829, when: '1829', who: 'Gaspard-Gustave Coriolis',
+    title: 'An engineer gives work its name',
+    puzzle: 'What single number measures what a machine does for you, whatever the machine?',
+    story: [
+      'In Du calcul de l’effet des machines (1829), Gaspard-Gustave Coriolis, inspired by Lazare Carnot, set out mechanics as general principles for the economy of motors and machinery.',
+      'He gave the French word travail its technical meaning, and applied the name force vive to one half of mV², which Costabel calls “a simple matter of coefficient” that tidied the general equations of dynamics.',
+      'With the half in place, the work done on a body equals its change in ½mv². That is the theorem this stage turns into a line integral.'
+    ],
+    bench: 'Watch the shaded area under F·T̂ grow along the path: that area is Coriolis’s travail, and the kinetic-energy graph rises by exactly the same amount.',
+    primary: ['Coriolis · Du calcul de l’effet des machines (Paris: Carilian-Goeury, 1829) · catalogue record, Czech National Library of Technology', 'https://tech.knihovny.cz/Record/ntk.STK01-000602300'],
+    secondary: [['Costabel · “Coriolis, Gaspard Gustave de”, Dictionary of Scientific Biography · MacTutor copy', 'https://mathshistory.st-andrews.ac.uk/DSB/Coriolis.pdf']]
+  },
+  'physics-energy': {
+    year: 1740, when: '1740', who: 'Émilie du Châtelet',
+    title: 'Does a moving body carry v or v²?',
+    puzzle: 'Double a ball’s speed. Does it carry twice as much “force”, or four times as much?',
+    story: [
+      'For decades natural philosophers argued over the measure of a moving body’s force: the Cartesian quantity of motion, mv, or Leibniz’s vis viva, mv².',
+      'In her Institutions de physique (1740), Émilie du Châtelet sided with Leibniz. Drawing on Willem ’s Gravesande’s experiments, in which brass balls dropped from different heights left imprints of different depths in clay, she argued that vis viva depends on the square of the speed. The stand led to a public dispute with Mairan.',
+      'Both measures survive. mv is the momentum of the next lesson; ½mv² is the kinetic energy here, which is conserved when only gradient forces do work.'
+    ],
+    bench: 'On the energy landscape, the gap between the energy line and the potential is ½v² per kilogram. Double the speed and that gap grows fourfold.',
+    contested: 'Popular accounts often credit du Châtelet herself with the clay experiment and give it a precise date. The sources here say she drew on ’s Gravesande’s experiments, and they disagree about when he first described his apparatus.',
+    primary: ['Du Châtelet · Institutions de physique (1740) · digitised copy, Max Planck Institute for the History of Science (ECHO)', 'https://echo-old.mpiwg-berlin.mpg.de/content/mpiwglib/mpiwg/chatelet_institutions_1740/sources.zpt'],
+    secondary: [
+      ['“Émilie du Châtelet”, Stanford Encyclopedia of Philosophy', 'https://plato.stanford.edu/entries/emilie-du-chatelet/'],
+      ['Musielak · “Emilie du Châtelet and Euler: a rare convergence on the hypotheses of physics”, arXiv:2212.12665', 'https://arxiv.org/pdf/2212.12665'],
+      ['Europa-Universität Flensburg, HistoLab · ’s Gravesande’s falling-ball apparatus, reconstructed', 'https://www.uni-flensburg.de/en/working-group-physics/histolab/thematical-subsections/mechanics/demonstration-experiment-on-kinematics-on-the-model-of-s-gravesande']
+    ]
+  },
+  'physics-impulse': {
+    year: 1668, when: '1668 and 1687', who: 'Christopher Wren, Isaac Newton',
+    title: 'Hard bodies, springy bodies, and what survives a collision',
+    puzzle: 'Two bodies collide and both speeds change. Is anything left exactly as it was?',
+    story: [
+      'On 17 December 1668 Christopher Wren’s paper “The law of nature concerning the collision of bodies” was read to the Royal Society and printed in Philosophical Transactions the next month. John Wallis’s account of the general laws of motion sits beside it in the Society’s papers.',
+      'In the Principia, Newton reports colliding the bobs of two pendulums himself, and refers to Wren and Huygens for elastic bodies and to Wallis for hard ones.',
+      'Those two ideals are the ends of the restitution slider: e = 1 keeps kinetic energy, e = 0 makes the bodies move on together, and momentum is kept in both.'
+    ],
+    bench: 'Slide e from 0 to 1 in the eigenbasis. The momentum coordinate never moves; only the relative-motion coordinate is flipped and scaled.',
+    primary: ['Wren · Lex naturae de collisione corporum (1668), Royal Society Classified Papers CLP/3i/43 · Science in the Making', 'https://makingscience.royalsociety.org/items/clp_3i_43/paper-lex-naturae-de-collisione-corporum-the-law-of-nature-concerning-the-collision-of-bodies-by-christopher-wren'],
+    secondary: [['Capecchi · “Newton’s Laws of Motion”, Encyclopedia 3(2), 705–720 (2023)', 'https://www.mdpi.com/2673-8392/3/2/51/htm']]
   }
 }
 
