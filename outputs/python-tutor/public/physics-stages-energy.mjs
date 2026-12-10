@@ -208,12 +208,12 @@ const work = {
     { key: 'path', kind: 'select', label: 'Path', options: [['straight', 'straight'], ['arc', 'semicircle'], ['detour', 'three-sided detour']] },
     { key: 'slices', kind: 'range', label: 'Slices N', min: 1, max: 48, step: 1 }],
   steps: [
-    { title: 'Only the component along the motion counts', text: 'Split the [[force:force]] into a part along the unit tangent T̂ and a part perpendicular to it: F = (F·T̂)T̂ + F⊥. That is an orthogonal projection. The perpendicular part can steer the sled but cannot change its [[kinetic:kinetic energy]].', set: { force: 'rope', path: 'straight', slices: 1, s: 2 } },
+    { title: 'Only the component along the motion counts', text: 'Split the [[force:force]] into a part along the unit tangent $T̂$ and a part perpendicular to it: $F = (F·T̂) T̂ + F_⊥$. That is an orthogonal projection. The perpendicular part can steer the sled but cannot change its [[kinetic:kinetic energy]].', set: { force: 'rope', path: 'straight', slices: 1, s: 2 } },
     { title: 'A dot product per slice', text: 'Along a straight path a constant force does work F·(B − A). On this sled the 5 N pull does +15 J and friction −3 J over 3 m, so the [[kinetic:kinetic energy]] rises from 4 J to 16 J and the speed doubles to 4 m/s.', set: { force: 'sled', path: 'straight', slices: 1, s: 3 } },
-    { title: 'Slice a curved path', text: 'On a curve, cut the path into N chords Δrᵢ and add F(rᵢ*)·Δrᵢ. With N = 4 the chords cut corners, so friction’s share is too small.', set: { force: 'sled', path: 'arc', slices: 4, s: 2.4, _tab: 'integrand' } },
-    { title: 'Let the slices shrink', text: 'As N grows the Riemann sum converges to the line integral W = ∫ F·dr = ∫₀ᴸ (F·T̂) ds: the signed [[energy:area]] under the tangential component.', set: { force: 'sled', path: 'arc', slices: 48, s: 4.71, _tab: 'integrand' } },
+    { title: 'Slice a curved path', text: 'On a curve, cut the path into $N$ chords $Δrᵢ$ and add $F(rᵢ*)·Δrᵢ$. With $N = 4$ the chords cut corners, so friction’s share is too small.', set: { force: 'sled', path: 'arc', slices: 4, s: 2.4, _tab: 'integrand' } },
+    { title: 'Let the slices shrink', text: 'As $N$ grows the Riemann sum converges to the line integral $W = ∫ F·dr = ∫₀ᴸ (F·T̂) ds$: the signed [[energy:area]] under the tangential component.', set: { force: 'sled', path: 'arc', slices: 48, s: 4.71, _tab: 'integrand' } },
     { title: 'Which work depends on the path?', text: 'Predict the work done by the pull and by friction on the three-sided detour before it is drawn.', set: { force: 'sled', path: 'detour', slices: 12, s: 6, _tab: 'scene' } },
-    { title: 'A force that gives the work back', text: 'A spring to a peg is a gradient field, F = −∇U with U = ½k|r − r_peg|². It does positive work, then negative, and its total depends only on the endpoints. A and B are equally far from the peg, so the total is zero along every path. (The sled starts here with 6 J, enough to climb the spring’s potential on every path.)', set: { force: 'spring', path: 'arc', slices: 24, s: 4.71, _tab: 'integrand' } }
+    { title: 'A force that gives the work back', text: 'A spring to a peg is a gradient field, $F = −∇U$ with $U = ½k |r − r_peg|²$. It does positive work, then negative, and its total depends only on the endpoints. A and B are equally far from the peg, so the total is zero along every path. (The sled starts here with 6 J, enough to climb the spring’s potential on every path.)', set: { force: 'spring', path: 'arc', slices: 24, s: 4.71, _tab: 'integrand' } }
   ],
   predict: {
     title: 'Predict the work on the detour',
@@ -235,7 +235,7 @@ const work = {
   },
   explain: {
     prompt: 'Why does the steady pull do the same work on every path from A to B, while friction does not?',
-    expert: 'Work is the sum of F·Δr over the slices. For a constant force that sum collapses: Σ F·Δrᵢ = F·Σ Δrᵢ = F·(B − A), which depends only on the endpoints. Friction is not constant: it always points against the current direction of motion, so every slice costs f|Δrᵢ| and the total is f times the path length. A longer path costs more.',
+    expert: 'Work is the sum of $F·Δr$ over the slices. For a constant force that sum collapses: $Σ F·Δrᵢ = F·Σ Δrᵢ = F·(B − A)$, which depends only on the endpoints. Friction is not constant: it always points against the current direction of motion, so every slice costs $f |Δrᵢ|$ and the total is $f$ times the path length. A longer path costs more.',
     ideas: [
       { text: 'Work is a sum (integral) of dot products F·Δr.', words: ['dot', 'sum', 'integral', 'slice', 'component'] },
       { text: 'For a constant force the displacements add to B − A.', words: ['b − a', 'b - a', 'endpoints', 'displacement', 'telescop', 'constant'] },
@@ -355,11 +355,11 @@ const energy = {
     { key: 'integrator', kind: 'select', label: 'Integrator', options: [['symplectic', 'semi-implicit Euler'], ['euler', 'explicit Euler']] }],
   steps: [
     { title: 'Two slides, one drop', text: 'Both slides drop 5 m and the wire’s normal force is perpendicular to the motion, so only gravity does work. Predict each bead’s [[velocity:speed]] at the bottom before the race runs.', set: { track: 'chute', t: 0, _tab: 'scene' } },
-    { title: 'Energy pays for speed', text: 'Along the arc length s the energy per kilogram is ½ṡ² + g y(s). The gap between the energy line and the [[potential:potential curve]] is the [[kinetic:kinetic energy]]. The curve is longer and slower, but it ends at the same 10 m/s.', set: { track: 'curve', t: 2.2, _tab: 'landscape', revealed: true } },
-    { title: 'Force is minus the slope', text: 'The [[force:force]] along the wire is F = −dU/ds = −mg dy/ds: steep potential, strong push downhill, and zero force where the curve is flat.', set: { track: 'curve', t: 1, _tab: 'landscape', revealed: true } },
+    { title: 'Energy pays for speed', text: 'Along the arc length $s$ the energy per kilogram is $½ṡ² + g y(s)$. The gap between the energy line and the [[potential:potential curve]] is the [[kinetic:kinetic energy]]. The curve is longer and slower, but it ends at the same 10 m/s.', set: { track: 'curve', t: 2.2, _tab: 'landscape', revealed: true } },
+    { title: 'Force is minus the slope', text: 'The [[force:force]] along the wire is $F = −dU/ds = −mg dy/ds$: steep potential, strong push downhill, and zero force where the curve is flat.', set: { track: 'curve', t: 1, _tab: 'landscape', revealed: true } },
     { title: 'Friction drains the energy line', text: 'Add friction and the energy line sinks as [[thermal:thermal energy]] builds. Tuned so the bead leaves the long curve at 8 m/s, a 30 kg child turns 1500 − 960 = 540 J into internal energy.', set: { track: 'curve', drag: true, t: 3.4, _tab: 'landscape', revealed: true } },
-    { title: 'Phase space: every motion is a curve', text: 'Plot (s, ṡ) instead of (t, s). Undamped motion stays on a level set of E(s, ṡ) = ½ṡ² + g y(s): closed loops around each valley, open curves above the hills.', set: { track: 'waves', v0: 6, t: 6, _tab: 'phase', revealed: true } },
-    { title: 'Linearise: eigenvectors at the hilltop', text: 'Near an equilibrium, where y′ = 0, the motion is approximately linear, with Jacobian J = [[0, 1], [−g y″, 0]]. In a valley its eigenvalues are ±iω: small loops with period 2π/ω. On a hilltop they are ±λ, and near it the eigenvectors (1, ±λ) are the tangents of the stable and unstable manifolds: the directions along which motion arrives at the hilltop or escapes from it.', set: { track: 'waves', v0: 8.9, t: 10, _tab: 'phase', revealed: true } },
+    { title: 'Phase space: every motion is a curve', text: 'Plot $(s, ṡ)$ instead of $(t, s)$. Undamped motion stays on a level set of $E(s, ṡ) = ½ṡ² + g y(s)$: closed loops around each valley, open curves above the hills.', set: { track: 'waves', v0: 6, t: 6, _tab: 'phase', revealed: true } },
+    { title: 'Linearise: eigenvectors at the hilltop', text: 'Near an equilibrium, where $y′ = 0$, the motion is approximately linear, with Jacobian $J = [[0, 1], [−g y″, 0]]$. In a valley its eigenvalues are $±iω$: small loops with period $2π/ω$. On a hilltop they are $±λ$, and near it the eigenvectors $(1, ±λ)$ are the tangents of the stable and unstable manifolds: the directions along which motion arrives at the hilltop or escapes from it.', set: { track: 'waves', v0: 8.9, t: 10, _tab: 'phase', revealed: true } },
     { title: 'Break the integrator', text: 'Explicit Euler steps from the old slope each time, and every step adds a little energy. The orbit spirals outward, a numerical artefact rather than physics. Semi-implicit Euler keeps the energy within a narrow band.', set: { track: 'waves', v0: 6, integrator: 'euler', t: 12, _tab: 'phase', revealed: true } }
   ],
   predict: {
@@ -386,11 +386,11 @@ const energy = {
   },
   explain: {
     prompt: 'Why can the energy method give the speed at the bottom without knowing the shape of the slide, and when does it stop working?',
-    expert: 'The wire’s normal force is perpendicular to the velocity, so it does no work; gravity’s work is −ΔU = mgh whatever the path, because gravity is a gradient field. So ½mv² = mgh and v = √(2gh). Friction is not a gradient: its work depends on the path length, the energy line sinks, and the shape matters again.',
+    expert: 'The wire’s normal force is perpendicular to the velocity, so it does no work; gravity’s work is $−ΔU = mgh$ whatever the path, because gravity is a gradient field. So $½mv² = mgh$ and $v = √(2gh)$. Friction is not a gradient: its work depends on the path length, the energy line sinks, and the shape matters again.',
     ideas: [
       { text: 'The normal force does no work (perpendicular to the motion).', words: ['normal', 'perpendicular', 'no work'] },
       { text: 'Gravity’s work depends only on the height change.', words: ['height', 'drop', 'mgh', 'path independ', 'conservative'] },
-      { text: 'So ½mv² = mgh gives the speed.', words: ['½mv²', '1/2', 'kinetic', '√', 'sqrt'] },
+      { text: 'So $½mv² = mgh$ gives the speed.', words: ['½mv²', '1/2', 'kinetic', '√', 'sqrt'] },
       { text: 'Friction breaks it: its work depends on the path.', words: ['friction', 'path', 'dissipat', 'thermal', 'heat'] }
     ]
   },
@@ -530,13 +530,13 @@ const impulse = {
     { key: 'e', kind: 'range', label: 'Restitution e', when: state => state.scene === 'carts', min: 0, max: 1, step: 0.05 },
     { key: 'basis', kind: 'select', label: 'Coordinates', when: state => state.scene === 'carts', options: [['velocity', 'velocities (v₁, v₂)'], ['mass', 'mass-weighted (√m v)'], ['eigen', 'eigenbasis (n̂, n̂⊥)']] }],
   steps: [
-    { title: 'Impulse is an area', text: 'The wall’s [[force:force]] rises and falls over 0.01 s. The impulse J = ∫F dt is the area under F(t), and it equals the change in [[momentum:momentum]]: p(t) is the running integral of F(t), and F is its slope. Predict the impulse for each ball first.', set: { scene: 'wall', outcome: 'stop', T: 0.01, t: 0.01, _tab: 'force' } },
+    { title: 'Impulse is an area', text: 'The wall’s [[force:force]] rises and falls over 0.01 s. The impulse $J = ∫ F dt$ is the area under $F(t)$, and it equals the change in [[momentum:momentum]]: $p(t)$ is the running integral of $F(t)$, and $F$ is its slope. Predict the impulse for each ball first.', set: { scene: 'wall', outcome: 'stop', T: 0.01, t: 0.01, _tab: 'force' } },
     { title: 'Reversing costs twice', text: 'Bouncing back at 6 m/s takes p from +3 to −3 kg·m/s: an impulse of −6 N·s, twice the stop, though the speed is unchanged.', set: { scene: 'wall', outcome: 'bounce', T: 0.01, t: 0.01, _tab: 'force', revealed: true } },
     { title: 'Padding spreads the same area', text: 'Stretch the contact to 0.05 s. The area stays −6 N·s, so the average force drops from 600 N to 120 N, and the peak of the smooth pulse drops by the same factor.', set: { scene: 'wall', outcome: 'bounce', T: 0.05, t: 0.05, _tab: 'force', revealed: true } },
-    { title: 'A collision is a linear map', text: 'For two carts, the velocities after are a matrix times the velocities before: v′ = Mv. With the carts latched (e = 0), the 2 kg cart at +3 m/s and the 1 kg cart at −3 m/s both leave at +1 m/s, and [[kinetic:kinetic energy]] falls from 13.5 J to 1.5 J.', set: { scene: 'carts', e: 0, t: 2, basis: 'velocity', _tab: 'space', revealed: true } },
-    { title: 'Change basis: energy becomes a circle', text: 'Use u = (√m₁v₁, √m₂v₂). Kinetic energy is then |u|²/2, a circle, and total [[momentum:momentum]] is u·(√m₁, √m₂), a line. In these coordinates M is symmetric.', set: { scene: 'carts', e: 0, t: 2, basis: 'mass', _tab: 'space', revealed: true } },
-    { title: 'Eigenvectors diagonalise the collision', text: 'Rotate to the orthonormal basis n̂ ∝ (√m₁, √m₂) and n̂⊥. M becomes diag(1, −e). Along n̂ (total [[momentum:momentum]]) nothing changes; along n̂⊥ (relative motion) the component is reversed and multiplied by e. A latch (e = 0) projects u onto the momentum line.', set: { scene: 'carts', e: 0, t: 2, basis: 'eigen', _tab: 'space', revealed: true } },
-    { title: 'Elastic: a reflection', text: 'With e = 1, M is the reflection 2n̂n̂ᵀ − I. It keeps |u|, so the after point stays on the energy circle: −1 and +5 m/s, with momentum +3 and kinetic energy 13.5 J kept.', set: { scene: 'carts', e: 1, t: 2, basis: 'mass', _tab: 'space', revealed: true } }
+    { title: 'A collision is a linear map', text: 'For two carts, the velocities after are a matrix times the velocities before: $v′ = Mv$. With the carts latched ($e = 0$), the 2 kg cart at +3 m/s and the 1 kg cart at −3 m/s both leave at +1 m/s, and [[kinetic:kinetic energy]] falls from 13.5 J to 1.5 J.', set: { scene: 'carts', e: 0, t: 2, basis: 'velocity', _tab: 'space', revealed: true } },
+    { title: 'Change basis: energy becomes a circle', text: 'Use $u = (√m₁ v₁, √m₂ v₂)$. Kinetic energy is then $|u|²/2$, a circle, and total [[momentum:momentum]] is $u·(√m₁, √m₂)$, a line. In these coordinates $M$ is symmetric.', set: { scene: 'carts', e: 0, t: 2, basis: 'mass', _tab: 'space', revealed: true } },
+    { title: 'Eigenvectors diagonalise the collision', text: 'Rotate to the orthonormal basis $n̂ ∝ (√m₁, √m₂)$ and $n̂_⊥$. $M$ becomes $diag(1, −e)$. Along $n̂$ (total [[momentum:momentum]]) nothing changes; along $n̂_⊥$ (relative motion) the component is reversed and multiplied by $e$. A latch ($e = 0$) projects $u$ onto the momentum line.', set: { scene: 'carts', e: 0, t: 2, basis: 'eigen', _tab: 'space', revealed: true } },
+    { title: 'Elastic: a reflection', text: 'With $e = 1$, $M$ is the reflection $2n̂n̂ᵀ − I$. It keeps $|u|$, so the after point stays on the energy circle: −1 and +5 m/s, with momentum +3 and kinetic energy 13.5 J kept.', set: { scene: 'carts', e: 1, t: 2, basis: 'mass', _tab: 'space', revealed: true } }
   ],
   predict: {
     title: 'Predict the impulse',
@@ -550,12 +550,12 @@ const impulse = {
   },
   explain: {
     prompt: 'In the eigenbasis the collision matrix is diag(1, −e). What does each eigenvalue say physically?',
-    expert: 'The eigenvector n̂ ∝ (√m₁, √m₂) measures total momentum; eigenvalue 1 means the collision leaves it unchanged, because the contact forces are internal. The orthogonal eigenvector n̂⊥ measures relative motion; eigenvalue −e means the carts separate along it at e times the closing speed. With e = 1 kinetic energy (|u|²) is kept and M is a reflection; with e = 0 the relative component is removed, a projection onto the momentum line.',
+    expert: 'The eigenvector $n̂ ∝ (√m₁, √m₂)$ measures total momentum; eigenvalue 1 means the collision leaves it unchanged, because the contact forces are internal. The orthogonal eigenvector $n̂_⊥$ measures relative motion; eigenvalue $−e$ means the carts separate along it at e times the closing speed. With $e = 1$ kinetic energy ($|u|²$) is kept and M is a reflection; with $e = 0$ the relative component is removed, a projection onto the momentum line.',
     ideas: [
       { text: 'Eigenvalue 1: total momentum is unchanged.', words: ['momentum', 'conserv', 'unchanged', 'eigenvalue 1'] },
       { text: 'The contact forces are internal.', words: ['internal', 'equal and opposite', 'third law'] },
       { text: 'Eigenvalue −e: relative velocity reverses and scales by e.', words: ['relative', 'separat', 'restitution', 'revers'] },
-      { text: 'e = 1 is a reflection keeping energy; e = 0 is a projection.', words: ['reflect', 'project', 'energy', 'circle'] }
+      { text: '$e = 1$ is a reflection keeping energy; $e = 0$ is a projection.', words: ['reflect', 'project', 'energy', 'circle'] }
     ]
   },
   python: {

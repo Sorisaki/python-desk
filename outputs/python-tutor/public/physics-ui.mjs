@@ -14,6 +14,7 @@ import { physicsStages } from './physics-stages.mjs'
 import { bindStage, stageMarkup } from './physics-stage.mjs'
 import { bindOpener, openerMarkup } from './physics-stage-opener.mjs'
 import { historyMarkup } from './physics-history.mjs'
+import { equationLine } from './math-typeset.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
 const findChapter = id => physicsBook.chapters.find(chapter => chapter.id === id)
@@ -340,7 +341,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       const part = findChapter(chapter.id).parts.find(item => item.id === block.id)
       const exercise = chapter.practice && physicsTrack.bank.find(task => task.id === chapter.practice && task.objective === block.id)
       return (physicsStages[block.id] ? '<div data-stage-slot></div>' : '') + '<section class="physics-example" aria-label="Worked example">' +
-        (part.math ? '<div class="math-book-equations">' + part.math.map(line => '<p>' + escape(line) + '</p>').join('') + '</div>' : '') +
+        (part.math ? '<div class="math-book-equations">' + part.math.map(equationLine).join('') + '</div>' : '') +
         (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
         (physicsStages[block.id] ? (part.table ? '<details class="study-disclosure"><summary>The same numbers as a table</summary>' + reader.table(part.table) + '</details>' : '') : primaryFigure(part) ?? (part.graph ? '<details class="study-disclosure"><summary>Reveal the graph</summary>' +
           reader.graph(part.graph) + (part.table ? reader.table(part.table) : '') + '</details>' : '')) +

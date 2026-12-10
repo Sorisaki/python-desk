@@ -106,10 +106,10 @@ const cycle = {
     { key: 'phase', kind: 'range', label: 'Phase φ', min: -180, max: 180, step: 15, unit: '°' }],
   steps: [
     { title: 'Predict the next two readings', text: 'The cart starts at +4 cm, passes zero moving left at 1 s and is back to its starting state at 4 s. Predict its [[position:displacement]] at 2 s and at 3 s before the trace appears.', set: { t: 1, _tab: 'phasor' } },
-    { title: 'A cycle returns the whole state', text: 'At 1 s and at 3 s the cart is at zero, but moving opposite ways. In the plane of (x, v/ω) those are opposite points of a circle. One cycle brings back the same point: position and [[velocity:velocity]] together.', set: { t: 3, _tab: 'phase', revealed: true } },
-    { title: 'A rotation seen edge-on', text: 'Let z = A e^(i(ωt + φ)) turn steadily with angular frequency ω = 2π/T. Its shadow on the real axis, Re z = A cos(ωt + φ), is the cart. One turn is one period.', set: { t: 0.6, _tab: 'phasor', revealed: true } },
-    { title: 'Differentiating is a quarter turn', text: 'd/dt e^(iωt) = iω e^(iωt). Multiplying by i turns the arrow 90° ahead, so the [[velocity:velocity]] phasor leads the position by a quarter cycle and is ω times longer. That is why v peaks as x passes zero, and the [[acceleration:acceleration]], i²ω² = −ω² times x, always points back.', set: { t: 1.4, _tab: 'phasor', revealed: true } },
-    { title: 'Phase says where the clock starts', text: 'Change φ and the whole trace slides along the time axis. A start at −4 cm moving right is φ = 180°; a start at zero moving left is φ = 90°. A, ω and φ are three numbers that fix every reading.', set: { t: 0, phase: 90, _tab: 'trace', revealed: true } }
+    { title: 'A cycle returns the whole state', text: 'At 1 s and at 3 s the cart is at zero, but moving opposite ways. In the plane of $(x, v/ω)$ those are opposite points of a circle. One cycle brings back the same point: position and [[velocity:velocity]] together.', set: { t: 3, _tab: 'phase', revealed: true } },
+    { title: 'A rotation seen edge-on', text: 'Let $z = A e^(i(ωt + φ))$ turn steadily with angular frequency $ω = 2π/T$. Its shadow on the real axis, $Re z = A cos(ωt + φ)$, is the cart. One turn is one period.', set: { t: 0.6, _tab: 'phasor', revealed: true } },
+    { title: 'Differentiating is a quarter turn', text: '$d/dt e^(iωt) = iω e^(iωt)$. Multiplying by $i$ turns the arrow 90° ahead, so the [[velocity:velocity]] phasor leads the position by a quarter cycle and is $ω$ times longer. That is why $v$ peaks as $x$ passes zero, and the [[acceleration:acceleration]], $i²ω² = −ω²$ times $x$, always points back.', set: { t: 1.4, _tab: 'phasor', revealed: true } },
+    { title: 'Phase says where the clock starts', text: 'Change $φ$ and the whole trace slides along the time axis. A start at −4 cm moving right is $φ$ = 180°; a start at zero moving left is $φ$ = 90°. $A$, $ω$ and $φ$ are three numbers that fix every reading.', set: { t: 0, phase: 90, _tab: 'trace', revealed: true } }
   ],
   predict: {
     title: 'Predict the readings',
@@ -125,10 +125,10 @@ const cycle = {
   },
   explain: {
     prompt: 'Why does the velocity of a simple harmonic oscillator peak when the displacement is zero?',
-    expert: 'Write x = Re(A e^{i(ωt+φ)}). Differentiating multiplies the phasor by iω, a quarter turn ahead and ω times longer, so v = −Aω sin(ωt+φ). When the position phasor points straight up or down its shadow x is zero, and then the velocity phasor lies along the real axis, so its shadow v is as large as it can be.',
+    expert: 'Write $x = Re(A e^(i(ωt + φ)))$. Differentiating multiplies the phasor by $iω$, a quarter turn ahead and $ω$ times longer, so $v = −Aω sin(ωt + φ)$. When the position phasor points straight up or down its shadow $x$ is zero, and then the velocity phasor lies along the real axis, so its shadow $v$ is as large as it can be.',
     ideas: [
       { text: 'Position is the shadow of a rotating arrow (phasor).', words: ['phasor', 'rotat', 'shadow', 'projection', 'circle', 'e^'] },
-      { text: 'Differentiating multiplies by iω: a quarter turn ahead.', words: ['iω', 'quarter', '90', 'derivative', 'differentiat', 'leads'] },
+      { text: 'Differentiating multiplies by $iω$: a quarter turn ahead.', words: ['iω', 'quarter', '90', 'derivative', 'differentiat', 'leads'] },
       { text: 'So v is largest where x is zero, and zero at the turning points.', words: ['largest', 'maximum', 'max', 'turning'] }
     ]
   },
@@ -221,16 +221,16 @@ const spring = {
     { key: 'x0', kind: 'select', label: 'Release from', options: [['0.04', '4 cm'], ['0.08', '8 cm']] },
     { key: 'b', kind: 'range', label: 'Damping b', min: 0, max: 30, step: 0.5, unit: ' kg/s' }],
   steps: [
-    { title: 'The pull grows with the stretch', text: 'Hooke’s law F = −kx: twice the stretch, twice the [[force:pull]] back toward equilibrium. Released at +4 cm, the cart starts at rest with its largest [[acceleration:acceleration]], −(k/m)x = −4 m/s².', set: { t: 0, b: 0, _tab: 'scene' } },
-    { title: 'Two coordinates, one linear map', text: 'Track the state X = (x, v). Then Ẋ = AX with A = [[0, 1], [−k/m, 0]]: the arrows show AX at each point. Scale v by ω₀ and every arrow is a quarter turn of X, so the state goes round a circle: a level set of ½kx² + ½mv².', set: { t: 0.2, b: 0, _tab: 'phase' } },
-    { title: 'Eigenvalues ±iω₀ fix the period', text: 'det(A − λI) = λ² + k/m = 0 gives λ = ±i√(k/m). The motion is e^(At)X₀, a rotation at ω₀ = 10 rad/s. Because the system is linear, doubling X₀ doubles X(t) at every time. Predict the periods before they are shown.', set: { t: 0.63, b: 0, _tab: 'phase' } },
-    { title: 'Damping moves the eigenvalues left', text: 'Add b ẋ and A gains −b/m in its corner: λ = −γ ± iω_d with γ = b/2m. The real part shrinks every turn by e^(−γT), so the circle becomes a spiral and the trace sits inside an exponential envelope.', set: { t: 1.2, b: 2, _tab: 'eigen', revealed: true } },
-    { title: 'Critical: the eigenvalues meet', text: 'At b = 2√(km) = 10 kg/s the two eigenvalues collide on the real axis at −ω₀. The cart returns as fast as it can without overshooting: the design target for a door closer or a car’s suspension.', set: { t: 1, b: 10, _tab: 'eigen', revealed: true } },
-    { title: 'Overdamped: two straight-line solutions', text: 'Past critical, both eigenvalues are real and A has two real eigenvectors (1, λ±). Start on either line and the state slides straight to the origin along it. Every other start is a mix, and the slow eigenvector wins in the end.', set: { t: 0.6, b: 25, _tab: 'phase', revealed: true } }
+    { title: 'The pull grows with the stretch', text: 'Hooke’s law $F = −kx$: twice the stretch, twice the [[force:pull]] back toward equilibrium. Released at +4 cm, the cart starts at rest with its largest [[acceleration:acceleration]], $−k/m x$ = −4 m/s².', set: { t: 0, b: 0, _tab: 'scene' } },
+    { title: 'Two coordinates, one linear map', text: 'Track the state $X = (x, v)$. Then $Ẋ = AX$ with $A = [[0, 1], [−k/m, 0]]$: the arrows show $AX$ at each point. Scale $v$ by $ω₀$ and every arrow is a quarter turn of $X$, so the state goes round a circle: a level set of $½kx² + ½mv²$.', set: { t: 0.2, b: 0, _tab: 'phase' } },
+    { title: 'Eigenvalues ±iω₀ fix the period', text: '$det(A − λI) = λ² + k/m = 0$ gives $λ = ±i√(k/m)$. The motion is $e^(At) X₀$, a rotation at $ω₀$ = 10 rad/s. Because the system is linear, doubling $X₀$ doubles $X(t)$ at every time. Predict the periods before they are shown.', set: { t: 0.63, b: 0, _tab: 'phase' } },
+    { title: 'Damping moves the eigenvalues left', text: 'Add $bẋ$ and $A$ gains $−b/m$ in its corner: $λ = −γ ± iω_d$ with $γ = b/(2m)$. The real part shrinks every turn by $e^(−γT)$, so the circle becomes a spiral and the trace sits inside an exponential envelope.', set: { t: 1.2, b: 2, _tab: 'eigen', revealed: true } },
+    { title: 'Critical: the eigenvalues meet', text: 'At $b = 2√(km)$ = 10 kg/s the two eigenvalues collide on the real axis at $−ω₀$. The cart returns as fast as it can without overshooting: the design target for a door closer or a car’s suspension.', set: { t: 1, b: 10, _tab: 'eigen', revealed: true } },
+    { title: 'Overdamped: two straight-line solutions', text: 'Past critical, both eigenvalues are real and $A$ has two real eigenvectors $(1, λ_±)$. Start on either line and the state slides straight to the origin along it. Every other start is a mix, and the slow eigenvector wins in the end.', set: { t: 0.6, b: 25, _tab: 'phase', revealed: true } }
   ],
   predict: {
     title: 'Predict the periods',
-    prompt: 'Undamped spring, k = 50 N/m. Period (s) for:',
+    prompt: 'Undamped spring, $k$ = 50 N/m. Period (s) for:',
     when: state => state._step === 2,
     // The Python model accepts k from 5 N/m, so the range covers the slowest answer for the active k.
     levels: state => {
@@ -248,11 +248,11 @@ const spring = {
   },
   explain: {
     prompt: 'Why does the period of an ideal spring not depend on how far you pull it?',
-    expert: 'The equation m ẍ = −kx is linear: if x(t) is a motion, so is 2x(t). Released from twice as far, the cart follows twice the curve on the same clock. In matrix form the motion is e^{At}X₀, and A’s eigenvalues ±i√(k/m) set the period 2π√(m/k) without any reference to X₀. It holds only while the spring obeys Hooke’s law.',
+    expert: 'The equation $mẍ = −kx$ is linear: if $x(t)$ is a motion, so is $2x(t)$. Released from twice as far, the cart follows twice the curve on the same clock. In matrix form the motion is $e^(At) X₀$, and $A$’s eigenvalues $±i√(k/m)$ set the period $2π√(m/k)$ without any reference to $X₀$. It holds only while the spring obeys Hooke’s law.',
     ideas: [
       { text: 'The equation is linear, so scaling a solution gives a solution.', words: ['linear', 'scal', 'twice', 'double', 'proportional'] },
       { text: 'Force (and acceleration) doubles with the displacement.', words: ['force doubles', 'acceleration doubles', 'proportional', 'hooke', '−kx', '-kx'] },
-      { text: 'The period comes from √(k/m), the eigenvalues, not from the amplitude.', words: ['√(k/m)', 'k/m', 'eigen', 'omega', 'ω'] },
+      { text: 'The period comes from $√(k/m)$, the eigenvalues, not from the amplitude.', words: ['√(k/m)', 'k/m', 'eigen', 'omega', 'ω'] },
       { text: 'It fails if the spring stops obeying Hooke’s law.', words: ['hooke', 'too far', 'nonlinear', 'limit', 'elastic'] }
     ]
   },
@@ -360,9 +360,9 @@ const string = {
     { key: 'mode', kind: 'range', label: 'Mode k', min: 1, max: 8, step: 1, unit: '', when: state => state.start === 'mode' }],
   steps: [
     { title: 'Two beads, one coupling', text: 'Two equal beads on a taut string, ends fixed. Pull the first and let go. Watch the trace: its swing dies away while the second bead’s grows, then the [[energy:energy]] flows back. Neither bead has a steady period of its own.', set: { N: 2, start: 'one', t: 9, _tab: 'trace' } },
-    { title: 'Motions that keep their shape', text: 'Newton’s law for both beads is ÿ = −ω₀²Ky with K = [[2, −1], [−1, 2]]. An eigenvector of K, Kφ = λφ, gives every bead an acceleration proportional to its own displacement, so the shape never changes. Here: together (1, 1) with λ = 1, and opposed (1, −1) with λ = 3.', set: { N: 2, start: 'mode', mode: 1, t: 3, _tab: 'scene' } },
-    { title: 'Change basis and the beads decouple', text: 'K is symmetric, so its eigenvectors are orthogonal. Normalised, they form a new basis, and the modal coordinate is a projection, c_k = φ_k · y(0). Pulling one bead is half of each mode. In the mode basis each coordinate is its own oscillator, at ω₀ and √3 ω₀, and their beat gives the sloshing.', set: { N: 2, start: 'one', t: 6, _tab: 'modes' } },
-    { title: 'More beads: sampled sines', text: 'With 8 beads the eigenvectors of K are sines sampled at the beads, φ_k(j) ∝ sin(jkπ/9), still mutually orthogonal. Their frequencies, ω_k = 2ω₀ sin(kπ/18), lie under the straight line ω = v·kπ/L: long waves all travel at v, short ones lag behind.', set: { N: 8, start: 'mode', mode: 3, t: 1, _tab: 'modes' } },
+    { title: 'Motions that keep their shape', text: 'Newton’s law for both beads is $ÿ = −ω₀² K y$ with $K = [[2, −1], [−1, 2]]$. An eigenvector of $K$, $Kφ = λφ$, gives every bead an acceleration proportional to its own displacement, so the shape never changes. Here: together $(1, 1)$ with $λ = 1$, and opposed $(1, −1)$ with $λ = 3$.', set: { N: 2, start: 'mode', mode: 1, t: 3, _tab: 'scene' } },
+    { title: 'Change basis and the beads decouple', text: '$K$ is symmetric, so its eigenvectors are orthogonal. Normalised, they form a new basis, and the modal coordinate is a projection, $c_k = φ_k · y(0)$. Pulling one bead is half of each mode. In the mode basis each coordinate is its own oscillator, at $ω₀$ and $√3 ω₀$, and their beat gives the sloshing.', set: { N: 2, start: 'one', t: 6, _tab: 'modes' } },
+    { title: 'More beads: sampled sines', text: 'With 8 beads the eigenvectors of $K$ are sines sampled at the beads, $φ_k(j) ∝ sin(jkπ/9)$, still mutually orthogonal. Their frequencies, $ω_k = 2ω₀ sin(kπ/18)$, lie under the straight line $ω = v kπ/L$: long waves all travel at $v$, short ones lag behind.', set: { N: 8, start: 'mode', mode: 3, t: 1, _tab: 'modes' } },
     { title: 'A pulse is a sum of modes', text: 'Forty beads, a pulse launched to the right from 3 m at 4 m/s. Project it onto all 40 modes, let each oscillate on its own, add them back, and the sum travels. Predict when the crest reaches the marked bead at 9 m.', set: { N: 40, start: 'pulse', t: 0.5, _tab: 'scene' } },
     { title: 'The wave moves, the beads do not', text: 'The marked bead only goes up and down as the crest passes; the pattern carries energy along the string, not the beads. At the fixed end the pulse returns upside down, and short wavelengths trail behind because the discrete string disperses.', set: { N: 40, start: 'pulse', t: 3.6, _tab: 'trace', revealed: true } }
   ],
@@ -380,7 +380,7 @@ const string = {
   },
   explain: {
     prompt: 'Why does pulling one of two coupled beads produce a motion that sloshes back and forth, while starting in a mode does not?',
-    expert: 'The equations ÿ = −ω₀²Ky couple the beads, but K is symmetric, so it has an orthonormal basis of eigenvectors. In that basis the equations separate: each modal coordinate oscillates at its own frequency. A single mode keeps its shape forever. Pulling one bead projects onto both modes equally; they drift in and out of phase at the difference of their frequencies, and the energy beats between the beads.',
+    expert: 'The equations $ÿ = −ω₀² K y$ couple the beads, but $K$ is symmetric, so it has an orthonormal basis of eigenvectors. In that basis the equations separate: each modal coordinate oscillates at its own frequency. A single mode keeps its shape forever. Pulling one bead projects onto both modes equally; they drift in and out of phase at the difference of their frequencies, and the energy beats between the beads.',
     ideas: [
       { text: 'The modes are eigenvectors of K (shapes that keep their form).', words: ['eigen', 'mode', 'keep', 'shape'] },
       { text: 'They are orthogonal, so the start projects onto them.', words: ['orthogonal', 'project', 'basis', 'component', 'dot'] },

@@ -313,3 +313,14 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 /* Oscillations chapter: the spring coil and the phase-angle arc. */
 .stage-panel .st-spring { stroke: var(--ink); stroke-width: 2; fill: none; stroke-linejoin: round; opacity: .8; }
 .stage-panel .st-arc { stroke: var(--control); stroke-width: 1.4; fill: none; }
+
+/* Equations typed in prose (math-typeset.mjs): full-size fractions inline, so they read like print. */
+.prose-math { math-style: normal; font-size: 1.08em; font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, serif; }
+.prose-math mfrac { padding-inline: .08em; }
+.prose-math msup > :nth-child(2) mfrac, .prose-math msub > :nth-child(2) mfrac { math-style: compact; }
+.prose-equation { margin: .45rem 0; line-height: 1.9; max-width: 100%; overflow-wrap: anywhere; }
+.prose-equation .prose-math { font-size: 1.15em; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+.prose-equation-label { font-weight: 600; margin-inline-end: .25em; }
+.math-book-equations:has(.prose-equation) { font-family: inherit; }
+.prose-math mtable { math-style: normal; }
+.stage-step p:has(.prose-math), .stage-predict p:has(.prose-math), .stage-expert p:has(.prose-math) { line-height: 1.75; }

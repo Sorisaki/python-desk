@@ -16,6 +16,7 @@
 //     normalize?: state => state }
 // ctx is { w } (the drawing width in SVG units, narrower on phones so labels stay legible).
 import { createTone, labKinds } from './physics-stage-labs.mjs'
+import { proseWithMath } from './math-typeset.mjs'
 
 export const quantities = ['time', 'position', 'velocity', 'acceleration', 'force', 'momentum', 'kinetic', 'potential',
   'thermal', 'energy', 'charge', 'current', 'voltage', 'efield', 'bfield', 'displacement']
@@ -106,7 +107,9 @@ export const mml = {
 }
 
 // Marks [[velocity:slope]] in step text as a quantity-coloured term.
-export const richText = value => esc(value).replace(/\[\[([a-z]+):([^\]]+)\]\]/g, (_, q, words) => `<span class="q-term q-${quantity(q)}">${words}</span>`)
+// $…$ spans are equations, typeset as MathML (math-typeset.mjs).
+const terms = value => esc(value).replace(/\[\[([a-z]+):([^\]]+)\]\]/g, (_, q, words) => `<span class="q-term q-${quantity(q)}">${words}</span>`)
+export const richText = value => proseWithMath(value, terms)
 
 // ---- Markup ------------------------------------------------------------------------------------------------
 function controlMarkup(def, state) {

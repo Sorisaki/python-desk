@@ -226,8 +226,8 @@ const pull = {
     { title: 'Sort every arrow into two columns', text: 'Weight, normal and friction each lie along one axis. Only the diagonal rope appears in both columns: (12, 5) N.', set: { angle: crateLesson.angle, tilt: 0, T: 13, show: 'diagram' } },
     { title: 'The vertical column', text: 'The crate stays on the floor, so its vertical acceleration is zero even as it speeds up. Predict the [[force:normal force]] for three rope angles before it is shown.', set: { angle: crateLesson.angle, tilt: 0, T: 13 } },
     { title: 'Flatten the rope', text: 'Pulled level, the full 13 N goes forward, but the floor now holds all 40 N and friction grows to about 4.6 N. The [[acceleration:acceleration]] is about 2.1 m/s².', set: { angle: 0, tilt: 0, T: 13, revealed: true } },
-    { title: 'There is a best angle', text: 'Steeper pulls lose forward pull but save friction. On the floor a(θ) = [T(cos θ + μ sin θ) − μmg]/m, so da/dθ = (T/m)(μ cos θ − sin θ), which is zero where tan θ = μ, near 6.5°. Scrub θ and watch the tangent to the [[acceleration:acceleration]] curve turn level.', set: { angle: 6.5, tilt: 0, T: 13, revealed: true } },
-    { title: 'Tilt the axes, keep the physics', text: 'Turn the axes to lie along the rope. Now the rope sits in one column while weight, normal and friction each split. The net force is still 8 N forward, now shared as 7.4 N along x′ and −3.1 N along y′. Any axes work; level ones simply make a_y = 0. The new components are Rᵀ(φ)F for the rotation R(φ): an orthonormal change of basis, so RᵀR = I and every length, the net force’s included, survives.', set: { angle: crateLesson.angle, tilt: crateLesson.angle, T: 13, revealed: true } }
+    { title: 'There is a best angle', text: 'Steeper pulls lose forward pull but save friction. On the floor $a(θ) = [T(cos θ + μ sin θ) − μmg]/m$, so $da/dθ = T/m (μ cos θ − sin θ)$, which is zero where $tan θ = μ$, near 6.5°. Scrub θ and watch the tangent to the [[acceleration:acceleration]] curve turn level.', set: { angle: 6.5, tilt: 0, T: 13, revealed: true } },
+    { title: 'Tilt the axes, keep the physics', text: 'Turn the axes to lie along the rope. Now the rope sits in one column while weight, normal and friction each split. The net force is still 8 N forward, now shared as 7.4 N along $x′$ and −3.1 N along $y′$. Any axes work; level ones simply make $a_y = 0$. The new components are $Rᵀ(φ) F$ for the rotation $R(φ)$: an orthonormal change of basis, so $RᵀR = I$ and every length, the net force’s included, survives.', set: { angle: crateLesson.angle, tilt: crateLesson.angle, T: 13, revealed: true } }
   ],
   predict: {
     title: 'Predict the normal force',
@@ -248,7 +248,7 @@ const pull = {
     ideas: [
       { text: 'Vertical acceleration is zero, so vertical forces balance.', words: ['zero', 'balance', 'cancel', 'no vertical'] },
       { text: 'The rope has an upward component.', words: ['upward component', 'vertical component', 'pulls up', 'lift', 'sin'] },
-      { text: 'So the floor needs to push less: N = mg − T sin θ.', words: ['less', 'smaller', 'reduce', '35'] }
+      { text: 'So the floor needs to push less: $N = mg − T sin θ$.', words: ['less', 'smaller', 'reduce', '35'] }
     ]
   },
   python: {
@@ -366,8 +366,8 @@ const contact = {
   steps: [
     { title: 'A small push, a small friction', text: 'Push with 7 N and the box stays put. Static [[force:friction]] supplies exactly 7 N, no more. The magnified contact shows the surface bumps just beginning to strain.', set: { P: 7 } },
     { title: 'Friction matches the push', text: 'At 20 N the box still rests. Predict the friction for a 20 N and a 30 N push before the stage reveals it.', set: { P: 20 } },
-    { title: 'The limit', text: 'Static friction can grow only to μ_s N = 0.5 × 50 = 25 N. That is a ceiling, not the value it always has.', set: { P: 25, revealed: true } },
-    { title: 'Past the limit, it slides', text: 'At 30 N the contact gives way. Kinetic [[force:friction]] is μ_k N = 15 N, so the net force is 15 N and the [[acceleration:acceleration]] 3 m/s².', set: { P: 30, revealed: true } },
+    { title: 'The limit', text: 'Static friction can grow only to $μ_s N = 0.5 × 50$ = 25 N. That is a ceiling, not the value it always has.', set: { P: 25, revealed: true } },
+    { title: 'Past the limit, it slides', text: 'At 30 N the contact gives way. Kinetic [[force:friction]] is $μ_k N$ = 15 N, so the net force is 15 N and the [[acceleration:acceleration]] 3 m/s².', set: { P: 30, revealed: true } },
     { title: 'Why heavy boxes lurch', text: 'Just before slipping friction is 25 N; just after it is 15 N. The sudden 10 N drop is the lurch you feel. Try the lab: it takes 25 N to start the box but only 15 N to keep it going.', set: { P: 25.5, revealed: true } }
   ],
   predict: {
@@ -389,11 +389,11 @@ const contact = {
   },
   explain: {
     prompt: 'Why is the friction 20 N, not 25 N, when a 20 N push leaves the box at rest?',
-    expert: 'The box stays at rest, so the net horizontal force is zero and static friction must exactly cancel the 20 N push. Static friction adjusts to whatever is needed, up to its limit μ_s N = 25 N; the limit is a ceiling, not its value.',
+    expert: 'The box stays at rest, so the net horizontal force is zero and static friction must exactly cancel the 20 N push. Static friction adjusts to whatever is needed, up to its limit $μ_s N$ = 25 N; the limit is a ceiling, not its value.',
     ideas: [
       { text: 'At rest, the net force is zero, so friction cancels the push.', words: ['rest', 'zero', 'cancel', 'balance', 'equal'] },
       { text: 'Static friction only supplies as much as needed.', words: ['need', 'adjust', 'match', 'only as much'] },
-      { text: '25 N (μ_s N) is the maximum, not the value.', words: ['max', 'limit', 'up to', 'ceiling', 'most'] }
+      { text: '25 N ($μ_s N$) is the maximum, not the value.', words: ['max', 'limit', 'up to', 'ceiling', 'most'] }
     ]
   },
   labs: [{ kind: 'slip', title: 'Keep it sliding', brief: 'Push the box with the slider. Break it free, then find the push that keeps it sliding at a steady speed. Watch the friction line.' }],
@@ -470,9 +470,9 @@ const circular = {
   steps: [
     { title: 'Velocity is tangent', text: 'At every instant the [[velocity:velocity]] points along the road, at a steady 10 m/s. Its size never changes; its direction always does.', set: { v: 10, t: 2, dt: 3, _tab: 'scene' } },
     { title: 'Compare two velocities', text: 'Put the velocities at t and t + Δt tail to tail. The [[acceleration:change Δv]] between them points roughly toward the centre.', set: { v: 10, t: 2, dt: 3, _tab: 'dv' } },
-    { title: 'Shrink the interval', text: 'Make Δt small and Δv points straight at the centre. Its rate, Δv/Δt, settles on v²/r = 2 m/s²: the [[acceleration:inward acceleration]].', set: { v: 10, t: 2, dt: 0.25, _tab: 'dv' } },
+    { title: 'Shrink the interval', text: 'Make $Δt$ small and $Δv$ points straight at the centre. Its rate, $Δv/Δt$, settles on $v²/r$ = 2 m/s²: the [[acceleration:inward acceleration]].', set: { v: 10, t: 2, dt: 0.25, _tab: 'dv' } },
     { title: 'Friction points in; nothing points out', text: 'Predict how hard the road must push sideways at 10 and at 20 m/s before it is shown. The only horizontal [[force:force]] on the car is the road’s friction on the tyres.', set: { v: 10, t: 4, dt: 1, _tab: 'need' } },
-    { title: 'Twice the speed, four times the grip', text: 'At 20 m/s the car needs 8000 N, but these tyres grip up to about 7000 N (μ_s ≈ 0.7). It follows the tightest circle the grip allows, 57 m, and runs off the road.', set: { v: 20, t: 1.2, dt: 1, revealed: true, _tab: 'scene' } }
+    { title: 'Twice the speed, four times the grip', text: 'At 20 m/s the car needs 8000 N, but these tyres grip up to about 7000 N ($μ_s ≈ 0.7$). It follows the tightest circle the grip allows, 57 m, and runs off the road.', set: { v: 20, t: 1.2, dt: 1, revealed: true, _tab: 'scene' } }
   ],
   predict: {
     title: 'Predict the grip',
@@ -488,10 +488,10 @@ const circular = {
   },
   explain: {
     prompt: 'The car’s speed never changes. Why does it still need a force, and which way does it point?',
-    expert: 'Velocity includes direction, and the car’s direction changes all the time, so it accelerates toward the centre at v²/r. By Newton’s second law something must supply an inward net force; on a level road that is static friction from the road on the tyres. No outward force acts: the outward “throw” you feel is your body continuing straight.',
+    expert: 'Velocity includes direction, and the car’s direction changes all the time, so it accelerates toward the centre at $v²/r$. By Newton’s second law something must supply an inward net force; on a level road that is static friction from the road on the tyres. No outward force acts: the outward “throw” you feel is your body continuing straight.',
     ideas: [
       { text: 'Velocity changes direction, so the car accelerates.', words: ['direction', 'changing velocity', 'velocity changes'] },
-      { text: 'The acceleration points toward the centre, size v²/r.', words: ['centre', 'center', 'inward', 'v²/r', 'v\\^2'] },
+      { text: 'The acceleration points toward the centre, size $v²/r$.', words: ['centre', 'center', 'inward', 'v²/r', 'v\\^2'] },
       { text: 'Friction from the road supplies the inward force.', words: ['friction', 'tyre', 'tire', 'grip', 'road'] },
       { text: 'There is no outward force.', words: ['no outward', 'not outward', 'centrifugal', 'straight line', 'inertia'] }
     ]

@@ -56,3 +56,8 @@
 - History strips: Young 1801 (Bakerian lecture), Noble, Pigot, Wallis and Sauveur (paper riders and nodes), Doppler 1842 and Buys Ballot 1845.
 - Tests: `tests/physics-stage-interference.test.mjs` (5) and a browser case in `browser-tests/physics-stage.spec.mjs`. Screenshots are in `/mnt/project-files/physics-visuals/interference/`.
 - Not verified: how the Listen sound comes out on real speakers (headless Chromium only checks the announced label), and screen-reader output.
+
+## 2026-12-10: legible prose equations
+
+- `public/math-typeset.mjs` turns plain Unicode maths into MathML: real fractions (the atom runs touching a slash; a slash inside brackets stays inline), sub/superscripts, √, `[[a, b], [c, d]]` matrices, upright function names and words, sign minus. Stage text marks maths with `$…$` (`richText` → `proseWithMath`); lesson `part.math` lines go through `equationLine`, which sets a prose label ("Series:") and prose tail ("for a constant force") as text so long lines wrap.
+- Tests: `node --test tests/math-typeset.test.mjs` (checks every `$` pair in stage text and every lesson equation line). Not verified: Windows fonts (Cambria Math should give stretchy radicals the Linux sandbox lacks), screen reader reading of the MathML.
