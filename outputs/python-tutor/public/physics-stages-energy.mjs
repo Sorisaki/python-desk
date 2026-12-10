@@ -204,7 +204,11 @@ const work = {
     title: 'Predict the work on the detour',
     prompt: 'The detour goes 1.5 m north, 3 m east and 1.5 m south under the pull and friction shown. Predict the work done by each force from A to B.',
     when: state => state._step === 4,
-    levels: () => [{ label: 'by the 5 N pull (J)', min: -20, max: 20, step: 1 }, { label: 'by friction (J)', min: -20, max: 20, step: 1 }],
+    // Ranges cover the active pull and friction (the Python model accepts P up to 20 N and f up to 5 N).
+    levels: state => {
+      const reach = Math.max(20, Math.ceil(Math.max(Number(state.P) * 3, Number(state.f) * 6) / 5) * 5 + 5)
+      return [{ label: 'by the pull (J)', min: -reach, max: reach, step: 1 }, { label: 'by friction (J)', min: -reach, max: reach, step: 1 }]
+    },
     // The expected answers follow the active pull and friction, which the Python model may have changed.
     verdict(state, [pull, friction]) {
       const P = Number(state.P), f = Number(state.f), wantPull = P * 3, wantFriction = -f * 6
@@ -315,11 +319,13 @@ const work = {
 }
 
 // ---- Stage 2: energy landscape and phase space ---------------------------------------------------------------
-const energyRun = state => simulate({ track: state.track, v0: state.track === 'waves' ? Number(state.v0) : 0, b: state.drag ? curveDrag : 0, g: state.g, integrator: state.integrator, T: state.track === 'waves' ? 12 : 4, dt: state.integrator === 'euler' ? 0.02 : 0.004 })
+// A race runs until both slides have reached the bottom, whatever g the Python model chose.
+const raceEnd = state => Math.max(...['chute', 'curve'].map(name => bottomSpeed(name, state.drag ? curveDrag : 0, state.g)?.t ?? 3)) + 0.5
+const energyRun = state => simulate({ track: state.track, v0: state.track === 'waves' ? Number(state.v0) : 0, b: state.drag ? curveDrag : 0, g: state.g, integrator: state.integrator, T: state.track === 'waves' ? 12 : raceEnd(state), dt: state.integrator === 'euler' ? 0.02 : 0.004 })
 const energy = {
   id: 'physics-energy', title: 'Energy landscape and phase space', legend: ['velocity', 'force', 'kinetic', 'potential', 'thermal'],
   initial: { track: 'chute', t: 0, v0: 6, drag: false, integrator: 'symplectic', g: g0, _tab: 'scene' },
-  clock: state => ({ key: 't', min: 0, max: state.track === 'waves' ? 12 : Number((bottomSpeed(state.track, state.drag ? curveDrag : 0, state.g)?.t ?? 3).toFixed(2)) + 0.4, step: 0.01, unit: 's', label: 't (time)', speed: 1 }),
+  clock: state => ({ key: 't', min: 0, max: state.track === 'waves' ? 12 : Number(raceEnd(state).toFixed(2)), step: 0.01, unit: 's', label: 't (time)', speed: 1 }),
   normalize: state => ({ ...state, v0: Number(state.v0), g: Number(state.g) }),
   controls: [
     { key: 'track', kind: 'select', label: 'Track', options: [['chute', 'steep chute (drop 5 m)'], ['curve', 'long curve (drop 5 m)'], ['waves', 'hills and valleys']] },
@@ -339,7 +345,10 @@ const energy = {
     title: 'Predict the speeds at the bottom',
     prompt: 'Each bead starts from rest and drops 5 m (g as set, 10 m/s² in the lesson). How fast is each going at the bottom?',
     when: state => state._step === 0,
-    levels: () => [{ label: 'steep chute (m/s)', min: 0, max: 15, step: 0.5 }, { label: 'long curve (m/s)', min: 0, max: 15, step: 0.5 }],
+    levels: state => {
+      const top = Math.max(15, Math.ceil(Math.sqrt(2 * Number(state.g) * 5) / 5) * 5 + 5)
+      return [{ label: 'steep chute (m/s)', min: 0, max: top, step: 0.5 }, { label: 'long curve (m/s)', min: 0, max: top, step: 0.5 }]
+    },
     // g follows the active model (the Python editor may change it); the answer is √(2gh) for both slides.
     verdict(state, [steep, gentle]) {
       const g = Number(state.g), v = Math.sqrt(2 * g * 5), close = x => Math.abs(x - v) <= 0.5
@@ -381,7 +390,7 @@ const energy = {
     const drawTrack = (name, cls) => poly(ticks(0, tracks[name].X, tracks[name].X / 200).map(v => [X0 + v * (w - X0 - 20) / tracks[name].X, SY(tracks[name].y(v))]), cls)
     if (racing) {
       const other = state.track === 'chute' ? 'curve' : 'chute'
-      const otherRun = simulate({ track: other, b: state.drag ? curveDrag : 0, g, T: 4 }), otherNow = sampleAt(otherRun, state.t)
+      const otherRun = simulate({ track: other, b: state.drag ? curveDrag : 0, g, T: raceEnd(state) }), otherNow = sampleAt(otherRun, state.t)
       const ox = xAt(other, otherNow.s)
       scene += `<g class="st-faint">${drawTrack(other, 'st-line q-neutral')}${dot(X0 + ox * (w - X0 - 20) / tracks[other].X, SY(tracks[other].y(ox)) - 7, 'st-fill q-neutral', 6)}</g>` +
         text(w - 20, 40, tracks[other].label + (hide ? '' : ': ' + fmt(Math.abs(otherNow.v), 1) + ' m/s'), { anchor: 'end', cls: 'st-tick st-halo' })

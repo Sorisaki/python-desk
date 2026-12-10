@@ -106,3 +106,16 @@ test('prediction verdicts follow the active model, and friction swaps √(2gh) f
   assert.doesNotMatch(view.equation, /bottom/)
   assert.match(view.equation, /class="q-thermal">Q</)
 })
+
+test('prediction ranges cover every accepted model value, and a slow-gravity race runs to the bottom', () => {
+  const energy = physicsStages['physics-energy'], work = physicsStages['physics-work']
+  const speedTop = energy.predict.levels({ ...initialState(energy), g: 30 })[0].max
+  assert.ok(speedTop >= Math.sqrt(2 * 30 * 5), 'speed slider reaches √(2·30·5)')
+  const [pull, friction] = work.predict.levels({ ...initialState(work), P: 20, f: 5 })
+  assert.ok(pull.max >= 60 && friction.min <= -30, 'work sliders reach 60 J and −30 J')
+  const slow = { ...initialState(energy), track: 'curve', g: 1 }
+  const end = energy.clock(slow).max
+  assert.ok(end > bottomSpeed('curve', 0, 1).t, 'the clock outlasts the slow descent')
+  const view = energy.view({ ...slow, t: end, revealed: true }, { w: 560 })
+  assert.match(view.summary, /height 0 m/)
+})
