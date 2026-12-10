@@ -160,7 +160,7 @@ export const wavesCode = [
      ['distance', [8, 4, 5], 40, 'Faster P waves', 'd/4 − d/8 = 5 gives 40 km.'],
      ['distance', [4, 4, 3], null, 'Equal speeds', 'With equal speeds the waves arrive together for every distance, so a delay is impossible to use.']],
     ['Write each travel time as distance over speed, then subtract.', 'Solve d/vs − d/vp = delay for d.'],
-    'Two waves with different speeds act as a ruler. If their speeds matched, the ruler would have no markings.'), optional: true, rung: 'two' },
+    'Two waves with different speeds act as a ruler. If their speeds matched, the ruler would have no markings.'), optional: true, level: 'foundation', rung: 'two' },
   { ...codingTask('physics-code-superpose', 'physics-wave-interference', 'physics-wave-superpose', 'independent', 'Add two sampled pulses',
     'Finish superpose(a, b, shift). a and b list displacements (mm) at equally spaced points; b starts shift points to the right of a’s first point. Return the combined displacements from a’s first point to the last point either pulse reaches. Add signed values point by point.',
     'def superpose(a, b, shift):\n    result = a[:]\n    for i, value in enumerate(b):\n        j = i + shift\n        if j < len(result):\n            result[j] = max(result[j], value)\n    return result',
@@ -169,7 +169,7 @@ export const wavesCode = [
      ['superpose', [[1, 2, 1], [1, 1], 1], [1, 3, 2], 'Partial overlap', 'Only the overlapping points add; the bigger value does not simply win.'],
      ['superpose', [[0, 3], [2], 3], [0, 3, 0, 2], 'No overlap yet', 'The combined list must reach the far edge of the second pulse.']],
     ['Make the result list long enough for both pulses first.', 'Add, with signs, rather than keeping the larger value.'],
-    'Superposition is addition point by point. A flat result does not mean the pulses are gone.'), optional: true, rung: 'standard' }
+    'Superposition is addition point by point. A flat result does not mean the pulses are gone.'), optional: true, level: 'foundation', rung: 'standard' }
 ]
 
 export const wavesProblems = [...waveMotionSet, ...interferenceSet]

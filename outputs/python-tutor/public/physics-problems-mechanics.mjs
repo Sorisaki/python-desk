@@ -15,11 +15,13 @@ import { codingTask } from './math-linear.mjs'
 // catalogued belief that produces it, so feedback can name the idea and the tutor can count it.
 // tests/physics-mechanics-problems.test.mjs recomputes every answer from its prompt.
 
-export const rungs = { warmup: 'Warm-up', standard: 'Standard', two: 'Two principles', context: 'Real context', challenge: 'Challenge' }
+export const rungs = { warmup: 'Warm-up', standard: 'Standard', two: 'Two principles', context: 'Real context', challenge: 'Challenge',
+  // Calculus-first tasks (physics-mechanics-hard.mjs): the fluency ladder's set-up, tool-choice and verify rungs.
+  setup: 'Set it up', tool: 'Choose the tool', verify: 'Verify like a physicist' }
 
 export const coached = (id, skill, objective, rung, title, answer, { prompt, picture, principle, setup, check, explanation, mistake }) =>
   numericProblem('physics-' + id, 'physics-' + skill, 'physics-' + objective, title, answer, {
-    kind: 'transfer', rung, prompt, category: 'coached-' + skill,
+    kind: 'transfer', rung, level: 'foundation', prompt, category: 'coached-' + skill,
     hints: ['Picture. ' + picture, 'Principle. ' + principle, 'Set up. ' + setup, 'Check. ' + check],
     explanation,
     ...(mistake?.[1] ? { misconceptions: { [JSON.stringify(mistake[0])]: mistake[1] } } : {})
@@ -333,7 +335,7 @@ export const mechanicsCodeBase = [
      ['stopping_distance', [40, 1, 5], 200, 'Double the speed', 'Thinking distance doubles to 40 m; braking distance quadruples to 160 m.'],
      ['stopping_distance', [0, 1, 5], 0, 'Already stopped', 'At zero speed there is nothing to stop.']],
     ['The braking part comes from v² = v₀² − 2ad with v = 0.', 'Which part grows with the square of the speed?'],
-    'Doubling speed more than triples the stopping distance here, because the braking part grows as the square of the speed.'), optional: true, rung: 'two' },
+    'Doubling speed more than triples the stopping distance here, because the braking part grows as the square of the speed.'), optional: true, level: 'foundation', rung: 'two' },
   { ...codingTask('physics-code-net-force', 'physics-forces', 'physics-components', 'independent', 'Add force components and find the acceleration',
     'Finish acceleration(mass, forces). forces is a list of [fx, fy] pairs in newtons (right and up positive). Return [ax, ay] in m/s². Add components, never magnitudes.',
     'def acceleration(mass, forces):\n    total = 0\n    for fx, fy in forces:\n        total += (fx ** 2 + fy ** 2) ** 0.5\n    return [total / mass, 0]',
@@ -342,7 +344,7 @@ export const mechanicsCodeBase = [
      ['acceleration', [5, [[30, 40], [-30, 0], [0, -40]]], [0, 0], 'Three forces in balance', 'Adding magnitudes would give 120 N; the components cancel exactly.'],
      ['acceleration', [4, [[12, 5], [-4, 0], [0, -40], [0, 35]]], [2, 0], 'Pulled crate from the lesson', 'Rope (12, 5), friction, weight and normal force: only 8 N right remains.']],
     ['Keep two running totals, one for each direction.', 'A balanced set of forces must give [0, 0] even though every force is large.'],
-    'Vectors add component by component. Adding sizes overestimates the net force whenever forces point different ways.'), optional: true, rung: 'standard' },
+    'Vectors add component by component. Adding sizes overestimates the net force whenever forces point different ways.'), optional: true, level: 'foundation', rung: 'standard' },
   { ...codingTask('physics-code-sticky', 'physics-conservation', 'physics-impulse', 'independent', 'Compute a sticking collision',
     'Finish sticky(m1, v1, m2, v2) for two carts on a straight track that collide and stick. Masses in kg, velocities in m/s with sign. Return [v, lost], the common velocity afterwards and the kinetic energy lost in joules.',
     'def sticky(m1, v1, m2, v2):\n    v = (v1 + v2) / 2\n    lost = 0\n    return [v, lost]',
@@ -351,7 +353,7 @@ export const mechanicsCodeBase = [
      ['sticky', [2, 2, 2, -2], [0, 8], 'Head-on, equal and opposite', 'Total momentum zero, so all 8 J of kinetic energy is lost.'],
      ['sticky', [1, 10, 4, 0], [2, 40], 'Light on heavy', 'A light object hitting a heavy one loses most of its energy.']],
     ['Momentum fixes v; energy only tells you what was lost.', 'Average the velocities only if the masses are equal.'],
-    'Momentum survives a sticky collision; kinetic energy does not. The loss is largest when the momenta nearly cancel.'), optional: true, rung: 'two' },
+    'Momentum survives a sticky collision; kinetic energy does not. The loss is largest when the momenta nearly cancel.'), optional: true, level: 'foundation', rung: 'two' },
   { ...codingTask('physics-code-supports', 'physics-equilibrium', 'physics-supports', 'independent', 'Compute the forces on two end supports',
     'Finish supports(length, loads) for a horizontal beam resting on supports at x = 0 and x = length. loads is a list of [x, weight] pairs (m and N, weights positive downward). Return [left, right], the upward support forces. Use torques about the left end, then force balance.',
     'def supports(length, loads):\n    total = sum(w for x, w in loads)\n    return [total / 2, total / 2]',
@@ -360,7 +362,7 @@ export const mechanicsCodeBase = [
      ['supports', [6, [[3, 40], [6, 30]]], [20, 50], 'Load over one support', 'A load right above a support goes entirely to it.'],
      ['supports', [4, [[6, 100]]], [-50, 150], 'Load beyond the end', 'The left support must pull down. A support that can only push would fail: the beam tips.']],
     ['Take torques about x = 0, so the left force has zero arm.', 'Then the two support forces must add to the total weight.'],
-    'A negative support force is the model telling you the beam would lift off that support: real supports only push.'), optional: true, rung: 'challenge' }
+    'A negative support force is the model telling you the beam would lift off that support: real supports only push.'), optional: true, level: 'foundation', rung: 'challenge' }
 ]
 
 export const rigidBodiesSet = [
@@ -436,7 +438,7 @@ export const rigidBodiesSet = [
     explanation: 'L = (8·2 + (−2)·0, (−2)·2 + 8·0, 0) = (16, −4, 0). K = ½(2·16 + 0·(−4) + 0·0) = 16 J. L has a y-component, so L is not parallel to ω.',
     mistake: [[16, 0, 16], 'phys.l-parallel-omega']
   })
-]
+].map(task => ({ ...task, level: 'core' }))
 
 export const rigidBodiesCode = [
   { ...codingTask('physics-code-angular-momentum', 'physics-rigid-bodies', 'physics-spin-axes', 'independent', 'Compute L = Iω for a spinning body',
@@ -447,7 +449,7 @@ export const rigidBodiesCode = [
      ['angular_momentum', [[[8, -2, 0], [-2, 8, 0], [0, 0, 4]], [1, 1, 0]], [6, 6, 0], 'Along a principal axis', 'L = 6ω, so L is parallel to ω.'],
      ['angular_momentum', [[[2, 0, 0], [0, 5, 0], [0, 0, 9]], [1, 1, 0]], [2, 5, 0], 'Diagonal tensor', 'Each component is scaled by its own moment, so L is not parallel to ω.']],
     ['Each component of L is a row of I dotted with w.', 'Test a diagonal tensor with unequal entries: a single number for I fails.'],
-    'The tensor scales each principal direction by its own moment, so L equals Iω in general but is parallel to ω only along an eigenvector.'), optional: true, rung: 'two' }
+    'The tensor scales each principal direction by its own moment, so L equals Iω in general but is parallel to ω only along an eigenvector.'), optional: true, rung: 'two', level: 'core' }
 ]
 
 export const mechanicsProblems = [...motionSet, ...forcesSet, ...conservationSet, ...equilibriumSet, ...rigidBodiesSet]
