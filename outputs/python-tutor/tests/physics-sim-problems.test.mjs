@@ -86,6 +86,7 @@ const slips = {
     'harmonic-only': 'import math\ndef spring_period(m, k, beta, amp):\n    return 2 * math.pi * math.sqrt(m / k)',
     'wrong-sign': 'import math\ndef spring_period(m, k, beta, amp):\n    return 2 * math.pi / (math.sqrt(k / m) * (1 - 3 * beta * amp ** 2 / (8 * k)))',
     multiplied: 'import math\ndef spring_period(m, k, beta, amp):\n    return 2 * math.pi / math.sqrt(k / m) * (1 + 3 * beta * amp ** 2 / (8 * k))',
+    'assumed-frequency': 'import math\ndef spring_period(m, k, beta, amp):\n    return 2 * math.pi / (10 * (1 + 3 * beta * amp ** 2 / (8 * k)))',
     'half-factor': 'import math\ndef spring_period(m, k, beta, amp):\n    return 2 * math.pi / (math.sqrt(k / m) * (1 + 3 * beta * amp ** 2 / (4 * k)))'
   },
   'physics-sim-spring-euler-energy': {

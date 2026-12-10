@@ -285,7 +285,7 @@ test('orbit: the break-it settings break the properties they name', () => {
   const drift = (data, method) => events(data, 'drift').find(d => d.method === method)
   const property = {
     'rk4-conserves-energy': data => drift(data, 'rk4').dE_max < 0.01,
-    'euler-closes': data => Math.abs(drift(data, 'euler').r_end - 1) < 0.25
+    'verlet-tracks-planet': data => drift(data, 'verlet').err_end < 0.1
   }
   for (const way of sim.breakIt) {
     const base = { ...cleanSimParams(sim), ...way.baseline }, broken = { ...cleanSimParams(sim), ...way.set }
@@ -294,6 +294,9 @@ test('orbit: the break-it settings break the properties they name', () => {
   }
   const coarse = simulate(sim, sim.breakIt[0].set)
   assert.ok(drift(coarse, 'verlet').dE_max < drift(coarse, 'rk4').dE_max, 'Verlet survives the coarse eccentric orbit better than RK4')
+  const late = simulate(sim, sim.breakIt[1].set)
+  near(drift(late, 'verlet').r_end, 1, 1e-3, 'Verlet stays on the circle')
+  assert.ok(drift(late, 'verlet').err_end > 0.4, 'but it is far from where the planet is')
 })
 
 // ---- Collision -------------------------------------------------------------------------------------------------

@@ -74,17 +74,19 @@ const springPeriod = coded('sim-spring-period', 'wave-motion', 'spring-motion', 
   'import math\n\ndef spring_period(m, k, beta, amp):\n    w0 = math.sqrt(k / m)\n    w = w0 * (1 + 3 * beta * amp ** 2 / (8 * k))\n    return 2 * math.pi / w',
   symbolicProblem({
     fn: 'spring_period', reference: (m, k, beta, amp) => 2 * Math.PI / (Math.sqrt(k / m) * (1 + 3 * beta * amp ** 2 / (8 * k))), label: 'period with the correction',
-    points: [[0.5, 50, 2000, 0.05], [0.5, 50, 2000, 0.1], [1, 100, -1000, 0.05], [0.2, 20, 500, 0.1]],
+    points: [[0.5, 40, 2000, 0.05], [2, 50, 2000, 0.1], [1, 150, -1000, 0.05], [0.2, 30, 500, 0.1]],
     others: {
       'harmonic-only': (m, k) => 2 * Math.PI * Math.sqrt(m / k),
       'wrong-sign': (m, k, beta, amp) => 2 * Math.PI / (Math.sqrt(k / m) * (1 - 3 * beta * amp ** 2 / (8 * k))),
       'multiplied': (m, k, beta, amp) => 2 * Math.PI / Math.sqrt(k / m) * (1 + 3 * beta * amp ** 2 / (8 * k)),
+      'assumed-frequency': (m, k, beta, amp) => 2 * Math.PI / (10 * (1 + 3 * beta * amp ** 2 / (8 * k))),
       'half-factor': (m, k, beta, amp) => 2 * Math.PI / (Math.sqrt(k / m) * (1 + 3 * beta * amp ** 2 / (4 * k)))
     },
     messages: {
       'harmonic-only': 'This is the Hooke period. It ignores β, so it cannot change with the amplitude. Apply the correction factor to ω.',
       'wrong-sign': 'The correction is 1 + 3βA²/(8k): a positive β stiffens the spring and raises ω.',
       'multiplied': 'The factor corrects ω, not the period. A larger ω means a shorter period, so divide by it (T = 2π/ω).',
+      'assumed-frequency': 'You used the frequency of the simulation’s spring, 10 rad/s, for every spring. ω₀ = √(k/m) changes with the mass and the stiffness you are given.',
       'half-factor': 'The factor 3βA²/(4k) corrects ω², not ω. Taking the square root halves it, so the correction to ω is 3βA²/(8k).'
     }
   }),

@@ -468,8 +468,8 @@ const orbit = {
   breakIt: [
     { id: 'coarse-eccentric', label: 'Elongated orbit, 30 steps', set: { speed: 0.5, orbits: 3, steps: 30 }, breaks: 'rk4-conserves-energy', baseline: {},
       why: 'Near the sun the planet moves fast and the force changes quickly, but a fixed step does not shorten. RK4 is fourth order only when the step resolves the motion. Here it gains energy and flies away. Verlet survives better because it conserves a nearby energy.' },
-    { id: 'euler-circle', label: 'Circular orbit, 50 steps', set: { speed: 1.0, orbits: 3, steps: 50 }, breaks: 'euler-closes', baseline: { speed: 1.0, steps: 400, orbits: 1 },
-      why: 'Each Euler step moves along the tangent, which lies outside the circle, and updates the velocity from the old position. The energy rises on every step, so the orbit widens: with 400 steps the radius ends about 19% too large after one orbit, and with 50 steps it nearly doubles over three.' }
+    { id: 'late-planet', label: 'Circular orbit, 30 steps, six orbits', set: { speed: 1.0, orbits: 6, steps: 30 }, breaks: 'verlet-tracks-planet', baseline: {},
+      why: 'Velocity Verlet keeps the radius exactly right here, but it moves around the circle slightly too slowly, and the lag adds up with every orbit. After six orbits the Verlet planet is about half an AU behind the real one while still on the circle. Staying on the orbit and being in the right place on it are different properties.' }
   ],
   plots: [
     { id: 'path', title: 'The orbit three ways', x: 'x', xLabel: 'x (AU)', yLabel: 'y (AU)', equal: true, curves: [
