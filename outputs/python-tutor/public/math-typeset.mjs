@@ -114,7 +114,9 @@ function tokens(src, { inScript = false } = {}) {
         for (; j < chars.length; j++) { if (chars[j] === '(') depth++; else if (chars[j] === ')' && --depth === 0) break }
         out.push({ k: 'atom', ml: `<msqrt>${render(chars.slice(i + 1, j).join(''), { inScript, bare: true })}</msqrt>` }); i = j + 1
       } else {
-        let j = i; while (j < chars.length && (isLetter(chars[j]) || /\d/.test(chars[j]))) j++
+        // The radicand is the letters and digits that follow, with their subscripts: √m₁ and √m_1 are roots of an indexed mass.
+        let j = i; while (j < chars.length && (isLetter(chars[j]) || /\d/.test(chars[j]) || (j > i && chars[j] in SUB))) j++
+        if (chars[j] === '_' && j > i) { j++; if (chars[j] === '(') { while (j < chars.length && chars[j] !== ')') j++; j++ } else while (j < chars.length && /[\p{L}\d]/u.test(chars[j])) j++ }
         out.push({ k: 'atom', ml: `<msqrt>${render(chars.slice(i, j).join(''), { inScript })}</msqrt>` }); i = j
       }
       if (out.length === before) out.push({ k: 'atom', ml: mo('√') })

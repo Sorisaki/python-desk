@@ -23,6 +23,7 @@ test('scripts, radicals, matrices and words', () => {
   assert.match(inlineMath('W_net'), /<msub><mi>W<\/mi><mrow><mi mathvariant="normal">net<\/mi><\/mrow><\/msub>/, 'word subscripts are upright')
   assert.match(inlineMath('μ_sN'), /<msub><mi>μ<\/mi><mrow><mi>s<\/mi><\/mrow><\/msub><mi>N<\/mi>/, 'a lower-case subscript stops at a capital')
   assert.match(inlineMath('δ_mn'), /<mrow><mi>m<\/mi><mi>n<\/mi><\/mrow>/, 'index pairs stay italic letters')
+  assert.match(inlineMath('√m₁ v₁'), /<msqrt><mrow><msub><mi>m<\/mi><mn>1<\/mn><\/msub><\/mrow><\/msqrt>|<msqrt><msub><mi>m<\/mi>(<mrow>)?<mn>1<\/mn>/, 'an indexed mass sits inside its radical')
   assert.match(inlineMath('Fd cos θ'), /<mi mathvariant="normal">cos<\/mi>/)
   assert.match(inlineMath('W = Fd for a constant F'), /<mtext>\sa\s<\/mtext>/, 'the article “a” is a word')
   assert.match(equationLine('W = Fd cos θ for a constant force'), /<\/math><span class="prose-equation-note"> for a constant force<\/span><\/p>$/, 'a prose tail is text beside the maths')
