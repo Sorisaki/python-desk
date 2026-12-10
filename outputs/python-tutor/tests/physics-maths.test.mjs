@@ -91,6 +91,15 @@ test('figure models agree with independent calculations', () => {
   }
 })
 
+test('the oscillator plot range grows with the amplitude so no displacement is clipped', () => {
+  const draw = state => mathFigures.mpOscillator.draw(state).plot
+  // Largest selectable motion: x0 = 0.5, v0 = 1.5, w = 1 gives amplitude 1.58 m, so the axis must reach 1.75 m.
+  close(shmCoefficients(0.5, 1.5, 1).A, Math.hypot(0.5, 1.5))
+  assert.ok(draw({ x0: 0.5, v0: 1.5, w: 1 }).includes('1.75'))
+  assert.ok(draw({ x0: 0, v0: 1.5, w: 1 }).includes('1.5'))
+  assert.ok(draw({ x0: 0.2, v0: 0.6, w: 3 }).includes('0.5'))
+})
+
 test('lesson tables and checkpoints agree with independent arithmetic', () => {
   const [rules, ftc, tay, , ode, grad] = strand.blocks
   // Block 1 table: dK/dt at t = 0.1, 0.2, 0.4 for m = 2, A = 0.3, w = 4.

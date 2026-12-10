@@ -96,9 +96,9 @@ export function shmCoefficients(x0, v0, w) {
   return { a, b, A, phase: A === 0 ? 0 : Math.atan2(b, a), position: t => a * Math.cos(w * t) + b * Math.sin(w * t) }
 }
 function oscillatorFigure(s) {
-  const r = shmCoefficients(s.x0, s.v0, s.w), b = box(320, 200, [0, 3], [-1, 1])
+  const r = shmCoefficients(s.x0, s.v0, s.w), lim = Math.max(0.5, Math.ceil(r.A * 4) / 4), b = box(320, 200, [0, 3], [-lim, lim])
   const env = line(b.tx(0), b.ty(r.A), b.tx(3), b.ty(r.A), 'study-grid') + line(b.tx(0), b.ty(-r.A), b.tx(3), b.ty(-r.A), 'study-grid')
-  const body = frame(b, [0, 1, 2, 3], [-1, -0.5, 0, 0.5, 1], 't (s)', 'x (m)') + env + curve(b, r.position, 0, 3, 'study-curve', 160) +
+  const body = frame(b, [0, 1, 2, 3], [-lim, -lim / 2, 0, lim / 2, lim], 't (s)', 'x (m)') + env + curve(b, r.position, 0, 3, 'study-curve', 160) +
     dot(b.tx(0), b.ty(b.clampY(s.x0)), 'study-new') + line(b.tx(0), b.ty(s.x0), b.tx(0.35), b.ty(b.clampY(s.x0 + s.v0 * 0.35)), 'study-tangent')
   return { plot: svg(320, 200, 'x(t) = ' + number(round(r.a)) + ' cos(' + number(s.w) + 't) + ' + number(round(r.b)) + ' sin(' + number(s.w) + 't), amplitude ' + number(round(r.A)) + ' m', body),
     result: 'With x₀ = ' + number(s.x0) + ' m, v₀ = ' + number(s.v0) + ' m/s and ω = ' + number(s.w) + ' rad/s: a = x₀ = ' + number(round(r.a)) + ' m and b = v₀/ω = ' + number(round(r.b)) + ' m. The amplitude is √(a² + b²) = ' + number(round(r.A)) +
