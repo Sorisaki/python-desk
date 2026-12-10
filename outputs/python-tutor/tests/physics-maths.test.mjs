@@ -8,7 +8,7 @@ import { tracks } from '../public/tracks.mjs'
 import { harness } from '../runtime/harness.mjs'
 import { loadPyodide } from '../runtime/pyodide.mjs'
 import { areaPrerequisites, physicsMathNeeds } from '../public/roadmap-prerequisites.mjs'
-import { dragModel, gradientModel, impulseSum, kineticModel, pathWork, shmCoefficients, taylorModel } from '../public/math-figures-physics-calculus.mjs'
+import { tangentReach, dragModel, gradientModel, impulseSum, kineticModel, pathWork, shmCoefficients, taylorModel } from '../public/math-figures-physics-calculus.mjs'
 import { powerRatePractice, rodCentrePractice, sinTermsPractice, shmInitialPractice, dragSpeedPractice,
   trapForcePractice, quarterTurnPractice } from '../public/math-book-physics-calc.mjs'
 import { maxAnglePractice } from '../public/math-book-physics.mjs'
@@ -98,6 +98,17 @@ test('the oscillator plot range grows with the amplitude so no displacement is c
   assert.ok(draw({ x0: 0.5, v0: 1.5, w: 1 }).includes('1.75'))
   assert.ok(draw({ x0: 0, v0: 1.5, w: 1 }).includes('1.5'))
   assert.ok(draw({ x0: 0.2, v0: 0.6, w: 3 }).includes('0.5'))
+})
+
+test('the oscillator tangent keeps the slope v0 and stays inside the plot', () => {
+  // x0 = 0.5, v0 = 1.5, w = 6 gives amplitude 0.52, so the axis stops at 0.75 m and the segment must be shortened, not flattened.
+  const lim = 0.75, reach = tangentReach(0.5, 1.5, lim)
+  assert.ok(reach < 0.35)
+  close((0.5 + 1.5 * reach - 0.5) / reach, 1.5)
+  assert.ok(0.5 + 1.5 * reach <= lim + 1e-12)
+  close(tangentReach(0.2, 0.6, 0.5), 0.35)
+  close(tangentReach(-0.5, -1.5, 0.75), 0.25 / 1.5)
+  assert.equal(tangentReach(0.1, 0, 0.5), 0.35)
 })
 
 test('lesson tables and checkpoints agree with independent arithmetic', () => {
