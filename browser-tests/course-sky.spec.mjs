@@ -26,7 +26,7 @@ test('stars, the list and the panel agree, and the switcher moves between course
   await expect(page.locator('a.csky-star[aria-current="location"]')).toHaveCount(1)
   await expect(page.locator('.csky-inspector .atlas-status')).toContainText('Not started')
 
-  await page.getByRole('navigation', { name: 'Course constellations' }).getByRole('link', { name: 'Physics' }).click()
+  await page.getByRole('navigation', { name: 'Course constellations' }).getByRole('link', { name: 'Physics', exact: true }).click()
   await expect(page).toHaveURL(/#roadmap\/sky\/physics$/)
   await expect(page.locator('.csky-heading .atlas-kicker')).toContainText('Physics')
   await page.getByRole('link', { name: 'Whole sky' }).click()

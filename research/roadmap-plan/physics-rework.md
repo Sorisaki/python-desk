@@ -1,7 +1,7 @@
 # Physics course rework: plan
 
 - **Issue:** #103 (`agent:claude`), continued by this plan. Physics prose and worked problems shipped in PR #104; this plan supersedes the rest of that scope.
-- **Status:** Approved 2026-12-09 (PR #106 merged). Revised 2026-12-10 for advanced learners and a calculus and linear algebra basis: see [section 0b](#0b-revision-2026-12-10-calculus-and-linear-algebra-throughout-mitharvard-target). Revised the same day: see [section 0](#0-revision-2026-12-09-opus-review), which replaces the batch table and order below. Batch 1 is built on `claude/project-thread-phawop`.
+- **Status:** Approved 2026-12-09 (PR #106 merged). Revised 2026-12-10 for advanced learners and a calculus and linear algebra basis: see [section 0b](#0b-revision-2026-12-10-calculus-and-linear-algebra-throughout-mitharvard-target). Revised the same day: see [section 0](#0-revision-2026-12-09-opus-review), which replaces the batch table and order below. Batch 1 is built on `claude/project-thread-phawop`. Maths tranche M1 (calculus for physics) is built on `claude/project-thread-a1nkzj`: strand `physics-maths`, seven lessons `mp-calc-*`.
 - **Grounding:** [library/guides/physics-mechanics-waves-em.md](../../library/guides/physics-mechanics-waves-em.md) and the catalog IDs it cites. Book text stays local. Examples below cite catalog IDs only.
 
 
