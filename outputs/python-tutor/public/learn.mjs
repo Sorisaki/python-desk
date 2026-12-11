@@ -419,7 +419,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${!extension && physicsUI?.story ? physicsUI.story(chapter, block) : ''}
           ${physicsUI?.beforeLesson ? physicsUI.beforeLesson(chapter, block) : ''}
           ${diagnosisPanel(block.id)}
-          ${lessonProse(block.prose)}
+          ${lessonProse(block.prose, physicsUI?.illustration?.(block.id))}
           ${noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
           ${teaching?.predict && block.example.code ? `<div class="predict-commit">

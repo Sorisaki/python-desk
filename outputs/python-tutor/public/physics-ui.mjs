@@ -16,6 +16,7 @@ import { bindOpener, openerMarkup } from './physics-stage-opener.mjs'
 import { historyMarkup } from './physics-history.mjs'
 import { physicsSimsByPart } from './physics-sims.mjs'
 import { bindSim, simById, simMarkup } from './physics-sim-ui.mjs'
+import { lessonIllustration } from './physics-lesson-illustrations.mjs'
 import { equationLine } from './math-typeset.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
@@ -248,6 +249,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       const book = findChapter(chapter.id)
       return book?.parts[0]?.id === block.id ? openerMarkup(chapter.id) : ''
     },
+    illustration: lessonIllustration,
     stage(chapter, block) {
       const def = physicsStages[block.id]
       return def && findChapter(chapter.id)?.parts.some(part => part.id === block.id) ? stageMarkup(def) : ''

@@ -63,23 +63,25 @@ export const inductionUnit = {
     {
       id: flux, title: 'Project a magnetic field through an oriented area',
       lesson: [
-        'Choose a normal arrow perpendicular to the loop. Flux measures the part of the field aligned with that arrow, times the area.',
-        'Predict before reading on. A 0.040 m² loop sits in a uniform 0.50 T field. The loop is tilted so that the field makes 30° with the plane of the loop. What is the flux through it?',
-        'The formula needs the angle from the normal, not from the plane. The normal is perpendicular to the plane, so a field 30° from the plane is 60° from the normal. The flux is BA cos 60° = 0.50 × 0.040 × 0.5 = 0.010 Wb. Using 30° by mistake would give about 0.017 Wb. A quick check catches the error. When the field lies almost along the plane, few field lines pass through the loop, so a field tilted only slightly out of the plane should give a small flux. Flux also needs a chosen normal. Reversing the normal reverses the sign, so state your choice before comparing readings.'
+        'Look at a thin loop edge-on. A field skimming along the face contributes no magnetic flux. A field straight through it contributes the most. Draw a perpendicular arrow called the normal. It marks which direction through the loop counts as positive.',
+        'Predict before reading on. A flat loop of area 0.040 m² sits in a uniform 0.50 T field. The field points 30° above the plane. Choose the upward normal. Is the flux closer to half or nearly all of the largest possible value?',
+        'The plane and its normal are 90° apart. Measure θ from the normal. The field is 30° from the plane, leaving 60° between the field and the chosen normal. The short vertical side of the triangle gives the component through the loop.',
+        'Project onto the normal. The component is 0.50 T × cos 60° = 0.25 T. Multiplying by 0.040 m² gives +0.010 T·m², or +0.010 Wb. The maximum magnitude BA is 0.020 Wb, so the flux Φ is half the maximum.',
+        'Test the angle choice by flattening the field until it lies in the plane. The normal angle becomes 90° and the flux vanishes. Using the plane angle in the cosine would predict maximum flux there and give 0.017 Wb in the original example. Reverse only the normal and the reading changes sign without changing the field.'
       ],
       prose: [
         'For a flat loop in a uniform magnetic field, Φ = BA cos θ, where θ is measured from the chosen normal, not from the plane. Flux is signed. If B points along the normal, Φ = +BA. If B points opposite to it, Φ = −BA. If B runs along the plane, Φ = 0. The weber (Wb) is a tesla times a square metre.',
         'Imagine a 0.020 m² loop with a uniform 0.30 T field. Start with B aligned with your normal, giving +0.006 Wb. Rotate the loop until B lies in its plane and the flux falls to zero. The field strength can stay fixed while the flux changes. A nonuniform field instead requires adding the normal contributions over the area.'
       ],
       math: ['Φ = B · A = BA cos θ for a uniform field over a flat loop'],
-      worked: ['The same loop is held with its normal opposite the field. Predict signed flux.', 'The angle is 180°, and cos 180° = −1, so Φ = −0.006 Wb. The magnitude is unchanged by reversing orientation.'],
+      worked: ['A new 0.020 m² loop sits in a uniform 0.30 T field. Its normal points directly against the field. What is the signed flux?', 'The angle from the normal is 180°, so the flux is −(0.30 T)(0.020 m²) = −0.006 Wb. Reversing the chosen normal would give +0.006 Wb.'],
       check: ['The field is parallel to the loop’s normal. What can change the flux if the field strength and angle are fixed?', ['The loop’s area', 'The wire material alone', 'Moving the loop within a region of identical uniform field'], 0, 'With B and the angle fixed, Φ is proportional to area.'],
       mistakes: {
         1: 'Magnetic flux Φ = BA cos θ depends purely on field, area, and orientation—not on whether the frame is copper or aluminium.',
         2: 'Translating a rigid loop inside an identical uniform field leaves B, A, and θ all unchanged, so flux stays constant.'
       },
       teaching: {
-        predict: 'When a magnetic field sits 30° from the plane of a loop, predict whether θ in Φ = BA cos θ is 30° or 60°.',
+        predict: 'Keep the loop still and turn the field from the normal toward the plane and then past it. Where does the flux vanish? When does it become negative?',
         columns: ['Field orientation', 'Angle θ from normal n̂', 'cos θ', 'Signed flux Φ'],
         rows: [
           ['Along normal n̂', '0°', '+1', '+BA'],
@@ -117,9 +119,11 @@ export const inductionUnit = {
     {
       id: change, title: 'Predict when induced emf reverses or vanishes',
       lesson: [
-        'Keep one orientation for all readings. Compare flux at the two ends of each interval. A change in flux induces an emf whose sign opposes the change.',
-        'Predict before reading on. You push the north pole of a bar magnet into a 50-turn coil, raising the flux through each turn from 0 to 2.0 mWb in 0.10 s. Then you pull it out in 0.20 s. Compare the two emfs in size and sign.',
-        'Going in, the flux per turn changes at +0.020 Wb/s, so the average emf has magnitude 50 × 0.020 = 1.0 V. Coming out, the flux falls by the same amount in twice the time, so the magnitude halves to 0.50 V and the sign reverses. Lenz’s rule gives the direction. Going in, the induced current makes a field that opposes the rising flux, so the coil’s near face acts like a north pole and pushes back on the magnet. Coming out, it acts like a south pole and pulls back. Either way you do work against the coil, and that work supplies the energy the current carries. Moving faster gives a larger emf, not a larger total change in flux.'
+        'A magnet can induce a brief voltage, called an electromotive force or emf, as it enters a coil and again as it leaves. Can two pulses of different heights have zero average voltage over the whole trip? Compare the area of each pulse on a voltage–time graph.',
+        'Predict before reading on. View a 50-turn coil from the front. Choose outward flux and counterclockwise emf as positive. A magnet raises flux per turn from zero to +2.0 mWb in 0.10 s, then returns it to zero in 0.20 s. Sketch the average emf over each interval.',
+        'All N = 50 turns see the same change in flux Φ. On entry, convert 2.0 mWb to 0.0020 Wb and divide by 0.10 s. The slope is +0.020 Wb/s. Faraday’s minus sign gives −50 × 0.020 = −1.0 V. In a closed resistive coil a clockwise current produces an inward field opposing the rise.',
+        'On withdrawal the slope is −0.0020 Wb / 0.20 s = −0.010 Wb/s. The emf is +0.50 V. A counterclockwise current now supports the fading outward flux. In each case the induced field opposes the change in flux. This is Lenz’s law.',
+        'Multiply each average voltage by its duration. The signed areas are −0.10 and +0.10 V·s. They sum to zero because the flux returns to its starting value. A closed resistive coil still warms up because power depends on current squared. The work of moving the magnet against the magnetic force supplies that energy.'
       ],
       prose: [
         'The average induced electromotive force (emf) around an N-turn loop is −NΔΦ/Δt when each turn links the same flux. Current direction depends on the circuit. In a closed resistive coil the induced current produces a field opposing the change in flux; in an open coil a changing flux can induce a voltage without a sustained loop current.',
@@ -141,7 +145,7 @@ export const inductionUnit = {
         1: 'Induced emf depends on the time rate of change −N ΔΦ/Δt, which vanishes when nothing is moving or varying.'
       },
       teaching: {
-        predict: 'Before revealing the Faraday/Lenz table, predict what happens during the 2–5 ms plateau when flux holds steady at +8 μWb.',
+        predict: 'Try a 10-turn coil with outward flux per turn held at +8 μWb from 2 to 5 ms. Compare this interval with the rise just before it. When would a voltmeter show the larger magnitude?',
         columns: ['Interval (10 turns, outward n̂)', 'ΔΦ per turn (μWb)', 'Duration (ms)', 'Induced emf (mV)', 'Induced current sense'],
         rows: [
           ['0–2 ms (rising)', '+4', '2', '−20', 'Clockwise (opposes rise)'],
@@ -182,9 +186,11 @@ export const inductionUnit = {
     {
       id: generation, title: 'Follow energy through a generator or transformer',
       lesson: [
-        'A generator changes flux with motion. A transformer changes flux using a time-varying current. Identify what supplies the energy in each case.',
-        'Predict before reading on. A generator delivers 10 kW along a line whose wires have a total resistance of 5 Ω. Compare sending the power at 1000 V with sending it at 10 000 V after an ideal step-up transformer. How much power heats the line in each case?',
-        'Ignoring the small voltage lost along the line, the current is I = P/V: 10 A at 1000 V and 1 A at 10 000 V. The heating in the wires is I²R, which is 10² × 5 = 500 W in the first case and 1² × 5 = 5 W in the second. Raising the voltage tenfold cuts the loss a hundredfold. The transformer does not create energy. In the ideal case its higher secondary voltage comes with a proportionally lower current, so power in equals power out. This works only with alternating current, because a transformer needs a changing flux in its core.'
+        'A rotating generator changes the flux through its coils, turning mechanical work into electrical energy. A transformer lets us send the same power along a wire with much less heating. The key is to follow what must happen to current as voltage rises.',
+        'Predict before reading on. At the sending end of a line, supply 10 kW at 1000 V, then at 10 000 V using an ideal transformer. The two wires together have 5 Ω resistance. Assume sinusoidal AC with voltage and current in phase and use RMS values. How much power reaches the load each time?',
+        'The primary and secondary windings share changing magnetic flux. A secondary with ten times the turns develops ten times the voltage. With no losses in the transformer, power stays 10 000 W. Divide that by each sending voltage. The line currents are 10 A and 1 A.',
+        'The same 5 Ω line dissipates I²R. The first case loses 10² × 5 = 500 W, leaving 9500 W for the load. The second loses 1² × 5 = 5 W, leaving 9995 W. A tenfold current reduction cuts this loss by a factor of one hundred.',
+        'Check with voltage drops. The line drops 50 V at 10 A and 5 V at 1 A. Multiply the receiving voltages, 950 V and 9995 V, by the corresponding currents. Both power budgets close. A steady core flux would induce no secondary voltage.'
       ],
       prose: [
         'In a simple generator a coil rotates in a magnetic field. The flux depends on the angle of the normal, so continuous rotation makes the flux change sign each half turn and gives an alternating emf. When the flux reaches either extreme, its rate of change is momentarily zero. The largest emf occurs when the sinusoidal flux crosses zero, where its slope magnitude is greatest.',
@@ -198,7 +204,7 @@ export const inductionUnit = {
         1: 'Negative peak emf occurs later when flux drops steepest through zero, not at the flat crest of the flux curve.'
       },
       teaching: {
-        predict: 'If you connect a 12 V steady DC battery (not AC) to the primary of a 1:4 step-up transformer, predict the steady secondary voltage.',
+        predict: 'A transformer steps up a sinusoidal voltage by a factor of ten. Imagine the core flux becomes constant. What would the secondary voltmeter read once the change has ended?',
         columns: ['Device / Input', 'Core flux behavior', 'Secondary voltage V_s', 'Line loss (10 kW, 5 Ω)'],
         rows: [
           ['AC step-up (1000 -> 10,000 V)', 'Alternating dΦ/dt', '10× primary', 'Drops 500 W -> 5 W'],
@@ -233,9 +239,11 @@ export const inductionUnit = {
     {
       id: light, title: 'Connect field waves to light and radio',
       lesson: [
-        'In a vacuum electromagnetic wave, electric and magnetic fields oscillate perpendicular to the direction of travel. A vacuum wave needs no string or air to carry it.',
-        'Predict before reading on. A microwave oven runs at 2.45 GHz, and green light has a wavelength of about 550 nm. Which oscillates faster? If a radio wave’s electric field peaks at 3.0 V/m, how large is its magnetic field peak?',
-        'For the microwave, λ = c/f = (3.00 × 10⁸)/(2.45 × 10⁹) ≈ 0.122 m, about 12 cm. For green light, f = c/λ = (3.00 × 10⁸)/(5.5 × 10⁻⁷) ≈ 5.5 × 10¹⁴ Hz, more than 200 000 times the microwave frequency. Both are the same kind of wave and travel at the same speed in vacuum; they differ in frequency. In a plane wave the field amplitudes are linked by |E| = c|B|, so a 3.0 V/m peak comes with B = 3.0/(3.00 × 10⁸) = 1.0 × 10⁻⁸ T. The magnetic field is tiny in teslas, yet in an ideal plane wave the two fields carry equal shares of the energy.'
+        'A microwave and visible light can cross the same distance in vacuum in the same time. Imagine counting how many crests pass you during that trip. Which wave must fit more cycles into each metre?',
+        'Predict before reading on. Compare a 2.45 GHz microwave with green light of wavelength 550 nm in vacuum. Which oscillates faster, and by about what factor? For a plane radio wave with peak electric field 3.0 V/m, predict the peak magnetic field.',
+        'A gigahertz is a billion cycles per second. The wave travels one wavelength λ each cycle, so frequency f times λ gives the speed c. Divide the vacuum speed 3.00 × 10⁸ m/s by 2.45 × 10⁹ Hz. One microwave cycle spans 0.122 m, about 12 cm. One green cycle spans only 550 × 10⁻⁹ m.',
+        'At equal speed the shorter wavelength gives the higher frequency. Dividing 0.122 m by 5.50 × 10⁻⁷ m gives about 220 000 green cycles per microwave cycle. The green frequency is about 5.45 × 10¹⁴ Hz. The two drawings use different distance scales.',
+        'In a plane wave in vacuum the electric and magnetic fields peak together. Each is perpendicular to the other and to the direction of travel. Their amplitudes satisfy E = cB. Divide 3.0 V/m by 3.00 × 10⁸ m/s to get 1.0 × 10⁻⁸ T, or 10 nT. Even with these different numerical values, the two fields carry equal shares of the wave energy.'
       ],
       prose: [
         'In a linearly polarized plane wave in vacuum the E and B vectors are perpendicular to each other and to the direction of propagation. Their sinusoidal components reach their maxima and zeros together. If E points up and B out of the page at one instant, their right-hand cross product points right, the direction in which energy travels.',
@@ -249,7 +257,7 @@ export const inductionUnit = {
         2: 'Equal vacuum speed c means wavelength and frequency are inversely proportional: higher frequency yields shorter wavelength.'
       },
       teaching: {
-        predict: 'Before computing wavelengths across the spectrum, predict whether green light or 2.45 GHz microwaves travel faster in vacuum.',
+        predict: 'An FM radio signal in vacuum oscillates at 100 MHz. Before reading the table, rank the radio, microwave and green light by wavelength. Rank them again by speed.',
         columns: ['Vacuum EM wave', 'Frequency f', 'Wavelength λ = c/f', 'Speed in vacuum'],
         rows: [
           ['100 MHz FM radio', '1.0 × 10⁸ Hz', '3.0 m', '3.00 × 10⁸ m/s'],
