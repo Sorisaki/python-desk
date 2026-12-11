@@ -1184,6 +1184,71 @@ function drawTensorSpin(s) {
   return { plot: svg(350, 130, 'L and ω projected on the xy plane: ' + result, body), result, detail: '<p class="small">Green is ω scaled up; the second arrow is L (scaled down), both projected onto the xy plane.</p>' }
 }
 
+// ---------- Oscillators (physics-shm-ode, -damped-motion, -driven-resonance, -pendulum-limits) -----------
+export const springAmplitudes = [0.01, 0.02, 0.04]
+export function springModel(ampIdx) {
+  const m = 0.5, k = 200, A = springAmplitudes[ampIdx], w = Math.sqrt(k / m)
+  return { A, w, T: 2 * Math.PI / w, vmax: A * w, energy: 0.5 * k * A * A }
+}
+export const damperValues = [4, 10, 20, 50]
+export function damperModel(idx) {
+  const m = 2, k = 50, c = damperValues[idx], w0 = Math.sqrt(k / m), gamma = c / (2 * m)
+  const disc = gamma * gamma - w0 * w0
+  const regime = Math.abs(disc) < 1e-9 ? 'critically damped' : disc < 0 ? 'underdamped' : 'overdamped'
+  const x = t => {
+    if (disc < -1e-9) { const wd = Math.sqrt(-disc); return Math.exp(-gamma * t) * (Math.cos(wd * t) + gamma / wd * Math.sin(wd * t)) }
+    if (Math.abs(disc) < 1e-9) return (1 + gamma * t) * Math.exp(-gamma * t)
+    const q = Math.sqrt(disc), r1 = -gamma + q, r2 = -gamma - q
+    return (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1)
+  }
+  return { c, gamma, w0, Q: w0 / (2 * gamma), regime, settle: [4.59, 1.76, 1.33, 4.45][idx], x }
+}
+export const driveFrequencies = [5, 9.9, 10, 15]
+export function driveModel(idx) {
+  const w0 = 10, gamma = 1, F = 1, w = driveFrequencies[idx]
+  const amp = x => F / Math.sqrt((w0 * w0 - x * x) ** 2 + (2 * gamma * x) ** 2)
+  return { w, amp: amp(w), lag: Math.atan2(2 * gamma * w, w0 * w0 - w * w) * 180 / Math.PI, response: amp }
+}
+export const pendulumStarts = [10, 60, 120, 170]
+export function pendulumModel(idx) {
+  const deg = pendulumStarts[idx], T0 = 2.0071
+  const T = [2.0109, 2.154, 2.7555, 4.896][idx]
+  return { deg, T, ratio: T / T0, series: 1 + (deg * Math.PI / 180) ** 2 / 16 }
+}
+
+function drawSpring(s) {
+  const m = springModel(s.amp), pts = []
+  for (let i = 0; i <= 80; i++) { const t = i / 80; pts.push([30 + t * 290, 70 - 60 * (m.A / 0.04) * Math.cos(2 * Math.PI * t)]) }
+  const body = line(30, 70, 320, 70, 'study-axis') + path(pts, 'study-curve') + label(320, 128, 'one period', 'end', 'study-tick') + label(30, 14, `amplitude ${number(m.A * 100)} cm`, 'start', 'study-tick')
+  const result = `Amplitude ${number(m.A * 100)} cm on the 0.5 kg, 200 N/m spring: period ${number(m.T)} s, maximum speed ${number(m.vmax)} m/s, energy ${number(m.energy * 1000)} mJ.`
+  return { plot: svg(350, 140, 'One cycle of a spring oscillation: ' + result, body), result, detail: '<p class="small">The period is 2π√(m/k) at every amplitude. The speed and the energy grow with the amplitude, the period does not.</p>' }
+}
+
+function drawDamper(s) {
+  const m = damperModel(s.c), pts = []
+  for (let i = 0; i <= 120; i++) { const t = i / 120 * 6; pts.push([30 + t * 48, 70 - 55 * m.x(t)]) }
+  const body = line(30, 70, 320, 70, 'study-axis') + path(pts, 'study-curve') + label(320, 128, '6 s', 'end', 'study-tick') + label(30, 14, `${m.regime}, Q = ${number(m.Q)}`, 'start', 'study-tick')
+  const result = `Damping c = ${m.c} kg/s on a 2 kg, 50 N/m system is ${m.regime} (Q = ${number(m.Q)}); it stays within 1 % of rest after ${number(m.settle)} s.`
+  return { plot: svg(350, 140, 'Displacement against time for a damped spring: ' + result, body), result, detail: '<p class="small">The fastest return is the critical value c = 20 kg/s. Weaker damping rings. Stronger damping creeps.</p>' }
+}
+
+function drawDrive(s) {
+  const m = driveModel(s.drive), pts = []
+  for (let i = 0; i <= 150; i++) { const w = 1 + i / 150 * 19; pts.push([30 + (w - 1) / 19 * 290, 118 - Math.min(m.response(w), 0.056) / 0.056 * 100]) }
+  const px = 30 + (m.w - 1) / 19 * 290, py = 118 - Math.min(m.amp, 0.056) / 0.056 * 100
+  const body = line(30, 118, 320, 118, 'study-axis') + path(pts, 'study-curve') + dot(px, py, 'study-dot', 5) + label(320, 136, 'drive ω (rad/s)', 'end', 'study-tick')
+  const result = `Driving at ${number(m.w)} rad/s (natural 10 rad/s, γ = 1/s, 1 N): steady amplitude ${number(m.amp * 100)} cm, phase lag ${number(m.lag)}°.`
+  return { plot: svg(350, 145, 'Resonance curve with the chosen drive frequency marked: ' + result, body), result, detail: '<p class="small">At the natural frequency the response peaks at F₀/(cω₀) = 5 cm and lags the force by 90°.</p>' }
+}
+
+function drawPendulum(s) {
+  const m = pendulumModel(s.start), cx = 175, cy = 20, len = 95, th = m.deg * Math.PI / 180
+  const bob = [cx + len * Math.sin(th), cy + len * Math.cos(th)]
+  const body = line(cx, cy, cx, cy + len, 'study-axis') + line(cx, cy, bob[0], bob[1], 'study-first') + dot(bob[0], bob[1], 'study-open study-probe', 7) + label(cx, 142, `period ${number(m.T)} s, ${number(m.ratio)} × the small-angle value`, 'middle', 'study-tick')
+  const result = `Start angle ${m.deg}° on a 1.0 m pendulum: period ${number(m.T)} s, ${number(m.ratio)} times 2.007 s; the series 1 + θ₀²/16 predicts ${number(m.series)}.`
+  return { plot: svg(350, 150, 'Pendulum released from a chosen angle: ' + result, body), result, detail: '<p class="small">The restoring force is weaker than a spring’s at large angles, so the period grows.</p>' }
+}
+
 export const physicsFigures = {
   physReferenceFrame: {
     title: 'Compare position, displacement, and distance across frames',
@@ -1562,5 +1627,41 @@ export const physicsFigures = {
     draw: drawTensorSpin,
     key: 'L = Iω is parallel to ω only along an eigenvector of I, a principal axis.',
     places: { lesson: ['physics-spin-axes'] }
+  },
+  physSpringPeriod: {
+    title: 'Change the amplitude and watch what does not change',
+    prompt: 'A 0.5 kg block on a 200 N/m spring is released from 1, 2 or 4 cm. Compare the period, the maximum speed and the energy.',
+    presets: [{ label: '1 cm', values: { amp: 0 } }, { label: '4 cm', values: { amp: 2 } }],
+    controls: [choice('amp', 'Amplitude', springAmplitudes.map(a => `${number(a * 100)} cm`))],
+    draw: drawSpring,
+    key: 'The period depends on m and k only. Speed and energy grow with the amplitude.',
+    places: { lesson: ['physics-shm-ode'] }
+  },
+  physDampingRegimes: {
+    title: 'Compare four dampers on the same spring',
+    prompt: 'A 2 kg mass on a 50 N/m spring is displaced by 1 m and let go with damping c = 4, 10, 20 or 50 kg/s. Find the damper that settles fastest.',
+    presets: [{ label: 'Underdamped (4)', values: { c: 0 } }, { label: 'Critical (20)', values: { c: 2 } }, { label: 'Overdamped (50)', values: { c: 3 } }],
+    controls: [choice('c', 'Damping c', damperValues.map(c => `${c} kg/s`))],
+    draw: drawDamper,
+    key: 'Critical damping, c = 2√(mk), settles fastest. More damping than that makes the return slower.',
+    places: { lesson: ['physics-damped-motion'] }
+  },
+  physResonanceCurve: {
+    title: 'Slide the drive frequency across the resonance peak',
+    prompt: 'A 1 N force drives a lightly damped spring with natural frequency 10 rad/s. Choose the drive frequency and read the steady amplitude and phase lag.',
+    presets: [{ label: 'Below resonance (5)', values: { drive: 0 } }, { label: 'At resonance (10)', values: { drive: 2 } }, { label: 'Above resonance (15)', values: { drive: 3 } }],
+    controls: [choice('drive', 'Drive frequency', driveFrequencies.map(w => `${w} rad/s`), 2)],
+    draw: drawDrive,
+    key: 'The steady vibration is at the driver’s frequency; the amplitude peaks near the natural frequency, with a 90° lag there.',
+    places: { lesson: ['physics-driven-resonance'] }
+  },
+  physPendulumPeriod: {
+    title: 'Release a pendulum from larger and larger angles',
+    prompt: 'A 1.0 m pendulum is released from rest at 10°, 60°, 120° or 170°. Compare its period with the small-angle formula and with the first correction.',
+    presets: [{ label: 'Small swing (10°)', values: { start: 0 } }, { label: 'Wide swing (120°)', values: { start: 2 } }],
+    controls: [choice('start', 'Release angle', pendulumStarts.map(d => `${d}°`))],
+    draw: drawPendulum,
+    key: 'Larger swings take longer. The period is amplitude-independent only for a linear restoring force.',
+    places: { lesson: ['physics-pendulum-limits'] }
   }
 }

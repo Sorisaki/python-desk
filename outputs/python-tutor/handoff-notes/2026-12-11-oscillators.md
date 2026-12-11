@@ -1,0 +1,9 @@
+# 2026-12-11: Physics P2a, the Oscillators chapter
+
+Claude, thread "Redesign the Physics course". New chapter `physics-oscillators` (Wave mechanics topic, between Oscillations and travelling waves and Superposition):
+
+- Parts `physics-shm-ode`, `physics-damped-motion`, `physics-driven-resonance`, `physics-pendulum-limits` (`public/physics-oscillators.mjs`). The spring as x″ = −ω₀²x with a two-dimensional solution space, damping regimes and Q with the fastest return at critical damping, the driven oscillator's steady response and resonance, and where the small-angle pendulum stops being a spring (period against amplitude, the separatrix launch speed). Every experiment output was produced by running its code; the existing pedagogical test re-runs them in Pyodide.
+- Four new beliefs `phys.period-grows-with-amplitude`, `phys.more-damping-settles-faster`, `phys.driven-uses-natural-frequency`, `phys.pendulum-period-fixed` (62 phys.* entries), 3 chapter diagnostics, an ideas-check form (4 items), 3 quiz items, a model comparison on `physics-damped-motion`, lesson notes and four figures.
+- 8 coached problems and one Python problem (`physics-code-driven-amplitude`); `physics-damper-choice` is the chapter's fresh independent problem. The coached problems and the Python task are `core` level, so the Foundations-shelf test skips this chapter.
+- `physicsMathNeeds` maps the parts to M1 lessons (`mp-calc-derivative-rules`, `mp-calc-exp-trig`, `mp-calc-first-order-ode`, `mp-calc-taylor`). When the Differential equations route (D1, D2) lands, add its `de-*` lessons to those entries and refresh the "before" paragraph in the chapter intro.
+- Also: `physics-notes` contrast for Rigid bodies used a leftover 9 kg·m² moment; it is now 6. `placeLabels` searches wider offsets for twelve Physics chapter labels. Pins updated: 12 Physics chapters, 191 blocks, 62 phys.* entries, practice total 562.

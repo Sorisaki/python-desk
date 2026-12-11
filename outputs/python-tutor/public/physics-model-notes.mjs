@@ -44,6 +44,16 @@ export const physicsModelNotes = {
     check: 'For the first trial, moments about the right support give −4(17.5) + 2(20) + 1(30) = 0 N·m. For the second trial, the two weights give a net −60 N·m about that support when the left contact lifts.',
     related: ['physics-magnetic-fields', 'physics-magnetic-paths', 'Compare with two opposing forces that still turn a loop']
   },
+  'physics-damped-motion': {
+    title: 'Change the damper, not the mass or the spring',
+    model: 'A 2 kg mass hangs on a 50 N/m spring with a damper of strength c. It is pulled 1 m from rest and released. Ignore every other loss.',
+    predict: 'Which of c = 4, 10, 20 and 50 kg/s brings the mass within 1 % of rest soonest, and does the strongest damper win?',
+    comparison: { caption: 'The same spring and mass, four dampers', columns: ['c (kg/s)', 'Regime', 'Q', 'Time to stay within 1 % (s)'],
+      rows: [['4', 'Underdamped', '2.5', '4.59'], ['10', 'Underdamped', '1.0', '1.76'], ['20', 'Critical', '0.5', '1.33'], ['50', 'Overdamped', '0.2', '4.45']] },
+    reason: 'The roots of r² + (c/m)r + k/m = 0 are complex for small c, so the mass rings, and real for large c, with one root that moves toward zero as c grows. The two effects balance at c = 2√(mk) = 20 kg/s, where the double root −5 is the fastest decay available.',
+    check: 'Run the four dampers in the lesson: the shortest time is 1.33 s at c = 20, and c = 50 takes 4.45 s, about as long as c = 4.',
+    related: ['physics-wave-motion', 'physics-spring-motion', 'Compare with the undamped spring in the earlier chapter']
+  },
   'physics-inertia': {
     title: 'Change the axis and the shape, not the mass',
     model: 'A uniform rod of mass 3 kg and length 1.2 m is spun by a steady 3.6 N·m torque, once about an axis through its centre and once about one end. Both axes are perpendicular to the rod. Treat the rod as thin and ignore friction.',

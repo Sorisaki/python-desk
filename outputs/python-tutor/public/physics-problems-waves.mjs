@@ -151,7 +151,95 @@ export const interferenceSet = [
   })
 ]
 
-export const wavesCode = [
+export const oscillatorsSet = [
+  coached('spring-period', 'oscillators', 'shm-ode', 'warmup', 'Read a spring’s frequency, period and top speed', [20, 314, 50], {
+    prompt: 'A block of mass 0.5 kg hangs on a spring of stiffness 200 N/m and oscillates with amplitude 2.5 cm. Enter [angular frequency in rad/s, period in ms rounded to a whole number, maximum speed in cm/s].',
+    picture: 'Sketch the block at its two extremes and at the middle. The speed is greatest at the middle.',
+    principle: 'x″ = −(k/m)x, so ω₀ = √(k/m). The period is 2π/ω₀, and the maximum speed is Aω₀.',
+    setup: 'ω₀ = √(200/0.5). T = 2π/ω₀. v_max = Aω₀ with A = 0.025 m.',
+    check: 'ω₀ = 20 rad/s means the period is a little over 0.3 s. The speed is amplitude times ω₀.',
+    explanation: 'ω₀ = √400 = 20 rad/s. T = 2π/20 = 0.314 s = 314 ms. v_max = 0.025 × 20 = 0.5 m/s = 50 cm/s.',
+    mistake: [[20, 50, 50], null]
+  }),
+  coached('start-conditions', 'oscillators', 'shm-ode', 'standard', 'Find the amplitude from a start that is not at rest', [50, 50, 5], {
+    prompt: 'A 1 kg block on a 100 N/m spring is displaced 3 cm from its rest position and pushed along the spring at 0.4 m/s. Enter [amplitude in mm, maximum speed in cm/s, maximum acceleration in m/s²].',
+    picture: 'Draw the (x, v/ω₀) plane. The starting point is one corner of a right triangle, and the amplitude is its hypotenuse.',
+    principle: 'The motion is x = A cos(ω₀t + φ). Position and velocity at t = 0 fix A = √(x₀² + (v₀/ω₀)²).',
+    setup: 'ω₀ = √(100/1) = 10 rad/s. A = √(0.03² + 0.04²). v_max = Aω₀ and a_max = Aω₀².',
+    check: 'The energy ½mv₀² + ½kx₀² = 0.08 + 0.045 = 0.125 J should equal ½kA². Does it?',
+    explanation: 'ω₀ = 10 rad/s. A = √(0.0009 + 0.0016) = 0.05 m = 50 mm. v_max = 0.05 × 10 = 0.5 m/s = 50 cm/s. a_max = 0.05 × 100 = 5 m/s². Check: ½ × 100 × 0.0025 = 0.125 J.',
+    mistake: [[30, 30, 3], null]
+  }),
+  coached('turning-points', 'oscillators', 'shm-ode', 'standard', 'Use energy to find the speed part-way through a swing', [1000, 60, 4], {
+    prompt: 'A 2 kg mass on a 50 N/m spring oscillates with amplitude 0.20 m. Enter [total energy in mJ, speed in cm/s when it is 0.16 m from the rest position, magnitude of its acceleration in m/s² at that point].',
+    picture: 'Mark the rest position, the turning point at 0.20 m and the point at 0.16 m between them.',
+    principle: 'The energy ½mv² + ½kx² is constant and equals ½kA². Acceleration is (k/m)x in size.',
+    setup: 'E = ½kA². v = ω₀√(A² − x²) with ω₀ = √(k/m) = 5 rad/s. a = ω₀²x.',
+    check: 'At x = A the speed should be zero and at x = 0 it should be Aω₀. Does your v lie between?',
+    explanation: 'E = ½ × 50 × 0.04 = 1 J = 1000 mJ. ω₀ = 5 rad/s, so v = 5√(0.04 − 0.0256) = 5 × 0.12 = 0.6 m/s = 60 cm/s. a = 25 × 0.16 = 4 m/s².',
+    mistake: [[1000, 100, 4], null]
+  }),
+  coached('scale-the-spring', 'oscillators', 'shm-ode', 'two', 'Change the mass and the amplitude together', [628, 30, 90], {
+    prompt: 'A 0.5 kg block on a 200 N/m spring oscillates with amplitude 1 cm. The block is replaced by a 2 kg one and the amplitude is made 3 cm. Enter [new period in ms rounded to a whole number, new maximum speed in cm/s, new total energy in mJ].',
+    picture: 'List the old and new values of m and A side by side. The spring does not change.',
+    principle: 'The period depends on m and k only. The speed depends on A and ω₀. The energy depends on k and A only.',
+    setup: 'ω₀ = √(200/2) = 10 rad/s. T = 2π/ω₀. v_max = Aω₀ with A = 0.03 m. E = ½kA².',
+    check: 'The period should have grown by √4 = 2 compared with the old 314 ms, and not by any factor from the amplitude.',
+    explanation: 'ω₀ = 10 rad/s, so T = 0.628 s = 628 ms. v_max = 0.03 × 10 = 0.3 m/s = 30 cm/s. E = ½ × 200 × 0.0009 = 0.09 J = 90 mJ.',
+    mistake: [[942, 30, 90], 'phys.period-grows-with-amplitude']
+  }),
+  coached('suspension', 'oscillators', 'damped-motion', 'context', 'Size a shock absorber', [10, 2000, 2], {
+    prompt: 'A car body of effective mass 100 kg rides on a spring of stiffness 10 000 N/m with a shock absorber of coefficient c. Enter [undamped angular frequency in rad/s, damping coefficient in kg/s for critical damping, quality factor Q when c = 500 kg/s].',
+    picture: 'Draw the displacement against time for a bump. Critical damping returns to rest fastest without overshooting.',
+    principle: 'Critical damping is c² = 4mk. The quality factor is Q = mω₀/c.',
+    setup: 'ω₀ = √(k/m). c_crit = 2√(mk). Q = mω₀/c with c = 500.',
+    check: 'A damper below the critical value overshoots. At c = 500 the quality factor should come out above 1/2.',
+    explanation: 'ω₀ = √(10000/100) = 10 rad/s. c_crit = 2√(100 × 10000) = 2000 kg/s. Q = 100 × 10 / 500 = 2, so the car body overshoots and rings a little.',
+    mistake: [[10, 1000, 2], 'phys.more-damping-settles-faster']
+  }),
+  coached('motor-on-bench', 'oscillators', 'driven-resonance', 'context', 'Predict the vibration of a driven machine', [20, 53, 12], {
+    prompt: 'A 1 kg machine on springs of total stiffness 100 N/m has a damper with c = 6 kg/s. A motor applies a 12 N force oscillating at 8 rad/s. Enter [steady vibration amplitude in cm, phase lag of the motion behind the force in degrees rounded to a whole number, static deflection F/k in cm].',
+    picture: 'Draw the resonance curve with the natural frequency at 10 rad/s and mark the drive at 8 rad/s.',
+    principle: 'The steady response is A = F/√((k − mω²)² + (cω)²), with tan δ = cω/(k − mω²).',
+    setup: 'k − mω² = 100 − 64 = 36. cω = 6 × 8 = 48. Then A = 12/√(36² + 48²).',
+    check: 'The amplitude should exceed the static deflection F/k because the drive is close to resonance.',
+    explanation: '√(36² + 48²) = 60, so A = 12/60 = 0.2 m = 20 cm. δ = atan(48/36) = 53°. The static deflection is 12/100 = 0.12 m = 12 cm, so the motion is amplified by 20/12 = 1.7.',
+    mistake: [[33, 53, 12], 'phys.driven-uses-natural-frequency']
+  }),
+  coached('over-the-top', 'oscillators', 'pendulum-limits', 'challenge', 'Find the launch speed that sends a pendulum over the top', [4, 10, 5], {
+    prompt: 'A pendulum has a light rod of length 2.5 m and g = 10 m/s². Starting at the bottom, how fast must the bob move to just reach the top? Enter [minimum angular speed at the bottom in rad/s, minimum bob speed at the bottom in m/s, height gained in m].',
+    picture: 'Mark the bottom and the top of the circle and the height between them.',
+    principle: 'Energy is conserved. Reaching the top needs ½v² = g × (2L), so the bob rises 2L and the separatrix launch speed is 2√(gL).',
+    setup: 'Height gained = 2L. v = √(4gL). The angular speed is v/L, which equals 2√(g/L).',
+    check: 'The angular speed should equal 2√(g/L) = 2√4 = 4 rad/s.',
+    explanation: 'The height gained is 2 × 2.5 = 5 m. v = √(4 × 10 × 2.5) = 10 m/s. The angular speed is 10/2.5 = 4 rad/s, matching 2√(g/L).',
+    mistake: [[4, 7, 5], null]
+  }),
+  coached('big-swing-period', 'oscillators', 'pendulum-limits', 'challenge', 'Estimate how much longer a big swing takes', [3142, 3357, 215], {
+    prompt: 'A pendulum of length 2.5 m on a planet with g = 10 m/s² is released from rest at 60° (1.0472 rad). Use the first correction T ≈ T₀(1 + θ₀²/16). Enter [small-angle period T₀ in ms rounded to a whole number, corrected period in ms rounded to a whole number, extra time in ms].',
+    picture: 'Sketch the potential well. Mark where it flattens compared with a parabola.',
+    principle: 'sin θ < θ at large angles, so the restoring force is weaker than a spring’s and the period grows by about θ₀²/16.',
+    setup: 'T₀ = 2π√(L/g). The factor is 1 + 1.0472²/16 = 1.0685. The extra is T − T₀.',
+    check: 'The corrected period must exceed T₀, and the series factor at 60° agrees with the full integration to about 0.5 %.',
+    explanation: 'T₀ = 2π√(0.25) = π = 3.1416 s = 3142 ms. The factor is 1 + 1.0966/16 = 1.0685, so T = 3357 ms, which is 215 ms longer.',
+    mistake: [[3142, 3142, 0], 'phys.pendulum-period-fixed']
+  })
+]
+
+export const oscillatorsCode = [
+  { ...codingTask('physics-code-driven-amplitude', 'physics-oscillators', 'physics-driven-resonance', 'independent', 'Compute the steady amplitude of a driven oscillator',
+    'Finish driven_amplitude(m, k, c, F, w). A mass m (kg) on a spring k (N/m) with damping c (kg/s) is driven by a force F cos(wt), with F in newtons and w in rad/s. Return the steady vibration amplitude in metres. If there is no damping and the drive is exactly at the natural frequency, the amplitude is not finite: return None.',
+    'def driven_amplitude(m, k, c, F, w):\n    return F / abs(k - m * w * w)',
+    'import math\n\ndef driven_amplitude(m, k, c, F, w):\n    denominator = math.sqrt((k - m * w * w) ** 2 + (c * w) ** 2)\n    if denominator == 0:\n        return None\n    return F / denominator',
+    [['driven_amplitude', [1, 100, 6, 12, 8], 0.2, 'Near resonance with damping', 'The two terms are 36 and 48, so the square root is 60 and 12/60 = 0.2 m.'],
+     ['driven_amplitude', [1, 100, 2, 1, 10], 0.05, 'Exactly at resonance', 'The spring term vanishes and the damper alone limits the motion: F/(cω) = 1/20.'],
+     ['driven_amplitude', [2, 50, 0, 10, 0], 0.2, 'A steady push', 'With w = 0 the amplitude is the static deflection F/k.'],
+     ['driven_amplitude', [1, 100, 0, 1, 10], null, 'No damping at resonance', 'The amplitude is not finite, so the function returns None rather than dividing by zero.']],
+    ['The amplitude is F divided by the square root of two squares added together: one from the spring and mass, one from the damper.', 'Test the case where the denominator is zero before you divide.'],
+    'The two terms under the root add as squares because the spring-and-mass force and the damper force are a quarter cycle apart. The damper is what keeps the resonant peak finite.'), optional: true, rung: 'two', level: 'core' }
+]
+
+const wavesCodeBase = [
   { ...codingTask('physics-code-epicentre', 'physics-wave-motion', 'physics-wave-travel', 'independent', 'Locate an earthquake from a wave delay',
     'Finish distance(vp, vs, delay). P waves travel at vp and S waves at vs (km/s, with vp > vs) through the same rock, and the S waves arrive delay seconds after the P waves. Return the distance in km. If the two speeds are equal, the delay cannot locate anything: return None.',
     'def distance(vp, vs, delay):\n    return delay * (vp - vs)',
@@ -172,4 +260,5 @@ export const wavesCode = [
     'Superposition is addition point by point. A flat result does not mean the pulses are gone.'), optional: true, level: 'foundation', rung: 'standard' }
 ]
 
-export const wavesProblems = [...waveMotionSet, ...interferenceSet]
+export const wavesCode = [...wavesCodeBase, ...oscillatorsCode]
+export const wavesProblems = [...waveMotionSet, ...oscillatorsSet.map(task => ({ ...task, level: 'core' })), ...interferenceSet]
