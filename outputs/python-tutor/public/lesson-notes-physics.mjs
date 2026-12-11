@@ -446,9 +446,53 @@ export const physicsNotes = {
     pitfall: 'Using a single moment of inertia for a body that is not spinning about a principal axis. L = Iω then tilts away from ω, and the axis wobbles.',
     contrast: {
       bad: '# I = diag(2, 5, 6), w = (1, 1, 0):\nL = [5 * 1, 5 * 1, 0]                # one number for I',
-      fixed: 'L = [2 * 1, 5 * 1, 9 * 0]            # (2, 5, 0): each axis has its own moment',
+      fixed: 'L = [2 * 1, 5 * 1, 6 * 0]            # (2, 5, 0): each axis has its own moment',
       why: 'In the principal frame each component of ω is scaled by its own principal moment, so unequal moments turn L away from ω.'
     },
     sources: ['`openstax-university-physics-1` (Ch. 11 angular momentum)']
+  },
+  'physics-shm-ode': {
+    key: 'A spring obeys **x″ = −ω₀²x**, with ω₀ = √(k/m). Its solutions form a two-dimensional space fixed by the starting position and velocity, and the **period contains no amplitude**.',
+    terms: [['angular frequency', 'ω₀ = √(k/m), in radians per second'], ['amplitude', 'A = √(x₀² + (v₀/ω₀)²), set by the starting position and velocity together']],
+    pitfall: 'Taking the starting displacement to be the amplitude. A push at the start adds to the swing, and the amplitude is √(x₀² + (v₀/ω₀)²).',
+    contrast: {
+      bad: '# x0 = 0.02 m, v0 = 0.3 m/s, w = 20 rad/s:\nA = 0.02                           # "it was pulled to 2 cm"',
+      fixed: 'import math\nA = math.hypot(0.02, 0.3 / 20)      # 0.025 m: the push adds to the swing',
+      why: 'Position and velocity are two coordinates of one point in the solution space, and the amplitude is its length in the (x, v/ω₀) plane.'
+    },
+    sources: ['`openstax-university-physics-1` (Ch. 15 oscillations)']
+  },
+  'physics-damped-motion': {
+    key: 'Damping adds the term **2γx′**. The roots of the characteristic equation decide the regime, and the fastest return to rest is at **critical damping**, c = 2√(mk).',
+    terms: [['critical damping', 'the borderline between ringing and creeping, with a double root'], ['quality factor', 'Q = ω₀/(2γ), about how many radians of oscillation per e-fold of energy']],
+    pitfall: 'Believing more damping always settles faster. Beyond the critical value the slow root moves toward zero and the mass creeps.',
+    contrast: {
+      bad: '# m = 2, k = 50:\nc_best = 1000                      # "strongest damper wins"',
+      fixed: 'import math\nc_best = 2 * math.sqrt(2 * 50)       # 20 kg/s, the critical value',
+      why: 'The characteristic equation has a double root only at c = 2√(mk), and that root is the fastest decay available.'
+    },
+    sources: ['`openstax-university-physics-1` (Ch. 15 damped oscillations)']
+  },
+  'physics-driven-resonance': {
+    key: 'A driven oscillator settles into **motion at the driver’s frequency**, with amplitude A = (F₀/m)/√((ω₀² − ω²)² + (2γω)²). The peak is near ω₀, where the lag is 90°.',
+    terms: [['steady state', 'the response left after the transient has decayed'], ['resonance', 'the large response when the driver’s frequency is close to the natural frequency']],
+    pitfall: 'Expecting a driven system to vibrate at its own natural frequency. That motion is the transient, and damping removes it.',
+    contrast: {
+      bad: '# natural 10 rad/s, driven at 8 rad/s:\nfrequency = 10                     # "it keeps its own frequency"',
+      fixed: 'frequency = 8                      # the steady response follows the driver',
+      why: 'The general solution is a decaying transient at the natural frequency plus a steady response at the driver’s frequency.'
+    },
+    sources: ['`openstax-university-physics-1` (Ch. 15 forced oscillations)']
+  },
+  'physics-pendulum-limits': {
+    key: 'A pendulum obeys **θ″ = −(g/L) sin θ**. Replacing sin θ by θ gives the spring’s equation, but the **period grows with amplitude** once the swing is large.',
+    terms: [['linearisation', 'replacing a force law by its first-order Taylor term near an equilibrium'], ['separatrix', 'the energy curve that divides swinging from going over the top']],
+    pitfall: 'Using 2π√(L/g) for every swing. At 60° it is about 7 % short and at 120° about 37 % short.',
+    contrast: {
+      bad: '# 1.0 m pendulum released from 120°:\nT = 2 * math.pi * math.sqrt(1.0 / 9.8)    # 2.007 s, small-angle value',
+      fixed: '# step theta_ddot = -(g / L) sin(theta) in a loop:\nT = 2.7555                                # measured, a 37 % longer period',
+      why: 'sin θ falls below θ at large angles, so the restoring force is weaker than the linear one and the swing takes longer.'
+    },
+    sources: ['`openstax-university-physics-1` (Ch. 15 pendulums)']
   }
 }

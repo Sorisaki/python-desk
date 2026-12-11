@@ -394,8 +394,8 @@ export function placeLabels(labels, obstacles = []) {
     !obstacles.some(other => objClash(box, other))
 
   const candidates = []
-  for (const dx of [0, -22, 22, -44, 44, -66, 66, -88, 88, -110, 110]) {
-    for (let step = 0; step < 48; step++) {
+  for (const dx of [0, -22, 22, -44, 44, -66, 66, -88, 88, -110, 110, -132, 132, -154, 154]) {
+    for (let step = 0; step < 64; step++) {
       const dy = (step % 2 ? 1 : -1) * Math.ceil(step / 2) * 8
       candidates.push([dx, dy, dx * dx + dy * dy])
     }

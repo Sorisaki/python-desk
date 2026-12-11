@@ -447,6 +447,34 @@ export const physicsMisconceptions = {
     breaker: 'With I = [[8, −2, 0], [−2, 8, 0], [0, 0, 4]] and ω = (1, 0, 0), L = (8, −2, 0), tilted 14° from ω.',
     model: 'L = Iω with I a tensor. L is parallel to ω only when ω lies along a principal axis, an eigenvector of I.',
     confront: 'physics-spin-axes', prereq: ['physics-angular-momentum'], sources: [college, 'mit-8.01sc']
+  },
+  'phys.period-grows-with-amplitude': {
+    belief: 'A mass on a spring takes longer to complete a cycle when it swings through a larger amplitude.',
+    appeal: 'A bigger swing means a longer path, and the block seems to cover it at much the same pace.',
+    breaker: 'Measure the period of the same 0.5 kg, 200 N/m spring from 1, 2 and 4 cm: it is 0.3142 s every time. The larger swing is faster at each phase, by exactly the factor that cancels the longer path.',
+    model: 'The restoring force is proportional to the displacement, so x″ = −ω₀²x, and ω₀ = √(k/m) contains no amplitude. The period 2π/ω₀ is the same at every amplitude.',
+    confront: 'physics-shm-ode', prereq: ['physics-spring-motion'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.more-damping-settles-faster': {
+    belief: 'The more strongly an oscillator is damped, the sooner it comes to rest.',
+    appeal: 'More resistance feels like more stopping power, so the strongest damper should win.',
+    breaker: 'For a 2 kg mass on a 50 N/m spring, c = 20 kg/s settles within 1 % in 1.3 s, but c = 50 kg/s needs 4.5 s: it creeps.',
+    model: 'Past the critical value c = 2√(mk) the slower root of the characteristic equation moves toward zero, so the approach to rest slows down. The fastest return is at critical damping.',
+    confront: 'physics-damped-motion', prereq: ['physics-spring-motion'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.driven-uses-natural-frequency': {
+    belief: 'An oscillator that is driven for a long time vibrates at its own natural frequency, whatever the driver does.',
+    appeal: 'The natural frequency is a built-in property of the spring, and it is what you see when you pluck the system.',
+    breaker: 'Drive a 10 rad/s system at 8 rad/s and wait: after the transient has died away the motion is a clean 8 rad/s vibration.',
+    model: 'The general solution is the decaying transient at the natural frequency plus the steady response at the driver’s frequency. Damping removes the first and keeps the second.',
+    confront: 'physics-driven-resonance', prereq: ['physics-damped-motion'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.pendulum-period-fixed': {
+    belief: 'A pendulum’s period never depends on how far it swings.',
+    appeal: 'The small-angle formula 2π√(L/g) has no amplitude in it, and clocks keep good time.',
+    breaker: 'Integrate the full equation for a 1.0 m pendulum: the period is 2.007 s at tiny angles, 2.154 s from 60° and 2.756 s from 120°.',
+    model: 'sin θ is smaller than θ, so at large angles the restoring force is weaker than the linear one and the period grows. Isochronism is exact only for a linear restoring force.',
+    confront: 'physics-pendulum-limits', prereq: ['physics-spring-motion'], sources: [college, 'mit-8.01sc']
   }
 }
 
@@ -626,6 +654,35 @@ export const physicsDiagnostics = {
         ['Each cycle takes about the same time', 'The cycles get shorter as the swings get smaller', 'The cycles get longer as the spring tires'], 0,
         'For a near-ideal spring with light damping, the period stays almost constant as the amplitude shrinks. That is why springs keep time.',
         { 1: 'phys.period-depends-amplitude', 2: 'phys.period-depends-amplitude' }) }
+  ],
+  'physics-oscillators': [
+    { id: 'physics-diag-spring-amplitude', misconception: 'phys.period-grows-with-amplitude',
+      pre: item('A mass on a spring oscillates with amplitude 2 cm and period 0.5 s. You pull it out to 4 cm instead. What is the new period?',
+        ['1.0 s, since it travels twice as far', '0.5 s, unchanged', 'About 0.7 s, since the longer path takes somewhat longer'], 1,
+        'For a spring the period is 2π√(m/k), with no amplitude in it. The larger swing is faster at each phase, by the factor that cancels the longer path.',
+        { 0: 'phys.period-grows-with-amplitude', 2: 'phys.period-grows-with-amplitude' }),
+      post: item('Two identical blocks hang on identical springs and are released from 1 cm and 3 cm. How do their periods compare?',
+        ['The 1 cm block has the shorter period, since its path is shorter', 'The 1 cm block has the shorter period, since a gentler start means a gentler cycle', 'They are equal'], 2,
+        'The restoring force is proportional to the displacement, so the period is the same at every amplitude.',
+        { 0: 'phys.period-grows-with-amplitude', 1: 'phys.period-grows-with-amplitude' }) },
+    { id: 'physics-diag-door-damper', misconception: 'phys.more-damping-settles-faster',
+      pre: item('A door closer is set to just stop the door from swinging past closed. A technician doubles the damping. How does the closing time change?',
+        ['Shorter, since there is more resistance', 'Longer: the door creeps shut', 'Shorter, since the door loses energy faster'], 1,
+        'Past critical damping the slower decay rate falls, so the door approaches closed more slowly.',
+        { 0: 'phys.more-damping-settles-faster', 2: 'phys.more-damping-settles-faster' }),
+      post: item('A mass on a spring can be fitted with a very light damper, a critical damper or a very heavy damper. Which brings it to rest within 1 % soonest?',
+        ['The very heavy one, since it removes energy fastest', 'The very heavy one, since it resists the motion most', 'The critical one'], 2,
+        'Critical damping has the fastest approach. A very heavy damper makes the mass creep, and a light one makes it ring.',
+        { 0: 'phys.more-damping-settles-faster', 1: 'phys.more-damping-settles-faster' }) },
+    { id: 'physics-diag-pendulum-swing', misconception: 'phys.pendulum-period-fixed',
+      pre: item('A pendulum’s period for tiny swings is 2.0 s. It is released from 90° instead. What is its period?',
+        ['2.0 s, since only the length and g matter', '2.0 s, since a pendulum is a clock', 'Longer than 2.0 s'], 2,
+        'sin θ is smaller than θ, so the restoring force is weaker than the small-angle one and the swing takes longer.',
+        { 0: 'phys.pendulum-period-fixed', 1: 'phys.pendulum-period-fixed' }),
+      post: item('A pendulum clock is built to keep time with a 5° swing. A child pushes it so that it swings through 60°. Over the next hour the clock runs',
+        ['correctly, since its period does not depend on the swing', 'slow, since the period grows with amplitude', 'correctly, since the length sets the period'], 1,
+        'At 60° the period is about 7 % longer than at small angles, so the clock loses time.',
+        { 0: 'phys.pendulum-period-fixed', 2: 'phys.pendulum-period-fixed' }) }
   ],
   'physics-wave-interference': [
     { id: 'physics-diag-cancel', misconception: 'phys.cancelled-pulses-gone',
@@ -816,5 +873,12 @@ export const physicsCheckTags = {
   'physics-spin-axes-check': { 0: 'phys.l-parallel-omega' },
   'physics-q-rolling-top': { 0: 'phys.rolling-contact-moves' },
   'physics-q-inertia-axis': { 0: 'phys.inertia-ignores-axis' },
-  'physics-q-spin-continues': { 2: 'phys.spin-needs-torque' }
+  'physics-q-spin-continues': { 2: 'phys.spin-needs-torque' },
+  'physics-shm-ode-check': { 0: 'phys.period-grows-with-amplitude' },
+  'physics-damped-motion-check': { 0: 'phys.more-damping-settles-faster' },
+  'physics-driven-resonance-check': { 0: 'phys.driven-uses-natural-frequency' },
+  'physics-pendulum-limits-check': { 0: 'phys.pendulum-period-fixed' },
+  'physics-q-spring-amplitude': { 0: 'phys.period-grows-with-amplitude' },
+  'physics-q-door-damper': { 0: 'phys.more-damping-settles-faster' },
+  'physics-q-driven-frequency': { 0: 'phys.driven-uses-natural-frequency' }
 }

@@ -151,5 +151,9 @@ export const physicsMathNeeds = {
   'physics-rotation': ['mp-calc-derivative-rules', 'mp-lin-dot-cross'],
   'physics-inertia': ['mp-calc-ftc-substitution'],
   'physics-angular-momentum': ['mp-calc-derivative-rules', 'mp-lin-dot-cross'],
-  'physics-spin-axes': ['mp-lin-symmetric', 'mp-lin-principal-axes']
+  'physics-spin-axes': ['mp-lin-symmetric', 'mp-lin-principal-axes'],
+  'physics-shm-ode': ['mp-calc-derivative-rules', 'mp-calc-exp-trig'],
+  'physics-damped-motion': ['mp-calc-exp-trig', 'mp-calc-first-order-ode'],
+  'physics-driven-resonance': ['mp-calc-exp-trig'],
+  'physics-pendulum-limits': ['mp-calc-taylor']
 }

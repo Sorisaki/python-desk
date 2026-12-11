@@ -334,6 +334,36 @@ export const physicsQuizExtras = {
       { 1: 'That uses a single moment of 5 for both components. Each principal axis has its own moment.',
         2: 'Averaging the moments throws away the structure of the tensor. Scale each component by its own principal moment.' },
       { 1: 'phys.l-parallel-omega' })
+  ],
+  'physics-oscillators': [
+    q('physics-q-pendulum-vs-spring', 'physics-shm-ode',
+      'A spring-mass system keeps the same period at every amplitude, but a pendulum released from 120° is slower than one released from 5°. What is the reason?',
+      ['The pendulum’s restoring force, proportional to sin θ, is weaker than a spring-like force at large angles', 'The pendulum bob is lighter than the spring’s mass', 'Both periods grow with amplitude, and the pendulum’s growth is simply easier to see'], 0,
+      'A spring’s force is exactly proportional to displacement, so its period is fixed. The pendulum’s restoring force follows sin θ, which is smaller than θ at large angles.',
+      { 1: 'The period of a pendulum does not depend on the bob’s mass. The difference comes from the shape of the restoring force.',
+        2: 'The spring’s period is exactly independent of amplitude. Only the pendulum’s grows, because its restoring force is not linear.' },
+      { 2: 'phys.period-grows-with-amplitude' }),
+    q('physics-q-struck-and-driven', 'physics-damped-motion',
+      'A damped mass is struck once and, at the same moment, is driven by a steady force at a frequency different from its natural one. After many damping time constants, what motion remains?',
+      ['Only the vibration at the driver’s frequency', 'Both vibrations, since a struck system rings forever', 'Neither, since damping removes all motion'], 0,
+      'The motion at the natural frequency is the transient, and damping makes it decay. The driven response keeps being fed, so it stays.',
+      { 1: 'With damping, the ringing at the natural frequency dies away. Only the driven part is replenished.',
+        2: 'The driving force keeps supplying energy, so the driven vibration persists.' },
+      { 1: 'phys.driven-uses-natural-frequency' }),
+    q('physics-q-radio-circuit', 'physics-driven-resonance',
+      'A radio circuit has a natural frequency of 100 MHz and is fed a steady 90 MHz signal. Once any start-up transient has died away, the current oscillates at',
+      ['100 MHz, its natural frequency', '90 MHz, the signal’s frequency, with a weaker amplitude than at 100 MHz', '95 MHz, a compromise'], 1,
+      'A linear circuit responds at the driver’s frequency. Being off resonance only makes the amplitude smaller.',
+      { 0: 'The natural-frequency current is the transient, and it decays. The steady current follows the signal.',
+        2: 'Linear systems do not average frequencies. Only the signal’s frequency remains.' },
+      { 0: 'phys.driven-uses-natural-frequency' }),
+    q('physics-q-big-swing-clock', 'physics-pendulum-limits',
+      'A pendulum clock is regulated for swings of 3°, and a jolt makes the pendulum swing through 40°. Which statement is correct?',
+      ['The period is longer, so the clock runs slow', 'The period is unchanged, since a pendulum’s period never depends on the swing', 'The period is shorter, so the clock runs fast'], 0,
+      'The restoring force is weaker than the small-angle one at large angles, so the period grows and the clock loses time.',
+      { 1: 'Independence of amplitude is a small-angle approximation. At 40° the period is already about 3 % longer.',
+        2: 'A larger swing reaches the region where sin θ falls below θ, which slows the pendulum and lengthens the period.' },
+      { 1: 'phys.pendulum-period-fixed' })
   ]
 }
 
