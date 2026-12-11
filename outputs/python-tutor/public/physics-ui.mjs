@@ -347,6 +347,8 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       return (physicsStages[block.id] ? '<div data-stage-slot></div>' : '') + '<section class="physics-example" aria-label="Worked example">' +
         (part.math ? '<div class="math-book-equations">' + part.math.map(equationLine).join('') + '</div>' : '') +
         (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
+        (physicsStages[block.id]?.keepInvestigation && part.graph && part.investigation ?
+          '<details class="study-disclosure"><summary>Check one interval with the original readings</summary>' + investigation(part) + '</details>' : '') +
         (physicsStages[block.id] ? (part.table ? '<details class="study-disclosure"><summary>The same numbers as a table</summary>' + reader.table(part.table) + '</details>' : '') : primaryFigure(part) ?? (part.graph ? '<details class="study-disclosure"><summary>Reveal the graph</summary>' +
           reader.graph(part.graph) + (part.table ? reader.table(part.table) : '') + '</details>' : '')) +
         '<p class="study-prediction"><strong>Predict first.</strong> ' + escape(part.worked[0]) + '</p>' +

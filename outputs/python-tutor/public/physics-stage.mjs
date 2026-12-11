@@ -8,9 +8,9 @@
 //     controls?: [{ key, kind: 'toggle'|'select'|'range', label, options?: [[value, label]], resets?: drops Python values,
 //                   when?: state => bool (shown only then; the controls redraw after any select changes) }],
 //     steps: [{ title, text, set: partial state }],   text may mark quantities as [[velocity:slope]]
-//     predict?: { title, prompt, when: state => bool, levels: state => [{ label, min, max, step }],
+//     predict?: { title, prompt, fixed?: hold the setup until the next step, when: state => bool, levels: state => [{ label, min, max, step }],
 //                 verdict: (state, levels) => text },
-//     python?: { code: state => string, names: [variable], read: (values, state) => partial state | string },
+//     python?: { capture?: copy current control values into the editor, code: state => string, names: [variable], read: (values, state) => partial state | string },
 //     view: (state, ctx) => { panels: [{ id, label, svg }], equation: MathML string, summary: text },
 //     sonify?: state => velocity for the optional tone,  labs?: [{ kind: 'match'|'draw', title, brief }],
 //     normalize?: state => state }
@@ -140,10 +140,11 @@ function predictMarkup(def, state) {
   if (!predict || !predict.when(state)) return ''
   const levels = predict.levels(state)
   const values = state.sketch ?? levels.map(() => 0)
-  if (state.revealed) return `<div class="stage-predict" data-stage-predict><h4>${esc(predict.title)}</h4>
-    <p class="stage-verdict" role="status">${richText(predict.verdict(state, values))}</p>
+  const fixed = predict.fixed ? ' data-stage-fixed' : ''
+  if (state.revealed) return `<div class="stage-predict" data-stage-predict${fixed}><h4>${esc(predict.title)}</h4>
+    <p class="stage-verdict" role="status" tabindex="-1">${richText(predict.verdict(state, values))}</p>
     <button type="button" data-stage-again>Sketch again</button></div>`
-  return `<div class="stage-predict" data-stage-predict><h4>${esc(predict.title)}</h4><p>${richText(predict.prompt)}</p>
+  return `<div class="stage-predict" data-stage-predict${fixed}><h4>${esc(predict.title)}</h4><p>${richText(predict.prompt)}</p>
     <div class="stage-levels">${levels.map((level, i) => `<label>${esc(level.label)} <output data-stage-level-out="${i}">${signed(values[i], 1)}</output>
       <input type="range" data-stage-level="${i}" min="${level.min}" max="${level.max}" step="${level.step}" value="${values[i]}"></label>`).join('')}</div>
     <div class="actions"><button type="button" class="primary" data-stage-reveal>Compare with the graph</button><button type="button" data-stage-skip>Show it without sketching</button></div></div>`
@@ -179,6 +180,7 @@ function pythonMarkup(def, state) {
   const id = 'stage-code-' + def.id
   return `<details class="stage-python"><summary>The model in Python</summary>
     <label class="field-label" for="${esc(id)}">Edit the values, then run. The stage redraws from what Python returns.</label>
+    ${def.python.capture ? '<button type="button" data-stage-capture>Replace code with current settings</button>' : ''}
     <textarea id="${esc(id)}" class="stage-code" spellcheck="false" rows="${def.python.code(state).split('\n').length + 1}" data-stage-code>${esc(def.python.code(state))}</textarea>
     <div class="actions"><button type="button" data-stage-run>Run and redraw</button><button type="button" data-stage-restore>Restore the lesson values</button></div>
     <p class="small" role="status" data-stage-python-status></p></details>`
@@ -388,8 +390,12 @@ export function bindStage(element, def, { run } = {}) {
       $('[data-stage-predict] .stage-verdict')?.focus()
     } else if (target.matches('[data-stage-again]')) {
       set({ revealed: false }, { predict: true })
+      $('[data-stage-level]')?.focus()
     } else if (target.matches('[data-stage-run]')) runPython(target)
-    else if (target.matches('[data-stage-restore]')) {
+    else if (target.matches('[data-stage-capture]')) {
+      $('[data-stage-code]').value = def.python.code(state)
+      $('[data-stage-python-status]').textContent = 'Current settings copied into the model.'
+    } else if (target.matches('[data-stage-restore]')) {
       const area = $('[data-stage-code]')
       state = initialState(def)
       area.value = def.python.code(state)
@@ -446,10 +452,15 @@ export function bindStage(element, def, { run } = {}) {
   async function runPython(button) {
     const status = $('[data-stage-python-status]')
     if (!run) return void (status.textContent = 'Python is not available here.')
+    const step = state._step
     const footer = pythonFooter(def.python.names)
     status.textContent = 'Running…'
     const result = await run(button, $('[data-stage-code]').value + footer)
     if (!result || !element.isConnected) return void (status.textContent = result ? '' : 'Python is busy with another run. Try again when it finishes.')
+    if (state._step !== step) {
+      status.textContent = 'Step changed during the run. Run again to apply these settings.'
+      return
+    }
     const values = result.error || result.infrastructure ? null : readStageOutput(result.output)
     if (!values) {
       status.textContent = result.infrastructure ?? (result.error ? 'Python stopped with an error: ' + String(result.error).trim().split('\n').at(-1) : 'The code ran but its values could not be read.')

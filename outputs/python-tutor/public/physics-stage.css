@@ -324,3 +324,11 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .math-book-equations:has(.prose-equation) { font-family: inherit; }
 .prose-math mtable { math-style: normal; }
 .stage-step p:has(.prose-math), .stage-predict p:has(.prose-math), .stage-expert p:has(.prose-math) { line-height: 1.75; }
+
+/* A fixed prediction uses the narrated case. Keep the sketch next to the drawing
+   and freeze its inputs, including Python, until the learner leaves that step. */
+[data-stage-explore]:has([data-stage-fixed]) > :is(.stage-controls, .stage-transport, .stage-python, .stage-explain) { display: none; }
+[data-stage-fixed] { margin-top: .8rem; }
+[data-stage-capture] { margin: .5rem 0; font-size: .85rem; }
+.stage-range { max-width: 100%; }
+.stage-range input { min-width: 3rem; flex: 1 1 9rem; }

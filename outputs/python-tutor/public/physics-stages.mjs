@@ -5,5 +5,6 @@ import { forcesStages } from './physics-stages-forces.mjs'
 import { energyStages } from './physics-stages-energy.mjs'
 import { oscillationStages } from './physics-stages-oscillations.mjs'
 import { interferenceStages } from './physics-stages-interference.mjs'
+import { emStages } from './physics-stages-em.mjs'
 
-export const physicsStages = { ...motionStages, ...forcesStages, ...energyStages, ...oscillationStages, ...interferenceStages }
+export const physicsStages = { ...motionStages, ...forcesStages, ...energyStages, ...oscillationStages, ...interferenceStages, ...emStages }
