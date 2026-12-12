@@ -36,13 +36,16 @@ export function inline(text) {
 // visible prompt, and the paragraphs after it fold behind "Check your prediction",
 // so the worked answer is not on screen while the learner is still predicting.
 const predictCue = 'Predict before reading on.'
-export function lessonProse(paragraphs = []) {
+export function lessonProse(paragraphs = [], illustration) {
   const at = paragraphs.findIndex(text => text.startsWith(predictCue))
   const plain = list => list.map(text => '<p>' + escapeHTML(text) + '</p>').join('')
   if (at < 0 || at === paragraphs.length - 1) return plain(paragraphs)
-  return plain(paragraphs.slice(0, at)) +
-    `<p class="study-prediction predict-prompt"><strong>${predictCue}</strong> ${escapeHTML(paragraphs[at].slice(predictCue.length).trim())}</p>` +
-    `<details class="study-disclosure predict-answer"><summary>Check your prediction</summary>${plain(paragraphs.slice(at + 1))}</details>`
+  const prompt = plain(paragraphs.slice(0, at)) +
+    `<p class="study-prediction predict-prompt"><strong>${predictCue}</strong> ${escapeHTML(paragraphs[at].slice(predictCue.length).trim())}</p>`
+  const solution = paragraphs.slice(at + 1)
+  // Only the trusted subject renderer supplies diagrams. Authored text stays escaped.
+  if (illustration) return prompt + illustration(solution)
+  return prompt + `<details class="study-disclosure predict-answer"><summary>Check your prediction</summary>${plain(solution)}</details>`
 }
 
 // Extra explanation, the key idea, the vocabulary and optional grounding sources, shown after the block prose.

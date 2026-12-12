@@ -26,9 +26,11 @@ export const electricFieldsUnit = {
     {
       id: charge, title: 'Predict attraction, repulsion, and distance effects',
       lesson: [
-        'Like signs repel; unlike signs attract. The force is along the line joining the two charges. Use the distance to compute the magnitude and the signs to decide direction.',
-        'Predict before reading on. A +1 μC charge and a +4 μC charge are fixed 0.30 m apart. Which one feels the larger force from the other? Where between them could a small third charge sit with zero net electric force on it?',
-        'The two forces form a third-law pair, so they have equal magnitude: (9 × 10⁹)(1 × 10⁻⁶)(4 × 10⁻⁶)/0.30² = 0.40 N on each, pushing them apart. The larger charge does not push harder. For the third charge, the two pushes balance where 1/x² = 4/(0.30 − x)², with x measured from the smaller charge. Taking square roots gives 0.30 − x = 2x, so x = 0.10 m. The balance point sits closer to the smaller charge, because the stronger source must be farther away to be matched. The answer does not depend on the third charge’s sign or size, since both forces on it scale together.'
+        'Like charges repel and opposite charges attract along the line joining them. Sketch the pushes on two positive beads. Now sketch the forces on a third bead between them. Which arrows belong on the same object?',
+        'Predict before reading on. Fix +1 μC and +4 μC charges 30 cm apart in air. Which feels the stronger electric push from the other? Where between them could a tiny charged bead feel no net electric force?',
+        'Coulomb’s law gives the force magnitude k|q₁q₂|/r². Swapping the two charges leaves the product unchanged. Use 1 μC = 10⁻⁶ C and k ≈ 9 × 10⁹ N·m²/C². Each push has size (9 × 10⁹)(10⁻⁶)(4 × 10⁻⁶)/(0.30)² = 0.40 N. This is a third-law pair. The opposite forces act on different beads.',
+        'Let x be the distance in metres from +1 μC to a third, positive bead. The other distance is 0.30 − x. Halfway across, the larger source wins four to one. Move toward the smaller source until the larger one is twice as far away. The extra factor of four in charge then cancels the factor of four in distance squared.',
+        'For balance, 0.30 − x = 2x. This puts the bead 10 cm from +1 μC. A negative bead reverses both arrows, so the same spot still works. Reverse just one source instead and the two arrows between them point the same way.'
       ],
       prose: [
         'Charge is measured in coulombs (C). Ordinary objects can gain or lose electrons, but the net charge of an isolated system stays constant. In a conductor some charges can rearrange over macroscopic distances. Charge in an insulator stays close to where it was placed, so only its local distribution shifts. Even a neutral object can be attracted to a charged object after its charge distribution shifts.',
@@ -42,7 +44,7 @@ export const electricFieldsUnit = {
         1: 'Because of the inverse-square r² law, tripling separation divides the force by 3² = 9, not 3.'
       },
       teaching: {
-        predict: 'Before running the Coulomb pair check, predict whether a +4 μC charge pushes harder on a +1 μC charge than the +1 μC charge pushes back.',
+        predict: 'Keep both charges fixed in size. If you double their separation, then triple it from the original distance, which fraction of the original force remains each time?',
         columns: ['Separation r', 'Relative force |F| / F₀', 'Rule', 'Third-law pair'],
         rows: [
           ['r₀', '1', 'Baseline k|q₁q₂|/r₀²', 'Equal & opposite'],
@@ -79,9 +81,11 @@ export const electricFieldsUnit = {
     {
       id: field, title: 'Add field vectors before applying a test charge',
       lesson: [
-        'The electric field points in the direction a tiny positive test charge would be pushed. Add the contributions from the sources first. For a negative test charge, the force reverses.',
-        'Predict before reading on. A +2 μC charge is fixed in place. At a point 0.30 m to its right you place a +1 nC test charge, then replace it with a −3 nC test charge. Does the electric field at that point change when you swap?',
-        'The field comes from the source, not the test charge: E = (9 × 10⁹)(2 × 10⁻⁶)/0.30² = 2.0 × 10⁵ N/C, pointing right, away from the positive source. That value stays the same when you swap. The force does change. F = qE gives 2.0 × 10⁻⁴ N to the right on the +1 nC charge and 6.0 × 10⁻⁴ N to the left on the −3 nC charge. Test charges are kept small so they do not disturb the source charges being measured. With several sources, find the field from each, add the arrows at the point, and only then multiply by the test charge.'
+        'A probe is a measuring tool. If you replace it with a different probe, its force reading might change even when the sources have stayed perfectly still. What quantity could both probes agree on?',
+        'Predict before reading on. Place a +1 nC probe 0.30 m to the right of a fixed +2 μC source. Swap in a −3 nC probe at exactly the same spot. Predict the direction and relative length of the two force arrows. What happens to the field?',
+        'Take right as positive. The field points along the force on a positive probe. Here the source repels it to the right. Its magnitude is kQ/r² = (9 × 10⁹)(2 × 10⁻⁶)/(0.30)² = 2.0 × 10⁵ N/C. This describes the source at the marked spot.',
+        'One nanocoulomb is 10⁻⁹ C. Use Fₓ = qEₓ, keeping the sign of each probe charge. The first force is +2.0 × 10⁻⁴ N. The second is −6.0 × 10⁻⁴ N, three times as large and pointing left.',
+        'Divide each signed force by its own signed charge. Both give +2.0 × 10⁵ N/C. With several sources, add their field arrows before doing this test. It only compares the same field if neither probe rearranges the sources.'
       ],
       prose: [
         'The field E gives force per unit charge in N/C. It points away from a positive point source and toward a negative point source. Its magnitude is k|q_source|/r². For several fixed sources add the vectors at exactly the same observation point. Field arrows are a map for a possible force, even before you put a test charge there.',
@@ -98,7 +102,7 @@ export const electricFieldsUnit = {
         2: 'Equal opposite charges cancel scalar potential V at the midpoint, NOT vector field E—their field arrows add in the same direction.'
       },
       teaching: {
-        predict: 'When you replace a +1 nC test charge with a −3 nC test charge at the same spot, predict whether E changes or stays constant.',
+        predict: 'At the origin two sources give 9000 N/C right and 9000 N/C up. Which columns in the table should change sign when a +1 μC probe is replaced with −1 μC? What remains if you remove the probe?',
         columns: ['Test charge at (0, 0)', 'E_x (N/C)', 'E_y (N/C)', 'Force F_x (mN)', 'Force F_y (mN)'],
         rows: [
           ['0 μC (probe absent)', '+9000', '+9000', '0', '0'],
@@ -135,9 +139,11 @@ export const electricFieldsUnit = {
     {
       id: potential, title: 'Separate field arrows from voltage readings',
       lesson: [
-        'Electric potential is energy per unit charge relative to a reference. Add its signed values as numbers. Electric field is a vector with different units.',
-        'Predict before reading on. Two parallel plates 2.0 cm apart are held at 0 V and 100 V. An electron starts at rest at the 0 V plate. Which way does it move, and how much kinetic energy does it have when it reaches the other plate?',
-        'Between ideal plates the field is uniform: E = 100 V ÷ 0.020 m = 5000 V/m, pointing from the 100 V plate toward the 0 V plate. The electron is negative, so it is pushed opposite the field, toward the 100 V plate. Taking the electron’s charge as −e, where e = 1.6 × 10⁻¹⁹ C is the elementary charge, its potential energy changes by qΔV = (−1.6 × 10⁻¹⁹ C)(+100 V) = −1.6 × 10⁻¹⁷ J. With no other forces doing work, its kinetic energy rises by the same amount. A proton released at the 100 V plate would gain the same energy moving the other way. Voltage gives the energy per charge, and the sign of the charge decides which way is downhill.'
+        'A voltmeter compares two points. The voltage difference tells you the change in potential energy per coulomb. To find which way a particle accelerates, you also need its charge sign. Imagine walking from left to right between two broad plates and watching the meter climb.',
+        'Predict before reading on. Hold the left plate at 0 V and the right at 100 V, separated by 2.0 cm. Release an electron from rest at the inner face of the left plate. Which way does it move? How much kinetic energy does it gain by the right plate?',
+        'Away from the edges the voltage rises uniformly. The rise per metre is 100 V / 0.020 m = 5000 V/m. The electric field points toward decreasing voltage, so its rightward component is −5000 V/m.',
+        'The electron has charge −1.6 × 10⁻¹⁹ C. Multiplying by the negative field component gives a positive force component. As the electron moves right, its potential energy changes by qΔV = (−1.6 × 10⁻¹⁹ C)(+100 V) = −1.6 × 10⁻¹⁷ J.',
+        'With only the electric force doing work, the kinetic energy gain ΔK is 1.6 × 10⁻¹⁷ J, or 100 electronvolts. A proton released at the right plate gains the same energy going left. Its larger mass means a lower final speed. Adding 20 V to both plates changes neither trip.'
       ],
       prose: [
         'A volt is a joule per coulomb. For a charge q moved from A to B, the change in electric potential energy is q(V_B − V_A). The work by a static electric field is the negative of that change. A positive charge lowers its potential energy by moving to lower potential. A negative charge lowers it by moving to higher potential.',
@@ -151,8 +157,8 @@ export const electricFieldsUnit = {
         1: 'E = 0 means zero spatial slope of potential (an extremum/saddle), NOT zero value of potential V.'
       },
       teaching: {
-        predict: 'Compare the midpoint of (+2 μC, +2 μC) vs (+2 μC, −2 μC) at ±2 m: predict which pair gives E = 0 and which gives V = 0.',
-        columns: ['Charge pair at x = ±2 m', 'Midpoint E_x (N/C)', 'Midpoint V (V)', 'Field slope −dV/dx'],
+        predict: 'Put +2 μC at x = −2 m and +2 μC at x = +2 m. Set zero potential at infinity. At the midpoint, add the field arrows and the potential values separately. Which sum vanishes? Reverse the right charge and try again.',
+        columns: ['Charge pair at x = ±2 m', 'Midpoint E_x (N/C)', 'Midpoint V (V)', 'Negative voltage slope −dV/dx'],
         rows: [
           ['Like (+2 μC, +2 μC)', '0', '+18,000', '0'],
           ['Opposite (+2 μC, −2 μC)', '+9,000', '0', '+9,000 V/m']
@@ -186,28 +192,30 @@ export const electricFieldsUnit = {
     {
       id: cap, title: 'Explain what a capacitor stores',
       lesson: [
-        'A capacitor holds separated charges on two conductors. Its capacitance tells how much charge magnitude builds up per volt.',
-        'Predict before reading on. A 10 μF capacitor is charged from a 6 V battery through a resistor. How much energy does it store when full, and how much energy did the battery supply to charge it?',
-        'The full capacitor holds Q = CΔV = 60 μC and stores ½C(ΔV)² = ½(10 μF)(6 V)² = 180 μJ. The battery moved all 60 μC across its full 6 V, so it supplied QΔV = 360 μJ, twice the stored amount. The other 180 μJ became thermal energy in the resistor while current flowed. In this ideal circuit that half-and-half split holds for any resistance. Charging to only 3 V stores 45 μJ, a quarter as much, because both the charge and the average voltage halve. Stored energy grows with the square of the voltage.'
+        'The first bit of charge is easy to separate onto two empty plates. Each later bit must be moved against a stronger field. That changing cost is the reason a factor of one-half appears in capacitor energy.',
+        'Predict before reading on. An initially uncharged 10 μF capacitor charges through a resistor from a steady 6 V battery. At the end, how much energy is stored in the field? Did the battery supply exactly that amount?',
+        'Capacitance measures separated charge per volt. Here Q = CV puts 10 μC on the positive plate for every volt. The final charges are +60 μC and −60 μC. The pair still has zero net charge. The battery transfers 6 J per coulomb throughout, so its work is (6 V)(60 μC) = 360 μJ.',
+        'Follow the diagonal on the graph. At 30 μC the capacitor voltage is only 3 V. Since voltage rises linearly with charge, the average cost per coulomb is 3 V. The area of the triangle under the line gives the stored energy U = (3 V)(60 μC) = 180 μJ.',
+        'The upper triangle is the other 180 μJ, dissipated in the resistor. Changing the resistance changes the charging time but leaves these areas unchanged for a complete charge from zero. Try a 3 V battery instead. Both the height and width halve, so the stored energy falls to 45 μJ.'
       ],
       prose: [
         'A charged two-plate capacitor has +Q on one plate and −Q on the other. Its net charge can be zero while its field stores energy. Capacitance C = Q/ΔV uses the magnitude of the potential difference; the farad is a coulomb per volt. For ideal parallel plates, closer spacing or greater facing area gives greater capacitance when the insulating material is the same.',
         'A 2 μF capacitor at 6 V holds 12 μC on the positive plate and stores ½C(ΔV)² = 36 μJ. The factor of one-half reflects the rise in voltage from zero to the final value as charge is moved onto the plates. If the charged capacitor is disconnected and leakage is negligible, Q stays fixed. Changing the capacitance can then change the voltage.'
       ],
       math: ['Q = CΔV (magnitudes)', 'Stored energy = ½C(ΔV)²'],
-      worked: ['Disconnect the example capacitor. If its capacitance doubles without loss of charge, what voltage do you expect?', 'Q stays 12 μC and C becomes 4 μF, so the voltage becomes 3 V.'],
+      worked: ['A different 2 μF capacitor is charged to 6 V and disconnected. Double its capacitance without losing charge. What voltage would you measure?', 'The isolated plates retain ±12 μC. The new voltage is 12 μC / 4 μF = 3 V. With the battery still attached it would instead hold 6 V and draw extra charge.'],
       check: ['At the same voltage, how much charge does a capacitor with twice the capacitance store on its positive plate?', ['Half as much', 'The same amount', 'Twice as much'], 2, 'Apply Q = CΔV with ΔV held fixed.'],
       mistakes: {
         0: 'Capacitance C = Q/ΔV is charge per volt: larger capacitance means MORE charge per volt, not less.',
         1: 'Charge stays fixed only when disconnected; at fixed ΔV, doubling C doubles Q = CΔV.'
       },
       teaching: {
-        predict: 'If you halve capacitance (4 -> 2 μF) by pulling plates apart, predict whether stored energy rises or falls when (a) connected to 6 V vs (b) disconnected.',
-        columns: ['4 μF -> 2 μF at 6 V', 'Fixed quantity', 'New ΔV (V)', 'New Q (μC)', 'New energy U (μJ)'],
+        predict: 'Start with 4 μF at 6 V. Pull the plates apart until the capacitance is 2 μF. Compare doing this with the battery attached and with the capacitor isolated. Which case needs extra stored energy, and where could it come from?',
+        columns: ['Halve C from 4 μF', 'Fixed quantity', 'New ΔV (V)', 'New Q (μC)', 'New energy U (μJ)'],
         rows: [
           ['Baseline (before change)', '—', '6', '24', '72'],
           ['Connected to 6 V battery', 'ΔV = 6 V', '6', '12 (halves)', '36 (halves)'],
-          ['Disconnected (isolated)', 'Q = 24 μC', '12 (doubles)', '24', '144 (doubles!)']
+          ['Disconnected (isolated)', 'Q = 24 μC', '12 (doubles)', '24', '144 (doubles)']
         ],
         experiment: {
           prompt: 'Compare connected vs isolated capacitor plate separation and check battery energy accounting.',

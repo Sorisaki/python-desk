@@ -70,7 +70,9 @@ test('collision: momentum and energy ledgers, the mass-weighted matrix, and the 
   const sim = await run(page, 'sim-collision')
   await expect(sim.locator('.sim-summary')).toContainText('eigenvalues 1, 1, 1')
   await sim.getByRole('button', { name: 'e = 0.4' }).click()
-  await expect(sim.locator('.sim-summary')).toContainText('is lost', { timeout: 60_000 })
+  // The elastic result already says “0 J is lost”. Wait for the new ledger:
+  // ½(1 − 0.4²) × (2/3 kg) × (4 m/s)² = 4.48 J.
+  await expect(sim.locator('.sim-summary')).toContainText('4.48 J is lost', { timeout: 60_000 })
   await expect(sim.locator('.sim-summary')).toContainText('−0.4')
   await sim.getByText('The model: equations and Python').click()
   await expect(sim.locator('.sim-model math').first()).toBeVisible()

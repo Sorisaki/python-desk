@@ -324,3 +324,40 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .math-book-equations:has(.prose-equation) { font-family: inherit; }
 .prose-math mtable { math-style: normal; }
 .stage-step p:has(.prose-math), .stage-predict p:has(.prose-math), .stage-expert p:has(.prose-math) { line-height: 1.75; }
+
+/* A fixed prediction uses the narrated case. Keep the sketch next to the drawing
+   and freeze its inputs, including Python, until the learner leaves that step. */
+[data-stage-explore]:has([data-stage-fixed]) > :is(.stage-controls, .stage-transport, .stage-python, .stage-explain) { display: none; }
+[data-stage-fixed] { margin-top: .8rem; }
+[data-stage-capture] { margin: .5rem 0; font-size: .85rem; }
+.stage-range { max-width: 100%; }
+.stage-range input { min-width: 3rem; flex: 1 1 9rem; }
+
+/* Inline examples keep the coordinate frame still while the reasoning is revealed. */
+.physics-example-guide {
+  max-width: 41rem;
+  margin-block: .8rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+.physics-example-guide figure { margin: 0; }
+.physics-example-guide .stage-panel {
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--q-efield) 5%, var(--surface)), var(--surface));
+}
+.physics-example-guide .stage-panel svg { margin-inline: auto; max-width: 31rem; font-size: 14px; }
+.physics-example-guide .stage-panel .guide-wire { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
+.physics-example-guide .stage-panel .guide-dim { stroke: var(--muted); stroke-width: 1; fill: none; }
+.physics-example-guide figcaption { padding: .65rem 1rem; color: var(--ink); font-size: .91rem; }
+.physics-example-guide:not(:has(.predict-answer[open])) .guide-result,
+.physics-example-guide:has(.predict-answer[open]) .guide-setup { display: none; }
+.physics-example-guide .predict-answer { margin: 0; border-top: 1px solid var(--line); }
+.physics-example-guide summary { color: var(--accent); padding: .65rem 1rem; font-weight: 650; }
+.physics-example-guide .predict-answer[open] summary { background: var(--accent-soft); }
+.physics-example-guide .guide-steps { margin: .8rem 1rem 1rem; padding-inline-start: 1.5rem; }
+.guide-steps > li { padding-inline-start: .3rem; }
+.guide-steps > li + li { margin-block-start: 1rem; }
+.guide-steps > li::marker { font-family: var(--mono); color: var(--accent); font-weight: 700; }
+.guide-steps p { margin: .2rem 0 0; }
+.physics-example-guide .prose-equation { margin: 0; padding: .7rem; border-top: 1px solid var(--line); text-align: center; overflow-x: auto; }

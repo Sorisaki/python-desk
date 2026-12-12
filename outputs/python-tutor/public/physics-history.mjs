@@ -275,6 +275,58 @@ export const physicsHistory = {
     secondary: [
       ['Nolte · “The fall and rise of the Doppler effect”, Physics Today 73(3), 2020', 'https://physicstoday.aip.org/features/the-fall-and-rise-of-the-doppler-effect']
     ]
+  },
+  'physics-electric-potential': {
+    year: 1828, when: '1828', who: 'George Green',
+    title: 'A single number at each point',
+    puzzle: 'A force has three components. How could one number per point describe the influence of a whole group of charges?',
+    story: [
+      'In Nottingham, George Green published an essay by subscription. Only 51 people subscribed. One of its most useful ideas was to add up a number for each source before worrying about directions.',
+      'Green called the sum a potential function. Each contribution depended on distance. To recover a component of force he could ask how the sum changed when the observation point moved a little in that direction.',
+      'In modern electrostatics we can make a map of voltage this way. Closely spaced contours a volt apart tell us where even a small move can make a big difference.'
+    ],
+    bench: 'Find a place where the voltage vanishes. Now look at the slope through that point. What does a nearby reading tell you that the first one could not?',
+    primary: ['Green · An Essay on the Application of Mathematical Analysis to the Theories of Electricity and Magnetism (1828), §1, transcription of the Crelle reprint', 'https://arxiv.org/pdf/0807.0088'],
+    secondary: [['O’Connor and Robertson · George Green, MacTutor History of Mathematics Archive', 'https://mathshistory.st-andrews.ac.uk/Biographies/Green/']]
+  },
+  'physics-capacitor-time': {
+    year: 1749, when: '1749', who: 'Benjamin Franklin',
+    title: 'Two bottles share a charge',
+    puzzle: 'Can a charged glass bottle give some of its charge to another bottle and still keep some?',
+    story: [
+      'In a letter to Peter Collinson, Franklin described a test with two Leyden jars. After one connection he found both jars partly charged. In another arrangement both discharged.',
+      'A Leyden jar has conducting surfaces separated by glass. The insulating layer lets opposite charges collect on the two sides. An external connection gives charge a route between conductors.',
+      'Franklin was comparing the states before and after contact. A modern resistor and capacitor let us slow the change enough to follow the voltage during it.'
+    ],
+    bench: 'Discharge one capacitor through a resistor. Increase the resistance and check what the meter reads after the same elapsed time.',
+    primary: ['Franklin · Letter to Peter Collinson, 29 April 1749, Founders Online', 'https://founders.archives.gov/documents/Franklin/01-03-02-0148'],
+    secondary: [['Smithsonian National Museum of American History · The Electrical Years, Part 2, The Electric Dr. Franklin', 'https://americanhistory.si.edu/explore/exhibitions/electric-dr-franklin/online/electrical-years-2']]
+  },
+  'physics-magnetic-paths': {
+    year: 1897, when: '1897', who: 'J. J. Thomson',
+    title: 'Steer the rays past the collector',
+    puzzle: 'Cathode rays lit up a glass tube. Was the negative charge detected nearby actually travelling with the rays?',
+    story: [
+      'Thomson arranged a collector that the beam would ordinarily miss. He used a magnet to steer the beam into the opening. The collector then registered negative charge.',
+      'When he steered the rays away, the large signal disappeared. Making the charge follow a deliberate detour gave much stronger evidence than finding it somewhere near a glowing patch.',
+      'The amount of bending offered another clue. Together with measurements of the energy carried by the beam, it helped Thomson estimate the ratio of mass to charge.'
+    ],
+    bench: 'The stage uses a much heavier bead. Choose which side to place a collector on for a negative charge, then reverse the field.',
+    primary: ['Thomson · Cathode Rays, Philosophical Magazine 44 (1897), 293–316, Giunta transcription', 'https://web.lemoyne.edu/giunta/thomson1897.html'],
+    secondary: [['American Physical Society · October 1897, The Discovery of the Electron, APS News', 'https://www.aps.org/apsnews/2000/10/discovery-of-the-electron']]
+  },
+  'physics-faraday-lenz': {
+    year: 1831, when: '1831', who: 'Michael Faraday',
+    title: 'Watch the needle when the circuit opens',
+    puzzle: 'Can switching a battery off in one wire start a current in a separate wire?',
+    story: [
+      'Faraday wound two sets of insulated wire around an iron ring. A battery fed one winding. A galvanometer in the other registered a brief current when the battery connection was made.',
+      'With the battery still attached the needle settled back. Breaking the connection sent it the other way. A reading taken only during the steady interval would have missed both effects.',
+      'The iron gave the two windings a shared magnetic path. We can describe the experiment today by tracking how much flux links each turn of the second winding.'
+    ],
+    bench: 'Compare a ramp, a hold and a return. The straight ramps let you test the sign with simple numbers.',
+    primary: ['Faraday · Experimental Researches in Electricity, First Series, §§27–32, ring experiment (1831)', 'https://www.gutenberg.org/files/14986/14986-h/14986-h.htm'],
+    secondary: [['Royal Institution · Michael Faraday’s ring-coil apparatus, collection notes', 'https://www.rigb.org/explore-science/explore/collection/michael-faradays-ring-coil-apparatus']]
   }
 }
 

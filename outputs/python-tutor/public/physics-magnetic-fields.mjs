@@ -19,9 +19,11 @@ export const magneticFieldsUnit = {
     {
       id: sources, title: 'Read a magnetic field around a current',
       lesson: [
-        'A current creates a magnetic field around it. For a long straight wire, point your right thumb along conventional current. Your fingers curl in the direction of the field.',
-        'Predict before reading on. A long wire runs north–south just above a compass on a table, and the needle points north. You switch on a large steady current flowing north in the wire. Which way does the needle swing?',
-        'Grip the wire with your right thumb pointing north. Your fingers curl east over the top of the wire, down its east side and back west underneath it. Below the wire, where the compass is, the wire’s field points west. The needle aligns with the total field, the sum of the wire’s westward field and Earth’s northward one, so it swings toward the west. A wire 2 cm away carrying 10 A makes about 100 μT, more than the horizontal part of Earth’s field in most places, so the swing is large. Reverse the current and the needle swings east. Put the compass above the wire and it also swings east.'
+        'A compass needle points along the horizontal part of the total magnetic field. A current in a nearby wire adds a second field to Earth’s. To predict the needle, first find the direction around the wire, then add the arrows.',
+        'Predict before reading on. A long straight wire runs north above a compass. The current is 10 A toward north. Earth’s horizontal field points north at 25 μT. The compass sits 2 cm directly below the wire. Does its north tip swing east or west? Does it turn a full 90°?',
+        'Look north along the wire. Current goes away from you, into the drawing. Point your right thumb that way. Your fingers curl clockwise. At the bottom of that circle, where the compass sits, the tangent points west.',
+        'For a long straight wire in air, B ≈ (2 × 10⁻⁷ T·m/A)I/r. At 0.020 m the wire contributes 100 μT westward. In a top view, lay the 25 μT north arrow at its tip. The resultant runs from the start of the first arrow to the end of the second.',
+        'Measure the angle θ from north toward west. Its tangent is the westward part divided by the northward part. The inverse tangent of 4 gives about 76° west of north. Reversing the current flips only the westward component. Moving the compass above the wire has the same effect. Doing both restores the original direction.'
       ],
       prose: [
         'The magnetic field B is a vector measured in teslas (T). A small compass points approximately along the local field, including contributions from other sources. Around a long straight wire, ideal field lines are circles centred on the wire. At a given point, the field is tangent to the circle. It grows with current and weakens as you move farther from the wire.',
@@ -34,7 +36,7 @@ export const magneticFieldsUnit = {
         2: 'Through the loop centre the field runs perpendicular to the loop plane along the right-hand thumb, not in the loop plane.'
       },
       teaching: {
-        predict: 'Before checking the compass vector sum, predict whether a compass sits above or below a northward wire to swing west.',
+        predict: 'Curl the fingers of your right hand along a counterclockwise current in a circular loop. Does your thumb point toward you or away? Compare this rule with the grip for a straight wire.',
         columns: ['Current source', 'Right-hand rule step', 'Field direction', 'Effect of reversing I'],
         rows: [
           ['Wire carrying I north', 'Thumb north -> fingers curl west below', 'West below wire, east above', 'Swings east below wire'],
@@ -42,7 +44,7 @@ export const magneticFieldsUnit = {
           ['CCW loop face-on', 'Fingers curl CCW along wire', 'Out of page through centre', 'Points into page']
         ],
         experiment: {
-          prompt: 'Compare wire field strength against Earth\'s horizontal field (20 μT) and test 1/r radial falloff.',
+          prompt: 'Move to a site where the horizontal field is 20 μT. How does doubling the distance from the wire affect its contribution?',
           inputs: [
             {
               id: 'wire-compass-sum',
@@ -71,9 +73,11 @@ export const magneticFieldsUnit = {
     {
       id: force, title: 'Use the charge sign and the perpendicular component',
       lesson: [
-        'The magnetic part of the force is q(v × B). First find the right-hand direction for a positive charge, then reverse it for a negative one.',
-        'Predict before reading on. A proton moves right at 2.0 × 10⁵ m/s through a 0.50 T field pointing out of the page. Which way is the magnetic force, and how large is it? What changes if the velocity is tilted to make 30° with the field?',
-        'Curl your right-hand fingers from right toward out of the page. Your thumb points down the page, so the force on the positive proton points down. Its size is qvB = (1.6 × 10⁻¹⁹)(2.0 × 10⁵)(0.50) = 1.6 × 10⁻¹⁴ N. At 30° from the field, only the perpendicular part of the velocity counts, v sin 30°, which is half. The force halves to 8.0 × 10⁻¹⁵ N. The force is always perpendicular to both v and B, so it bends the path without changing the proton’s speed. An electron with the same velocity would feel a force of the same size pointing up.'
+        'Imagine a charged bead moving along a magnetic field line, then receiving a sideways nudge. Only the motion across the field produces a magnetic force. Call the angle between the velocity and the field θ. Direction and size are easiest to work out separately.',
+        'Predict before reading on. A proton moves right at 2.0 × 10⁵ m/s in a 0.50 T field pointing out of the page. Which way does it bend? Keep its speed fixed and tilt the velocity toward the field until it makes 30° with the field. What happens to the force?',
+        'The magnetic force is q(v × B). Curl the fingers of your right hand from the velocity toward the field, from right to out of the page. Your thumb points down, the force direction for a positive charge. For an electron moving the same way, reverse the result.',
+        'At first the whole speed is perpendicular to the field. Multiplying (1.6 × 10⁻¹⁹ C)(2.0 × 10⁵ m/s)(0.50 T) gives 1.6 × 10⁻¹⁴ N. After the tilt, only v sin 30° = 1.0 × 10⁵ m/s points right. The downward force halves to 8.0 × 10⁻¹⁵ N.',
+        'At 0° or 180° the proton moves along the field line with no magnetic force. At other angles the force is perpendicular to the velocity. It can redirect the proton without doing work or changing its speed.'
       ],
       prose: [
         'The force magnitude is |q|vB sin θ, where θ is the angle between velocity and field. Curl the fingers of your right hand from the velocity toward the magnetic field through the smaller angle. The thumb gives the force direction for a positive charge. In a right-handed frame, right crossed with up is out of the page; right crossed with into the page is up.',
@@ -91,12 +95,12 @@ export const magneticFieldsUnit = {
         2: 'Magnetic force is always perpendicular to BOTH velocity and B, so it can never point along B (into the page).'
       },
       teaching: {
-        predict: 'Before testing angles and charge signs, predict the dot product F_magnetic · v (and work done) for any moving point charge in a static magnetic field.',
+        predict: 'Reverse the field so it points into the page. Keep the velocity to the right. Sketch the new force on a positive charge and on a negative one. Could either force change the speed?',
         columns: ['Velocity vs B', 'Charge sign', 'Magnitude |q|vB sin θ', 'Direction & work'],
         rows: [
           ['Right (⊥ to B into page)', '+q', '|q|vB (max)', 'Up, W = 0'],
           ['Right (⊥ to B into page)', '−q', '|q|vB (max)', 'Down, W = 0'],
-          ['Parallel (θ = 0° or 180°)', '±q', '0', 'No force, W = 0']
+          ['Along the field line (0° or 180°)', '±q', '0', 'No force, W = 0']
         ],
         experiment: {
           prompt: 'Verify sin θ scaling with angle and confirm F · v = 0 regardless of charge sign.',
@@ -127,9 +131,11 @@ export const magneticFieldsUnit = {
     {
       id: paths, title: 'Connect bending and motor torque to mechanics',
       lesson: [
-        'With uniform B and a perpendicular velocity, magnetic force supplies the inward force for circular motion. Force can also turn a current loop.',
-        'Predict before reading on. A proton and an electron enter the same 0.10 T field at 1.0 × 10⁶ m/s, both moving perpendicular to it. Which makes the larger circle, and do they circle the same way?',
-        'Use r = mv/(|q|B). Both have the same charge magnitude and speed, so the radius is proportional to mass. The proton’s radius is (1.67 × 10⁻²⁷)(1.0 × 10⁶)/((1.6 × 10⁻¹⁹)(0.10)) ≈ 0.10 m. The electron’s mass is about 1836 times smaller, so its radius is only about 0.06 mm. Opposite charges feel opposite forces at the same velocity, so the two circle in opposite senses. The magnetic force never speeds either particle up; it only turns it. A mass spectrometer uses the same rule: ions with equal charge and speed land at radii proportional to their masses.'
+        'A charged particle can bend in a circle at constant speed. A tighter turn requires a larger acceleration. If two particles feel the same force magnitude, which one can turn more sharply?',
+        'Predict before reading on. A proton and an electron enter a uniform 0.10 T field pointing into the page. Both move right at 1.0 × 10⁶ m/s. Sketch each first bend. Whose track has the larger radius, and by roughly what factor?',
+        'Point your right index finger to the right and your middle finger into the page. Your thumb points up. The positive proton bends up and the negative electron bends down. They have the same charge magnitude, so each feels the same force magnitude |q|vB. The lighter electron has greater acceleration.',
+        'That magnetic force supplies the inward force mv²/r. Cancel a factor of v to get r = mv/(|q|B). Using 1.67 × 10⁻²⁷ kg for the proton and 1.6 × 10⁻¹⁹ C for the charge magnitude gives 0.104 m, about 10.4 cm.',
+        'The proton is about 1836 times as massive as the electron. Divide its radius by 1836 to get about 0.057 mm. This mass dependence lets a mass spectrometer separate ions of equal charge and speed. If either particle also drifts along the field, use only its perpendicular speed in the radius formula. The drift turns a circle into a helix.'
       ],
       prose: [
         'With no other forces, a point charge moving perpendicular to a uniform magnetic field feels a force of constant magnitude that stays perpendicular to its motion. Apply the circular-motion rule from Mechanics: |q|vB = mv²/r, so r = mv/(|q|B). A velocity component parallel to B goes unchanged, yielding a helix if a perpendicular component is present.',
@@ -143,7 +149,7 @@ export const magneticFieldsUnit = {
         2: 'Any loop whose plane is tilted relative to B experiences a nonzero torque regardless of its mass.'
       },
       teaching: {
-        predict: 'If a charged bead moves at 60 m/s in 0.50 T and tilts so v_⊥ = 36 m/s and v_∥ = 48 m/s, predict whether it traces a circle, helix, or straight line.',
+        predict: 'A +2 μC bead moves at 60 m/s in 0.50 T. Split its velocity into 36 m/s across the field and 48 m/s along it. Which component sets the radius? Which controls the advance per turn?',
         columns: ['Velocity split (|v| = 60 m/s)', 'v_⊥ (m/s)', 'v_∥ (m/s)', 'Force (2 μC, 0.5 T)', 'Trajectory'],
         rows: [
           ['Purely perpendicular', '60', '0', '60 μN', 'Circle'],
