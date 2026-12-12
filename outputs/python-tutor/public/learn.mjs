@@ -1,3 +1,4 @@
+import { mechanicsLinks } from './mechanics-bridges.mjs'
 import { projectsForUnit, projectReturn, projectURL } from './python-projects.mjs'
 import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
@@ -419,6 +420,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${!extension && physicsUI?.story ? physicsUI.story(chapter, block) : ''}
           ${physicsUI?.beforeLesson ? physicsUI.beforeLesson(chapter, block) : ''}
           ${diagnosisPanel(block.id)}
+          ${mathematics ? mechanicsLinks(block.id) : ''}
           ${lessonProse(block.prose, physicsUI?.illustration?.(block.id))}
           ${noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
