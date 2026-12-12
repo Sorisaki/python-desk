@@ -1,8 +1,8 @@
 import { choice, practice } from './studio-defs.mjs'
 
 // Oscillators (Physics P2a, 2026-12-10): the spring as a second-order ODE, damping regimes, driven response and resonance,
-// and where the small-angle pendulum fails. The ODE mathematics is taught in Differential equations for physics (route D1 and D2,
-// plan section 0c); this chapter uses it and states each result it needs. Numbers in every run were computed in Python.
+// and where the small-angle pendulum fails. The repeated-root derivation
+// is also available in the Maths lab in the lesson and textbook.
 const id = 'physics-oscillators'
 
 export const damperTask = practice('physics-damper-choice', id, 'independent', 'Size a damper for a spring', {
@@ -10,13 +10,13 @@ export const damperTask = practice('physics-damper-choice', id, 'independent', '
   prompt: 'A mass of 8 kg hangs on a spring of stiffness 200 N/m, and a damper adds a force −c·v. In order, give the undamped angular frequency ω₀ in rad/s, the damping coefficient c in kg/s that makes the motion critically damped, and the quality factor Q = mω₀/c when c = 40 kg/s. Enter the three whole numbers as a list.',
   reflection: 'Optional reasoning, saved with your draft. If you halved the damper to c = 20 kg/s, would the mass settle faster or slower than at 40, and would it overshoot?',
   category: 'damping-regime', hints: ['ω₀ comes from x″ = −(k/m)x, so ω₀² = k/m.', 'Critical damping is the case where the characteristic equation has a double root: c² = 4mk.', 'Use Q = mω₀/c with c = 40. A value of 1 is well on the underdamped side of the critical value.'],
-  explanation: 'ω₀ = √(200/8) = 5 rad/s. Critical damping needs c² = 4mk = 4 × 8 × 200 = 6400, so c = 80 kg/s. At c = 40, Q = 8 × 5 / 40 = 1. That is half the critical damping, so the mass overshoots once and then settles. With c = 20 the system is more lightly damped, overshoots more and takes longer to settle than at 40.'
+  explanation: 'ω₀ = √(200/8) = 5 rad/s. Critical damping needs c² = 4mk = 4 × 8 × 200 = 6400, so c = 80 kg/s. At c = 40, Q = 8 × 5 / 40 = 1. That is half the critical damping, so a mass displaced and released from rest crosses equilibrium repeatedly with decreasing amplitude. With c = 20 the system is more lightly damped, overshoots more and takes longer to settle than at 40.'
 })
 
 export const oscillatorsUnit = {
   id, title: 'Oscillators: springs, damping, driving and the pendulum',
   intro: 'Treat the spring as a second-order differential equation, read amplitude and phase from the initial conditions, find which damping settles fastest, predict how a driven oscillator responds near resonance, and test where the small-angle pendulum stops being a spring.',
-  before: 'Bring Hooke’s law and Newton’s second law (the Forces chapter), energy bookkeeping (the Conservation chapter), and exponentials and trigonometric functions with their derivatives (Maths for physics, exponentials and trigonometry). Differential equations for physics, route D1 and D2, gives the full methods; each part here states the result it needs and checks it numerically.',
+  before: 'Bring Hooke’s law and Newton’s second law (the Forces chapter), energy bookkeeping (the Conservation chapter), and exponentials and trigonometric functions with their derivatives (Maths for physics, exponentials and trigonometry). The Maths panels connect these tools to each prediction. In the damping lab, derive the second solution at a repeated root and try changing only the initial velocity.',
   practice: damperTask.id,
   parts: [
     {
@@ -87,26 +87,28 @@ for A in (0.01, 0.02, 0.04):
     {
       id: 'physics-damped-motion', title: 'Find the damping that settles a system fastest',
       lesson: [
-        'A 2 kg mass hangs on a spring of stiffness 50 N/m with a damper. You can choose the damper strength c in kg/s. Predict which of four dampers brings the mass back to rest fastest after you displace it by 1 m: c = 4, 10, 20 or 50.',
-        'Most people pick 50, the strongest, because more resistance seems to mean quicker stopping. The motion x″ + (c/m)x′ + (k/m)x = 0 settles the question. The roots of the characteristic equation r² + (c/m)r + k/m = 0 are real and distinct when c is large and complex when c is small. The fastest return is the borderline case, c = 2√(mk) = 20 kg/s, with a double root r = −5. The heavy damper at c = 50 is slower than the light one at c = 10, because its slow root, near −1.04, controls the long tail.',
-        'The design lesson is practical: a door closer, a car suspension and a needle on a meter are all built close to critical damping, where the return is quick and does not swing past the rest position.'
+        'A 2 kg mass hangs on a spring of stiffness 50 N/m. Displace it by 1 m and release it from rest. Count the return as complete when it stays within 1 cm of equilibrium. A single fast crossing might hide a large swing on the other side.',
+        'Predict before reading on. Choose a damper with c = 4, 10, 20 or 50 kg/s. Which meets the 1 cm target first? Which two take nearly the same time despite very different motion?',
+        'At displacement x from equilibrium, the spring contributes −kx and the damper contributes −cx′. Divide the force balance by m and try a motion exp(rt). Cancelling the common exponential gives r² + (c/m)r + k/m = 0. Each root tells how a component of motion changes per second.',
+        'At c = 20 the polynomial becomes (r + 5)². Release from rest gives x = (1 + 5t) exp(−5t) in metres. Check the initial slope by differentiating the product. It is zero. This motion stays inside the band after about 1.33 s, the earliest of the four.',
+        'At c = 4 the mass swings across the band repeatedly and takes about 4.59 s to settle. At c = 50 the slow root is about −1.04 per second, so the mass creeps into the band at about 4.46 s. Change the initial velocity in the Maths lab to test whether critical damping rules out every crossing.'
       ],
       prose: [
         'Try x = e^(rt) in x″ + 2γx′ + ω₀²x = 0, where γ = c/(2m) and ω₀² = k/m. The characteristic equation r² + 2γr + ω₀² = 0 has roots r = −γ ± √(γ² − ω₀²). Three cases follow. If γ < ω₀ (underdamped) the roots are complex, −γ ± iω_d with ω_d = √(ω₀² − γ²), and x = e^(−γt)(a cos ω_d t + b sin ω_d t): an oscillation under an exponential envelope. If γ = ω₀ (critical) there is one double root and x = (a + bt)e^(−γt). If γ > ω₀ (overdamped) both roots are real and negative and x is a sum of two decaying exponentials.',
-        'The quality factor Q = ω₀/(2γ) = mω₀/c measures how many oscillations the system makes before it dies away. A large Q means light damping: about Q/π cycles pass before the amplitude falls to e^(−π) of its starting value, and the fraction of energy lost per cycle is close to 2π/Q. The critical case has Q = 1/2. The overdamped case slows down because its slower root, −γ + √(γ² − ω₀²), moves toward zero as the damper grows, so very strong damping behaves like gluing the mass in place.',
+        'For light damping, Q = ω₀/(2γ) = mω₀/c is large. The amplitude envelope falls to 1/e after 1/γ seconds. Divide by the period 2π/ω_d to get ω_d/(2πγ) cycles, approximately Q/π. The envelope falls to exp(−π) after about Q cycles. These estimates require ω_d close to ω₀. At critical damping Q = 1/2 and there is no cycle to count.',
         'For the energy picture, the damper removes energy at the rate c·v², so E decays on the same exponential timescale as the envelope squared: E(t) ≈ E₀e^(−2γt) for light damping. The characteristic equation is the same algebra as the one you will meet for series RLC circuits, with L in place of m, R for c and 1/C for k. That correspondence is why the same four pictures, ring, critical, overdamped and the envelope, appear in electronics.'
       ],
       math: ['x″ + 2γx′ + ω₀²x = 0,   γ = c/(2m),   r = −γ ± √(γ² − ω₀²)', 'Critical: c = 2√(mk).   Q = ω₀/(2γ) = mω₀/c.   Light damping: ω_d = √(ω₀² − γ²), fraction of energy lost per cycle ≈ 2π/Q'],
       worked: ['A 2 kg mass on a 50 N/m spring has damping c = 4 kg/s. Find ω₀, γ, Q and ω_d, and say which regime it is in.', 'ω₀ = √(50/2) = 5 rad/s and γ = 4/(2 × 2) = 1 s⁻¹. Q = 5/2 = 2.5. Since γ < ω₀ it is underdamped, with ω_d = √(25 − 1) = 4.90 rad/s.'],
-      check: ['A damped spring is made more strongly damped, from critical damping to twice the critical value. What happens to the time it takes to settle?', ['It gets shorter, because there is more resistance', 'It gets longer, because the slow decay rate becomes smaller', 'It stays the same, because it was already critical'], 1, 'Past critical, the roots are real and the slower one, −γ + √(γ² − ω₀²), moves toward zero as γ grows. The mass creeps back more slowly.'],
+      check: ['Repeat the release from rest with twice the critical damping instead of critical damping. What happens to the time it takes to settle?', ['It gets shorter, because there is more resistance', 'It gets longer, because the slow decay rate becomes smaller', 'It stays the same, because it was already critical'], 1, 'Past critical, the roots are real and the slower one, −γ + √(γ² − ω₀²), moves toward zero as γ grows. The mass creeps back more slowly.'],
       mistakes: {
-        0: 'More resistance slows the mass at every instant, including on the return to rest. Critical damping is the compromise between ringing and creeping.',
-        2: 'The settling time is smallest at critical damping. At twice the critical value the slow root is −10 + √75 = −1.34 per second instead of −5, so the tail decays far more slowly.'
+        0: 'Compare the slow roots. When one is closer to zero, more of that exponential survives each second, so the final approach takes longer.',
+        2: 'For release from rest, the fastest nonoscillating return is at critical damping. At twice the critical value the slow root is −10 + √75 = −1.34 per second instead of −5, so the tail decays far more slowly.'
       },
       teaching: {
         predict: 'Before running the simulation, predict which of the four dampers brings the mass to within 1 % of its starting displacement and keeps it there soonest, and whether c = 4 or c = 50 is slower.',
         columns: ['c (kg/s)', 'γ (1/s)', 'Q', 'Time to stay within 1 % (s)'],
-        rows: [['4', '1.0', '2.5', '4.59'], ['10', '2.5', '1.0', '1.76'], ['20', '5.0', '0.5', '1.33'], ['50', '12.5', '0.2', '4.45']],
+        rows: [['4', '1.0', '2.5', '4.59'], ['10', '2.5', '1.0', '1.76'], ['20', '5.0', '0.5', '1.33'], ['50', '12.5', '0.2', '4.46']],
         experiment: {
           prompt: 'Simulate the four dampers with a fourth-order Runge-Kutta step, then measure the energy lost per cycle for light damping.',
           inputs: [
@@ -128,12 +130,13 @@ def settle_time(c, dt=0.001):
         t += dt
         if abs(s[0]) >= 0.01:
             last = t
-    return last
+    # First sample inside the band after the last excursion.
+    return last + dt
 
 w0 = math.sqrt(k / m)
 for c in (4, 10, 20, 50):
     gamma = c / (2 * m)
-    print(c, gamma, round(w0 / (2 * gamma), 2), round(settle_time(c), 2))`, observed: '4 1.0 2.5 4.59\n10 2.5 1.0 1.76\n20 5.0 0.5 1.33\n50 12.5 0.2 4.45', explanation: 'The shortest time is at c = 20, the critical value. The overdamped c = 50 takes about as long as the underdamped c = 4, so strong damping is not the fast choice.' },
+    print(c, gamma, round(w0 / (2 * gamma), 2), round(settle_time(c), 2))`, observed: '4 1.0 2.5 4.59\n10 2.5 1.0 1.76\n20 5.0 0.5 1.33\n50 12.5 0.2 4.46', explanation: 'At c = 50 the last sample outside the band is at 4.455 s. The next is inside at 4.456 s. Halve dt to narrow the interval. The critical damper at c = 20 wins among these four, but the answer depends on the tolerance and initial data.' },
             { id: 'energy-per-cycle', label: 'Energy lost in one cycle of a lightly damped spring (c = 0.2 kg/s, Q = 50)', code: `import math
 m, k, c = 2.0, 50.0, 0.2
 gamma = c / (2 * m)
@@ -163,9 +166,9 @@ print(round(Q, 1), round(lost, 4), round(2 * math.pi / Q, 4))`, observed: '50.0 
         'This is resonance, and the damping decides how tall and narrow the peak is. With less damping the peak rises and narrows: that is why a wine glass can be shattered by a pure tone at its natural frequency, and why a bridge must be damped.'
       ],
       prose: [
-        'The equation is x″ + 2γx′ + ω₀²x = (F₀/m) cos ωt. Its general solution is the sum of a transient, which is the decaying motion of the previous part, and a steady response. Once the transient has died away, the mass moves at the driver’s frequency ω with a fixed amplitude and a fixed phase lag. The steady response is easiest to find with complex numbers: replace cos ωt by e^(iωt), try x = Ce^(iωt), and the equation becomes (ω₀² − ω² + 2iγω)C = F₀/m. Then |C| gives the amplitude and arg C the phase.',
-        'The amplitude is A(ω) = (F₀/m)/√((ω₀² − ω²)² + (2γω)²). It is largest, for light damping, near ω = ω₀: exactly at ω_r = √(ω₀² − 2γ²), which sits slightly below ω₀. The peak height is close to F₀/(cω₀), proportional to Q. The phase lag δ = atan2(2γω, ω₀² − ω²) goes from nearly 0 for slow driving, through 90° at ω = ω₀, to nearly 180° for fast driving. At resonance the mass lags the force by a quarter cycle, which is exactly the phase that makes the force do positive work on the mass at every instant.',
-        'At steady state the energy fed in by the drive per cycle equals the energy removed by the damper, so the power at resonance is F₀²/(2c). The width of the peak, measured between the points where the power drops to half, is about 2γ, or ω₀/Q. A sharp peak, high Q, is useful for a radio tuner and dangerous for a structure. In the undamped limit the amplitude grows without bound at ω = ω₀, linearly in time: the forced motion x = (F₀t/2mω₀) sin ω₀t grows steadily until something else, such as nonlinearity, limits it.'
+        'The equation is x″ + 2γx′ + ω₀²x = (F₀/m) cos ωt. Its general solution is the sum of a transient, which is the decaying motion of the previous part, and a steady response. Once the transient has died away, the mass moves at the driver’s frequency ω with a fixed amplitude and a fixed phase lag. The steady response is easiest to find with complex numbers: replace cos ωt by e^(iωt), try x = Ce^(iωt), and the equation becomes (ω₀² − ω² + 2iγω)C = F₀/m. Take the real part to recover the motion. The amplitude is |C| and the lag is −arg C.',
+        'The amplitude is A(ω) = (F₀/m)/√((ω₀² − ω²)² + (2γω)²). To maximise it, minimise the squared denominator. Its derivative is 4ω(ω² − ω₀² + 2γ²). When 0 < γ < ω₀/√2, the peak lies at ω_r = √(ω₀² − 2γ²). Above that damping threshold, or at it, the largest displacement is the static response at ω = 0. The phase lag δ = atan2(2γω, ω₀² − ω²) goes from nearly 0 for slow driving, through 90° at ω = ω₀, to nearly 180° for fast driving. At ω₀ the velocity is in phase with the force, so their product is never negative.',
+        'Which peak would a power meter find? Over one steady cycle the average input power equals the average dissipation c⟨v²⟩ = cω²A²/2. Its maximum is F₀²/(2c) at ω₀. The extra ω² explains why this peak lies above the displacement peak in frequency. The width between the half-power points is 2γ, or ω₀/Q. A sharp peak, high Q, is useful for a radio tuner and dangerous for a structure. In the undamped limit the amplitude grows without bound at ω = ω₀, linearly in time: the forced motion x = (F₀t/2mω₀) sin ω₀t grows steadily until something else, such as nonlinearity, limits it.'
       ],
       math: ['x″ + 2γx′ + ω₀²x = (F₀/m) cos ωt,   steady state x = A cos(ωt − δ)', 'A = (F₀/m) / √((ω₀² − ω²)² + (2γω)²),   tan δ = 2γω / (ω₀² − ω²),   A(ω₀) = F₀/(cω₀)'],
       worked: ['A 1 kg mass on a 100 N/m spring with c = 2 kg/s is driven by 1 N at ω = 10 rad/s. Find the steady amplitude and the phase lag.', 'ω₀ = 10 rad/s and γ = 1 s⁻¹. At ω = ω₀ the first term under the root is zero, so A = 1 / (2 × 1 × 10) = 0.05 m. The phase lag is atan2(20, 0) = 90°.'],
@@ -295,7 +298,7 @@ for w0 in (5.0, 6.2, 6.3, 7.0):
     { ...choice('physics-q-spring-amplitude', 'physics-shm-ode', 'Two identical blocks hang on identical springs. One is released from 1 cm below the rest position, the other from 3 cm. Which statement is correct?', ['The 3 cm block finishes its cycle later, since it travels farther', 'Both blocks finish each cycle together', 'The 1 cm block finishes each cycle later, since it moves more slowly'], 1, 'T = 2π√(m/k) has no amplitude in it. The farther block is faster at every phase and the cycle takes the same time.'),
       mistakes: { 0: 'The longer path is exactly offset by the larger speed, because the restoring force is proportional to the displacement.', 2: 'The 1 cm block is slower at each instant, but its path is also three times shorter, and the two effects cancel.' } },
     { ...choice('physics-q-door-damper', 'physics-damped-motion', 'A door closer is tuned so that the door shuts without swinging past closed and without creeping. What happens to the closing time if the damper is made much stronger?', ['It gets shorter, since the damper resists more', 'It gets longer, since the door creeps toward closed', 'It is unchanged, since the door was already critically damped'], 1, 'Past critical damping the slow decay rate falls, so the approach to closed becomes a creep.'),
-      mistakes: { 0: 'Resistance slows the door at every instant. Beyond critical damping the door never overshoots, but it reaches closed more slowly.', 2: 'Critical damping is the single value with the fastest approach. Changing the damper in either direction makes the approach slower.' } },
+      mistakes: { 0: 'For release from rest, increasing the damping beyond critical gives a slower return without overshoot.', 2: 'Increasing the damping beyond critical slows the dominant decay. Reducing it below critical allows repeated crossings.' } },
     { ...choice('physics-q-driven-frequency', 'physics-driven-resonance', 'A mass on a spring with natural frequency 10 rad/s is driven at 8 rad/s and left for a long time. At which frequency does the mass vibrate?', ['10 rad/s, its natural frequency', '8 rad/s, the driver’s frequency', '9 rad/s, midway between the two'], 1, 'The transient at the natural frequency decays with the damping. The steady response is at the driver’s frequency.'),
       mistakes: { 0: 'The natural-frequency motion decays. What remains after the transient is the response at the driver’s frequency.', 2: 'A linear system does not mix the two frequencies into an average. Only the driver’s frequency remains.' } }
   ]

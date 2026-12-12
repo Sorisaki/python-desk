@@ -1201,7 +1201,20 @@ export function damperModel(idx) {
     const q = Math.sqrt(disc), r1 = -gamma + q, r2 = -gamma - q
     return (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1)
   }
-  return { c, gamma, w0, Q: w0 / (2 * gamma), regime, settle: [4.59, 1.76, 1.33, 4.45][idx], x }
+  // Release from rest. The underdamped extrema are half a period apart,
+  // with magnitudes exp(−γt). Bracket the final entry, even after overshoots.
+  let outside = 0, inside = 6
+  if (disc < 0) {
+    const halfPeriod = Math.PI / Math.sqrt(-disc)
+    outside = Math.floor(Math.log(100) / (gamma * halfPeriod)) * halfPeriod
+    inside = outside + halfPeriod
+  }
+  for (let i = 0; i < 40; ++i) {
+    const t = (outside + inside) / 2
+    if (Math.abs(x(t)) > 0.01) outside = t
+    else inside = t
+  }
+  return { c, gamma, w0, Q: w0 / (2 * gamma), regime, settle: inside, x }
 }
 export const driveFrequencies = [5, 9.9, 10, 15]
 export function driveModel(idx) {
@@ -1227,9 +1240,12 @@ function drawSpring(s) {
 function drawDamper(s) {
   const m = damperModel(s.c), pts = []
   for (let i = 0; i <= 120; i++) { const t = i / 120 * 6; pts.push([30 + t * 48, 70 - 55 * m.x(t)]) }
-  const body = line(30, 70, 320, 70, 'study-axis') + path(pts, 'study-curve') + label(320, 128, '6 s', 'end', 'study-tick') + label(30, 14, `${m.regime}, Q = ${number(m.Q)}`, 'start', 'study-tick')
-  const result = `Damping c = ${m.c} kg/s on a 2 kg, 50 N/m system is ${m.regime} (Q = ${number(m.Q)}); it stays within 1 % of rest after ${number(m.settle)} s.`
-  return { plot: svg(350, 140, 'Displacement against time for a damped spring: ' + result, body), result, detail: '<p class="small">The fastest return is the critical value c = 20 kg/s. Weaker damping rings. Stronger damping creeps.</p>' }
+  const end = 30 + m.settle * 48
+  const body = line(30, 70, 318, 70, 'study-axis') + path(pts, 'study-curve') +
+    line(end, 76, end, 108, 'study-axis') + dot(end, 70 - 55 * m.x(m.settle), 'study-dot', 4) +
+    label(end, 124, m.settle.toFixed(2) + ' s', 'middle', 'study-tick') + label(320, 124, '6 s', 'end', 'study-tick') + label(30, 14, `${m.regime}, Q = ${number(m.Q)}`, 'start', 'study-tick')
+  const result = `Damping c = ${m.c} kg/s on a 2 kg, 50 N/m system is ${m.regime} (Q = ${number(m.Q)}). The dot marks its final entry into the 1 cm band at ${m.settle.toFixed(2)} s.`
+  return { plot: svg(350, 140, 'Displacement against time for a damped spring: ' + result, body), result, detail: '<p class="small">Of these four releases, c = 20 kg/s settles first. Weaker damping rings. Stronger damping creeps.</p>' }
 }
 
 function drawDrive(s) {
@@ -1238,7 +1254,7 @@ function drawDrive(s) {
   const px = 30 + (m.w - 1) / 19 * 290, py = 118 - Math.min(m.amp, 0.056) / 0.056 * 100
   const body = line(30, 118, 320, 118, 'study-axis') + path(pts, 'study-curve') + dot(px, py, 'study-dot', 5) + label(320, 136, 'drive ω (rad/s)', 'end', 'study-tick')
   const result = `Driving at ${number(m.w)} rad/s (natural 10 rad/s, γ = 1/s, 1 N): steady amplitude ${number(m.amp * 100)} cm, phase lag ${number(m.lag)}°.`
-  return { plot: svg(350, 145, 'Resonance curve with the chosen drive frequency marked: ' + result, body), result, detail: '<p class="small">At the natural frequency the response peaks at F₀/(cω₀) = 5 cm and lags the force by 90°.</p>' }
+  return { plot: svg(350, 145, 'Resonance curve with the chosen drive frequency marked: ' + result, body), result, detail: '<p class="small">Compare 9.9 and 10 rad/s. The largest displacement occurs near 9.9. The quarter-cycle lag and maximum mean power occur at 10.</p>' }
 }
 
 function drawPendulum(s) {

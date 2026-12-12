@@ -77,7 +77,7 @@ const check2 = mathCheck('math-mp-time-constant', 'Math readiness · use the tim
 
 export const physicsMaths = {
   id: 'physics-maths', title: 'Mathematics for physics', skill, courseNote,
-  summary: 'Set up derivatives, integrals, series and first-order equations from a physical description, then use gradients and line integrals for forces and potentials.',
+  summary: 'Build a physical model with derivatives, integrals and differential equations. Choose a basis, resolve forces and use eigenvectors to separate coupled motions.',
   blocks: physicsBlocks, openingLab, lab, application, diagnostics: [diagnostic, diagnostic2], checks: [check, check2],
   mathObjective: firstOrderOde, pythonObjectives: ['loops-total', 'py-test-compose'],
   pythonEvidence: [{ key: 'py-check-reading@1@original', objective: 'py-test-compose' }],

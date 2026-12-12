@@ -503,7 +503,7 @@ const gramChapter = chapter(lin.gramSchmidt,
     {
       id: 'subtract-and-normalise', title: 'Subtract the part already in the frame, then rescale',
       prose: [
-        'Keep the first vector’s direction: q₁ = v₁ / |v₁|. For the next vector, subtract its component along every frame vector so far, which leaves a vector perpendicular to all of them, then divide by its length. Each step uses the dot product you already know, and each new vector adds one direction to the frame.',
+        'Start with a nonzero vector and keep its direction by setting q₁ = v₁ / |v₁|. From the next vector subtract its projection (q₁·v₂)q₁. The remainder is perpendicular to q₁. Divide by its length to get q₂. A zero remainder means the vector supplied no new direction. For each further vector subtract all the projections onto the frame built so far before normalising.',
         'For v₁ = (3, 4) and v₂ = (1, 1) the program finds q₁ = (0.6, 0.8), then q₁·v₂ = 1.4, leftover (0.16, −0.12) of length 0.2, and q₂ = (0.8, −0.6). The two frame vectors are perpendicular, and 1.4 and 0.2 are the numbers that rebuild v₂ = 1.4 q₁ + 0.2 q₂.'
       ],
       math: ['uₖ = vₖ − Σⱼ<ₖ (qⱼ·vₖ) qⱼ,   qₖ = uₖ / |uₖ|'],
@@ -531,7 +531,7 @@ const eliminationChapter = chapter(lin.elimination,
     {
       id: 'pivot-and-substitute', title: 'Eliminate with a good pivot, then substitute back',
       prose: [
-        'Elimination subtracts multiples of one row from the rows below to leave a triangle, then substitutes upward from the last row. The entry you divide by is the pivot. Choose the largest entry in the column, swapping rows when necessary: a zero pivot cannot be divided by, and a tiny one makes the multipliers huge and loses digits.',
+        'Elimination subtracts multiples of a pivot row to clear the entries below it. For partial pivoting, choose the largest absolute value among the remaining entries in that column. If the candidates are −8 and +1, use −8 so the multiplier has magnitude 1/8. If all candidates are zero, skip that column and check the rank.',
         'The system below has 0 in the first pivot position, so the first step must swap. The program solves it with the lesson’s solver, prints the answer, the determinant, and the rank, then substitutes the solution back into each equation, which is the check that does not depend on the method.'
       ],
       example: { code: run.pivot, observed: '[1.4375, -0.1875, 1.875] -4.0 3\n[1.5, 1.25, 4.75]', label: 'Solve a system that needs a swap' },
@@ -541,8 +541,8 @@ const eliminationChapter = chapter(lin.elimination,
     {
       id: 'rank-and-statics', title: 'Decide from the rank whether the load can be held',
       prose: [
-        'A load hangs from cables. Each cable pulls along a known unit direction, its tension is an unknown, and balance says the tensions times the direction vectors add up to the load. That is A T = F with the directions as the columns of A. Three cables in different directions give a unique answer. If the three directions lie in one plane the rank of A is only 2, and a load with a component out of that plane cannot be held at all.',
-        'The program solves a tripod for the load (10, 0, 100) N, finds tensions 52.778, 36.111 and 36.111 N, and then tries three cables that all lie in one plane with a sideways load. The solver reports rank 2 and determinant 0, so there is no solution to find.'
+        'Three cables support a load in space. Put their unit pull directions in the columns of A. The tensions T must satisfy AT = F, where F is the force needed to balance the load. A unique algebraic solution requires three linearly independent columns. Three distinct directions can still lie in a plane. Also check that each tension is nonnegative because a cable can only pull.',
+        'The tripod example needs forces (10, 0, 100) N and gives positive tensions of 52.778, 36.111 and 36.111 N. In the flat example the rank is two. The requested force lies outside the column plane, so there is no solution. For a force in that plane, rank two would instead allow infinitely many algebraic solutions.'
       ],
       example: { code: run.cables, observed: '[52.778, 36.111, 36.111] 3\n(0.0, 2)', label: 'Solve a tripod, then a flat set of cables' },
       questions: [['Why can the flat cables not hold a load with a y component?', 'Every cable pulls in the xz plane, so any combination of tensions has zero y component. The load asks for 20 N in y, which no combination provides.']],
@@ -582,7 +582,7 @@ const symmetricChapter = chapter(lin.symmetric,
     {
       id: 'rotate-to-diagonal', title: 'Rotate into the frame where the matrix is diagonal',
       prose: [
-        'Put the orthonormal eigenvectors as the columns of Q. Then A Q = Q Λ, so QᵀAQ = Λ: seen in the eigenvector frame, the matrix is just the eigenvalues on the diagonal, each axis stretched by its own factor with no mixing. Going back, A = QΛQᵀ, which is the same matrix written with a change of basis in and a change out.',
+        'For a real symmetric matrix A, put an orthonormal basis of eigenvectors in the columns of Q. If a state v has coordinates c in that basis, v = Qc and c = Qᵀv. The transformed matrix QᵀAQ is diagonal because A scales each column without mixing it with the others. In v′ = Av with constant A, each new coordinate now satisfies its own scalar equation cᵢ′ = λᵢcᵢ.',
         'For [[3, 1], [1, 3]] the program finds eigenvalues 2 and 4, eigenvectors (1, −1)/√2 and (1, 1)/√2 as printed (a column may come out with the opposite sign, which is also an eigenvector), and builds QᵀAQ, which is diag(2, 4). The Jacobi method used here does this by a sequence of plane rotations, each killing one off-diagonal entry.'
       ],
       math: ['A = Q Λ Qᵀ,   Qᵀ A Q = Λ,   Qᵀ Q = I'],
