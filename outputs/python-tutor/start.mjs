@@ -39,6 +39,7 @@ const appFiles = new Map([
     'math-physics-calc-support', 'math-physics-calculus', 'math-physics-linear', 'math-physics-parts',
     'math-physics', 'math-textbook', 'math-typeset', 'math-ui', 'misconceptions-c', 'misconceptions-cpp',
     'misconceptions-math', 'misconceptions-physics', 'misconceptions-python', 'misconceptions', 'model',
+    'mechanics-bridges', 'mechanics-labs',
     'physics-art', 'physics-circuits', 'physics-conservation', 'physics-course', 'physics-diagnostic-ui',
     'physics-electric-fields', 'physics-equilibrium', 'physics-figures', 'physics-forces', 'physics-history',
     'physics-induction', 'physics-lesson-illustrations', 'physics-magnetic-fields', 'physics-math-labs',

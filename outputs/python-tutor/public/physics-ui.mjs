@@ -1,3 +1,5 @@
+import { mechanicsGuide } from './mechanics-bridges.mjs'
+import { bindFieldLab, fieldLab } from './mechanics-labs.mjs'
 import { courseArt } from './course-art.mjs'
 import { partFigures } from './study-figures.mjs'
 import { labels, taskKey } from './bank.mjs'
@@ -267,13 +269,14 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       const book = findChapter(chapter.id)
       return book?.parts[0]?.id === block.id ? openerMarkup(chapter.id) : ''
     },
-    illustration: lessonIllustration,
+    illustration: id => mechanicsGuide(id) ?? lessonIllustration(id),
     stage(chapter, block) {
       const def = physicsStages[block.id]
       return def && findChapter(chapter.id)?.parts.some(part => part.id === block.id) ? stageMarkup(def) : ''
     },
     bind() {
       for (const element of main.querySelectorAll('[data-math-investigation]')) bindMathLab(element)
+      for (const lab of main.querySelectorAll('[data-field-lab]')) bindFieldLab(lab)
       for (const element of main.querySelectorAll('[data-physics-opener]')) bindOpener(element)
       for (const element of main.querySelectorAll('[data-physics-stage]')) {
         const def = physicsStages[element.dataset.physicsStage]
@@ -365,7 +368,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       const stage = diagnosticStage(findChapter(chapter.id), block)
       const part = findChapter(chapter.id).parts.find(item => item.id === block.id)
       const exercise = chapter.practice && physicsTrack.bank.find(task => task.id === chapter.practice && task.objective === block.id)
-      return (physicsStages[block.id] ? '<div data-stage-slot></div>' : '') + '<section class="physics-example" aria-label="Worked example">' +
+      return fieldLab(block.id) + (physicsStages[block.id] ? '<div data-stage-slot></div>' : '') + '<section class="physics-example" aria-label="Worked example">' +
         (part.math ? '<div class="math-book-equations">' + part.math.map(equationLine).join('') + '</div>' : '') +
         (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
         (physicsStages[block.id]?.keepInvestigation && part.graph && part.investigation ?

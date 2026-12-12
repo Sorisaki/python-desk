@@ -384,3 +384,61 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .physics-math-body .math-wire { stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; fill: none; }
 .physics-math-body .stage-math { margin: .55rem auto; }
 .physics-math-body label.stage-range { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+
+/* Mechanics lessons share one compact equation and a route back from Maths. */
+.mechanics-link {
+  margin-block: 1.1rem; padding: .85rem 1rem; border-inline-start: 3px solid var(--q-position);
+  background: color-mix(in oklab, var(--q-position) 6%, var(--surface));
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.mechanics-header, .field-lab header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem; align-items: baseline; }
+.mechanics-header strong, .mechanics-link > strong { color: var(--q-position); }
+.mechanics-link a, .mechanics-link summary { font-size: .88rem; }
+nav.mechanics-link { display: flex; align-items: baseline; gap: .3rem 1rem; flex-wrap: wrap; }
+.mechanics-link > math { display: block; margin: .7rem auto; font-size: 1.35rem; text-align: center; }
+.mechanics-link > p { margin: .5rem 0; }
+.mechanics-link ol { padding-inline-start: 1.3rem; }
+.field-lab {
+  --inset: clamp(.75rem, 2vw, 1.15rem);
+  margin: 1.2rem 0; border: 1px solid var(--control); padding: 0 var(--inset) var(--inset);
+  border-radius: var(--radius); background: var(--surface); font-variant-numeric: tabular-nums;
+}
+.field-lab [hidden] { display: none; }
+.field-lab header {
+  margin-inline: calc(-1 * var(--inset)); padding: .5rem var(--inset); background: var(--sky-base);
+  color: var(--sky-gold); font: 600 .76rem/1.5 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.field-lab header span + span { color: var(--sky-muted); font-weight: 400; }
+.field-lab h3 { font: 600 1.45rem/1.2 var(--heading); margin: 1rem 0 .5rem; }
+.field-lab p { margin: .55rem 0; }
+.field-lab p:empty { display: none; }
+.field-lab form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-block: 1rem; }
+.field-lab label { display: block; font-weight: 600; font-size: .9rem; }
+.field-lab input[type=text] { display: block; margin-top: .3rem; width: 10rem; }
+.field-lab [role=alert] { color: var(--error); }
+.field-lab .stage-panel {
+  border: 1px solid var(--line); border-radius: .45rem;
+  background-image: radial-gradient(color-mix(in oklab, var(--control) 22%, transparent) .8px, transparent .9px);
+  background-size: 13px 13px;
+}
+.field-lab svg { max-width: 27rem; margin-inline: auto; font-size: 13px; }
+.field-lab .lab-shadow { stroke: var(--q-acceleration); stroke-width: 7; opacity: .5; }
+.field-lab .lab-tangent { stroke: var(--q-acceleration); stroke-dasharray: 5 3; stroke-width: 2; }
+.field-lab output { float: right; font: 600 .95rem var(--mono); color: var(--q-acceleration); }
+.field-lab [data-adjust] { margin-top: .8rem; }
+.field-lab input[type=range] { display: block; width: 100%; margin: 0; min-height: 2.5rem; accent-color: var(--q-acceleration); }
+.lab-result { display: grid; gap: .25rem; margin-bottom: .8rem; padding: .7rem; background: var(--surface-alt); border-radius: .4rem; font-size: .9rem; }
+.lab-result strong { font-size: 1rem; }
+.lab-result.at-target { background: color-mix(in oklab, var(--q-energy) 10%, var(--surface)); color: var(--q-energy); }
+.field-lab [data-reason] button { display: block; margin: .5rem 0; width: 100%; text-align: start; }
+.field-lab [aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); }
+.field-lab [data-reset] { font-size: .85rem; }
+.lab-log, .field-lab [data-reason] { margin-block: .8rem; }
+.lab-log table { width: 100%; table-layout: fixed; font-size: .83rem; margin: .5rem 0 .85rem; }
+.lab-log td, .lab-log th { text-align: right; padding: .3rem; white-space: normal; }
+.lab-log caption { text-align: start; color: var(--muted); }
+.lab-log textarea { width: 100%; display: block; margin: .4rem 0; font-weight: normal; }
+.lab-log small { color: var(--muted); }
+.lab-fine { display: flex; justify-content: space-between; margin-bottom: .6rem; }
+.lab-fine button { min-width: 4.5rem; }
