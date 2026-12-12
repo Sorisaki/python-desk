@@ -72,6 +72,9 @@ test('every step of every stage renders clean, labelled markup at desktop and ph
         for (const panel of view.panels) {
           assert.match(panel.svg, /^<svg viewBox="0 0 \d+ \d+" role="img" aria-label="[^"]{10,}"/, def.id + ' ' + panel.id + ' is labelled')
           assert.doesNotMatch(panel.svg, /NaN|undefined|Infinity/, def.id + ' ' + panel.id + ' step ' + index + ' draws finite numbers')
+          const paints = [...panel.svg.matchAll(/<(?:linearGradient|radialGradient|pattern) id="([^"]+)"/g)].map(m => m[1])
+          const used = new Set([...panel.svg.matchAll(/(?:fill|stroke)="url\(#([^)]+)\)"/g)].map(m => m[1]))
+          assert.deepEqual(paints.sort(), [...used].sort(), def.id + ' ' + panel.id + ' defines each paint it uses exactly once')
         }
       }
     }

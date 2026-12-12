@@ -208,4 +208,3 @@ const collisionNormal = coded('sim-collision-normal', 'conservation', 'impulse',
   'The collision acts only along n, by the factor −e. The momentum direction is perpendicular to n, so momentum is conserved however small e is.')
 
 export const simProblems = [dragPredict, dragFraction, springPredict, springPeriod, eulerEnergy, orbitPredict, orbitOrder, collisionPredict, collisionLoss, collisionNormal]
-export const simProblemSources = { dragPredict, springPredict, orbitPredict, collisionPredict }

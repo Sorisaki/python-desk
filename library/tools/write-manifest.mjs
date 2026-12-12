@@ -9,7 +9,7 @@ import {
   readFileSync,
   writeFileSync
 } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { resources as defaultResources } from '../catalog.mjs'
 import { getPublicOpenResources } from './lib/registry.mjs'

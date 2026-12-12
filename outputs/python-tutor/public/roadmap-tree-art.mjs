@@ -453,7 +453,7 @@ export function starGlyph(star, { isNext, isSelected, href, escape }) {
     '<circle class="csky-next-pulse" r="10"/>' +
     '<circle class="csky-next" r="10.5" pathLength="100"/>' : ''
 
-  let starFace = ''
+  let starFace
   if (star.level === 'open') {
     starFace = '<circle class="csky-core" r="' + radius + '"/><circle class="csky-bud-spark" r=".9"/>'
   } else if (star.level === 'tried') {

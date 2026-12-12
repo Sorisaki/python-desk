@@ -1,0 +1,9 @@
+# 2026-12-12 · Audit of redundant code
+
+**Goal** — Reduce source duplication, unnecessary installation files and repeated rendering work while preserving the five courses and their saved evidence.
+
+**In place** — Shared builders in [studio-defs](../public/studio-defs.mjs) preserve the two different worked-example prompts. Repeated Python snippets now have one definition each. Removed the disconnected workspace renderer, obsolete selectors and unused helpers. [Physics drawings](../public/physics-art.mjs) emit only the paints the scene references. The [updater](../tools/desk-update.mjs) skips the retired pilots, their SQL runtime and the prerequisite audit module. Keep those files in source for regression tests and authoring. The manual ZIP still includes those resources. If a pilot returns, update both the installer selection and the server allowlist.
+
+**Evidence** — Compared with live main `cfa62f9`. Serialised data for all five tracks, the Maths and Physics books, figure placement output and cross-course links matched the baseline. So did the 177 app and 22 runner route mappings. Across 630 lesson panels, 1,014 paint definitions became 354. This removed 682 unused definitions and supplied 22 missing instances across three collision backgrounds. SVG content outside those definitions was unchanged. The tray installation file set fell from 221 to 212 files. No course, task, stored record format, supported runtime or licence for a shipped dependency was removed.
+
+**Resume with** — Run `node --test tests/desk-update.test.mjs tests/http.test.mjs tests/physics-stage.test.mjs` here. The installer must include every imported browser module and each stage must define every referenced paint exactly once. Test the pilot engine separately with `tests/continuity.test.mjs` in a source checkout.

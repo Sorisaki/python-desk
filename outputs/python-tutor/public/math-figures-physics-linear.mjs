@@ -23,7 +23,6 @@ const polygon = (points, cls) => '<polygon class="' + cls + '" points="' + point
 const dot2 = (a, b) => a[0] * b[0] + a[1] * b[1]
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-const matvec = (m, v) => m.map(row => dot3(row, v))
 const matmul = (a, b) => a.map(row => [0, 1, 2].map(j => row.reduce((sum, x, k) => sum + x * b[k][j], 0)))
 
 // ---------- Dot and cross product of two vectors in a plane --------------------------------------

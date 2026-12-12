@@ -3,8 +3,8 @@
 // a spring with damping is the linear system Ẋ = AX whose eigenvalues decide spiral, critical or straight-line
 // decay; and a string is N coupled beads, Mÿ = −Ky, whose eigenvectors (sampled sines) decouple the motion,
 // so any start, a travelling pulse included, is a sum of modes found by orthogonal projection.
-import { area, arrow, dot, fmt, mml, plot, poly, seg, signed, svg, text, ticks } from './physics-stage.mjs'
-import { artDefs, crate, floor, wash } from './physics-art.mjs'
+import { arrow, dot, fmt, mml, plot, poly, seg, signed, svg, text, ticks } from './physics-stage.mjs'
+import { crate, floor, wash } from './physics-art.mjs'
 
 const halo = { cls: 'st-halo' }
 const tau = 2 * Math.PI
@@ -272,7 +272,7 @@ const spring = {
     // Scene: wall, spring, crate on a floor; force and velocity arrows; a ruler in cm.
     const h = 200, ground = 150, wall = 22, eq = phone ? 190 : 270, pxPerCm = phone ? 9 : 12, size = 54
     const bx = eq + now.x * cm * pxPerCm
-    let scene = wash('spring', w, h) + artDefs('spring') + floor('spring', 0, w, ground, 26) + `<rect class="art-wall" x="4" y="40" width="${wall - 4}" height="${ground - 40}" rx="2"/>`
+    let scene = wash('spring', w, h) + floor('spring', 0, w, ground, 26) + `<rect class="art-wall" x="4" y="40" width="${wall - 4}" height="${ground - 40}" rx="2"/>`
     scene += springPath(wall, bx - size / 2, ground - size / 2) + crate('spring', bx - size / 2, ground - size, size)
     scene += seg(eq, ground + 6, eq, ground + 20, 'st-axis') + text(eq, ground + 34, 'equilibrium', { anchor: 'middle', cls: 'st-tick' })
     for (const c of [-8, -4, 4, 8]) if (eq + c * pxPerCm > wall + 20 && eq + c * pxPerCm < w - 10) scene += seg(eq + c * pxPerCm, ground + 8, eq + c * pxPerCm, ground + 14, 'st-axis') + text(eq + c * pxPerCm, ground + 34, signed(c, 0), { anchor: 'middle', cls: 'st-tick' })

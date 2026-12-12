@@ -286,7 +286,7 @@ export const cratePulls = [10, 20, 30, 50]
 export const crateAngles = [0, 30, 60]
 export const crateMus = [0, 0.2, 0.4]
 export function inclineFbdModel(pullIdx, angleIdx, muIdx) {
-  const mass = 4, g = 10, weight = 40
+  const mass = 4, g = 10, weight = mass * g
   const pull = cratePulls[pullIdx], angle = crateAngles[angleIdx], mu = crateMus[muIdx]
   const rad = (angle * Math.PI) / 180
   const tx = clean(pull * Math.cos(rad))
@@ -890,8 +890,8 @@ export function potentialCapModel(mode, option, param) {
     const e1 = clean((k * 2e-6) / (d * d)), e2 = option === 0 ? -e1 : e1, eTot = clean(e1 + e2)
     return { mode, option, param, d, q2, v1, v2, vTot, eTot }
   }
-  const c0 = 4, v0 = 6, q0 = 24 // uF, V, uC
-  const cap = param === 0 ? 4 : 2
+  const c0 = 4, v0 = 6, q0 = c0 * v0 // uF, V, uC
+  const cap = param === 0 ? c0 : c0 / 2
   const connected = option === 0
   const volt = connected ? v0 : clean(q0 / cap)
   const charge = connected ? clean(cap * v0) : q0

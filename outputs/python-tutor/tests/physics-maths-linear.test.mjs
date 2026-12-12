@@ -194,9 +194,6 @@ test('every figure draws every control combination without a bad number and with
 })
 
 // ---------------------------------------------------------------------------------------------------------------------
-const python = code => ({ ok: result => result.results.every(row => row.ok), code })
-const verdicts = (result, task) => result.results.map(row => row.diagnosis ?? (row.ok ? 'ok' : 'wrong'))
-
 test('every Practice solution passes, and every starter does not', async () => {
   const execute = await run
   for (const task of linearBook.practice) {

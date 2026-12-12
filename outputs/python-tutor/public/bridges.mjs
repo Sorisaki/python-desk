@@ -1,4 +1,4 @@
-import { block, short, choice, exercise, practice, chapter, unit } from './studio-defs.mjs'
+import { lesson, short, choice, exercise, practice, chapter, unit } from './studio-defs.mjs'
 import { cppProgram, cppCase } from './cpp-bank.mjs'
 import { cppTallySkill } from './cpp-bridge-tallies.mjs'
 
@@ -7,10 +7,6 @@ export const cppBridgeSkill = { id: 'cpp-records', title: 'Text and record colle
 const py = pythonBridgeSkill.id
 const cpp = cppBridgeSkill.id
 const example = (code, observed, execution) => ({ code, observed, execution })
-const lesson = (id, objective, prose, exampleObj, checkpoint, teaching) => ({
-  ...block(id, objective, prose, exampleObj, checkpoint),
-  teaching
-})
 const pyCase = (fn, args, want, label) => ({ fn, args, want, label, category: 'return' })
 const pyTask = (id, kind, title, objective, prompt, fn, signature, body, cases, explanation, starter = '    pass') =>
   practice(id, py, kind, title, {
