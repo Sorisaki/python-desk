@@ -1,4 +1,4 @@
-import { block, chapter, choice, exercise, practice, short, unit, versioned } from './studio-defs.mjs'
+import { lesson, chapter, choice, exercise, activity as task, worked, short, unit, versioned } from './studio-defs.mjs'
 import { cppCase, cppProgram } from './cpp-bank.mjs'
 
 const parameters = {
@@ -22,16 +22,7 @@ function functionTask(id, objective, prompt, signature, body, cases, explanation
   return exercise(id, objective, prompt, source(signature, starter), source(signature, body),
     cases.map(row => cppCase(...row)), explanation, { input: cases[0][0], driver })
 }
-const task = (skill, kind, title, item) => practice(item.id, skill.id, kind, title, { ...item, kind, hints: [item.explanation] })
 const example = (definitions, body, observed) => ({ code: headers + '\n' + definitions + '\n' + cppProgram(body).replace('#include <iostream>\n\n', ''), observed })
-const worked = (skill, lesson, why, reasoning) => practice(skill.id + '-example', skill.id, 'worked', lesson.objective, {
-  objective: lesson.id, difficulty: 'intro', prompt: lesson.prose[0], example: { code: lesson.example.code, why, reasoning }
-})
-
-const lesson = (id, objective, prose, exampleObj, checkpoint, teaching) => ({
-  ...block(id, objective, prose, exampleObj, checkpoint),
-  teaching
-})
 
 const byValue = lesson('cpp-param-value', 'Trace the copy made by a value parameter', [
   'Trace one record called Lamp starting at priority 3 and passed by value to revised(Entry row)—and notice why a programmer expecting Python-style shared object references is surprised when original.priority stays 3! Even for a std::vector<Entry>, passing by value copies every slot into the helper’s own box.',

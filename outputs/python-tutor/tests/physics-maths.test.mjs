@@ -127,7 +127,7 @@ test('gradient and force arrows share one scale and stay inside the plot over th
 })
 
 test('lesson tables and checkpoints agree with independent arithmetic', () => {
-  const [rules, ftc, tay, , ode, grad] = strand.blocks
+  const [rules, ftc, , , ode, grad] = strand.blocks
   // Block 1 table: dK/dt at t = 0.1, 0.2, 0.4 for m = 2, A = 0.3, w = 4.
   const rate = t => -2 * 0.3 ** 2 * 4 ** 3 * Math.sin(4 * t) * Math.cos(4 * t)
   const printed = text => Number(String(text).replace('−', '-'))

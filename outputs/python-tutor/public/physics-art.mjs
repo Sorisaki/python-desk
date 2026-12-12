@@ -4,25 +4,33 @@
 // Every function returns an SVG fragment string; nothing here touches the DOM.
 const r = value => Math.round(value * 10) / 10
 
-// Gradients and patterns, prefixed so two drawings on one page never share an id.
-export function artDefs(p) {
-  const linear = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) => `<linearGradient id="${p}-${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([offset, cls]) =>
-    `<stop offset="${offset}" class="art-stop-${cls}"/>`).join('')}</linearGradient>`
-  return `<defs>
-    ${linear('wood', [[0, 'wood-hi'], [0.55, 'wood'], [1, 'wood-lo']])}
-    ${linear('top', [[0, 'wood-hi'], [1, 'wood']], [0, 0, 1, 0])}
-    ${linear('card', [[0, 'card-hi'], [1, 'card-lo']])}
-    ${linear('cloth', [[0, 'cloth-hi'], [1, 'cloth-lo']])}
-    ${linear('floor', [[0, 'floor-hi'], [1, 'floor-lo']])}
-    ${linear('metal', [[0, 'metal-hi'], [0.5, 'metal'], [1, 'metal-lo']])}
-    ${linear('road', [[0, 'road-hi'], [1, 'road-lo']], [0, 0, 1, 1])}
-    ${linear('felt', [[0, 'felt-hi'], [1, 'felt-lo']], [0, 0, 1, 1])}
-    ${linear('wash', [[0, 'wash-hi'], [1, 'wash-lo']])}
-    <radialGradient id="${p}-shadow"><stop offset="0" class="art-stop-shadow"/><stop offset="1" class="art-stop-clear"/></radialGradient>
-    <radialGradient id="${p}-puck" cx=".35" cy=".3"><stop offset="0" class="art-stop-metal-hi"/><stop offset=".6" class="art-stop-rubber"/><stop offset="1" class="art-stop-rubber-lo"/></radialGradient>
-    <pattern id="${p}-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="art-hatch" d="M0,0V8"/></pattern>
-    <pattern id="${p}-grain" width="60" height="6" patternUnits="userSpaceOnUse"><path class="art-grain" d="M0,3C15,1 30,5 60,3"/></pattern>
-  </defs>`
+// A drawing can use a material many times. Emit its SVG definition once, only
+// if the finished scene actually paints a fill or stroke with it.
+const linear = (stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) => {
+  const colours = stops.map(([offset, cls]) => `<stop offset="${offset}" class="art-stop-${cls}"/>`).join('')
+  return id => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${colours}</linearGradient>`
+}
+const materials = {
+  wood: linear([[0, 'wood-hi'], [0.55, 'wood'], [1, 'wood-lo']]),
+  top: linear([[0, 'wood-hi'], [1, 'wood']], [0, 0, 1, 0]),
+  card: linear([[0, 'card-hi'], [1, 'card-lo']]),
+  cloth: linear([[0, 'cloth-hi'], [1, 'cloth-lo']]),
+  floor: linear([[0, 'floor-hi'], [1, 'floor-lo']]),
+  road: linear([[0, 'road-hi'], [1, 'road-lo']], [0, 0, 1, 1]),
+  felt: linear([[0, 'felt-hi'], [1, 'felt-lo']], [0, 0, 1, 1]),
+  wash: linear([[0, 'wash-hi'], [1, 'wash-lo']]),
+  shadow: id => `<radialGradient id="${id}"><stop offset="0" class="art-stop-shadow"/><stop offset="1" class="art-stop-clear"/></radialGradient>`,
+  puck: id => `<radialGradient id="${id}" cx=".35" cy=".3"><stop offset="0" class="art-stop-metal-hi"/><stop offset=".6" class="art-stop-rubber"/><stop offset="1" class="art-stop-rubber-lo"/></radialGradient>`,
+  hatch: id => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="art-hatch" d="M0,0V8"/></pattern>`,
+  grain: id => `<pattern id="${id}" width="60" height="6" patternUnits="userSpaceOnUse"><path class="art-grain" d="M0,3C15,1 30,5 60,3"/></pattern>`
+}
+export function artDefs(body) {
+  if (!body.includes('url(#')) return ''
+  const defs = new Map()
+  for (const [, id, material] of body.matchAll(/(?:fill|stroke)="url\(#([\w-]+-([a-z]+))\)"/g)) {
+    if (!defs.has(id) && Object.hasOwn(materials, material)) defs.set(id, materials[material](id))
+  }
+  return defs.size ? '<defs>' + [...defs.values()].join('') + '</defs>' : ''
 }
 const fill = (p, id) => `fill="url(#${p}-${id})"`
 
@@ -103,24 +111,7 @@ export function worker(x, y, dir = 1, effort = 0) {
     `<path class="art-shoe" d="M${X(-78 - lean)},${r(y + 40)}h14M${X(-58 - lean * 0.6)},${r(y + 40)}h14"/></g>`
 }
 
-// A small cart side-on: body, wheels with hubs.
-export function cart(p, x, y, w = 70, h = 30) {
-  const wheel = wx => `<circle class="art-tyre" cx="${r(wx)}" cy="${r(y + h + 6)}" r="8"/><circle class="art-hub" cx="${r(wx)}" cy="${r(y + h + 6)}" r="3"/>`
-  return shadow(p, x + w / 2, y + h + 14, w, 4) + `<rect ${fill(p, 'metal')} class="art-outline" x="${r(x)}" y="${r(y)}" width="${w}" height="${h}" rx="5"/>` +
-    wheel(x + 15) + wheel(x + w - 15)
-}
-
 // ---- Top-down drawings (circular motion) ------------------------------------------------------------------
-// A level road curving around a centre (cx, cy): asphalt band, kerbs and a dashed centre line.
-export function roadArc(p, cx, cy, radius, from, to, width = 46) {
-  const pt = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]
-  const arc = (rad, a0, a1) => { const [x0, y0] = pt(rad, a0), [x1, y1] = pt(rad, a1); return `M${r(x0)},${r(y0)}A${r(rad)},${r(rad)} 0 ${Math.abs(a1 - a0) > Math.PI ? 1 : 0} ${a1 > a0 ? 1 : 0} ${r(x1)},${r(y1)}` }
-  const [ox, oy] = pt(radius + width / 2, to), [ix, iy] = pt(radius - width / 2, to)
-  return `<path ${fill(p, 'road')} class="art-road" d="${arc(radius + width / 2, from, to)}L${r(ix)},${r(iy)}${arc(radius - width / 2, to, from).replace(/^M[^A]+/, '')}Z"/>` +
-    `<path class="art-kerb" d="${arc(radius + width / 2, from, to)}"/><path class="art-kerb" d="${arc(radius - width / 2, from, to)}"/>` +
-    `<path class="art-lane" d="${arc(radius, from, to)}"/>` + `<!--${r(ox)},${r(oy)}-->`
-}
-
 // A car seen from above, centred at (x, y), facing angle (radians, 0 = +x, screen coordinates).
 export function carTop(x, y, angle, scale = 1) {
   const deg = r(angle * 180 / Math.PI)

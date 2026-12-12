@@ -1315,12 +1315,11 @@ courseMenu.addEventListener('click', event => {
   setCourseMenu(false)
   if (destination.href === location.href) { event.preventDefault(); main.querySelector('h1')?.focus() }
 })
-document.addEventListener('click', event => {
+function closeOutsideCourseMenu(event) {
   if (!courseMenu.hidden && !event.target.closest('#course-switch')) setCourseMenu(false)
-})
-document.addEventListener('focusin', event => {
-  if (!courseMenu.hidden && !event.target.closest('#course-switch')) setCourseMenu(false)
-})
+}
+document.addEventListener('click', closeOutsideCourseMenu)
+document.addEventListener('focusin', closeOutsideCourseMenu)
 
 render()
 if (location.hash || route().section === 'textbook') focusRoute()

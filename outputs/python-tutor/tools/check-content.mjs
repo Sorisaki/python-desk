@@ -10,7 +10,7 @@ import { strands, mathBooks } from '../public/math-model.mjs'
 import { mathCodeNotes, mathGuides, mathNavigation } from '../public/math-guides.mjs'
 import { physicsBook } from '../public/physics-course.mjs'
 import { physicsModelNotes } from '../public/physics-model-notes.mjs'
-import { physicsBridges } from '../public/physics-routes.mjs'
+import { bridgeMathChapter, physicsBridges } from '../public/physics-routes.mjs'
 import { graphDiagnostics } from '../public/roadmap-graph.mjs'
 
 const textbook = { chapters, sections, sources, terms, forwardReadings, deepening }
@@ -120,7 +120,7 @@ export function checkPhysics(track = tracks.physics, book = physicsBook, bridges
     if (entry.strand && !mathBooks[entry.strand]?.chapters.find(reading =>
       reading.id === entry.reading)?.parts.some(heading => heading.id === entry.heading))
       fail('unknown Maths heading for ' + id)
-    if (entry.mathLesson && !tracks.math.course.findChapter('math-' + entry.strand)?.blocks.some(block => block.id === entry.mathLesson))
+    if (entry.mathLesson && !tracks.math.course.findChapter(bridgeMathChapter(entry))?.blocks.some(block => block.id === entry.mathLesson))
       fail('unknown Maths lesson for ' + id)
     for (const subject of ['python', 'cpp']) {
       if (!entry[subject]) continue

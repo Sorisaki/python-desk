@@ -700,11 +700,12 @@ for i in range(1, len(items)):
         shift_count += 1
     items[j] = saved
 return shift_count`
+const countShifts = 'def count_shifts(values):\n' + shifts.split('\n').map(line => '    ' + line).join('\n')
 const cost = lesson(workId, 'Count shifts on ordered and reversed input', [
   'Two five-item lists—[10, 20, 30, 40, 50] and [50, 40, 30, 20, 10]—have identical length, yet insertion sort performs 0 shifts on the first and 10 on the second. Counting each right-shift inside the inner loop (excluding the final placement of saved) isolates how input order governs work.',
   'On already-sorted input, every pass sees items[j - 1] <= saved on its first check, producing zero shifts and n - 1 comparisons (linear best case). On strictly reversed input, pass i shifts all i earlier items, totaling 1 + 2 + ... + (n - 1) = n(n - 1)/2 shifts (quadratic worst case): doubling n from 5 to 10 roughly quadruples shifts from 10 to 45.',
   'Equal items never shift past each other under strict >, so [20, 10, 20, 10] takes only 3 shifts instead of 6. Because nearly sorted lists require few shifts, insertion sort remains effective on small or almost-ordered data.'
-], 'def count_shifts(values):\n' + shifts.split('\n').map(line => '    ' + line).join('\n') + `
+], countShifts + `
 
 print(count_shifts([10, 20, 30, 40, 50]))
 print(count_shifts([50, 40, 30, 20, 10]))
@@ -727,18 +728,7 @@ short('cp-py-sort-work', workId, 'How many right shifts does the stable sort per
     prompt: 'Measure quadratic scaling when reversed length doubles, and watch how changing one duplicate alters shifts.',
     inputs: [
       { id: 'quadratic-doubling', label: 'Reversed length 5 -> 10 -> 20',
-        code: `def count_shifts(values):
-    shift_count = 0
-    items = values.copy()
-    for i in range(1, len(items)):
-        saved = items[i]
-        j = i
-        while j > 0 and items[j - 1] > saved:
-            items[j] = items[j - 1]
-            j -= 1
-            shift_count += 1
-        items[j] = saved
-    return shift_count
+        code: countShifts + `
 
 for n in [5, 10, 20]:
     rev = list(range(n, 0, -1))
@@ -746,18 +736,7 @@ for n in [5, 10, 20]:
         observed: 'n=5 shifts=10 formula=10\nn=10 shifts=45 formula=45\nn=20 shifts=190 formula=190',
         explanation: 'Doubling reversed input from 5 to 10 increases shifts 4.5x (10 -> 45), and 10 to 20 increases 4.2x (45 -> 190), matching n(n - 1)/2.' },
       { id: 'tie-last-20', label: 'Replace last 10 with 20 in [20, 10, 20, 10]',
-        code: `def count_shifts(values):
-    shift_count = 0
-    items = values.copy()
-    for i in range(1, len(items)):
-        saved = items[i]
-        j = i
-        while j > 0 and items[j - 1] > saved:
-            items[j] = items[j - 1]
-            j -= 1
-            shift_count += 1
-        items[j] = saved
-    return shift_count
+        code: countShifts + `
 
 print("with 10 at end:", count_shifts([20, 10, 20, 10]))
 print("with 20 at end:", count_shifts([20, 10, 20, 20]))`,

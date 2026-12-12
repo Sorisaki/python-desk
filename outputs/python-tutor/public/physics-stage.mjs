@@ -15,6 +15,7 @@
 //     sonify?: state => velocity for the optional tone,  labs?: [{ kind: 'match'|'draw', title, brief }],
 //     normalize?: state => state }
 // ctx is { w } (the drawing width in SVG units, narrower on phones so labels stay legible).
+import { artDefs } from './physics-art.mjs'
 import { createTone, labKinds } from './physics-stage-labs.mjs'
 import { proseWithMath } from './math-typeset.mjs'
 
@@ -29,7 +30,7 @@ export const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;'
 const r = value => Number(value.toFixed(1))
 
 // ---- SVG pieces --------------------------------------------------------------------------------------------
-export const svg = (w, h, name, body) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(name)}">${body}</svg>`
+export const svg = (w, h, name, body) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(name)}">${artDefs(body)}${body}</svg>`
 export const text = (x, y, value, { anchor = 'start', q, cls = '' } = {}) =>
   `<text x="${r(x)}" y="${r(y)}" text-anchor="${anchor}" class="${q ? 'st-label q-' + quantity(q) : ''} ${cls}">${esc(value)}</text>`
 export const seg = (x1, y1, x2, y2, cls) => `<path class="${cls}" d="M${r(x1)},${r(y1)}L${r(x2)},${r(y2)}"/>`

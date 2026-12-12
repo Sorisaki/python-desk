@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tracks } from '../public/tracks.mjs'
-import { diagnose, firstAnswers } from '../public/diagnose.mjs'
+import { diagnose } from '../public/diagnose.mjs'
 import { buildIndex, buildRegistry, probeSets, registrySets } from '../public/misconceptions.mjs'
 import { executeCpp } from '../runtime/cpp/engine.mjs'
 

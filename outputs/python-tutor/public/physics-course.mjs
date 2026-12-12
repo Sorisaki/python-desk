@@ -20,6 +20,7 @@ import { emCode, emProblems } from './physics-problems-em.mjs'
 import { physicsCheckTags, physicsDiagnostics } from './misconceptions-physics.mjs'
 import { circuitPhysicsBank } from './capstone-circuit.mjs'
 import { physicsQuizExtras, physicsQuizExtraVersions } from './physics-quiz-extra.mjs'
+import { mathsProblems } from './physics-math-practice.mjs'
 import { simProblems } from './physics-problems-sims.mjs'
 
 export const physicsTopics = [
@@ -30,7 +31,7 @@ export const physicsTopics = [
 export const physicsUnits = physicsTopics.flatMap(topic => topic.units)
 export const physicsBook = {
   title: 'Physics',
-  introduction: 'An algebra-based course in mechanics, wave motion, electricity, and magnetism.',
+  introduction: 'Study motion, waves, electricity and magnetism. Use the maths in each lesson to derive a prediction and test it against a physical model.',
   groups: physicsTopics.map(topic => ({ title: topic.title, chapters: topic.units.map(unit => unit.id) })),
   start: 'Start with motion if you are new to physics. You can also begin at Wave mechanics or Electricity and magnetism. You can read the chapters, do their checkpoints, and solve the core problems without writing Python.',
   chapters: physicsUnits.map(chapter => ({ ...chapter, lesson: chapter.parts[0].id, diagnostic: physicsDiagnostics[chapter.id],
@@ -45,7 +46,7 @@ export const physicsTrack = {
   language: 'Physics',
   bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, rodTask, crestTask, damperTask, waveArrivalLab, harmonicTask, waveOverlapLab,
     fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, kinematicsTask, elasticTask, balancePointTask, wavelengthTask, energyDropTask, ...physicsProblems,
-    ...mechanicsProblems, ...mechanicsCode, ...mechanicsHard, ...wavesProblems, ...wavesCode, ...emProblems, ...emCode, ...simProblems, ...circuitPhysicsBank],
+    ...mechanicsProblems, ...mechanicsCode, ...mechanicsHard, ...wavesProblems, ...wavesCode, ...emProblems, ...emCode, ...simProblems, ...circuitPhysicsBank, ...mathsProblems],
   skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({
     id, title, summary: intro, requires: requires ?? (i ? [physicsUnits[i - 1].id] : [])
   })),

@@ -1,7 +1,10 @@
+import { physicsMathBridges } from './physics-math-paths.mjs'
+
 export const physicsBookURL = (chapter, part, origin) => '/physics#textbook' +
   (chapter ? '/' + chapter + (part ? '/' + part + (origin ? '/' + origin : '') : '') : '')
 
 export const physicsBridges = {
+  ...physicsMathBridges,
   'flux-dot': {
     chapter: 'physics-induction', part: 'physics-magnetic-flux',
     text: 'Use the dot product to select the magnetic component along the area normal. The sign tells which way the field crosses.',
@@ -118,13 +121,16 @@ export const physicsBridges = {
   }
 }
 
+const applications = Object.entries(physicsBridges).filter(([, entry]) => entry.apply)
 const mathContext = /^[a-z0-9@:!~._-]+$/i
+
+export const bridgeMathChapter = entry => entry.mathChapter ?? 'math-' + entry.strand
 
 function applicationSource(entry, surface, context = '') {
   if (surface === 'math-book' && entry.strand && entry.reading)
     return ['/math#math-reading/' + entry.strand + '/' + entry.reading + '/' + context + '/' + entry.heading, 'Back to the Maths reading']
   if (surface === 'math-lesson' && entry.strand && entry.mathLesson)
-    return ['/math#learn/math-' + entry.strand + '@1/' + entry.mathLesson, 'Back to the Maths lesson']
+    return ['/math#learn/' + bridgeMathChapter(entry) + '@1/' + entry.mathLesson, 'Back to the Maths lesson']
   if (surface === 'python-lesson' && entry.python && entry.codeChapter)
     return ['/#learn/' + entry.codeChapter + '@1/' + entry.python, 'Back to the Python lesson']
   if (surface === 'cpp-lesson' && entry.cpp && entry.codeChapter)
@@ -134,12 +140,13 @@ function applicationSource(entry, surface, context = '') {
 export function physicsApplicationLinks(surface, chapter, part, origin) {
   const context = surface === 'math-book' && typeof origin === 'string' && mathContext.test(origin) ?
     ':' + encodeURIComponent(origin).replaceAll('!', '%21') : ''
-  return Object.entries(physicsBridges).filter(([, entry]) => {
-    const source = applicationSource(entry, surface)
-    if (!entry.apply || !source) return false
-    if (surface === 'math-book') return entry.reading === chapter && entry.heading === part
-    if (surface === 'math-lesson') return chapter === 'math-' + entry.strand && part === entry.mathLesson
-    return entry.codeChapter === chapter && (entry.python ?? entry.cpp) === part
+  return applications.filter(([, entry]) => {
+    if (surface === 'math-book') return entry.strand && entry.reading === chapter && entry.heading === part
+    if (surface === 'math-lesson') return entry.strand && entry.mathLesson && part === entry.mathLesson && chapter === bridgeMathChapter(entry)
+    if (!entry.codeChapter || entry.codeChapter !== chapter) return false
+    if (surface === 'python-lesson') return entry.python && entry.python === part
+    if (surface === 'cpp-lesson') return entry.cpp && entry.cpp === part
+    return false
   }).map(([key, entry]) => [
     physicsBookURL(entry.chapter, entry.part, 'via:' + key + ':' + surface + context), entry.apply
   ])

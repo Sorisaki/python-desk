@@ -1,7 +1,7 @@
 // C figures. Pure exported trace models paired with CSP-clean SVG renderers and text equivalents.
 // Addresses are illustrative (e.g. 0x1000) because real addresses vary across platforms and runs,
 // while byte strides, widths, storage durations, and parser boundaries are invariant.
-import { arrow, dot, escapeText, label, line, svg } from './figure-kit.mjs'
+import { arrow, escapeText, label, line, svg } from './figure-kit.mjs'
 
 export const memoryTypes = [
   { name: 'int', size: 4, values: ['12', '7', '9', '15'] },

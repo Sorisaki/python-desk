@@ -1,32 +1,11 @@
 import { codingTask } from './math-linear.mjs'
-import { powerDef } from './math-number-theory-powers.mjs'
+import { phiCode, pmDef, powerDef } from './math-number-theory-powers.mjs'
 
 // Number Theory and Cryptography, Part D book chapters and optional Practice.
 const skill = 'math-number-theory'
 const hps = section => ['Hoffstein, Pipher and Silverman, An Introduction to Mathematical Cryptography (2008) · ' + section + ' (section number to check against the local copy)', 'https://link.springer.com/book/10.1007/978-0-387-77993-5']
 const shoup = section => ['Victor Shoup, A Computational Introduction to Number Theory and Algebra, 2nd ed. · ' + section, 'https://shoup.net/ntb/']
-const phiDef = 'import math\n\ndef phi(m):\n    return sum(1 for a in range(1, m + 1) if math.gcd(a, m) == 1)\n'
-const pmDef = `def fermat_passes(n, a):
-    return pow(a, n - 1, n) == 1
-
-def miller_rabin(n, a):
-    d, s = n - 1, 0
-    while d % 2 == 0:
-        d //= 2
-        s += 1
-    x = pow(a, d, n)
-    if x in (1, n - 1):
-        return True
-    for _ in range(s - 1):
-        x = x * x % n
-        if x == n - 1:
-            return True
-    return False
-`
-
 const powerSolution = 'def power(a, n, m):\n    result = 1 % m\n    base = a % m\n    while n:\n        if n % 2 == 1:\n            result = result * base % m\n        base = base * base % m\n        n //= 2\n    return result'
-const powerRecursive = 'def power(a, n, m):\n    if n == 0:\n        return 1 % m\n    half = power(a, n // 2, m)\n    out = half * half % m\n    return out * a % m if n % 2 else out'
-const powerSquaresOnBits = 'def power(a, n, m):\n    result = 1 % m\n    base = a % m\n    while n:\n        if n % 2 == 1:\n            result = result * base % m\n            base = base * base % m\n        n //= 2\n    return result'
 
 export const powerPractice = { ...codingTask('math-book-nt-power', skill, 'nt-fast-power', 'independent',
   'Raise a number to a power mod m',
@@ -137,7 +116,7 @@ const fermatChapter = {
       prose: [
         'φ(m) counts the numbers from 1 to m that are coprime to m. For a prime, φ(p) = p − 1. For p², only the multiples of p are left out, so φ(p²) = p² − p. For distinct primes, φ(pq) = (p − 1)(q − 1), because by the Chinese Remainder Theorem a number mod pq is a pair of residues mod p and mod q, and it is a unit exactly when both parts are nonzero.'
       ],
-      example: { code: phiDef + 'for m in [35, 36, 25]:\n    print(m, phi(m))', observed: '35 24\n36 12\n25 20', label: 'Count the units of three moduli' },
+      example: { code: phiCode + 'for m in [35, 36, 25]:\n    print(m, phi(m))', observed: '35 24\n36 12\n25 20', label: 'Count the units of three moduli' },
       questions: [['Compute φ(60) from its prime factors.', '60 = 2² × 3 × 5, so φ(60) = φ(4) · φ(3) · φ(5) = 2 × 2 × 4 = 16.']],
       source: hps('Euler’s phi function')
     }

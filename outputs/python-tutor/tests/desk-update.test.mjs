@@ -2,11 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
-import { mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
-import { copyFile, mkdir } from 'node:fs/promises'
 import { blobHash, buildLauncher, replace, update, wanted } from '../tools/desk-update.mjs'
 
 const repo = 'owner/desk'
@@ -71,7 +70,9 @@ async function installDir(t) {
 }
 
 const exists = file => stat(file).then(() => true, () => false)
+const sourceOnly = ['public/pilots.mjs', 'public/roadmap-prerequisites.mjs', 'runtime/sql/engine.mjs', 'runtime/sql/sql-wasm-browser.wasm']
 const v1 = {
+  ...Object.fromEntries(sourceOnly.map(name => [name, 'kept for offline tests and authoring'])),
   'start.mjs': stopper, 'windows/node.exe': 'node binary v1', 'public/app.mjs': 'export const v = 1\n',
   'public/old.mjs': 'export const old = true\n', 'runtime/worker.mjs': 'worker\n',
   'tools/desk-update.mjs': '// updater\n', 'tools/check-content.mjs': '// not installed\n',
@@ -80,7 +81,7 @@ const v1 = {
 
 test('only the runnable app and its updater are installed', () => {
   assert.ok(['start.mjs', 'public/app.mjs', 'runtime/cpp/engine.mjs', 'windows/node.exe', 'launcher/PythonDesk.cs', 'tools/desk-update.mjs'].every(wanted))
-  assert.ok(!['tests/http.test.mjs', 'tools/check-content.mjs', 'HANDOFF.md', 'README.md', 'Start Python Desk.cmd'].some(wanted))
+  assert.ok(![...sourceOnly, 'tests/http.test.mjs', 'tools/check-content.mjs', 'HANDOFF.md', 'README.md', 'Start Python Desk.cmd'].some(wanted))
 })
 
 test('a first run installs the latest release, and an unchanged release downloads nothing', async t => {
@@ -96,7 +97,7 @@ test('a first run installs the latest release, and an unchanged release download
   const app = path.join(dir, 'app')
   assert.equal(await readFile(path.join(app, 'public/app.mjs'), 'utf8'), v1['public/app.mjs'])
   assert.equal(await readFile(path.join(app, 'public/space name.mjs'), 'utf8'), 'export {}\n')
-  for (const skipped of ['tests/http.test.mjs', 'tools/check-content.mjs', 'HANDOFF.md']) assert.equal(await exists(path.join(app, skipped)), false, skipped)
+  for (const skipped of [...sourceOnly, 'tests/http.test.mjs', 'tools/check-content.mjs', 'HANDOFF.md']) assert.equal(await exists(path.join(app, skipped)), false, skipped)
   assert.equal(await exists(path.join(dir, 'staging')), false)
   const manifest = JSON.parse(await readFile(path.join(dir, 'manifest.json'), 'utf8'))
   assert.equal(manifest.version, 'v0.1.1')

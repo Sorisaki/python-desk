@@ -29,7 +29,6 @@ export function createExamUI({
   let grading
   let confirmUnanswered = false
 
-  const percent = value => value === null ? '—' : Math.round(100 * value) + '%'
   const skillTitle = id => skills.find(skill => skill.id === id)?.title ?? id
 
   function readinessPanel({ compact = false, link = true } = {}) {

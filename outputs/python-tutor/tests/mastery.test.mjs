@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DAY, record, recordGrade } from '../public/model.mjs'
+import { record, recordGrade } from '../public/model.mjs'
 import { taskKey } from '../public/bank.mjs'
 import { evidenceFor, practiceEvidence, checkpointEvidence, quizEvidence, skillIndex, coursePrefix } from '../public/evidence.mjs'
 import { MASTERY, masteryReport, buildExam, scoreExam, examHistory, readiness, wilson, isCold } from '../public/mastery.mjs'

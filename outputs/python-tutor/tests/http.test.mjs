@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { readdir, readFile } from 'node:fs/promises'
+import { wanted } from '../tools/desk-update.mjs'
 
 test('loopback app and runner serve separate CSPs and only authorized read-only routes', async () => {
   const port = 45318
@@ -70,7 +71,10 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
       .map(name => readFile(new URL(name, publicDir), 'utf8'))))
       .flatMap(text => [...text.matchAll(/from '\.\/([\w-]+\.mjs)'/g)].map(match => match[1])))
     assert.ok(imported.has('practice-objectives.mjs') && imported.has('physics-problems.mjs'))
-    for (const module of imported) assert.equal((await fetch(app + '/' + module, { method: 'HEAD' })).status, 200, module)
+    for (const module of imported) {
+      assert.ok(wanted('public/' + module), module + ' reaches installed copies')
+      assert.equal((await fetch(app + '/' + module, { method: 'HEAD' })).status, 200, module)
+    }
     for (const route of ['/sql', '/reasoning']) {
       const retired = await fetch(app + route, { redirect: 'manual' })
       assert.equal(retired.status, 302)

@@ -22,9 +22,6 @@ export const systems = {
   }
 }
 
-// Legacy address of the former standalone page. It now opens the same system on the map.
-export const legacySystemURL = '#roadmap/system/algorithms'
-
 const states = { untried: 'Not tried', tried: 'Tried', correct: 'Verified correct' }
 const captionSize = 10.5
 const round = value => Math.round(value * 100) / 100

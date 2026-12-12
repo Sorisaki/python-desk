@@ -5,7 +5,6 @@ import { arrow, escapeText, label, line, svg } from './figure-kit.mjs'
 
 const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
 const select = (key, name, options, value = 0) => ({ type: 'select', key, name, options, value })
-const clean = n => (n === 0 ? 0 : n)
 
 // ---------- 1. Search window: linear scan vs half-open [lo, hi) binary narrowing --------------
 export const searchDatasets = [
@@ -296,7 +295,7 @@ export function stackQueueTrace(events, mode) {
 
   const steps = [snap(0, null, 'Start empty')]
   events.forEach((ev, idx) => {
-    let action = ''
+    let action
     if (ev !== null) {
       backing.push(ev)
       action = 'Add ' + ev + ' to back'

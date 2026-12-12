@@ -2,7 +2,7 @@
 export const physicsNotes = {
   // Measurement and motion
   'physics-measure': {
-    key: 'Fix an **origin**, a **positive direction** and **units** before comparing readings. Turning the axes changes components (d′ = Rᵀd) but not lengths; a Galilean boost r′ = r − ut changes velocities but not displacements or accelerations.',
+    key: 'Report an **origin**, a **positive direction** and **units**. A fixed shift of the origin cancels in a displacement. A moving origin can change how far the bead travels in your frame.',
     terms: [['displacement', 'final position minus initial position, with a sign'], ['distance', 'total path length, never negative'], ['resolution', 'the smallest step an instrument displays, not its accuracy']],
     pitfall: 'Mixing units in one calculation, such as centimetres with metres. Convert everything to SI units first (1 m = 100 cm) and keep the unit on every number.',
     contrast: {
@@ -13,7 +13,7 @@ export const physicsNotes = {
     sources: ['`openstax-college-physics-2e` (§1.2 units & §2.1 displacement)', '`mit-8.01sc` (kinematics coordinates)']
   },
   'physics-graphs': {
-    key: 'Velocity is the **derivative** of position, v = dx/dt: the limit of Δx/Δt as the interval shrinks. On a position–time graph **height** gives position and **slope** gives velocity.',
+    key: 'Read **position** from height and **velocity** from slope. A line joining two samples gives the average velocity between them. A tangent gives the instantaneous velocity where it exists.',
     terms: [['velocity', 'rate of change of position, with direction'], ['speed', 'the size of the velocity']],
     pitfall: 'Reading the higher line as the faster object. Height compares positions; steepness compares velocities.',
     contrast: {
@@ -24,7 +24,7 @@ export const physicsNotes = {
     sources: ['`openstax-college-physics-2e` (§2.8 graphical analysis)', '`carlson-2002-covariation`', '`ainsworth-2006-deft`']
   },
   'physics-acceleration': {
-    key: 'Acceleration is a = dv/dt = d²x/dt². Integrating a constant a twice gives v = v₀ + at and x = x₀ + v₀t + ½at², which hold **only while a is constant**. A projectile is r″ = g, one vector equation with a shared clock.',
+    key: 'Acceleration measures **change in velocity**. With constant acceleration, velocity changes by equal amounts in equal times. In projectile motion both axes share one clock.',
     terms: [['acceleration', 'rate of change of velocity'], ['projectile', 'an object moving under gravity alone']],
     pitfall: 'Using different times for the horizontal and vertical motion. Both components share one clock: find the flight time from the vertical motion, then use it for the horizontal distance.',
     contrast: {
@@ -35,7 +35,7 @@ export const physicsNotes = {
     sources: ['`openstax-college-physics-2e` (§3.4 projectile motion)', '`hestenes-1992-fci`', '`crouch-2004-demonstrations`']
   },
   'physics-samples': {
-    key: 'Displacement is the **integral** of velocity, the signed area under v(t). A log of readings gives a sum that approximates it, with error shrinking like 1/n² for the trapezoid rule. Distance is the integral of |v|.',
+    key: 'Count **signed area** for displacement. Count both directions positively for distance. Straight joins give exact trapezoid areas for that model. Sparse readings alone cannot rule out a missed turn.',
     pitfall: 'Taking absolute values of negative velocities. Area below the axis is backward displacement and must count as negative.',
     contrast: {
       bad: '# Drops unequal interval widths or takes abs() of signed velocities:\ndisp = sum(abs(u + v) / 2 for (_, u), (_, v) in zip(pts, pts[1:]))',
@@ -47,7 +47,7 @@ export const physicsNotes = {
 
   // Forces
   'physics-system': {
-    key: 'The general law is **F = dP/dt** for a fixed set of particles: net external force is the rate of change of their total momentum. Choose one system and draw **only forces exerted on it** by outside objects; internal pairs cancel. For a cart gathering rain at rest, F = m dv/dt + v dm/dt, not ma.',
+    key: 'Only **external forces** change the total momentum of a fixed set of particles. Internal forces come in cancelling pairs. For a constant mass, the net force equals mass times acceleration.',
     terms: [['free-body diagram', 'a sketch of one system with every external force on it'], ['Newton\'s third law', 'A pushes B exactly as hard as B pushes A, in the opposite direction, on a different object']],
     pitfall: 'Adding a "force of motion" because the object is moving. Every force needs an outside object that exerts it; if you cannot name one, the arrow does not belong.',
     contrast: {
@@ -58,7 +58,7 @@ export const physicsNotes = {
     sources: ['`mit-8.01sc` (Ch. 8 free-body diagrams)', '`openstax-college-physics-2e` (§4.6)', '`hestenes-1992-fci`']
   },
   'physics-components': {
-    key: 'A component is a projection, Fᵢ = F·êᵢ, on an orthonormal basis. Turning the axes by θ changes components by Rᵀ(θ) and keeps the length. Choose the basis that puts the unknown force on an axis, then write **one equation per axis**.',
+    key: 'Project each force onto your chosen axes. Write **one equation per axis**. A change of axes leaves the length of the force vector unchanged.',
     terms: [['component', 'the part of a vector along one axis'], ['normal force', 'the perpendicular push of a surface']],
     pitfall: 'Putting the whole rope tension into the horizontal equation. Only its horizontal component pulls the crate along; the vertical component belongs in the other equation.',
     contrast: {
@@ -69,7 +69,7 @@ export const physicsNotes = {
     sources: ['`mit-8.01sc` (Ch. 8 component decomposition)', '`openstax-college-physics-2e` (§4.6)']
   },
   'physics-contact': {
-    key: 'Static friction takes **whatever value** (up to μₛN) stops slipping; kinetic friction is μₖN; drag depends on speed, so m dv/dt = mg − kv is an ODE whose solution levels off at the **terminal speed** mg/k with time constant m/k.',
+    key: '**Static friction** adjusts up to a limit. Once surfaces slide, use kinetic friction. For motion through a fluid, drag depends on relative velocity.',
     terms: [['static friction', 'friction between surfaces not sliding relative to each other'], ['kinetic friction', 'friction on a sliding contact']],
     pitfall: 'Using μₖ for an object that has not started sliding, or μₛ for one that already slides. Decide first whether the contact is slipping.',
     contrast: {
@@ -80,7 +80,7 @@ export const physicsNotes = {
     sources: ['`openstax-college-physics-2e` (§5.1 friction)', '`hake-1998-interactive-engagement`']
   },
   'physics-circular': {
-    key: 'On a circle r(t) = R(ωt)r₀, and differentiating the rotation twice gives a = −ω²r: the acceleration points to the **centre**, with size v²/r. Differentiating R(Ωt) again gives the Coriolis and centrifugal terms of a rotating frame, which are not forces.',
+    key: 'At constant speed on a circle, velocity turns and acceleration points **towards the centre**. Double the speed at the same radius and you need four times the inward force.',
     terms: [['centripetal acceleration', 'the centre-pointing acceleration of circular motion, v²/r']],
     pitfall: 'Adding a "centrifugal force" to the free-body diagram. No outside object exerts it. The real forces (tension, friction, gravity) supply the net inward force.',
     contrast: {
@@ -93,7 +93,7 @@ export const physicsNotes = {
 
   // Work, energy and momentum
   'physics-work': {
-    key: 'Work is the **line integral** W = ∫F·dr, and F·dr = d(½mv²) gives the work–energy theorem for any path. For a constant force it reduces to Fd cos θ. Work depends on the path unless ∂F_y/∂x = ∂F_x/∂y.',
+    key: 'Only the component **along the path** does work. Add the signed contributions of every force to find the change in kinetic energy.',
     terms: [['work', 'energy transferred by a force acting through a displacement'], ['kinetic energy', '½mv²']],
     pitfall: 'Forgetting that work can be negative. A force opposing the motion, such as friction, does negative work and lowers the kinetic energy.',
     contrast: {
@@ -104,7 +104,7 @@ export const physicsNotes = {
     sources: ['`openstax-college-physics-2e` (§7.1 work)', '`openstax-university-physics` (Vol. 1 Ch. 7)']
   },
   'physics-energy': {
-    key: 'If F = −∇U then d/dt(½mv² + U) = v·(F + ∇U) = 0, so mechanical energy is conserved **only** for such forces. Friction and drag are not gradients. Near a minimum of U the motion is a spring with ω = √(U″/m).',
+    key: 'With a time-independent potential, mechanical energy stays constant when other forces do **no net work**. A fixed, smooth slide can turn the velocity without changing the speed through its normal force.',
     terms: [['gravitational potential energy', 'mgh relative to a chosen reference height'], ['dissipative force', 'a force that converts mechanical energy into heat or sound']],
     pitfall: 'Mixing reference heights. Potential energy depends on the chosen zero, so pick one level and use it for every position in the calculation.',
     contrast: {
@@ -115,7 +115,7 @@ export const physicsNotes = {
     sources: ['`openstax-college-physics-2e` (§7.4 conservative forces)', '`gick-holyoak-1983-analogical-transfer`']
   },
   'physics-impulse': {
-    key: 'Impulse J = ∫F dt equals the change in momentum p = mv, a vector. A two-body collision is a linear map on the velocities, M = diag(1, −e) in the basis of mass-weighted velocities. Internal forces cancel, so only **external impulse** changes the total.',
+    key: 'Impulse is **change in momentum**. A reversal can require more impulse than a stop. For a pair of colliding objects, only external impulse changes their total momentum.',
     terms: [['momentum', 'mass × velocity'], ['impulse', 'force × time, equal to the change in momentum']],
     pitfall: 'Adding momentum magnitudes and ignoring direction. Choose a positive direction; a cart moving left has negative momentum.',
     contrast: {

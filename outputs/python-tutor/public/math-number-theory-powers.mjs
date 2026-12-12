@@ -17,11 +17,13 @@ export const powerDef = `def power_mod(a, n, m):
     return result, mults
 `
 
-const feCode = `import math
+export const phiCode = `import math
 
 def phi(m):
     return sum(1 for a in range(1, m + 1) if math.gcd(a, m) == 1)
+`
 
+const feCode = phiCode + `
 for m in [7, 10]:
     for a in range(2, m):
         if math.gcd(a, m) == 1:
@@ -29,13 +31,7 @@ for m in [7, 10]:
 print(phi(35), (5 - 1) * (7 - 1), phi(36))
 `
 
-const phiCode = `import math
-
-def phi(m):
-    return sum(1 for a in range(1, m + 1) if math.gcd(a, m) == 1)
-`
-
-const pmDef = `def fermat_passes(n, a):
+export const pmDef = `def fermat_passes(n, a):
     return pow(a, n - 1, n) == 1
 
 def miller_rabin(n, a):

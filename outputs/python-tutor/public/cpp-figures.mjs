@@ -1,6 +1,6 @@
 // C++ Notional Machine interactive figures. Every model function is pure and exported so tests can
 // check state transitions and invariants independently of DOM rendering.
-import { arrow, escapeText, label, line, number, svg } from './figure-kit.mjs'
+import { arrow, escapeText, label, svg } from './figure-kit.mjs'
 
 const choice = (key, name, options, value = 0) => ({ type: 'select', key, name, options, value })
 const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })

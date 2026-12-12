@@ -16,7 +16,6 @@ export const FLOOR = 0.6
 // At most this many resting stars are pointed out in one course at a time.
 export const RESTING_SHOWN = 3
 
-export const levels = Object.freeze(['open', 'tried', 'verified', 'practised', 'recalled'])
 export const levelName = Object.freeze({
   open: 'Not started', tried: 'Tried', verified: 'Verified correct', practised: 'Practised', recalled: 'Recalled after a break'
 })
