@@ -14,7 +14,6 @@ const discrete = 'math-discrete'
 const pythonTask = (id, objective, title, prompt, starter, solution, cases, hints, takeaway) =>
   ({ ...codingTask(id, discrete, objective, 'independent', title, prompt, starter, solution, cases, hints, takeaway), optional: true })
 
-const sumSource = 'def sum8(data):\n    return sum(data) % 256'
 const adlerSource = `def adler32(data):
     a, b = 1, 0
     for x in data:

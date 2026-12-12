@@ -41,3 +41,7 @@ When preparing a release, rebuild `outputs/python-desk.zip` from `outputs/python
 ### 2026-11-30 · desktop launcher
 
 **Source inspection:** The desktop shortcut still targeted the frozen builder copy after the workspace migration. Repointed `Start Python Desk - Shortcut.lnk` to the authoritative checkout's `outputs/python-tutor/Start Python Desk.cmd`. Reopened the shortcut and verified its target and working directory. This desktop change is local to the user's machine.
+
+**2026-12-12 · Codex · Installed files and source-only pilots**
+
+The inactive SQL engine still runs the [continuity tests](../../outputs/python-tutor/tests/continuity.test.mjs). The retired workspace renderer had no import or served route. The cleanup removes that renderer and leaves the pilot engine and its licences in source. The [tray updater](../../outputs/python-tutor/tools/desk-update.mjs) skips the pilots, their runtime and the author-only prerequisite audit. The [HTTP test](../../outputs/python-tutor/tests/http.test.mjs) checks that an imported browser module passes both the updater and server checks. Use the source tree to run tests and a disposable install containing only the updater’s selected files to check startup.

@@ -2,7 +2,7 @@
 // The trunk carries the scaffolds and each unit (or chapter) grows as a branch with twigs for later chapters.
 // Geometry depends strictly on the curriculum, never on progress, so every star keeps its place as it lights.
 import { lessonLink } from './course.mjs'
-import { levelName, restingToShow, skySummary } from './roadmap-stars.mjs'
+import { restingToShow, skySummary } from './roadmap-stars.mjs'
 import {
   canopyFoliage,
   celestialBackdrop,

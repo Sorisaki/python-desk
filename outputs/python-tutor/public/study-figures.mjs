@@ -127,7 +127,17 @@ export function studyFigure(id) {
   return figureMarkup(id, figures[id])
 }
 
-const placed = kind => id => Object.entries(figures).filter(([, f]) => f.places?.[kind]?.includes(id)).map(([name]) => studyFigure(name)).join('')
+// Index placements once. Render fresh controls in catalogue order on each visit.
+function placed(kind) {
+  const byPage = new Map()
+  for (const [name, figure] of Object.entries(figures)) {
+    for (const id of figure.places?.[kind] ?? []) {
+      if (!byPage.has(id)) byPage.set(id, new Set())
+      byPage.get(id).add(name)
+    }
+  }
+  return id => Array.from(byPage.get(id) ?? [], studyFigure).join('')
+}
 // Figures shown inside a lesson block, after its worked example.
 export const lessonFigures = placed('lesson')
 // Figures shown inside a textbook section or Physics study part.

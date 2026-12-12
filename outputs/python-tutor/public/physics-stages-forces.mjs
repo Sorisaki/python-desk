@@ -1,7 +1,7 @@
 // Stages for the Forces and Newton's laws chapter. Each scene is an illustration the learner can take apart
 // into a free-body diagram, and every number comes from its lesson block (tests check them).
 import { arrow, dot, fmt, mml, niceRange, plot, poly, seg, signed, svg, text, ticks, area } from './physics-stage.mjs'
-import { artDefs, book, box, contactInset, crate, floor, hand, lasso, pin, puck, rope, shadow, table, wash, worker, carTop } from './physics-art.mjs'
+import { book, box, contactInset, crate, floor, hand, lasso, pin, rope, shadow, table, wash, worker, carTop } from './physics-art.mjs'
 import './physics-stage-labs-forces.mjs'
 
 const g = 10
@@ -176,7 +176,7 @@ const system = {
         }
       }
     }
-    const scene = `<g class="${state.show === 'diagram' ? 'art-ghost' : ''}">${artDefs(p)}${picture}</g>` + lasso(...loop) +
+    const scene = `<g class="${state.show === 'diagram' ? 'art-ghost' : ''}">${picture}</g>` + lasso(...loop) +
       text(loop[0], loop[1] - 7, 'system: ' + name, { cls: 'art-lasso-label st-halo' }) + arrows
 
     // Free-body diagram: a dot and its arrows, plus a tally of who acts.
@@ -289,7 +289,7 @@ const pull = {
         text(cx + (L + 8) * ux[0], cy - (L + 8) * ux[1] + 4, tilt ? 'x′' : 'x', { cls: 'st-tick st-halo' }) + text(cx + (L + 6) * uy[0] - 4, cy - (L + 6) * uy[1], tilt ? 'y′' : 'y', { cls: 'st-tick st-halo' })
       if (model.lifts) arrows += text(cx, 26, 'The rope lifts more than the weight: the crate leaves the floor.', { anchor: 'middle', cls: 'st-strong st-halo' })
     }
-    const scene = `<g class="${state.show === 'diagram' ? 'art-ghost' : ''}">${artDefs(p)}${picture}</g>` + arrows
+    const scene = `<g class="${state.show === 'diagram' ? 'art-ghost' : ''}">${picture}</g>` + arrows
 
     // Columns: every force's component along x and y (or x′ and y′), as bars from a shared zero.
     const rows = [['rope', [model.tx, model.ty]], ['friction', [-model.f, 0]], ['weight', [0, -40]], ['normal', [0, model.N]]]
@@ -424,7 +424,7 @@ const contact = {
     arrows += arrow(cx, ground - 2, cx - model.f * k, ground - 2, 'force', { width: 3 }) +
       text(cx - model.f * k / 2, ground + 18, 'friction ' + (hide ? '?' : fmt(model.f, 1) + ' N'), { anchor: 'middle', q: 'force', ...halo })
     if (model.slides) arrows += arrow(cx, cy - s / 2 - 12, cx + model.a * 14, cy - s / 2 - 12, 'acceleration', { width: 3 }) + text(cx + model.a * 14 + 6, cy - s / 2 - 8, 'a = ' + fmt(model.a, 1) + ' m/s²', { q: 'acceleration', ...halo })
-    const scene = artDefs(p) + picture + arrows
+    const scene = picture + arrows
 
     // Friction against push, as you push harder from rest.
     const top = Math.max(30, Math.ceil(model.limit / 5) * 5 + 5), maxP = Math.max(40, Math.ceil(model.limit * 1.6 / 5) * 5)
@@ -508,7 +508,7 @@ const circular = {
     }
   },
   view(state, { w }) {
-    const phone = w < 400, p = 'curve', h = phone ? 300 : 300
+    const phone = w < 400, p = 'curve', h = 300
     const { v, t, dt } = state
     const hide = this.predict.when(state) && !state.revealed
     const model = curveModel(v)
@@ -516,7 +516,7 @@ const circular = {
     const X = x => cx + x * sc, Y = y => cy - y * sc
     const pos = carAt(v, t)
     const roadW = curveLesson.roadHalf * 2 * sc
-    let picture = wash(p, w, h) + artDefs(p) +
+    let picture = wash(p, w, h) +
       `<circle cx="${cx}" cy="${cy}" r="${R}" class="art-road-ring" stroke="url(#${p}-road)" stroke-width="${roadW.toFixed(1)}" fill="none"/>` +
       `<circle cx="${cx}" cy="${cy}" r="${(R + roadW / 2).toFixed(1)}" class="art-kerb"/><circle cx="${cx}" cy="${cy}" r="${(R - roadW / 2).toFixed(1)}" class="art-kerb"/>` +
       `<circle cx="${cx}" cy="${cy}" r="${R}" class="art-lane"/>` + pin(cx, cy) + text(cx + 8, cy - 8, 'centre', { cls: 'st-tick st-halo' })

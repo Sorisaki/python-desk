@@ -3,8 +3,8 @@
 //   slip: push a box in real time; it takes more to start it than to keep it sliding.
 //   cut:  predict the path, then cut a whirling puck's string at any moment.
 import { arrow, dot, esc, fmt, plot, poly, seg, signed, text, ticks } from './physics-stage.mjs'
-import { clamp, createTone, labKinds, paint, reduced } from './physics-stage-labs.mjs'
-import { artDefs, book, box, feltTable, floor, pin, puck, shadow, table, wash } from './physics-art.mjs'
+import { createTone, labKinds, paint, reduced } from './physics-stage-labs.mjs'
+import { box, feltTable, floor, pin, puck, shadow, wash } from './physics-art.mjs'
 
 // ---- Free-body builder (pure parts exported for tests) -----------------------------------------------------
 export const fbdCards = [
@@ -115,10 +115,7 @@ export const slipBox = { m: 5, muS: 0.5, muK: 0.3 }
 // once sliding, kinetic friction opposes the motion until the box stops again.
 export function slipStep({ v, sliding }, P, dt, { m, muS, muK } = slipBox) {
   const N = m * 10, limit = muS * N, kinetic = muK * N
-  if (!sliding) {
-    if (P <= limit) return { v: 0, sliding: false, f: P, a: 0 }
-    sliding = true
-  }
+  if (!sliding && P <= limit) return { v: 0, sliding: false, f: P, a: 0 }
   const a = (P - kinetic) / m
   const next = v + a * dt
   if (next <= 0 && P <= limit) return { v: 0, sliding: false, f: Math.min(P, kinetic), a: 0 }
@@ -142,7 +139,7 @@ function mountSlip(root, { w }) {
   function draw() {
     const h = 170, ground = 140, s = 70, cx = w * 0.55
     const offset = (x * 40) % 60
-    let body = wash(p, w, h) + artDefs(p) + floor(p, 0, w, ground, 30)
+    let body = wash(p, w, h) + floor(p, 0, w, ground, 30)
     for (let mark = -offset; mark < w; mark += 60) body += seg(mark, ground + 6, mark + 18, ground + 6, 'st-guide')
     body += shadow(p, cx, ground + 1, s + 8, 4) + box(p, cx - s / 2, ground - s, s, s, '5 kg')
     body += arrow(cx - s / 2 - 2 - P * 1.6, ground - s / 2, cx - s / 2 - 2, ground - s / 2, 'force', { width: 3 }) + text(cx - s / 2 - 6, ground - s / 2 - 10, 'push ' + fmt(P, 1) + ' N', { anchor: 'end', q: 'force', cls: 'st-halo' })
@@ -237,7 +234,7 @@ function mountCut(root, { w }) {
   const X = x => cx + x * sc, Y = y => cy - y * sc
   function draw() {
     const pos = puckAt(t, tc)
-    let body = wash(p, w, h) + artDefs(p) + feltTable(p, 8, 8, w - 16, h - 16) + `<circle class="st-guide" cx="${cx}" cy="${cy}" r="${R}" fill="none"/>`
+    let body = wash(p, w, h) + feltTable(p, 8, 8, w - 16, h - 16) + `<circle class="st-guide" cx="${cx}" cy="${cy}" r="${R}" fill="none"/>`
     for (const flight of flights) if (flight.length > 1) body += poly(flight, 'st-line st-thin q-velocity st-faint')
     if (!running && !Number.isFinite(tc) && choice) {
       // The three predicted paths, drawn from the right-hand point where the puck moves up the page.

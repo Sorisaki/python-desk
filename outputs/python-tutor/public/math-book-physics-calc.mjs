@@ -3,7 +3,6 @@ import { practice } from './studio-defs.mjs'
 import { symbolicProblem } from './physics-symbolic.mjs'
 import { derivativeRules, ftcSubstitution, taylor, expTrig } from './math-physics-calc-a.mjs'
 import { firstOrderOde, gradient, lineIntegral } from './math-physics-calc-b.mjs'
-import { calcPractice } from './math-physics-calc-support.mjs'
 
 // Companion book for Mathematics for physics, tranche M1: chapters, optional Practice and applied exercises.
 // Prose is our own. Cited sections are where to read further (chapter numbers to check against a local copy).

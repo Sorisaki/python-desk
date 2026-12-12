@@ -2,14 +2,13 @@ import { codingTask } from './math-linear.mjs'
 import { practice } from './studio-defs.mjs'
 import { skill } from './math-book-physics-calc.mjs'
 import { symbolicProblem } from './physics-symbolic.mjs'
-import { lin, linearPart, linPractice, dotCrossDef, frameDef, rotationDef, gramSchmidtDef, eliminateDef, solveDef, jacobiDef, inertiaDef, eulerDef } from './math-physics-linear.mjs'
+import { lin, linearPart, linPractice, gramSchmidtDef, solveDef, jacobiDef, inertiaDef } from './math-physics-linear.mjs'
 
 // Companion chapters and Practice for Mathematics for Physics, tranche M2. The prose is our own. Sections named in
 // the sources are where to read further, and are flagged for a check against the local copy where we have not opened them.
 const ila = section => ['Margalit and Rabinoff, Interactive Linear Algebra · ' + section + ' (section to check locally)', 'https://textbooks.math.gatech.edu/ila/']
 const vmls = section => ['Boyd and Vandenberghe, Introduction to Applied Linear Algebra · ' + section + ' (section to check locally)', 'https://web.stanford.edu/~boyd/vmls/']
 const fnc = section => ['Driscoll and Braun, Fundamentals of Numerical Computation · ' + section + ' (section to check locally)', 'https://fncbook.com/']
-const fcla = section => ['Beezer, A First Course in Linear Algebra · ' + section + ' (section to check locally)', 'https://linear.ups.edu/']
 const taylor = section => ['John R. Taylor, Classical Mechanics · ' + section + ' (restricted copy, section to check locally)', 'https://uscibooks.aip.org/books/classical-mechanics/']
 
 const norm = v => Math.hypot(...v)

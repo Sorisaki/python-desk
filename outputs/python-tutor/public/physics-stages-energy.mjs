@@ -4,7 +4,7 @@
 // Jacobian; impulse is the time integral of force; and a collision is a linear map on the velocity vector
 // whose eigenvectors (total momentum, relative velocity) diagonalise it. Lesson numbers are checked by tests.
 import { area, arrow, dot, fmt, mml, plot, poly, seg, signed, svg, text, ticks } from './physics-stage.mjs'
-import { artDefs, pin, puck, wash } from './physics-art.mjs'
+import { pin, puck, wash } from './physics-art.mjs'
 
 const g0 = 10
 const halo = { cls: 'st-halo' }
@@ -268,7 +268,7 @@ const work = {
     const K0 = startEnergy(state)
 
     // Scene: the plane from above, the path, its chords, and the force split along the tangent.
-    let scene = wash('work', w, h) + artDefs('work')
+    let scene = wash('work', w, h)
     for (let x = -1; x <= L + 1; x++) scene += seg(X(x), 12, X(x), h - 10, 'st-grid')
     for (let y = -2; y <= 2; y++) scene += seg(8, Y(y), w - 8, Y(y), 'st-grid')
     const curve = ticks(0, 1, 0.01).map(v => pathAt(state.path, v, L).r)
@@ -413,7 +413,7 @@ const energy = {
     // Scene: the wire (and, for the race, the other slide), the bead and its velocity along the tangent.
     const X0 = phone ? 26 : 40, xs = (w - X0 - 20) / track.X, ys = state.track === 'waves' ? 32 : 30, Y0 = h - 34
     const SX = v => X0 + v * xs, SY = v => Y0 - v * ys
-    let scene = wash('energy', w, h) + artDefs('energy')
+    let scene = wash('energy', w, h)
     const racing = state.track !== 'waves'
     const drawTrack = (name, cls) => poly(ticks(0, tracks[name].X, tracks[name].X / 200).map(v => [X0 + v * (w - X0 - 20) / tracks[name].X, SY(tracks[name].y(v))]), cls)
     if (racing) {
@@ -573,7 +573,7 @@ const impulse = {
       const P = pulse(state), t = state.t, h = 200
       // Scene: the ball squashed against the wall, with the wall's force on it.
       const wx = w - (phone ? 60 : 90), cy = 110, squash = Math.sin(Math.PI * Math.min(1, t / state.T)) * (state.outcome === 'bounce' ? 9 : 7)
-      let scene = wash('wall', w, h) + `<rect class="art-wall" x="${wx}" y="30" width="18" height="150" rx="3"/>` + `<ellipse class="art-ball" cx="${wx - 26 + squash / 2}" cy="${cy}" rx="${26 - squash / 2}" ry="${26 + squash / 3}"/>`
+      let scene = wash('wall', w, h) + `<rect class="art-wall" x="${wx}" y="30" width="18" height="150" rx="3"/><ellipse class="art-ball" cx="${wx - 26 + squash / 2}" cy="${cy}" rx="${26 - squash / 2}" ry="${26 + squash / 3}"/>`
       const Fnow = P.F(t), vNow = P.p(t) / ballLesson.m
       scene += arrow(wx - 26, cy + 40, wx - 26 + Fnow / (phone ? 22 : 16), cy + 40, 'force', { width: 3.5 }) + text(wx - 30, cy + 62, 'F = ' + fmt(Fnow, 0) + ' N', { anchor: 'end', q: 'force', ...halo })
       scene += arrow(wx - 26, cy - 44, wx - 26 + vNow * 10, cy - 44, 'velocity', { width: 3 }) + text(wx - 30, cy - 54, 'v = ' + signed(vNow, 2) + ' m/s', { anchor: 'end', q: 'velocity', ...halo })
@@ -609,7 +609,7 @@ const impulse = {
     }
 
     // Two carts: the track, then velocity space in the chosen basis.
-    const { m1, m2, v1, v2 } = cartLesson, after = afterCollision(state.e), C = collision(state.e)
+    const { v1, v2 } = cartLesson, after = afterCollision(state.e), C = collision(state.e)
     const t = state.t, before = t < 1
     const x1 = before ? -3 + v1 * t * 1 : -3 + v1 + after.v[0] * (t - 1), x2 = before ? 3 + v2 * t : 3 + v2 + after.v[1] * (t - 1)
     const h = 150, sc = phone ? 22 : 34, cx = w / 2

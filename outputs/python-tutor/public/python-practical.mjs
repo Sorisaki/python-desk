@@ -1,4 +1,4 @@
-import { block, chapter, choice, exercise, practice, short, unit, versioned } from './studio-defs.mjs'
+import { lesson, chapter, choice, exercise, activity as task, worked, short, unit, versioned } from './studio-defs.mjs'
 
 const records = {
   id: 'python-transform-records', title: 'Transform collections of records',
@@ -15,16 +15,7 @@ function functionTask(id, objective, prompt, signature, body, cases, explanation
   const source = lines => 'def ' + signature + ':\n' + lines.split('\n').map(line => '    ' + line).join('\n')
   return exercise(id, objective, prompt, source(starter), source(body), cases.map(row => call(fn, ...row)), explanation)
 }
-const task = (skill, kind, title, item) => practice(item.id, skill.id, kind, title, { ...item, kind, hints: [item.explanation] })
 const example = (code, observed) => ({ code, observed })
-const lesson = (id, objective, prose, exampleObj, checkpoint, teaching) => ({
-  ...block(id, objective, prose, exampleObj, checkpoint),
-  teaching
-})
-const worked = (skill, lessonBlock, why, reasoning) => practice(skill.id + '-example', skill.id, 'worked', lessonBlock.objective, {
-  objective: lessonBlock.id, difficulty: 'intro', prompt: lessonBlock.prose[0], example: { code: lessonBlock.example.code, why, reasoning }
-})
-
 const projection = lesson('py-record-project', 'Filter rows and build a new result', [
   'Suppose a warehouse log holds multiple shipments of the same item name, such as two separate Oak entries separated by a zero-count Pine entry. If you store qualifying labels in a dictionary keyed by label or in a set, the second Oak disappears—reporting one shipment instead of two!',
   'Model each record as a dictionary mapping field names ("label", "count") to values inside an ordered list of row references. In a projection pipeline, the loop walks through the input rows one by one, tests a field predicate (row["count"] > 0), and appends the extracted field into a brand-new accumulator list initialized once before the loop.',

@@ -12,7 +12,7 @@ import {
   statSync,
   writeFileSync
 } from 'node:fs'
-import { basename, dirname, extname, join, posix, resolve } from 'node:path'
+import { basename, extname, join, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DOMAINS } from '../catalog.mjs'
 import { inspectPdfOutline } from './lib/pdf.mjs'

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { crateTrace, orderTrace, cartTrace } from '../public/study-figures.mjs'
+import { crateTrace, orderTrace, cartTrace, figureCatalog, lessonFigures, partFigures, studyFigure } from '../public/study-figures.mjs'
 
 test('loop figures distinguish carried and discarded contributions on the second visit', () => {
   assert.deepEqual(crateTrace(0,false), [])
@@ -28,7 +28,6 @@ test('partial signed areas agree with independent integrated position models at 
 
 // ---- Shared figure kit and Maths figures --------------------------------------------------------
 import { readFileSync, readdirSync } from 'node:fs'
-import { figureCatalog, lessonFigures, partFigures, studyFigure } from '../public/study-figures.mjs'
 import { controlList, initialValues, figureMarkup, bindFigure } from '../public/figure-kit.mjs'
 import { transform, gridFrame, gridScreen, gridPresets, moveTrace, chordTrace, secantTrace, expressions, logicRows, searchItems, searchTrace, parityInputs, parityTrace,
   areaTrace, undoPresets, undoTrace, tangentTrace, eulerCounts, eulerTrace, treeCount, oddLayers,

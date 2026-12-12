@@ -1,4 +1,4 @@
-import { block, chapter, choice, exercise, practice, short, unit, versioned } from './studio-defs.mjs'
+import { lesson, chapter, choice, exercise, activity as task, worked, short, unit, versioned } from './studio-defs.mjs'
 
 const diagnosis = {
   id: 'python-repeated-pairs', title: 'Diagnose repeated pairs',
@@ -17,15 +17,6 @@ function coding(id, objective, prompt, name, body, cases, explanation, starter =
   const tests = cases.map(([orders, refunds, want, label]) => ({ fn: name, args: [orders, refunds], want, label, category: 'return' }))
   return exercise(id, objective, prompt, functionCode(starter), functionCode(body), tests, explanation)
 }
-const task = (skill, kind, title, item) => practice(item.id, skill.id, kind, title, { ...item, kind, hints: [item.explanation] })
-const lesson = (id, objective, prose, exampleObj, checkpoint, teaching) => ({
-  ...block(id, objective, prose, exampleObj, checkpoint),
-  teaching
-})
-const worked = (skill, lessonBlock, why, reasoning) => practice(skill.id + '-example', skill.id, 'worked', lessonBlock.objective, {
-  objective: lessonBlock.id, difficulty: 'intro', prompt: lessonBlock.prose[0], example: { code: lessonBlock.example.code, why, reasoning }
-})
-
 const pairs = lesson('py-combine-trace', 'Trace every matching pair', [
   'These are two collections of transactions whose customer IDs repeat because each order or refund is recorded separately using integer cents. When a report pairs orders and refunds inside a nested loop checking order["customer"] == refund["customer"], two orders and three refunds for A print 3750 ordered and 350 refunded instead of the true 1250 and 175!',
   'Model nested loops as a Cartesian pair grid: for each outer order, the inner loop walks through every refund from start to finish. With m orders and k refunds matching customer A, the inner body executes m × k times—adding each order k times and each refund m times.',

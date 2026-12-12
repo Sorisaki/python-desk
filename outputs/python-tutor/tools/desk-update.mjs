@@ -29,6 +29,8 @@ export const defaults = {
 
 // Only what the installed app needs to run and update itself.
 export function wanted(file) {
+  // The retired pilots and prerequisite audit run only in the source tree.
+  if (file.startsWith('runtime/sql/') || file === 'public/pilots.mjs' || file === 'public/roadmap-prerequisites.mjs') return false
   return file === 'start.mjs' || file === 'tools/desk-update.mjs' ||
     /^(public|runtime|windows|launcher)\//.test(file)
 }
