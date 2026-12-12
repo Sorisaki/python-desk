@@ -144,7 +144,8 @@ const derivativeChapter = {
     {
       id: 'rules-from-slopes', title: 'Build the rules from the limit',
       prose: [
-        'The derivative f′(t) is the limit of the secant slope (f(t + h) − f(t))/h as h shrinks. Applying that limit to tⁿ, sin t, cos t and eᵏᵗ gives the standard table, and applying it to sums, products and quotients gives the rules. The product rule (uv)′ = u′v + uv′ has two terms because both factors change: u changes while v is held, and v changes while u is held.',
+        'A position reading has units of metres. A second reading gives a slope (x(t + h) − x(t))/h in m/s. To call its limit the velocity at an interior time, shrink h from both sides. A symmetric estimate alone can hide a corner. For x(t) = |t| the centred slope is always zero, yet the one-sided slopes are −1 and +1.',
+        'Why does a product give two terms? In the change of uv, add and subtract u(t + h)v(t). This gives Δ(uv) = v(t) Δu + u(t + h) Δv. Divide by h. As h tends to zero, differentiability gives continuity, so u(t + h) tends to u(t) and the two quotients give (uv)′ = u′v + uv′.',
         'A rule is only useful if it survives a test. The program below applies the product rule to t·e⁻²ᵗ and to a rule that looks plausible, multiplying the derivatives (u′v′). The second one fails at every point except by accident.'
       ],
       example: { code: 'import math\n\ndef central(f, t, h=1e-5):\n    return (f(t + h) - f(t - h)) / (2 * h)\n\ndef f(t):\n    return t * math.exp(-2 * t)\n\nt = 0.8\nprint(round((1 - 2 * t) * math.exp(-2 * t), 6), round(central(f, t), 6), round(1 * (-2 * math.exp(-2 * t)), 6))', observed: '-0.121138 -0.121138 -0.403793', label: 'Test the product rule and a wrong rule at t = 0.8' },
@@ -242,7 +243,7 @@ const taylorChapter = {
     {
       id: 'regime-and-error', title: 'State the regime and the error',
       prose: [
-        'The first omitted term estimates the error of a Taylor polynomial. For sin θ ≈ θ the error is about θ³/6, so the relative error is θ²/6, and 1 % accuracy needs θ below about 0.245 rad. A physics problem should end an approximation with a sentence of that kind: valid to this accuracy for inputs up to this size.',
+        'Near zero the leading error in sin θ ≈ θ is −θ³/6 for sin θ minus its approximation. Relative to the linear prediction the error magnitude is about θ²/6. This suggests a 1% threshold near 0.245 rad. State your denominator and check the estimate. The alternating series here gives the bound |sin θ − θ| ≤ |θ|³/6 for |θ| ≤ 1.',
         'The same method gives the small-oscillation approximation. Near a minimum U′(a) = 0, so U ≈ U(a) + ½U″(a)(x − a)², the potential of a spring with k = U″(a).'
       ],
       example: { code: 'import math\n\nfor theta in [0.1, 0.24, 0.5]:\n    error = (theta - math.sin(theta)) / math.sin(theta)\n    print(theta, round(100 * error, 3), round(100 * theta ** 2 / 6, 3))', observed: '0.1 0.167 0.167\n0.24 0.966 0.96\n0.5 4.291 4.167', label: 'Compare the exact error with θ²/6' },
@@ -284,7 +285,7 @@ const expTrigChapter = {
     {
       id: 'oscillator-solutions', title: 'Describe every motion of a spring',
       prose: [
-        'For x″ = −ω²x, cos ωt and sin ωt are solutions, and so is every combination a cos ωt + b sin ωt, because the equation is linear. These are all the solutions: a second-order equation has a two-dimensional solution space, and the two functions are independent.',
+        'For a constant ω > 0, both cos(ωt) and sin(ωt) solve x″ = −ω²x. Each contributes something the other cannot. At t = 0 their position and velocity pairs are (1, 0) and (0, ω). To fit any starting pair, take x(t) = x₀ cos(ωt) + (v₀/ω) sin(ωt). Uniqueness for this linear equation makes that the entire solution. At ω = 0 solve x″ = 0 directly to get x₀ + v₀t.',
         'The initial conditions give a = x₀ and b = v₀/ω. The same curve can be written A cos(ωt − φ) with A = √(a² + b²), which shows the amplitude and the phase directly.'
       ],
       example: { code: 'import math\n\nw, x0, v0 = 3.0, 0.2, 0.6\na, b = x0, v0 / w\nA = math.hypot(a, b)\nphi = math.atan2(b, a)\nt = 0.7\nprint(round(a * math.cos(w * t) + b * math.sin(w * t), 6), round(A * math.cos(w * t - phi), 6))', observed: '0.071673 0.071673', label: 'Write one motion in two forms' },
@@ -317,18 +318,18 @@ const odeChapter = {
     {
       id: 'separable-equations', title: 'Separate the variables and integrate',
       prose: [
-        'An equation dv/dt = g(v) is separable: write dv/g(v) = dt and integrate each side. For linear drag g(v) = g − v/τ the left side integrates to −τ ln|g − v/τ|, and solving for v gives gτ + C e^{−t/τ}. The constant C is fixed by the initial speed.',
-        'Equilibria are the values where g(v) = 0. Here v = gτ is the terminal speed, and it can be read off before any integration.'
+        'Before dividing v′ = f(v) by f(v), solve f(v) = 0. Each root gives a constant solution that division would lose. On an interval where the rate stays nonzero, integrate dv/f(v) = dt. For linear drag v′ = g − v/τ the equilibrium is vₜ = gτ. Starting there keeps the velocity constant.',
+        'For a different start, let u = v − vₜ and u₀ = v₀ − vₜ. Now u′ = −u/τ, so ln|u/u₀| = −t/τ. The ratio in the logarithm has no units. Restoring the starting sign gives v = vₜ + u₀ exp(−t/τ). Approaching from above works just as well as approaching from rest.'
       ],
       example: { code: 'import math\n\ng, tau, v0, t = 9.8, 4.0, 5.0, 2.0\nvt = g * tau\nv = vt + (v0 - vt) * math.exp(-t / tau)\nprint(vt, round(v, 4))', observed: '39.2 18.4567', label: 'Evaluate the drag solution from a nonzero start' },
-      questions: [['Solve dN/dt = −λN with N(0) = N₀ by separating variables.', 'dN/N = −λ dt gives ln N = −λt + C, so N = N₀e^{−λt}.']],
+      questions: [['Solve dN/dt = −λN with N(0) = N₀ by separating variables.', 'For N₀ = 0 use the constant solution. Otherwise, integrating dN/N = −λ dt gives ln|N/N₀| = −λt and N = N₀ exp(−λt).']],
       source: openstax(2, 'separable equations')
     },
     {
       id: 'relaxing-to-equilibrium', title: 'Recognise the relaxation form',
       prose: [
-        'Any equation x′ = (x_eq − x)/τ has the solution x = x_eq + (x₀ − x_eq)e^{−t/τ}. A falling ball with drag, a capacitor charging, and a cup of coffee cooling all take this form. Writing the answer down is faster than solving, and the checks are the same: the equilibrium, the time constant and the starting value.',
-        'For x′ + p(t)x = q(t) with variable coefficients, multiply by the integrating factor e^{∫p dt}, which turns the left side into the derivative of x·e^{∫p dt}. The constant-coefficient case is the one used in the lessons that follow.'
+        'Suppose x′ = (a − x)/τ with a constant target a and τ > 0. The signed gap u = x − a obeys u′ = −u/τ. Thus x = a + (x₀ − a) exp(−t/τ). In one time constant, 1/e of the gap remains. This statement holds for falling with linear drag, charging from a battery and cooling in a room.',
+        'When the coefficients vary, look for a product derivative. For x′ + p(t)x = q(t), choose a positive multiplier μ with μ′ = pμ. Then (μx)′ = μq by the product rule. Taking μ(t) = exp(∫₀ᵗ p(s) ds) gives μ(0) = 1. Integrate once to find x(t) = [x₀ + ∫₀ᵗ μ(s)q(s) ds]/μ(t) for continuous p and q.'
       ],
       example: { code: 'import math\n\nR, C, V = 1000.0, 2e-6, 5.0\ntau = R * C\nfor n in [1, 2, 3]:\n    t = n * tau\n    print(n, round(C * V * (1 - math.exp(-t / tau)) * 1e6, 3))', observed: '1 6.321\n2 8.647\n3 9.502', label: 'Charge a capacitor through a resistor, in microcoulombs' },
       table: { caption: 'Four systems with the same equation', columns: ['System', 'Equilibrium', 'Time constant'],
@@ -339,14 +340,14 @@ const odeChapter = {
     {
       id: 'check-a-solution', title: 'Check a solution two ways',
       prose: [
-        'Substitute the proposed solution back into the equation and compute the residual v′ − (g − v/τ), at several times. A correct solution gives 0 everywhere. Then compare with Euler’s method, whose error is proportional to the step: with half the step you expect half the error.',
-        'Both checks together catch different faults. Substitution tests the algebra, and Euler tests the claim against an independent computation that does not use your formula.'
+        'Test the law and the initial value separately. For v′ = g − v/τ a candidate must give zero residual v′ − g + v/τ at every time. The constant v = gτ passes that test but fails a release from rest. Checking a few times can disprove a solution. Verify it for all t by substitution.',
+        'Compare with a second route. Keep the final time fixed and halve the Euler step, doubling the number of updates. For a smooth solution in the small-step regime, the leading global error usually halves. For the drag equation a step exceeding 2τ can instead make the numerical gap grow.'
       ],
       example: { code: 'import math\n\ng, tau = 9.8, 4.0\nvt = g * tau\nexact = lambda t: vt * (1 - math.exp(-t / tau))\nfor n in [10, 20, 40]:\n    dt = 8.0 / n\n    v = 0.0\n    for _ in range(n):\n        v += (g - v / tau) * dt\n    print(n, round(v - exact(8.0), 4))', observed: '10 1.0961\n20 0.5393\n40 0.2675', label: 'The Euler error halves when the step halves' },
       check: { prompt: 'Euler’s method with step 0.2 has error 0.27. What error do you expect with step 0.1?', choices: ['About 0.13, because the error is proportional to the step', 'About 0.07, because it is proportional to the square', 'About 0.27, because the step does not matter'], correct: 0,
-        explain: 'Euler’s method is first order, so the error is proportional to the step, and halving the step halves the error.' },
+        explain: 'For a fixed final time and sufficiently small steps the leading global error is proportional to the step. Expect about 0.135.' },
       margin: { title: 'Why Euler is only a check', text: 'A first-order method needs very small steps for accuracy. For serious work, higher-order methods such as Runge–Kutta reach the same accuracy with far fewer steps, and the lesson on numerical ODEs in a later tranche returns to them.', source: fnc('initial value problems and Euler’s method') },
-      questions: [['A second solution v = gτ(1 − e^{−tτ}) rises and levels off. Find the residual at t = 0 to show it is wrong.', 'v′(0) = gτ·τ = gτ², while g − v(0)/τ = g. They agree only if τ = 1, so the formula fails the equation unless τ happens to be 1.']],
+      questions: [['A proposed formula v = gτ(1 − exp(−tτ)) rises and levels off. Check the units of the exponent and test the residual at t = 0.', 'The product tτ has units of seconds squared. Ignoring units and using numerical values in SI gives v′(0) = gτ² instead of g. A test using only τ = 1 would miss the mistake. The exponent should be −t/τ.']],
       source: fnc('initial value problems and Euler’s method')
     }
   ],
@@ -371,7 +372,7 @@ const gradientChapter = {
     {
       id: 'gradient-and-force', title: 'Collect the partials into a force',
       prose: [
-        'The gradient ∇U = (∂U/∂x, ∂U/∂y) points toward the steepest increase of U, and the rate of change along a unit vector u is ∇U · u. The force on a particle in a potential is F = −∇U, which points down the steepest slope and is perpendicular to the lines of constant potential.',
+        'At a differentiable point the rate of change along a unit direction u is ∇U · u. When the gradient is nonzero this is largest along ∇U, and zero along a contour. A conservative force F = −∇U points toward steepest decrease. A stationary point has zero gradient, so deciding its stability requires more information.',
         'The proof that ∇U is perpendicular to a level curve uses the chain rule along the curve: U is constant, so ∇U · r′ = 0.'
       ],
       example: { code: 'import math\n\ngrad = (5.0, 3.0)\nu = (3 / 5, 4 / 5)\nprint(round(grad[0] * u[0] + grad[1] * u[1], 4), round(math.hypot(*grad), 4))', observed: '5.4 5.831', label: 'The rate along (3, 4)/5 is below the steepest rate' },

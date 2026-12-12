@@ -124,36 +124,6 @@ export function prerequisiteCoverage(liveBlocks, liveCourses = []) {
   return { areas, problems, next: next && { id: next, ...plannedBlocks[next] } }
 }
 
-// Which Mathematics for physics lessons each Physics lesson draws on (strand physics-maths, tranche M1: calculus).
-// Physics lessons link back to these as prerequisites and refreshers. This is a separate list on purpose: areaPrerequisites
-// above describes planned areas only, and its test requires the list to equal the planned map nodes.
-// tests/physics-maths.test.mjs checks that every key is a Physics lesson and every value a Mathematics for physics lesson.
-export const physicsMathNeeds = {
-  'physics-measure': ['mp-lin-orthonormal', 'mp-lin-rotation'],
-  'physics-graphs': ['mp-calc-derivative-rules'],
-  'physics-acceleration': ['mp-calc-derivative-rules', 'mp-calc-ftc-substitution', 'mp-lin-rotation'],
-  'physics-samples': ['mp-calc-ftc-substitution'],
-  'physics-system': ['mp-calc-derivative-rules'],
-  'physics-components': ['mp-lin-dot-cross', 'mp-lin-orthonormal', 'mp-lin-rotation'],
-  'physics-contact': ['mp-calc-first-order-ode', 'mp-calc-exp-trig'],
-  'physics-circular': ['mp-calc-derivative-rules', 'mp-calc-exp-trig', 'mp-lin-rotation'],
-  'physics-work': ['mp-calc-ftc-substitution', 'mp-calc-line-integral', 'mp-lin-dot-cross'],
-  'physics-energy': ['mp-calc-gradient', 'mp-calc-line-integral', 'mp-calc-taylor'],
-  'physics-impulse': ['mp-calc-ftc-substitution', 'mp-calc-first-order-ode', 'mp-lin-orthonormal', 'mp-lin-symmetric'],
-  'physics-moments': ['mp-calc-ftc-substitution'],
-  'physics-repeat-motion': ['mp-calc-exp-trig', 'mp-calc-taylor'],
-  'physics-spring-motion': ['mp-calc-exp-trig', 'mp-calc-first-order-ode'],
-  'physics-wave-travel': ['mp-calc-derivative-rules'],
-  'physics-electric-field': ['mp-calc-ftc-substitution', 'mp-calc-gradient'],
-  'physics-electric-potential': ['mp-calc-gradient', 'mp-calc-line-integral'],
-  'physics-capacitor-time': ['mp-calc-first-order-ode', 'mp-calc-exp-trig'],
-  'physics-faraday-lenz': ['mp-calc-derivative-rules'],
-  'physics-rotation': ['mp-calc-derivative-rules', 'mp-lin-dot-cross'],
-  'physics-inertia': ['mp-calc-ftc-substitution'],
-  'physics-angular-momentum': ['mp-calc-derivative-rules', 'mp-lin-dot-cross'],
-  'physics-spin-axes': ['mp-lin-symmetric', 'mp-lin-principal-axes'],
-  'physics-shm-ode': ['mp-calc-derivative-rules', 'mp-calc-exp-trig'],
-  'physics-damped-motion': ['mp-calc-exp-trig', 'mp-calc-first-order-ode'],
-  'physics-driven-resonance': ['mp-calc-exp-trig'],
-  'physics-pendulum-limits': ['mp-calc-taylor']
-}
+// Live Physics prerequisites share their source with the links in the lessons.
+// Only planned areas belong in areaPrerequisites above.
+export { physicsMathNeeds } from './physics-math-paths.mjs'

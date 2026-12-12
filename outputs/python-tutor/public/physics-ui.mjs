@@ -2,7 +2,7 @@ import { courseArt } from './course-art.mjs'
 import { partFigures } from './study-figures.mjs'
 import { labels, taskKey } from './bank.mjs'
 import { createMathTextbook } from './math-textbook.mjs'
-import { mathReadingURL, pythonLessonURL, strands } from './math-model.mjs'
+import { bookChapter, mathReadingURL, pythonLessonURL, strands } from './math-model.mjs'
 import { physicsBook, physicsTopics, physicsTrack } from './physics-course.mjs'
 import { physicsModelNotes } from './physics-model-notes.mjs'
 import { torqueSign, turningLabel } from './physics-equilibrium.mjs'
@@ -16,6 +16,8 @@ import { bindOpener, openerMarkup } from './physics-stage-opener.mjs'
 import { historyMarkup } from './physics-history.mjs'
 import { physicsSimsByPart } from './physics-sims.mjs'
 import { bindSim, simById, simMarkup } from './physics-sim-ui.mjs'
+import { physicsMathPaths, physicsMathBridges } from './physics-math-paths.mjs'
+import { mathsPanel, bindMathLab } from './physics-math-labs.mjs'
 import { lessonIllustration } from './physics-lesson-illustrations.mjs'
 import { equationLine } from './math-typeset.mjs'
 
@@ -38,6 +40,22 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       '/cpp#learn/' + entry.codeChapter + '@1/' + entry.cpp + '/' + origin :
       pythonLessonURL(pythonCourse, entry.python) + '/' + origin
     return '<li>' + link(url, entry.label) + '<p class="small muted">' + escape(entry.text) + '</p></li>'
+  }
+
+  function mathsFor(id, surface, origin) {
+    const path = physicsMathPaths[id]
+    if (!path) return ''
+    const links = path.keys.map(key => {
+      const entry = physicsMathBridges[key]
+      const strand = { id: entry.strand }
+      const section = bookChapter(strand, entry.reading).parts.find(part => part.id === entry.heading)
+      const url = mathReadingURL(strand, entry.reading, 'physics:' + key + ':' + surface, entry.heading)
+      return '<details class="study-disclosure"><summary>' + escape(entry.label) + '</summary><p>' +
+        escape(section.prose[0]) + '</p>' + link(url, 'Open the Maths reading · ' + section.title) + '</details>'
+    })
+    const task = physicsTrack.bank.find(task => task.mathsLab && task.objective === id)
+    const challenge = task ? link(practiceURL(task, origin), 'Try with Python · ' + task.title) : ''
+    return mathsPanel(id, path, links, challenge)
   }
 
   const refresherList = (entries, surface) => entries.length
@@ -140,12 +158,12 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     const id = chapter.id
     const origin = [surface, id, part.id].join(':') + (context && physicsSourceReturn(context, id, part.id) ? '!' + context : '')
     const physicalSetup = visuals.concept(part) ?? ((part.diagram ? diagram(part.diagram) : '') + (part.schematic ? schematic(part.schematic) : ''))
-    const refreshers = Object.entries(physicsBridges).filter(([, entry]) => entry.chapter === id && entry.part === part.id)
+    const refreshers = Object.entries(physicsBridges).filter(([key, entry]) => !physicsMathBridges[key] && entry.chapter === id && entry.part === part.id)
     const figures = partFigures(part.id)
     const staged = surface === 'lesson' && physicsStages[part.id] && figures
-    return physicalSetup + (staged ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + figures + '</details>' : figures) + (part.experiment ? balanceModel(part.experiment) : '') +
+    return (surface === 'book' ? mathsFor(part.id, surface, origin) : '') + physicalSetup + (staged ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + figures + '</details>' : figures) + (part.experiment ? balanceModel(part.experiment) : '') +
       (part.investigation && !part.graph ? investigation(part) : '') +
-      modelNote(part) + (surface === 'lesson' && physicsSimsByPart[part.id] ? simMarkup(physicsSimsByPart[part.id]) : '') + refresherList(refreshers, surface) + applications(part).map(task => '<p>' +
+      modelNote(part) + (surface === 'lesson' && physicsSimsByPart[part.id] ? simMarkup(physicsSimsByPart[part.id]) : '') + refresherList(refreshers, surface) + applications(part).filter(task => !task.mathsLab).map(task => '<p>' +
         link(practiceURL(task, origin),
           (task.kind === 'lab' ? 'Guided Python · ' : task.optional ? 'Fresh Python · ' : (task.id === 'physics-check-support-reactions' ? 'Apply both balance equations · ' : 'Transfer · ')) + task.title) +
         '</p>').join('')
@@ -255,6 +273,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       return def && findChapter(chapter.id)?.parts.some(part => part.id === block.id) ? stageMarkup(def) : ''
     },
     bind() {
+      for (const element of main.querySelectorAll('[data-math-investigation]')) bindMathLab(element)
       for (const element of main.querySelectorAll('[data-physics-opener]')) bindOpener(element)
       for (const element of main.querySelectorAll('[data-physics-stage]')) {
         const def = physicsStages[element.dataset.physicsStage]
@@ -339,7 +358,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     },
     beforeLesson(chapter, block) {
       const stage = diagnosticStage(findChapter(chapter.id), block)
-      return stage === 'pre' ? diagnostics.markup(findChapter(chapter.id), stage) : ''
+      return (stage === 'pre' ? diagnostics.markup(findChapter(chapter.id), stage) : '') + mathsFor(block.id, 'lesson', 'lesson:' + chapter.id + ':' + block.id)
     },
     exportDiagnostics: diagnostics.exportData,
     lesson(chapter, block) {

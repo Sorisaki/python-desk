@@ -34,8 +34,11 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
   const openCodeNotes = new Set()
   const physicsLinks = (surface, chapter, part, context) => {
     const links = physicsApplicationLinks(surface, chapter, part, context)
-    return links.length ? '<nav class="lesson-reading-links physics-applications" aria-label="Physics applications"><p class="book-lesson-label">Apply this in Physics</p><ul class="library">' +
-      links.map(([url, label]) => '<li>' + link(url, label) + '</li>').join('') + '</ul></nav>' : ''
+    if (!links.length) return ''
+    const list = '<ul class="library">' + links.map(([url, label]) => '<li>' + link(url, label) + '</li>').join('') + '</ul>'
+    return '<nav class="lesson-reading-links physics-applications" aria-label="Physics applications">' +
+      (links.length > 3 ? '<details class="study-disclosure"><summary>Apply this in Physics (' + links.length + ')</summary>' + list + '</details>'
+        : '<p class="book-lesson-label">Apply this in Physics</p>' + list) + '</nav>'
   }
   const textbook = createMathTextbook({
     main, escape, heading, breadcrumbs, relatedLesson: lesson,

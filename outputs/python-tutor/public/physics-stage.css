@@ -361,3 +361,33 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .guide-steps > li::marker { font-family: var(--mono); color: var(--accent); font-weight: 700; }
 .guide-steps p { margin: .2rem 0 0; }
 .physics-example-guide .prose-equation { margin: 0; padding: .7rem; border-top: 1px solid var(--line); text-align: center; overflow-x: auto; }
+
+/* The maths beside the prediction is available in both Learn and the book. */
+.physics-math-path {
+  border-block: 1px solid var(--line);
+  margin-block: .9rem;
+  max-width: 46rem;
+  min-width: 0;
+  color: var(--ink);
+}
+.physics-math-path > summary { padding: .75rem .2rem; font-weight: 650; }
+.physics-math-path > summary span { color: var(--q-efield); margin-right: .55rem; }
+.physics-math-body { padding: 0 .4rem .6rem; }
+.physics-math-body p { margin-block: .55rem; }
+.physics-math-body [hidden] { display: none; }
+.physics-math-body nav { margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .93rem; }
+.physics-math-body nav ul { margin: .35rem 0; list-style: none; padding: 0; }
+.math-prediction { padding: .35rem 0 0; border: 0; margin: 0; min-width: 0; }
+.math-prediction legend, .physics-math-body label { font-weight: 650; }
+.math-prediction button { margin: .25rem .2rem .25rem 0; }
+.physics-math-body select { display: block; width: 100%; max-width: 26rem; margin-block: .3rem .8rem; }
+.physics-math-body .math-feedback { padding: .65rem .85rem; border-left: 3px solid var(--q-efield); background: var(--surface-alt); }
+.physics-math-body figure { padding: .45rem; margin: .5rem 0 1rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); }
+.physics-math-body figure svg { font-size: 13px; margin-inline: auto; max-width: 32rem; }
+.physics-math-body figcaption { font-size: .92rem; padding: .5rem; border-top: 1px solid var(--line); }
+.physics-math-body .guide-steps { margin: 1rem 0; padding-left: 1.4rem; }
+.physics-math-body .prose-equation { text-align: center; overflow-x: auto; }
+.physics-math-body .math-circuit { margin: .5rem auto; max-width: 28rem; border: 0; }
+.physics-math-body .math-wire { stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; fill: none; }
+.physics-math-body .stage-math { margin: .55rem auto; }
+.physics-math-body label.stage-range { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
