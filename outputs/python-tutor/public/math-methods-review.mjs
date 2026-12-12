@@ -1,0 +1,221 @@
+// Short, ungraded retrieval practice. Each problem has an integer result.
+// Numeric matches suggest a check rather than claiming to know the learner's work.
+function problem(prompt, answer, hint, solution, slips) {
+  return { prompt, answer, hint, solution, slips }
+}
+
+export const methods = {
+  'mp-calc-derivative-rules': n => problem(
+    `The displacement of a slider is x(t) = ${n} sin(3t) metres, with time in seconds. Find its signed velocity at t = 0 in m/s.`,
+    3*n, 'Which factor comes from differentiating the phase?',
+    `The derivative is ${n} × 3 cos(3t). At zero the cosine equals one, giving ${3*n} m/s.`,
+    [[n, 'That is the amplitude. Check the rate of the angle inside the sine.'], [0, 'Displacement vanishes at the centre. Look at the slope there.']]),
+  'mp-calc-ftc-substitution': n => problem(
+    `A force grows linearly from 0 to ${2*n} N over 4 s. Find the impulse in N·s.`,
+    4*n, 'Draw force against time. What shape is under the graph?',
+    `The area is half the bounding rectangle, ½ × 4 × ${2*n} = ${4*n} N·s.`,
+    [[8*n, 'That would require the maximum force for all four seconds.'], [n, 'You may have the mean force. Include the duration.']]),
+  'mp-calc-taylor': n => problem(
+    `A detector reads f(x) = ${n}x². Use only the tangent at x = 2 to estimate f(3).`,
+    8*n, 'Start with the value at 2 and add slope times step.',
+    `At 2 the value and slope are both ${4*n}. A unit step gives ${8*n}. The omitted quadratic term is ${n}.`,
+    [[9*n, 'That is the exact reading. Drop the term quadratic in the step.'], [4*n, 'The change and starting value happen to agree. Include both.']]),
+  'mp-calc-exp-trig': n => problem(
+    `A spring moves as x = A cos(4t) + B sin(4t) in metres. Its initial velocity is ${4*n} m/s. Find B in metres.`,
+    n, 'Differentiate first, then set time to zero.',
+    `Only the sine term contributes to v(0) = 4B. Divide ${4*n} by 4 to get ${n} m.`,
+    [[4*n, 'Check units. A velocity needs dividing by an angular frequency to become a length.'], [0, 'The sine vanishes at zero, but its slope does not.']]),
+  'mp-calc-first-order-ode': n => problem(
+    `A capacitor charges from zero toward ${4*n} V. The remaining gap halves every second. Find the voltage after 2 s.`,
+    3*n, 'Track the distance from the final voltage.',
+    `The gap falls from ${4*n} to ${2*n} to ${n} V. Subtract the final gap to get ${3*n} V.`,
+    [[n, 'That is the gap still to go. The meter reads the accumulated voltage.'], [2*n, 'That is the first second. Halve the remaining gap again.']]),
+  'mp-calc-gradient': n => problem(
+    `In SI units a potential energy is U = ${n}x² + xy. Find the x component of force at (1, 3) in newtons.`,
+    -2*n-3, 'Hold y fixed and use the direction of decreasing energy.',
+    `The x derivative is ${2*n}x + y. Negating at (1, 3) gives ${-2*n-3} N.`,
+    [[2*n+3, 'The gradient points uphill. Which way does the force point?'], [-2*n, 'The mixed term changes too. Treat y as a constant multiplier.']]),
+  'mp-calc-line-integral': n => problem(
+    `In SI units F = (${n}y, 0). Walk straight from (0, 0) to (0, 3), then to (2, 3). Find the work in joules.`,
+    6*n, 'Dot the force with the displacement separately on each leg.',
+    `The vertical leg has dx = 0. On the horizontal leg Fₓ = ${3*n} N over 2 m, giving ${6*n} J.`,
+    [[0, 'That matches the opposite route, going right first. Check y during the horizontal leg.'], [3*n, 'That is the horizontal force. Include the length of the final leg.']]),
+  'mp-lin-dot-cross': n => problem(
+    `A force (0, ${n}, 0) N acts at (−2, 0, 0) m. Find the z component of torque about the origin in N·m.`,
+    -2*n, 'Use position crossed with force. Sketch which way the lever turns.',
+    `The z component is xFᵧ − yFₓ = −2 × ${n} = ${-2*n} N·m.`,
+    [[2*n, 'Check the order of the cross product. The lever extends to the left.'], [0, 'A perpendicular pair has zero dot product. Torque uses the cross product.']]),
+  'mp-lin-orthonormal': n => problem(
+    `A sensor axis is the unit vector (3/5, 4/5). What signed speed does it read for velocity (${5*n}, −5) m/s?`,
+    3*n-4, 'Multiply matching components and keep the signs.',
+    `The projection is ${3*n} − 4 = ${3*n-4} m/s.`,
+    [[3*n+4, 'Check the downward velocity component. It opposes the sensor axis.'], [3*n, 'The sensor also responds to vertical motion.']]),
+  'mp-lin-rotation': n => problem(
+    `Keep the vector (${n}, 1) fixed. Rotate the coordinate axes 90° counterclockwise. What is its new y coordinate?`,
+    -n, 'Draw the new y axis in the original frame.',
+    `The new y axis points along (−1, 0), so its dot product with the vector is −${n}.`,
+    [[n, 'That would turn the arrow itself counterclockwise in a fixed frame.'], [1, 'That is the original y coordinate. The new y axis points left.']]),
+  'mp-lin-gram-schmidt': n => problem(
+    `Remove the component of (${3*n}, ${4*n}, ${n+1}) along the unit direction (3/5, 4/5, 0). Find the length left before normalising.`,
+    n+1, 'Which coordinates are parallel to the direction you remove?',
+    `The projection has length ${5*n} and exactly removes the first two components. The residual (0, 0, ${n+1}) has length ${n+1}.`,
+    [[5*n, 'That is the length removed. Subtract its vector from the input.'], [1, 'Normalising would give a unit vector. Stop one step earlier.']]),
+  'mp-lin-elimination': n => problem(
+    `Two supports carry forces L and R in newtons. L + R = ${2*n+2} and L − R = 2. Find R in newtons.`,
+    n, 'Subtract the second equation from the first to remove L.',
+    `Subtraction leaves 2R = ${2*n}, so R = ${n} N.`,
+    [[n+2, 'That is L. The second equation says R is smaller.'], [2*n, 'Check the coefficient of R after subtraction.']]),
+  'mp-lin-symmetric': n => problem(
+    `Two coupled coordinates have stiffness matrix [[${n}, 1], [1, ${n}]]. Which eigenvalue belongs to (1, −1)?`,
+    n-1, 'Apply the matrix to that particular direction.',
+    `The first row gives ${n} − 1. The second gives its negative. The multiplier is ${n-1}.`,
+    [[n+1, 'That is the in-phase direction (1, 1). Here the coordinates have opposite signs.'], [n, 'The off-diagonal coupling contributes to each row.']]),
+  'mp-lin-principal-axes': n => problem(
+    `A rotor has principal moments (1, ${n}, ${n+3}) kg·m². It turns at 3 rad/s about the second principal axis. Find angular momentum along that axis in kg·m²/s.`,
+    3*n, 'In a principal frame the inertia tensor acts diagonally.',
+    `Use only the second moment. L₂ = I₂ω₂ = ${n} × 3 = ${3*n} kg·m²/s.`,
+    [[3*(n+3), 'The largest moment belongs to a different axis.'], [n, 'The moment is a multiplier. Include angular speed.']]),
+  'mp-field-rings': n => problem(
+    `A sheet of density 2 kg/m² covers radii 1 to ${n} m. Find its mass divided by π in kilograms.`,
+    2*(n*n-1), 'Subtract areas before applying density.',
+    `Mass divided by π is 2 × (${n}² − 1²) = ${2*(n*n-1)} kg.`,
+    [[2*n*n, 'The hole contains no material. Remove the inner disk.'], [n*n-1, 'That is area divided by π. Include surface density.']]),
+  'mp-field-gate': n => problem(
+    `A uniform field of 2 T makes 120° with a chosen normal. Find signed magnetic flux through ${n} m² in webers.`,
+    -n, 'Resolve the field along the normal.',
+    `Cosine of 120° is −1/2. The normal field is −1 T, giving −${n} Wb.`,
+    [[n, 'An obtuse angle gives a negative projection.'], [2*n, 'That would put the field along the normal.']]),
+  'mp-field-source': n => problem(
+    `F = (2x, −y, z) in SI units. Find the total outward flux through a closed surface enclosing ${n} m³.`,
+    2*n, 'Sum the diagonal derivatives, then integrate over volume.',
+    `Divergence is 2 − 1 + 1 = 2. Multiplying by volume gives ${2*n}.`,
+    [[2, 'That is outward flux per unit volume.'], [4*n, 'The y derivative is negative. Compression offsets expansion.']]),
+  'mp-field-spin': n => problem(
+    `F = (−y, x, 0). Find circulation around a clockwise rectangle of area ${n} in the xy plane as seen from +z.`,
+    -2*n, 'Use the normal paired with clockwise travel.',
+    `The z curl is 1 − (−1) = 2. Clockwise travel selects −z, giving −${2*n}.`,
+    [[2*n, 'Your magnitude fits. Reverse the normal to match the path.'], [0, 'Divergence vanishes here. Circulation measures curl.']]),
+  'mp-field-hole': n => problem(
+    `A vortex has counterclockwise speed ${n}/r. Walk just the inner rim of an upward-oriented annulus of radii 2 and 5 in its induced direction. Find circulation divided by π.`,
+    -2*n, 'Keep the material on your left. Which way do you travel?',
+    `The inner rim runs clockwise. Multiply −${n}/2 by 4π to get −${2*n}π.`,
+    [[2*n, 'The inner edge is traversed opposite to the flow.'], [0, 'The two rims cancel only when both are included.']])
+}
+
+// Interleave calculus, linear algebra and fields. A problem solved with
+// help returns once after two others. A second miss goes into the summary.
+export function reviewSession(ids, start = 0) {
+  const queue = ids.map((id, i) => ({ id, variant: (start + i) % 4, retry: false }))
+  const revisit = new Set()
+  let independent = 0
+  return {
+    get current() {
+      const next = queue[0]
+      return next && { ...next, ...methods[next.id](next.variant + 3) }
+    },
+    get summary() { return { independent, revisit: [...revisit], remaining: queue.length } },
+    advance(needsHelp) {
+      const entry = queue.shift()
+      if (!entry) return
+      if (needsHelp) {
+        revisit.add(entry.id)
+        if (!entry.retry) queue.splice(2, 0, { id: entry.id, variant: (entry.variant + 1) % 4, retry: true })
+      } else {
+        independent++
+        revisit.delete(entry.id)
+      }
+    }
+  }
+}
+
+export function reviewPanel() {
+  return '<details class="study-disclosure methods-review"><summary>Mixed practice · Mathematics for physics</summary>' +
+    '<p>Try a short set without a grade. If you need a hint or miss a question, it returns once with new numbers. This set lasts until you leave the page.</p>' +
+    '<div class="actions spaced" data-review-start></div><div data-review-card></div></details>'
+}
+
+export function bindReview(main, groups, chapterLink) {
+  const panel = main.querySelector('.methods-review')
+  const choices = panel.querySelector('[data-review-start]')
+  const card = panel.querySelector('[data-review-card]')
+  const topics = groups.map(group => group.chapters.filter(id => Object.hasOwn(methods, id)))
+  const mixed = []
+  for (let i = 0; i < Math.max(...topics.map(group => group.length)); i++) {
+    for (const group of topics) if (group[i]) mixed.push(group[i])
+  }
+  let start = 0
+  function button(parent, text, action) {
+    const el = document.createElement('button')
+    el.type = 'button'
+    el.textContent = text
+    el.addEventListener('click', action)
+    parent.append(el)
+    return el
+  }
+  function choose(title, ids) {
+    button(choices, title + ' · ' + ids.length, () => {
+      choices.hidden = true
+      show(reviewSession(ids, start++))
+    })
+  }
+  choose('All topics', mixed)
+  topics.forEach((ids, i) => { if (ids.length) choose(groups[i].title, ids) })
+  function reset() {
+    card.replaceChildren()
+    choices.hidden = false
+    choices.querySelector('button').focus()
+  }
+  function show(session) {
+    const item = session.current
+    const { independent, revisit, remaining } = session.summary
+    if (!item) {
+      card.innerHTML = '<h3 tabindex="-1">Set complete</h3><p>Topics solved without help on the latest try · ' + independent + '</p>' +
+        (revisit.length ? '<p>Review these chapters before your next set.</p><ul>' +
+          revisit.map(id => '<li>' + chapterLink(id) + '</li>').join('') + '</ul>' : '<p>You solved every topic in this set.</p>')
+      button(card, 'Choose another set', reset)
+      card.querySelector('h3').focus()
+      return
+    }
+    let assisted = false
+    let finished = false
+    card.innerHTML = '<form class="math-book-check"><p class="small muted">' + (item.retry ? 'Retry with new numbers' : 'Quick check') +
+      ' · ' + remaining + ' left</p><label><strong></strong><input type="number" step="any" required></label>' +
+      '<div class="actions spaced"><button type="submit">Check answer</button></div>' +
+      '<p role="status"></p><div class="actions spaced" data-review-next></div></form>'
+    const form = card.querySelector('form')
+    form.querySelector('strong').textContent = item.prompt
+    const input = form.querySelector('input')
+    const result = form.querySelector('[role=status]')
+    const actions = form.querySelector('.actions')
+    const next = form.querySelector('[data-review-next]')
+    button(actions, 'Hint', () => {
+      assisted = true
+      result.textContent = item.hint
+      input.focus()
+    })
+    function finish(correct) {
+      if (finished) return
+      finished = true
+      input.readOnly = true
+      session.advance(assisted || !correct)
+      const { remaining } = session.summary
+      result.textContent = (correct ? 'Correct. ' : 'Worked solution. ') + item.solution +
+        (assisted || !correct ? (item.retry ? ' This chapter is on your review list.' : ' Try this idea again later in the set.') : '')
+      actions.replaceChildren()
+      button(next, remaining ? 'Next question' : 'See results', () => show(session)).focus()
+    }
+    button(actions, 'Show solution', () => finish(false))
+    button(next, 'End set', reset).className = 'quiet'
+    form.onsubmit = event => {
+      event.preventDefault()
+      if (finished || !form.reportValidity()) return
+      const value = input.valueAsNumber
+      if (value === item.answer) return finish(true)
+      assisted = true
+      const slip = item.slips.find(([expected]) => value === expected)
+      result.textContent = 'Try again. ' + (slip?.[1] ?? item.hint)
+      input.select()
+    }
+    input.focus()
+  }
+}

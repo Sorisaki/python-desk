@@ -645,6 +645,10 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 .math-book-contents .chapter-list p { margin-top: .25rem; }
 .book-contents-group { margin-top: 1.25rem; border-top: 1px solid var(--line); padding-top: .65rem; }
 .book-contents-group .chapter-list { margin-top: .4rem; }
+.methods-review .actions[hidden] { display: none; }
+.methods-review label { display: grid; gap: .7rem; }
+.methods-review input { width: min(100%, 12rem); }
+.methods-review [role=status]:not(:empty) { margin-block: .8rem; line-height: 1.55; }
 .math-book-outline { max-width: var(--measure); margin-block: 1rem; }
 .math-book-outline ul { margin-block: .35rem; }
 .math-book-part { margin-block-start: 1.25rem; padding-block-start: 1rem; border-top: 1px solid var(--line); }

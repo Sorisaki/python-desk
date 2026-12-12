@@ -32,7 +32,7 @@ const courseNotes = {
   calculus: 'Estimate rates and recover accumulated change from samples of a moving system.',
   discrete: 'Use truth tables, loop invariants, and finite-state machines to reason about conditions, searches, and machines.',
   'number-theory': 'Build from divisibility and Euclid’s algorithm towards the public-key ideas behind Diffie–Hellman and RSA, then break small keys in Python.',
-  'physics-maths': 'Set up derivatives, integrals, series, and first-order equations from a physical description, and use gradients and line integrals for forces and potentials.',
+  'physics-maths': 'Set up derivatives, integrals, series, and first-order equations from a physical description, and use gradients and line integrals for forces and potentials. Explore rotations, flux, circulation and the limits of Stokes’ theorem.',
   physics: 'Model motion, forces, waves, and circuits. Use diagrams, measurements, and programs to test predictions.'
 }
 

@@ -77,7 +77,7 @@ const check2 = mathCheck('math-mp-time-constant', 'Math readiness · use the tim
 
 export const physicsMaths = {
   id: 'physics-maths', title: 'Mathematics for physics', skill, courseNote,
-  summary: 'Set up derivatives, integrals, series and first-order equations from a physical description, then use gradients and line integrals for forces and potentials.',
+  summary: 'Set up derivatives, integrals, series and first-order equations from a physical description, then use gradients and line integrals for forces and potentials. Explore rotations, flux, circulation and the limits of Stokes’ theorem.',
   blocks: physicsBlocks, openingLab, lab, application, diagnostics: [diagnostic, diagnostic2], checks: [check, check2],
   mathObjective: firstOrderOde, pythonObjectives: ['loops-total', 'py-test-compose'],
   pythonEvidence: [{ key: 'py-check-reading@1@original', objective: 'py-test-compose' }],
