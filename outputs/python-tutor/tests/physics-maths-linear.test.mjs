@@ -24,7 +24,7 @@ const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1
 test('the strand holds the seven linear algebra blocks after the calculus blocks, each fully supplied', () => {
   const strand = strands.find(item => item.id === 'physics-maths')
   const blockIds = strand.blocks.map(block => block.id)
-  assert.deepEqual(blockIds.slice(-7), ids)
+  assert.deepEqual(blockIds.slice(7, 14), ids)
   assert.deepEqual(linearPart.blocks.map(block => block.id), ids)
   for (const id of ids) {
     assert.ok(id.startsWith('mp-lin-'))

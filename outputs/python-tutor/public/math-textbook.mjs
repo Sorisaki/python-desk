@@ -1,3 +1,4 @@
+import { bindReview, reviewPanel } from './math-methods-review.mjs'
 import { partFigures } from './study-figures.mjs'
 import { mathBooks, mathBookURL, mathReadingURL, mathPracticeURL, strands } from './math-model.mjs'
 
@@ -23,11 +24,13 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
     main.innerHTML = heading(book.title + ' Textbook', book.introduction,
       breadcrumbs([[strand.title, studyURL(strand)], ['Textbook']])) +
       textbooks(strand) + '<article class="card lesson-sheet math-book-contents">' +
-      '<h2>Contents</h2><p>' + escape(book.start) + '</p>' + (book.groups ?
+      '<h2>Contents</h2><p>' + escape(book.start) + '</p>' + (book.mixedReview ? reviewPanel() : '') + (book.groups ?
         book.groups.map(group => '<section class="book-contents-group"><h3>' + escape(group.title) + '</h3>' +
           chapterList(book.chapters.filter(chapter => group.chapters.includes(chapter.id)),
             1 + book.chapters.findIndex(chapter => chapter.id === group.chapters[0])) + '</section>').join('') :
         chapterList(book.chapters)) + '</article>'
+    if (book.mixedReview) bindReview(main, book.groups, id =>
+      link(readingURL(strand, id), book.chapters.find(chapter => chapter.id === id).title))
   }
 
   function table({ caption, columns, rows }) {
@@ -131,7 +134,8 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
         const answer = new FormData(form).get('answer')
         if (answer === null) return
         const result = form.querySelector('[data-math-book-check-result]')
-        result.textContent = (Number(answer) === check.correct ? 'Correct. ' : 'Try again. ') + check.explain
+        result.textContent = Number(answer) === check.correct ? 'Correct. ' + check.explain
+          : 'Try again. ' + (check.mistakes?.[answer] || check.explain)
       }
     }
   }
