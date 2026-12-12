@@ -285,13 +285,13 @@ const drawings = {
 export function lessonIllustration(id) {
   if (!Object.hasOwn(drawings, id)) return
   const drawing = drawings[id]
-  return paragraphs => {
+  return (paragraphs, format = esc) => {
     // Each caption doubles as the image alternative. Expose it to assistive technology only once.
     const figures = drawing.captions.map((caption, i) => {
       const solved = i === 1
       return `<figure class="guide-${solved ? 'result' : 'setup'}"><div class="stage-panel">${svg(380, 193, caption, drawing.draw(solved))}</div><figcaption aria-hidden="true">${esc(caption)}</figcaption></figure>`
     }).join('')
-    const steps = paragraphs.map((p, i) => `<li><strong>${esc(drawing.labels[i])}</strong><p>${esc(p)}</p></li>`).join('')
+    const steps = paragraphs.map((p, i) => `<li><strong>${esc(drawing.labels[i])}</strong><p>${format(p)}</p></li>`).join('')
     return `<div class="physics-example-guide" data-illustration="${esc(id)}">${figures}
       <details class="study-disclosure predict-answer"><summary>Check your prediction</summary>
         <ol class="guide-steps">${steps}</ol>${equationLine(drawing.equation)}

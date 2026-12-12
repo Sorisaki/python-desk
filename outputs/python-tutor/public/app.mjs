@@ -1,3 +1,5 @@
+import { programText } from './lesson-notes.mjs'
+import { studyText } from './math-typeset.mjs'
 import { createProjectUI } from './project-ui.mjs'
 import { courseTallies, createRoadmap } from './roadmap.mjs'
 import { miniRing } from './journey.mjs'
@@ -121,21 +123,22 @@ const mathUI = createMathUI({
 })
 const physicsUI = physics ? createPhysicsUI({ main, escape, heading, breadcrumbs, findPractice: id => bank.find(task => task.id === id),
   pythonCourse: tracks.python.course, runner, status, busy: () => Boolean(running) || learn.busy() }) : null
+const prose = mathematics || physics ? studyText : programText
 const learn = createLearn({
   main, runner, prefix: PREFIX, locked, epoch: () => read(EPOCH, ''), practiceBusy: () => Boolean(running),
-  rerender, escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics,
+  rerender, escape, prose, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics,
   draftForBlock: objective => resumePractice(history(), Date.now(), settings(), objective),
   currentMathChapter: () => mathStrand?.skill,
   // diagnosisUI is created below; this runs only when a lesson renders.
   diagnosisPanel: blockId => diagnosisUI?.lessonPanel(blockId) ?? ''
 })
 const reviewUI = createReviewUI({
-  main, escape, heading, status, storage: localStorage, prefix: PREFIX, course, track: tracks[subject], courseId: subject,
+  main, escape, prose, heading, status, storage: localStorage, prefix: PREFIX, course, track: tracks[subject], courseId: subject,
   events: () => history(), locked, rerender,
   courseName: () => mathematics ? 'Maths' : physics ? 'Physics' : language
 })
 const examUI = createExamUI({
-  main, heading, escape, status, runner, track: tracks[subject], course: subject, language, codeLanguage,
+  main, heading, escape, prose, status, runner, track: tracks[subject], course: subject, language, codeLanguage,
   locked, history, writeLog: events => write(LOG, events), epoch: () => read(EPOCH, ''),
   learnStore: createLearnStore(localStorage, PREFIX), review: () => reviewUI.states(Date.now()),
   eligible: task => !isCapstone(task) && !isFollowup(task) && (!mathematics || mathUI.ready(task)),
@@ -380,13 +383,20 @@ function capstoneBrief(task) {
   </section>`
 }
 
+function taskPrompt(task) {
+  const instruction = task.prompt.search(/(?<=\. )(?:Enter|Return|Write|Print|Implement) /)
+  if (instruction < 0) return prose(task.prompt)
+  return prose(task.prompt.slice(0, instruction)) +
+    '<span class="task-instruction">' + prose(task.prompt.slice(instruction)) + '</span>'
+}
+
 function renderWorked(task, draft) {
   const show = draft.reasoning
   const trace = task.example.trace
   main.innerHTML = heading(task.title, nameOf(task.skill) + ' · Worked example', studyPlace('', practicePlace({ course, task, storage: localStorage }), escape)) + `
     <div class="stack">
       <section class="card">
-        <p class="task-copy">${escape(task.prompt)}</p>
+        <p class="task-copy">${taskPrompt(task)}</p>
         ${milestoneNote(task, escape)}
         ${isCapstone(task) ? capstoneBrief(task) : ''}
         <pre class="code"><code>${escape(task.example.code)}</code></pre>
@@ -496,7 +506,7 @@ function renderPractice(task, events, attempt, mathOrigin) {
   main.innerHTML = heading(task.title, '', studyPlace(trail, practicePlace({ course, task, storage: localStorage }), escape)) + `
     <section class="task-brief" aria-label="Task">
       <div class="task-meta"><span class="tag check">${escape(activity(task))}</span><span>${escape(checkCaption)}</span></div>
-      <p class="task-copy">${escape(task.prompt)}</p>
+      <p class="task-copy">${taskPrompt(task)}</p>
       ${milestoneNote(task, escape)}
       ${mathematics ? mathUI.practiceLinks(task, mathOrigin, { unfinished: isUnfinishedDraft(events, task, draft), grade, gated }) :
         physics ? physicsUI.practiceLinks(task, draft.physicsOrigin, gated) : subject === 'python' && !gated ? mathUI.pythonPracticeConnections(task) : ''}
@@ -524,7 +534,7 @@ function renderPractice(task, events, attempt, mathOrigin) {
           ${mathematics && !gated ? mathUI.codeNote(key, mathOrigin) : ''}
           ${task.accepted ? `<label for="answer" class="inline-field">Your answer</label><input type="text" id="answer" maxlength="500" value="${escape(draft.answer)}">` : ''}
           <p id="editor-keys" class="small muted editor-note">${runHint}</p>`}
-          ${task.reflection ? `<label class="field-label spaced" for="why">${escape(task.reflection)}</label>
+          ${task.reflection ? `<label class="field-label spaced" for="why">${prose(task.reflection)}</label>
             <textarea id="why" class="why-answer" maxlength="3000">${escape(draft.why)}</textarea>` : ''}
           <div class="actions workspace-toolbar">
             ${written ? '' : '<button type="button" data-action="run">Run sample</button>'}
@@ -626,16 +636,16 @@ function practiceHelp(task, draft, events) {
   const shown = exposure.revealed && draft.solutionOpen
   const takeaway = task.study?.takeaway ?? task.explanation ?? solutionNotes[task.id]
   const solution = shown && (task.study?.walkthrough ? `<section tabindex="-1" id="solution-result" class="hint-box" aria-label="Solution review">
-      <h3>Solution takeaway</h3><p>${escape(takeaway)}</p>
+      <h3>Solution takeaway</h3><p>${prose(takeaway)}</p>
       <details class="study-disclosure"><summary>Walk through the solution</summary>
-        ${task.study.walkthrough.map(text => `<p>${escape(text)}</p>`).join('')}
+        ${task.study.walkthrough.map(text => `<p>${prose(text)}</p>`).join('')}
         <pre class="code"><code>${escape(task.solution)}</code></pre>
       </details>
       ${destination ? `<p><a href="${lessonLink(destination.chapter, destination.block)}">Revisit ${escape(destination.block.objective)}</a></p>` : ''}
-    </section>` : `<div tabindex="-1" id="solution-result" class="hint-box"><strong>Reference solution</strong><pre class="code"><code>${escape(task.solution)}</code></pre><p>${escape(takeaway)}</p><p>Try a fresh task to check what you can do from memory.</p></div>`)
+    </section>` : `<div tabindex="-1" id="solution-result" class="hint-box"><strong>Reference solution</strong><pre class="code"><code>${escape(task.solution)}</code></pre><p>${prose(takeaway)}</p><p>Try a fresh task to check what you can do from memory.</p></div>`)
   return `
-    ${!related && hintCount && task.hints.length ? `<p tabindex="-1" id="hint-result" class="hint-box">${escape(task.hints[Math.min(hintCount, task.hints.length) - 1])}</p>` : ''}
-    ${related && example ? `<div tabindex="-1" id="hint-result" class="hint-box"><strong>Related worked example</strong><pre class="code"><code>${escape(example.code)}</code></pre><p>${escape(example.reasoning)}</p></div>` : ''}
+    ${!related && hintCount && task.hints.length ? `<p tabindex="-1" id="hint-result" class="hint-box">${prose(task.hints[Math.min(hintCount, task.hints.length) - 1])}</p>` : ''}
+    ${related && example ? `<div tabindex="-1" id="hint-result" class="hint-box"><strong>Related worked example</strong><pre class="code"><code>${escape(example.code)}</code></pre><p>${prose(example.reasoning)}</p></div>` : ''}
     <div class="actions">
       ${hintCount < task.hints.length ? `<button data-action="hint">${hintCount ? 'More specific hint' : 'Get a hint'}</button>` : ''}
       ${hintCount >= task.hints.length && example && !related ? '<button data-action="related">Show related example</button>' : ''}
@@ -1229,7 +1239,10 @@ function focusRoute(oldURL) {
       const nearTitle = destination.getBoundingClientRect().top - main.querySelector('.page-head').getBoundingClientRect().top < innerHeight / 2
       destination.focus({ preventScroll: true })
       if (nearTitle && !historyNote) scrollTo(0, 0)
-      else destination.scrollIntoView({ block: 'start' })
+      else {
+        const top = historyNote || main.querySelector('.lesson-running-head') || destination
+        top.scrollIntoView({ block: 'start' })
+      }
       return
     }
   }

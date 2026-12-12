@@ -11,6 +11,7 @@
 //   contrast { bad, fixed, why } side-by-side buggy vs fixed snippets and why
 //   sources  [sourceId, ...] repo-safe bibliographic source IDs or citations
 // Text may use `code` and **bold**; everything else is escaped.
+import { studyText } from './math-typeset.mjs'
 import { pythonNotes } from './lesson-notes-python.mjs'
 import { cppNotes } from './lesson-notes-cpp.mjs'
 import { mathNotes } from './lesson-notes-math.mjs'
@@ -24,39 +25,62 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character =>
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character])
 
-// Escapes first, then turns `code` and **bold** into elements, so no markup in
-// the note text can reach the page.
+// Each formatter escapes its own text. Never format the contents of a code span.
 // Bold markers inside a code span stay literal, so `**` can be shown as code.
-export function inline(text) {
+export function inline(text, format = escapeHTML) {
   return String(text ?? '').split('`').map((part, i) => i % 2 ? '<code>' + escapeHTML(part) + '</code>' :
-    escapeHTML(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')).join('')
+    part.split(/\*\*([^*]+)\*\*/).map((value, j) => j % 2 ? '<strong>' + format(value) + '</strong>' : format(value)).join('')).join('')
+}
+
+// In programming prose an assignment is executable notation. Preserve the
+// spelling and operators verbatim, even where they differ from printed maths.
+const operand = /-?\w+(?:\.\d+)?(?:\[\w+\])?/
+const operator = /(?:[+*/%<>=-]=?|!=|\/\/|\*\*)/
+const declaration = /(?:\b(?:int|double|float|size_t|bool) )?/
+const calculation = new RegExp(declaration.source + operand.source + '(?: ' + operator.source + ' ' + operand.source + ')+;?')
+const reference = /\b\w+(?:\[\w+\]|\([\w., ]*\))|\b\w+_\w+\b/
+const codeFragment = new RegExp('(' + calculation.source + '|' + reference.source + '|==|!=|(?<= )=(?= ))', 'g')
+export function programText(text) {
+  return String(text ?? '').split(codeFragment).map((part, i) => {
+    if (i % 2 === 0) return escapeHTML(part)
+    // A mention of the operator itself, e.g. "written == in Python".
+    if (/^(?:written|write|use|using|single|operator|symbol|with|of|by|as|to) /.test(part)) {
+      return part.split(' ').map(token => operator.test(token) && !/\w/.test(token)
+        ? '<code>' + escapeHTML(token) + '</code>' : escapeHTML(token)).join(' ')
+    }
+    return '<code>' + escapeHTML(part) + '</code>'
+  }).join('')
 }
 
 // Block prose. A paragraph that opens with "Predict before reading on." becomes a
 // visible prompt, and the paragraphs after it fold behind "Check your prediction",
 // so the worked answer is not on screen while the learner is still predicting.
 const predictCue = 'Predict before reading on.'
-export function lessonProse(paragraphs = [], illustration) {
+export function lessonProse(paragraphs = [], illustration, format = escapeHTML) {
   const at = paragraphs.findIndex(text => text.startsWith(predictCue))
-  const plain = list => list.map(text => '<p>' + escapeHTML(text) + '</p>').join('')
+  const plain = list => list.map(text => '<p>' + format(text) + '</p>').join('')
   if (at < 0 || at === paragraphs.length - 1) return plain(paragraphs)
   const prompt = plain(paragraphs.slice(0, at)) +
-    `<p class="study-prediction predict-prompt"><strong>${predictCue}</strong> ${escapeHTML(paragraphs[at].slice(predictCue.length).trim())}</p>`
+    `<p class="study-prediction predict-prompt"><strong>${predictCue}</strong> ${format(paragraphs[at].slice(predictCue.length).trim())}</p>`
   const solution = paragraphs.slice(at + 1)
   // Only the trusted subject renderer supplies diagrams. Authored text stays escaped.
-  if (illustration) return prompt + illustration(solution)
+  if (illustration) return prompt + illustration(solution, format)
   return prompt + `<details class="study-disclosure predict-answer"><summary>Check your prediction</summary>${plain(solution)}</details>`
+}
+
+function noteText(id, text) {
+  return inline(text, Object.hasOwn(mathNotes, id) || Object.hasOwn(physicsNotes, id) ? studyText : escapeHTML)
 }
 
 // Extra explanation, the key idea, the vocabulary and optional grounding sources, shown after the block prose.
 export function noteBody(id) {
   const note = lessonNotes[id]
   if (!note) return ''
-  return (note.more ?? []).map(text => '<p>' + inline(text) + '</p>').join('') +
-    `<aside class="lesson-note key-idea" aria-label="Key idea"><p class="note-label">Key idea</p><p>${inline(note.key)}</p>` +
+  return (note.more ?? []).map(text => '<p>' + noteText(id, text) + '</p>').join('') +
+    `<aside class="lesson-note key-idea" aria-label="Key idea"><p class="note-label">Key idea</p><p>${noteText(id, note.key)}</p>` +
     (note.terms?.length ? '<dl class="note-terms">' + note.terms.map(([term, meaning]) =>
-      '<div><dt>' + inline(term) + '</dt><dd>' + inline(meaning) + '</dd></div>').join('') + '</dl>' : '') +
-    (note.sources?.length ? '<p class="lesson-sources">Sources: ' + note.sources.map(inline).join(' · ') + '</p>' : '') +
+      '<div><dt>' + inline(term) + '</dt><dd>' + noteText(id, meaning) + '</dd></div>').join('') + '</dl>' : '') +
+    (note.sources?.length ? '<p class="lesson-sources">Sources: ' + note.sources.map(source => inline(source)).join(' · ') + '</p>' : '') +
     '</aside>'
 }
 
@@ -72,9 +96,9 @@ export function notePitfall(id, attempted = true) {
     `<figure class="note-contrast-bad"><figcaption class="note-contrast-label">Avoid</figcaption><pre class="code"><code>${escapeHTML(contrast.bad)}</code></pre></figure>` +
     `<figure class="note-contrast-fixed"><figcaption class="note-contrast-label">Fixed</figcaption><pre class="code"><code>${escapeHTML(contrast.fixed)}</code></pre></figure>` +
     `</div>` +
-    (contrast.why ? `<p class="note-contrast-why">${inline(contrast.why)}</p>` : '') +
+    (contrast.why ? `<p class="note-contrast-why">${noteText(id, contrast.why)}</p>` : '') +
     `</div>` : ''
-  const body = (pitfall ? `<p>${inline(pitfall)}</p>` : '') + contrastHTML
+  const body = (pitfall ? `<p>${noteText(id, pitfall)}</p>` : '') + contrastHTML
   return attempted ? `<aside class="lesson-note pitfall" aria-label="Common mistake"><p class="note-label">Common mistake</p>${body}</aside>` :
     `<details class="lesson-note pitfall"><summary class="note-label">Common mistake · open after you try the checkpoint</summary>${body}</details>`
 }
@@ -85,5 +109,5 @@ export function chapterSummary(chapter, link) {
   if (rows.length < 2 || rows.length !== chapter.blocks.length) return ''
   return `<section class="lesson-note chapter-summary" aria-labelledby="chapter-summary-title">
     <h3 id="chapter-summary-title" class="note-label">Chapter summary</h3><ol>${rows.map(block =>
-      `<li><a href="${escapeHTML(link(block))}">${escapeHTML(block.objective)}</a><p>${inline(lessonNotes[block.id].key)}</p></li>`).join('')}</ol></section>`
+      `<li><a href="${escapeHTML(link(block))}">${escapeHTML(block.objective)}</a><p>${noteText(block.id, lessonNotes[block.id].key)}</p></li>`).join('')}</ol></section>`
 }

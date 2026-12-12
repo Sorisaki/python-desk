@@ -1,4 +1,5 @@
 import { bindReview, reviewPanel } from './math-methods-review.mjs'
+import { equationLine, studyText } from './math-typeset.mjs'
 import { partFigures } from './study-figures.mjs'
 import { mathBooks, mathBookURL, mathReadingURL, mathPracticeURL, strands } from './math-model.mjs'
 
@@ -10,7 +11,7 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
   const readingURL = publication?.reading ?? mathReadingURL
   const practiceURL = publication?.practice ?? mathPracticeURL
   const studyURL = publication?.study ?? (strand => '/math#learn/math-unit-' + strand.id + '@1')
-  const prose = lines => lines.map(line => '<p>' + escape(line) + '</p>').join('')
+  const prose = lines => lines.map(line => '<p>' + studyText(line) + '</p>').join('')
   const source = ([label, url]) => link(url, label + ' (online)')
   const textbooks = current => publication ? '' : '<nav class="book-navigation actions" aria-label="Maths textbooks">' +
     strands.map(strand => '<a href="' + escape(mathBookURL(strand)) + '"' +
@@ -61,29 +62,29 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
   }
 
   const question = ([prompt, answer]) => '<details class="study-disclosure math-book-question"><summary>' +
-    escape(prompt) + '</summary><p>' + escape(answer) + '</p></details>'
+    studyText(prompt) + '</summary><p>' + studyText(answer) + '</p></details>'
   const checkpoint = (check, id) => '<form class="math-book-check" data-math-book-check="' + escape(id) + '">' +
-    '<fieldset class="learn-options"><legend>' + escape(check.prompt) + '</legend>' +
+    '<fieldset class="learn-options"><legend>' + studyText(check.prompt) + '</legend>' +
     check.choices.map((label, i) => '<label><input type="radio" name="answer" value="' + i + '" required> ' +
-      '<span>' + escape(label) + '</span></label>').join('') + '</fieldset>' +
+      '<span>' + studyText(label) + '</span></label>').join('') + '</fieldset>' +
     '<button type="submit">Check my answer</button><p role="status" data-math-book-check-result></p></form>'
   const note = margin => '<aside class="math-book-margin"><details><summary>' + escape(margin.title) +
-    '</summary><p>' + escape(margin.text) + '</p><p class="small">' + source(margin.source) + '</p></details></aside>'
+    '</summary><p>' + studyText(margin.text) + '</p><p class="small">' + source(margin.source) + '</p></details></aside>'
 
   function partMarkup(part, strand, chapter, context, returnLink) {
     return '<section class="math-book-part" aria-labelledby="math-book-' + escape(part.id) + '"><div class="math-book-copy"><h2 id="math-book-' +
       escape(part.id) + '" tabindex="-1">' + escape(part.title) + '</h2>' +
       (returnLink ? '<p class="return-link">' + link(...returnLink) + '</p>' : '') + prose(part.prose) +
-      (part.math ? '<div class="math-book-equations">' + prose(part.math) + '</div>' : '') +
-      (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
+      (part.math ? '<div class="math-book-equations">' + part.math.map(equationLine).join('') + '</div>' : '') +
+      (part.prediction ? '<p class="study-prediction">' + studyText(part.prediction) + '</p>' : '') +
       (publication?.partGraph?.(part) ?? ((part.graph ? (part.prediction ? '<details class="study-disclosure"><summary>Reveal the graph and trace</summary>' + graph(part.graph) + (part.table ? table(part.table) : '') + '</details>' : graph(part.graph)) : '') +
       (part.table && !(part.graph && part.prediction) ? table(part.table) : ''))) +
       partFigures(part.id) +
-      (part.worked ? '<p class="study-prediction"><strong>Predict first.</strong> ' + escape(part.worked[0]) + '</p>' +
+      (part.worked ? '<p class="study-prediction"><strong>Predict first.</strong> ' + studyText(part.worked[0]) + '</p>' +
         question(['Show worked reasoning', part.worked[1]]) : '') +
       (part.check ? checkpoint(part.check, part.id) : '') +
       (part.example ? '<details class="study-disclosure math-book-example"><summary>Explore with Python</summary>' +
-        (part.example.prediction ? '<p>' + escape(part.example.prediction) + '</p>' : '') +
+        (part.example.prediction ? '<p>' + studyText(part.example.prediction) + '</p>' : '') +
         '<pre class="code"><code>' + escape(part.example.code) + '</code></pre>' +
         '<button type="button" data-math-book-run="' + escape(part.id) + '">' + escape(part.example.label) + '</button>' +
         '<pre class="output" data-math-book-output tabindex="-1" aria-label="Example output" hidden></pre></details>' : '') +
@@ -102,13 +103,13 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
     main.innerHTML = heading(chapter.title, chapter.intro,
       breadcrumbs([[strand.title, studyURL(strand)], ['Textbook', contentsURL(strand)], ['Chapter ' + (index + 1) + ' of ' + book.chapters.length]])) +
       textbooks(strand) + (origin && returnLink && !localReturn ? '<p class="return-link">' + link(...returnLink) + '</p>' : '') +
-      '<article class="card lesson-sheet math-book-section"><p class="study-start"><strong>Before you start.</strong> ' + escape(chapter.before) + '</p>' +
+      '<article class="card lesson-sheet math-book-section"><p class="study-start"><strong>Before you start.</strong> ' + studyText(chapter.before) + '</p>' +
       '<details class="reading-map"><summary>On this page</summary><nav aria-label="On this page"><ul class="library">' +
       chapter.parts.map(entry => '<li>' + link(readingURL(strand, chapter.id, origin, entry.id), entry.title) + '</li>').join('') +
       '<li>' + link(readingURL(strand, chapter.id, origin, 'practice'), 'Practice and next reading') + '</li></ul></nav></details>' +
       chapter.parts.map(part => partMarkup(part, strand, chapter, partContext, localReturn && part.id === returnPart ? returnLink : undefined)).join('') +
       '<section class="math-book-part" aria-labelledby="math-book-practice"><div class="math-book-copy"><h2 id="math-book-practice" tabindex="-1">Put it to work</h2>' +
-      (chapter.practiceNote ? '<p>' + escape(chapter.practiceNote) + '</p>' : '') +
+      (chapter.practiceNote ? '<p>' + studyText(chapter.practiceNote) + '</p>' : '') +
       '<div class="actions spaced">' + (taskLink || '') + readinessLink + link(relatedLesson(strand, lessonPart ?? chapter.lesson, chapter), 'Open the related lesson') +
       '</div></div></section>' +
       '</article><nav class="book-neighbors" aria-label="Chapter navigation">' +
@@ -134,8 +135,8 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
         const answer = new FormData(form).get('answer')
         if (answer === null) return
         const result = form.querySelector('[data-math-book-check-result]')
-        result.textContent = Number(answer) === check.correct ? 'Correct. ' + check.explain
-          : 'Try again. ' + (check.mistakes?.[answer] || check.explain)
+        result.innerHTML = Number(answer) === check.correct ? 'Correct. ' + studyText(check.explain)
+          : 'Try again. ' + studyText(check.mistakes?.[answer] || check.explain)
       }
     }
   }

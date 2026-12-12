@@ -10,7 +10,7 @@ import { MASTERY, buildExam, examHistory, parsePaperId, readiness } from './mast
 const lengths = [8, 12, 16]
 
 export function createExamUI({
-  main, heading, escape, status, runner, track, course: courseId, language, codeLanguage,
+  main, heading, escape, prose = escape, status, runner, track, course: courseId, language, codeLanguage,
   locked, history, writeLog, epoch, learnStore, eligible = () => true, review = () => null, explain = () => [],
   storage = globalThis.sessionStorage, now = () => Date.now()
 }) {
@@ -123,7 +123,7 @@ export function createExamUI({
     return `<li class="card exam-item" data-key="${escape(key)}">
       <h2 class="exam-item-title">Item ${index + 1} · ${escape(task.title)}</h2>
       <p class="small muted">${escape(skillTitle(task.skill))}${entry.cold ? ' · rested item, a memory check' : ''}</p>
-      <p class="task-copy">${escape(task.prompt)}</p>
+      <p class="task-copy">${prose(task.prompt)}</p>
       ${task.source ? `<pre class="code"><code>${escape(task.source)}</code></pre>` : ''}
       ${task.execution?.input ? `<pre class="code"><code>${escape(task.execution.input)}</code></pre>` : ''}
       ${written ? '' : `<label class="field-label" for="${id}-code">${escape(codeLanguage)} code</label>

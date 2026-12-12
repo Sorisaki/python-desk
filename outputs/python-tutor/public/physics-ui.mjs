@@ -21,7 +21,7 @@ import { bindSim, simById, simMarkup } from './physics-sim-ui.mjs'
 import { physicsMathPaths, physicsMathBridges } from './physics-math-paths.mjs'
 import { mathsPanel, bindMathLab } from './physics-math-labs.mjs'
 import { lessonIllustration } from './physics-lesson-illustrations.mjs'
-import { equationLine } from './math-typeset.mjs'
+import { equationLine, studyText } from './math-typeset.mjs'
 
 const strand = { id: 'physics', title: 'Physics' }
 const findChapter = id => physicsBook.chapters.find(chapter => chapter.id === id)
@@ -53,7 +53,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       const section = bookChapter(strand, entry.reading).parts.find(part => part.id === entry.heading)
       const url = mathReadingURL(strand, entry.reading, 'physics:' + key + ':' + surface, entry.heading)
       return '<details class="study-disclosure"><summary>' + escape(entry.label) + '</summary><p>' +
-        escape(section.prose[0]) + '</p>' + link(url, 'Open the Maths reading · ' + section.title) + '</details>'
+        studyText(section.prose[0]) + '</p>' + link(url, 'Open the Maths reading · ' + section.title) + '</details>'
     })
     const task = physicsTrack.bank.find(task => task.mathsLab && task.objective === id)
     const challenge = task ? link(practiceURL(task, origin), 'Try with Python · ' + task.title) : ''
@@ -144,9 +144,9 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     const note = physicsModelNotes[part.id]
     if (!note) return ''
     return '<section class="lesson-trace physics-model" aria-label="Test the model"><span class="small muted">Unscored model comparison</span><h3>' + escape(note.title) + '</h3>' +
-      '<p>' + escape(note.model) + '</p><p class="study-prediction"><strong>Predict.</strong> ' + escape(note.predict) + '</p>' +
+      '<p>' + studyText(note.model) + '</p><p class="study-prediction"><strong>Predict.</strong> ' + studyText(note.predict) + '</p>' +
       '<details class="study-disclosure"><summary>Compare and check</summary>' + reader.table(note.comparison) +
-      '<p>' + escape(note.reason) + '</p><p><strong>Check.</strong> ' + escape(note.check) + '</p></details>' +
+      '<p>' + studyText(note.reason) + '</p><p><strong>Check.</strong> ' + studyText(note.check) + '</p></details>' +
       (note.example ? '<details class="study-disclosure"><summary>Inspect the Python experiment</summary>' +
         '<pre class="code"><code>' + escape(note.example.code) + '</code></pre><button type="button" data-physics-model-run="' +
         escape(part.id) + '">' + escape(note.example.caption) + '</button><pre class="output" tabindex="-1" aria-label="Physics experiment output" data-physics-model-output hidden></pre></details>' : '') +
@@ -370,13 +370,13 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
       const exercise = chapter.practice && physicsTrack.bank.find(task => task.id === chapter.practice && task.objective === block.id)
       return fieldLab(block.id) + (physicsStages[block.id] ? '<div data-stage-slot></div>' : '') + '<section class="physics-example" aria-label="Worked example">' +
         (part.math ? '<div class="math-book-equations">' + part.math.map(equationLine).join('') + '</div>' : '') +
-        (part.prediction ? '<p class="study-prediction">' + escape(part.prediction) + '</p>' : '') +
+        (part.prediction ? '<p class="study-prediction">' + studyText(part.prediction) + '</p>' : '') +
         (physicsStages[block.id]?.keepInvestigation && part.graph && part.investigation ?
           '<details class="study-disclosure"><summary>Check one interval with the original readings</summary>' + investigation(part) + '</details>' : '') +
         (physicsStages[block.id] ? (part.table ? '<details class="study-disclosure"><summary>The same numbers as a table</summary>' + reader.table(part.table) + '</details>' : '') : primaryFigure(part) ?? (part.graph ? '<details class="study-disclosure"><summary>Reveal the graph</summary>' +
           reader.graph(part.graph) + (part.table ? reader.table(part.table) : '') + '</details>' : '')) +
-        '<p class="study-prediction"><strong>Predict first.</strong> ' + escape(part.worked[0]) + '</p>' +
-        '<details class="study-disclosure"><summary>Show worked reasoning</summary><p>' + escape(part.worked[1]) + '</p></details>' +
+        '<p class="study-prediction"><strong>Predict first.</strong> ' + studyText(part.worked[0]) + '</p>' +
+        '<details class="study-disclosure"><summary>Show worked reasoning</summary><p>' + studyText(part.worked[1]) + '</p></details>' +
         '<p>' + link(physicsBookURL(chapter.id, block.id), 'Textbook · ' + part.title) + '</p>' +
         extraPart(part, chapter, 'lesson') + (exercise ? '<p>' + link(practiceURL(exercise, 'lesson:' + chapter.id + ':' + block.id),
           'Fresh problem · ' + exercise.title) + '</p>' : '') + '</section>' +

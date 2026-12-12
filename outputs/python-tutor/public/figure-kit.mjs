@@ -50,13 +50,13 @@ export function initialValues(figure) {
   return Object.fromEntries(controlList(figure).map(c => [c.key, c.value ?? 0]))
 }
 
-function predictMarkup(id, predict) {
+function predictMarkup(id, predict, format) {
   if (!predict) return ''
   if (predict.kind === 'choice') {
     const name = 'study-predict-' + escapeText(id)
-    const legend = predict.prompt ? escapeText(predict.prompt) : 'Your prediction'
+    const legend = predict.prompt ? format(predict.prompt) : 'Your prediction'
     return '<div class="study-predict study-predict-choice"><fieldset class="study-group study-predict-options"><legend>' + legend + '</legend>' +
-      predict.options.map((opt, i) => '<label class="study-choice"><input type="radio" name="' + name + '" value="' + i + '" data-predict-choice required> <span>' + escapeText(opt) + '</span></label>').join('') +
+      predict.options.map((opt, i) => '<label class="study-choice"><input type="radio" name="' + name + '" value="' + i + '" data-predict-choice required> <span>' + format(opt) + '</span></label>').join('') +
       '</fieldset><button type="button" data-reveal>' + escapeText(predict.button) + '</button></div>'
   }
   return '<div class="study-predict"><fieldset class="study-group"><legend>Your prediction</legend>' +
@@ -64,13 +64,13 @@ function predictMarkup(id, predict) {
     '</fieldset><button type="button" data-reveal>' + escapeText(predict.button) + '</button></div>'
 }
 
-export function figureMarkup(id, f) {
+export function figureMarkup(id, f, format = escapeText) {
   const presets = f.presets?.length ? '<div class="study-presets" role="group" aria-label="Presets">' +
     f.presets.map((p, i) => '<button type="button" data-preset="' + i + '">' + escapeText(p.label) + '</button>').join('') +
     '</div>' : ''
-  return '<section class="study-figure" data-study-figure="' + escapeText(id) + '" aria-label="' + escapeText(f.title) + '"><h3>' + escapeText(f.title) + '</h3><p>' + escapeText(f.prompt) +
-    '</p>' + presets + '<div class="study-controls">' + f.controls.map(control).join('') + '</div>' + predictMarkup(id, f.predict) +
-    '<div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div><p class="small muted">' + escapeText(f.key) + '</p></section>'
+  return '<section class="study-figure" data-study-figure="' + escapeText(id) + '" aria-label="' + escapeText(f.title) + '"><h3>' + escapeText(f.title) + '</h3><p>' + format(f.prompt) +
+    '</p>' + presets + '<div class="study-controls">' + f.controls.map(control).join('') + '</div>' + predictMarkup(id, f.predict, format) +
+    '<div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div><p class="small muted">' + format(f.key) + '</p></section>'
 }
 
 export function bindFigure(panel, f) {

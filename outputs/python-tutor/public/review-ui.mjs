@@ -5,7 +5,7 @@ import { createLearnStore, evaluateItem, hasAnswer } from './learn-model.mjs'
 import { evidenceFor } from './evidence.mjs'
 import { createReviewLog, optionOrder, reviewPlan } from './review-session.mjs'
 
-export function createReviewUI({ main, escape, heading, status, storage, prefix, course, events, locked, rerender, courseName, track, courseId }) {
+export function createReviewUI({ main, escape, prose = escape, heading, status, storage, prefix, course, events, locked, rerender, courseName, track, courseId }) {
   const store = createLearnStore(storage, prefix)
   const log = createReviewLog(storage, prefix)
   const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -39,7 +39,7 @@ export function createReviewUI({ main, escape, heading, status, storage, prefix,
       const order = optionOrder(item, String(log.entries().length))
       return `<fieldset class="learn-options"><legend class="visually-hidden">Choose one answer</legend>
         ${order.map(index => `<label><input type="radio" name="review-choice" data-review-answer value="${index}"
-          ${String(index) === answer ? 'checked' : ''}> <span>${escape(item.options[index])}</span></label>`).join('')}</fieldset>`
+          ${String(index) === answer ? 'checked' : ''}> <span>${prose(item.options[index])}</span></label>`).join('')}</fieldset>`
     }
     return `<label class="field-label" for="review-answer">Your answer</label>
       <input type="text" id="review-answer" data-review-answer autocomplete="off" maxlength="500" value="${escape(answer)}">`
@@ -52,11 +52,11 @@ export function createReviewUI({ main, escape, heading, status, storage, prefix,
     return `<section class="card review-sheet" aria-labelledby="review-result">
       <h2 id="review-result" tabindex="-1">${grade.ok ? 'Recalled' : 'Not this time'}</h2>
       <p class="muted">${escape(lessonFor(item.objective)?.block.objective ?? item.objective)}</p>
-      <p class="task-copy">${escape(item.prompt)}</p>${item.snippet ? code(item.snippet) : ''}
-      <p>Your answer · <strong>${escape(given)}</strong></p>
-      ${grade.ok ? '' : `<p>Answer · <strong>${escape(solution)}</strong></p>`}
-      ${grade.detail ? `<p>${escape(grade.detail)}</p>` : ''}
-      <p>${escape(item.explanation ?? '')}</p>
+      <p class="task-copy">${prose(item.prompt)}</p>${item.snippet ? code(item.snippet) : ''}
+      <p>Your answer · <strong>${item.kind === 'choice' ? prose(given) : escape(given)}</strong></p>
+      ${grade.ok ? '' : `<p>Answer · <strong>${prose(solution)}</strong></p>`}
+      ${grade.detail ? `<p>${prose(grade.detail)}</p>` : ''}
+      <p>${prose(item.explanation ?? '')}</p>
       <p class="small muted">${grade.ok ? 'This lesson’s next review moves further out.' :
         'This lesson comes back sooner. Rereading it now helps before the next try.'}</p>
       <div class="actions">${current ? '<button type="button" class="primary" data-review-action="next">Next question</button>' :
@@ -98,7 +98,7 @@ export function createReviewUI({ main, escape, heading, status, storage, prefix,
         <div class="quiz-position"><strong>${due} ${due === 1 ? 'lesson' : 'lessons'} due</strong>
           ${done ? `<span class="muted">${done} answered this visit</span>` : ''}</div>
         <p class="muted">${escape(lessonFor(item.objective)?.block.objective ?? item.objective)} · last answered ${sinceDays} ${sinceDays === 1 ? 'day' : 'days'} ago</p>
-        <h2 id="review-question" tabindex="-1">${escape(item.prompt)}</h2>
+        <h2 id="review-question" tabindex="-1">${prose(item.prompt)}</h2>
         ${item.snippet ? `<div class="spaced">${code(item.snippet)}</div>` : ''}
         <div class="spaced">${editor(item)}</div>
         <p id="review-message" class="hint-box" hidden></p>
