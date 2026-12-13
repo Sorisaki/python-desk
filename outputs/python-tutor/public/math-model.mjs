@@ -104,7 +104,7 @@ export function mathReturn(strand, origin, pythonCourse, pythonBank = []) {
   const physics = physicsReturn(origin, strand.id)
   if (physics) return physics
   const fromBook = resolveBookOrigin(strand, origin, pythonBank)
-  if (fromBook) return [mathReadingURL(strand, fromBook.chapter.id, fromBook.parent, fromBook.part), 'Back to ' + fromBook.chapter.title]
+  if (fromBook) return [mathReadingURL(strand, fromBook.chapter.id, fromBook.parent, fromBook.part), 'Back to ' + (fromBook.chapter.topic ?? fromBook.chapter.title)]
   const pythonTask = pythonOriginTask(strand, origin, pythonBank)
   if (pythonTask) return ['/#practice/' + taskKey(pythonTask), 'Back to ' + pythonTask.title]
   if (strand.pythonObjectives.includes(origin))

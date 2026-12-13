@@ -1,15 +1,17 @@
+import { expandChapter, university } from './math-physics-cases.mjs'
+import { linearCases } from './math-physics-cases-linear.mjs'
 import { codingTask } from './math-linear.mjs'
 import { practice } from './studio-defs.mjs'
 import { skill } from './math-book-physics-calc.mjs'
 import { symbolicProblem } from './physics-symbolic.mjs'
 import { lin, linearPart, linPractice, gramSchmidtDef, solveDef, jacobiDef, inertiaDef } from './math-physics-linear.mjs'
 
-// Companion chapters and Practice for Mathematics for Physics, tranche M2. The prose is our own. Sections named in
-// the sources are where to read further, and are flagged for a check against the local copy where we have not opened them.
-const ila = section => ['Margalit and Rabinoff, Interactive Linear Algebra · ' + section + ' (section to check locally)', 'https://textbooks.math.gatech.edu/ila/']
-const vmls = section => ['Boyd and Vandenberghe, Introduction to Applied Linear Algebra · ' + section + ' (section to check locally)', 'https://web.stanford.edu/~boyd/vmls/']
-const fnc = section => ['Driscoll and Braun, Fundamentals of Numerical Computation · ' + section + ' (section to check locally)', 'https://fncbook.com/']
-const taylor = section => ['John R. Taylor, Classical Mechanics · ' + section + ' (restricted copy, section to check locally)', 'https://uscibooks.aip.org/books/classical-mechanics/']
+// Companion chapters and Practice for Mathematics for Physics, tranche M2.
+// Taylor is a topic recommendation only. Check section numbering against a local copy before citing exact pages.
+const ila = (slug, section) => ['Margalit & Rabinoff, Interactive Linear Algebra · ' + section, 'https://textbooks.math.gatech.edu/ila/' + slug + '.html']
+const vmls = section => ['Boyd and Vandenberghe, Introduction to Applied Linear Algebra · ' + section, 'https://web.stanford.edu/~boyd/vmls/']
+const fnc = section => ['Driscoll and Braun, Fundamentals of Numerical Computation · ' + section, 'https://fncbook.com/']
+const taylor = section => ['John R. Taylor, Classical Mechanics · ' + section, 'https://uscibooks.aip.org/books/classical-mechanics/']
 
 const norm = v => Math.hypot(...v)
 const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0)
@@ -387,22 +389,22 @@ for axis in ([1, 0, 0], [0, 1, 0], [0, 0, 1]):
 
 // ---- Chapters ----------------------------------------------------------------------------------------------------
 const heading = id => linearPart.reading[id].heading
-const chapter = (id, intro, before, parts) => ({ id, title: heading(id), lesson: id, intro, before, parts, practice: linPractice[id] })
+const chapter = (id, transition, before, parts) => ({ id, title: heading(id), lesson: id, transition, before, parts, practice: linPractice[id] })
 
 const dotCrossChapter = chapter(lin.dotCross,
-  'Use the dot product to split a force into the part along a direction and the part across it, and the cross product to get torque, area and volume from the same components.',
-  'Be able to add and scale vectors in the plane, and to multiply a matrix by a column vector.',
+  'On the door we could see the useful direction. If a handle points out of the page, we have to construct that direction from the geometry. Start by finding a shadow along a line.',
+  'Recall how to add vectors and multiply by a scalar. Draw an axis and a positive sense of rotation.',
   [
     {
       id: 'dot-as-projection', title: 'Split a vector into the part along a direction and the rest',
       prose: [
-        'For a unit vector u, the number F·u is the component of F along u, and (F·u) u is the part of F that lies along u. What is left, F − (F·u) u, is perpendicular to u. That split is the whole use of the dot product in mechanics: work is the component of the force along the motion, the normal force balances the component of the weight across a slope, and a bolt only turns under the component of the push across the handle.',
+        'For a unit vector u, the number F·u is the component of F along u, and (F·u) u is the part of F that lies along u. What is left, F − (F·u) u, is perpendicular to u. For each short step, multiply the force component along the motion by the length of that step to get the work. On a straight ramp, if gravity and the contact force are the only forces and the body stays on the surface, the perpendicular components balance.',
         'The same product gives angles. Since a·b = |a||b| cos θ, the angle between two arrows is arccos(a·b / (|a||b|)). When b is not a unit vector, divide by b·b instead: the part of a along b is (a·b / b·b) b. The program below finds both for a = (1, 1, 0) and b = (1, 0, 1).'
       ],
       math: ['a = (a·u) u + (a − (a·u) u),  where  u·(a − (a·u) u) = 0', 'proj_b a = (a·b / b·b) b'],
       example: { code: run.projection, observed: '1 60.0\n[0.5, 0.0, 0.5]', label: 'Find an angle and a projection' },
       questions: [['Split F = (3, 4, 5) N into the part along u = (0.6, 0.8, 0) and the part across it.', 'F·u = 1.8 + 3.2 = 5 N, so the part along u is 5 u = (3, 4, 0) N. The rest is F − (3, 4, 0) = (0, 0, 5) N, which is perpendicular to u because (0, 0, 5)·(0.6, 0.8, 0) = 0.']],
-      source: ila('the orthogonality chapter, dot products and orthogonal projection')
+      source: ila('projections', 'Orthogonal Projection')
     },
     {
       id: 'cross-as-area-and-torque', title: 'Read torque and area off the cross product',
@@ -414,7 +416,7 @@ const dotCrossChapter = chapter(lin.dotCross,
       example: { code: run.torque, observed: '[0, 0.0, 6.0]\n[-3, 6, -3] 3.674235', label: 'Compute a torque and a triangle’s area' },
       questions: [['Which way does a 20 N push along +y at 0.3 m along +x turn a bolt on the z axis, seen from +z?', 'x × y = z, so the torque (0, 0, 6) N·m points up out of the page, and from above the bolt turns anticlockwise.'],
         ['Check that (−3, 6, −3) is perpendicular to (1, 2, 3).', '(−3)(1) + (6)(2) + (−3)(3) = −3 + 12 − 9 = 0.']],
-      source: ila('the determinants chapter, determinants and volumes')
+      source: ila('determinants-volumes', 'Determinants and Volumes')
     },
     {
       id: 'triple-product-volume', title: 'Get a volume, and test for a flat set of three vectors',
@@ -424,13 +426,13 @@ const dotCrossChapter = chapter(lin.dotCross,
       ],
       example: { code: run.triple, observed: '6\n0', label: 'Measure two boxes' },
       questions: [['Why is the triple product of three coplanar vectors zero?', 'The cross product b × c is perpendicular to the plane of b and c. A vector a in that plane has no component along it, so a·(b × c) = 0.']],
-      source: ila('the determinants chapter, determinants and volumes')
+      source: ila('determinants-volumes', 'Determinants and Volumes')
     }
   ])
 
 const orthonormalChapter = chapter(lin.orthonormal,
-  'Read coordinates in a frame by dot products, see why that needs perpendicular unit vectors, and separate a change of frame from a change of reference frame.',
-  'Read the previous chapter on dot and cross products.',
+  'The deck display recovered the correct speed because the axes were perpendicular unit vectors. Try to identify exactly where that assumption enters the reconstruction.',
+  'Recall the dot product as a signed projection onto a unit direction.',
   [
     {
       id: 'coordinates-by-dot-product', title: 'Find the coordinates by taking dot products',
@@ -442,7 +444,7 @@ const orthonormalChapter = chapter(lin.orthonormal,
       example: { code: run.coordinates, observed: '[11.0, -2.0, 1.0]\n126.0 126\n[1.0, 0.0, 0.0, 1.0, 0.0, 1.0]', label: 'Read coordinates in a frame of thirds' },
       questions: [['In the frame e₁ = (0.6, 0.8, 0), e₂ = (−0.8, 0.6, 0), e₃ = (0, 0, 1), find the coordinates of v = (5, 5, 2).', 'c₁ = 3 + 4 = 7, c₂ = −4 + 3 = −1, c₃ = 2. The lengths agree: 49 + 1 + 4 = 54 = 25 + 25 + 4.'],
         ['Why does the dot-product recipe fail for the basis (1, 0), (1, 1)?', 'The vectors are not perpendicular, so dotting v = (1, 1) with them gives 1 and 2, and 1·(1, 0) + 2·(1, 1) = (3, 2), not (1, 1). The true coordinates are 0 and 1.']],
-      source: ila('the orthogonality chapter, orthogonal sets')
+      source: ila('orthogonal-sets', 'Orthogonal Sets')
     },
     {
       id: 'boost-is-not-a-basis-change', title: 'Tell a new frame from a moving observer',
@@ -457,8 +459,8 @@ const orthonormalChapter = chapter(lin.orthonormal,
   ])
 
 const rotationChapter = chapter(lin.rotation,
-  'Write a rotation as a matrix whose columns are the new axes, check it with RᵀR = I, compose rotations in order, and connect a turning position to its velocity.',
-  'Read the previous chapter on orthonormal frames.',
+  'In the groove calculation one matrix carried both rotating arrows. To keep track of which way that matrix acts, start by following just one unit arrow.',
+  'Recall how a matrix acts on the two coordinate unit vectors. Keep the viewing direction fixed.',
   [
     {
       id: 'rotation-columns', title: 'Read the columns of a rotation matrix',
@@ -470,7 +472,7 @@ const rotationChapter = chapter(lin.rotation,
       example: { code: run.columns, observed: '[[0.866, 0.5, 0.0], [-0.5, 0.866, 0.0], [0.0, 0.0, 1.0]]\n[1.0, 0.0, 0.0, 1.0, 0.0, 1.0]', label: 'Print the columns of a 30° rotation' },
       questions: [['Is [[0, 1], [1, 0]] a rotation?', 'Its columns (0, 1) and (1, 0) are orthonormal, so it is orthogonal, but the determinant is 0 − 1 = −1. It swaps x and y, which is a reflection across the line y = x, not a rotation.'],
         ['What is the inverse of [[0, −1], [1, 0]]?', 'Its transpose, [[0, 1], [−1, 0]]. This turns by −90° and undoes the 90° turn.']],
-      source: ila('the orthogonality chapter, orthogonal sets and matrices')
+      source: ila('orthogonal-sets', 'Orthogonal Sets')
     },
     {
       id: 'rotations-do-not-commute', title: 'See that the order of two rotations matters',
@@ -491,13 +493,13 @@ const rotationChapter = chapter(lin.rotation,
       math: ['r(t) = R (cos ωt, sin ωt)', 'v = ω ẑ × r = ωR (−sin ωt, cos ωt)'],
       example: { code: run.velocity, observed: '[-5.0488, 3.2418] [-5.0488, 3.2418]\n6.0 6.0', label: 'Compare a numerical derivative with ω × r' },
       questions: [['A point goes round a circle of radius 3 m at 2 rad/s. What are its speed and the size of its acceleration?', 'Speed ωR = 6 m/s. The velocity turns at ω, so the acceleration has size ω v = ω²R = 12 m/s², pointing to the centre.']],
-      source: ['MIT OpenCourseWare 8.01SC Classical Mechanics · circular motion (unit to check locally)', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/']
+      source: university(1, '4-4-uniform-circular-motion', '§4.4, circular motion')
     }
   ])
 
 const gramChapter = chapter(lin.gramSchmidt,
-  'Turn any independent list of vectors into an orthonormal frame by subtracting what the frame already holds, and read the volume of the vectors from the lengths you divide by.',
-  'Read the chapter on orthonormal frames and be able to take a dot product.',
+  'The plumb line gave us one trustworthy direction. A third reading might still contain parts along both of the first two axes. Remove each of those parts before deciding whether the reading contains anything new.',
+  'Recall how to project onto a unit vector and how to check the handedness of three axes.',
   [
     {
       id: 'subtract-and-normalise', title: 'Subtract the part already in the frame, then rescale',
@@ -524,8 +526,8 @@ const gramChapter = chapter(lin.gramSchmidt,
   ])
 
 const eliminationChapter = chapter(lin.elimination,
-  'Solve n equations by elimination with pivoting, decide from the rank whether a load can be held, and read the size of the problem from the determinant.',
-  'Read the chapters on 3D vectors and frames, and be able to write a system as a matrix times an unknown column.',
+  'Taking moments about a support removed an unknown from the plank problem. With several cables meeting at a joint, it may be hard to spot a comparable shortcut by eye. The rows of a force balance let us make the same choices systematically.',
+  'Recall matrix multiplication. Give each column a physical meaning before writing the first equation.',
   [
     {
       id: 'pivot-and-substitute', title: 'Eliminate with a good pivot, then substitute back',
@@ -545,7 +547,7 @@ const eliminationChapter = chapter(lin.elimination,
       ],
       example: { code: run.cables, observed: '[52.778, 36.111, 36.111] 3\n(0.0, 2)', label: 'Solve a tripod, then a flat set of cables' },
       questions: [['Why can the flat cables not hold a load with a y component?', 'Every cable pulls in the xz plane, so any combination of tensions has zero y component. The load asks for 20 N in y, which no combination provides.']],
-      source: ila('rank and the solution sets of linear systems')
+      source: ila('rank-thm', 'The Rank Theorem')
     },
     {
       id: 'determinant-volume', title: 'Read the determinant as the volume of the three columns',
@@ -558,13 +560,13 @@ const eliminationChapter = chapter(lin.elimination,
         rows: [['Not small', 'Spread widely apart', 'Every load direction is held by moderate forces'], ['Small', 'Nearly in one plane', 'Forces become large for loads with a part out of that plane'], ['0', 'Exactly in one plane', 'No solution for loads with a part out of the plane']] },
       check: { prompt: 'The matrix whose columns are three cable directions has determinant exactly 0. What follows?', choices: ['The cables lie in one plane, so no forces balance a load with a part out of that plane', 'The cables can hold any load, with larger forces than usual', 'The cables can hold any load if one of the forces is allowed to be negative'], correct: 0,
         explain: 'A zero determinant means the three columns span a flat box with no volume. Every combination of the cables stays in their plane, so a load with a part out of it cannot be balanced, whatever the signs of the forces.' },
-      source: ila('the determinants chapter, determinants and volumes')
+      source: ila('determinants-volumes', 'Determinants and Volumes')
     }
   ])
 
 const symmetricChapter = chapter(lin.symmetric,
-  'Show that a symmetric matrix has perpendicular eigenvectors, rotate to the frame where it is diagonal, and read its quadratic form as a stretch along each axis.',
-  'Read the chapters on rotation matrices and Gram–Schmidt, and know what an eigenvector is.',
+  'For the two carts, symmetry suggested perpendicular directions before we solved anything. Will perpendicular modes still exist when the wall springs differ and we can no longer guess the directions?',
+  'Recall how to test an eigenvector by multiplication. A normal mode is a motion in which the ratio of the two displacements stays fixed whenever they are nonzero.',
   [
     {
       id: 'why-perpendicular', title: 'Show that eigenvectors of a symmetric matrix are perpendicular',
@@ -576,7 +578,7 @@ const symmetricChapter = chapter(lin.symmetric,
       example: { code: run.chain, observed: '[0.5858, 2.0, 3.4142]\n[0.0, 0.0, 0.0]', label: 'Diagonalise the chain matrix' },
       questions: [['Where in the proof is the symmetry of A used?', 'In (Au)·v = u·(Av). For a general matrix the right side is u·(Aᵀv), so the argument gives nothing.'],
         ['The shear [[1, 1], [0, 1]] has the single eigenvalue 1 with eigenvector (1, 0). Why is that no contradiction?', 'The matrix is not symmetric, so the theorem does not apply. It also has only one independent eigenvector, so there is no orthogonal pair to look for.']],
-      source: ila('the chapter on symmetric matrices, diagonalisation of symmetric matrices')
+      source: ['Riley, Hobson & Bence · ch. 8, Matrices and vector spaces', 'https://assets.cambridge.org/97805218/61533/frontmatter/9780521861533_frontmatter.pdf']
     },
     {
       id: 'rotate-to-diagonal', title: 'Rotate into the frame where the matrix is diagonal',
@@ -598,13 +600,13 @@ const symmetricChapter = chapter(lin.symmetric,
       math: ['xᵀ A x = Σ λᵢ cᵢ²,   λ_min ≤ xᵀ A x ≤ λ_max  for |x| = 1'],
       example: { code: run.quadratic, observed: '(4.0, 45) (2.0, 135)', label: 'Scan the quadratic form around the circle' },
       questions: [['A body is spun at the same rate about two axes. Which axis stores more kinetic energy, the one with the larger or smaller moment of inertia?', 'T = ½ I ω², so the larger moment stores more energy at the same ω.']],
-      source: ila('the chapter on symmetric matrices, quadratic forms')
+      source: ['Riley, Hobson & Bence · ch. 8, Matrices and vector spaces', 'https://assets.cambridge.org/97805218/61533/frontmatter/9780521861533_frontmatter.pdf']
     }
   ])
 
 const principalChapter = chapter(lin.principalAxes,
-  'Build the inertia tensor from point masses, find its principal axes by diagonalising, and see why angular momentum points along the spin only on those axes.',
-  'Read the chapter on symmetric matrices and the spectral theorem.',
+  'The opposite beads made the product of x and z especially conspicuous. A general rotor can mix all three pairs of coordinates. We can still construct its tensor one small mass at a time.',
+  'Recall the cross product and how a real symmetric matrix selects perpendicular axes. Use the centre of mass as origin.',
   [
     {
       id: 'inertia-tensor', title: 'Build the inertia tensor from the masses',
@@ -675,14 +677,15 @@ const applied = [
       'The stability result in the last chapter has a robust physical meaning. A free body spinning about its middle principal axis is a saddle point of the energy at fixed angular momentum, and any small disturbance makes it tumble in a way that repeats, as the angular momentum vector stays fixed while the spin axis swings through the body.',
       'The three principal moments of a book are different, and a closed phone or a tennis racket behaves the same way. You can test the result on any object with three distinct moments, and the computation of the principal moments from its masses is the Practice task for this lesson.'
     ],
-    margin: { title: 'The tumbling of a free body', text: 'Linearising Euler’s equations about a principal axis gives a small disturbance that oscillates when the axis has the largest or smallest moment, and grows exponentially when it has the middle one. This tranche proves that statement from the matrices; the Physics lesson on rigid bodies treats the motion itself. Taylor’s chapter on rotational motion of rigid bodies is the place to read further.', source: ['John R. Taylor, Classical Mechanics · the chapter on rotational motion of rigid bodies (restricted copy, section to check locally)', 'https://uscibooks.aip.org/books/classical-mechanics/'] },
+    margin: { title: 'The tumbling of a free body', text: 'Linearising Euler’s equations about a principal axis gives a small disturbance that oscillates when the axis has the largest or smallest moment, and grows exponentially when it has the middle one. This tranche proves that statement from the matrices; the Physics lesson on rigid bodies treats the motion itself. Taylor’s chapter on rotational motion of rigid bodies is the place to read further.', source: ['John R. Taylor, Classical Mechanics · the chapter on rotational motion of rigid bodies', 'https://uscibooks.aip.org/books/classical-mechanics/'] },
     questions: [['Why does a disturbance about the middle axis not simply grow forever?', 'The linearised equations only hold for a small disturbance. When it is no longer small, the full Euler equations conserve both the energy and the size of the angular momentum, so the motion stays on the intersection of those two surfaces. The body flips and the pattern repeats.']],
     source: taylor('the chapter on rotational motion of rigid bodies, free rotation')
   }
 ]
 
 export const linearBook = {
-  chapters: [dotCrossChapter, orthonormalChapter, rotationChapter, gramChapter, eliminationChapter, symmetricChapter, principalChapter],
+  chapters: [dotCrossChapter, orthonormalChapter, rotationChapter, gramChapter, eliminationChapter, symmetricChapter, principalChapter]
+    .map(chapter => expandChapter(chapter, linearCases[chapter.id])),
   practice: [torquePractice, framePractice, rotatePractice, orthonormalPractice, solvePractice, principalDirectionPractice, middleMomentPractice],
   applied
 }

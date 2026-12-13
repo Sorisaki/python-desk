@@ -17,21 +17,25 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
     strands.map(strand => '<a href="' + escape(mathBookURL(strand)) + '"' +
       (strand === current ? ' aria-current="true"' : '') + '>' + escape(strand.title) + '</a>').join('') + '</nav>'
 
+  const titleOf = chapter => chapter.topic ?? chapter.title
   function contents(strand) {
     const book = bookFor(strand)
     const chapterList = (chapters, start = 1) => '<ol class="chapter-list" start="' + start + '">' + chapters.map(chapter =>
-      '<li><div>' + link(readingURL(strand, chapter.id), chapter.title) + '<p>' + escape(chapter.intro) + '</p></div></li>'
+      '<li><div>' + link(readingURL(strand, chapter.id), titleOf(chapter)) + '<p>' + escape(chapter.intro) + '</p></div></li>'
     ).join('') + '</ol>'
     main.innerHTML = heading(book.title + ' Textbook', book.introduction,
       breadcrumbs([[strand.title, studyURL(strand)], ['Textbook']])) +
       textbooks(strand) + '<article class="card lesson-sheet math-book-contents">' +
-      '<h2>Contents</h2><p>' + escape(book.start) + '</p>' + (book.mixedReview ? reviewPanel() : '') + (book.groups ?
+      '<h2>Contents</h2><p>' + escape(book.start) + '</p>' +
+      (book.companions ? '<details class="study-disclosure"><summary>Read alongside a methods textbook</summary>' +
+        book.companions.map(([title, url, guide]) => '<p>' + source([title, url]) + '</p><p>' + escape(guide) + '</p>').join('') +
+        '</details>' : '') + (book.mixedReview ? reviewPanel() : '') + (book.groups ?
         book.groups.map(group => '<section class="book-contents-group"><h3>' + escape(group.title) + '</h3>' +
           chapterList(book.chapters.filter(chapter => group.chapters.includes(chapter.id)),
             1 + book.chapters.findIndex(chapter => chapter.id === group.chapters[0])) + '</section>').join('') :
         chapterList(book.chapters)) + '</article>'
     if (book.mixedReview) bindReview(main, book.groups, id =>
-      link(readingURL(strand, id), book.chapters.find(chapter => chapter.id === id).title))
+      link(readingURL(strand, id), titleOf(book.chapters.find(chapter => chapter.id === id))))
   }
 
   function table({ caption, columns, rows }) {
@@ -97,10 +101,10 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
     const book = bookFor(strand)
     const localReturn = returnLink && chapter.parts.some(part => part.id === returnPart)
     const index = book.chapters.indexOf(chapter)
-    const chapterLink = (other, label) => link(readingURL(strand, other.id, origin), label + ' ' + other.title)
+    const chapterLink = (other, label) => link(readingURL(strand, other.id, origin), label + ' ' + titleOf(other))
     const task = findPractice(chapter.practice)
     const taskLink = task && link(practiceURL(task, practiceOrigin), task.title, 'button primary')
-    main.innerHTML = heading(chapter.title, chapter.intro,
+    main.innerHTML = heading(titleOf(chapter), chapter.intro,
       breadcrumbs([[strand.title, studyURL(strand)], ['Textbook', contentsURL(strand)], ['Chapter ' + (index + 1) + ' of ' + book.chapters.length]])) +
       textbooks(strand) + (origin && returnLink && !localReturn ? '<p class="return-link">' + link(...returnLink) + '</p>' : '') +
       '<article class="card lesson-sheet math-book-section"><p class="study-start"><strong>Before you start.</strong> ' + studyText(chapter.before) + '</p>' +
