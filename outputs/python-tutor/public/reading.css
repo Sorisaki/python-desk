@@ -324,7 +324,7 @@ main:has(.methods-index, .methods-reading) .book-navigation { margin: 1.5rem 0 0
 .methods-reading .math-book-part { display: block; margin-top: 1.4rem; }
 .methods-reading .math-book-margin { margin: 1rem 0 .5rem; padding: .8rem 1rem; background: var(--surface-alt); border-width: .2rem; }
 .methods-reading .study-start { margin: 0; }
-.methods-reading .math-book-copy > .math-book-graph { max-width: 44rem; }
+.methods-reading .math-book-graph { max-width: 44rem; margin-inline: auto; }
 .methods-reading .math-book-part:first-of-type { padding-top: .5rem; }
 .methods-reading .math-book-copy, .methods-lesson .lesson-content { container-type: inline-size; }
 .methods-lesson > .lesson-content .lesson-sheet > section > p { max-width: var(--reading-width); }
@@ -332,20 +332,103 @@ main:has(.methods-index, .methods-reading) .book-navigation { margin: 1.5rem 0 0
 .methods-lesson .learn-blocks ol a { padding-block: .48rem; }
 .methods-lesson .learn-blocks > summary { font-size: .85rem; }
 .methods-guide .lesson-checkpoint { min-width: 0; }
-@container (min-width: 48rem) {
-  :is(.methods-reading, .methods-lesson) .study-figure:has(.study-predict-choice) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
-    column-gap: 1.35rem;
-    align-items: start;
+/* Keep each experiment in reading order when the graph stacks below its controls. */
+.study-inputs { display: contents; }
+:is(.methods-reading, .methods-lesson) .study-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .8rem 1.35rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+:is(.methods-reading, .methods-lesson) .study-figure > * { grid-column: 1 / -1; margin: 0; min-width: 0; }
+:is(.methods-reading, .methods-lesson) .study-figure h3 {
+  font-size: clamp(1.32rem, 1.65vw, 1.65rem);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+:is(.methods-reading, .methods-lesson) .study-inputs {
+  display: grid;
+  gap: .85rem;
+  align-self: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+:is(.methods-reading, .methods-lesson) .study-inputs > * { margin: 0; min-width: 0; }
+:is(.methods-reading, .methods-lesson) .study-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .55rem 1.25rem;
+  align-items: end;
+}
+:is(.methods-reading, .methods-lesson) .study-controls label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: .5rem;
+  line-height: 1.4;
+}
+:is(.methods-reading, .methods-lesson) .study-controls :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  margin: .2rem 0 0;
+  grid-column: 1 / -1;
+}
+:is(.methods-reading, .methods-lesson) .study-controls .study-value { text-align: end; }
+:is(.methods-reading, .methods-lesson) [data-study-plot] {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  display: grid;
+  align-items: center;
+  padding: .45rem;
+}
+:is(.methods-reading, .methods-lesson) .study-figure svg { max-width: 34rem; }
+:is(.methods-reading, .methods-lesson) .study-figure svg text { font-size: 13px; font-weight: 500; }
+:is(.methods-reading, .methods-lesson) .study-figure svg .study-tick { font-size: 12px; }
+:is(.methods-reading, .methods-lesson) .study-figure .study-pair figure { border: 0; padding: 0; }
+:is(.methods-reading, .methods-lesson) .study-pair svg { max-width: 15rem; }
+:is(.methods-reading, .methods-lesson) .study-readout {
+  border-top: 1px solid var(--line);
+  padding-top: .85rem;
+  font-weight: 500;
+  line-height: 1.65;
+}
+:is(.methods-reading, .methods-lesson) [data-study-detail]:empty { display: none; }
+:is(.methods-reading, .methods-lesson) .study-figure .small { font-size: .96rem; line-height: 1.6; }
+[data-study-figure="rotationOrder"] .rotation-matrices { gap: .65rem; padding: .45rem 0; }
+[data-study-figure="rotationOrder"] .rotation-matrices figure { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: .3rem; }
+[data-study-figure="rotationOrder"] .rotation-matrices math { font-size: 1.04rem; color: var(--formula); }
+.rotation-matrices .stage-mat > mtable mtd { padding: .14em .22em; }
+.matrix-rows { margin-top: .6rem; font-size: .92rem; }
+.matrix-rows p { margin-top: .55rem; }
+[data-study-figure="cableBox"] svg text { paint-order: stroke; stroke: var(--surface); stroke-width: 4; }
+@container (width < 25rem) {
+  :is(.methods-reading, .methods-lesson) .study-figure { padding: .7rem; }
+  :is(.methods-reading, .methods-lesson) [data-study-plot] { padding: .2rem; }
+  :is(.methods-reading, .methods-lesson) .study-controls select { padding-inline: .35rem; }
+  :is(.methods-reading, .methods-lesson) .study-figure svg .study-tick { font-size: 13px; }
+}
+@container (min-width: 43rem) {
+  :is(.methods-reading, .methods-lesson) .study-figure {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
-  :is(.methods-reading, .methods-lesson) .study-figure:has(.study-predict-choice) > * { grid-column: 1; }
-  :is(.methods-reading, .methods-lesson) .study-figure:has(.study-predict-choice) > [data-study-plot] {
-    grid-column: 2;
-    grid-row: 1 / span 5;
-    align-self: center;
+  :is(.methods-reading, .methods-lesson) .study-figure > .study-inputs { grid-column: 1; }
+  :is(.methods-reading, .methods-lesson) .study-figure > [data-study-plot] { grid-column: 2; }
+  :is(.methods-reading, .methods-lesson) .study-controls { grid-template-columns: minmax(0, 1fr); }
+  /* Keep the key beside the plot when the controls fit in one or two rows. */
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.study-predict, .study-controls > :nth-child(3))) {
+    grid-template-rows: auto auto 1fr 1fr;
   }
-  :is(.methods-reading, .methods-lesson) .study-figure:has(.study-predict-choice) > :is(.study-readout, [data-study-detail], .small) { grid-column: 1 / -1; }
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.study-predict, .study-controls > :nth-child(3))) > .study-inputs {
+    align-self: end;
+  }
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.study-predict, .study-controls > :nth-child(3))) > [data-study-plot] {
+    grid-row: 3 / 5;
+  }
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.study-predict, .study-controls > :nth-child(3))) > .small {
+    grid-area: 4 / 1;
+  }
+  :is(.methods-reading, .methods-lesson) .rotation-matrices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Numbered topic directory shared by the book and the unit overview. */

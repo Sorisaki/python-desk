@@ -69,8 +69,8 @@ export function figureMarkup(id, f, format = escapeText) {
     f.presets.map((p, i) => '<button type="button" data-preset="' + i + '">' + escapeText(p.label) + '</button>').join('') +
     '</div>' : ''
   return '<section class="study-figure" data-study-figure="' + escapeText(id) + '" aria-label="' + escapeText(f.title) + '"><h3>' + escapeText(f.title) + '</h3><p>' + format(f.prompt) +
-    '</p>' + presets + '<div class="study-controls">' + f.controls.map(control).join('') + '</div>' + predictMarkup(id, f.predict, format) +
-    '<div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div><p class="small muted">' + format(f.key) + '</p></section>'
+    '</p><div class="study-inputs">' + presets + '<div class="study-controls">' + f.controls.map(control).join('') + '</div>' + predictMarkup(id, f.predict, format) +
+    '</div><div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div><p class="small muted">' + format(f.key) + '</p></section>'
 }
 
 export function bindFigure(panel, f) {

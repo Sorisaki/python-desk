@@ -176,3 +176,15 @@ test('the practice tasks accept the reference solution and name the usual slips'
   assert.ok(fails(trapForcePractice, 'def trap_force(x, y):\n    return [-(x * x + 6 * y), -(2 * x * y - 2)]'), 'swapped components')
   assert.ok(fails(maxAnglePractice, maxAnglePractice.solution.replace('/ exact > tol', '> tol')), 'absolute not relative error')
 })
+
+test('the energy tangent keeps its slope within the plot at every time setting', () => {
+  for (let i = 0; i <= 30; i++) {
+    const { K, rule } = kineticModel(i * 0.05, 0.1)
+    for (const direction of [-1, 1]) {
+      const dt = tangentReach(K, rule * direction, 1.6, 0)
+      const end = K + direction * rule * dt
+      assert.ok(dt > 0 && dt <= 0.35)
+      assert.ok(end >= -1e-10 && end <= 1.6 + 1e-10)
+    }
+  }
+})

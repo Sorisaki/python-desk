@@ -78,7 +78,7 @@ function flow({ a, b, r, reverse }, circulation) {
     : arrow([285 - 21 * sign, 112], [285 + 21 * sign, 112], 'study-vector')
   return {
     setup, total,
-    body: circle(size) + field + marker + label(160, 116, 'R = ' + r),
+    body: circle(size) + field + marker + label(12, 19, 'R = ' + r, 'start'),
     reasoning: `Signed ${circulation ? 'tangential' : 'normal'} speed = ${number(sign * rate * r)}. Multiply by 2π × ${r} to get ${number(total)}π. The ${circulation ? 'curl component' : 'divergence'} is ${number(2 * rate)} before orientation.`,
     diagnose: g => g === -total ? 'Check the direction marker at the right edge.' :
       g === sign * 2 * (circulation ? a : b) * r * r ? 'You used the perpendicular measurement. Resolve the arrow at (R, 0).' :

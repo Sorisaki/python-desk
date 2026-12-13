@@ -1,0 +1,6 @@
+# Mathematics for physics · Interactive figure fit
+
+- **Goal** — Keep the full diagram, axis labels, controls and numerical readings legible as a learner changes a setting.
+- **In place** — Learn and Textbook use the same responsive layout. Check the [energy tangent](../../design-review/physics-maths/energy-tangent-1600.png), [two rotation orders](../../design-review/physics-maths/rotation-order-1600.png), [three cables](../../design-review/physics-maths/cable-box-1600.png) and [slanted frame](../../design-review/physics-maths/slanted-frame-390.png). The control group in `figure-kit.mjs` uses the existing layout outside these pages. Figure keys now distinguish signed quantities, volume and direction.
+- **Evidence** — Run `node --test tests/physics-maths*.test.mjs tests/math-physics*.test.mjs tests/study-figures.test.mjs` from the app and `npm test -- physics-maths.spec.mjs math-physics-chapters.spec.mjs` from browser-tests. The new tests cover changing projections, label bounds, matrix placement and the tangent near a boundary.
+- **Resume with** — In `/math#math-reading/physics-maths/mp-lin-rotation`, rotate 15° about x and 75° about z. Look for three labelled arrow tips in each panel and the matching matrix immediately below it. On a phone the two diagrams should stack in order.
