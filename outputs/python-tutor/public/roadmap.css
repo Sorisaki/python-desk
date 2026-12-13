@@ -43,9 +43,9 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
   border-bottom: 1px solid var(--atlas-line); border-radius: .7rem .7rem 0 0;
 }
 .atlas-toolbar nav, .atlas-options { display: flex; align-items: center; gap: .38rem; flex-wrap: wrap; }
-.atlas-toolbar nav { gap: .16rem; padding: .15rem; border: 1px solid var(--atlas-line); border-radius: .44rem; background: #101b27; }
+.atlas-toolbar nav { gap: .16rem; padding: .15rem; border: 1px solid var(--atlas-line); border-radius: .44rem; background: var(--atlas-base); }
 .atlas-toolbar nav a { text-decoration: none; display: flex; align-items: center; padding: .3rem .85rem; border: 1px solid transparent; background: transparent; color: var(--atlas-muted); min-height: 2.12rem; }
-.atlas-toolbar nav a[aria-current] { color: var(--atlas-ink); background: var(--sky-hover); border-color: #526478; font-weight: 700; }
+.atlas-toolbar nav a[aria-current] { color: var(--atlas-ink); background: var(--sky-hover); border-color: var(--atlas-control); font-weight: 700; }
 .atlas-options label { min-width: 0; max-width: 100%; }
 .atlas-options { margin-inline-start: auto; }
 .atlas-options select { padding: .3rem 1.35rem .3rem .57rem; max-width: 100%; }
@@ -102,7 +102,7 @@ main[data-view="roadmap"]:has(.atlas-shell) { max-width: 108rem; }
 .atlas-star[data-state="complete"] .atlas-inner { fill: #33584f; stroke: var(--sky-mint); opacity: 1; }
 .atlas-star .atlas-checkmark { fill: none; stroke: #111c24; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .atlas-star:hover .atlas-outer, .atlas-star:focus-visible .atlas-outer { opacity: 1; stroke: #fff0cb; stroke-width: 2; }
-.atlas-node-label { fill: #f1eadb; stroke: #15232f; stroke-width: 4; stroke-linejoin: round; paint-order: stroke; font-size: 19px; font-weight: 600; }
+.atlas-node-label { fill: var(--atlas-ink); stroke: var(--atlas-panel); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; font-size: 19px; font-weight: 600; }
 .atlas-star[data-type="planned"] .atlas-node-label { fill: #d0d9e5; font-size: 17px; font-weight: 500; }
 .atlas-star[data-here] .atlas-node-label, .atlas-star[aria-current] .atlas-node-label { fill: currentColor; font-weight: 750; }
 .atlas-star[data-earned] .atlas-outer { transform-box: fill-box; transform-origin: center; animation: atlas-illuminate 850ms ease-out; }
@@ -375,9 +375,9 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
   .atlas-beacon { stroke: Highlight; animation: none; }
 }
 
-/* Walnut desk (see the Walnut desk block in style.css) ------------------------------------------------------
+/* Map frame
    The constellation is a star chart framed in walnut, and the current course, view, unit and lesson share the
-   rail's walnut backing. The rest of this block is chart polish: labels lose the link underline that SVG
+   rail's selected background. The rest of this block is chart polish: labels lose the link underline that SVG
    inherited from page links, taught stars glow faintly so "taught" and "planned" separate at Fit, and the
    chart's edge darkens slightly so the frame reads as depth rather than a border. */
 .atlas-shell {
@@ -391,9 +391,9 @@ a.orrery-planet:is(:hover, :focus-visible, [data-active], [data-located]) .orrer
 .atlas-lesson-map { border-radius: 0 0 .55rem .55rem; }
 .atlas-toolbar nav a[aria-current],
 .atlas-index a[aria-current],
-.atlas-shell .atlas-lesson-blocks a:is([aria-current], [data-located]) { background: var(--walnut-here); }
+.atlas-shell .atlas-lesson-blocks a:is([aria-current], [data-located]) { background: var(--selected); }
 .atlas-shell .atlas-lesson-blocks a[aria-current] .atlas-lesson-marker,
-.atlas-shell .atlas-lesson-blocks a[data-located] .atlas-lesson-marker { background: var(--walnut-here); }
+.atlas-shell .atlas-lesson-blocks a[data-located] .atlas-lesson-marker { background: var(--selected); }
 
 .atlas-svg a { text-decoration: none; }
 .atlas-star:not([data-type="planned"]) .atlas-core { filter: drop-shadow(0 0 3.5px color-mix(in srgb, currentColor 70%, transparent)); }

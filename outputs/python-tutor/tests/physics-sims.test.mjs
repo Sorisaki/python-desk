@@ -59,6 +59,13 @@ test('every simulation follows the physicsSims contract and attaches to a real l
   assert.equal(physicsSimsByPart['physics-impulse'].id, 'sim-collision')
 })
 
+test('simulation curves can be distinguished by line pattern without colour', () => {
+  for (const sim of physicsSims) for (const plot of sim.plots) {
+    const patterns = plot.curves.map(curve => curve.dash ?? 'solid')
+    assert.equal(new Set(patterns).size, patterns.length, sim.id + ' / ' + plot.id)
+  }
+})
+
 test('settings are clamped to their ranges and must be listed options', () => {
   const drag = byId['sim-drag']
   const cleaned = cleanSimParams(drag, { vt: 1e9, v0: 'abc', model: 'quadratic); import os', dt: 7, method: 'euler', extra: 1 })
