@@ -17,7 +17,7 @@ import { physicsApplicationLinks, physicsReturn } from './physics-routes.mjs'
 import { cppMotionComparison } from './physics-model-notes.mjs'
 import { lessonPlace, studyPlace } from './roadmap-locate.mjs'
 
-export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy, rerender, escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics, draftForBlock, currentMathChapter, diagnosisPanel = () => '' }) {
+export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy, rerender, escape, prose = escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics, draftForBlock, currentMathChapter, diagnosisPanel = () => '' }) {
   const { chapters, units, findChapter, findQuiz, objectiveFor, unitFor } = course
   const store = createLearnStore(localStorage, prefix)
   const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
@@ -86,7 +86,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const input = chosenInput(block)
     const result = experimentOutput.get(contentKey(block) + '/' + input.id)
     return `<details class="study-disclosure math-experiment" data-math-experiment${openExperiments.has(block.id) ? ' open' : ''}>
-      <summary>Try a different input</summary><p class="small muted">Break the hypothesis · try another case</p><p>${escape(prompt)}</p>
+      <summary>Try a different input</summary><p class="small muted">Break the hypothesis · try another case</p><p>${prose(prompt)}</p>
       <label class="field-label" for="math-input">Input to try</label>
       <select id="math-input"${job ? ' disabled' : ''}>${inputs.map(option =>
         `<option value="${escape(option.id)}"${option === input ? ' selected' : ''}>${escape(option.label)}</option>`).join('')}</select>
@@ -94,7 +94,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       <div class="actions">${button('math-experiment', 'Run this input', { disabled: Boolean(job) })}
         ${job?.action === 'math-experiment' ? stopButton() : ''}</div>
       ${result ? output(result.text, 'Experiment output', 'math-experiment') +
-        (result.ok ? `<p class="spaced">${escape(input.explanation)}</p>` : '') : ''}
+        (result.ok ? `<p class="spaced">${prose(input.explanation)}</p>` : '') : ''}
     </details>`
   }
 
@@ -110,7 +110,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
         const lines = Array.isArray(goal.lines) ? goal.lines : [goal.lines]
         const start = lines[0], end = lines[1] ?? start
         const range = start != null ? (start === end ? `Line ${start}` : `Lines ${start}–${end}`) : ''
-        return `<li><span class="subgoal-num">${index + 1}</span><div class="subgoal-copy">${range ? `<span class="subgoal-lines">${escape(range)}</span> ` : ''}<strong>${escape(goal.label)}</strong>${goal.note ? `<p class="small muted">${escape(goal.note)}</p>` : ''}</div></li>`
+        return `<li><span class="subgoal-num">${index + 1}</span><div class="subgoal-copy">${range ? `<span class="subgoal-lines">${escape(range)}</span> ` : ''}<strong>${escape(goal.label)}</strong>${goal.note ? `<p class="small muted">${prose(goal.note)}</p>` : ''}</div></li>`
       }).join('')}</ol>` : ''}
     </div>`
   }
@@ -333,7 +333,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     if (item.kind === 'choice') return `<fieldset class="learn-options" ${disabled ? 'disabled' : ''}>
       <legend class="visually-hidden">Choose one answer</legend>
       ${item.options.map((option, index) => `<label><input type="radio" name="learn-choice" data-learn-answer value="${index}"
-        ${String(index) === answer ? 'checked' : ''}> <span>${escape(option)}</span></label>`).join('')}</fieldset>`
+        ${String(index) === answer ? 'checked' : ''}> <span>${prose(option)}</span></label>`).join('')}</fieldset>`
     if (item.kind === 'code') return `<div class="editor"><label for="learn-answer">${language} editor</label>
       <textarea id="learn-answer" data-learn-answer spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"
         maxlength="16000" ${disabled ? 'disabled' : ''}>${escape(answer)}</textarea>
@@ -361,8 +361,8 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const renderedFeedback = feedback ? `<div class="feedback ${feedback.ok === false ? 'miss' : ''}" id="checkpoint-feedback" tabindex="-1">
       <strong>${feedback.selfReview ? 'Compare your reasoning' : feedback.ok ? 'Correct' : 'Try again'}</strong>
       ${feedback.selfReview ? '' : '<span class="tag">Verified</span>'}
-      ${feedback.detail ? `<p>${escape(feedback.detail)}</p>` : ''}
-      <p>${escape(item.explanation)}</p>
+      ${feedback.detail ? `<p>${item.kind === 'code' ? escape(feedback.detail) : prose(feedback.detail)}</p>` : ''}
+      <p>${prose(item.explanation)}</p>
       ${item.kind === 'code' && feedback.ok === false ? `<details><summary>Reference edit</summary>${code(item.solution)}</details>` : ''}</div>` : ''
     const nextChapter = chapters[chapters.indexOf(chapter) + 1]
     const practice = bank.find(task => task.id === chapter.practice)
@@ -395,12 +395,12 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const fieldOrigin = location.pathname + lessonLink(chapter,block) + (mathReturn ? '/' + mathReturn : '')
     const intro = ['expressions-values', 'cpp-values-input'].includes(block.id)
     const physicsStage = !extension && physicsUI?.stage ? physicsUI.stage(chapter, block) : ''
-    main.innerHTML = heading(chapter.title, mathematics ? unit.title : physicsUI ? '' : 'Chapter ' + (unit.members.indexOf(chapter.id) + 1) + ' of ' + unit.members.length,
+    main.innerHTML = heading(chapter.title, mathematics || physicsUI ? '' : 'Chapter ' + (unit.members.indexOf(chapter.id) + 1) + ' of ' + unit.members.length,
       studyPlace(trail([unitLink(unit), unit.title]), lessonPlace({ course, chapter, block, storage: localStorage }), escape)) + `
       ${!extension && physicsUI?.opener ? physicsUI.opener(chapter, block) : ''}
       <div class="lesson-layout${physicsStage ? ' physics-bench' : ''}"><details class="learn-blocks card" ${matchMedia('(min-width: 65rem)').matches ? 'open' : ''}>
       <summary>In this chapter</summary><nav aria-label="Lesson blocks"><ol>${chapter.blocks.map((entry, i) =>
-        `<li><a href="${lessonLink(chapter, entry)}"${!extension && i === position ? ' aria-current="step"' : ''}>${i + 1}. ${escape(entry.objective)}</a></li>`
+        `<li><a href="${lessonLink(chapter, entry)}"${!extension && i === position ? ' aria-current="step"' : ''}><span class="block-number">${i + 1}.</span> ${escape(entry.objective)}</a></li>`
       ).join('')}${optionalBlocks(chapter).map(entry =>
         `<li><a href="${lessonLink(chapter, entry)}"${extension === entry ? ' aria-current="step"' : ''}>${entry === chapter.study ? 'Debugging study' : 'Optional extension'}</a></li>`).join('')}</ol></nav>
       ${relatedReading.length ? `<nav class="book-outline" aria-label="Related textbook sections">
@@ -409,7 +409,10 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       </nav>` : ''}</details>
       ${physicsStage}
       <div class="lesson-content stack">
-        <article class="card lesson-sheet"><section aria-labelledby="lesson-block"><span class="kicker">${extension ? (extension === chapter.study ? 'Optional debugging study' : 'Optional extension') : `Block ${position + 1} of ${chapter.blocks.length}`}</span>
+        <article class="card lesson-sheet"><section aria-labelledby="lesson-block">
+          <div class="lesson-running-head"><span class="kicker">${extension ? (extension === chapter.study ? 'Optional debugging study' : 'Optional extension') : `Block ${position + 1} of ${chapter.blocks.length}`}</span>
+            <button type="button" data-jump-checkpoint>Checkpoint <span aria-hidden="true">↓</span></button>
+          </div>
           <h2 id="lesson-block" tabindex="-1">${escape(block.objective)}</h2>
           ${projectBack ? '<p class="return-link">' + anchor(projectBack, 'Back to your project draft') + '</p>' : ''}
           ${fieldBack ? '<p class="return-link">' + anchor(fieldBack, 'Back to the visual field study') + '</p>' : ''}
@@ -421,33 +424,33 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${physicsUI?.beforeLesson ? physicsUI.beforeLesson(chapter, block) : ''}
           ${diagnosisPanel(block.id)}
           ${mathematics ? mechanicsLinks(block.id) : ''}
-          ${lessonProse(block.prose, physicsUI?.illustration?.(block.id))}
+          ${lessonProse(block.prose, physicsUI?.illustration?.(block.id), prose)}
           ${noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
           ${teaching?.predict && block.example.code ? `<div class="predict-commit">
-            <p class="study-prediction">${escape(teaching.predict)}</p>
+            <p class="study-prediction">${prose(teaching.predict)}</p>
             <label class="field-label" for="predict-note-input">Your prediction (optional, unscored)</label>
             <input id="predict-note-input" type="text" class="predict-input" data-predict-note autocomplete="off" maxlength="240" value="${escape(predictionNote)}" placeholder="Jot your prediction before running (unscored)…">
-          </div>` : teaching?.predict ? `<p class="study-prediction">${escape(teaching.predict)}</p>` : ''}
+          </div>` : teaching?.predict ? `<p class="study-prediction">${prose(teaching.predict)}</p>` : ''}
           ${block.example.code ? `<figure class="worked-example"><figcaption>Worked example</figcaption>${mathematics ? mathUI.workedCode(block, block.example.code) : code(block.example.code)}</figure>${subgoalsMarkup(block, teaching)}${sample(block.example.execution)}
             ${mathematics ? mathUI.codeNote(block.id) : ''}
             <div class="actions spaced">${button('example', 'Run example', { primary: stage === 'example', disabled: Boolean(job) })}${job?.action === 'example' ? stopButton() : ''}</div>
             ${example ? output(example, 'Example output', 'example') : ''}
             ${teaching?.predict ? `<div id="learn-predict-compare">${predictCompareMarkup(predictionNote, example)}</div>` : ''}
-            ${exampleSandbox(block)}` : block.example.text ? `<p>${escape(block.example.text)}</p>` : ''}
+            ${exampleSandbox(block)}` : block.example.text ? `<p>${prose(block.example.text)}</p>` : ''}
           ${physicsStage && lessonFigures(block.id) ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + lessonFigures(block.id) + '</details>' : lessonFigures(block.id)}
           ${trace ? renderTrace(trace, block) : ''}
           ${teaching?.walkthrough ? renderTrace(teaching.walkthrough, block) : ''}
           ${language === 'Python' && block.id === searchInvestigation.lesson ? searchLab(block) : ''}
           ${teaching?.rows ? `<details class="study-disclosure"${mathematics ? ' data-math-table' : ''}${teaching.caption || openMathTables.has(block.id) ? ' open' : ''}><summary>${trace ? 'Read the full trace' : 'Trace what changes'}</summary><div class="table-scroll" role="region" aria-label="Example trace" tabindex="0"><table>
             ${teaching.caption ? `<caption>${escape(teaching.caption)}</caption>` : ''}
-            <thead><tr>${teaching.columns.map(label => `<th scope="col">${escape(label)}</th>`).join('')}</tr></thead>
+            <thead><tr>${teaching.columns.map(label => `<th scope="col">${prose(label)}</th>`).join('')}</tr></thead>
             <tbody>${teaching.rows.map(row => `<tr>${row.map((value, i) => i === 0 ?
               `<th scope="row">${escape(value)}</th>` : `<td>${escape(value)}</td>`).join('')}</tr>`).join('')}</tbody>
           </table></div></details>` : ''}
           ${teaching?.experiment ? inputExperiment(block) : ''}
-          ${teaching?.reflection ? `<details class="study-disclosure"><summary>${escape(teaching.reflection.question)}</summary>
-            <p>${escape(teaching.reflection.answer)}</p></details>` : ''}
+          ${teaching?.reflection ? `<details class="study-disclosure"><summary>${prose(teaching.reflection.question)}</summary>
+            <p>${prose(teaching.reflection.answer)}</p></details>` : ''}
           ${teaching?.history ? `<details id="lesson-history" class="study-disclosure history-note"${sessionStorage.getItem(historyKey(block)) ? ' open' : ''}><summary>Why Python works this way</summary>
             ${teaching.history.title ? `<p><strong>${escape(teaching.history.title)}</strong></p>` : ''}
             <p>${escape(teaching.history.text)}</p>
@@ -457,7 +460,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           </details>` : ''}
           ${compareCases(block, escape)}
           ${reading ? `<details class="study-disclosure inline-book"><summary>Read deeper · ${escape(deeper?.title ?? reading.title)}</summary>
-            <div>${(deeper?.paragraphs ?? reading.reading).map(text => '<p>' + escape(text) + '</p>').join('')}
+            <div>${(deeper?.paragraphs ?? reading.reading).map(text => '<p>' + prose(text) + '</p>').join('')}
             ${deeper?.trace ? `<div class="table-scroll" role="region" aria-label="${escape(deeper.trace.caption)}" tabindex="0">
               <table><caption>${escape(deeper.trace.caption)}</caption><thead><tr>${deeper.trace.columns.map(text => '<th scope="col">' + escape(text) + '</th>').join('')}</tr></thead>
               <tbody>${deeper.trace.rows.map(row => '<tr>' + row.map((cell, i) => i ? '<td>' + escape(cell) + '</td>' : '<th scope="row">' + escape(cell) + '</th>').join('') + '</tr>').join('')}</tbody></table></div>` : ''}
@@ -467,7 +470,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${!extension && position === chapter.blocks.length - 1 ? chapterSummary(chapter, entry => lessonLink(chapter, entry)) : ''}
         </section>
         <section class="lesson-checkpoint answer-sheet" aria-labelledby="checkpoint-title">
-          <h2 id="checkpoint-title" tabindex="-1">Checkpoint</h2><p class="task-copy">${escape(item.prompt)}</p>
+          <h2 id="checkpoint-title" tabindex="-1">Checkpoint</h2><p class="task-copy">${prose(item.prompt)}</p>
           ${item.snippet ? code(item.snippet) : ''}
           <div class="spaced">${editor(item, answer, Boolean(job))}</div>
           <div class="actions spaced">
@@ -522,6 +525,14 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             ${position === chapter.blocks.length - 1 && nextChapter ? anchor(lessonLink(nextChapter), 'Next chapter', 'button') : ''}
           </div></details>
       </div></div>`
+    // Keep the selected entry visible inside long outlines, without scrolling the lesson.
+    const outline = main.querySelector('.lesson-layout:not(.physics-bench) > .learn-blocks[open]')
+    if (outline && outline.scrollHeight > outline.clientHeight) {
+      const active = outline.querySelector('[aria-current]')
+      if (active && active.getBoundingClientRect().bottom > outline.getBoundingClientRect().bottom) {
+        outline.scrollTop = active.getBoundingClientRect().top - outline.getBoundingClientRect().top - outline.clientHeight / 3
+      }
+    }
   }
 
   function quizTrail(quiz) {
@@ -547,7 +558,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           <div class="quiz-position"><strong>Question ${position + 1} of ${quiz.items.length}</strong>
             <span class="quiz-answered"><span id="answered">${answered} of ${quiz.items.length} answered</span>
               <progress id="quiz-answered-meter" aria-label="Questions answered" max="${quiz.items.length}" value="${answered}"></progress></span></div>
-          <h2 id="quiz-question" tabindex="-1">${escape(item.prompt)}</h2>
+          <h2 id="quiz-question" tabindex="-1">${prose(item.prompt)}</h2>
           ${item.snippet ? `<div class="spaced">${code(item.snippet)}</div>` : ''}
           <div class="spaced">${editor(item, answer, Boolean(job))}</div>
           ${item.kind === 'code' ? `<div class="actions spaced">${button('quiz-run', 'Run sample', { disabled: Boolean(job) })}</div>
@@ -597,13 +608,13 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           if (!item) return `<li>${escape(itemResult.id)} · ${itemResult.ok ? 'Correct' : 'Missed'}</li>`
           const entry = objectiveFor(item.objective)
           const solution = item.kind === 'choice' ? item.options[item.correct] : item.solution
-          return `<li><h3>${itemResult.ok ? 'Correct' : 'Missed'} · ${escape(item.prompt)}</h3>
-            ${itemResult.detail ? `<p>${escape(itemResult.detail)}</p>` : ''}${!itemResult.ok ? `<p>${escape(item.explanation)}</p>
+          return `<li><h3>${itemResult.ok ? 'Correct' : 'Missed'} · ${prose(item.prompt)}</h3>
+            ${itemResult.detail ? `<p>${item.kind === 'code' ? escape(itemResult.detail) : prose(itemResult.detail)}</p>` : ''}${!itemResult.ok ? `<p>${prose(item.explanation)}</p>
               <p>${entry ? anchor(lessonLink(entry.chapter, entry.block), 'Review · ' + entry.block.objective) : ''}</p>` : ''}
             <details><summary>Answer and reasoning</summary>${item.snippet ? code(item.snippet) : ''}
-              <p>Your answer</p>${item.kind === 'code' ? code(result.answers[item.id]) : `<p>${escape(savedAnswer(item, result.answers[item.id]))}</p>`}
-              <p>Reference answer</p>${item.kind === 'code' ? code(solution) : `<p>${escape(solution)}</p>`}
-              ${itemResult.ok ? `<p>${escape(item.explanation)}</p>` : ''}</details></li>`
+              <p>Your answer</p>${item.kind === 'code' ? code(result.answers[item.id]) : `<p>${(item.kind === 'choice' ? prose : escape)(savedAnswer(item, result.answers[item.id]))}</p>`}
+              <p>Reference answer</p>${item.kind === 'code' ? code(solution) : `<p>${prose(solution)}</p>`}
+              ${itemResult.ok ? `<p>${prose(item.explanation)}</p>` : ''}</details></li>`
         }).join('')}</ol></section></div>`
   }
 
@@ -744,6 +755,12 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
   }, true)
 
   main.addEventListener('click', async event => {
+    if (event.target.closest('[data-jump-checkpoint]')) {
+      const title = main.querySelector('#checkpoint-title')
+      title.focus({ preventScroll: true })
+      title.closest('section').scrollIntoView({ block: 'start' })
+      return
+    }
     const traceButton = event.target.closest('[data-trace-action]')
     if (traceButton) {
       if (traceButton.getAttribute('aria-disabled') === 'true') return

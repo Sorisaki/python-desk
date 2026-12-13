@@ -1,3 +1,4 @@
+import { studyText } from './math-typeset.mjs'
 import { taskKey } from './bank.mjs'
 import { lessonLink, quizLink } from './course.mjs'
 import { isUnfinishedDraft, keyOfEvent } from './model.mjs'
@@ -188,14 +189,14 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
     main.innerHTML = heading(entry.heading, guide?.goal ?? '',
       path(strand, 'Learn', '/math#learn', python ? 'Python explainer' : 'Maths reading')) +
       '<article class="card lesson-sheet lesson-content"><p class="return-link">' + link(url, label) + '</p>' +
-      entry.prose.map(text => '<p>' + escape(text) + '</p>').join('') +
-      '<section class="lesson-checkpoint"><h2>' + (guide ? 'Predict before you run' : 'Try it on paper') + '</h2><p>' + escape(entry.prompt) + '</p>' +
-      (guide ? '' : '<details class="study-disclosure"><summary>Compare your explanation</summary><p>' + escape(entry.answer) + '</p></details>') +
+      entry.prose.map(text => '<p>' + studyText(text) + '</p>').join('') +
+      '<section class="lesson-checkpoint"><h2>' + (guide ? 'Predict before you run' : 'Try it on paper') + '</h2><p>' + studyText(entry.prompt) + '</p>' +
+      (guide ? '' : '<details class="study-disclosure"><summary>Compare your explanation</summary><p>' + studyText(entry.answer) + '</p></details>') +
       (guide ? '<pre class="code"><code>' : '<details class="study-disclosure"><summary>Inspect the worked Python example</summary><pre class="code"><code>') +
       escape(example.code) + '</code></pre><button class="' + (guide ? 'primary' : '') + '" type="button" data-math-run>Run worked example</button>' +
       '<pre class="output" data-math-output tabindex="-1" aria-label="Worked example output" hidden></pre>' +
       (guide ? '<details class="study-disclosure"><summary>See the trace and explanation</summary>' + guideTrace(guide.trace) +
-        '<p>' + escape(entry.answer) + '</p></details>' : '</details>') +
+        '<p>' + studyText(entry.answer) + '</p></details>' : '</details>') +
       '<div class="actions spaced" data-reading-next>' + (check || onward) + '</div></section>' +
       '<details class="study-disclosure"><summary>Related lessons and reading</summary><ul class="library">' +
       '<li>' + link(original, originalLabel) + '</li>' +
@@ -358,7 +359,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
     const strand = strands.find(strand => strand.skill === chapter.id)
     const [prerequisite, guide] = mathNavigation[strand.id].starts[chapter.blocks.indexOf(block)]
     return '<section class="study-start" aria-label="Before you start"><h3>Before you start</h3><p>' +
-      escape(prerequisite) + '</p><div class="actions spaced">' +
+      studyText(prerequisite) + '</p><div class="actions spaced">' +
       guideLink(strand, guide, block.id, stage === 'guide' ? 'button primary' : '') + '</div></section>'
   }
 

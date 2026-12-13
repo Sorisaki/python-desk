@@ -884,13 +884,12 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 
 /* Lesson sky ------------------------------------------------------------------------------------------
    Every page borrows the Knowledge constellation's night sky so a learner arriving from the map stays in the
-   same place. The page head becomes a band of sky carrying the study trail and location control; the chapter
-   list is drawn as a route of marks along an orbit; code sits on the same sky. Reading and answering surfaces
+   same place. The page head becomes a band of sky carrying the study trail and location control; code sits on the same sky. Reading and answering surfaces
    stay on paper. The sky tokens (--sky-*) live in the first :root block and are the same in both themes.
    To remove: delete this block and the Desk sky block after it. */
 
 /* Sky surfaces: anything drawn as sky reads the map's dark roles and its gold links. */
-.page-head:not(.atlas-heading), .lesson-layout > .learn-blocks, .today-side, .rail {
+.page-head:not(.atlas-heading), .today-side, .rail {
   color-scheme: dark;
   --ink: var(--sky-ink); --muted: var(--sky-muted); --line: var(--sky-line); --control: var(--sky-control);
   --surface: var(--sky-raise); --paper: var(--sky-hover); --surface-alt: var(--sky-panel);
@@ -898,8 +897,8 @@ dialog fieldset label { display: block; margin-top: .32rem; }
   --accent-soft: var(--sky-hover); --accent-line: var(--sky-gold); --focus: var(--sky-focus); --role-connector: var(--sky-connector);
   color: var(--sky-ink);
 }
-/* Sky panels: the chapter route and the Today side panel. */
-.lesson-layout > .learn-blocks, .today-side {
+/* Sky panels: the Today side panel. */
+.today-side {
   border-color: var(--sky-line); box-shadow: 0 10px 28px #17191b1c;
   background: radial-gradient(ellipse 120% 70% at 50% 0%, color-mix(in srgb, var(--sky-glow) 53%, transparent), transparent 70%), var(--sky-panel);
 }
@@ -967,43 +966,6 @@ main[data-view="practice"] .page-head:not(.atlas-heading) { margin-bottom: 1rem;
 dialog { border-top: .32rem solid var(--sky-base); box-shadow: 0 22px 60px #0d16204d; }
 dialog h2::before { content: "✦" / ""; margin-inline-end: .45em; color: var(--accent); font-size: .7em; vertical-align: .2em; }
 
-/* The chapter route: each block is a mark on one orbit; the current block is lit in its family colour. */
-.lesson-layout > .learn-blocks > summary { color: var(--sky-gold); font: 650 .74rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-.lesson-layout > .learn-blocks nav:not(.book-outline) ol { position: relative; gap: .1rem; border: 0; padding: 0; margin-top: .6rem; }
-.lesson-layout > .learn-blocks nav:not(.book-outline) ol::before {
-  content: ""; position: absolute; inset-block: .95rem .95rem; inset-inline-start: .86rem;
-  border-inline-start: 1px dashed color-mix(in srgb, var(--sky-orbit) 55%, transparent);
-}
-.lesson-layout > .learn-blocks nav li { position: relative; }
-.lesson-layout > .learn-blocks nav:not(.book-outline) a { position: relative; padding: .42rem .5rem .42rem 1.9rem; color: var(--sky-muted); }
-.lesson-layout > .learn-blocks nav:not(.book-outline) a::before {
-  content: ""; position: absolute; inset-inline-start: .52rem; top: .72rem; width: .72rem; height: .72rem; border-radius: 50%;
-  background: var(--sky-panel); border: 1.4px dotted #8ea4bb;
-}
-.lesson-layout > .learn-blocks nav a:hover { color: var(--sky-gold-hover); background: color-mix(in srgb, var(--sky-hover) 60%, transparent); }
-.lesson-layout > .learn-blocks nav a[aria-current] { color: var(--sky-ink); background: var(--sky-hover); }
-.lesson-layout > .learn-blocks nav:not(.book-outline) a[aria-current]::before {
-  background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--family, var(--sky-gold));
-  border: 0; box-shadow: 0 0 0 2px var(--sky-hover), 0 0 0 3.4px var(--sky-gold);
-}
-.lesson-layout > .learn-blocks .book-outline { border-top-color: var(--sky-line); }
-.lesson-layout > .learn-blocks .book-outline a { padding-inline: 0; }
-.lesson-layout > .learn-blocks .book-lesson-label { color: var(--sky-muted); font: 650 .72rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-
-/* The reading sheet stays on paper; a faint constellation in its family colour marks the corner. */
-.lesson-sheet { position: relative; isolation: isolate; }
-.lesson-sheet::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none; top: 0; right: 0; width: min(13rem, 40%); height: 6.5rem;
-  border-start-end-radius: var(--radius);
-  background:
-    radial-gradient(circle at 18% 62%, var(--family, var(--accent)) 1.4px, transparent 2px),
-    radial-gradient(circle at 44% 34%, var(--family, var(--accent)) 2.1px, transparent 2.8px),
-    radial-gradient(circle at 71% 52%, var(--family, var(--accent)) 1.2px, transparent 1.8px),
-    radial-gradient(circle at 88% 22%, var(--family, var(--accent)) 1.7px, transparent 2.4px),
-    radial-gradient(ellipse 100% 100% at 100% 0%, color-mix(in srgb, var(--family, var(--accent)) 9%, transparent), transparent 72%);
-  opacity: .55;
-}
-.lesson-sheet .kicker::before { content: "✦" / ""; margin-inline-end: .5em; }
 .study-prediction { border-radius: 0 .45rem .45rem 0; }
 .lesson-sheet .worked-example:has(> pre.code) { border: 1px solid var(--sky-line); }
 .worked-example:has(> pre.code) > figcaption { color: var(--sky-gold); letter-spacing: .04em; }
@@ -1017,27 +979,22 @@ dialog h2::before { content: "✦" / ""; margin-inline-end: .45em; color: var(--
   .page-head:not(.atlas-heading) { border-radius: .6rem; }
   .page-head:not(.atlas-heading)::after { right: -10rem; bottom: -6rem; width: 22rem; }
   .page-head:not(.atlas-heading)::before { opacity: .6; mask-image: radial-gradient(ellipse 90% 80% at 100% 0%, #000 10%, transparent 75%); }
-  .lesson-sheet::before { width: 7rem; height: 2.6rem; }
 }
 @media (forced-colors: active) {
-  .page-head:not(.atlas-heading), .lesson-layout > .learn-blocks { border-color: CanvasText; box-shadow: none; }
-  .page-head:not(.atlas-heading)::before, .page-head:not(.atlas-heading)::after, .rail::before,
-  .lesson-sheet::before, .lesson-layout > .learn-blocks nav:not(.book-outline) ol::before { display: none; }
-  .lesson-layout > .learn-blocks nav:not(.book-outline) a::before { border: 1px solid CanvasText; background: Canvas; }
-  .lesson-layout > .learn-blocks nav a[aria-current]::before { forced-color-adjust: none; background: Highlight; border: 1px solid CanvasText; box-shadow: none; }
+  .page-head:not(.atlas-heading) { border-color: CanvasText; box-shadow: none; }
+  .page-head:not(.atlas-heading)::before, .page-head:not(.atlas-heading)::after, .rail::before { display: none; }
   #checkpoint-title::before { border-color: CanvasText; }
 }
 @media print {
-  .page-head:not(.atlas-heading), .lesson-layout > .learn-blocks { color: #000; background: none; box-shadow: none; }
-  .page-head:not(.atlas-heading)::before, .page-head:not(.atlas-heading)::after, .lesson-sheet::before { display: none; }
+  .page-head:not(.atlas-heading) { color: #000; background: none; box-shadow: none; }
+  .page-head:not(.atlas-heading)::before, .page-head:not(.atlas-heading)::after { display: none; }
 }
 
 
 /* Desk sky ------------------------------------------------------------------------------------------------
    Today, Progress and the course home pick up the lesson sky so the whole desk reads as one place. Their page
    heads join the Lesson sky masthead above. Here: the Today side panel (saved work and reviews) is a piece of
-   sky like the lesson's chapter route; the next-activity and first-lesson features stay on paper with the
-   lesson sheet's corner constellation; units on the course map and skills on Progress are marks on an orbit.
+   sky; the next-activity and first-lesson features stay on paper with a corner constellation; units on the course map and skills on Progress are marks on an orbit.
    To remove: delete this block and the today/progress/learn entry in the Lesson sky masthead selector. */
 .today-side :is(.return-list h2, .upcoming-review h2) { color: var(--sky-gold); font: 650 .74rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .today-side .starting-check > summary { color: var(--sky-gold); }
@@ -1147,7 +1104,7 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
 .note-contrast-why { margin-top: .55rem; }
 .chapter-summary { --note-tone: var(--role-verified); border: 1px solid var(--line); border-inline-start: .3rem solid var(--role-verified); }
 .chapter-summary h3 { font-family: inherit; }
-.chapter-summary ol { margin: .4rem 0 0; padding-inline-start: 1.3rem; display: grid; gap: .55rem; }
+.chapter-summary ol { margin: .4rem 0 0; padding-inline-start: 1.3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
 .chapter-summary li p { margin: .15rem 0 0; }
 
 /* Interactive learning affordances: predict commitment, subgoal labels, live sandbox, synced walkthroughs, figure presets/choice predictions. */
@@ -1225,10 +1182,10 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
 /* Walnut desk ---------------------------------------------------------------------------------------------
    The sky sits in a dark walnut desk. Wood is used for two jobs only, so it always means something:
    - It frames every window onto the sky, on every page: the rail's edge, each page's masthead (which carries
-     the study trail and location control), the chapter route, the Today panel, the constellation map
+     the study trail and location control), the Today panel, the constellation map
      (roadmap.css) and every code editor you type in. Read-only code samples stay unframed sky, so a framed
      code box is always one you can edit. Dialogs open with a walnut band, like a drawer pulled from the desk.
-   - It backs where you are: the current page in the rail, the current block in the chapter route and the
+   - It backs where you are: the current page in the rail, the
      current course, view and lesson on the map share one walnut backing under the gold mark.
    Hover stays sky, so "here" and "pointing at" never look alike. Tokens (--walnut-*) live in the first :root
    block and are the same in both themes. To remove: delete this block and the Walnut desk block in roadmap.css. */
@@ -1259,15 +1216,14 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
 .page-head:not(.atlas-heading) {
   box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
 }
-.lesson-layout > .learn-blocks, .today-side {
+.today-side {
   box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .22rem var(--walnut-mid), 0 0 0 calc(.22rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 10px 28px #17191b24;
 }
 .rail .brand-mark { box-shadow: 0 0 0 2px var(--walnut-deep), 0 0 0 3.5px var(--walnut-light); }
 dialog { border-top: .32rem solid var(--walnut-mid); }
 
 /* Where you are: one walnut backing under the existing gold mark. */
-.main-nav a[aria-current],
-.lesson-layout > .learn-blocks nav a[aria-current] {
+.main-nav a[aria-current] {
   background: linear-gradient(180deg, #ffffff0a, transparent 60%), var(--walnut-here);
 }
 .main-nav a[aria-current]:hover { color: var(--sky-gold-hover); }
@@ -1287,7 +1243,7 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf-bright) 38%, transparent),
     0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
 }
-.lesson-layout > .learn-blocks, .today-side {
+.today-side {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf-bright) 32%, transparent),
     0 0 0 1px var(--walnut-light), 0 0 0 .22rem var(--walnut-mid), 0 0 0 calc(.22rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 10px 28px #17191b24;
 }
@@ -1296,8 +1252,8 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
 @media (forced-colors: active) {
   .rail { border-inline-end: 1px solid CanvasText; }
   .editor textarea:not([data-reason-field]) { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
-  :is(.main-nav, .lesson-layout > .learn-blocks nav) a[aria-current] { background: Canvas; }
-  .page-head:not(.atlas-heading), .lesson-layout > .learn-blocks, .today-side, .rail .brand-mark { box-shadow: none; }
+  .main-nav a[aria-current] { background: Canvas; }
+  .page-head:not(.atlas-heading), .today-side, .rail .brand-mark { box-shadow: none; }
 }
 @media print {
   .editor textarea:not([data-reason-field]) { border: 1px solid #000; background: none; box-shadow: none; }

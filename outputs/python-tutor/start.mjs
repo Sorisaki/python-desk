@@ -23,7 +23,7 @@ const type = {
 }
 const appFiles = new Map([
   ...['/', '/cpp', '/c', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
-  ...['course-sky.css', 'journey.css', 'physics-sim.css', 'physics-stage.css', 'roadmap.css', 'style.css', 'theme.js']
+  ...['course-sky.css', 'journey.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js']
     .map(name => ['/' + name, 'public/' + name]),
   ...[
     'app', 'bank', 'bridges', 'c-course', 'c-figures', 'capstone-circuit', 'capstone-crc', 'capstones',

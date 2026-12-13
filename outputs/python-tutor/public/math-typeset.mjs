@@ -6,7 +6,7 @@
 // det and friends are upright. Nothing is evaluated: the output only changes how the text is drawn.
 const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
-const FUNCS = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'det', 'Re', 'Im', 'diag', 'tridiag', 'exp', 'ln', 'log', 'max', 'min', 'sinh', 'cosh', 'tanh', 'arctan', 'lim'])
+const FUNCS = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'det', 'gcd', 'lcm', 'proj', 'Re', 'Im', 'diag', 'tridiag', 'exp', 'ln', 'log', 'max', 'min', 'sinh', 'cosh', 'tanh', 'arctan', 'lim'])
 const INDEX_PAIRS = new Set(['mn', 'nm', 'ij', 'ji', 'jk', 'kj', 'kl', 'ik', 'mk', 'nk'])
 const SHORT_WORDS = new Set(['to', 'of', 'in', 'at', 'on', 'if', 'by', 'is', 'an', 'or', 'as', 'so', 'be', 'no'])
 const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−', 'ⁿ': 'n', 'ⁱ': 'i', 'ᵏ': 'k', 'ᵗ': 't', 'ᴸ': 'L', 'ᵀ': 'T', 'ʳ': 'r', 'ˣ': 'x' }
@@ -51,7 +51,7 @@ function tokens(src, { inScript = false } = {}) {
       return render(inside, { inScript: true })
     }
     let j = i
-    while (j < chars.length && /[\p{L}\p{N},⊥′±∓]/u.test(chars[j]) && !(chars[j] in SUP) && !(chars[j] in SUB)) j++
+    while (j < chars.length && /[\p{L}\p{N}⊥′±∓]/u.test(chars[j]) && !(chars[j] in SUP) && !(chars[j] in SUB)) j++
     let run = chars.slice(i, j).join('')
     // "μ_sN" means μ_s times N: a lower-case subscript stops before a capital.
     if (/^[a-z][A-Z]/.test(run)) run = run[0]
@@ -84,6 +84,10 @@ function tokens(src, { inScript = false } = {}) {
       const rows = splitTop(body, ',').map(row => row.trim().replace(/^\[|\]$/g, '')).map(row => splitTop(row, ',').map(cell => render(cell.trim(), { inScript })))
       out.push({ k: 'atom', ml: `<mrow class="stage-mat"><mtable>${rows.map(row => '<mtr>' + row.map(cell => '<mtd>' + cell + '</mtd>').join('') + '</mtr>').join('')}</mtable></mrow>` })
       i = j + 1; continue
+    }
+    if (c === '|' && !chars.includes('|', i + 1)) {
+      // An augmented matrix has a single divider, not an absolute value.
+      out.push({ k: 'op', ml: mo(c) }); i++; continue
     }
     if ('([{⟨|'.includes(c)) {
       const close = { '(': ')', '[': ']', '{': '}', '⟨': '⟩', '|': '|' }[c]
@@ -133,9 +137,12 @@ function tokens(src, { inScript = false } = {}) {
       // Function names are upright, with a thin space before and after (none before a bracket).
       if (FUNCS.has(word) && !isAscii(chars[i + word.length] ?? ' ')) {
         const gap = '<mspace width="0.17em"/>', next = (chars.slice(i + word.length).join('').match(/^\s*(.)/) ?? [])[1]
-        out.push({ k: 'atom', func: true, ml: mrow([...(out.length && out.at(-1).k === 'atom' ? [gap] : []), mi(word, true), ...(next === '(' || next === undefined ? [] : [gap])]) }); i += word.length; continue
+        const before = out.findLast(t => t.k !== 'space')?.k === 'atom'
+        const after = next && !'(^_'.includes(next) && !(next in SUP) && !(next in SUB)
+        out.push({ k: 'atom', func: true, ml: mrow([...(before ? [gap] : []), mi(word, true), ...(after ? [gap] : [])]) })
+        i += word.length; continue
       }
-      if (spaced && ((word.length >= 3 && /[aeiouy]/i.test(word)) || SHORT_WORDS.has(word))) {
+      if (spaced && (word !== 'at' || out.findLast(t => t.k !== 'space')?.k !== 'op') && ((word.length >= 3 && /[aeiouy]/i.test(word)) || SHORT_WORDS.has(word))) {
         out.push({ k: 'word', ml: `<mtext> ${esc(word)} </mtext>` }); i += word.length; continue
       }
     }
@@ -153,8 +160,8 @@ function tokens(src, { inScript = false } = {}) {
     // Punctuation hugs what comes before it.
     if (',;:'.includes(c)) { out.push({ k: 'op', ml: mo(c, ' lspace="0"') }); i++; continue }
     // A minus with nothing before it, or straight after another sign, is a sign, not a subtraction: F = −kx.
-    const prev = out.filter(t => t.k !== 'space').at(-1)
-    if ('−-±∓'.includes(c) && (!prev || prev.k === 'op')) { out.push({ k: 'op', ml: mo(c === '-' ? '−' : c, ' form="prefix" lspace="0" rspace="0.05em"') }); i++; continue }
+    const prev = out.findLast(t => t.k !== 'space')
+    if ('+−-±∓'.includes(c) && (!prev || prev.k === 'op')) { out.push({ k: 'op', ml: mo(c === '-' ? '−' : c, ' form="prefix" lspace="0" rspace="0.05em"') }); i++; continue }
     out.push({ k: 'op', ml: OPS.includes(c) || /\p{S}|\p{P}/u.test(c) ? mo(c) : `<mtext>${esc(c)}</mtext>` }); i++
   }
   // A lone "a" between two words is the article, not a variable ("for a constant force").
@@ -182,12 +189,16 @@ function render(src, { inScript = false, bare = false, inline = false } = {}) {
   return bare ? mrow(parts.length ? parts : ['<mrow/>']) : mrow(parts.length ? parts : ['<mrow/>'])
 }
 
-// Inline maths inside a sentence.
-export const inlineMath = src => `<math class="prose-math">${render(src.trim())}</math>`
+// Chromium omits unlabelled MathML from the accessible names of headings
+// and radio buttons. Keep the expression in the name alongside its MathML.
+export function inlineMath(src) {
+  const text = src.trim()
+  return `<math class="prose-math" aria-label="${esc(text)}">${render(text)}</math>`
+}
 // A displayed equation line. A line with no mathematical sign at all stays a plain sentence.
 // A prose label in front ("Series:") and a prose tail ("for a constant force") are set as text beside the maths,
 // so a long line wraps between words instead of running out of its box.
-const MATH_SIGN = /[=<>≤≥≈∝/^²³₀-₉√∫Σ∂·×−+]/
+const MATH_SIGN = /[=<>≤≥≈≠∝/^²³ⁿ₀-₉√∫Σ∂·×−+→⇔≡]/
 const proseWord = w => /^[A-Za-z][a-z]*(-[a-z]+)*[,.;]?$/.test(w) && !/^[A-Z][,.;]?$/.test(w) && (w.replace(/[,.;]$/, '').length >= 3 || SHORT_WORDS.has(w.replace(/[,.;]$/, '')) || w === 'a')
 export function splitEquation(src) {
   let text = String(src).trim(), head = '', tail = ''
@@ -203,10 +214,136 @@ export function splitEquation(src) {
   }
   return { head, math: text, tail }
 }
+// In a narrow column, allow displayed derivations to wrap at relations.
+// Keep both sides of a fraction, nested expressions and matrix rows intact.
+function equationParts(src) {
+  if (src.length < 24) return [src]
+  const parts = []
+  let depth = 0, start = 0
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i]
+    if ('([{⟨'.includes(c)) depth++
+    else if (')]}⟩'.includes(c)) depth--
+    else if (!depth && '=→⇔⇒≈,'.includes(c)) {
+      const cut = c === ',' ? i + 1 : i
+      if (cut > start) parts.push(src.slice(start, cut).trim())
+      start = cut
+    }
+  }
+  parts.push(src.slice(start).trim())
+  return parts
+}
+
 export function equationLine(src) {
   if (!MATH_SIGN.test(src)) return `<p>${esc(src)}</p>`
   const { head, math, tail } = splitEquation(src)
-  return `<p class="prose-equation">${head ? `<span class="prose-equation-label">${esc(head)}</span> ` : ''}<math class="prose-math prose-math-display">${render(math)}</math>${tail ? `<span class="prose-equation-note">${esc(tail)}</span>` : ''}</p>`
+  const display = equationParts(math).map(part =>
+    '<math class="prose-math prose-math-display">' + render(part) + '</math>').join(' ')
+  return `<p class="prose-equation">${head ? `<span class="prose-equation-label">${esc(head)}</span> ` : ''}${display}${tail ? `<span class="prose-equation-note">${esc(tail)}</span>` : ''}</p>`
 }
 // Prose with $…$ spans typeset as maths; everything else is escaped text.
 export const proseWithMath = (text, escapeText = esc) => String(text).split(/\$([^$]+)\$/).map((part, i) => i % 2 ? inlineMath(part) : escapeText(part)).join('')
+
+// Older lesson paragraphs mix ordinary text and Unicode notation without delimiters.
+// Only join complete operands across operators. Leave ambiguous words, units and
+// code alone. Authors can use $…$ for notation outside this small grammar.
+const mathToken = /(?:[a-zA-Z]+|[\p{Script=Greek}])(?:_[a-zA-Z0-9]+)?|\d+(?:\.\d+)?|[^\s]/gu
+const sign = /^[=+−×÷·±∓<>≤≥≈≠∝→⇒⇔↦∈∣∤≡⊥∥/^]$/
+// Include dotted and hatted Latin letters used for rates and unit vectors.
+const symbol = /^(?:[\d½¼¾⅓√∂∇∫∮∑∏∞…\p{Script=Greek}]|(?![A-Za-z])\p{Script=Latin})/u
+const script = t => /^[′″!°\p{M}]$/u.test(t) || Object.hasOwn(SUP, t) || Object.hasOwn(SUB, t)
+const pairs = { '(': ')', '[': ']', '{': '}', '|': '|' }
+const commonWords = new Set([...SHORT_WORDS, 'it', 'do', 'we', 'up', 'he', 'us', 'my', 'me', 'go', 'am', 'vs'])
+function variable(word) {
+  return /^(?:[A-Za-z]|d[A-Za-z])_[A-Za-z0-9]+$/.test(word) ||
+    /^(?:mgy|IQR|[A-Za-z]{1,2})$/.test(word) && !commonWords.has(word.toLowerCase())
+}
+
+function unmarkedMath(text) {
+  const tokens = [...text.matchAll(mathToken)]
+  const at = i => tokens[i]?.[0] ?? ''
+  const end = i => tokens[i].index + at(i).length
+  // Balanced groups can include tuples, matrices, function calls and nested expressions.
+  function group(i, depth = 0) {
+    const close = pairs[at(i)]
+    if (!Object.hasOwn(pairs, at(i)) || depth > 5) return i
+    let j = i + 1
+    while (j < tokens.length && at(j) !== close) {
+      const t = at(j)
+      if (Object.hasOwn(pairs, t)) {
+        const next = group(j, depth + 1)
+        if (next === j) return i
+        j = next
+      } else if (variable(t) || FUNCS.has(t) || symbol.test(t) || sign.test(t) ||
+        script(t) || t === ',' || t === '-') j++
+      else return i
+    }
+    return j < tokens.length && j > i + 1 ? j + 1 : i
+  }
+
+  function operand(start) {
+    let i = start
+    if (/^[+−±∓]$/.test(at(i))) i++
+    const first = i
+    while (i < tokens.length) {
+      const t = at(i)
+      if (i > first && end(i - 1) !== tokens[i].index) {
+        if (t === 'min' && /^\d/.test(at(i - 1))) break
+        if (!FUNCS.has(t) && !FUNCS.has(at(i - 1))) break
+      }
+      if (script(t)) {
+        if (i === first) break
+        i++
+      } else if (variable(t) || symbol.test(t) || FUNCS.has(t) ||
+        (t === 'at' && ['+', '−', '='].includes(at(i - 1)))) i++
+      else {
+        const next = group(i)
+        if (next === i) break
+        i = next
+      }
+    }
+    return i === first ? start : i
+  }
+
+  let result = '', cursor = 0
+  for (let i = 0; i < tokens.length;) {
+    let j = operand(i)
+    if (j === i) { i++; continue }
+    while (sign.test(at(j)) || (at(j) === '-' && tokens[j].index > end(j - 1))) {
+      const next = operand(j + 1)
+      if (next === j + 1) break
+      j = next
+    }
+    const start = tokens[i].index, stop = end(j - 1)
+    const src = text.slice(start, stop)
+    const expression = j > i + 1 || src.includes('_') || /[\p{Script=Greek}]/u.test(src)
+    const literal = /^(?:[aA] log|[01]s|[23]D|0[xbo]\w+|[a-zA-Z]+\[.*\]|\[[a-zA-Z0-9]+\])$/.test(src)
+    if (expression && !literal && !/^(?:m\/s²?|km\/h|kg·m\/s²?|N\/m|rad\/s²?|s\/m)$/.test(src)) {
+      result += esc(text.slice(cursor, start))
+      // A complete derivation after a colon or at the start of a sentence
+      // gets its own line. Keep the full stop with the last term.
+      const standalone = src.length >= 24 && /[=≈]/.test(src) &&
+        /(?:^|[.:] )$/.test(text.slice(0, start)) && /^\.(?: |$)/.test(text.slice(stop))
+      result += standalone ? '<span class="derivation">' + formula(src) + '.</span>' : formula(src)
+      cursor = standalone ? stop + 1 : stop
+    }
+    i = j
+  }
+  return result + esc(text.slice(cursor))
+}
+
+function formula(src) {
+  // A spaced slash between complete operands is a quotient too. Retain a
+  // slash in a function argument and never collapse a Python // operator.
+  return equationParts(src).map(part =>
+    '<span class="inline-formula">' + inlineMath(part.replace(/ +\/ +/g, '/')) + '</span>'
+  ).join(' ')
+}
+
+export function studyText(value) {
+  // Protect code embedded in maths lessons, including Python's spaced XOR.
+  const code = /(\b\w+ (?:\^|==|!=|\/\/|\*\*) \w+\b|\b\w{2,}_\w+\b|\b\w+\[[\w +\-*/]+\](?:\[[\w +\-*/]+\])*)/g
+  return String(value ?? '').split(/\$([^$]+)\$/).map((s, i) => i % 2 ? formula(s) :
+    s.split(code).map((part, j) => j % 2 ? '<code>' + esc(part) + '</code>' : unmarkedMath(part)).join('')
+  ).join('')
+}

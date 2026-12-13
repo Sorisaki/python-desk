@@ -38,7 +38,10 @@ for (const chapter of chapters) {
             await expect(example.locator('.guide-result')).toBeVisible()
             await expect(steps).toBeVisible()
             await expect(steps.locator('li')).toHaveCount(3)
-            await expect(example.locator('math')).toBeVisible()
+            // Inline maths in the reasoning is separate from the final displayed equation.
+            await expect(example.locator('.prose-equation')).toBeVisible()
+            await expect(example.locator('.prose-equation math').first()).toBeVisible()
+            for (const formula of await example.locator('math').all()) await expect(formula).toBeVisible()
           }
         }
         await expect(example.locator('.guide-setup')).toBeVisible()

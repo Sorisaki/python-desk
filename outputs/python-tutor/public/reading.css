@@ -1,0 +1,302 @@
+/* Lessons and exercises share a type scale and a paper surface. Keep the desk's
+   navigation, interactive figures, code and form controls in their own fonts. */
+main:has(.lesson-sheet, .quiz-sheet, .book-section, .task-copy, .quiz-review, .review-sheet) {
+  --surface: light-dark(#fffcf5, #1c252f);
+  --ink: light-dark(#282827, #f4eee1);
+  --line: light-dark(#d9d1c1, #46535e);
+  --text-font: Georgia, "Sitka Text", "Noto Serif", serif;
+  --body-size: clamp(1.1rem, 1rem + .23vw, 1.2rem);
+  --reading-width: 42rem;
+  --formula: light-dark(#155e64, #93ded9);
+  --study-blue: light-dark(#245782, #a6d6ff);
+  --gutter: clamp(1.15rem, 3.1vw, 3rem);
+  padding-top: clamp(1rem, 2.1vw, 2rem);
+}
+main:has(.lesson-sheet, .quiz-sheet, .book-section, .task-copy, .quiz-review, .review-sheet) .page-head {
+  padding: .85rem var(--gutter) 1.25rem;
+  border-radius: .55rem;
+  box-shadow: 0 2px 5px #1215191a;
+}
+main:has(.lesson-sheet, .quiz-sheet, .book-section, .task-copy, .quiz-review, .review-sheet) .page-head h1 {
+  font: 500 clamp(1.65rem, 3vw, 2.65rem)/1.15 var(--heading);
+  letter-spacing: -.025em;
+  max-width: none;
+}
+main:has(.lesson-layout) .page-head > p {
+  display: inline-block;
+  font-size: .88rem;
+}
+.lesson-layout:not(.physics-bench) { gap: clamp(1rem, 2vw, 2rem); }
+:is(.lesson-sheet, .book-section, .quiz-sheet) {
+  padding: var(--gutter);
+  border-radius: .45rem;
+  box-shadow: 0 2px 5px #12151908;
+}
+.lesson-sheet { padding-top: calc(.6 * var(--gutter)); }
+.lesson-running-head {
+  scroll-margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-bottom: .85rem;
+  border-bottom: 1px solid var(--line);
+}
+.lesson-running-head .kicker { letter-spacing: .12em; font: 750 .78rem/1.4 system-ui, sans-serif; }
+.lesson-running-head button {
+  padding: .4rem 0;
+  min-height: 2.5rem;
+  color: var(--accent);
+  background: none;
+  border: none;
+  font-size: .88rem;
+}
+.lesson-running-head button:hover { text-decoration: underline; }
+#lesson-block {
+  font: 650 clamp(1.65rem, 2.55vw, 2.25rem)/1.17 var(--heading);
+  letter-spacing: -.025em;
+  margin: .55rem 0 1.1rem;
+  text-wrap: balance;
+}
+.physics-bench .lesson-sheet { padding: 1.15rem clamp(1rem, 1.7vw, 1.65rem); }
+.physics-bench #lesson-block { font-size: 1.8rem; }
+
+/* A chapter outline in the margin, with its own scrolling for long strands. */
+.lesson-layout > .learn-blocks {
+  background: none;
+  border: none;
+  border-radius: 0;
+  border-top: 2px solid var(--accent-line);
+  padding: 0;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+.learn-blocks > summary, .learn-blocks .book-lesson-label {
+  font: 750 .76rem/1.4 system-ui, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding-block: .85rem .5rem;
+}
+.learn-blocks nav ol { border: 0; padding: 0; }
+.learn-blocks ol a {
+  display: flex;
+  align-items: baseline;
+  color: var(--muted);
+  padding: .65rem .6rem;
+  line-height: 1.45;
+  gap: .6rem;
+  border-inline-start: 3px solid transparent;
+  border-radius: 0 .3rem .3rem 0;
+}
+.learn-blocks .block-number { flex: none; font: 600 .8rem var(--mono); }
+.learn-blocks ol a:hover { color: var(--accent); text-decoration: underline; }
+.learn-blocks ol a[aria-current] {
+  color: var(--accent-hover);
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.learn-blocks .book-outline { margin-top: 1.1rem; padding-top: 0; }
+.learn-blocks .book-outline a { padding-inline: 0; }
+@media (width > 65rem) {
+  .lesson-layout:not(.physics-bench) > .learn-blocks {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: 0 .3rem .4rem;
+  }
+  .learn-blocks > summary { position: sticky; top: 0; background: var(--paper); z-index: 1; }
+}
+@media (width <= 65rem) {
+  .lesson-layout:not(.physics-bench) { max-width: 53rem; margin-inline: auto; }
+  .lesson-layout > .learn-blocks { border: 0; }
+  .learn-blocks > summary { padding: .5rem; }
+}
+
+/* Paragraphs and worked reasoning. Wide figures can still use the full sheet. */
+.lesson-sheet > section[aria-labelledby="lesson-block"] > p:not([class]),
+.lesson-sheet.lesson-content > p:not([class]),
+:is(.math-book-copy, .book-section, .physics-story) > p:not([class]),
+:is(.lesson-sheet, .book-section) .study-disclosure p:not([class]),
+.lesson-sheet .guide-steps p, .inline-book > div > p,
+.task-copy, .quiz-review p, .physics-story .story-puzzle {
+  font: 400 var(--body-size)/1.72 var(--text-font);
+  max-width: var(--reading-width);
+  margin-block: .93em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.lesson-sheet > section > p code, .lesson-sheet p code, .book-section p code, .task-copy code, #quiz-question code, .learn-options code {
+  background: color-mix(in srgb, var(--role-family-theory) 7%, var(--surface));
+  border-radius: .2em;
+  padding: .05em .22em;
+  font-size: .88em;
+  color: var(--role-family-theory);
+  overflow-wrap: anywhere;
+}
+.lesson-sheet .study-start {
+  background: none;
+  padding: 0 0 0 1rem;
+  margin: 1.3rem 0;
+  color: var(--muted);
+  max-width: var(--reading-width);
+  font-size: .97rem;
+}
+.study-start h3 { color: var(--accent); }
+.study-start .actions a { font-size: .92rem; }
+.lesson-note, .study-prediction { max-width: var(--reading-width); }
+.lesson-note { padding: 1.1rem 1.25rem; margin-block: 1.55rem; }
+.lesson-sheet .key-idea {
+  --note-tone: var(--formula);
+  border: 0;
+  border-inline-start: .23rem solid var(--note-tone);
+  background: color-mix(in srgb, var(--note-tone) 7%, var(--surface));
+  border-radius: 0 .35rem .35rem 0;
+}
+.key-idea > p:not(.note-label, .lesson-sources) { font: 400 var(--body-size)/1.6 var(--text-font); }
+.lesson-note .lesson-sources { font: 400 .82rem/1.6 system-ui, sans-serif; }
+.note-terms { border-top-color: var(--line); gap: .6rem; padding-top: .85rem; }
+.note-terms dt { color: var(--formula); }
+.lesson-sheet .study-prediction {
+  margin-top: 1.35rem;
+  font-weight: 400;
+  line-height: 1.65;
+  border-color: var(--study-blue);
+  background: color-mix(in srgb, var(--study-blue) 7%, var(--surface));
+}
+.study-prediction strong { color: var(--study-blue); }
+.predict-prompt > strong { display: block; margin-bottom: .23rem; }
+.lesson-sheet .study-disclosure { margin-block: .9rem; }
+.lesson-sheet .study-disclosure > summary { padding-block: .3rem; }
+.math-book-section .math-book-copy {
+  max-width: var(--reading-width);
+  width: 100%;
+  margin-inline: auto;
+}
+.math-book-section .math-book-part:not(:first-child) .math-book-copy > h2, .book-section > h2[id] {
+  border: 0;
+  padding-top: .5rem;
+  font: 650 clamp(1.45rem, 2.2vw, 1.9rem)/1.23 var(--heading);
+}
+.math-book-part { margin-top: 2rem; }
+
+/* Keep long, indivisible expressions scrollable within the text column. */
+.inline-formula {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  color: var(--formula);
+  line-height: 1.35;
+  padding-block: .1em;
+}
+.inline-formula .prose-math { font-size: 1.1em; math-style: compact; }
+.lesson-sheet p > .derivation {
+  display: block;
+  margin-block: .65em;
+  text-align: center;
+  color: var(--formula);
+}
+.derivation .prose-math { math-style: normal; }
+.math-book-equations {
+  font-family: var(--text-font);
+  text-align: center;
+  padding: .9rem;
+  color: var(--formula);
+  background: color-mix(in srgb, var(--formula) 5%, var(--surface));
+  border-block: 1px solid color-mix(in srgb, var(--formula) 25%, var(--surface));
+}
+.math-book-equations .prose-equation { margin: .6rem 0; }
+.math-book-equations .prose-math { font-size: 1.35rem; padding-block: .15em; }
+
+/* Exercise prompts, inputs and feedback. */
+.answer-sheet, .math-book-check, .task-brief, .quiz-sheet {
+  border: 1px solid var(--line);
+  border-top: .22rem solid var(--formula);
+  background: var(--surface);
+  border-radius: .35rem;
+  scroll-margin-top: 1rem;
+}
+.answer-sheet, .math-book-check {
+  background: color-mix(in srgb, var(--formula) 4%, var(--surface));
+  margin-top: 2rem;
+}
+.task-brief { padding: 1.45rem var(--gutter); }
+.task-brief .task-copy:last-child { margin-bottom: 0; }
+.task-brief .task-copy { max-width: 44rem; font-size: calc(var(--body-size) + .08rem); }
+.task-meta { gap: .25rem 1rem; }
+.task-instruction {
+  display: block;
+  margin-top: .75rem;
+  padding-inline-start: .95rem;
+  border-inline-start: 3px solid var(--formula);
+}
+.practice-grid .workbench {
+  --pad: var(--gutter);
+  border-radius: .45rem;
+}
+.practice-grid .workspace-editor { padding-top: 1.35rem; }
+.practice-grid .workspace-result { padding-bottom: 1.35rem; }
+.learn-options label .inline-formula { font-size: 1.1rem; }
+.task-meta .tag.check, .quiz-position { background: none; color: var(--formula); padding: 0; }
+.task-meta .tag.check, .quiz-position strong {
+  font: 750 .8rem/1.5 system-ui, sans-serif;
+  color: var(--formula);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.quiz-position { padding-bottom: .85rem; border-bottom: 1px solid var(--line); border-radius: 0; }
+#checkpoint-title { color: var(--formula); font: 650 1.7rem/1.25 var(--heading); }
+#checkpoint-title::before { display: none; }
+#quiz-question, #review-question, .math-book-check legend, .physics-diagnostic .diagnostic-item legend {
+  max-width: 100%;
+  font: 500 1.25rem/1.55 var(--text-font);
+  margin-bottom: .85rem;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.answer-sheet [data-learn-action="skip"] {
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.answer-sheet [data-learn-action="skip"]:hover { color: var(--accent); }
+.answer-sheet [data-learn-action="check"]:not(.primary) { border-color: var(--formula); color: var(--formula); }
+.learn-options { min-width: 0; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+.learn-options label, .physics-diagnostic .diagnostic-item > label:has(input[type="radio"]) {
+  display: flex;
+  gap: .85rem;
+  padding: .75rem .95rem;
+  align-items: baseline;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--surface);
+  cursor: pointer;
+}
+.learn-options label > span, .diagnostic-item label > span { min-width: 0; overflow-wrap: anywhere; }
+.learn-options label input, .diagnostic-item label input { flex: none; accent-color: var(--formula); margin: 0; }
+:is(.learn-options, .physics-diagnostic .diagnostic-item) label:has(input[type="radio"]):hover { border-color: var(--formula); }
+:is(.learn-options, .physics-diagnostic .diagnostic-item) label:has(:checked) {
+  border-color: var(--formula);
+  background: color-mix(in srgb, var(--formula) 9%, var(--surface));
+  box-shadow: inset 3px 0 var(--formula);
+}
+@media (max-width: 40rem) {
+  main:has(.lesson-sheet, .quiz-sheet, .book-section, .task-copy, .quiz-review, .review-sheet) { padding-inline: .7rem; }
+  .lesson-layout:not(.physics-bench) { gap: .5rem; }
+  main:has(.lesson-layout) .page-head .study-place { gap: .25rem; }
+  main:has(.lesson-layout) .page-head .study-place-line { display: none; }
+  main:has(.lesson-layout) .page-head .study-locator { margin-left: auto; padding: 0; border: 0; }
+  main:has(.lesson-layout) .page-head .study-locator-text { position: absolute; clip-path: inset(50%); }
+  .lesson-note, .answer-sheet, .math-book-check { padding: .9rem; }
+  .note-terms > div { grid-template-columns: 1fr; }
+  .task-brief { padding-block: 1rem; }
+  .answer-sheet > .actions > button { flex: 1 1 10rem; }
+  .math-book-equations { padding-inline: .35rem; }
+  .math-book-equations .prose-math { font-size: 1.12rem; }
+}

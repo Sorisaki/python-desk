@@ -1,3 +1,4 @@
+import { studyText } from './math-typeset.mjs'
 // Interactive study figures. Each figure's model is a pure exported function, so tests can check the
 // geometry and the text equivalent against independent calculations. Placement lives in `places`;
 // lesson and textbook renderers ask for the figures of a block or part instead of naming them.
@@ -124,7 +125,9 @@ const figures = {
 export const figureCatalog = figures
 
 export function studyFigure(id) {
-  return figureMarkup(id, figures[id])
+  const scientific = Object.hasOwn(mathFigures, id) || Object.hasOwn(physicsFigures, id) ||
+    figures[id].places?.lesson?.some(block => block.startsWith('math-'))
+  return figureMarkup(id, figures[id], scientific ? studyText : undefined)
 }
 
 // Index placements once. Render fresh controls in catalogue order on each visit.

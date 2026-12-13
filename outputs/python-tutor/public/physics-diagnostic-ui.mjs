@@ -1,3 +1,4 @@
+import { studyText } from './math-typeset.mjs'
 import { physicsDiagnostics, physicsMisconceptions } from './misconceptions-physics.mjs'
 import { physicsBook } from './physics-course.mjs'
 
@@ -49,10 +50,10 @@ export function misconceptionCard(id, escape, lessonURL) {
   if (!m) return ''
   const [chapterId, title] = partIndex[m.confront] ?? []
   return '<div class="misconception-card"><p class="small muted">Your answer matches a common idea, and here is why it fails</p>' +
-    '<p><strong>' + escape(m.belief) + '</strong></p>' +
-    '<p><em>Why it is reasonable:</em> ' + escape(m.appeal) + '</p>' +
-    '<p><em>What breaks it:</em> ' + escape(m.breaker) + '</p>' +
-    '<p><em>The expert idea:</em> ' + escape(m.model) + '</p>' +
+    '<p><strong>' + studyText(m.belief) + '</strong></p>' +
+    '<p><em>Why it is reasonable:</em> ' + studyText(m.appeal) + '</p>' +
+    '<p><em>What breaks it:</em> ' + studyText(m.breaker) + '</p>' +
+    '<p><em>The expert idea:</em> ' + studyText(m.model) + '</p>' +
     (chapterId ? '<p class="small">Repaired in <a href="' + escape(lessonURL(chapterId, m.confront)) + '">' + escape(title) + '</a></p>' : '') + '</div>'
 }
 
@@ -74,12 +75,12 @@ export function createPhysicsDiagnostics({ escape, storage, lessonURL }) {
       '<p><strong>' + escape(result.verdict) + '</strong></p>' +
       (result.change ? '<p>' + escape(result.change) + '</p>' : '') +
       (m ? '<div class="misconception-card"><p class="small muted">A common idea, and why it fails</p>' +
-        '<p><strong>' + escape(m.belief) + '</strong></p>' +
-        '<p><em>Why it is reasonable:</em> ' + escape(m.appeal) + '</p>' +
-        '<p><em>What breaks it:</em> ' + escape(m.breaker) + '</p>' +
-        '<p><em>The expert idea:</em> ' + escape(m.model) + '</p>' +
+        '<p><strong>' + studyText(m.belief) + '</strong></p>' +
+        '<p><em>Why it is reasonable:</em> ' + studyText(m.appeal) + '</p>' +
+        '<p><em>What breaks it:</em> ' + studyText(m.breaker) + '</p>' +
+        '<p><em>The expert idea:</em> ' + studyText(m.model) + '</p>' +
         (repairLink(m.confront) ? '<p class="small">Repaired in ' + repairLink(m.confront) + '</p>' : '') + '</div>' : '') +
-      '<p>' + escape(result.why) + '</p></div>'
+      '<p>' + studyText(result.why) + '</p></div>'
   }
 
   function markup(chapter, stage) {
@@ -100,9 +101,9 @@ export function createPhysicsDiagnostics({ escape, storage, lessonURL }) {
         const answer = saved[item.id]?.[stage]
         const before = stage === 'post' && firstPre(saved[item.id])
         const name = 'diag-' + item.id
-        return '<fieldset class="diagnostic-item"' + (answer ? ' disabled' : '') + '><legend>' + (n + 1) + '. ' + escape(question.prompt) + '</legend>' +
+        return '<fieldset class="diagnostic-item"' + (answer ? ' disabled' : '') + '><legend>' + (n + 1) + '. ' + studyText(question.prompt) + '</legend>' +
           question.choices.map((text, i) => '<label><input type="radio" name="' + escape(name) + '" value="' + i + '"' +
-            (answer?.choice === i ? ' checked' : '') + (answer ? '' : ' required') + '> ' + escape(text) + '</label>').join('') +
+            (answer?.choice === i ? ' checked' : '') + (answer ? '' : ' required') + '> <span>' + studyText(text) + '</span></label>').join('') +
           '<label class="field-label">How sure are you? <select name="' + escape(name) + '-sure"' + (answer ? '' : ' required') + '><option value="">Choose one</option>' + confidenceLevels.map(([value, label]) =>
             '<option value="' + value + '"' + (answer?.sure === value ? ' selected' : '') + '>' + label + '</option>').join('') + '</select></label>' +
           (answer ? feedbackMarkup(item, stage, answer, before && { right: before.choice === item.pre.correct }) : '') + '</fieldset>'

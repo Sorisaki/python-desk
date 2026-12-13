@@ -64,12 +64,12 @@ export const bridges = {
 export function mechanicsGuide(id) {
   if (!Object.hasOwn(bridges, id)) return
   const { maths, topic, formula, meaning, steps } = bridges[id]
-  return ([answer, ...more]) => `<details class="study-disclosure predict-answer"><summary>Check your prediction</summary><p>${esc(answer)}</p></details>
+  return ([answer, ...more], format = esc) => `<details class="study-disclosure predict-answer"><summary>Check your prediction</summary><p>${format(answer)}</p></details>
     <section class="mechanics-link" aria-label="Maths in this lesson">
       <div class="mechanics-header"><strong>${esc(topic)}</strong><a href="/math#learn/math-physics@1/${maths}">Open Maths →</a></div>
-      ${inlineMath(formula)}<p>${esc(meaning)}</p>
+      ${inlineMath(formula)}<p>${format(meaning)}</p>
       <details><summary>Follow the derivation</summary>
-        <ol class="guide-steps">${more.map((p, i) => `<li><strong>${esc(steps[i])}</strong><p>${esc(p)}</p></li>`).join('')}</ol>
+        <ol class="guide-steps">${more.map((p, i) => `<li><strong>${esc(steps[i])}</strong><p>${format(p)}</p></li>`).join('')}</ol>
       </details>
     </section>`
 }

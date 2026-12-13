@@ -30,7 +30,8 @@ test('scripts, radicals, matrices and words', () => {
   assert.match(equationLine('With no energy loss: ½kx² + ½mv² stays constant'), /^<p class="prose-equation"><span class="prose-equation-label">With no energy loss:<\/span> <math/, 'a prose label is text')
   assert.match(equationLine('T = elapsed time ÷ number of full cycles'), /<mtext>\snumber\s<\/mtext>/, 'a word after an operator stays in the maths')
   assert.match(equationLine('Apply each equation once per component if a is constant.'), /^<p>Apply/, 'a sentence with no maths stays a sentence')
-  assert.match(proseWithMath('If $x < 2$ & y', s => s.replace('&', '&amp;')), /^If <math class="prose-math">.*&lt;.*<\/math> &amp; y$/)
+  assert.match(proseWithMath('If $x < 2$ & y', s => s.replace('&', '&amp;')), /^If <math class="prose-math" aria-label="x &lt; 2">.*&lt;.*<\/math> &amp; y$/)
+  assert.match(inlineMath('  a = "x" & y  '), /aria-label="a = &quot;x&quot; &amp; y"/)
 })
 
 test('every $…$ span in the Physics stages is closed and renders, and every lesson equation line renders', () => {

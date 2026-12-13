@@ -1,3 +1,4 @@
+import { programText } from './lesson-notes.mjs'
 import { courseArt } from './course-art.mjs'
 import { partFigures } from './study-figures.mjs'
 import { lessonLink } from './course.mjs'
@@ -24,7 +25,7 @@ export function createTextbook({ main, heading, escape, runner, course, bank, ca
   const validOrigin = id => lessonOrigins.has(id) || capstoneOrigins.has(id) || practiceOrigins.has(id) ? id : undefined
   const anchor = (href, label, extra = '') => `<a href="${escape(href)}"${extra}>${escape(label)}</a>`
   const online = (href, label) => anchor(href, label + ' (online)', ' target="_blank" rel="noopener noreferrer"')
-  const paragraphs = items => items.map(text => `<p>${escape(text)}</p>`).join('')
+  const paragraphs = items => items.map(text => `<p>${programText(text)}</p>`).join('')
   const list = items => items.map(text => `<li>${escape(text)}</li>`).join('')
   const sectionById = id => sections.find(section => section.id === id)
   const termById = id => terms.find(term => term.id === id)
@@ -183,11 +184,11 @@ export function createTextbook({ main, heading, escape, runner, course, bank, ca
         ${(section.adaptations ?? []).filter(entry => entry.material === 'code').map(attribution).join('')}
         <ol>${list(section.example.trace)}</ol>
         ${partFigures(section.id)}
-        <p><strong>Watch for.</strong> ${escape(section.boundary)}</p>
-        <p><strong>When to use it.</strong> ${escape(section.use)}</p>
+        <p><strong>Watch for.</strong> ${programText(section.boundary)}</p>
+        <p><strong>When to use it.</strong> ${programText(section.use)}</p>
         <details class="study-disclosure"><summary>Predict what changes</summary>
-          <p>${escape(section.prediction.question)}</p>
-          <details class="study-disclosure"><summary>Show prediction answer</summary><p>${escape(section.prediction.answer)}</p></details>
+          <p>${programText(section.prediction.question)}</p>
+          <details class="study-disclosure"><summary>Show prediction answer</summary><p>${programText(section.prediction.answer)}</p></details>
         </details>
         ${(section.topics ?? []).map(topic => `
           <h2 id="book-topic-${topic.id}" tabindex="-1">${escape(topic.title)}</h2>
@@ -201,7 +202,7 @@ export function createTextbook({ main, heading, escape, runner, course, bank, ca
           ${topic.sources?.length ? sourceList(topic.sources) : ''}
         `).join('')}
         ${section.depth ? `<details class="study-disclosure"><summary>Go deeper · ${escape(section.depth.title)}</summary>
-          <p>${escape(section.depth.text)}</p>${section.depth.sources?.length ? sourceList(section.depth.sources) : ''}</details>` : ''}
+          <p>${programText(section.depth.text)}</p>${section.depth.sources?.length ? sourceList(section.depth.sources) : ''}</details>` : ''}
         ${outlineChapter.transfer && outlineChapter.sections.at(-1) === section ? `
           <details class="study-disclosure"><summary>Try it in a new situation · unscored</summary>
             <p>${escape(outlineChapter.transfer.question)}</p>
