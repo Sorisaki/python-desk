@@ -1,7 +1,5 @@
 /* Journey: the roadmap and progress in one view (journey.mjs builds the markup).
-   The hero is a page masthead, so it gets the shared sky and walnut frame from style.css. The route and the
-   whole-sky card are the same sky surface. The logbook and bridges sit on the page's own paper, so they follow
-   the theme. Walnut keeps its two jobs: it frames the sky and it backs "where you are". */
+   The route and the masthead use the same themed sky. */
 
 .journey { display: grid; gap: clamp(1.15rem, 2.4vw, 1.7rem); min-width: 0; }
 .journey > * { min-width: 0; }
@@ -10,13 +8,11 @@
 
 /* Sky surfaces beyond the masthead share its tokens, background and frame. */
 .journey-route-card, .journey-sky {
-  color-scheme: dark; position: relative; isolation: isolate; overflow: hidden;
-  --ink: var(--sky-ink); --muted: var(--sky-muted); --line: var(--sky-line); --control: var(--sky-control);
-  --surface: var(--sky-raise); --accent: var(--sky-gold); --accent-hover: var(--sky-gold-hover); --focus: var(--sky-focus);
+  position: relative; isolation: isolate; overflow: hidden;
   color: var(--sky-ink); border: 1px solid var(--sky-line); border-radius: .75rem;
   background: radial-gradient(ellipse 60% 120% at 88% 0%, var(--sky-glow), transparent 70%),
-    radial-gradient(ellipse 50% 110% at 4% 110%, #20373899, transparent 72%), linear-gradient(170deg, var(--sky-base), var(--sky-deep));
-  box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
+    radial-gradient(ellipse 50% 110% at 4% 110%, var(--surface-alt), transparent 72%), linear-gradient(170deg, var(--sky-base), var(--sky-deep));
+  box-shadow: 0 10px 28px #101c2d18;
 }
 .journey-route-card::before, .journey-sky::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
@@ -34,9 +30,10 @@
 .journey-ring-wrap { position: relative; width: clamp(7.5rem, 14vw, 11rem); aspect-ratio: 1; }
 .journey-ring { display: block; width: 100%; height: 100%; }
 .journey-ring circle { fill: none; }
-.journey-arc-track { stroke: var(--sky-hover); }
+.journey-arc-track { stroke: var(--control); stroke-width: 5; }
 .journey-arc-tried { stroke: var(--sky-gold); }
-.journey-arc-correct { stroke: var(--sky-mint); }
+/* This narrow verified arc is drawn directly over the tried arc. */
+.journey-arc-correct { stroke: light-dark(#b9f4d7, #12352c); }
 .journey-ring-inner { stroke: var(--sky-line); stroke-dasharray: 1 5; }
 .journey-ring-count { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; }
 .journey-ring-count b { font: 600 clamp(1.7rem, 3.4vw, 2.5rem)/1 var(--heading); color: var(--sky-ink); }
@@ -57,10 +54,10 @@
 .journey-next h2 { margin-top: .35rem; font-size: clamp(1.1rem, 1.8vw, 1.3rem); color: var(--sky-ink); }
 .journey-next-where { margin: .3rem 0 0; color: var(--sky-muted); font-size: .86rem; }
 .journey-pips { display: flex; gap: .28rem; margin-top: .8rem; }
-.journey-pips i { flex: 1; height: .45rem; border-radius: 1rem; background: var(--sky-hover); }
-.journey-pips i[data-state="tried"] { background: var(--sky-gold); }
-.journey-pips i[data-state="correct"] { background: var(--sky-mint); }
-.journey-pips i[data-next] { background: transparent; outline: 1.5px dashed var(--sky-gold); outline-offset: -1.5px; }
+.journey-pips i { flex: 1; height: .45rem; border-radius: 1rem; box-shadow: inset 0 0 0 1px var(--control); }
+.journey-pips i[data-state="tried"] { border-radius: 0; box-shadow: none; background: var(--sky-gold); }
+.journey-pips i[data-state="correct"] { box-shadow: none; background: var(--sky-mint); }
+.journey-pips i[data-next] { box-shadow: none; background: transparent; outline: 1.5px dashed var(--sky-gold); outline-offset: -1.5px; }
 .journey-goal { margin: .4rem 0 0; font-size: .86rem; color: var(--sky-muted); }
 .journey-goal b { color: var(--sky-gold); font-weight: 650; }
 .journey-next .actions { margin-top: .85rem; }
@@ -74,7 +71,7 @@
   color: var(--sky-ink); background: var(--sky-panel); border: 1px solid var(--sky-line);
 }
 .journey-courses a:hover { background: var(--sky-hover); }
-.journey-courses a[aria-current] { background: var(--walnut-here); border-color: var(--walnut-sheen); box-shadow: 0 0 0 1px var(--walnut-light); }
+.journey-courses a[aria-current] { background: var(--selected); border-color: var(--bronze); box-shadow: 0 0 0 1px var(--control); }
 .journey-courses strong { font-size: .86rem; line-height: 1.25; overflow-wrap: anywhere; }
 .journey-courses span { color: var(--sky-muted); font: .74rem/1.35 var(--mono); }
 .journey-glyph { width: 100%; height: 3.1rem; }
@@ -92,7 +89,7 @@
 .journey-legend [data-state="open"]::before { border: 1.5px dashed var(--sky-control); }
 .journey-legend [data-state="tried"]::before { background: var(--sky-gold); }
 .journey-legend [data-state="correct"]::before { background: var(--sky-mint); }
-.journey-legend [data-state="here"]::before { background: var(--walnut-mid); box-shadow: 0 0 0 2px var(--walnut-sheen); }
+.journey-legend [data-state="here"]::before { background: var(--selected); box-shadow: 0 0 0 2px var(--bronze); }
 .journey-route { display: block; width: 100%; height: auto; overflow: visible; }
 .journey-route-vertical { display: none; max-width: 24rem; margin-inline: auto; }
 .route-path { fill: none; stroke: var(--sky-connector); stroke-width: 1.5; stroke-dasharray: 3 6; }
@@ -100,18 +97,18 @@
 .route-stop { cursor: pointer; }
 .route-stop circle { fill: none; }
 .route-hit { fill: transparent !important; }
-.route-track { fill: var(--sky-base) !important; stroke: var(--sky-hover); stroke-width: 6; }
+.route-track { fill: var(--sky-base) !important; stroke: var(--control); stroke-width: 2; }
 .route-tried { stroke: var(--sky-gold); stroke-width: 6; }
 .route-correct { stroke: var(--sky-mint); stroke-width: 2.5; }
-.route-here { fill: var(--walnut-mid) !important; stroke: var(--walnut-sheen); stroke-width: 1.5; }
+.route-here { fill: var(--selected) !important; stroke: var(--bronze); stroke-width: 1.5; }
 .route-number { font: 700 14px var(--heading); fill: var(--sky-muted); }
 .route-stop[data-here] .route-number { fill: var(--sky-gold); }
 .route-check { fill: none; stroke: var(--sky-mint); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .route-name { font: 500 13px system-ui, sans-serif; fill: var(--sky-muted); }
-.route-count { font: 11px var(--mono); fill: var(--sky-muted); opacity: .85; }
+.route-count { font: 11px var(--mono); fill: var(--sky-muted); }
 .route-stop[aria-current] .route-name, .route-stop[data-here] .route-name { fill: var(--sky-ink); font-weight: 700; }
-.route-stop[aria-current] .route-track { stroke: var(--sky-control); }
-.route-stop:hover .route-track { stroke: var(--sky-control); }
+.route-stop[aria-current] .route-track { stroke: var(--bronze); stroke-width: 4; }
+.route-stop:hover .route-track { stroke: var(--link); }
 .route-stop:hover .route-name { text-decoration: underline; }
 .route-stop:focus-visible { outline: none; }
 .route-stop:focus-visible .route-hit { stroke: var(--sky-focus); stroke-width: 2.5; }
@@ -129,10 +126,10 @@
 .journey-chapters a, .journey-unit-extra a { color: var(--sky-ink); text-decoration-color: color-mix(in srgb, var(--sky-ink) 30%, transparent); }
 .journey-chapters a:hover { color: var(--sky-gold-hover); }
 .journey-chapters em, .journey-unit-extra em { font: normal .72rem var(--mono); color: var(--sky-muted); white-space: nowrap; }
-.journey-mark { color: var(--sky-control); text-align: center; }
+.journey-mark { color: var(--muted); text-align: center; }
 [data-state="tried"] > .journey-mark { color: var(--sky-gold); }
 [data-state="correct"] > .journey-mark { color: var(--sky-mint); }
-.journey-chapters li[data-next] { background: var(--walnut-here); }
+.journey-chapters li[data-next] { background: var(--selected); box-shadow: inset 2px 0 var(--bronze); }
 .journey-chapters li[data-next] em { color: var(--sky-gold); }
 .journey-quiz { grid-template-columns: 1.15rem minmax(0, 1fr) auto !important; }
 .journey-quiz::before { content: "✦"; color: var(--sky-muted); text-align: center; }
@@ -184,22 +181,22 @@
 .preview-star { fill: var(--sky-control); }
 [data-lit] > .preview-star { fill: var(--family); }
 .preview-halo { fill: var(--family); opacity: .18; }
-.preview-here { fill: none; stroke: var(--walnut-sheen); stroke-width: 1.5; }
+.preview-here { fill: none; stroke: var(--bronze); stroke-width: 1.5; }
 .journey-preview [data-family] { --family: var(--sky-gold); }
 .journey-preview [data-family="models"] { --family: var(--sky-mint); }
-.journey-preview [data-family="theory"] { --family: #cdc0f0; }
-.journey-preview [data-family="systems"] { --family: #a8c9eb; }
+.journey-preview [data-family="theory"] { --family: var(--role-family-theory); }
+.journey-preview [data-family="systems"] { --family: var(--role-family-systems); }
 
 .journey > .field-shelf { margin: 0; }
 
-/* Rail course switcher: one walnut button with the course's ring, opening every course with its own. */
+/* Rail course switcher: one button with the course's ring, opening every course with its own. */
 .course-switch { position: relative; }
 .course-button {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; width: 100%;
   padding: .5rem .6rem; border-radius: .65rem; text-align: start; font: inherit; color: var(--sky-ink); cursor: pointer;
-  background: var(--walnut-here); border: 1px solid var(--walnut-light); box-shadow: inset 0 1px 0 #ffffff14;
+  background: var(--selected); border: 1px solid var(--control); box-shadow: inset 0 1px 0 #ffffff14;
 }
-.course-button:hover { border-color: var(--walnut-sheen); }
+.course-button:hover { border-color: var(--bronze); }
 .course-button[aria-expanded="true"] { border-color: var(--sky-gold); }
 .course-button-ring .mini-ring { width: 2rem; height: 2rem; }
 .course-button-text b { display: block; font: 600 1rem/1.2 var(--heading); }
@@ -214,11 +211,11 @@
 .course-menu ul { margin: 0; padding: 0; list-style: none; }
 .course-menu a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .55rem; align-items: center; padding: .38rem .45rem; border-radius: .45rem; color: var(--sky-ink); font-size: .88rem; }
 .course-menu a:hover, .course-menu a:focus-visible { background: var(--sky-hover); }
-.course-menu a[aria-current] { background: var(--walnut-here); }
+.course-menu a[aria-current] { background: var(--selected); box-shadow: inset 2px 0 var(--bronze); }
 .course-menu small { color: var(--sky-muted); font: .72rem var(--mono); }
 .mini-ring { width: 1.35rem; height: 1.35rem; flex: none; }
 .mini-ring circle { fill: none; }
-.mini-ring-track { stroke: var(--sky-line); stroke-width: 2.5; }
+.mini-ring-track { stroke: var(--control); stroke-width: 1.25; }
 .mini-ring-tried { stroke: var(--sky-gold); stroke-width: 2.5; stroke-linecap: round; }
 .mini-ring-correct { stroke: var(--sky-mint); stroke-width: 2; stroke-linecap: round; }
 

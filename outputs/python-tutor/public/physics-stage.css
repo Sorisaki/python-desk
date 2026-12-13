@@ -94,7 +94,7 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .stage-controls { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; padding: .6rem 1rem; }
 .stage-controls:empty { display: none; }
 .stage-chip { min-height: 2.1rem; padding: .2rem .75rem; border-radius: 999px; font-size: .85rem; }
-.stage-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+.stage-chip[aria-pressed="true"] { background: var(--selected); border-color: var(--bronze); box-shadow: inset 0 -2px var(--bronze); }
 .stage-chip[aria-pressed="true"]::before { content: "✓ "; }
 .stage-select { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; }
 .stage-select select { font-size: .85rem; }
@@ -110,13 +110,13 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 
 .stage-python { border-top: 1px solid var(--line); padding: 0 1rem; }
 .stage-python summary { padding: .6rem 0; font-weight: 650; color: var(--accent); cursor: pointer; }
-.stage-code { width: 100%; box-sizing: border-box; padding: .7rem .8rem; border-radius: .45rem; border: 1px solid var(--line); background: var(--code-bg); color: var(--code-ink); font: .84rem/1.5 var(--mono); resize: vertical; tab-size: 4; }
+.stage-code { width: 100%; box-sizing: border-box; padding: .7rem .8rem; border-radius: .45rem; border: 1px solid var(--control); background: var(--code-bg); color: var(--code-ink); font: .84rem/1.5 var(--mono); resize: vertical; tab-size: 4; }
 .stage-python .actions { margin: .5rem 0; }
 .stage-python [data-stage-python-status] { margin: 0 0 .8rem; }
 
 /* SVG roles */
-.stage-panel .st-axis { stroke: var(--control); stroke-width: 1; fill: none; }
-.stage-panel .st-grid { stroke: var(--line); stroke-width: 1; fill: none; }
+.stage-panel .st-axis { stroke: var(--axis); stroke-width: 1; fill: none; }
+.stage-panel .st-grid { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 1 4; fill: none; }
 .stage-panel .st-rail { stroke: var(--control); stroke-width: 3; stroke-linecap: round; }
 .stage-panel .st-guide { stroke: var(--control); stroke-dasharray: 3 3; fill: none; }
 .stage-panel .st-now { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
@@ -129,10 +129,10 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .stage-panel .st-thin { stroke-width: 1.6; stroke-dasharray: 6 3; }
 .stage-panel .st-fine { stroke-width: 1.4; }
 .stage-panel .st-dashed { stroke-dasharray: 7 4; }
-.stage-panel .st-ghost { opacity: .3; }
+.stage-panel .st-ghost { opacity: .74; stroke-width: 1.5; }
 .stage-panel .st-fill { fill: var(--q); }
 .stage-panel .st-open { fill: var(--surface); stroke: var(--q); stroke-width: 2; }
-.stage-panel .st-faint { opacity: .45; }
+.stage-panel .st-faint { opacity: .78; }
 .stage-panel .st-zero { fill: none; stroke: var(--q); stroke-width: 2; }
 .stage-panel .st-area { fill: color-mix(in oklab, var(--q) 24%, transparent); stroke: none; }
 .stage-panel .st-area-neg { fill: color-mix(in oklab, var(--q) 10%, transparent); stroke: var(--q); stroke-dasharray: 3 3; }
@@ -146,7 +146,7 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 @media (max-width: 40rem) {
   .stage-tabs { display: flex; gap: .3rem; padding: .55rem .8rem .35rem; }
   .stage-tabs button { flex: 1; min-height: 2.2rem; padding: .2rem .3rem; font-size: .82rem; }
-  .stage-tabs [aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  .stage-tabs [aria-selected="true"] { background: var(--selected); border-color: var(--bronze); box-shadow: inset 0 -2px var(--bronze); }
   .stage-panel[data-stage-off] { display: none; }
   .stage-panel-tag { display: none; }
   .stage-panel svg { font-size: 13px; }
@@ -178,8 +178,8 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .stage-transport .stage-chip { margin-left: auto; }
 @media (max-width: 40rem) { .stage-lab .stage-panel[data-stage-off] { display: block; } }
 
-/* Chapter opener: always night sky, in both themes, like the page header above it. */
-.physics-opener { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 1fr); gap: 0; padding: 0; overflow: hidden; margin-bottom: .9rem;
+/* Chapter opener: the canvas is painted on a night sky in both themes. */
+.physics-opener { color-scheme: dark; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 1fr); gap: 0; padding: 0; overflow: hidden; margin-bottom: .9rem;
   background: radial-gradient(120% 140% at 20% 0%, #1d2f45 0%, var(--sky-base) 55%, var(--sky-deep) 100%); color: var(--sky-ink); border-color: var(--sky-line); }
 .physics-opener canvas { display: block; align-self: center; width: 100%; height: auto; aspect-ratio: 10 / 3; }
 .physics-opener-text { padding: 1.1rem 1.3rem; align-self: center; }
@@ -254,7 +254,7 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .stage-panel .st-bar { fill: color-mix(in oklab, var(--q) 70%, transparent); }
 .stage-panel .art-road-ring { stroke-opacity: 1; }
 .stage-panel .art-kerb, .stage-panel .art-lane { fill: none; }
-.stage-panel .st-axes path { opacity: .75; }
+
 /* Free-body builder */
 .stage-fbd { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: .6rem; padding: 0 1rem; }
 .stage-cards { display: grid; min-inline-size: 0; gap: .35rem; border: 0; margin: 0; padding: 0; }
@@ -282,9 +282,9 @@ math .q-bfield, math .q-energy, math .q-momentum, math .q-charge, math .q-curren
 .story-kicker { margin: 0; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .story-kicker span { color: var(--accent); font-weight: 700; }
 .story-timeline { width: 15rem; max-width: 100%; height: auto; order: 2; }
-.story-axis, .story-tick { stroke: var(--line); stroke-width: 1.2; }
+.story-axis, .story-tick { stroke: var(--axis); stroke-width: 1.2; }
 .story-year { fill: var(--muted); font-size: 10px; text-anchor: middle; }
-.story-dot { fill: var(--muted); opacity: .55; }
+.story-dot { fill: var(--muted); }
 .story-here { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .story-puzzle { font-style: italic; }
 .story-puzzle strong, .story-bench strong, .story-contested strong { font-style: normal; color: var(--accent); }

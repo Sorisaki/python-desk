@@ -316,7 +316,7 @@ const spring = {
     { id: 'phase', title: 'Phase portrait: velocity against position', x: 'x', xLabel: 'x (m)', yLabel: 'v (m/s)', curves: [
       { series: 'v', x: 'x', label: 'path of (x, v)', q: 'velocity' }] },
     { id: 'energy', title: 'Energy against time', x: 't', xLabel: 't (s)', yLabel: 'energy (J)', curves: [
-      { series: 'ke', label: 'kinetic', q: 'kinetic' }, { series: 'pe', label: 'potential', q: 'potential', dash: 'dashed' }, { series: 'E', label: 'total', q: 'energy' }] }
+      { series: 'ke', label: 'kinetic', q: 'kinetic' }, { series: 'pe', label: 'potential', q: 'potential', dash: 'dashed' }, { series: 'E', label: 'total', q: 'energy', dash: 'dotted' }] }
   ],
   summarize(events, values) {
     const out = [], period = find(events, 'period'), escape = find(events, 'escape'), map = find(events, 'step_map'), energy = find(events, 'energy'), model = find(events, 'model')
@@ -478,7 +478,7 @@ const orbit = {
       { series: 'y_exact', x: 'x_exact', label: 'exact', q: 'neutral', dash: 'dashed' },
       { series: 'y_euler', x: 'x_euler', label: 'Euler', q: 'force' },
       { series: 'y_rk4', x: 'x_rk4', label: 'RK4', q: 'energy', dash: 'dotted' },
-      { series: 'y_verlet', x: 'x_verlet', label: 'Verlet', q: 'position', dash: 'dotted' }] },
+      { series: 'y_verlet', x: 'x_verlet', label: 'Verlet', q: 'position', dash: 'dashdot' }] },
     { id: 'drift', title: 'Energy and angular-momentum drift', x: 't', xLabel: 't (yr)', yLabel: 'log₁₀ |relative energy error|', log: true, curves: [
       { series: 'dE_euler', label: 'Euler', q: 'force' }, { series: 'dE_rk4', label: 'RK4', q: 'energy', dash: 'dotted' }, { series: 'dE_verlet', label: 'Verlet', q: 'position', dash: 'dashed' }] },
     { id: 'order', title: 'Error against step size', kind: 'order', xLabel: 'log₁₀ Δt', yLabel: 'log₁₀ error', curves: [
@@ -625,7 +625,7 @@ const collision = {
       { series: 'y1', x: 'x1', label: 'disc 1', q: 'position' }, { series: 'y2', x: 'x2', label: 'disc 2', q: 'force', dash: 'dashed' }] },
     { id: 'velocity', title: 'Velocity components', x: 't', xLabel: 't (s)', yLabel: 'v (m/s)', curves: [
       { series: 'v1x', label: 'disc 1, x', q: 'velocity' }, { series: 'v2x', label: 'disc 2, x', q: 'force', dash: 'dashed' },
-      { series: 'v1y', label: 'disc 1, y', q: 'position', dash: 'dotted' }, { series: 'v2y', label: 'disc 2, y', q: 'momentum', dash: 'dotted' }] },
+      { series: 'v1y', label: 'disc 1, y', q: 'position', dash: 'dotted' }, { series: 'v2y', label: 'disc 2, y', q: 'momentum', dash: 'dashdot' }] },
     { id: 'ledger', title: 'The ledgers: momentum and energy', x: 't', xLabel: 't (s)', yLabel: 'p (kg·m/s), energy (J)', curves: [
       { series: 'px', label: 'total momentum, x', q: 'momentum' }, { series: 'ke', label: 'kinetic energy', q: 'kinetic', dash: 'dashed' },
       { series: 'thermal', label: 'energy gone to heat', q: 'thermal', dash: 'dotted' }] }

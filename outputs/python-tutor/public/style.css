@@ -3,30 +3,46 @@
   color-scheme: light dark;
   color: var(--ink);
   background: var(--paper);
-  --ink: light-dark(#352921, #f1eadb);
-  --muted: light-dark(#665447, #c0cad7);
-  --paper: light-dark(#f5edde, #141a21);
-  --surface: light-dark(#fcf4e7, #1b232c);
-  --surface-alt: light-dark(#efe3d2, #232d38);
-  --line: light-dark(#d4c3af, #3a4856);
-  --control: light-dark(#86715e, #7d8fa3);
-  /* The rail is a strip of the map's sky in both themes (see "Sky" below). */
+  --ink: light-dark(#18263a, #ede4d6);
+  --muted: light-dark(#4c5b70, #aab7c8);
+  --paper: light-dark(#f6f1e7, #0d1522);
+  --surface: light-dark(#fffbf3, #152235);
+  --surface-alt: light-dark(#eee9df, #1c2c42);
+  --line: light-dark(#d2ccbf, #374960);
+  --control: light-dark(#687484, #8296af);
+  --bronze: light-dark(#7d542f, #c99a65);
+  --focus: var(--bronze);
+  --link: light-dark(#204e7b, #a6cefa);
+  --hover: light-dark(#e9edf0, #20344e);
+  --pressed: light-dark(#cedaea, #334b65);
+  --selected: light-dark(#e0e7ed, #24364d);
+  --accent: var(--link);
+  --on-accent: light-dark(#fffbf3, #0d1522);
+  --accent-hover: light-dark(#143659, #c8e3ff);
+  --accent-soft: var(--hover);
+  --accent-line: light-dark(#446b8d, #8db5dc);
+  --success: light-dark(#176044, #90d6b6);
+  --success-soft: light-dark(#e6f0e9, #163234);
+  --warning: light-dark(#784800, #efbe77);
+  --error: light-dark(#902e33, #ffada6);
+  --error-soft: light-dark(#fae9e5, #38232e);
+
+  /* Charts share axes and ticks. Physics keeps its quantity-specific series. */
+  --axis: light-dark(#48596e, #9aadc4);
+  --grid: light-dark(#7c8490, #687d97);
+  --series: light-dark(#195482, #94c8fb);
+  --series-scaled: light-dark(#893f47, #f1b4ad);
+  --series-alt: light-dark(#604390, #cdb8f7);
+  --series-model: light-dark(#13635d, #86d5c7);
+
   --nav: var(--sky-base);
   --nav-fill: var(--sky-raise);
   --nav-text: var(--sky-muted);
   --nav-emphasis: var(--sky-ink);
   --nav-line: var(--sky-control);
-  --nav-accent: var(--sky-gold);
-  --nav-on-accent: var(--sky-on-gold);
+  --nav-accent: var(--accent);
+  --nav-on-accent: var(--on-accent);
   --nav-focus: var(--sky-focus);
-  --accent: light-dark(#893f2a, #f3c996);
-  --on-accent: light-dark(#fff7eb, #2a1d0c);
-  --accent-hover: light-dark(#6f301f, #fff3d9);
-  --accent-soft: light-dark(#f3e2d2, #2a3546);
-  --accent-line: light-dark(#a6654b, #c9a673);
-  --focus: light-dark(#934726, #ffdda7);
-    --error: light-dark(#852d25, #ffb4a6);
-  --error-soft: light-dark(#f8e5dc, #36222a);
   --backdrop: #0d1620c2;
   --radius: .7rem;
   --pad: clamp(1rem, 2.2vw, 1.65rem);
@@ -39,34 +55,45 @@
   --role-family-code: light-dark(#8a4b1f, #f2c698);
   --role-family-theory: light-dark(#5a4795, #cdc0f0);
   --role-family-systems: light-dark(#2d5b86, #a8c9eb);
-  --role-place: light-dark(#855610, #f3c996);
-  --role-attempted: light-dark(#855610, #f3c996);
-  --role-verified: light-dark(#1f6a4e, #8fd6b0);
-  --role-selected: light-dark(#6f301f, #fff0cb);
-  --role-connector: light-dark(#a8937b, #71849a);
-  --role-sky: #101b27;
-  --role-sky-line: #344656;
-  /* Sky. The Knowledge constellation's night sky, shared by the map (roadmap.css aliases these as --atlas-*),
-     the rail, page mastheads, the chapter route, the Today side panel and all code. It is the same in both
-     themes, as the map is: never invert the sky with the page theme. Text on it measures 7:1 or more. */
-  --sky-deep: #0d1620; --sky-base: var(--role-sky); --sky-panel: #172330; --sky-raise: #1a2937;
-  --sky-hover: #2b3c4a; --sky-line: var(--role-sky-line); --sky-control: #526478; --sky-glow: #27334e;
-  --sky-ink: #f1eadb; --sky-muted: #c0cad7; --sky-gold: #f3c996; --sky-gold-hover: #fff3d9; --sky-on-gold: #2a1d0c;
-  --sky-mint: #8fd6b0; --sky-speck: #d1e5e5; --sky-orbit: #acc4ca; --sky-focus: #ffdda7; --sky-connector: #71849a;
-  /* Walnut. The desk the sky sits in: it frames what you operate and backs where you are (see "Walnut desk"
-     at the end). Same in both themes, like the sky. Every sky text and family colour on --walnut-here measures 7.4:1 or more (sky ink 10.7:1, gold 8.3:1). */
+  --role-place: var(--bronze);
+  --role-attempted: var(--warning);
+  --role-verified: var(--success);
+  --role-selected: var(--bronze);
+  --role-connector: var(--control);
+  --role-sky: #101c2d;
+  --role-sky-line: #394c65;
+  /* The atlas, locator artwork and canvas scenes opt into the night sky locally.
+     Mastheads, course navigation and Journey follow the reader's colour scheme. */
+  --sky-deep: light-dark(#f3eee4, #0b1421);
+  --sky-base: light-dark(#fffbf3, var(--role-sky));
+  --sky-panel: var(--surface);
+  --sky-raise: var(--surface-alt);
+  --sky-hover: var(--hover);
+  --sky-line: var(--line);
+  --sky-control: var(--control);
+  --sky-glow: light-dark(#e3ebf0, #213752);
+  --sky-ink: var(--ink);
+  --sky-muted: var(--muted);
+  --sky-gold: var(--bronze);
+  --sky-gold-hover: var(--accent-hover);
+  --sky-on-gold: var(--on-accent);
+  --sky-mint: var(--success);
+  --sky-speck: light-dark(#526074, #d1e5e5);
+  --sky-orbit: light-dark(#637b91, #acc4ca);
+  --sky-focus: var(--focus);
+  --sky-connector: var(--control);
   /* Leaf. Emerald walnut leaves: the living part of the desk. Used for growth (a lesson's leaves on the
      constellation tree, verified marks) and never for warnings. Amber is a leaf at rest, not an error. */
   --leaf-deep: #1d5c45; --leaf: #2a7d5d; --leaf-bright: #3c9d75; --leaf-light: #7fcfa6; --leaf-amber: #c9a456;
   --walnut-deep: #1f140d; --walnut: #33221a; --walnut-mid: #4a2f20; --walnut-light: #7a5236; --walnut-sheen: #b5875e;
-  --walnut-here: color-mix(in oklab, var(--walnut-mid) 78%, var(--sky-raise));
-  /* Fine grain over a lit bevel for the horizontal rails and map frame. */
+  /* The constellation keeps its original map frame. */
   --walnut-grain-h:
     repeating-linear-gradient(180deg, transparent 0 2px, #00000030 2px 3px, transparent 3px 7px, #ffffff10 7px 8px, transparent 8px 13px),
     repeating-linear-gradient(176deg, transparent 0 19px, #0000001f 19px 21px, transparent 21px 37px),
     linear-gradient(160deg, var(--walnut-light), var(--walnut-mid) 18%, var(--walnut) 52%, var(--walnut-mid) 78%, var(--walnut-deep));
-  --code-bg: light-dark(#15212d, #0f1822);
-  --code-ink: var(--sky-ink);
+  /* Source is plain text in both the textarea and worked examples. */
+  --code-bg: light-dark(#f0f3f5, #0b1626);
+  --code-ink: light-dark(#102844, #f7efdf);
 }
 [data-family="models"] { --family: var(--role-family-models); }
 [data-family="code"] { --family: var(--role-family-code); }
@@ -88,14 +115,14 @@
 .study-pair figcaption, .study-pair p { text-align: center; }
 .study-pair figcaption { font-weight: 650; }
 .study-grid, .study-axis, .study-now, .study-rule { fill: none; }
-.study-grid { stroke: var(--line); }
-.study-axis, .study-now { stroke: var(--muted); }
+.study-grid { stroke: var(--grid); }
+.study-axis, .study-now { stroke: var(--axis); }
 .study-now { stroke-width: 2; stroke-dasharray: 4 3; }
-.study-rule { stroke: var(--accent); stroke-width: 2.5; }
-.study-dot, .study-new { fill: var(--accent); }
-.study-carried, .study-area { fill: var(--accent-soft); stroke: var(--accent); }
+.study-rule { stroke: var(--series); stroke-width: 2.5; }
+.study-dot, .study-new { fill: var(--series); }
+.study-carried, .study-area { fill: var(--accent-soft); stroke: var(--series); }
 .study-readout { font-weight: 600; }
-/* Shared figure kit (figure-kit.mjs, math-figures.mjs). Colours reuse the wayfinding roles so both themes follow. */
+/* Shared figure kit (figure-kit.mjs, math-figures.mjs). Series also differ by dash pattern. */
 .study-group { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; padding: .45rem .75rem .65rem; border: 1px solid var(--line); border-radius: .4rem; min-width: 0; max-width: 100%; }
 .study-group legend { padding-inline: .3rem; font-weight: 650; color: var(--muted); }
 .study-controls .study-group input[type=range] { width: 8rem; }
@@ -113,29 +140,29 @@
 .study-arrow { stroke-width: 2.5; stroke-linecap: round; }
 .study-head { stroke: none; }
 .study-zero { fill: none; stroke-width: 2.5; }
-.study-first { stroke: var(--role-family-models); } .study-head.study-first { fill: var(--role-family-models); }
-.study-second { stroke: var(--role-family-theory); stroke-dasharray: 6 4; } .study-head.study-second { fill: var(--role-family-theory); stroke-dasharray: none; }
-.study-vector { stroke: var(--accent); stroke-width: 4; } .study-head.study-vector { fill: var(--accent); }
-.study-scaled { stroke: var(--role-family-systems); stroke-dasharray: 2 4; } .study-head.study-scaled { fill: var(--role-family-systems); stroke-dasharray: none; }
+.study-first { stroke: var(--series-model); } .study-head.study-first { fill: var(--series-model); }
+.study-second { stroke: var(--series-alt); stroke-dasharray: 6 4; } .study-head.study-second { fill: var(--series-alt); stroke-dasharray: none; }
+.study-vector { stroke: var(--series); stroke-width: 4; } .study-head.study-vector { fill: var(--series); }
+.study-scaled { stroke: var(--series-scaled); stroke-dasharray: 2 4; } .study-head.study-scaled { fill: var(--series-scaled); stroke-dasharray: none; }
 .study-curve { stroke: var(--ink); stroke-width: 2; }
 .study-leg { stroke: var(--muted); stroke-dasharray: 2 3; }
-.study-tangent { stroke: var(--role-family-models); stroke-width: 2; stroke-dasharray: 6 4; }
+.study-tangent { stroke: var(--series-model); stroke-width: 2; stroke-dasharray: 6 4; }
 .study-region { fill: var(--accent-soft); }
 .study-set, .study-frame { fill: none; stroke: var(--ink); stroke-width: 1.5; }
-.study-below { fill: var(--accent-soft); stroke: var(--accent); }
-.study-above { fill: var(--surface-alt); stroke: var(--role-family-theory); stroke-dasharray: 4 3; }
-.study-open { fill: var(--surface); stroke: var(--line); }
+.study-below { fill: var(--accent-soft); stroke: var(--series); }
+.study-above { fill: var(--surface-alt); stroke: var(--series-alt); stroke-dasharray: 4 3; }
+.study-open { fill: var(--surface); stroke: var(--control); }
 .study-probe { stroke: var(--ink); stroke-width: 3; stroke-dasharray: none; }
 .study-state { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
-.study-state.study-current { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.study-state.study-current { fill: var(--accent-soft); stroke: var(--series); stroke-width: 3; }
 .study-state-ring { fill: none; stroke: var(--ink); }
 .study-edge { stroke: var(--muted); stroke-width: 1.5; }
 .study-head:not(.study-first, .study-second, .study-vector, .study-scaled) { fill: var(--muted); }
-.study-edge.study-used { stroke: var(--accent); stroke-width: 3.5; } .study-head.study-used { fill: var(--accent); }
+.study-edge.study-used { stroke: var(--series); stroke-width: 3.5; } .study-head.study-used { fill: var(--series); }
 .study-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
 .study-swatch { display: inline-block; width: 1.6rem; height: 0; margin-right: .4rem; vertical-align: middle; border-top: 3px solid; }
-.study-swatch.study-first { border-color: var(--role-family-models); } .study-swatch.study-second { border-color: var(--role-family-theory); border-top-style: dashed; }
-.study-swatch.study-vector { border-color: var(--accent); border-top-width: 4px; } .study-swatch.study-scaled { border-color: var(--role-family-systems); border-top-style: dotted; }
+.study-swatch.study-first { border-color: var(--series-model); } .study-swatch.study-second { border-color: var(--series-alt); border-top-style: dashed; }
+.study-swatch.study-vector { border-color: var(--series); border-top-width: 4px; } .study-swatch.study-scaled { border-color: var(--series-scaled); border-top-style: dotted; }
 .study-mismatch th, .study-mismatch td { background: var(--error-soft); font-weight: 650; }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -149,7 +176,7 @@ h1 { font: 700 clamp(2.25rem, 4vw, 3.35rem)/1.1 var(--heading); letter-spacing: 
 h2 { font-size: clamp(1.24rem, 2vw, 1.55rem); letter-spacing: -.025em; }
 h3 { font-size: 1.06rem; }
 p + p { margin-top: .65rem; }
-a { color: var(--accent); text-decoration-line: underline; text-decoration-thickness: .075em; text-underline-offset: .2em; }
+a { color: var(--link); text-decoration-line: underline; text-decoration-thickness: .075em; text-underline-offset: .2em; }
 a:hover { color: var(--accent-hover); }
 button, input, textarea, select { font: inherit; }
 button, .button {
@@ -158,10 +185,13 @@ button, .button {
   border: 1px solid var(--control); border-radius: .46rem; background: var(--surface);
   color: var(--ink); font-weight: 650; line-height: 1.35; text-align: center; text-decoration: none; cursor: pointer;
 }
-button:hover, .button:hover { background: var(--paper); color: var(--ink); }
+button:hover, .button:hover { background: var(--hover); color: var(--ink); }
+button:active, .button:active { background: var(--pressed); }
+a:active { color: var(--ink); }
 .primary, button.primary, .button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 button.primary:hover, .button.primary:hover { background: var(--accent-hover); color: var(--on-accent); }
-button:disabled, button[aria-disabled="true"] { opacity: .6; cursor: default; }
+button.primary:active, .button.primary:active { background: var(--ink); }
+button:disabled, button[aria-disabled="true"] { cursor: default; border-style: dashed; color: var(--muted); background: var(--surface-alt); }
 button.quiet { border-color: transparent; background: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; padding-inline: .45rem; }
 button.warn { color: var(--error); }
 summary { font-weight: 650; color: var(--accent); cursor: pointer; }
@@ -194,10 +224,10 @@ main:focus:not(:focus-visible) { outline: none; }
 .main-nav a:hover { background: var(--nav-fill); }
 .main-nav { display: grid; gap: .25rem; }
 .main-nav a { display: flex; align-items: center; gap: .58rem; border-radius: .36rem; padding: .5rem .7rem; font-weight: 620; min-height: 2.65rem; }
-.main-nav a[aria-current] { background: var(--nav-fill); color: var(--nav-emphasis); box-shadow: inset .18rem 0 var(--nav-accent); }
+.main-nav a[aria-current] { background: var(--selected); color: var(--nav-emphasis); box-shadow: inset .18rem 0 var(--bronze); }
 .main-nav a span { width: 1.42rem; text-align: center; color: var(--nav-accent); font: 650 .82rem var(--mono); white-space: nowrap; }
 .rail-bottom { margin-top: auto; display: flex; align-items: center; gap: .52rem; font-size: .85rem; }
-.app-version { margin-left: auto; font-size: .72rem; opacity: .55; font-variant-numeric: tabular-nums; }
+.app-version { margin-left: auto; font-size: .72rem; font-variant-numeric: tabular-nums; }
 .local-dot { flex: 0 0 .5rem; height: .5rem; background: var(--nav-accent); border-radius: 50%; }
 
 main { width: 100%; max-width: 77rem; min-width: 0; margin-inline: auto; padding: clamp(1.55rem, 4vw, 2.8rem) clamp(1.1rem, 4vw, 3.5rem) 3rem; }
@@ -288,7 +318,7 @@ main[data-view="practice"] .page-head { margin-bottom: .8rem; }
   font: .95rem/1.6 var(--mono); tab-size: 4; text-align: left; overflow: auto;
 }
 .code, .output { white-space: pre; }
-.editor textarea { display: block; min-height: clamp(9rem, 23vh, 17rem); resize: vertical; border: 1px solid var(--code-bg); }
+.editor textarea { display: block; min-height: clamp(9rem, 23vh, 17rem); resize: vertical; border: 1px solid var(--control); }
 .workspace-toolbar { margin: .85rem calc(-1 * var(--pad)) calc(-1 * var(--pad)); padding: .65rem var(--pad); border-top: 1px solid var(--line); background: var(--surface-alt); }
 .workspace-toolbar [data-action="output"] { margin-inline-start: auto; }
 .workspace-result { border-top: 1px solid var(--line); padding: .8rem var(--pad) var(--pad); background: var(--surface); border-radius: 0 0 var(--radius) var(--radius); }
@@ -318,6 +348,9 @@ input[type="text"], input[type="number"], .why-answer { width: 100%; }
 
 .feedback, .hint-box { padding: .78rem .9rem; border-radius: .4rem; background: var(--accent-soft); }
 .feedback { margin-top: .6rem; border-inline-start: .22rem solid var(--accent); }
+#grade:not(.miss), .feedback.case-rerun:not(.miss) { background: var(--success-soft); border-color: var(--success); }
+#grade:not(.miss) h3, .case-rerun:not(.miss) h3 { color: var(--success); }
+.feedback.miss h3 { color: var(--error); }
 .feedback.miss { background: var(--error-soft); border-color: var(--error); }
 .feedback h3 { font-size: 1.24rem; }
 .feedback-title { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .65rem; }
@@ -551,7 +584,7 @@ dialog fieldset label { display: block; margin-top: .32rem; }
   .main-nav:has([data-nav="applications"]:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .main-nav a { justify-content: center; text-align: center; padding: .24rem .1rem; font-size: .875rem; min-height: 2.35rem; overflow-wrap: anywhere; }
   .main-nav a span, .rail-bottom { display: none; }
-  .main-nav a[aria-current] { box-shadow: inset 0 -.16rem var(--nav-accent); }
+  .main-nav a[aria-current] { box-shadow: inset 0 -.16rem var(--bronze); }
   main { padding: 1.05rem .85rem 2rem; }
   .page-head { margin-bottom: .9rem; }
   .editor textarea { min-height: 8rem; }
@@ -659,9 +692,9 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 .physics-model > :where(p, details) { margin-block: .6rem; }
 .physics-model .output:not([hidden]) { margin-block-start: .55rem; }
 .physics-applications ul { margin-block: .3rem; }
-.math-book-graph .math-axes path { stroke: var(--ink); fill: none; }
+.math-book-graph .math-axes path { stroke: var(--axis); fill: none; }
 .math-book-graph text { fill: var(--ink); font: .91rem system-ui, sans-serif; }
-.math-book-graph .math-curve { fill: none; stroke: var(--accent); stroke-width: 2.8; }
+.math-book-graph .math-curve { fill: none; stroke: var(--series); stroke-width: 2.8; }
 .math-book-graph .curve-1 { stroke: var(--ink); stroke-dasharray: 7 4; }
 .math-book-graph .math-reference-line { stroke: var(--muted); stroke-dasharray: 4 4; }
 .math-book-graph .math-graph-dot { fill: var(--ink); }
@@ -762,7 +795,7 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 
 .book-section > h2[id],.math-book-part:not(:first-child) .math-book-copy > h2 { padding-top:1rem; border-top:1px solid var(--line); font-family:var(--heading); }
 .book-navigation a { display:inline-flex; align-items:center; min-height:2.5rem; padding:.28rem .75rem; border-radius:.4rem; }
-.book-navigation [aria-current] { background:var(--leaf); }
+.book-navigation [aria-current] { background:var(--selected); box-shadow:inset 2px 0 var(--bronze); }
 .task-brief { padding:.9rem 1.15rem; border-inline-start:3px solid var(--accent-line); background:var(--surface); }
 .sample-contract { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:.55rem; margin-top:.5rem; align-items:stretch; }
 .sample-contract > pre.code { margin:0; align-content:center; }
@@ -882,22 +915,7 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 @media(max-width:65rem) { .project-layout { grid-template-columns:minmax(0,1fr); } }
 
 
-/* Lesson sky ------------------------------------------------------------------------------------------
-   Every page borrows the Knowledge constellation's night sky so a learner arriving from the map stays in the
-   same place. The page head becomes a band of sky carrying the study trail and location control; code sits on the same sky. Reading and answering surfaces
-   stay on paper. The sky tokens (--sky-*) live in the first :root block and are the same in both themes.
-   To remove: delete this block and the Desk sky block after it. */
-
-/* Sky surfaces: anything drawn as sky reads the map's dark roles and its gold links. */
-.page-head:not(.atlas-heading), .today-side, .rail {
-  color-scheme: dark;
-  --ink: var(--sky-ink); --muted: var(--sky-muted); --line: var(--sky-line); --control: var(--sky-control);
-  --surface: var(--sky-raise); --paper: var(--sky-hover); --surface-alt: var(--sky-panel);
-  --accent: var(--sky-gold); --accent-hover: var(--sky-gold-hover); --on-accent: var(--sky-on-gold);
-  --accent-soft: var(--sky-hover); --accent-line: var(--sky-gold); --focus: var(--sky-focus); --role-connector: var(--sky-connector);
-  color: var(--sky-ink);
-}
-/* Sky panels: the Today side panel. */
+/* The Today panel follows the page palette. */
 .today-side {
   border-color: var(--sky-line); box-shadow: 0 10px 28px #17191b1c;
   background: radial-gradient(ellipse 120% 70% at 50% 0%, color-mix(in srgb, var(--sky-glow) 53%, transparent), transparent 70%), var(--sky-panel);
@@ -911,7 +929,7 @@ dialog fieldset label { display: block; margin-top: .32rem; }
   border: 1px solid var(--sky-line); border-radius: .75rem;
   background:
     radial-gradient(ellipse 60% 120% at 88% 0%, var(--sky-glow), transparent 70%),
-    radial-gradient(ellipse 50% 110% at 4% 110%, #20373899, transparent 72%),
+    radial-gradient(ellipse 50% 110% at 4% 110%, var(--surface-alt), transparent 72%),
     linear-gradient(170deg, var(--sky-base), var(--sky-deep));
   box-shadow: 0 14px 42px #17191b22;
 }
@@ -943,13 +961,12 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 .page-head:not(.atlas-heading) .study-locator:hover { background: var(--sky-hover); }
 main[data-view="practice"] .page-head:not(.atlas-heading) { margin-bottom: 1rem; }
 
-/* The rail: a strip of the same sky beside every page (a band across the top on a phone). The current
-   page is lit like a located planet: a gold mark and rule rather than a lighter brown tab. */
+/* The rail moves to the top on phones. Its current page shares the chapter rule. */
 .rail {
   isolation: isolate; border-inline-end: 1px solid var(--sky-line);
   background:
     radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
-    radial-gradient(ellipse 120% 40% at 100% 100%, #1d5c4559, transparent 72%),
+    radial-gradient(ellipse 120% 40% at 100% 100%, var(--surface-alt), transparent 72%),
     linear-gradient(180deg, var(--sky-base), var(--sky-deep));
 }
 .rail::before { opacity: .45; mask-image: linear-gradient(180deg, #000 0, #0008 40%, transparent 75%); }
@@ -1147,9 +1164,9 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
 .trace-detail { min-width: 0; }
 .trace-detail > .trace-state:first-child { margin-top: 0; }
 .trace-code { position: relative; margin: 0; min-width: 0; }
-.trace-line-num { display: inline-block; user-select: none; opacity: .65; margin-inline-end: .65rem; }
+.trace-line-num { display: inline-block; user-select: none; color: var(--muted); margin-inline-end: .65rem; }
 .trace-active-line { background: var(--sky-gold); color: var(--sky-on-gold); border-radius: .2rem; padding: .04rem .3rem; margin-inline: -.3rem; font-weight: 650; }
-.trace-active-line .trace-line-num { opacity: .82; }
+.trace-active-line .trace-line-num { color: inherit; }
 .trace-memory { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; padding: 0; margin: .55rem 0 0; }
 .trace-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-width: 0; max-width: 100%; padding: .28rem .55rem; border: 1px solid var(--line); border-radius: .38rem; background: var(--surface); color: var(--ink); font-size: .88rem; overflow-wrap: anywhere; }
 .trace-chip-label { font-weight: 680; color: var(--muted); }
@@ -1179,75 +1196,13 @@ main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-in
 }
 
 
-/* Walnut desk ---------------------------------------------------------------------------------------------
-   The sky sits in a dark walnut desk. Wood is used for two jobs only, so it always means something:
-   - It frames every window onto the sky, on every page: the rail's edge, each page's masthead (which carries
-     the study trail and location control), the Today panel, the constellation map
-     (roadmap.css) and every code editor you type in. Read-only code samples stay unframed sky, so a framed
-     code box is always one you can edit. Dialogs open with a walnut band, like a drawer pulled from the desk.
-   - It backs where you are: the current page in the rail, the
-     current course, view and lesson on the map share one walnut backing under the gold mark.
-   Hover stays sky, so "here" and "pointing at" never look alike. Tokens (--walnut-*) live in the first :root
-   block and are the same in both themes. To remove: delete this block and the Walnut desk block in roadmap.css. */
-
-/* The rail is set into the desk: a bevelled strip of walnut runs down its inner edge (along the bottom on a phone).
-   It is the rail's last background layer rather than a border, so the bevel keeps its shading at any height. */
-.rail {
-  border-inline-end: 0; padding-inline-end: calc(1rem + .4rem);
-  background:
-    linear-gradient(90deg, var(--walnut-deep), var(--walnut-mid) 30%, var(--walnut-light) 58%, var(--walnut) 80%, var(--walnut-deep)) 100% 0 / .4rem 100% no-repeat,
-    radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
-    radial-gradient(ellipse 120% 40% at 100% 100%, #1d5c4559, transparent 72%),
-    linear-gradient(180deg, var(--sky-base), var(--sky-deep));
-}
-@media (max-width: 48rem) {
-  .rail {
-    border-bottom: 0; padding-inline-end: .85rem; padding-bottom: calc(.65rem + .35rem);
-    background:
-      linear-gradient(180deg, var(--walnut-deep), var(--walnut-mid) 30%, var(--walnut-light) 58%, var(--walnut) 80%, var(--walnut-deep)) 0 100% / 100% .35rem no-repeat,
-      radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
-      radial-gradient(ellipse 120% 40% at 100% 100%, #1d5c4559, transparent 72%),
-      linear-gradient(180deg, var(--sky-base), var(--sky-deep));
-  }
-}
-
-/* Sky panels on every page sit in a thin walnut bezel: a lit inner edge, the wood, and a dark outer line.
-   Rings are box-shadows so they follow each panel's radius and never change layout or cause sideways scroll. */
-.page-head:not(.atlas-heading) {
-  box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
-}
-.today-side {
-  box-shadow: 0 0 0 1px var(--walnut-light), 0 0 0 .22rem var(--walnut-mid), 0 0 0 calc(.22rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 10px 28px #17191b24;
-}
-.rail .brand-mark { box-shadow: 0 0 0 2px var(--walnut-deep), 0 0 0 3.5px var(--walnut-light); }
-dialog { border-top: .32rem solid var(--walnut-mid); }
-
-/* Where you are: one walnut backing under the existing gold mark. */
-.main-nav a[aria-current] {
-  background: linear-gradient(180deg, #ffffff0a, transparent 60%), var(--walnut-here);
-}
-.main-nav a[aria-current]:hover { color: var(--sky-gold-hover); }
-
-/* Code editors: the place you type is framed in walnut. Answers in words keep the plain field. */
+/* Keep the editor frame inside its existing footprint. */
 .editor textarea:not([data-reason-field]) {
-  border: .3rem solid transparent; border-radius: .6rem;
-  background-image: linear-gradient(var(--code-bg), var(--code-bg)), var(--walnut-grain-h);
-  background-origin: border-box; background-clip: padding-box, border-box, border-box, border-box;
-  box-shadow: 0 0 0 1px var(--walnut-deep), 0 6px 18px #17191b26;
+  border: .3rem solid var(--surface-alt); border-radius: .6rem;
+  box-shadow: 0 0 0 1px var(--control), 0 4px 12px #101c2d12;
 }
-
-/* Leaves: the walnut is alive. A hairline emerald inlay runs just inside each walnut bezel, the way a
-   cabinetmaker sets a thin stringing line into wood, and verified work everywhere uses the leaf green
-   (--role-verified, --sky-mint). Green means growth only; it never marks an error or a warning. */
-.page-head:not(.atlas-heading) {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf-bright) 38%, transparent),
-    0 0 0 1px var(--walnut-light), 0 0 0 .28rem var(--walnut-mid), 0 0 0 calc(.28rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 14px 42px #17191b2e;
-}
-.today-side {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leaf-bright) 32%, transparent),
-    0 0 0 1px var(--walnut-light), 0 0 0 .22rem var(--walnut-mid), 0 0 0 calc(.22rem + 1px) color-mix(in srgb, var(--walnut-deep) 60%, transparent), 0 10px 28px #17191b24;
-}
-.main-nav a[aria-current] { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--leaf-bright) 70%, transparent); }
+textarea { caret-color: currentColor; }
+textarea::selection, .code::selection { color: var(--on-accent); background: var(--accent); }
 
 @media (forced-colors: active) {
   .rail { border-inline-end: 1px solid CanvasText; }
@@ -1285,7 +1240,7 @@ dialog { border-top: .32rem solid var(--walnut-mid); }
 .mastery-status[data-status="recheck"], .mastery-status[data-status="fading"] { border-color: var(--role-attempted); color: var(--role-attempted); }
 .mastery-status[data-status="needs-practice"] { border-color: var(--accent); color: var(--accent); }
 .exam-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
-.exam-item textarea { display: block; width: 100%; min-height: 10rem; padding: .68rem .86rem; border-radius: .42rem; border: 1px solid var(--code-bg);
+.exam-item textarea { display: block; width: 100%; min-height: 10rem; padding: .68rem .86rem; border-radius: .42rem; border: 1px solid var(--control);
   background: var(--code-bg); color: var(--code-ink); font: .95rem/1.6 var(--mono); tab-size: 4; resize: vertical; box-sizing: border-box; }
 .exam-item input[type="text"] { width: 100%; max-width: 32rem; box-sizing: border-box; }
 .exam-item-title { font-size: 1.1rem; margin: 0; }

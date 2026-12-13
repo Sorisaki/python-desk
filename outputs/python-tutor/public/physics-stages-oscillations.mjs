@@ -284,14 +284,14 @@ const spring = {
 
     // Phase plane in (x, v/ω₀), both in cm: the field AX, the trajectory, and the eigenvector lines when real.
     const lim = 9, P = plot({ w, h: 260, x: [-lim, lim], y: [-lim, lim], xTicks: ticks(-8, 8, 4), yTicks: ticks(-8, 8, 4), xLabel: 'x (cm)', yLabel: 'v/ω₀ (cm)', ...square(w, 260) })
-    let phase = P.frame
+    let field = ''
     for (const gx of ticks(-8, 8, 2)) for (const gy of ticks(-8, 8, 2)) {
       if (!gx && !gy) continue
       // AX in scaled coordinates: (ẋ, v̇/ω₀) = (ω₀ y, −ω₀ x − (b/m) y) with y = v/ω₀.
       const dx = w0 * gy, dy = -w0 * gx - b / m * gy, n = Math.hypot(dx, dy), L = 9
-      phase += arrow(P.X(gx), P.Y(gy), P.X(gx) + dx / n * L, P.Y(gy) - dy / n * L, 'neutral', { head: 4, width: 1 })
+      field += arrow(P.X(gx), P.Y(gy), P.X(gx) + dx / n * L, P.Y(gy) - dy / n * L, 'neutral', { head: 4, width: 1 })
     }
-    phase = `<g class="st-faint">${phase}</g>`
+    let phase = P.frame + `<g class="st-faint">${field}</g>`
     if (model.vectors) for (const [a, c] of model.vectors) {
       const ys = c / w0, n = Math.hypot(a, ys), d = lim / Math.max(Math.abs(a / n), Math.abs(ys / n))
       phase += seg(P.X(-a / n * d), P.Y(-ys / n * d), P.X(a / n * d), P.Y(ys / n * d), 'st-line q-acceleration')

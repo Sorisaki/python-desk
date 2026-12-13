@@ -3,7 +3,7 @@
 // words, the animation never loops, and reduced motion shows the finished picture straight away.
 import { esc } from './physics-stage.mjs'
 
-const palette = { sky: '#101b27', star: '#d1e5e5', rail: '#526478', ink: '#f1eadb', muted: '#c0cad7', position: '#7fd3cf', velocity: '#f4c27a', gold: '#f3c996' }
+const palette = { sky: '#101c2d', star: '#d1e5e5', rail: '#8296af', ink: '#ede4d6', muted: '#aab7c8', position: '#7fd3cf', velocity: '#f4c27a', gold: '#c99a65' }
 const ease = u => u < 0 ? 0 : u > 1 ? 1 : u * u * (3 - 2 * u)
 const span = (p, a, b) => ease((p - a) / (b - a))
 
@@ -43,7 +43,7 @@ function motionScene(g, p, W, H) {
   if (p < 0.6) {
     const cx = RX(at(Math.min(run, 6)))
     g.globalAlpha = 1 - span(p, 0.52, 0.58)
-    g.strokeStyle = palette.ink; g.lineWidth = 1.6; g.fillStyle = '#1a2937'
+    g.strokeStyle = palette.ink; g.lineWidth = 1.6; g.fillStyle = '#1c2c42'
     g.beginPath(); g.roundRect(cx - 24, railY - 32, 48, 24, 5); g.fill(); g.stroke()
     g.fillStyle = palette.ink; for (const dx of [-13, 13]) { g.beginPath(); g.arc(cx + dx, railY - 5, 4, 0, 7); g.fill() }
     g.fillStyle = palette.gold; g.textAlign = 'center'; g.fillText('t = ' + Math.min(run, 6).toFixed(1) + ' s', cx, railY - 42)
