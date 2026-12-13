@@ -99,10 +99,30 @@ export const methods = {
     `A vortex has counterclockwise speed ${n}/r. Walk just the inner rim of an upward-oriented annulus of radii 2 and 5 in its induced direction. Find circulation divided by π.`,
     -2*n, 'Keep the material on your left. Which way do you travel?',
     `The inner rim runs clockwise. Multiply −${n}/2 by 4π to get −${2*n}π.`,
-    [[2*n, 'The inner edge is traversed opposite to the flow.'], [0, 'The two rims cancel only when both are included.']])
+    [[2*n, 'The inner edge is traversed opposite to the flow.'], [0, 'The two rims cancel only when both are included.']]),
+  'mp-dyn-stability': n => problem(
+    `A bath stores ${6*n} J/K. Near balance an extra 1 K costs 3 W more heat loss. Find the local time constant in seconds.`,
+    2*n, 'Divide the change in heat loss per kelvin by the heat capacity to get a rate.',
+    `Each kelvin of excess stores ${6*n} J and costs 3 W. Their ratio is ${2*n} s.`,
+    [[6*n, 'Divide the capacity by the loss per kelvin.'], [-2*n, 'A restoring rate is negative. The time scale is positive.']]),
+  'mp-dyn-damping': n => problem(
+    `In a free decay the next positive crest is 1/${n} as high as the first. By what factor should you divide the first crest energy to obtain the second?`,
+    n*n, 'At a turn, where is all the energy?',
+    `Spring energy is quadratic in displacement, so divide by ${n*n}.`,
+    [[n, 'That is the amplitude factor. Square it for energy.'], [0, 'The velocity vanishes here but the spring is stretched.']]),
+  'mp-dyn-resonance': n => problem(
+    `A spring is driven at its undamped natural frequency with force amplitude ${2*n} N. Damping is 2 kg/s. Find the settled mean power in watts.`,
+    n*n, 'At this setting force and velocity peak together. Balance the damper against the force.',
+    `Velocity amplitude is ${n} m/s. Half the product of the two amplitudes gives ${n*n} W.`,
+    [[2*n*n, 'That is peak instantaneous power. Average over the cycle.'], [0, 'The mean force vanishes but the product of force and velocity has the same sign on both strokes.']]),
+  'mp-dyn-modes': n => problem(
+    `A 1 kg cart moves right at ${2*n} cm/s. A relaxed spring joins it to a stationary 3 kg cart on a free track. Find the first cart’s signed velocity in cm/s half a relative cycle later, positive right.`,
+    -n, 'Reverse the motion seen by a camera moving with the centre of mass.',
+    `The centre travels at ${n/2} cm/s. Twice that velocity minus the starting velocity gives −${n} cm/s.`,
+    [[0, 'Exchanging velocities assumes equal masses.'], [-2*n, 'The centre keeps moving to the right. Reverse only the relative part.']])
 }
 
-// Interleave calculus, linear algebra and fields. A problem solved with
+// Interleave calculus, linear algebra, fields and dynamics. A problem solved with
 // help returns once after two others. A second miss goes into the summary.
 export function reviewSession(ids, start = 0) {
   const queue = ids.map((id, i) => ({ id, variant: (start + i) % 4, retry: false }))

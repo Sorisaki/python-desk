@@ -93,6 +93,8 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
         '<button type="button" data-math-book-run="' + escape(part.id) + '">' + escape(part.example.label) + '</button>' +
         '<pre class="output" data-math-book-output tabindex="-1" aria-label="Example output" hidden></pre></details>' : '') +
       (part.questions?.map(question).join('') ?? '') + (publication?.extraPart?.(part, chapter, context) ?? '') + (partConnections?.(strand, chapter, part, context) ?? '') +
+      (part.related ?? []).map(([id, anchor, title]) => '<p class="small">' +
+        link(readingURL(strand, id, context, anchor), 'Related reading · ' + title) + '</p>').join('') +
       (part.source ? '<p class="small math-book-credit">Further reading · ' + source(part.source) + '</p>' : '') +
       '</div>' + (part.margin ? note(part.margin) : '') + '</section>'
   }

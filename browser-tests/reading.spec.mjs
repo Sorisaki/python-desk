@@ -45,7 +45,7 @@ test('a textbook matrix and its derivation fit a phone', async ({ page }) => {
 
 test('long formulas stay within a chapter summary on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/math#learn/math-physics@1/mp-field-hole')
+  await page.goto('/math#learn/math-physics@1/mp-dyn-modes')
   await expect(page.locator('.chapter-summary math').first()).toBeVisible()
   expect(await horizontalOverflow(page)).toBe(0)
 })

@@ -77,7 +77,7 @@ const check2 = mathCheck('math-mp-time-constant', 'Math readiness · use the tim
 
 export const physicsMaths = {
   id: 'physics-maths', title: 'Mathematics for physics', skill, courseNote,
-  summary: 'Build a physical model with derivatives, integrals and differential equations. Choose a basis, resolve forces and use eigenvectors to separate coupled motions. Explore flux, circulation and the limits of Stokes’ theorem.',
+  summary: 'Build a physical model with derivatives, integrals and differential equations. Choose a basis, resolve forces and use eigenvectors to separate coupled motions. Explore flux and circulation, predict stability, measure damping and distinguish the peaks of a driven oscillator.',
   blocks: physicsBlocks, openingLab, lab, application, diagnostics: [diagnostic, diagnostic2], checks: [check, check2],
   mathObjective: firstOrderOde, pythonObjectives: ['loops-total', 'py-test-compose'],
   pythonEvidence: [{ key: 'py-check-reading@1@original', objective: 'py-test-compose' }],
