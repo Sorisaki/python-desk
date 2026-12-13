@@ -19,6 +19,10 @@ for (const width of [1280, 390]) {
     await expect(page.locator('.answer-sheet .task-copy msup')).toBeVisible()
     const options = page.locator('.answer-sheet .learn-options')
     await expect(options.locator('math')).toHaveCount(3)
+    for (const name of ['6 sin(3t) cos(3t)', '2 sin(3t) cos(3t)', '2 sin(3t)']) {
+      await expect(options.getByRole('radio', { name, exact: true })).toBeVisible()
+      await expect(options.getByRole('math', { name, exact: true })).toBeVisible()
+    }
     await options.getByRole('radio').first().check()
     await page.getByRole('button', { name: 'Check answer', exact: true }).click()
     await expect(page.locator('#checkpoint-feedback')).toContainText('Correct')

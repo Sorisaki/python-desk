@@ -189,8 +189,12 @@ function render(src, { inScript = false, bare = false, inline = false } = {}) {
   return bare ? mrow(parts.length ? parts : ['<mrow/>']) : mrow(parts.length ? parts : ['<mrow/>'])
 }
 
-// Inline maths inside a sentence.
-export const inlineMath = src => `<math class="prose-math">${render(src.trim())}</math>`
+// Chromium omits unlabelled MathML from the accessible names of headings
+// and radio buttons. Keep the expression in the name alongside its MathML.
+export function inlineMath(src) {
+  const text = src.trim()
+  return `<math class="prose-math" aria-label="${esc(text)}">${render(text)}</math>`
+}
 // A displayed equation line. A line with no mathematical sign at all stays a plain sentence.
 // A prose label in front ("Series:") and a prose tail ("for a constant force") are set as text beside the maths,
 // so a long line wraps between words instead of running out of its box.
