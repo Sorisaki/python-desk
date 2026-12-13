@@ -113,7 +113,7 @@ main:has(.lesson-layout) .page-head > p {
 
 /* Paragraphs and worked reasoning. Wide figures can still use the full sheet. */
 .lesson-sheet > section[aria-labelledby="lesson-block"] > p:not([class]),
-.lesson-sheet.lesson-content > p:not([class]),
+.lesson-sheet.lesson-content > p:not([class]), .methods-guide > div > p:not([class]),
 :is(.math-book-copy, .book-section, .physics-story) > p:not([class]),
 :is(.lesson-sheet, .book-section) .study-disclosure p:not([class]),
 .lesson-sheet .guide-steps p, .inline-book > div > p,
@@ -296,4 +296,186 @@ main:has(.lesson-layout) .page-head > p {
   .answer-sheet > .actions > button { flex: 1 1 10rem; }
   .math-book-equations { padding-inline: .35rem; }
   .math-book-equations .prose-math { font-size: 1.12rem; }
+}
+
+/* Mathematics for physics. Size the paper and its outline together so the
+   app rail, sheet and paragraph don't each reserve their own outer margins. */
+main:has(.methods-index, .methods-reading, .methods-lesson, .methods-guide) {
+  --gutter: clamp(1rem, 4vw - 2rem, 2.45rem);
+  --body-size: clamp(1.1rem, .9rem + .4vw, 1.42rem);
+  --reading-width: 100%;
+  --outline-width: clamp(14.25rem, 32vw - 11rem, 26rem);
+  max-width: none;
+  padding: clamp(.75rem, 1.4vw, 1.65rem) clamp(.7rem, 5vw - 3.2rem, 2.25rem) 2rem;
+}
+main:has(.methods-index, .methods-reading, .methods-lesson, .methods-guide) .page-head {
+  margin-bottom: 1.15rem;
+  padding: .95rem var(--gutter) 1.1rem;
+}
+main:has(.methods-index, .methods-reading, .methods-guide) .page-head > p {
+  max-width: 96ch;
+  text-wrap: pretty;
+}
+main:has(.methods-index, .methods-reading) .book-navigation { margin: 1.5rem 0 0; border-top: 1px solid var(--line); padding-top: 1rem; }
+.math-book-contents:has(.methods-index), .methods-reading .math-book-section,
+.lesson-layout.methods-lesson:not(.physics-bench), .methods-lesson > .lesson-content,
+.lesson-content.methods-guide { max-width: none; }
+.methods-reading .math-book-section, .methods-lesson .lesson-sheet { padding-block-start: var(--gutter); }
+.methods-reading .math-book-part { display: block; margin-top: 1.4rem; }
+.methods-reading .math-book-margin { margin: 1rem 0 .5rem; padding: .8rem 1rem; background: var(--surface-alt); border-width: .2rem; }
+.methods-reading .study-start { margin: 0; }
+.methods-reading .math-book-copy > .math-book-graph { max-width: 44rem; }
+.methods-reading .math-book-part:first-of-type { padding-top: .5rem; }
+.methods-reading .math-book-copy, .methods-lesson .lesson-content { container-type: inline-size; }
+.methods-lesson > .lesson-content .lesson-sheet > section > p { max-width: var(--reading-width); }
+.methods-lesson .learn-blocks .book-lesson-label { color: var(--bronze); letter-spacing: .05em; }
+.methods-lesson .learn-blocks ol a { padding-block: .48rem; }
+.methods-lesson .learn-blocks > summary { font-size: .85rem; }
+.methods-guide .lesson-checkpoint { min-width: 0; }
+@container (min-width: 48rem) {
+  :is(.methods-reading, .methods-lesson) .study-figure:has(.study-predict-choice) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+    column-gap: 1.35rem;
+    align-items: start;
+  }
+  :is(.methods-reading, .methods-lesson) .study-figure:has(.study-predict-choice) > * { grid-column: 1; }
+  :is(.methods-reading, .methods-lesson) .study-figure:has(.study-predict-choice) > [data-study-plot] {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: center;
+  }
+  :is(.methods-reading, .methods-lesson) .study-figure:has(.study-predict-choice) > :is(.study-readout, [data-study-detail], .small) { grid-column: 1 / -1; }
+}
+
+/* Numbered topic directory shared by the book and the unit overview. */
+.methods-index { container-type: inline-size; }
+.directory-tools { display: flex; align-items: center; gap: .65rem 1rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+.directory-tools h2 { font: 650 1.72rem/1.15 var(--heading); margin: 0; }
+.directory-tools [role="status"] { margin-right: auto; font-size: .92rem; }
+.directory-tools label { display: flex; gap: .45rem; align-items: center; font-size: .93rem; cursor: pointer; min-height: 2.5rem; }
+.directory-tools input[type="search"] { flex: 0 1 18rem; min-width: 0; }
+.topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.55rem clamp(1.25rem, 2.5vw, 3rem); }
+.topic-grid .book-contents-group { margin: 0; padding: 0; border-top: 2px solid var(--accent-line); }
+.topic-grid h3 { padding: .8rem 0 .45rem; font: 650 clamp(1.15rem, 1.4vw, 1.48rem)/1.25 var(--heading); text-wrap: balance; }
+.topic-grid ol { list-style: none; padding: 0; margin: 0; }
+.topic-grid li { display: flex; align-items: baseline; gap: .8rem; }
+.topic-grid li + li { border-top: 1px solid var(--line); }
+.topic-grid li > div { flex: 1; min-width: 0; }
+:is(.topic-grid, .chapter-map) .chapter-number { color: var(--bronze); font: 600 .88rem var(--mono); }
+.topic-grid li a:first-child { display: block; padding: .65rem 0; line-height: 1.4; font-weight: 550; }
+.topic-grid a:not(:hover, :focus-visible) { text-decoration: none; }
+.topic-grid li:has(a:hover, a:focus-visible) { background: var(--hover); }
+.topic-grid p { margin: -.1rem 0 .8rem; font-size: .94rem; color: var(--muted); line-height: 1.5; }
+.methods-index:not(:has(input:checked)) .topic-grid p { display: none; }
+.topic-grid .lesson-entry { display: inline-block; font-size: .86rem; padding-bottom: .6rem; }
+.topic-grid .lesson-entry::after { content: " →" / ""; }
+.topic-grid li:has(.lesson-entry) a:first-child { padding-bottom: .18rem; }
+.methods-index + .study-disclosure { border-top: 1px solid var(--line); padding-top: 1.1rem; }
+main:has(> .methods-index) .learn-unit { padding: .85rem 1rem; }
+main:has(> .methods-index) .chapter-list { margin: 0; }
+main:has(> .methods-index) .chapter-list li { border: 0; padding: 0; }
+main:has(> .methods-index) .chapter-list li > div { margin-right: auto; align-items: center; display: flex; flex-wrap: wrap; gap: .4rem .85rem; }
+main:has(.methods-index) > .methods-index { margin-top: 1.55rem; }
+@container (width < 60rem) {
+  .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (width < 40rem) {
+  .topic-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .directory-tools { gap: .45rem .7rem; margin-bottom: 1rem; }
+  .directory-tools input[type="search"] { flex: 1 1 100%; }
+  .directory-tools label { min-height: 2rem; font-size: .86rem; }
+}
+
+/* In a chapter the section list stays at hand. On large screens the book
+   can have its own column without taking space away from the text. */
+.methods-reading { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; }
+.methods-rail { min-width: 0; }
+.methods-rail .reading-map, .methods-rail .chapter-map {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  border-top: 2px solid var(--accent-line);
+  border-radius: 0;
+}
+.methods-rail > details > summary { padding: .65rem .2rem; color: var(--ink); font: 650 1.18rem/1.4 var(--heading); }
+.methods-rail .chapter-map { margin-top: .75rem; }
+.methods-rail .chapter-map nav > details { border-top: 1px solid var(--line); }
+.methods-rail .chapter-map nav summary { padding: .65rem .15rem; font-size: .94rem; }
+.methods-rail .contents-link { display: block; padding: .4rem .2rem .7rem; }
+.methods-rail .reading-map ul, .methods-rail .chapter-map ol { display: block; padding: 0; margin: 0 0 .75rem; list-style: none; }
+.methods-rail li { margin: 0; }
+.methods-rail li a {
+  display: block;
+  border-inline-start: .2rem solid var(--line);
+  padding: .55rem .75rem;
+  font-size: .94rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.methods-rail .chapter-map li a { display: flex; gap: .65rem; align-items: baseline; }
+.methods-rail li a:not(:hover, :focus-visible) { text-decoration: none; }
+.methods-rail li a:hover { background: var(--hover); }
+.methods-rail li a[aria-current] { color: var(--ink); font-weight: 650; border-color: var(--bronze); background: var(--selected); }
+@media (width <= 72rem) {
+  .lesson-layout.methods-lesson { grid-template-columns: minmax(0, 1fr); }
+  .lesson-layout.methods-lesson > :is(.learn-blocks, .lesson-content) { grid-area: auto; position: static; }
+  .methods-rail:has(> details[open]) { max-height: 55dvh; overflow: auto; }
+}
+@media (24rem <= width <= 72rem) {
+  .methods-rail:not(:has(> details[open])) { display: grid; grid-template-columns: 1fr 1.12fr; gap: .65rem; }
+  .methods-rail:not(:has(> details[open])) .chapter-map { margin: 0; }
+  .methods-rail > details > summary { font-size: 1.05rem; }
+}
+@media (width > 72rem) {
+  .methods-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0 var(--gutter);
+    align-items: start;
+  }
+  .methods-guide .lesson-checkpoint { grid-area: 1 / 2 / 3 / 3; margin: 0; padding: 0 0 0 var(--gutter); border: 0; border-left: 1px solid var(--line); }
+  .methods-reading, .lesson-layout.methods-lesson {
+    --side-outline: 1;
+    grid-template-columns: minmax(0, 1fr) var(--outline-width);
+    gap: var(--gutter);
+  }
+  .methods-reading .math-book-section { grid-column: 1; grid-row: 1; }
+  .methods-rail {
+    grid-column: 2;
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 0 .25rem;
+  }
+}
+@media (min-width: 112rem) {
+  .lesson-layout.methods-lesson {
+    --outline-width: 26vw;
+    --body-size: clamp(1.4rem, 1.22vw, 1.75rem);
+  }
+  .methods-lesson .learn-blocks ol a { font-size: 1rem; }
+  .methods-reading { grid-template-columns: 17% minmax(0, 1fr) 18%; }
+  .methods-rail { display: contents; }
+  .methods-rail > details {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 0 .25rem;
+  }
+  .methods-rail .chapter-map { grid-column: 1; grid-row: 1; margin: 0; }
+  .methods-reading .math-book-section { grid-column: 2; }
+  .methods-rail .reading-map { grid-column: 3; grid-row: 1; }
+}
+
+@media (min-width: 135rem) {
+  .methods-reading { grid-template-columns: 19% minmax(0, 1fr) 20%; --body-size: clamp(1.42rem, 1.05vw, 1.75rem); }
+  .methods-lesson .lesson-sheet > section[aria-labelledby="lesson-block"] > p:not([class]),
+  .methods-reading .math-book-copy > p:not([class]) { max-width: 96ch; }
 }

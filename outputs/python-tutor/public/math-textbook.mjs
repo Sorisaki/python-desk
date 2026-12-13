@@ -1,3 +1,4 @@
+import { bindDirectory, bindOutline, directory } from './math-directory.mjs'
 import { bindReview, reviewPanel } from './math-methods-review.mjs'
 import { equationLine, studyText } from './math-typeset.mjs'
 import { partFigures } from './study-figures.mjs'
@@ -20,22 +21,43 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
   const titleOf = chapter => chapter.topic ?? chapter.title
   function contents(strand) {
     const book = bookFor(strand)
-    const chapterList = (chapters, start = 1) => '<ol class="chapter-list" start="' + start + '">' + chapters.map(chapter =>
-      '<li><div>' + link(readingURL(strand, chapter.id), titleOf(chapter)) + '<p>' + escape(chapter.intro) + '</p></div></li>'
-    ).join('') + '</ol>'
-    main.innerHTML = heading(book.title + ' Textbook', book.introduction,
+    const chapters = new Map(book.chapters.map(c => [c.id, c]))
+    const groups = book.groups?.map(g => ({ title: g.title, chapters: g.chapters.map(id => chapters.get(id)) }))
+    const reading = chapter => link(readingURL(strand, chapter.id), titleOf(chapter))
+    const list = groups ? directory(groups, { escape, reading }) :
+      '<h2>Contents</h2><p>' + escape(book.start) + '</p><ol class="chapter-list">' + book.chapters.map(chapter =>
+        '<li><div>' + reading(chapter) + '<p>' + escape(chapter.intro) + '</p></div></li>'
+      ).join('') + '</ol>'
+    const references = book.companions ? '<details class="study-disclosure"><summary>Read alongside a methods textbook</summary>' +
+      book.companions.map(([title, url, guide]) => '<p>' + source([title, url]) + '</p><p>' + escape(guide) + '</p>').join('') +
+      '</details>' : ''
+    main.innerHTML = heading(book.title + ' Textbook', groups ? '' : book.introduction,
       breadcrumbs([[strand.title, studyURL(strand)], ['Textbook']])) +
-      textbooks(strand) + '<article class="card lesson-sheet math-book-contents">' +
-      '<h2>Contents</h2><p>' + escape(book.start) + '</p>' +
-      (book.companions ? '<details class="study-disclosure"><summary>Read alongside a methods textbook</summary>' +
-        book.companions.map(([title, url, guide]) => '<p>' + source([title, url]) + '</p><p>' + escape(guide) + '</p>').join('') +
-        '</details>' : '') + (book.mixedReview ? reviewPanel() : '') + (book.groups ?
-        book.groups.map(group => '<section class="book-contents-group"><h3>' + escape(group.title) + '</h3>' +
-          chapterList(book.chapters.filter(chapter => group.chapters.includes(chapter.id)),
-            1 + book.chapters.findIndex(chapter => chapter.id === group.chapters[0])) + '</section>').join('') :
-        chapterList(book.chapters)) + '</article>'
-    if (book.mixedReview) bindReview(main, book.groups, id =>
-      link(readingURL(strand, id), titleOf(book.chapters.find(chapter => chapter.id === id))))
+      (groups ? '' : textbooks(strand)) + '<article class="card lesson-sheet math-book-contents">' + list +
+      (groups ? '<details class="study-disclosure"><summary>How to use this book</summary><p>' +
+        escape(book.introduction) + '</p><p>' + escape(book.start) + '</p></details>' : '') +
+      (book.mixedReview ? reviewPanel() : '') + references + '</article>' + (groups ? textbooks(strand) : '')
+    if (groups) bindDirectory(main)
+    if (book.mixedReview) bindReview(main, book.groups, id => reading(chapters.get(id)))
+  }
+
+  function pageOutline(strand, chapter, origin) {
+    return '<details class="reading-map"><summary>On this page</summary><nav aria-label="On this page"><ul class="library">' +
+      chapter.parts.map(entry => '<li>' + link(readingURL(strand, chapter.id, origin, entry.id), entry.title) + '</li>').join('') +
+      '<li>' + link(readingURL(strand, chapter.id, origin, 'practice'), 'Practice and next reading') + '</li></ul></nav></details>'
+  }
+
+  function chapterOutline(strand, book, chapter, origin) {
+    const chapters = new Map(book.chapters.map((c, i) => [c.id, { title: titleOf(c), number: i + 1 }]))
+    return '<details class="chapter-map"><summary>Browse chapters</summary><nav aria-label="Textbook chapters">' +
+      link(contentsURL(strand), 'All chapters', 'contents-link') +
+      book.groups.map(group => '<details' + (group.chapters.includes(chapter.id) ? ' open' : '') +
+        '><summary>' + escape(group.title) + '</summary><ol>' + group.chapters.map(id => {
+          const { title, number } = chapters.get(id)
+          return '<li value="' + number + '"><a href="' + escape(readingURL(strand, id, origin)) + '"' +
+            (id === chapter.id ? ' aria-current="page"' : '') + '><span class="chapter-number" aria-hidden="true">' +
+            String(number).padStart(2, '0') + '</span>' + escape(title) + '</a></li>'
+        }).join('') + '</ol></details>').join('') + '</nav></details>'
   }
 
   function table({ caption, columns, rows }) {
@@ -101,6 +123,8 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
 
   function section(strand, chapter, { origin, returnLink, readinessLink, practiceOrigin, partContext, lessonPart, returnPart }) {
     const book = bookFor(strand)
+    const grouped = Boolean(book.groups)
+    const outline = pageOutline(strand, chapter, origin)
     const localReturn = returnLink && chapter.parts.some(part => part.id === returnPart)
     const index = book.chapters.indexOf(chapter)
     const chapterLink = (other, label) => link(readingURL(strand, other.id, origin), label + ' ' + titleOf(other))
@@ -108,21 +132,22 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
     const taskLink = task && link(practiceURL(task, practiceOrigin), task.title, 'button primary')
     main.innerHTML = heading(titleOf(chapter), chapter.intro,
       breadcrumbs([[strand.title, studyURL(strand)], ['Textbook', contentsURL(strand)], ['Chapter ' + (index + 1) + ' of ' + book.chapters.length]])) +
-      textbooks(strand) + (origin && returnLink && !localReturn ? '<p class="return-link">' + link(...returnLink) + '</p>' : '') +
+      (grouped ? '' : textbooks(strand)) + (origin && returnLink && !localReturn ? '<p class="return-link">' + link(...returnLink) + '</p>' : '') +
+      (grouped ? '<div class="methods-reading"><div class="methods-rail">' + outline +
+        chapterOutline(strand, book, chapter, origin) + '</div>' : '') +
       '<article class="card lesson-sheet math-book-section"><p class="study-start"><strong>Before you start.</strong> ' + studyText(chapter.before) + '</p>' +
-      '<details class="reading-map"><summary>On this page</summary><nav aria-label="On this page"><ul class="library">' +
-      chapter.parts.map(entry => '<li>' + link(readingURL(strand, chapter.id, origin, entry.id), entry.title) + '</li>').join('') +
-      '<li>' + link(readingURL(strand, chapter.id, origin, 'practice'), 'Practice and next reading') + '</li></ul></nav></details>' +
+      (grouped ? '' : outline) +
       chapter.parts.map(part => partMarkup(part, strand, chapter, partContext, localReturn && part.id === returnPart ? returnLink : undefined)).join('') +
       '<section class="math-book-part" aria-labelledby="math-book-practice"><div class="math-book-copy"><h2 id="math-book-practice" tabindex="-1">Put it to work</h2>' +
       (chapter.practiceNote ? '<p>' + studyText(chapter.practiceNote) + '</p>' : '') +
       '<div class="actions spaced">' + (taskLink || '') + readinessLink + link(relatedLesson(strand, lessonPart ?? chapter.lesson, chapter), 'Open the related lesson') +
       '</div></div></section>' +
-      '</article><nav class="book-neighbors" aria-label="Chapter navigation">' +
+      '</article>' + (grouped ? '</div>' : '') + '<nav class="book-neighbors" aria-label="Chapter navigation">' +
       (index > 0 ? chapterLink(book.chapters[index - 1], 'Previous ·') : link(contentsURL(strand), 'Back to contents')) +
       (index < book.chapters.length - 1 ? chapterLink(book.chapters[index + 1], 'Next ·') : link(contentsURL(strand), 'All chapters')) +
-      '</nav>'
+      '</nav>' + (grouped ? textbooks(strand) : '')
 
+    if (grouped) followReading(main.querySelector('.methods-reading'))
     for (const button of main.querySelectorAll('[data-math-book-run]')) {
       button.onclick = async () => {
         const { example } = chapter.parts.find(entry => entry.id === button.dataset.mathBookRun)
@@ -156,4 +181,24 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
   }
 
   return { contents, section, focus, graph, table }
+}
+
+// Track the first section still in view, including direct links from Physics.
+// A route replacement removes the article and ends observation.
+function followReading(layout) {
+  bindOutline(layout)
+  const links = layout.querySelectorAll('.reading-map a')
+  const parts = [...layout.querySelectorAll('.math-book-part')]
+  let active
+  const observer = new IntersectionObserver(() => {
+    if (!layout.isConnected) return observer.disconnect()
+    const atEnd = parts.at(-1).getBoundingClientRect().bottom <= window.innerHeight
+    const current = atEnd ? parts.length - 1 : parts.findIndex(part => part.getBoundingClientRect().bottom > 80)
+    const next = links[current < 0 ? links.length - 1 : current]
+    if (active === next) return
+    active?.removeAttribute('aria-current')
+    next.setAttribute('aria-current', 'location')
+    active = next
+  }, { rootMargin: '-80px 0px 0px', threshold: [0, 1] })
+  for (const part of parts) observer.observe(part)
 }
