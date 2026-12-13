@@ -313,3 +313,20 @@ test('the principal-axis tasks name the eigenvalue slips', async () => {
   ].join('\n')
   assert.ok(verdict(middleMomentPractice, alternative).every(v => v === 'ok'))
 })
+
+test('each projected rotation retains all three axis labels and one matrix in each order', () => {
+  for (const first of [0, 1, 2]) for (const second of [0, 1, 2]) {
+    for (let angleA = 0; angleA <= 180; angleA += 15) for (let angleB = 0; angleB <= 180; angleB += 15) {
+      const state = { first, second, angleA, angleB }
+      const { plot } = linearFigures.rotationOrder.draw(state)
+      assert.deepEqual([...plot.matchAll(/>([xyz]′)<\/text>/g)].map(m => m[1]),
+        ['x′', 'y′', 'z′', 'x′', 'y′', 'z′'], JSON.stringify(state))
+      assert.equal(plot.match(/<mtable>/g)?.length, 2)
+    }
+  }
+})
+
+test('the visual readouts distinguish a signed determinant and a vector with no direction', () => {
+  assert.match(linearFigures.cableBox.draw({ lean: 2 }).result, /−6\. The volume is 6/)
+  assert.match(linearFigures.symmetricAxes.draw({ a: 1, b: -1, d: 1, phi: 45 }).result, /no direction to compare with u/)
+})

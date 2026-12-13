@@ -8,7 +8,7 @@ const round = (n, places = 4) => Number(n.toFixed(places))
 const clean = n => n === 0 ? 0 : n
 
 // A plotting box: maps data coordinates to screen coordinates and draws the frame.
-function box(w, h, [x0, x1], [y0, y1], pad = { l: 46, r: 12, t: 14, b: 30 }) {
+function box(w, h, [x0, x1], [y0, y1], pad = { l: 51, r: 22, t: 34, b: 52 }) {
   const tx = x => pad.l + (x - x0) * (w - pad.l - pad.r) / (x1 - x0)
   const ty = y => h - pad.b - (y - y0) * (h - pad.t - pad.b) / (y1 - y0)
   const clampY = y => Math.max(y0, Math.min(y1, y))
@@ -16,10 +16,11 @@ function box(w, h, [x0, x1], [y0, y1], pad = { l: 46, r: 12, t: 14, b: 30 }) {
 }
 function frame(b, xticks, yticks, xname, yname) {
   let body = line(b.tx(b.x0), b.ty(b.y0), b.tx(b.x1), b.ty(b.y0), 'study-axis') + line(b.tx(b.x0), b.ty(b.y0), b.tx(b.x0), b.ty(b.y1), 'study-axis')
+  if (b.x0 < 0 && b.x1 > 0) body += line(b.tx(0), b.ty(b.y0), b.tx(0), b.ty(b.y1), 'study-grid')
   if (b.y0 < 0 && b.y1 > 0) body += line(b.tx(b.x0), b.ty(0), b.tx(b.x1), b.ty(0), 'study-grid')
-  for (const x of xticks) body += line(b.tx(x), b.ty(b.y0), b.tx(x), b.ty(b.y0) + 4, 'study-axis') + label(b.tx(x), b.ty(b.y0) + 16, number(x), 'middle', 'study-tick')
+  for (const x of xticks) body += line(b.tx(x), b.ty(b.y0), b.tx(x), b.ty(b.y0) + 4, 'study-axis') + label(b.tx(x), b.ty(b.y0) + 24, number(x), 'middle', 'study-tick')
   for (const y of yticks) body += line(b.tx(b.x0) - 4, b.ty(y), b.tx(b.x0), b.ty(y), 'study-axis') + label(b.tx(b.x0) - 7, b.ty(y) + 4, number(y), 'end', 'study-tick')
-  return body + label(b.tx(b.x1), b.h - 4, xname, 'end', 'study-tick') + label(4, 11, yname, 'start', 'study-tick')
+  return body + label((b.tx(b.x0) + b.tx(b.x1)) / 2, b.h - 6, xname) + label(b.tx(b.x0), 17, yname, 'start')
 }
 const curve = (b, f, from, to, cls = 'study-curve', n = 80) =>
   path(Array.from({ length: n + 1 }, (_, i) => { const x = from + (to - from) * i / n; return [b.tx(x), b.ty(b.clampY(f(x)))] }), cls)
@@ -35,15 +36,22 @@ export function kineticModel(t, h) {
   return { t, h, K: kineticEnergy(t), speed: spring.A * spring.w * Math.cos(spring.w * t), rule, central, gap: central - rule }
 }
 function derivativeFigure(s) {
-  const h = centralSteps[s.h], r = kineticModel(s.t, h), b = box(320, 220, [0, 1.6], [0, 1.6])
-  const reach = 0.25, tangent = line(b.tx(s.t - reach), b.ty(r.K - r.rule * reach), b.tx(s.t + reach), b.ty(r.K + r.rule * reach), 'study-tangent')
+  const h = centralSteps[s.h], r = kineticModel(s.t, h), b = box(320, 220, [-0.5, 2], [0, 1.6])
+  // Keep the scale fixed for the largest central difference, including t − h < 0.
+  // Shorten each end independently so the tangent retains its physical slope.
+  const endpoint = direction => {
+    const slope = direction * r.rule
+    const dt = tangentReach(r.K, slope, b.y1, b.y0)
+    return [b.tx(s.t + direction * dt), b.ty(r.K + slope * dt)]
+  }
+  const tangent = line(...endpoint(-1), ...endpoint(1), 'study-tangent')
   const chord = line(b.tx(s.t - h), b.ty(kineticEnergy(s.t - h)), b.tx(s.t + h), b.ty(kineticEnergy(s.t + h)), 'study-rule')
-  const body = frame(b, [0, 0.4, 0.8, 1.2, 1.6], [0, 0.8, 1.6], 't (s)', 'K (J)') + curve(b, kineticEnergy, 0, 1.6) + tangent + chord +
+  const body = frame(b, [-0.5, 0, 0.5, 1, 1.5, 2], [0, 0.8, 1.6], 't (s)', 'K (J)') + curve(b, kineticEnergy, b.x0, b.x1, 'study-curve', 160) + tangent + chord +
     dot(b.tx(s.t), b.ty(r.K)) + dot(b.tx(s.t - h), b.ty(kineticEnergy(s.t - h)), 'study-new', 3) + dot(b.tx(s.t + h), b.ty(kineticEnergy(s.t + h)), 'study-new', 3)
   return { plot: svg(320, 220, 'Kinetic energy K(t) of a mass on a spring at t = ' + number(s.t) + ' s: rule slope ' + number(round(r.rule)) + ' W, central difference slope ' + number(round(r.central)) + ' W', body),
-    result: 'At t = ' + number(s.t) + ' s the speed is v = Aω cos ωt = ' + number(round(r.speed)) + ' m/s and K = ' + number(round(r.K)) + ' J. The chain rule gives dK/dt = −mA²ω³ sin(ωt) cos(ωt) = ' + number(round(r.rule, 4)) +
+    result: 'At t = ' + number(s.t) + ' s the velocity is v = Aω cos ωt = ' + number(round(r.speed)) + ' m/s and K = ' + number(round(r.K)) + ' J. The chain rule gives dK/dt = −mA²ω³ sin(ωt) cos(ωt) = ' + number(round(r.rule, 4)) +
       ' W (the dashed tangent). A central difference with h = ' + number(h) + ' s gives ' + number(round(r.central, 4)) + ' W (the solid chord), a gap of ' + number(round(r.gap, 4)) + ' W.',
-    detail: '<p class="small">m = 2 kg, A = 0.3 m, ω = 4 rad/s. The gap is about h² times a third derivative, so it falls a hundredfold when h falls tenfold. At t = 0 and wherever sin(ωt)cos(ωt) = 0 the rule gives 0, so a wrong factor would hide there.</p>' }
+    detail: '<p class="small">m = 2 kg, A = 0.3 m, ω = 4 rad/s. For small h, the leading error scales as h². Try reducing h from 0.1 s to 0.01 s. At t = 0 and wherever sin(ωt)cos(ωt) = 0 the rule gives 0, so a wrong factor would hide there.</p>' }
 }
 
 // ---------- FTC: midpoint strips under a force pulse ------------------------------------------------
@@ -57,7 +65,7 @@ export function impulseSum(n) {
   return { n, h, sum: total, exact: pulseExact, error: total - pulseExact }
 }
 function riemannFigure(s) {
-  const r = impulseSum(s.n), b = box(320, 200, [0, pulse.T], [0, 11], { l: 46, r: 12, t: 14, b: 30 })
+  const r = impulseSum(s.n), b = box(320, 200, [0, pulse.T], [0, 11])
   let strips = ''
   for (let i = 0; i < s.n; i++) {
     const mid = (i + 0.5) * r.h, top = pulseForce(mid)
@@ -81,9 +89,9 @@ export function taylorModel(theta, order) {
   return { theta, exact, approx, percent: 100 * (approx - exact) / exact }
 }
 function taylorFigure(s) {
-  const r = taylorModel(s.theta, s.order), b = box(320, 220, [0, 3.2], [-1.5, 3.5])
-  const body = frame(b, [0, 1, 2, 3], [-1, 0, 1, 2, 3], 'θ (rad)', 'value') + curve(b, Math.sin, 0, 3.2) + curve(b, x => sinApprox(s.order + 1, x), 0, 3.2, 'study-tangent') +
-    line(b.tx(s.theta), b.ty(-1.5), b.tx(s.theta), b.ty(3.5), 'study-leg') + dot(b.tx(s.theta), b.ty(r.exact)) + dot(b.tx(s.theta), b.ty(b.clampY(r.approx)), 'study-new')
+  const r = taylorModel(s.theta, s.order), b = box(320, 220, [0, 3.2], [-2.5, 3.5])
+  const body = frame(b, [0, 1, 2, 3], [-2, -1, 0, 1, 2, 3], 'θ (rad)', 'value') + curve(b, Math.sin, 0, 3.2) + curve(b, x => sinApprox(s.order + 1, x), 0, 3.2, 'study-tangent') +
+    line(b.tx(s.theta), b.ty(b.y0), b.tx(s.theta), b.ty(3.5), 'study-leg') + dot(b.tx(s.theta), b.ty(r.exact)) + dot(b.tx(s.theta), b.ty(b.clampY(r.approx)), 'study-new')
   return { plot: svg(320, 220, 'sin θ (solid) and the approximation ' + taylorOrders[s.order] + ' (dashed) at θ = ' + number(s.theta) + ' rad: errors ' + number(round(r.percent, 2)) + ' percent', body),
     result: 'At θ = ' + number(s.theta) + ' rad, sin θ = ' + number(round(r.exact, 5)) + ' and ' + taylorOrders[s.order] + ' = ' + number(round(r.approx, 5)) + ', an error of ' + number(round(r.percent, 3)) + ' %. ' +
       (Math.abs(r.percent) < 1 ? 'That is inside a 1 % budget.' : 'That is outside a 1 % budget.'),
@@ -96,9 +104,9 @@ export function shmCoefficients(x0, v0, w) {
   return { a, b, A, phase: A === 0 ? 0 : Math.atan2(b, a), position: t => a * Math.cos(w * t) + b * Math.sin(w * t) }
 }
 // Time extent of the dashed segment with slope v0 at t = 0: 0.35 s, shortened so the segment stays inside the plot and keeps its slope.
-export function tangentReach(x0, v0, lim) {
+export function tangentReach(x0, v0, lim, low = -lim) {
   if (v0 === 0) return 0.35
-  const room = v0 > 0 ? lim - x0 : lim + x0
+  const room = v0 > 0 ? lim - x0 : x0 - low
   return Math.min(0.35, room / Math.abs(v0))
 }
 function oscillatorFigure(s) {
@@ -110,7 +118,7 @@ function oscillatorFigure(s) {
   return { plot: svg(320, 200, 'x(t) = ' + number(round(r.a)) + ' cos(' + number(s.w) + 't) + ' + number(round(r.b)) + ' sin(' + number(s.w) + 't), amplitude ' + number(round(r.A)) + ' m', body),
     result: 'With x₀ = ' + number(s.x0) + ' m, v₀ = ' + number(s.v0) + ' m/s and ω = ' + number(s.w) + ' rad/s: a = x₀ = ' + number(round(r.a)) + ' m and b = v₀/ω = ' + number(round(r.b)) + ' m. The amplitude is √(a² + b²) = ' + number(round(r.A)) +
       ' m and the phase is ' + number(round(r.phase)) + ' rad, so x = ' + number(round(r.A)) + ' cos(' + number(s.w) + 't − ' + number(round(r.phase)) + ').',
-    detail: '<p class="small">The dashed segment at t = 0 has slope v₀. The two numbers x₀ and v₀ pick one curve from the two-dimensional family a cos ωt + b sin ωt.</p>' }
+    detail: '<p class="small">The two numbers x₀ and v₀ pick one curve from the two-dimensional family a cos ωt + b sin ωt.</p>' }
 }
 
 // ---------- First-order ODE: linear drag, exact solution against Euler steps ------------------------
@@ -125,7 +133,7 @@ export function dragModel(m, bCoef, n) {
 }
 function dragFigure(s) {
   const r = dragModel(s.m, s.b, dragSteps[s.n]), b = box(320, 220, [0, r.T], [0, r.vt * 1.1])
-  const body = frame(b, [0, round(r.T / 3, 2), round(2 * r.T / 3, 2), round(r.T, 2)], [0, round(r.vt, 1)], 't (s)', 'v (m/s)') +
+  const body = frame(b, [0, r.T / 3, 2 * r.T / 3, r.T], [0, r.vt], 't (s)', 'v (m/s)') +
     line(b.tx(0), b.ty(r.vt), b.tx(r.T), b.ty(r.vt), 'study-grid') + curve(b, r.exact, 0, r.T) + path(r.points.map(([t, v]) => [b.tx(t), b.ty(v)]), 'study-rule') +
     r.points.map(([t, v]) => dot(b.tx(t), b.ty(v), 'study-dot', 2.5)).join('')
   return { plot: svg(320, 220, 'Falling with linear drag: exact curve and ' + dragSteps[s.n] + ' Euler steps; terminal speed ' + number(round(r.vt, 2)) + ' m/s', body),
@@ -149,8 +157,8 @@ export function arrowScale(x, y, g, edge = 3.3, base = 0.22) {
   return scale
 }
 function gradientFigure(s) {
-  const r = gradientModel(s.x, s.y), b = box(280, 280, [-3.5, 3.5], [-3.5, 3.5], { l: 14, r: 14, t: 14, b: 14 })
-  let body = line(b.tx(-3.5), b.ty(0), b.tx(3.5), b.ty(0), 'study-grid') + line(b.tx(0), b.ty(-3.5), b.tx(0), b.ty(3.5), 'study-grid')
+  const r = gradientModel(s.x, s.y), b = box(280, 280, [-4.4, 4.4], [-4.4, 4.4], { l: 14, r: 14, t: 14, b: 14 })
+  let body = line(b.tx(b.x0), b.ty(0), b.tx(b.x1), b.ty(0), 'study-grid') + line(b.tx(0), b.ty(b.y0), b.tx(0), b.ty(b.y1), 'study-grid')
   for (const c of [1, 3, 6, 10, 15]) {
     const pts = Array.from({ length: 121 }, (_, i) => { const a = 2 * Math.PI * i / 120, q = potential(Math.cos(a), Math.sin(a)), rad = Math.sqrt(c / q); return [b.tx(rad * Math.cos(a)), b.ty(rad * Math.sin(a))] })
     body += path(pts, 'study-leg')
@@ -162,7 +170,7 @@ function gradientFigure(s) {
     'The force points ' + number(round(r.angle, 1)) + '° away from the direction straight to the origin' + (r.angle < 0.5 ? ', along it.' : ', so it does not aim at the minimum.')
   return { plot: svg(280, 280, 'Level curves of U = 2x² + xy + y² with the gradient (dashed arrow) and force (solid arrow) at (' + number(s.x) + ', ' + number(s.y) + ')', body),
     result: 'At (' + number(s.x) + ', ' + number(s.y) + ') m, U = ' + number(round(r.U)) + ' J and ∇U = (4x + y, x + 2y) = (' + number(round(r.g[0])) + ', ' + number(round(r.g[1])) + ') N, with length ' + number(round(r.size)) + ' N. The force F = −∇U = (' + number(round(r.force[0])) + ', ' + number(round(r.force[1])) + ') N. ' + text,
-    detail: '<p class="small">Both arrows are drawn at ' + number(round(100 * scale)) + ' % of their length, the same for each, so that neither leaves the plot. The gradient crosses each level curve at a right angle and points uphill. The force is its opposite.</p>' }
+    detail: '<p class="small">Both arrows use the same scale of ' + number(scale) + ' m of plot distance per newton. The gradient crosses each level curve at a right angle and points uphill. The force is its opposite.</p>' }
 }
 
 // ---------- Line integral: work along paths with a conservative or a swirling field --------------------
@@ -189,13 +197,13 @@ function pathFigure(s) {
     const t = i / 6, [x, y] = pathPoint(s.bend, t), [fx, fy] = fields[s.field].f(x, y), p = [b.tx(x), b.ty(y)]
     body += arrow(p, [b.tx(x + 0.18 * fx), b.ty(y + 0.18 * fy)], 'study-vector') + dot(p[0], p[1], 'study-dot', 2.5)
   }
-  body += dot(b.tx(0), b.ty(0), 'study-new') + dot(b.tx(1), b.ty(1), 'study-new') + label(b.tx(0) + 6, b.ty(0) - 6, 'start', 'start', 'study-tick') + label(b.tx(1) - 4, b.ty(1) - 8, 'end', 'end', 'study-tick')
+  body += dot(b.tx(0), b.ty(0), 'study-new') + dot(b.tx(1), b.ty(1), 'study-new') + label(b.tx(0), 272, 'start') + label(b.tx(1), 20, 'end')
   const same = Math.abs(r.work - line0.work) < 1e-3
   return { plot: svg(280, 280, 'Path from (0, 0) to (1, 1) bending by ' + number(s.bend) + ' in the field ' + fields[s.field].name + ', with force arrows along it; work ' + number(round(r.work)) + ' J', body),
     result: 'In the field ' + fields[s.field].name + ' the work along this path is ' + number(round(r.work, 4)) + ' J (exact value ' + number(round(r.exact, 4)) + ' J). Along the straight line it is ' + number(round(line0.work, 4)) + ' J. ' +
       (s.bend === 0 ? 'This is the straight path itself, so there is nothing to compare yet: bend the path and watch whether the work changes.' :
         same ? 'The two agree on this bend. A field with a potential gives the same work on every path, but agreement on one bend does not prove there is a potential. Try other bends.' : 'They differ, so this field has no potential: one change of route is enough to show that the work depends on the route.'),
-    detail: '<p class="small">The path is r(t) = (t, t + s(t − t²)) for t from 0 to 1, so every bend starts and ends at the same two points. Arrows show the force at five points, drawn at 0.18 of their length.</p>' }
+    detail: '<p class="small">The path is r(t) = (t, t + s(t − t²)) for t from 0 to 1. Each arrow shows the local force at a scale of 0.18 plot units per force unit.</p>' }
 }
 
 export const physicsCalculusFigures = {

@@ -87,3 +87,66 @@ for (const route of routes(lessons.derivative[0])) {
     await expect(figure.locator('.study-readout')).toContainText('A central difference with h = 0.1 s')
   })
 }
+
+// Page width alone cannot catch a clipped SVG, or two labels using the same space.
+async function expectPlotFits(figure) {
+  const problems = await figure.evaluate(panel => {
+    const errors = []
+    if (panel.scrollWidth > panel.clientWidth + 1) errors.push('panel overflow')
+    for (const svg of panel.querySelectorAll('svg')) {
+      const { x, y, width, height } = svg.getBBox()
+      const box = svg.viewBox.baseVal
+      if (x < -0.1 || y < -0.1 || x + width > box.width + 0.1 || y + height > box.height + 0.1)
+        errors.push('drawing outside viewBox')
+      const labels = [...svg.querySelectorAll('text')]
+      for (const [i, label] of labels.entries()) {
+        const a = label.getBoundingClientRect()
+        for (const other of labels.slice(i + 1)) {
+          const b = other.getBoundingClientRect()
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+            errors.push(label.textContent + ' overlaps ' + other.textContent)
+        }
+      }
+    }
+    return errors
+  })
+  expect(problems).toEqual([])
+}
+
+for (const [width, prefix] of [[390, 'learn/math-physics@1'], [1600, 'math-reading/physics-maths']]) {
+  test('interactive plots and labels fit at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' })
+    for (const [block, id, settings] of [
+      ['mp-calc-derivative-rules', 'mpDerivative', [0, 0]],
+      ['mp-calc-ftc-substitution', 'mpRiemann', [40]],
+      ['mp-calc-exp-trig', 'mpOscillator', [-0.5, 1.5, 1]],
+      ['mp-calc-gradient', 'mpGradient', [2, 2]],
+      ['mp-lin-dot-cross', 'crossArea', [10, 5]],
+      ['mp-lin-orthonormal', 'frameCoords', [0, 1]],
+      ['mp-lin-elimination', 'cableBox', [-2]],
+      ['mp-lin-rotation', 'rotationOrder', [0, 15, 2, 75]]
+    ]) {
+      await page.goto('/math#' + prefix + '/' + block)
+      const figure = page.locator('[data-study-figure="' + id + '"]')
+      await expect(figure.locator('svg').first()).toBeVisible()
+      await expectPlotFits(figure)
+      await figure.locator('[data-key]').evaluateAll((controls, values) => {
+        controls.forEach((control, i) => {
+          control.value = values[i]
+          control.dispatchEvent(new Event(control.tagName === 'SELECT' ? 'change' : 'input'))
+        })
+      }, settings)
+      await expectPlotFits(figure)
+      const controls = await figure.locator('.study-inputs').boundingBox()
+      const plot = await figure.locator('[data-study-plot]').boundingBox()
+      if (width === 390) expect(controls.y + controls.height).toBeLessThan(plot.y)
+      else expect(controls.x + controls.width).toBeLessThan(plot.x)
+      if (id === 'rotationOrder') {
+        await expect(figure.locator('svg text')).toHaveCount(6)
+        await expect(figure.locator('figure mtable')).toHaveCount(2)
+        await expect(figure.locator('figure mtd')).toHaveCount(18)
+      }
+    }
+  })
+}
