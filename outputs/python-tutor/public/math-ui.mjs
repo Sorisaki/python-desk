@@ -1,3 +1,4 @@
+import { bindDirectory, bindOutline, directory } from './math-directory.mjs'
 import { studyText } from './math-typeset.mjs'
 import { taskKey } from './bank.mjs'
 import { lessonLink, quizLink } from './course.mjs'
@@ -186,10 +187,12 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
         origin?.includes('@') ? link(url, label, 'button') : ''
     const check = blockId === strand.mathObjective && !ready.math && ready.nextMath ?
       link('/math' + quizLink(ready.nextMath), navigation.checkLabel, 'button primary') : ''
+    const methods = mathBooks[strand.id]?.groups
     main.innerHTML = heading(entry.heading, guide?.goal ?? '',
       path(strand, 'Learn', '/math#learn', python ? 'Python explainer' : 'Maths reading')) +
-      '<article class="card lesson-sheet lesson-content"><p class="return-link">' + link(url, label) + '</p>' +
-      entry.prose.map(text => '<p>' + studyText(text) + '</p>').join('') +
+      '<article class="card lesson-sheet lesson-content' + (methods ? ' methods-guide' : '') + '">' +
+      (methods ? '<div>' : '') + '<p class="return-link">' + link(url, label) + '</p>' +
+      entry.prose.map(text => '<p>' + studyText(text) + '</p>').join('') + (methods ? '</div>' : '') +
       '<section class="lesson-checkpoint"><h2>' + (guide ? 'Predict before you run' : 'Try it on paper') + '</h2><p>' + studyText(entry.prompt) + '</p>' +
       (guide ? '' : '<details class="study-disclosure"><summary>Compare your explanation</summary><p>' + studyText(entry.answer) + '</p></details>') +
       (guide ? '<pre class="code"><code>' : '<details class="study-disclosure"><summary>Inspect the worked Python example</summary><pre class="code"><code>') +
@@ -371,12 +374,12 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
     const strand = strands.find(entry => entry.skill === skill)
     const groups = topics(skill)
     if (!groups.length) return ''
-    return '<nav aria-label="Study by topic" class="card spaced"><h2>Study by topic</h2>' +
-      groups.map(group => '<section class="book-contents-group"><h3>' + escape(group.title) + '</h3><ul class="chapter-list">' +
-        group.chapters.map(chapter => '<li><div>' + readingLink(strand, chapter.id, undefined, chapter.topic) +
-          '</div><a class="small" href="' + escape(lesson(strand, chapter.id)) + '">Lesson and checkpoint<span class="visually-hidden"> for ' +
-          escape(chapter.topic) + '</span></a></li>').join('') +
-        '</ul></section>').join('') + '</nav>'
+    return directory(groups, {
+      escape,
+      reading: chapter => readingLink(strand, chapter.id, undefined, chapter.topic),
+      lesson: chapter => '<a class="small lesson-entry" href="' + escape(lesson(strand, chapter.id)) +
+        '">Lesson and checkpoint<span class="visually-hidden"> for ' + escape(chapter.topic) + '</span></a>'
+    })
   }
 
   function lessonStart(chapter, block, stage) {
@@ -447,7 +450,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
 
   return {
     renderApplications, renderLocked, renderReading, pythonConnections, pythonPracticeConnections,
-    mathConnections, lessonStart, lessonStage, practiceLinks, quizAction, topics, topicIndex,
+    mathConnections, lessonStart, lessonStage, practiceLinks, quizAction, topics, topicIndex, bindDirectory, bindOutline,
     codeNote, focusCodeNote,
     bookContents: textbook.contents,
     focusBook: textbook.focus,
