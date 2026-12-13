@@ -78,21 +78,35 @@ const fieldApplied = [
 
 const applied = {
   id: 'mp-applied', title: 'Applied exercises for physics', lesson: firstBlock, practice: maxAnglePractice.id,
-  intro: 'Each exercise chooses its own tools: set up the integral or the equation from a physical description, solve it with the right method, and judge the regime of the answer. The same exercises are the stepping stones to the physics course.',
-  before: 'Read the lessons first. Each exercise says which lessons it draws on.',
+  intro: 'Nine mixed problems on pendulums, circuits, orbits, rotors and fields. Decide which measurements matter before choosing a method.',
+  before: 'Sketch the system and write down one prediction in words. Try each problem on paper before opening the individual steps. The checks on this page are ungraded.',
   parts: [...calcApplied, ...linearBook.applied, ...fieldApplied]
 }
+
+const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters]
 
 export const physicsMathBook = {
   title: 'Mathematics for physics',
   mixedReview: true,
   groups: [
-    { title: 'Calculus', chapters: calcChapters.map(c => c.id) },
-    { title: 'Linear algebra', chapters: linearBook.chapters.map(c => c.id) },
-    { title: 'Vector fields', chapters: fieldBook.chapters.map(c => c.id) },
-    { title: 'Applications', chapters: [applied.id] }
+    { title: 'Rates, totals and approximations', chapters: ['mp-calc-derivative-rules', 'mp-calc-ftc-substitution', 'mp-calc-taylor'] },
+    { title: 'Differential equations', chapters: ['mp-calc-exp-trig', 'mp-calc-first-order-ode'] },
+    { title: 'Energy and work', chapters: ['mp-calc-gradient', 'mp-calc-line-integral'] },
+    { title: 'Vectors and reference frames', chapters: ['mp-lin-dot-cross', 'mp-lin-orthonormal', 'mp-lin-rotation', 'mp-lin-gram-schmidt'] },
+    { title: 'Constraints and eigenvectors', chapters: ['mp-lin-elimination', 'mp-lin-symmetric', 'mp-lin-principal-axes'] },
+    { title: 'Integration and flux', chapters: ['mp-field-rings', 'mp-field-gate', 'mp-field-source'] },
+    { title: 'Circulation and curl', chapters: ['mp-field-spin', 'mp-field-hole'] },
+    { title: 'Mixed problems', chapters: [applied.id] }
   ],
-  introduction: 'The calculus and linear algebra a physicist uses at work: derivatives and integrals set up from a physical description, series and the exponential for solving, first-order equations for relaxation, and gradients and line integrals for forces and potentials. Then use vectors and matrices to study rotations and inertia. In the final five chapters, measure flux and circulation and test when a field can have a potential.',
-  start: 'Start with the chain rule on a mass on a spring. Every claim comes with a short Python program you can run and change.',
-  chapters: [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, applied]
+  companions: [
+    ['R. Shankar, Basic Training in Mathematics', 'https://link.springer.com/book/10.1007/978-1-4899-6798-5',
+      'For a short refresher, pair our first three chapters with Differential Calculus of One Variable, Integral Calculus and Infinite Series. Use Differential Equations for the boat and spring models.'],
+    ['Sadri Hassani, Mathematical Methods, 2nd ed.', 'https://link.springer.com/book/10.1007/978-0-387-09504-2',
+      'Read Finite-Dimensional Vector Spaces alongside the sensor frames. For the last five chapters, compare Integration: Applications, Flux and Divergence, and Line Integral and Curl.'],
+    ['Riley, Hobson & Bence, Mathematical Methods for Physics and Engineering, 3rd ed.', 'https://assets.cambridge.org/97805218/61533/frontmatter/9780521861533_frontmatter.pdf',
+      'Use chapters 7–9 for vectors, matrices and normal modes, 10–11 for vector calculus and field integrals, and 14–15 for first- and higher-order differential equations. The link opens the contents and prefaces.']
+  ],
+  introduction: 'How can a motor pull hardest when it delivers the least power? How can a field have zero curl everywhere outside a wire and still have circulation around it? Start with a physical puzzle and decide what to measure, what to hold fixed and which calculation will settle it.',
+  start: 'Choose a question below. Make a prediction, follow the worked model, then try the changed case on paper. The figures, Python experiments and worked answers are available as you go.',
+  chapters: [...chapters, applied]
 }

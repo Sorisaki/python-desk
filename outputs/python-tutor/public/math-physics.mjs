@@ -8,7 +8,7 @@ import { physicsBlocks, physicsReading } from './math-physics-parts.mjs'
 const skill = 'math-physics'
 const pair = (fn, args, want, label, next) => [fn, args, want, label, next]
 
-export const courseNote = 'This course is the mathematics under the Physics course. Each lesson starts from a physical situation, asks you to set the mathematics up yourself, and ends by checking the result against a limit, a unit or a numerical run. It teaches the working skills of a physicist, not a full analysis course, so some proofs are only outlined and cited.'
+export const courseNote = 'Bring the calculus and linear algebra you know. Start with a physical prediction, build a model and test it against a measurement or a limiting case. This is a course in physical reasoning, not a full analysis course.'
 
 const openingLab = codingTask('math-mp-central-slope-opening', skill, derivativeRules, 'lab', 'Estimate a velocity from positions and compare it with the derivative',
   'A particle moves along a line with position x(t) = c3·t³ + c1·t, in metres, with t in seconds. Implement velocity_estimate(c3, c1, t, h): return [estimate, exact] in m/s, where estimate is the central difference (x(t + h) − x(t − h)) / (2h) and exact is the derivative you get by differentiating x(t) by the power rule.',
@@ -20,14 +20,14 @@ const openingLab = codingTask('math-mp-central-slope-opening', skill, derivative
    pair('velocity_estimate', [4, 2, 0.7, 0.25], [8.129999999999999, 7.879999999999999], 'A steep cubic', 'The miss is 4 × 0.0625 = 0.25 m/s.'),
    pair('velocity_estimate', [-1, 2, 0.6, 0.3], [0.8300000000000004, 0.9200000000000002], 'A negative cubic', 'With c3 < 0 the estimate undershoots: the miss c3·h² is negative.')],
   ['Define the position as a small function of its own, then call it twice.', 'The exact derivative of c3·t³ + c1·t is 3·c3·t² + c1.'],
-  'For a cubic the central-difference miss is exactly c3·h², so halving the step quarters the error. That h² scaling is why this estimate is the one to use when you have no formula.')
+  'For a cubic the central-difference miss is exactly c3·h², so halving the step quarters the error. This scaling assumes smooth motion and accurate readings. A corner or measurement noise can defeat the estimate.')
 
 const lab = codingTask('math-mp-midpoint-impulse-lab', skill, ftcSubstitution, 'lab', 'Add up a force pulse in strips to find its impulse',
   'A force pulse F(t) = F0·sin(πt/T) acts on a cart for 0 ≤ t ≤ T. F0 is in newtons and T in seconds. The impulse is J = ∫F dt in N·s. Implement midpoint_impulse(F0, T, n): split [0, T] into n equal strips of width h = T / n, evaluate F at each strip’s midpoint (i + 0.5)·h, and return the sum of F × h.',
   'import math\n\ndef midpoint_impulse(F0, T, n):\n    pass',
   'import math\n\ndef midpoint_impulse(F0, T, n):\n    h = T / n\n    total = 0.0\n    for i in range(n):\n        t = (i + 0.5) * h\n        total += F0 * math.sin(math.pi * t / T)\n    return total * h',
   [pair('midpoint_impulse', [10, 0.2, 4], 1.3065629648763768, 'Four strips', 'Four midpoint strips give 1.3066, a little above the exact 2·F0·T/π = 1.2732.'),
-   pair('midpoint_impulse', [10, 0.2, 100], 1.2732919061200114, 'A hundred strips', 'With 100 strips the sum agrees with 2·F0·T/π = 1.27324 to five digits.'),
+   pair('midpoint_impulse', [10, 0.2, 100], 1.2732919061200114, 'A hundred strips', 'With 100 strips the error relative to 2·F0·T/π is about 0.0041%.'),
    pair('midpoint_impulse', [50, 0.01, 10], 0.31962266107498305, 'A short, strong pulse', 'The exact impulse is 2·F0·T/π = 0.3183 N·s, and ten strips give 0.3196. The answer scales with F0 × T.'),
    pair('midpoint_impulse', [8, 0.5, 20], 2.549098968636475, 'A long weak pulse', 'Twenty strips are already within 0.1 % of the exact 2.5465.'),
    pair('midpoint_impulse', [2, 1, 6], 1.2879011017187578, 'A one-second pulse', 'Six strips: the sum is 1.2879 against the exact 1.2732.')],

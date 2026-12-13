@@ -38,6 +38,7 @@ const appFiles = new Map([
     'math-model', 'math-number-theory-powers', 'math-number-theory', 'math-physics-calc-a', 'math-physics-calc-b',
     'math-physics-calc-support', 'math-physics-calculus', 'math-physics-linear', 'math-physics-parts',
     'math-physics-fields', 'math-methods-review', 'math-field-problems', 'math-figures-fields',
+    'math-physics-cases', 'math-physics-cases-calculus', 'math-physics-cases-linear', 'math-physics-cases-fields',
     'math-physics', 'math-textbook', 'math-typeset', 'math-ui', 'misconceptions-c', 'misconceptions-cpp',
     'misconceptions-math', 'misconceptions-physics', 'misconceptions-python', 'misconceptions', 'model',
     'mechanics-bridges', 'mechanics-labs',

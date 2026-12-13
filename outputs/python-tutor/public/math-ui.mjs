@@ -355,10 +355,38 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
       mathLink(strand, origin) + appLink(strand, origin, applicationLabel(strand)) + '</div></details>'
   }
 
+  // The book and Learn share a topic order. Keep versioned checkpoints on
+  // their original lesson blocks, including saved links from the Physics course.
+  function topics(skill) {
+    const strand = strands.find(entry => entry.skill === skill)
+    const book = mathBooks[strand?.id]
+    if (!book?.groups) return []
+    return book.groups.map(group => ({
+      title: group.title,
+      chapters: group.chapters.map(id => bookChapter(strand, id)).filter(chapter => chapter.topic)
+    })).filter(group => group.chapters.length)
+  }
+
+  function topicIndex(skill) {
+    const strand = strands.find(entry => entry.skill === skill)
+    const groups = topics(skill)
+    if (!groups.length) return ''
+    return '<nav aria-label="Study by topic" class="card spaced"><h2>Study by topic</h2>' +
+      groups.map(group => '<section class="book-contents-group"><h3>' + escape(group.title) + '</h3><ul class="chapter-list">' +
+        group.chapters.map(chapter => '<li><div>' + readingLink(strand, chapter.id, undefined, chapter.topic) +
+          '</div><a class="small" href="' + escape(lesson(strand, chapter.id)) + '">Lesson and checkpoint<span class="visually-hidden"> for ' +
+          escape(chapter.topic) + '</span></a></li>').join('') +
+        '</ul></section>').join('') + '</nav>'
+  }
+
   function lessonStart(chapter, block, stage) {
     const strand = strands.find(strand => strand.skill === chapter.id)
+    const reading = bookChapter(strand, block.id)
     const [prerequisite, guide] = mathNavigation[strand.id].starts[chapter.blocks.indexOf(block)]
-    return '<section class="study-start" aria-label="Before you start"><h3>Before you start</h3><p>' +
+    const opening = reading?.topic
+      ? '<h3>' + readingLink(strand, block.id, block.id, 'Read the chapter · ' + reading.topic) + '</h3><p>' + escape(reading.intro) + '</p>'
+      : '<h3>Before you start</h3>'
+    return '<section class="study-start" aria-label="Before you start">' + opening + '<p>' +
       studyText(prerequisite) + '</p><div class="actions spaced">' +
       guideLink(strand, guide, block.id, stage === 'guide' ? 'button primary' : '') + '</div></section>'
   }
@@ -377,7 +405,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
       mathBooks[strand.id].chapters.some(chapter => chapter.id === block.id && chapter.practice === task.id))
     const nextReading = mathBooks[strand.id].chapters.find(entry => entry.lesson === block.id && entry.id !== block.id)
     return '<nav class="lesson-reading-links" aria-label="Companion reading and practice"><p class="book-lesson">' +
-      readingLink(strand, block.id, block.id, strand.reading[block.id].heading) + '</p>' +
+      readingLink(strand, block.id, block.id, bookChapter(strand, block.id)?.topic ?? strand.reading[block.id].heading) + '</p>' +
       (nextReading ? '<p class="book-lesson">' + readingLink(strand, nextReading.id, block.id, nextReading.title) + '</p>' : '') +
       '<div class="actions">' +
       [...guided, ...book].map(task => link(mathPracticeURL(task, block.id), 'Practise ' + task.title, 'button')).join('') +
@@ -419,7 +447,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
 
   return {
     renderApplications, renderLocked, renderReading, pythonConnections, pythonPracticeConnections,
-    mathConnections, lessonStart, lessonStage, practiceLinks, quizAction,
+    mathConnections, lessonStart, lessonStage, practiceLinks, quizAction, topics, topicIndex,
     codeNote, focusCodeNote,
     bookContents: textbook.contents,
     focusBook: textbook.focus,

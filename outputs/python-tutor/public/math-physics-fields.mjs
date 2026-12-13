@@ -1,3 +1,5 @@
+import { expandChapter } from './math-physics-cases.mjs'
+import { fieldCases } from './math-physics-cases-fields.mjs'
 import { codingTask, mathBlock } from './math-linear.mjs'
 import { fieldFigures } from './math-figures-fields.mjs'
 import { fieldProblems } from './math-field-problems.mjs'
@@ -279,8 +281,8 @@ for (const lesson of lessons) {
     goal: predict, prose: [fieldProblems[slug].python, takeaway], example: { code, observed },
     prompt: predict, answer: fieldProblems[slug].trace, trace: { columns, rows }, practice: practice.id
   }
-  fieldBook.chapters.push({
-    id, title, lesson: id, intro: scene + ' ' + lesson.opening, before, practice: practice.id,
+  fieldBook.chapters.push(expandChapter({
+    id, title, lesson: id, transition: scene + ' ' + lesson.opening, before, practice: practice.id,
     parts: [
       { id: 'field-' + slug, title: labTitle, prose: [model, key], worked: [challenge, answer],
         check: { prompt, choices, correct, explain, mistakes: mistakesByChoice }, margin, source },
@@ -288,5 +290,5 @@ for (const lesson of lessons) {
         example: { code: script, observed: output, label, prediction: fieldProblems[slug].prediction },
         questions: [['Explain the output', explanation], ...questions], source }
     ]
-  })
+  }, fieldCases[id]))
 }

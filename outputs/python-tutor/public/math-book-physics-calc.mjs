@@ -1,3 +1,5 @@
+import { expandChapter, university } from './math-physics-cases.mjs'
+import { calculusCases } from './math-physics-cases-calculus.mjs'
 import { codingTask } from './math-linear.mjs'
 import { practice } from './studio-defs.mjs'
 import { symbolicProblem } from './physics-symbolic.mjs'
@@ -7,11 +9,9 @@ import { firstOrderOde, gradient, lineIntegral } from './math-physics-calc-b.mjs
 // Companion book for Mathematics for physics, tranche M1: chapters, optional Practice and applied exercises.
 // Prose is our own. Cited sections are where to read further (chapter numbers to check against a local copy).
 export const skill = 'math-physics'
-const openstax = (volume, section) => ['OpenStax Calculus, Volume ' + volume + ' · ' + section + ' (section number to check locally)', 'https://openstax.org/details/books/calculus-volume-' + volume]
-const activeCalculus = section => ['Active Calculus (single variable) · ' + section + ' (section number to check locally)', 'https://activecalculus.org/single/']
-const mit801 = section => ['MIT 8.01SC Classical Mechanics · ' + section + ' (lecture to check locally)', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/']
-const fnc = section => ['Driscoll and Braun, Fundamentals of Numerical Computation · ' + section + ' (section number to check locally)', 'https://fncbook.com/']
-const univPhysics = section => ['OpenStax University Physics, Volume 1 · ' + section + ' (section number to check locally)', 'https://openstax.org/details/books/university-physics-volume-1']
+const openstax = (volume, section) => ['OpenStax Calculus, Volume ' + volume + ' · ' + section, 'https://openstax.org/details/books/calculus-volume-' + volume]
+const mit801 = section => ['MIT 8.01SC Classical Mechanics · ' + section, 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/']
+const fnc = section => ['Driscoll and Braun, Fundamentals of Numerical Computation · ' + section, 'https://fncbook.com/']
 
 // A hard problem whose answer is a Python function, graded at several parameter points with named slips.
 function symbolicTask(id, objective, title, prompt, starter, solution, spec, hints, takeaway, feedback) {
@@ -137,8 +137,8 @@ export const calcPracticeTasks = [powerRatePractice, rodCentrePractice, sinTerms
 // ---------- Chapters --------------------------------------------------------------------------------
 const derivativeChapter = {
   id: derivativeRules, title: 'Differentiate products, quotients and compositions', lesson: derivativeRules,
-  intro: 'Turn the slope of a graph into formulas with the product, quotient and chain rules, and check every formula numerically before trusting it.',
-  before: 'Read Shrink the interval and compare with a benchmark in Numerical Calculus for the limit definition of the derivative.',
+  transition: 'In the lift we differentiated an energy we already knew. In the lab we may have only readings a fraction of a second apart. How can we check that the slope of those readings is the rate our model predicts?',
+  before: 'Recall how a slope represents a rate. Keep separate accounts for the work of one force and the work of all forces together.',
   parts: [
     {
       id: 'rules-from-slopes', title: 'Build the rules from the limit',
@@ -181,8 +181,8 @@ const derivativeChapter = {
 
 const ftcChapter = {
   id: ftcSubstitution, title: 'Set up an integral and evaluate it with the fundamental theorem', lesson: ftcSubstitution,
-  intro: 'Set up a definite integral from a physical description, evaluate it with an antiderivative and substitution, and check it against a sum.',
-  before: 'Read Recover the rate from a running total in Numerical Calculus, which showed the connection between rate and total.',
+  transition: 'The camera gave us a way to check a time integral. Now change the experiment. If a rod gets denser toward one end, what should play the role of the time interval, and what quantity takes the place of force?',
+  before: 'Recall the area under a graph. Give each axis a unit before deciding what the area measures.',
   parts: [
     {
       id: 'slices-and-sums', title: 'Say what one slice contributes',
@@ -192,7 +192,7 @@ const ftcChapter = {
       ],
       example: { code: 'import math\n\nF0, T, n = 10.0, 0.2, 100\nh = T / n\nJ = sum(F0 * math.sin(math.pi * (i + 0.5) * h / T) for i in range(n)) * h\nprint(round(J, 6), round(2 * F0 * T / math.pi, 6))', observed: '1.273292 1.27324', label: 'Add 100 strips under the force pulse' },
       questions: [['A cart feels F = 3t newtons for 4 s. Set up the impulse integral and find the change in momentum.', 'Each slice gives 3t dt, so J = ∫₀⁴ 3t dt = 1.5 × 16 = 24 N·s.']],
-      source: activeCalculus('definite integrals and Riemann sums')
+      source: ['Boelkins, Active Calculus · §4.1, distance from velocity', 'https://activecalculus.org/single/sec-4-1-velocity-distance.html']
     },
     {
       id: 'fundamental-theorem', title: 'Evaluate with an antiderivative',
@@ -224,8 +224,8 @@ const ftcChapter = {
 
 const taylorChapter = {
   id: taylor, title: 'Linearise and expand with Taylor series', lesson: taylor,
-  intro: 'Replace a hard function by its Taylor polynomial, estimate the error from the first omitted term, and state the regime where the model is valid.',
-  before: 'Read Use the rate to predict a nearby value in Numerical Calculus for the tangent line.',
+  transition: 'The bead gave two different error budgets on one track. A pendulum lets us compare them with a third measurement, the time for a complete cycle. First we need a way to decide how many terms to keep.',
+  before: 'Recall the tangent approximation near a point. Use radians so angles can serve as dimensionless expansion parameters.',
   parts: [
     {
       id: 'taylor-polynomials', title: 'Match derivatives at a point',
@@ -247,7 +247,7 @@ const taylorChapter = {
       ],
       example: { code: 'import math\n\nfor theta in [0.1, 0.24, 0.5]:\n    error = (theta - math.sin(theta)) / math.sin(theta)\n    print(theta, round(100 * error, 3), round(100 * theta ** 2 / 6, 3))', observed: '0.1 0.167 0.167\n0.24 0.966 0.96\n0.5 4.291 4.167', label: 'Compare the exact error with θ²/6' },
       questions: [['A pendulum is released from 0.3 rad. What relative error does the small-angle model make in the restoring torque?', 'About θ²/6 = 0.09/6 = 1.5 %, which is outside a 1 % budget.']],
-      source: mit801('small oscillations and the pendulum')
+      source: university(1, '15-4-pendulums', '§15.4, small oscillations')
     },
     {
       id: 'when-series-fail', title: 'See where a series stops working',
@@ -268,8 +268,8 @@ const taylorChapter = {
 
 const expTrigChapter = {
   id: expTrig, title: 'Solve x′ = kx and x″ = −ω²x with exponentials, sines and cosines', lesson: expTrig,
-  intro: 'Solve the two equations of physics with the most reach, fix the constants from the initial conditions, and meet Euler’s formula.',
-  before: 'Read Linearise and expand with Taylor series, whose series for eˣ, sin and cos are used here.',
+  transition: 'The moving point on our circle keeps the same distance from the centre. A cooling cup instead loses a fixed fraction of its temperature excess in each equal interval. What makes exponentials useful for both motions?',
+  before: 'Recall the derivatives of exponential, sine and cosine functions. Position is measured from equilibrium.',
   parts: [
     {
       id: 'exp-decay', title: 'Find the function that keeps its shape',
@@ -291,7 +291,7 @@ const expTrigChapter = {
       table: { caption: 'Two forms of the same motion for x₀ = 0.2 m, v₀ = 0.6 m/s, ω = 3 rad/s', columns: ['Form', 'Constants', 'Value at t = 0.7 s'],
         rows: [['a cos ωt + b sin ωt', 'a = 0.2, b = 0.2', '0.0717'], ['A cos(ωt − φ)', 'A = 0.2828, φ = 0.7854', '0.0717']] },
       questions: [['A mass starts at the centre with speed 0.9 m/s and ω = 6 rad/s. Find the amplitude and the maximum acceleration.', 'a = 0 and b = 0.9/6 = 0.15 m, so the amplitude is 0.15 m. The maximum acceleration is ω²A = 36 × 0.15 = 5.4 m/s².']],
-      source: mit801('simple harmonic motion')
+      source: university(1, '15-1-simple-harmonic-motion', 'Example 15.2')
     },
     {
       id: 'euler-formula', title: 'Carry both solutions in one exponential',
@@ -303,7 +303,7 @@ const expTrigChapter = {
       check: { prompt: 'What is the real part of e^{iωt}, and what ODE does it solve?', choices: ['cos ωt, which solves x″ = −ω²x', 'sin ωt, which solves x′ = ωx', 'cos ωt, which solves x′ = −ωx'], correct: 0,
         explain: 'e^{iωt} = cos ωt + i sin ωt, so the real part is cos ωt. It satisfies x″ = −ω²x.' },
       questions: [['Why is |e^{iθ}| = 1 for every real θ?', '|cos θ + i sin θ|² = cos²θ + sin²θ = 1. A point moving as e^{iωt} circles the origin at constant distance.']],
-      source: openstax(2, 'Euler’s formula and series')
+      source: ['Shankar, Basic Training in Mathematics · Complex Numbers', 'https://link.springer.com/book/10.1007/978-1-4899-6798-5']
     }
   ],
   practice: shmInitialPractice.id
@@ -311,8 +311,8 @@ const expTrigChapter = {
 
 const odeChapter = {
   id: firstOrderOde, title: 'Solve separable and linear first-order differential equations', lesson: firstOrderOde,
-  intro: 'Read the equilibrium and time constant off a first-order equation, solve it by separation, and check the solution by substitution and by Euler’s method.',
-  before: 'Read Linearise and expand with Taylor series and Solve x′ = kx and x″ = −ω²x, then Build a path from a rate rule in Numerical Calculus.',
+  transition: 'The boat gave us a shortcut because the steady speed was easy to spot. Here is how to recover that solution systematically and recognise what changes if the driving force varies.',
+  before: 'Recall separation of variables and the derivative of an exponential. A sketch of the force against velocity will help.',
   parts: [
     {
       id: 'separable-equations', title: 'Separate the variables and integrate',
@@ -334,7 +334,7 @@ const odeChapter = {
       table: { caption: 'Four systems with the same equation', columns: ['System', 'Equilibrium', 'Time constant'],
         rows: [['Falling with linear drag', 'v = mg/b', 'm/b'], ['Capacitor charging', 'q = CV', 'RC'], ['Cooling in a room', 'T = T_room', '1/k'], ['Radioactive decay', 'N = 0', '1/λ']] },
       questions: [['A 10 kΩ resistor and a 4.7 µF capacitor are charged from a 12 V supply. How long to reach 90 % of the full voltage?', 'τ = RC = 0.047 s, and 0.9 = 1 − e^{−t/τ} gives t = τ ln 10 = 0.108 s.']],
-      source: openstax(2, 'first-order linear equations')
+      source: ['OpenStax Calculus 2 · §4.5, first-order linear equations', 'https://openstax.org/books/calculus-volume-2/pages/4-5-first-order-linear-equations']
     },
     {
       id: 'check-a-solution', title: 'Check a solution two ways',
@@ -355,8 +355,8 @@ const odeChapter = {
 
 const gradientChapter = {
   id: gradient, title: 'Take partial derivatives and the gradient of a field', lesson: gradient,
-  intro: 'Differentiate functions of several variables one variable at a time, collect the results into the gradient, and use it to get forces and rates of change.',
-  before: 'Read Differentiate products, quotients and compositions, for the rules and for the dot product from Linear Algebra.',
+  transition: 'The rail sampled one direction at a time. To predict a reading on any rail from a single formula for U, first reconstruct the two experiments along the coordinate axes.',
+  before: 'Recall the chain rule and the dot product. A change along a rail may involve both coordinates.',
   parts: [
     {
       id: 'partial-derivatives', title: 'Hold the other variables fixed',
@@ -378,7 +378,7 @@ const gradientChapter = {
       table: { caption: 'The potential U = 2x² + xy + y² near the origin', columns: ['Point (m)', 'Gradient (N)', 'Force (N)'],
         rows: [['(1, 1)', '(5, 3)', '(−5, −3)'], ['(1, 0)', '(4, 1)', '(−4, −1)'], ['(0, 1)', '(1, 2)', '(−1, −2)']] },
       questions: [['Find the direction in which U = 2x² + xy + y² decreases fastest at (1, 0), and the rate.', 'The gradient is (4, 1), so U falls fastest along (−4, −1)/√17, at a rate of √17 = 4.12 J per metre.']],
-      source: univPhysics('potential energy and conservative forces')
+      source: university(1, '8-2-conservative-and-non-conservative-forces', 'Example 8.6')
     },
     {
       id: 'directional-rates', title: 'Test where the gradient is not enough',
@@ -398,8 +398,8 @@ const gradientChapter = {
 
 const lineChapter = {
   id: lineIntegral, title: 'Integrate a force along a path and decide whether work depends on the route', lesson: lineIntegral,
-  intro: 'Parametrise a path, write the work as an ordinary integral, and decide whether a force field is conservative.',
-  before: 'Read Take partial derivatives and the gradient of a field and Set up an integral and evaluate it with the fundamental theorem.',
+  transition: 'The fans were chosen to make the sideways term vanish. Let the force turn as the cart travels. Now the direction of each small displacement matters as much as its length.',
+  before: 'Recall definite integration and how the gradient gives force from a potential. Sketch a route and choose a direction along it.',
   parts: [
     {
       id: 'parametrise-the-path', title: 'Turn a curve into a parameter',
@@ -419,7 +419,7 @@ const lineChapter = {
       ],
       example: { code: 'def force(x, y):\n    return (2 * x * y, x * x)\n\nh = 1e-5\nx, y = 0.7, 1.3\ndPdy = (force(x, y + h)[0] - force(x, y - h)[0]) / (2 * h)\ndQdx = (force(x + h, y)[1] - force(x - h, y)[1]) / (2 * h)\nprint(round(dPdy, 4), round(dQdx, 4))', observed: '1.4 1.4', label: 'Apply the cross-partial test to (2xy, x²)' },
       questions: [['Show that F = (2xy, x²) has potential U = −x²y, and find the work from (0, 0) to (1, 2).', 'dU/dx = −2xy and dU/dy = −x², so F = −∇U. The work is U(0, 0) − U(1, 2) = 0 − (−2) = 2 J.']],
-      source: univPhysics('work and the line integral')
+      source: university(1, '7-1-work', 'Example 7.4')
     },
     {
       id: 'when-the-test-fails', title: 'Recognise a force that depends on the route',
@@ -432,13 +432,14 @@ const lineChapter = {
         explain: 'A conservative force does zero work around every closed loop. One loop with nonzero work is enough to show there is no potential.' },
       margin: { title: 'Holes in the domain', text: 'A force that is undefined at one point, such as the field around a long straight current, can have equal cross-partial derivatives and still circulate. The test needs a region where every closed loop can be shrunk to a point.', source: openstax(3, 'conservative vector fields') },
       questions: [['A block is pulled up a rough ramp of length L at angle θ with friction coefficient μ. How does the work done by gravity and by friction depend on the route?', 'Gravity does −mgL sin θ whichever route reaches the same height. Friction does −μmg cos θ · L along the ramp and more along a longer route.']],
-      source: univPhysics('conservative and non-conservative forces')
+      source: university(1, '8-2-conservative-and-non-conservative-forces', 'Example 8.5')
     }
   ],
   practice: quarterTurnPractice.id
 }
 
 export const calcChapters = [derivativeChapter, ftcChapter, taylorChapter, expTrigChapter, odeChapter, gradientChapter, lineChapter]
+  .map(chapter => expandChapter(chapter, calculusCases[chapter.id]))
 
 // ---------- Applied exercises for the shared supplement chapter --------------------------------------
 export const calcApplied = [
@@ -449,9 +450,9 @@ export const calcApplied = [
       'This exercise uses three tools in order: Taylor expansion to build the approximations, a numerical routine as an independent reference, and a limiting-case check (T/T₀ → 1 as θ₀ → 0).'
     ],
     example: { code: 'import math\n\ndef agm(a, b):\n    for _ in range(30):\n        a, b = (a + b) / 2, math.sqrt(a * b)\n    return a\n\nfor th in [0.1, 0.5, 1.0, 2.0]:\n    exact = 1 / agm(1, math.cos(th / 2))\n    print(th, round(exact, 6), round(1 + th ** 2 / 16, 6), round(1 + th ** 2 / 16 + 11 * th ** 4 / 3072, 6))', observed: '0.1 1.000625 1.000625 1.000625\n0.5 1.015853 1.015625 1.015849\n1.0 1.066334 1.0625 1.066081\n2.0 1.328904 1.25 1.307292', label: 'Compare the exact period ratio with two expansions' },
-    margin: { title: 'The elliptic integral behind the exact period', text: 'The exact period is a complete elliptic integral of the first kind, which has no closed form in elementary functions. The arithmetic–geometric mean is a fast way to evaluate it: each pass roughly doubles the number of correct digits.', source: ['MIT 8.01SC Classical Mechanics · oscillations (lecture to check locally)', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/'] },
+    margin: { title: 'The elliptic integral behind the exact period', text: 'The exact period is a complete elliptic integral of the first kind, which has no closed form in elementary functions. The arithmetic–geometric mean is a fast way to evaluate it: each pass roughly doubles the number of correct digits.', source: ['MIT 8.01SC Classical Mechanics · oscillations', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/'] },
     questions: [['For which release angle does 1 + θ₀²/16 first differ from the exact ratio by 1 %? Use the table of the example to bracket it.', 'The error is 0.0002 at 0.5 rad, 0.004 (0.4 %) at 1 rad and 0.079 (5.9 %) at 2 rad, so the 1 % mark lies near 1.3 rad. The next term, 11θ₀⁴/3072, accounts for most of the gap.']],
-    source: mit801('the pendulum')
+    source: university(1, '15-4-pendulums', '§15.4, pendulums')
   },
   {
     id: 'calc-rc-charging', title: 'Applied: charging a capacitor through a resistor',
@@ -463,7 +464,7 @@ export const calcApplied = [
     check: { prompt: 'At the moment the capacitor reaches 90 % of full charge, what fraction of the initial current is flowing?', choices: ['10 %', '90 %', '37 %'], correct: 0,
       explain: 'The current is V/R times e^{−t/τ}, and at 90 % charge e^{−t/τ} = 0.1.' },
     questions: [['Why does the current fall as the charge rises?', 'The voltage across the resistor is V − q/C, which shrinks as the capacitor fills, so the current I = (V − q/C)/R falls.']],
-    source: mit801('RC circuits and first-order equations (check locally)')
+    source: university(2, '10-5-rc-circuits', '§10.5, charging and discharging')
   },
   {
     id: 'calc-orbit-potential', title: 'Applied: why mgh works near the ground and fails far away',
@@ -473,6 +474,6 @@ export const calcApplied = [
     ],
     example: { code: 'GM, R = 3.986004418e14, 6.371e6\ng = GM / R ** 2\nfor h in [1e3, 1e5, 1e6, 6.371e6]:\n    exact = GM * (1 / R - 1 / (R + h))\n    print(h, round(exact / (g * h), 5))', observed: '1000.0 0.99984\n100000.0 0.98455\n1000000.0 0.86433\n6371000.0 0.5', label: 'Compare the exact potential change with mgh' },
     questions: [['Use the Taylor series 1/(1 + x) ≈ 1 − x to show that the first correction to mgh is −mgh·(h/R).', 'GMm(1/R − 1/(R + h)) = (GMm/R)(1 − 1/(1 + h/R)) ≈ (GMm/R)(h/R − (h/R)²) = mgh(1 − h/R). So mgh is accurate to 1 % when h/R < 0.01, that is, h below about 64 km.']],
-    source: univPhysics('gravitational potential energy')
+    source: university(1, '13-3-gravitational-potential-energy-and-total-energy', '§13.3, gravitational potential energy')
   }
 ]
