@@ -171,7 +171,8 @@ const derivativeChapter = {
         'Check at several generic points, never only at t = 0 or at a symmetric point, where many wrong formulas agree because a factor vanishes.'
       ],
       example: { code: 'import math\n\nexact = math.cos(1.0)\nfor h in [1e-2, 1e-4, 1e-6]:\n    centred = (math.sin(1.0 + h) - math.sin(1.0 - h)) / (2 * h)\n    print(h, "%.1e" % abs(centred - exact))', observed: '0.01 9.0e-06\n0.0001 9.0e-10\n1e-06 2.8e-11', label: 'Watch the central-difference error shrink' },
-      check: { prompt: 'A formula for a derivative agrees with a central difference at t = 0 only. What can you conclude?', choices: ['Very little: it may be a wrong formula with a vanishing factor', 'The formula is correct', 'The central difference is wrong'], correct: 0,
+      check: { prompt: 'A formula for a derivative has been checked only at t = 0, where it agrees with a central difference. What can you conclude?', choices: ['The formula is correct', 'Very little: it may be a wrong formula with a vanishing factor', 'The central difference is wrong'], correct: 1,
+        mistakes: { 0: 'Could two different curves have the same slope at zero?', 2: 'A single agreement gives no reason to reject the numerical estimate. Try another time.' },
         explain: 'Many wrong formulas also give 0 at t = 0, for example any wrong constant multiplying sin(ωt). Test at generic points.' },
       questions: [['A central difference with h = 0.01 has error 9 × 10⁻⁶ on a smooth function. What error do you expect for h = 0.001?', 'The error scales as h², so it falls by a factor of 100 to about 9 × 10⁻⁸.']],
       source: fnc('finite differences')
@@ -214,7 +215,8 @@ const ftcChapter = {
         'After substituting, no x should remain, and the units should still work: the factor T/π carries the seconds that turn a force into an impulse.'
       ],
       example: { code: 'import math\n\nT = 0.2\nu = lambda t: math.pi * t / T\ndef midpoint(f, a, b, n):\n    h = (b - a) / n\n    return sum(f(a + (i + 0.5) * h) for i in range(n)) * h\n\nprint(round(midpoint(lambda t: math.sin(u(t)), 0, T, 400), 6), round(2 * T / math.pi, 6))', observed: '0.127324 0.127324', label: 'Check ∫ sin(πt/T) dt = 2T/π' },
-      check: { prompt: 'In ∫₀¹ 2x cos(x²) dx, which substitution works and what is the result?', choices: ['u = x², giving sin 1 ≈ 0.8415', 'u = 2x, giving sin 2', 'u = cos x, giving 1 − cos 1'], correct: 0,
+      check: { prompt: 'In ∫₀¹ 2x cos(x²) dx, which substitution works and what is the result?', choices: ['u = 2x, giving sin 2', 'u = cos x, giving 1 − cos 1', 'u = x², giving sin 1 ≈ 0.8415'], correct: 2,
+        mistakes: { 0: 'Write x² in terms of 2x. Is the argument of cosine now u?', 1: 'Compare the derivative of cos x with the factor outside the cosine.' },
         explain: 'With u = x², du = 2x dx, so the integral is ∫₀¹ cos u du = sin 1 − sin 0 = 0.8415.' },
       questions: [['Evaluate ∫₀ᵀ sin²(πt/T) dt using sin²θ = (1 − cos 2θ)/2.', 'T/2. The cosine term integrates to 0 over two full half-periods, and the constant ½ over length T gives T/2.']],
       source: openstax(1, 'integration by substitution')
@@ -253,12 +255,13 @@ const taylorChapter = {
     {
       id: 'when-series-fail', title: 'See where a series stops working',
       prose: [
-        'A Taylor series is a claim about a neighbourhood. The series of ln(1 + x) converges only for −1 < x ≤ 1, and outside that range the partial sums grow. The radius of convergence is set by the nearest singularity of the function in the complex plane, which here is at x = −1.',
+        'A Taylor series is a claim about a neighbourhood. The series of ln(1 + x) converges only for −1 < x ≤ 1, with alternating harmonic convergence at 1. At −1 the negative harmonic series diverges. The radius of convergence is set by the nearest singularity of the function in the complex plane, which here is at x = −1.',
         'Series for sin, cos and eˣ converge for every x, but a few terms still describe only a small neighbourhood well. Always test an approximation against the exact function at the largest input you plan to use.'
       ],
       example: { code: 'def ln_series(x, terms):\n    return sum((-1) ** (k + 1) * x ** k / k for k in range(1, terms + 1))\n\nfor x in [0.9, 1.1]:\n    print(x, [round(ln_series(x, n), 2) for n in [10, 20, 40]])', observed: '0.9 [0.63, 0.64, 0.64]\n1.1 [0.61, 0.57, 0.16]', label: 'Compare partial sums just inside and outside |x| = 1' },
-      check: { prompt: 'Why does the series of ln(1 + x) fail at x = 1.5?', choices: ['The terms stop shrinking, because the series converges only for |x| ≤ 1', 'ln(2.5) does not exist', 'The series has a sign error'], correct: 0,
-        explain: 'At x = 1.5 the terms xᵏ/k grow, so the partial sums cannot settle. ln(2.5) = 0.916 exists.' },
+      check: { prompt: 'Why does the series of ln(1 + x) fail at x = 1.5?', choices: ['The terms fail to approach zero', 'ln(2.5) does not exist', 'The series has a sign error'], correct: 0,
+        mistakes: { 1: 'Check the domain of the logarithm separately from its series.', 2: 'Look at the magnitude of the kth term. Could changing signs make it tend to zero?' },
+        explain: 'At x = 1.5 the magnitudes xᵏ/k eventually grow, so the partial sums cannot settle. ln(2.5) = 0.916 exists.' },
       margin: { title: 'Why “near a point” matters', text: 'Every Taylor polynomial is built from information at a single point, so it is a local model. Its quality falls as you move away, at a rate set by the next derivative.', source: openstax(2, 'power series and radius of convergence') },
       questions: [['Where does the Maclaurin series of 1/(1 + x²) converge, even though the function is smooth on the whole real line?', 'For |x| < 1. The function has singularities at x = ±i, at distance 1 from the origin in the complex plane, and they limit the radius of convergence.']],
       source: openstax(2, 'power series and radius of convergence')
@@ -301,7 +304,8 @@ const expTrigChapter = {
         'Then d/dt e^{iωt} = iω e^{iωt} and d²/dt² e^{iωt} = −ω² e^{iωt}, so one complex exponential solves x″ = −ω²x. The real and imaginary parts are the cosine and the sine. Add a negative real part to the exponent and each turn of the phase now ends closer to the origin. The free-decay chapter uses those shrinking radii to measure damping.'
       ],
       example: { code: 'import math\n\nz = 1\nterm = 1\nfor n in range(1, 25):\n    term = term * (1j * 2.0) / n\n    z = z + term\nprint(round(z.real, 6), round(math.cos(2.0), 6))\nprint(round(z.imag, 6), round(math.sin(2.0), 6))', observed: '-0.416147 -0.416147\n0.909297 0.909297', label: 'Add the series of e^{2i} and compare with cos 2 and sin 2' },
-      check: { prompt: 'What is the real part of e^{iωt}, and what ODE does it solve?', choices: ['cos ωt, which solves x″ = −ω²x', 'sin ωt, which solves x′ = ωx', 'cos ωt, which solves x′ = −ωx'], correct: 0,
+      check: { prompt: 'What is the real part of e^{iωt}, and what ODE does it solve?', choices: ['sin ωt, which solves x′ = ωx', 'cos ωt, which solves x′ = −ωx', 'cos ωt, which solves x″ = −ω²x'], correct: 2,
+        mistakes: { 0: 'Set t = 0. Which part of the exponential starts at one?', 1: 'At t = 0 the cosine has slope zero. Does that first-order equation predict zero for nonzero ω?' },
         explain: 'e^{iωt} = cos ωt + i sin ωt, so the real part is cos ωt. It satisfies x″ = −ω²x.' },
       questions: [['Why is |e^{iθ}| = 1 for every real θ?', '|cos θ + i sin θ|² = cos²θ + sin²θ = 1. A point moving as e^{iωt} circles the origin at constant distance.']],
       source: ['Shankar, Basic Training in Mathematics · Complex Numbers', 'https://link.springer.com/book/10.1007/978-1-4899-6798-5']
@@ -334,7 +338,7 @@ const odeChapter = {
       example: { code: 'import math\n\nR, C, V = 1000.0, 2e-6, 5.0\ntau = R * C\nfor n in [1, 2, 3]:\n    t = n * tau\n    print(n, round(C * V * (1 - math.exp(-t / tau)) * 1e6, 3))', observed: '1 6.321\n2 8.647\n3 9.502', label: 'Charge a capacitor through a resistor, in microcoulombs' },
       table: { caption: 'Four systems with the same equation', columns: ['System', 'Equilibrium', 'Time constant'],
         rows: [['Falling with linear drag', 'v = mg/b', 'm/b'], ['Capacitor charging', 'q = CV', 'RC'], ['Cooling in a room', 'T = T_room', '1/k'], ['Radioactive decay', 'N = 0', '1/λ']] },
-      questions: [['A 10 kΩ resistor and a 4.7 µF capacitor are charged from a 12 V supply. How long to reach 90 % of the full voltage?', 'τ = RC = 0.047 s, and 0.9 = 1 − e^{−t/τ} gives t = τ ln 10 = 0.108 s.']],
+      questions: [['An initially uncharged 4.7 µF capacitor connects to a 12 V supply through a 10 kΩ resistor. How long to reach 90 % of the full voltage?', 'τ = RC = 0.047 s, and 0.9 = 1 − e^{−t/τ} gives t = τ ln 10 = 0.108 s.']],
       source: ['OpenStax Calculus 2 · §4.5, first-order linear equations', 'https://openstax.org/books/calculus-volume-2/pages/4-5-first-order-linear-equations']
     },
     {
@@ -344,7 +348,8 @@ const odeChapter = {
         'Compare with a second route. Keep the final time fixed and halve the Euler step, doubling the number of updates. For a smooth solution in the small-step regime, the leading global error usually halves. For the drag equation a step exceeding 2τ can instead make the numerical gap grow.'
       ],
       example: { code: 'import math\n\ng, tau = 9.8, 4.0\nvt = g * tau\nexact = lambda t: vt * (1 - math.exp(-t / tau))\nfor n in [10, 20, 40]:\n    dt = 8.0 / n\n    v = 0.0\n    for _ in range(n):\n        v += (g - v / tau) * dt\n    print(n, round(v - exact(8.0), 4))', observed: '10 1.0961\n20 0.5393\n40 0.2675', label: 'The Euler error halves when the step halves' },
-      check: { prompt: 'Euler’s method with step 0.2 has error 0.27. What error do you expect with step 0.1?', choices: ['About 0.13, because the error is proportional to the step', 'About 0.07, because it is proportional to the square', 'About 0.27, because the step does not matter'], correct: 0,
+      check: { prompt: 'Euler’s method with step 0.2 has error 0.27. For the same smooth problem at the same final time, assume both steps are small enough for the leading first-order error to dominate. What error do you expect with step 0.1?', choices: ['About 0.07, because it is proportional to the square', 'About 0.135, because the error is proportional to the step', 'About 0.27, because the step does not matter'], correct: 1,
+        mistakes: { 0: 'A single step has a quadratic local error. How many steps are needed to reach the same time?', 2: 'Halving the step shortens the interval over which each slope is held fixed.' },
         explain: 'For a fixed final time and sufficiently small steps the leading global error is proportional to the step. Expect about 0.135.' },
       margin: { title: 'Why Euler is only a check', text: 'A first-order method needs very small steps for accuracy. For serious work, higher-order methods such as Runge–Kutta reach the same accuracy with far fewer steps, when the solution is smooth. Halve the step and compare both approximations at the same final time.', source: fnc('initial value problems and Euler’s method') },
       questions: [['A proposed formula v = gτ(1 − exp(−tτ)) rises and levels off. Check the units of the exponent and test the residual at t = 0.', 'The product tτ has units of seconds squared. Ignoring units and using numerical values in SI gives v′(0) = gτ² instead of g. A test using only τ = 1 would miss the mistake. The exponent should be −t/τ.']],
@@ -384,12 +389,13 @@ const gradientChapter = {
     {
       id: 'directional-rates', title: 'Test where the gradient is not enough',
       prose: [
-        'The formula D_u f = ∇f · u needs f to be differentiable, which means a tangent plane exists. Having both partial derivatives is weaker. The function xy/(x² + y²), set to 0 at the origin, has both partial derivatives equal to 0 there but is not even continuous, because it equals ½ along the diagonal.',
+        'Differentiability guarantees D_u f = ∇f · u. A single linear approximation then works in every direction. Having both partial derivatives is weaker. The function xy/(x² + y²), set to 0 at the origin, has both partial derivatives equal to 0 there but is not even continuous, because it equals ½ along the diagonal.',
         'For the smooth potentials of physics the formula holds. When a model produces a function with a corner or a cusp, test the rate in several directions before using a gradient.'
       ],
       example: { code: 'def f(x, y):\n    if x == 0 and y == 0:\n        return 0.0\n    return x * y / (x * x + y * y)\n\nprint(f(0.001, 0.001), f(0.001, 0.0), f(0.0, 0.001))', observed: '0.5 0.0 0.0', label: 'Values of xy/(x² + y²) near the origin' },
-      check: { prompt: 'A function has both partial derivatives at a point. Is the formula D_u f = ∇f · u then guaranteed to hold?', choices: ['No: f also needs to be differentiable there', 'Yes, for every direction u', 'Only for the direction (1, 1)'], correct: 0,
-        explain: 'The example above has partials 0 at the origin, yet its rate along the diagonal is infinite. Differentiability is the extra condition.' },
+      check: { prompt: 'A function has both partial derivatives at a point. Is the formula D_u f = ∇f · u then guaranteed to hold?', choices: ['No, the partials alone give no such guarantee', 'Yes, for every direction u', 'Only for the direction (1, 1)'], correct: 0,
+        mistakes: { 1: 'Test the function above along y = x before accepting all directions.', 2: 'Along y = x the function jumps at the origin. Can its difference quotient converge?' },
+        explain: 'The example above has partials 0 at the origin, yet on the diagonal the difference quotient is (1/2)/h. It diverges with opposite signs on the two sides of zero, so the directional derivative does not exist.' },
       questions: [['Why does a smooth potential such as 2x² + xy + y² satisfy the formula?', 'Its partial derivatives are continuous, and continuous partial derivatives guarantee differentiability.']],
       source: openstax(3, 'directional derivatives and the gradient')
     }
@@ -425,14 +431,15 @@ const lineChapter = {
     {
       id: 'when-the-test-fails', title: 'Recognise a force that depends on the route',
       prose: [
-        'Kinetic friction opposes the motion, so its work along a path is minus the friction force times the path length. Two routes of different lengths give different work, so friction has no potential. The swirling field (−y, x) fails the cross-partial test, since ∂P/∂y = −1 and ∂Q/∂x = 1.',
-        'For a field with a hole, such as (−y, x)/(x² + y²), the test passes and the work around a circle is still 2π. A potential does exist on any region that avoids the origin and does not wrap around it, but not on a ring.'
+        'On a stationary surface with constant normal load and kinetic friction coefficient, sliding friction does work equal to minus its magnitude times the path length. Two routes of different lengths give different work, so friction has no potential. The swirling field (−y, x) fails the cross-partial test, since ∂P/∂y = −1 and ∂Q/∂x = 1.',
+        'For a field with a hole, such as (−y, x)/(x² + y²), the test passes and the integral once counterclockwise around a circle centred at the origin is still 2π. A potential does exist on any region that avoids the origin and does not wrap around it, but not on a ring.'
       ],
       example: { code: 'import math\n\nmu, m, g = 0.2, 2.0, 9.8\nfor name, length in [("straight", math.sqrt(2)), ("detour", 2.0)]:\n    print(name, round(-mu * m * g * length, 3))', observed: 'straight -5.544\ndetour -7.84', label: 'Friction work for two routes between the same points' },
-      check: { prompt: 'The work of a force around a closed loop is 0.5 J. What follows?', choices: ['The force has no potential: it is not conservative', 'The force is conservative', 'The loop must have length 0.5 m'], correct: 0,
+      check: { prompt: 'The work of a force around a closed loop is 0.5 J. What follows?', choices: ['The force is conservative', 'The loop must have length 0.5 m', 'The force has no potential: it is not conservative'], correct: 2,
+        mistakes: { 0: 'For a potential, the work depends only on the endpoints. Where does the loop end?', 1: 'A joule is a newton metre. Can you recover a distance without knowing a force?' },
         explain: 'A conservative force does zero work around every closed loop. One loop with nonzero work is enough to show there is no potential.' },
       margin: { title: 'Holes in the domain', text: 'A force that is undefined at one point, such as the field around a long straight current, can have equal cross-partial derivatives and still circulate. The test needs a region where every closed loop can be shrunk to a point.', source: openstax(3, 'conservative vector fields') },
-      questions: [['A block is pulled up a rough ramp of length L at angle θ with friction coefficient μ. How does the work done by gravity and by friction depend on the route?', 'Gravity does −mgL sin θ whichever route reaches the same height. Friction does −μmg cos θ · L along the ramp and more along a longer route.']],
+      questions: [['A block slides up a fixed plane inclined at θ, with friction coefficient μ and a pull parallel to the plane. Compare a straight uphill path of length L with a longer detour on the same plane between the same endpoints. How does the work done by gravity and by friction depend on the route?', 'Gravity does −mgL sin θ whichever route reaches the same height. Friction does −μmg cos θ · L along the ramp and more negative work along the detour.']],
       source: university(1, '8-2-conservative-and-non-conservative-forces', 'Example 8.5')
     }
   ],
@@ -459,13 +466,18 @@ export const calcApplied = [
   {
     id: 'calc-rc-charging', title: 'Applied: charging a capacitor through a resistor',
     prose: [
-      'A 2 kΩ resistor charges a 5 µF capacitor from a 9 V supply. Kirchhoff’s loop rule gives R dq/dt = V − q/C. Recognise the relaxation form, write q(t) with q_eq = CV and τ = RC, and find when the charge reaches 90 % and what current flows then. Check the equation by substituting back, as in the lesson.',
-      'The setup is the physics. The solution is a one-line application of the form, and the checks are the same two as for drag: the residual of the equation and an Euler comparison.'
+      'A simulation shows the capacitor voltage jumping above the 9 V supply. Should you look for a fault in the circuit or in the code? An initially uncharged 5 µF capacitor connects to an ideal constant source through 2 kΩ. Take current into the positive plate as positive and ignore inductance.',
+      'The resistor takes the voltage left over after q/C. Hence R dq/dt = V − q/C. Sketch the slope at zero charge and at q = CV. Can the exact solution cross that second mark? Estimate the current when the charge reaches 90 % of CV.'
     ],
-    example: { code: 'import math\n\nR, C, V = 2000.0, 5e-6, 9.0\ntau = R * C\nt90 = tau * math.log(10)\ni = V / R * math.exp(-t90 / tau)\nprint(round(tau, 4), round(t90, 6), round(i * 1000, 4), "mA")', observed: '0.01 0.023026 0.45 mA', label: 'Find the 90 % time and the current at that moment' },
-    check: { prompt: 'At the moment the capacitor reaches 90 % of full charge, what fraction of the initial current is flowing?', choices: ['10 %', '90 %', '37 %'], correct: 0,
-      explain: 'The current is V/R times e^{−t/τ}, and at 90 % charge e^{−t/τ} = 0.1.' },
-    questions: [['Why does the current fall as the charge rises?', 'The voltage across the resistor is V − q/C, which shrinks as the capacitor fills, so the current I = (V − q/C)/R falls.']],
+    example: { code: 'import math\n\nR, C, V = 2000.0, 5e-6, 9.0\ntau = R * C\nt90 = tau * math.log(10)\ni = V / R * math.exp(-t90 / tau)\nprint(round(tau, 4), round(t90, 6), round(i * 1000, 4), "mA")\nfor h in [0.015, 0.020, 0.022]:\n    q = 0\n    for step in range(4):\n        q += h * (V - q / C) / R\n    print(round(q / (C * V), 4))', observed: '0.01 0.023026 0.45 mA\n0.9375\n0.0\n-1.0736', label: 'Check the time, current and Euler steps', prediction: 'Predict the sign of the final charge for each step size. The first line gives τ and the 90 % time in seconds, then the current there. Each subsequent line gives the fraction after four steps.' },
+    check: { prompt: 'When the real capacitor reaches 90 % of full charge, what fraction of the initial current is flowing?', choices: ['10 %', '90 %', '37 %'], correct: 0,
+      mistakes: { 1: 'That fraction describes the capacitor voltage. Which voltage drives the current?', 2: 'That is the remaining fraction after one time constant. Has the charge reached 90 % then?' },
+      explain: 'Only 10 % of the supply voltage remains across the same resistor. The current is 0.1 × 9 V / 2000 Ω = 0.45 mA.' },
+    questions: [
+      ['Solve for the missing charge. How long until 90 %?', 'Let u = CV − q. Then u′ = −u/(RC) with u(0) = CV, so q = CV(1 − exp(−t/RC)). This starts at zero and Rq′ = V exp(−t/RC) = V − q/C. The gap stays positive. With RC = 10 ms and CV = 45 µC, the gap reaches 4.5 µC at 10 ln 10 ms, about 23 ms.'],
+      ['Where does the calculation first lose the physics?', 'Euler subtracts h u/(RC) from the gap each step. At h = RC the new gap vanishes too soon. Above RC it changes sign each step. Convergence requires |1 − h/(RC)| < 1, or 0 < h < 2RC. Even a convergent simulation can overshoot.'],
+      ['A sensor cools toward 20 °C with a 4 s time constant. A logger samples every 6 s. Must its readings alternate?', 'No. Exact samples retain a positive fraction exp(−6/4) of the previous excess. Only a forward Euler forecast using that interval would multiply the excess by −0.5. Sampling a solution and stepping a model are different operations.']
+    ],
     source: university(2, '10-5-rc-circuits', '§10.5, charging and discharging')
   },
   {
@@ -475,7 +487,7 @@ export const calcApplied = [
       'The exercise combines an integral, a Taylor expansion, and the gradient, and ends with a regime statement: how high can you go before mgh is off by 1 %?'
     ],
     example: { code: 'GM, R = 3.986004418e14, 6.371e6\ng = GM / R ** 2\nfor h in [1e3, 1e5, 1e6, 6.371e6]:\n    exact = GM * (1 / R - 1 / (R + h))\n    print(h, round(exact / (g * h), 5))', observed: '1000.0 0.99984\n100000.0 0.98455\n1000000.0 0.86433\n6371000.0 0.5', label: 'Compare the exact potential change with mgh' },
-    questions: [['Use the Taylor series 1/(1 + x) ≈ 1 − x to show that the first correction to mgh is −mgh·(h/R).', 'GMm(1/R − 1/(R + h)) = (GMm/R)(1 − 1/(1 + h/R)) ≈ (GMm/R)(h/R − (h/R)²) = mgh(1 − h/R). So mgh is accurate to 1 % when h/R < 0.01, that is, h below about 64 km.']],
+    questions: [['How high can the lift go before mgh overestimates the exact work by 1 %?', 'Factor the exact work as W = mgh/(1 + h/R). Expanding the remaining factor gives a first correction of −mgh·(h/R). Better still, (mgh − W)/W = h/R exactly for h > 0. The 1 % threshold is 63.71 km for the radius in the program.']],
     source: university(1, '13-3-gravitational-potential-energy-and-total-energy', '§13.3, gravitational potential energy')
   }
 ]

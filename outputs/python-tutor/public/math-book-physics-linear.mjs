@@ -45,7 +45,7 @@ export const torquePractice = judged(linPractice[lin.dotCross], lin.dotCross, 'F
   }),
   ['Write the three components of r × f, then take the dot product with axis.', 'Swapping r and f flips the sign of the answer, so keep the order r × f.'],
   'The dot product r·f is large when the force points along the handle, which is when the torque is 0. Torque is the cross product, and a torque about an axis is its dot product with the axis.',
-  ['The handle along x and the push in the yz plane: only f_y matters for the z axis.', 'Both force and arm lie in a plane perpendicular to y, so the torque about x is r_y f_z − r_z f_y.', 'The torque vector is (0, 2, −2), so its y component is 2.', 'A general frame: use all three components of both vectors.'])
+  ['The handle along x and the push in the yz plane: only f_y matters for the z axis.', 'Project onto the yz plane. The moment about x is r_y f_z − r_z f_y = 2 × 5 = 10 N·m.', 'The torque vector is (0, 2, −2), so its y component is 2.', 'A general frame: use all three components of both vectors.'])
 
 // ---- 2. Coordinates in a frame ---------------------------------------------------------------------------------
 export const framePractice = plain(codingTask(linPractice[lin.orthonormal], skill, lin.orthonormal, 'independent', 'Find the coordinates of a vector in an orthonormal frame',
@@ -188,7 +188,7 @@ function eigenvalues3(a) {
 }
 const principal = bodies => eigenvalues3(inertiaOf(bodies))
 export const middleMomentPractice = judged(linPractice[lin.principalAxes], lin.principalAxes, 'Find the middle principal moment of a rigid body',
-  'A rigid body is a list of point masses, each a pair (mass in kg, position as three coordinates in m) measured from its centre of mass. Implement middle_moment(bodies): build the inertia tensor, diagonalise it, and return the middle principal moment in kg·m². This is the axis about which free spin is unstable.',
+  'A rigid body is a list of point masses, each a pair (mass in kg, position as three coordinates in m) measured from its centre of mass. Implement middle_moment(bodies): build the inertia tensor, diagonalise it, and return the middle principal moment in kg·m². For three distinct moments, free spin about the middle axis is unstable.',
   'import math\n\ndef middle_moment(bodies):\n    pass',
   inertiaDef.replace(/\nbody = .*\n$/, '\n') + '\n' + jacobiDef + '\ndef middle_moment(bodies):\n    moments, axes = jacobi(inertia(bodies))\n    return moments[1]',
   symbolicProblem({
@@ -559,7 +559,8 @@ const eliminationChapter = chapter(lin.elimination,
       math: ['det A = (−1)^(swaps) × (product of the pivots)', 'cᵢ = det Aᵢ / det A'],
       table: { caption: 'What the determinant of a cable matrix says', columns: ['det A', 'Cables', 'What happens to the forces'],
         rows: [['Not small', 'Spread widely apart', 'Every load direction is held by moderate forces'], ['Small', 'Nearly in one plane', 'Forces become large for loads with a part out of that plane'], ['0', 'Exactly in one plane', 'No solution for loads with a part out of the plane']] },
-      check: { prompt: 'The matrix whose columns are three cable directions has determinant exactly 0. What follows?', choices: ['The cables lie in one plane, so no forces balance a load with a part out of that plane', 'The cables can hold any load, with larger forces than usual', 'The cables can hold any load if one of the forces is allowed to be negative'], correct: 0,
+      check: { prompt: 'The matrix whose columns are three cable directions has determinant exactly 0. What follows?', choices: ['The cables can hold any load, with larger forces than usual', 'The cables lie in one plane, so no forces balance a load with a part out of that plane', 'The cables can hold any load if one of the forces is allowed to be negative'], correct: 1,
+        mistakes: { 0: 'Larger coefficients cannot add a direction outside the column span.', 2: 'Reversing a pull still leaves the force in the same subspace.' },
         explain: 'A zero determinant means the three columns span a flat box with no volume. Every combination of the cables stays in their plane, so a load with a part out of it cannot be balanced, whatever the signs of the forces.' },
       source: ila('determinants-volumes', 'Determinants and Volumes')
     }
@@ -573,7 +574,7 @@ const symmetricChapter = chapter(lin.symmetric,
       id: 'why-perpendicular', title: 'Show that eigenvectors of a symmetric matrix are perpendicular',
       prose: [
         'Take Au = λu and Av = μv with λ ≠ μ, and A = Aᵀ. Then λ(u·v) = (Au)·v = u·(Av) = μ(u·v), because moving a symmetric matrix across the dot product changes nothing. Hence (λ − μ)(u·v) = 0, and since λ ≠ μ the dot product is 0. The eigenvectors of different eigenvalues are perpendicular, with no computation. The spectral theorem adds that a full orthonormal set always exists, even when eigenvalues repeat.',
-        'This is a statement about symmetric matrices only; the shear [[1, 1], [0, 1]] has eigenvectors that are not perpendicular. The program diagonalises the chain matrix, the stiffness matrix of three equal masses joined in a chain by springs, finds eigenvalues 0.5858, 2 and 3.4142, and checks that every pair of eigenvectors has a dot product of 0.'
+        'Without symmetry the conclusion can fail. For [[1, 1], [0, 2]], the directions (1, 0) and (1, 1) have eigenvalues 1 and 2 but their dot product is 1. The program diagonalises the chain matrix, the stiffness matrix of three equal masses joined in a chain by springs, finds eigenvalues 0.5858, 2 and 3.4142, and checks that every pair of eigenvectors has a dot product of 0.'
       ],
       math: ['A = Aᵀ,  Au = λu,  Av = μv,  λ ≠ μ   ⇒   u·v = 0'],
       example: { code: run.chain, observed: '[0.5858, 2.0, 3.4142]\n[0.0, 0.0, 0.0]', label: 'Diagonalise the chain matrix' },
@@ -633,12 +634,12 @@ const principalChapter = chapter(lin.principalAxes,
     {
       id: 'free-spin', title: 'See which free spins are stable',
       prose: [
-        'With no torque the spin obeys Euler’s equations, I₁ω̇₁ = (I₂ − I₃)ω₂ω₃ and its cyclic partners. Spin almost entirely about axis k and keep the other two components small. Linearising gives a pair of equations for the small components with a single constant, (I_k − I_i)(I_k − I_j) ω_k² / (I_i I_j), in which i and j are the other two axes.',
-        'The constant is positive, so the small components oscillate, when I_k is the largest or the smallest of the three. It is negative, so they grow exponentially, when I_k is the middle one. A free body spins stably about its largest and smallest axes and unstably about the middle one. Throw a book spinning about each of its three axes to see it.'
+        'With no torque the spin obeys Euler’s equations, I₁ω̇₁ = (I₂ − I₃)ω₂ω₃ and its cyclic partners. Spin almost entirely about axis k and keep the other two components small. To first order ω_k is constant because its derivative contains a product of two small terms. Differentiate the equation for ω_i and substitute the one for ω_j. This gives ω̈_i + aω_i = 0 with a = (I_k − I_i)(I_k − I_j) ω_k² / (I_i I_j), where i and j are the other two axes.',
+        'The constant is positive, so the small components oscillate, when I_k is the largest or the smallest of the three. When I_k is the middle one it is negative, allowing both growing and decaying exponentials. A free body spins stably about its largest and smallest axes and unstably about the middle one. An exact spin remains steady in all three cases. Stability describes the response to a small error in that spin.'
       ],
       table: { caption: 'Free spin about each principal axis, with I₁ < I₂ < I₃', columns: ['Spin about', 'Sign of the constant', 'Small disturbance'],
-        rows: [['Axis 1 (smallest I)', 'Positive', 'Oscillates and stays small'], ['Axis 2 (middle I)', 'Negative', 'Grows exponentially'], ['Axis 3 (largest I)', 'Positive', 'Oscillates and stays small']] },
-      questions: [['Check the sign for spin about the middle axis, with I₁ = 1, I₂ = 2, I₃ = 3.', '(I₂ − I₁)(I₂ − I₃) / (I₁I₃) = (1)(−1) / 3 < 0, so the disturbance grows. For axis 1, (I₁ − I₂)(I₁ − I₃) / (I₂I₃) = (−1)(−2) / 6 > 0, so it oscillates.']],
+        rows: [['Axis 1 (smallest I)', 'Positive', 'Oscillates and stays small'], ['Axis 2 (middle I)', 'Negative', 'Has a growing mode'], ['Axis 3 (largest I)', 'Positive', 'Oscillates and stays small']] },
+      questions: [['Check the sign for spin about the middle axis, with I₁ = 1, I₂ = 2, I₃ = 3.', '(I₂ − I₁)(I₂ − I₃) / (I₁I₃) = (1)(−1) / 3 < 0, so a generic disturbance initially grows. For axis 1, (I₁ − I₂)(I₁ − I₃) / (I₂I₃) = (−1)(−2) / 6 > 0, so it oscillates.']],
       source: taylor('the chapter on rotational motion of rigid bodies, free rotation')
     }
   ])
@@ -648,8 +649,8 @@ const applied = [
   {
     id: 'lin-choose-the-tool', title: 'Choose the tool before you compute',
     prose: [
-      'Each problem in this tranche has a setup step that decides which tool applies, and the computation afterwards is routine. Learn to read the wording. “How much of this force acts along the rod?” asks for a component, so take a dot product. “What turns the bolt, and about which axis?” asks for a vector perpendicular to two others, so take a cross product. “What does this look like from a tilted frame?” asks for coordinates, so use orthonormal columns and a transpose. “Where do the loads and tensions balance?” is a linear system. “Which axes does the body spin about without wobbling?” is an eigenvalue problem for a symmetric matrix.',
-      'The table lists the pairs worth memorising. Try to name the tool before you read the right-hand column.'
+      'A rope pulls a door. To predict work you need the displacement of the handle. To predict the turning effect you need its position relative to the hinge. What would you measure in each case? “How much of this force acts along the rod?” asks for a component, so take a dot product. “What turns the bolt, and about which axis?” asks for a vector perpendicular to two others, so take a cross product. “What does this look like from a tilted frame?” asks for coordinates, so use orthonormal columns and a transpose. “Where do the loads and tensions balance?” is a linear system. “Which axes does the body spin about without wobbling?” is an eigenvalue problem for a symmetric matrix.',
+      'Cover the last two columns. For each quantity decide whether you need a number, a direction or a whole coordinate frame.'
     ],
     table: { caption: 'From the wording of a mechanics question to the linear algebra tool', columns: ['The question asks for', 'Tool', 'Why it fits'],
       rows: [['How much of a vector lies along a direction', 'Dot product with a unit vector', 'Projection onto a line'],
@@ -658,7 +659,8 @@ const applied = [
         ['An orthonormal frame from a given set of directions', 'Gram–Schmidt', 'Subtract what the frame already holds'],
         ['Unknown forces from balance conditions', 'Elimination with pivoting', 'A linear system; the rank says if it is solvable'],
         ['Axes with no wobble, or independent modes', 'Eigenvectors of a symmetric matrix', 'Orthogonal axes where the matrix is diagonal']] },
-    check: { prompt: 'A box is dragged by a rope at 30° above the horizontal. You want the work done by the rope over a 5 m horizontal move. Which tool?', choices: ['The dot product of the force with the displacement', 'The cross product of the force with the displacement', 'An eigenvector of the force matrix'], correct: 0,
+    check: { prompt: 'A constant rope force pulls a box at 30° above the horizontal. You want the work done by the rope over a 5 m horizontal move. Which tool?', choices: ['The dot product of the force with the displacement', 'The cross product of the force with the displacement', 'An eigenvector of the force matrix'], correct: 0,
+      mistakes: { 1: 'Work is a scalar. What kind of object would this operation return?', 2: 'There is a force vector and a displacement here. Which linear map would have that eigenvector?' },
       explain: 'Work is the component of the force along the motion times the distance, which is F·d. A cross product would give a vector perpendicular to both, which is not work.' },
     source: vmls('the applications chapters on vectors, matrices and linear equations')
   },
@@ -675,11 +677,15 @@ const applied = [
   {
     id: 'lin-intermediate-axis', title: 'Why the middle axis is unstable',
     prose: [
-      'The stability result in the last chapter has a robust physical meaning. A free body spinning about its middle principal axis is a saddle point of the energy at fixed angular momentum, and any small disturbance makes it tumble in a way that repeats, as the angular momentum vector stays fixed while the spin axis swings through the body.',
-      'The three principal moments of a book are different, and a closed phone or a tennis racket behaves the same way. You can test the result on any object with three distinct moments, and the computation of the principal moments from its masses is the Practice task for this lesson.'
+      'A thin rectangular plate has principal moments 1, 2 and 3 kg·m². In a torque-free flight can it spin exactly about the middle axis? Would a small launch error stay small? Those are two different questions.',
+      'Compare flights at fixed |L|. Resolve the angular momentum along body axes. Each component contributes Lᵢ²/(2Iᵢ) to the rotational energy because Lᵢ = Iᵢωᵢ. If you move some squared angular momentum to an axis of smaller moment, what does it cost?'
     ],
-    margin: { title: 'The tumbling of a free body', text: 'Linearising Euler’s equations about a principal axis gives a small disturbance that oscillates when the axis has the largest or smallest moment, and grows exponentially when it has the middle one. This tranche proves that statement from the matrices; the Physics lesson on rigid bodies treats the motion itself. Taylor’s chapter on rotational motion of rigid bodies is the place to read further.', source: ['John R. Taylor, Classical Mechanics · the chapter on rotational motion of rigid bodies', 'https://uscibooks.aip.org/books/classical-mechanics/'] },
-    questions: [['Why does a disturbance about the middle axis not simply grow forever?', 'The linearised equations only hold for a small disturbance. When it is no longer small, the full Euler equations conserve both the energy and the size of the angular momentum, so the motion stays on the intersection of those two surfaces. The body flips and the pattern repeats.']],
+    questions: [
+      ['Recover the two curves from the launch angle θ.', 'Starting along i and tilting toward j gives components L cos θ and L sin θ. Subtract the initial energy L²/(2Iᵢ) to get ΔE = (L²/2)(1/Iⱼ − 1/Iᵢ) sin² θ. At the middle moment either sign is possible, however small the tilt. This is a saddle.'],
+      ['Can a free spin stay on the middle axis?', 'Yes. For an exact principal spin L and ω are parallel. The torque-free Euler equations then give constant body components. Stability asks what happens to nearby launches. Linearisation at the middle spin gives a growing and a decaying mode. A generic disturbance excites the growing one.'],
+      ['What stops the exponential growth?', 'Linearisation fails once the transverse components become appreciable. In the body frame L moves on a sphere of fixed radius and a surface of fixed energy. Each component is bounded by |L|. The energy plot compares different launches and cannot give a flip time.'],
+      ['A disk has two equal moments. Which claim needs revisiting?', 'Transfer between the equal axes costs zero energy at every angle. There is no distinct middle moment and the distinct-axis instability argument no longer applies.']
+    ],
     source: taylor('the chapter on rotational motion of rigid bodies, free rotation')
   }
 ]

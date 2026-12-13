@@ -139,7 +139,7 @@ function dragFigure(s) {
   return { plot: svg(320, 220, 'Falling with linear drag: exact curve and ' + dragSteps[s.n] + ' Euler steps; terminal speed ' + number(round(r.vt, 2)) + ' m/s', body),
     result: 'For m = ' + number(s.m) + ' kg and b = ' + number(s.b) + ' kg/s, the terminal speed is gτ = ' + number(round(r.vt, 2)) + ' m/s with τ = m/b = ' + number(round(r.tau, 2)) + ' s. At t = 3τ = ' + number(round(r.T, 2)) + ' s the exact speed is ' + number(round(r.exactEnd, 3)) +
       ' m/s and ' + dragSteps[s.n] + ' Euler steps give ' + number(round(r.eulerEnd, 3)) + ' m/s, an error of ' + number(round(r.error, 3)) + ' m/s.',
-    detail: '<p class="small">The exact curve is v = gτ(1 − e^(−t/τ)), which reaches 95 % of the terminal speed at t = 3τ. Euler’s error is proportional to the step, so doubling the number of steps halves it.</p>' }
+    detail: '<p class="small">The exact curve is v = gτ(1 − e^(−t/τ)), which reaches 95 % of the terminal speed at t = 3τ. For small steps at a fixed end time, doubling the step count roughly halves the Euler error.</p>' }
 }
 
 // ---------- Gradient: force from a potential in the plane ----------------------------------------

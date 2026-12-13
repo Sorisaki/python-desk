@@ -71,10 +71,10 @@ export const methods = {
     `The first row gives ${n} − 1. The second gives its negative. The multiplier is ${n-1}.`,
     [[n+1, 'That is the in-phase direction (1, 1). Here the coordinates have opposite signs.'], [n, 'The off-diagonal coupling contributes to each row.']]),
   'mp-lin-principal-axes': n => problem(
-    `A rotor has principal moments (1, ${n}, ${n+3}) kg·m². It turns at 3 rad/s about the second principal axis. Find angular momentum along that axis in kg·m²/s.`,
+    `A rotor has principal moments (2, ${n}, ${n+1}) kg·m². It turns at 3 rad/s about the second principal axis. Find angular momentum along that axis in kg·m²/s.`,
     3*n, 'In a principal frame the inertia tensor acts diagonally.',
     `Use only the second moment. L₂ = I₂ω₂ = ${n} × 3 = ${3*n} kg·m²/s.`,
-    [[3*(n+3), 'The largest moment belongs to a different axis.'], [n, 'The moment is a multiplier. Include angular speed.']]),
+    [[3*(n+1), 'The largest moment belongs to a different axis.'], [n, 'The moment is a multiplier. Include angular speed.']]),
   'mp-field-rings': n => problem(
     `A sheet of density 2 kg/m² covers radii 1 to ${n} m. Find its mass divided by π in kilograms.`,
     2*(n*n-1), 'Subtract areas before applying density.',

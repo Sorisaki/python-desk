@@ -287,7 +287,7 @@ export const linearFigures = {
     draw: symmetricFigure, key: 'The curve shows vᵀAv = 1. Turn u toward a dashed axis and watch the direction of Au. A ring at the origin represents the zero vector.',
     places: { lesson: ['mp-lin-symmetric'], parts: ['quadratic-form'] } },
   inertiaTilt: { title: 'Angular momentum off the principal axes', prompt: 'Spin the body about directions in the xy plane. Before moving the slider, predict the two directions at which L is parallel to ω.',
-    controls: [slider('phi', 'Direction of ω in the xy plane, degrees', 0, 180, 0, 5), slider('m', 'Mass of the diagonal pair, kg', 0.5, 3, 1, 0.5)],
+    controls: [slider('phi', 'Direction of ω in the xy plane, degrees', 0, 180, 0, 5), slider('m', 'Mass of each diagonal particle, kg', 0.5, 3, 1, 0.5)],
     draw: inertiaFigure, key: 'The light arrow is ω and the heavy arrow is L = Iω. The dashed lines are the principal axes (1, 1) and (1, −1). Tilt of L from ω is 0 only on them.',
     places: { lesson: ['mp-lin-principal-axes'], parts: ['principal-frame'] } }
 }

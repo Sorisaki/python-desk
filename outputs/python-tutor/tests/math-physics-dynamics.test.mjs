@@ -7,20 +7,22 @@ import { loadPyodide } from '../runtime/pyodide.mjs'
 
 const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-9, x + ' vs ' + y)
 
-test('six earlier arguments lead to the exact new calculation and back', () => {
+test('six dynamics connections and eleven applied problems have exact two-way links', () => {
   const book = mathBooks['physics-maths']
-  let links = 0
+  let links = 0, appliedLinks = 0
   for (const chapter of book.chapters) {
     for (const part of chapter.parts) {
       for (const [id, anchor, title] of part.related ?? []) {
         const target = book.chapters.find(c => c.id === id).parts.find(p => p.id === anchor)
         assert.equal(target.title, title)
         assert.ok(target.related.some(([from, back]) => from === chapter.id && back === part.id))
-        links++
+        if (chapter.id === 'mp-applied' || id === 'mp-applied') appliedLinks++
+        else links++
       }
     }
   }
   assert.equal(links, 12)
+  assert.equal(appliedLinks, 22)
 })
 
 test('free motion fits the launch and crest data as well as the independent static calibration', () => {
@@ -102,7 +104,7 @@ test('four independent solutions pass, while physically plausible wrong models a
 test('mixed problems conserve thermal energy and distinguish the two circuit meters', () => {
   const problems = mathBooks['physics-maths'].chapters.at(-1).parts.slice(-2)
   assert.deepEqual(problems.map(p => p.id), ['dyn-thermal-pair', 'dyn-radio'])
-  for (const problem of problems) assert.equal(problem.questions.length, 3)
+  assert.deepEqual(problems.map(problem => problem.questions.length), [4, 3])
   // Integrate heat exchange directly, without assuming exponential decay.
   let probe = 20, sample = 60
   for (let step = 1; step <= 60000; step++) {

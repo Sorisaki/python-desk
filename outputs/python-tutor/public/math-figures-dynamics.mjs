@@ -56,7 +56,7 @@ export const dynamicsFigures = {
         curves: [x], markers: b < 0 ? [[-3/b, 0]] : [], correct: b < 0 ? 0 : 1,
         setup: 'Start at 3 mm with velocity ' + number(v) + ' mm/s. The repeated root is −2 per second.',
         why: 'The bracket starts at 3 mm and changes at ' + number(b) + ' mm/s. ' +
-          (b < 0 ? 'It vanishes at ' + number(-3/b) + ' s and then stays negative.' : 'It stays positive while the exponential decays.')
+          (b < 0 ? 'It vanishes at ' + number(-3/b) + ' s. The pen reaches ' + number(x(-3/b + 0.5)) + ' mm at ' + number(-3/b + 0.5) + ' s before returning toward zero from below.' : 'It stays positive while the exponential decays.')
       }
     }),
   'dyn-resonance': sweep('resonance', 'Tune the drive', 'Damping coefficient', ['6 kg/s', '8 kg/s', '2 kg/s'],
