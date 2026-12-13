@@ -1,3 +1,4 @@
+import { extensionFor } from './math-dynamics-connections.mjs'
 import { expandChapter, university } from './math-physics-cases.mjs'
 import { linearCases } from './math-physics-cases-linear.mjs'
 import { codingTask } from './math-linear.mjs'
@@ -685,7 +686,7 @@ const applied = [
 
 export const linearBook = {
   chapters: [dotCrossChapter, orthonormalChapter, rotationChapter, gramChapter, eliminationChapter, symmetricChapter, principalChapter]
-    .map(chapter => expandChapter(chapter, linearCases[chapter.id])),
+    .map(chapter => expandChapter(chapter, linearCases[chapter.id], extensionFor(chapter.id))),
   practice: [torquePractice, framePractice, rotatePractice, orthonormalPractice, solvePractice, principalDirectionPractice, middleMomentPractice],
   applied
 }

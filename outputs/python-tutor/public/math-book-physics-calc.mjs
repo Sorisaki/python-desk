@@ -1,3 +1,4 @@
+import { extensionFor } from './math-dynamics-connections.mjs'
 import { expandChapter, university } from './math-physics-cases.mjs'
 import { calculusCases } from './math-physics-cases-calculus.mjs'
 import { codingTask } from './math-linear.mjs'
@@ -243,7 +244,7 @@ const taylorChapter = {
       id: 'regime-and-error', title: 'State the regime and the error',
       prose: [
         'Near zero the leading error in sin θ ≈ θ is −θ³/6 for sin θ minus its approximation. Relative to the linear prediction the error magnitude is about θ²/6. This suggests a 1% threshold near 0.245 rad. State your denominator and check the estimate. The alternating series here gives the bound |sin θ − θ| ≤ |θ|³/6 for |θ| ≤ 1.',
-        'The same method gives the small-oscillation approximation. Near a minimum U′(a) = 0, so U ≈ U(a) + ½U″(a)(x − a)², the potential of a spring with k = U″(a).'
+        'The same method gives the small-oscillation approximation. At a smooth minimum with U″(a) > 0 we have U′(a) = 0, so U ≈ U(a) + ½U″(a)(x − a)², the potential of a spring with k = U″(a).'
       ],
       example: { code: 'import math\n\nfor theta in [0.1, 0.24, 0.5]:\n    error = (theta - math.sin(theta)) / math.sin(theta)\n    print(theta, round(100 * error, 3), round(100 * theta ** 2 / 6, 3))', observed: '0.1 0.167 0.167\n0.24 0.966 0.96\n0.5 4.291 4.167', label: 'Compare the exact error with θ²/6' },
       questions: [['A pendulum is released from 0.3 rad. What relative error does the small-angle model make in the restoring torque?', 'About θ²/6 = 0.09/6 = 1.5 %, which is outside a 1 % budget.']],
@@ -297,7 +298,7 @@ const expTrigChapter = {
       id: 'euler-formula', title: 'Carry both solutions in one exponential',
       prose: [
         'Insert x = iθ into the series of eˣ. The even powers give 1 − θ²/2 + θ⁴/24 − …, the series of cos θ, and the odd powers give i(θ − θ³/6 + …), the series of i sin θ. Hence e^{iθ} = cos θ + i sin θ. At θ = π this gives e^{iπ} = −1.',
-        'Then d/dt e^{iωt} = iω e^{iωt} and d²/dt² e^{iωt} = −ω² e^{iωt}, so one complex exponential solves x″ = −ω²x. The real and imaginary parts are the cosine and the sine. Later tranches use this to handle damped, driven and coupled oscillations with the algebra of e^{kt}.'
+        'Then d/dt e^{iωt} = iω e^{iωt} and d²/dt² e^{iωt} = −ω² e^{iωt}, so one complex exponential solves x″ = −ω²x. The real and imaginary parts are the cosine and the sine. Add a negative real part to the exponent and each turn of the phase now ends closer to the origin. The free-decay chapter uses those shrinking radii to measure damping.'
       ],
       example: { code: 'import math\n\nz = 1\nterm = 1\nfor n in range(1, 25):\n    term = term * (1j * 2.0) / n\n    z = z + term\nprint(round(z.real, 6), round(math.cos(2.0), 6))\nprint(round(z.imag, 6), round(math.sin(2.0), 6))', observed: '-0.416147 -0.416147\n0.909297 0.909297', label: 'Add the series of e^{2i} and compare with cos 2 and sin 2' },
       check: { prompt: 'What is the real part of e^{iωt}, and what ODE does it solve?', choices: ['cos ωt, which solves x″ = −ω²x', 'sin ωt, which solves x′ = ωx', 'cos ωt, which solves x′ = −ωx'], correct: 0,
@@ -345,7 +346,7 @@ const odeChapter = {
       example: { code: 'import math\n\ng, tau = 9.8, 4.0\nvt = g * tau\nexact = lambda t: vt * (1 - math.exp(-t / tau))\nfor n in [10, 20, 40]:\n    dt = 8.0 / n\n    v = 0.0\n    for _ in range(n):\n        v += (g - v / tau) * dt\n    print(n, round(v - exact(8.0), 4))', observed: '10 1.0961\n20 0.5393\n40 0.2675', label: 'The Euler error halves when the step halves' },
       check: { prompt: 'Euler’s method with step 0.2 has error 0.27. What error do you expect with step 0.1?', choices: ['About 0.13, because the error is proportional to the step', 'About 0.07, because it is proportional to the square', 'About 0.27, because the step does not matter'], correct: 0,
         explain: 'For a fixed final time and sufficiently small steps the leading global error is proportional to the step. Expect about 0.135.' },
-      margin: { title: 'Why Euler is only a check', text: 'A first-order method needs very small steps for accuracy. For serious work, higher-order methods such as Runge–Kutta reach the same accuracy with far fewer steps, and the lesson on numerical ODEs in a later tranche returns to them.', source: fnc('initial value problems and Euler’s method') },
+      margin: { title: 'Why Euler is only a check', text: 'A first-order method needs very small steps for accuracy. For serious work, higher-order methods such as Runge–Kutta reach the same accuracy with far fewer steps, when the solution is smooth. Halve the step and compare both approximations at the same final time.', source: fnc('initial value problems and Euler’s method') },
       questions: [['A proposed formula v = gτ(1 − exp(−tτ)) rises and levels off. Check the units of the exponent and test the residual at t = 0.', 'The product tτ has units of seconds squared. Ignoring units and using numerical values in SI gives v′(0) = gτ² instead of g. A test using only τ = 1 would miss the mistake. The exponent should be −t/τ.']],
       source: fnc('initial value problems and Euler’s method')
     }
@@ -439,19 +440,20 @@ const lineChapter = {
 }
 
 export const calcChapters = [derivativeChapter, ftcChapter, taylorChapter, expTrigChapter, odeChapter, gradientChapter, lineChapter]
-  .map(chapter => expandChapter(chapter, calculusCases[chapter.id]))
+  .map(chapter => expandChapter(chapter, calculusCases[chapter.id], extensionFor(chapter.id)))
 
 // ---------- Applied exercises for the shared supplement chapter --------------------------------------
 export const calcApplied = [
   {
     id: 'calc-pendulum-period', title: 'Applied: how big a swing can the small-angle period handle?',
     prose: [
-      'A pendulum of length L has period T₀ = 2π√(L/g) for infinitesimal swings. For a release angle θ₀ the exact period is T₀ divided by the arithmetic–geometric mean of 1 and cos(θ₀/2), and the Taylor expansion gives T/T₀ ≈ 1 + θ₀²/16 + 11θ₀⁴/3072. Use the exact value as the reference and decide the largest angle for which each model is within 1 %.',
+      'A pendulum on a light rigid rod of length L has period T₀ = 2π√(L/g) for infinitesimal swings. For a release angle |θ₀| < π the exact period is T₀ divided by the arithmetic–geometric mean of 1 and cos(θ₀/2), and the Taylor expansion gives T/T₀ ≈ 1 + θ₀²/16 + 11θ₀⁴/3072. Use the exact value as the reference and decide the largest angle for which each model is within 1 %.',
       'This exercise uses three tools in order: Taylor expansion to build the approximations, a numerical routine as an independent reference, and a limiting-case check (T/T₀ → 1 as θ₀ → 0).'
     ],
     example: { code: 'import math\n\ndef agm(a, b):\n    for _ in range(30):\n        a, b = (a + b) / 2, math.sqrt(a * b)\n    return a\n\nfor th in [0.1, 0.5, 1.0, 2.0]:\n    exact = 1 / agm(1, math.cos(th / 2))\n    print(th, round(exact, 6), round(1 + th ** 2 / 16, 6), round(1 + th ** 2 / 16 + 11 * th ** 4 / 3072, 6))', observed: '0.1 1.000625 1.000625 1.000625\n0.5 1.015853 1.015625 1.015849\n1.0 1.066334 1.0625 1.066081\n2.0 1.328904 1.25 1.307292', label: 'Compare the exact period ratio with two expansions' },
     margin: { title: 'The elliptic integral behind the exact period', text: 'The exact period is a complete elliptic integral of the first kind, which has no closed form in elementary functions. The arithmetic–geometric mean is a fast way to evaluate it: each pass roughly doubles the number of correct digits.', source: ['MIT 8.01SC Classical Mechanics · oscillations', 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/'] },
-    questions: [['For which release angle does 1 + θ₀²/16 first differ from the exact ratio by 1 %? Use the table of the example to bracket it.', 'The error is 0.0002 at 0.5 rad, 0.004 (0.4 %) at 1 rad and 0.079 (5.9 %) at 2 rad, so the 1 % mark lies near 1.3 rad. The next term, 11θ₀⁴/3072, accounts for most of the gap.']],
+    questions: [['For which release angle does 1 + θ₀²/16 first differ from the exact ratio by 1 %? Use the table of the example to bracket it.', 'The error is 0.0002 at 0.5 rad, 0.004 (0.4 %) at 1 rad and 0.079 (5.9 %) at 2 rad, so the 1 % mark lies near 1.3 rad. The next term, 11θ₀⁴/3072, accounts for most of the gap.'],
+      ['How far does each approximation last?', 'Bisect the interval where the absolute difference divided by the exact ratio passes 0.01. The limits in radians are about 0.400 for the constant, 1.290 for the quadratic and 1.850 for the quartic. The error in a period differs from the pointwise error in sin θ.']],
     source: university(1, '15-4-pendulums', '§15.4, pendulums')
   },
   {

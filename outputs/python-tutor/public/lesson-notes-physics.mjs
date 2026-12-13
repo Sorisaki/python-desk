@@ -463,31 +463,31 @@ export const physicsNotes = {
     sources: ['`openstax-university-physics-1` (Ch. 15 oscillations)']
   },
   'physics-damped-motion': {
-    key: 'Damping adds the term **2γx′**. The roots of the characteristic equation decide the regime, and the fastest return to rest is at **critical damping**, c = 2√(mk).',
-    terms: [['critical damping', 'the borderline between ringing and creeping, with a double root'], ['quality factor', 'Q = ω₀/(2γ), about how many radians of oscillation per e-fold of energy']],
+    key: 'Damping adds the term **2γx′**. The roots of the characteristic equation decide the regime, and the fastest nonoscillating return from a displacement released at rest is at **critical damping**, c = 2√(mk).',
+    terms: [['critical damping', 'the borderline between ringing and creeping, with a double root'], ['quality factor', 'Q = ω₀/(2γ), approximately the phase advance in radians per e-fold of energy for weak damping']],
     pitfall: 'Believing more damping always settles faster. Beyond the critical value the slow root moves toward zero and the mass creeps.',
     contrast: {
       bad: '# m = 2, k = 50:\nc_best = 1000                      # "strongest damper wins"',
       fixed: 'import math\nc_best = 2 * math.sqrt(2 * 50)       # 20 kg/s, the critical value',
-      why: 'The characteristic equation has a double root only at c = 2√(mk), and that root is the fastest decay available.'
+      why: 'The characteristic equation has a double root only at c = 2√(mk), the fastest nonoscillating choice for a release from rest.'
     },
     sources: ['`openstax-university-physics-1` (Ch. 15 damped oscillations)']
   },
   'physics-driven-resonance': {
-    key: 'A driven oscillator settles into **motion at the driver’s frequency**, with amplitude A = (F₀/m)/√((ω₀² − ω²)² + (2γω)²). The peak is near ω₀, where the lag is 90°.',
+    key: 'With positive damping a sinusoidally driven oscillator settles into **motion at the driver’s frequency**, with amplitude A = (F₀/m)/√((ω₀² − ω²)² + (2γω)²). Power peaks at ω₀ with lag 90°. The displacement peak lies lower, at zero for γ ≥ ω₀/√2.',
     terms: [['steady state', 'the response left after the transient has decayed'], ['resonance', 'the large response when the driver’s frequency is close to the natural frequency']],
-    pitfall: 'Expecting a driven system to vibrate at its own natural frequency. That motion is the transient, and damping removes it.',
+    pitfall: 'Expecting a driven system to vibrate at its own natural frequency. Free ringing occurs only for γ < ω₀, at √(ω₀² − γ²), and dies away.',
     contrast: {
       bad: '# natural 10 rad/s, driven at 8 rad/s:\nfrequency = 10                     # "it keeps its own frequency"',
       fixed: 'frequency = 8                      # the steady response follows the driver',
-      why: 'The general solution is a decaying transient at the natural frequency plus a steady response at the driver’s frequency.'
+      why: 'The general solution is a decaying free transient plus a steady response at the driver’s frequency.'
     },
     sources: ['`openstax-university-physics-1` (Ch. 15 forced oscillations)']
   },
   'physics-pendulum-limits': {
     key: 'A pendulum obeys **θ″ = −(g/L) sin θ**. Replacing sin θ by θ gives the spring’s equation, but the **period grows with amplitude** once the swing is large.',
     terms: [['linearisation', 'replacing a force law by its first-order Taylor term near an equilibrium'], ['separatrix', 'the energy curve that divides swinging from going over the top']],
-    pitfall: 'Using 2π√(L/g) for every swing. At 60° it is about 7 % short and at 120° about 37 % short.',
+    pitfall: 'Using 2π√(L/g) for every swing. On a rigid rod the period is about 7 % longer at 60° and 37 % longer at 120° than the small-swing prediction.',
     contrast: {
       bad: '# 1.0 m pendulum released from 120°:\nT = 2 * math.pi * math.sqrt(1.0 / 9.8)    # 2.007 s, small-angle value',
       fixed: '# step theta_ddot = -(g / L) sin(theta) in a loop:\nT = 2.7555                                # measured, a 37 % longer period',

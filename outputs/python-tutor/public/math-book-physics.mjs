@@ -1,3 +1,5 @@
+import { dynamicsApplied } from './math-book-physics-dynamics.mjs'
+import { dynamicsBook } from './math-physics-dynamics.mjs'
 import { fieldBook } from './math-physics-fields.mjs'
 import { codingTask } from './math-linear.mjs'
 import { calcChapters, calcPracticeTasks, calcApplied, skill } from './math-book-physics-calc.mjs'
@@ -5,7 +7,7 @@ import { linearBook } from './math-book-physics-linear.mjs'
 import { calcPart } from './math-physics-calculus.mjs'
 import { taylor } from './math-physics-calc-a.mjs'
 
-// Book for Mathematics for physics: one chapter per lesson (calculus, linear algebra and vector fields) and one shared supplement of applied exercises.
+// Book for Mathematics for physics: one chapter per lesson (calculus, linear algebra, vector fields and dynamics) and one shared supplement of applied exercises.
 const pair = (fn, args, want, label, next) => [fn, args, want, label, next]
 const firstBlock = calcPart.blocks[0].id
 
@@ -24,7 +26,7 @@ export const maxAnglePractice = { ...codingTask('math-book-mp-small-angle-limit'
   ['Write agm(a, b) first and test it: AGM(1, 1) = 1.', 'Inside the scan, compute the exact ratio, the model, and the relative error. Stop at the first failure with break, and keep the angle before it.'],
   'The limit of a Taylor model grows slowly with accuracy: because the first neglected term is of order θ⁴, the angle you can trust scales like tol^(1/4).'), optional: true }
 
-export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, maxAnglePractice]
+export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, maxAnglePractice]
 
 // Mixed applications revisit M1 and M2 after the field sequence. Leave the
 // method out of the question so choosing it is part of the exercise.
@@ -78,12 +80,12 @@ const fieldApplied = [
 
 const applied = {
   id: 'mp-applied', title: 'Applied exercises for physics', lesson: firstBlock, practice: maxAnglePractice.id,
-  intro: 'Nine mixed problems on pendulums, circuits, orbits, rotors and fields. Decide which measurements matter before choosing a method.',
+  intro: 'Eleven mixed problems on motion, circuits, orbits, rotors, fields and heat. Decide which measurements matter before choosing a method.',
   before: 'Sketch the system and write down one prediction in words. Try each problem on paper before opening the individual steps. The checks on this page are ungraded.',
-  parts: [...calcApplied, ...linearBook.applied, ...fieldApplied]
+  parts: [...calcApplied, ...linearBook.applied, ...fieldApplied, ...dynamicsApplied]
 }
 
-const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters]
+const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters]
 
 export const physicsMathBook = {
   title: 'Mathematics for physics',
@@ -96,13 +98,14 @@ export const physicsMathBook = {
     { title: 'Constraints and eigenvectors', chapters: ['mp-lin-elimination', 'mp-lin-symmetric', 'mp-lin-principal-axes'] },
     { title: 'Integration and flux', chapters: ['mp-field-rings', 'mp-field-gate', 'mp-field-source'] },
     { title: 'Circulation and curl', chapters: ['mp-field-spin', 'mp-field-hole'] },
+    { title: 'Dynamics and response', chapters: dynamicsBook.chapters.map(c => c.id) },
     { title: 'Mixed problems', chapters: [applied.id] }
   ],
   companions: [
     ['R. Shankar, Basic Training in Mathematics', 'https://link.springer.com/book/10.1007/978-1-4899-6798-5',
       'For a short refresher, pair our first three chapters with Differential Calculus of One Variable, Integral Calculus and Infinite Series. Use Differential Equations for the boat and spring models.'],
     ['Sadri Hassani, Mathematical Methods, 2nd ed.', 'https://link.springer.com/book/10.1007/978-0-387-09504-2',
-      'Read Finite-Dimensional Vector Spaces alongside the sensor frames. For the last five chapters, compare Integration: Applications, Flux and Divergence, and Line Integral and Curl.'],
+      'Read Finite-Dimensional Vector Spaces alongside the sensor frames. For the five chapters on fields, compare Integration: Applications, Flux and Divergence, and Line Integral and Curl.'],
     ['Riley, Hobson & Bence, Mathematical Methods for Physics and Engineering, 3rd ed.', 'https://assets.cambridge.org/97805218/61533/frontmatter/9780521861533_frontmatter.pdf',
       'Use chapters 7–9 for vectors, matrices and normal modes, 10–11 for vector calculus and field integrals, and 14–15 for first- and higher-order differential equations. The link opens the contents and prefaces.']
   ],

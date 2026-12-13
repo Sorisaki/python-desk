@@ -44,17 +44,17 @@ export const calcNotes = {
   [taylor]: {
     key: 'Near a point a, f(x) ≈ f(a) + f′(a)(x − a) + f″(a)/2 · (x − a)² + …. The **first omitted term estimates the error**, so every approximation comes with a stated regime. For sin θ ≈ θ the relative error is about θ²/6.',
     terms: [['Taylor polynomial', 'the polynomial whose derivatives at a match those of f up to a chosen order'], ['linearisation', 'the first two terms, the tangent line'], ['regime', 'the range of inputs where an approximation meets a stated accuracy'], ['radius of convergence', 'the distance from the centre within which the full series converges']],
-    pitfall: 'Writing “small angle” without a number. The approximation sin θ ≈ θ is within 1 % only for θ below about 0.24 rad. At 1 rad it is off by 19 %.',
+    pitfall: 'Writing “small angle” without a number. The approximation sin θ ≈ θ is within 1 % for |θ| up to 0.24 rad. At 1 rad it is off by 19 %.',
     contrast: {
       bad: 'omega = math.sqrt(g / L)   # used for a 60 degree release, since "pendulums are SHM"',
-      fixed: 'if theta0 < 0.24:   # sin(theta) = theta to 1 %\n    omega = math.sqrt(g / L)',
+      fixed: 'if abs(theta0) <= 0.24:   # sin(theta) = theta to 1 %\n    omega = math.sqrt(g / L)',
       why: 'The linear model is a claim about small angles. Stating the regime from the first omitted term, θ²/6 < 0.01, tells you when it is safe.'
     },
     sources: [oc2, acs, mit801]
   },
   [expTrig]: {
     key: 'x′ = kx is solved by Ce^{kt}, and x″ = −ω²x by **a cos ωt + b sin ωt**, a two-dimensional space fixed by x(0) = a and x′(0) = ωb. Euler’s formula e^{iθ} = cos θ + i sin θ lets one complex exponential carry both.',
-    terms: [['time constant', 'the τ in e^{−t/τ}, the time for a decay to fall by a factor of e'], ['superposition', 'sums and multiples of solutions of a linear equation are again solutions'], ['amplitude', 'A = √(a² + b²) for x = a cos ωt + b sin ωt'], ['Euler’s formula', 'e^{iθ} = cos θ + i sin θ']],
+    terms: [['time constant', 'the τ in e^{−t/τ}, the time for a decay to fall by a factor of e'], ['superposition', 'sums and multiples of solutions of a homogeneous linear equation are again solutions'], ['amplitude', 'A = √(a² + b²) for x = a cos ωt + b sin ωt'], ['Euler’s formula', 'e^{iθ} = cos θ + i sin θ']],
     pitfall: 'Using the initial velocity itself as the sine coefficient. x′(0) = ωb, so b = v₀/ω. With v₀ = 0.6 m/s and ω = 3 rad/s, b is 0.2 m, not 0.6.',
     contrast: {
       bad: 'a, b = x0, v0   # b should have units of metres, but v0 is in m/s',

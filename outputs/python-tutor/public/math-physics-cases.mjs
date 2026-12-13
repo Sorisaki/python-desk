@@ -24,7 +24,7 @@ export const curve = (label, end, value, intervals = 120) => ({
   })
 })
 
-export function expandChapter({ transition, parts, ...chapter }, study) {
+export function expandChapter({ transition, parts, ...chapter }, study, extensions = []) {
   const [first, ...rest] = parts
   const { topic, intro, opening, check, source, model, reasoning, worked, problem, setting, questions, reading } = study
   return {
@@ -33,7 +33,7 @@ export function expandChapter({ transition, parts, ...chapter }, study) {
       { id: chapter.id + '-predict', title: opening[0], prose: opening.slice(1), check,
         ...(study.aside ? { margin: { title: study.aside[0], text: study.aside[1], source } } : { source }) },
       { id: chapter.id + '-model', title: model, prose: reasoning, worked, graph: study.graph, prediction: study.prediction },
-      { ...first, prose: [transition, ...first.prose] }, ...rest,
+      { ...first, prose: [transition, ...first.prose] }, ...rest, ...extensions,
       { id: chapter.id + '-problems', title: problem, prose: setting, questions, source: reading }
     ]
   }
