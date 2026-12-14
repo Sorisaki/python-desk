@@ -242,6 +242,7 @@ export const dynamicsApplied = [
     questions: [
       ['Where will the two readings settle?', 'The weighted sum starts at 10 × 20 + 30 × 60 = 2000 in joules relative to 0 °C. At equal temperatures this is 40 times the final reading. The probe settles at 50 °C. Waiting cannot undo the heat it absorbed.'],
       ['At what time does the probe first read 40 °C?', 'The balances are 10P′ = 1.5(S − P) and 30S′ = −1.5(S − P). Subtract to obtain a decay rate of 0.2 per second for S − P. Combining the difference with the constant weighted sum gives P = 50 − 30 exp(−t/5) and S = 50 + 10 exp(−t/5). The probe reaches 40 °C at 5 ln 3 s, about 5.49 s.'],
+      ['Design a probe that disturbs the sample by at most 1 °C at equilibrium. Can faster heat transfer help?', 'At the limiting final temperature of 59 °C the sample loses 30 J and the probe gains 39C joules for heat capacity C in J/K. So C must be at most 30/39 ≈ 0.77 J/K. A larger conductance only shortens the wait in this insulated model.'],
       ['Which part of the free-cart calculation survives, and which part changes?', 'Both pairs have a common state that leaves the coupling inactive. Heat capacities replace masses in the weighted mean. Here energy balance fixes the first derivatives, so the mean stays fixed and the difference decays. In the carts, force balance fixes accelerations, so the centre can drift and the difference can oscillate.']
     ]
   },

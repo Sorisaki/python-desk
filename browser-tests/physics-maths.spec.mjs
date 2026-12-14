@@ -150,3 +150,36 @@ for (const [width, prefix] of [[390, 'learn/math-physics@1'], [1600, 'math-readi
     }
   })
 }
+
+for (const width of [390, 1440]) {
+  test('mixed investigations reveal, reset and return to the same argument at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light', reducedMotion: 'reduce' })
+    await page.goto('/math#math-reading/physics-maths/mp-applied')
+    for (const [name, answers] of Object.entries({
+      chargeSteps: [1, 0, 0, 2, 2], spinEnergy: [0, 1, 2], hiddenFlow: [0, 1, 2, 0, 3], thermalPair: [0, 1, 2, 0]
+    })) {
+      const panel = page.locator('[data-study-figure="' + name + '"]')
+      const status = panel.getByRole('status')
+      const choices = panel.getByRole('radio')
+      const reveal = panel.getByRole('button')
+      await choices.nth((answers[0]+1)%3).press('Space')
+      await reveal.press('Enter')
+      await expect(status).toContainText('Try again.')
+      for (const [i, answer] of answers.entries()) {
+        if (i) await panel.getByRole('combobox').press('ArrowDown')
+        await expect(status).not.toContainText('Correct.')
+        await choices.nth(answer).press('Space')
+        await reveal.press('Enter')
+        await expect(status).toContainText('Correct.')
+        await expectPlotFits(panel)
+      }
+      if (name === 'chargeSteps') await expect(panel.locator('polyline.study-vector')).toHaveCSS('fill', 'none')
+    }
+    const rc = page.locator('[aria-labelledby="math-book-calc-rc-charging"]')
+    await rc.getByRole('link', { name: /Related reading/ }).press('Enter')
+    await expect(page.locator('#math-book-relaxing-to-equilibrium')).toBeFocused()
+    await page.getByRole('link', { name: /Related reading.*charging a capacitor/ }).press('Enter')
+    await expect(page.locator('#math-book-calc-rc-charging')).toBeFocused()
+  })
+}

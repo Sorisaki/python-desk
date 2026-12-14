@@ -47,17 +47,17 @@ const fieldApplied = [
     ]
   },
   {
-    id: 'field-mystery', title: 'Identify a hidden current',
+    id: 'field-mystery', title: 'Which flows look the same to two meters?',
     prose: ['A two-dimensional velocity is linear in position and vanishes at the origin. On a circle of radius 2 m you measure outward flux per unit depth 8π m²/s and counterclockwise circulation −16π m²/s. An engineer claims these readings determine the entire velocity matrix.'],
     check: {
       prompt: 'Which matrix could escape both measurements if added to the flow?',
-      choices: ['[[1, 0], [0, 1]]', '[[0, −1], [1, 0]]', '[[1, 0], [0, −1]]'],
+      choices: ['[[2, 1], [1, 2]]', '[[2, −1], [1, −2]]', '[[2, 1], [1, −2]]'],
       correct: 2, explain: 'Stretch along one axis cancels contraction along the other. There is no cross derivative.',
-      mistakes: { 0: 'Both diagonal entries increase the outward rate. Try a matrix of trace zero.', 1: 'This field rotates the fluid. Compare its two off-diagonal entries in the curl.' }
+      mistakes: { 0: 'Both diagonal entries increase the outward rate. Try a matrix of trace zero.', 1: 'The trace vanishes. Now subtract the off-diagonal entries to test for curl.' }
     },
     questions: [
       ['Recover what the two measurements do fix.', 'For F = (px + qy, sx + ty), divide each reading by 4π. The divergence gives p + t = 2 and the curl gives s − q = −4, both in s⁻¹.'],
-      ['Construct two different matrices that fit.', 'Choose [[1, 2], [−2, 1]] and [[2, 2], [−2, 0]]. They have the same trace and the same difference of off-diagonal entries.'],
+      ['Describe every matrix that fits.', 'Choose p and s freely. The second column must be (s + 4, 2 − p) in SI units. Thus a whole two-parameter family shares both readings.'],
       ['Find one additional velocity measurement that resolves all four entries.', 'Measure both components at (1, 0) m. They determine p and s in SI units. Then t = 2 − p and q = s + 4.']
     ]
   },
@@ -81,11 +81,34 @@ const fieldApplied = [
 const applied = {
   id: 'mp-applied', title: 'Applied exercises for physics', lesson: firstBlock, practice: maxAnglePractice.id,
   intro: 'Eleven mixed problems on motion, circuits, orbits, rotors, fields and heat. Decide which measurements matter before choosing a method.',
-  before: 'Sketch the system and write down one prediction in words. Try each problem on paper before opening the individual steps. The checks on this page are ungraded.',
+  before: 'Sketch the system and predict a reading before opening the steps. Try changing one setting in the capacitor, spin, flow and thermometer experiments. Use Related reading to revisit a method and follow the matching link back. These checks are ungraded.',
   parts: [...calcApplied, ...linearBook.applied, ...fieldApplied, ...dynamicsApplied]
 }
 
 const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters]
+
+// Pair each challenge with the argument that repairs a missing skill.
+// Resolve both titles from the published parts so links stay in sync with the outline.
+const methods = {
+  'calc-pendulum-period': 'regime-and-error',
+  'calc-rc-charging': 'relaxing-to-equilibrium',
+  'calc-orbit-potential': 'conservative-forces',
+  'lin-choose-the-tool': 'dot-as-projection',
+  'lin-moment-about-an-axis': 'cross-as-area-and-torque',
+  'lin-intermediate-axis': 'free-spin',
+  'field-flywheel': 'field-rings',
+  'field-mystery': 'field-spin',
+  'field-induction': 'mp-field-gate-model',
+  'dyn-thermal-pair': 'mass-weight',
+  'dyn-radio': 'power-peak'
+}
+for (const problem of applied.parts) {
+  const anchor = methods[problem.id]
+  const chapter = chapters.find(c => c.parts.some(p => p.id === anchor))
+  const method = chapter.parts.find(p => p.id === anchor)
+  problem.related = [[chapter.id, method.id, method.title]]
+  method.related = [...(method.related ?? []), [applied.id, problem.id, problem.title]]
+}
 
 export const physicsMathBook = {
   title: 'Mathematics for physics',
