@@ -1,3 +1,4 @@
+import { transferFigures } from './math-figures-physics-transfer.mjs'
 import { appliedFigures } from './math-figures-physics-applied.mjs'
 import { dynamicsPart } from './math-physics-dynamics.mjs'
 import { fieldPart } from './math-physics-fields.mjs'
@@ -12,4 +13,4 @@ export const physicsReading = Object.assign({}, ...parts.map(part => part.readin
 export const physicsNotes = Object.assign({}, ...parts.map(part => part.notes))
 export const physicsGuides = Object.assign({}, ...parts.map(part => part.guides))
 export const physicsStarts = parts.flatMap(part => part.starts)
-export const physicsFigures = Object.assign({}, appliedFigures, ...parts.map(part => part.figures))
+export const physicsFigures = Object.assign({}, appliedFigures, transferFigures, ...parts.map(part => part.figures))

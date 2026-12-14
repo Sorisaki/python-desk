@@ -24,7 +24,8 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
     const chapters = new Map(book.chapters.map(c => [c.id, c]))
     const groups = book.groups?.map(g => ({ title: g.title, chapters: g.chapters.map(id => chapters.get(id)) }))
     const reading = chapter => link(readingURL(strand, chapter.id), titleOf(chapter))
-    const list = groups ? directory(groups, { escape, reading }) :
+    const sectionLink = (chapter, part) => link(readingURL(strand, chapter.id, undefined, part.id), part.title)
+    const list = groups ? directory(groups, { escape, reading, sectionLink }) :
       '<h2>Contents</h2><p>' + escape(book.start) + '</p><ol class="chapter-list">' + book.chapters.map(chapter =>
         '<li><div>' + reading(chapter) + '<p>' + escape(chapter.intro) + '</p></div></li>'
       ).join('') + '</ol>'
@@ -38,7 +39,11 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
         escape(book.introduction) + '</p><p>' + escape(book.start) + '</p></details>' : '') +
       (book.mixedReview ? reviewPanel() : '') + references + '</article>' + (groups ? textbooks(strand) : '')
     if (groups) bindDirectory(main)
-    if (book.mixedReview) bindReview(main, book.groups, id => reading(chapters.get(id)))
+    if (book.mixedReview) bindReview(main, book.groups, id => {
+      if (chapters.has(id)) return reading(chapters.get(id))
+      const chapter = book.chapters.find(c => c.parts.some(p => p.id === id))
+      return sectionLink(chapter, chapter.parts.find(p => p.id === id))
+    })
   }
 
   function pageOutline(strand, chapter, origin) {

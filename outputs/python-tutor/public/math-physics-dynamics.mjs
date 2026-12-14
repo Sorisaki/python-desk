@@ -1,3 +1,4 @@
+import { transferFor } from './math-book-physics-transfer.mjs'
 import { dynamics } from './math-book-physics-dynamics.mjs'
 import { withEarlierReading } from './math-dynamics-connections.mjs'
 import { labs } from './math-dynamics-labs.mjs'
@@ -46,6 +47,7 @@ for (const study of dynamics) {
       { id: id + '-predict', title: opening[0], prose: opening.slice(1), check: study.check, margin: history },
       { id: id + '-model', title: model, prose: reasoning, worked, source },
       ...sections.map(withEarlierReading),
+      ...transferFor(id),
       { id: id + '-lab', title: lab.title, prose: [predict],
         example: { code, observed, label: 'Run the measurement', prediction: columns.join(' · ') },
         questions: [['Explain the readings', trace], lab.reflection] },

@@ -1,3 +1,4 @@
+import { transferFor } from './math-book-physics-transfer.mjs'
 import { expandChapter } from './math-physics-cases.mjs'
 import { fieldCases } from './math-physics-cases-fields.mjs'
 import { codingTask, mathBlock } from './math-linear.mjs'
@@ -290,5 +291,5 @@ for (const lesson of lessons) {
         example: { code: script, observed: output, label, prediction: fieldProblems[slug].prediction },
         questions: [['Explain the output', explanation], ...questions], source }
     ]
-  }, fieldCases[id]))
+  }, fieldCases[id], transferFor(id)))
 }

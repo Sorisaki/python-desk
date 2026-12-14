@@ -116,7 +116,7 @@ export const fieldCases = {
     source: university(2, '13-1-faradays-law', 'Example 13.1'),
     model: 'Walk the boundary, then fill in the surface',
     reasoning: [
-      'Take a positive test charge round a fixed loop. Divide the electric work by the charge. Each short step contributes the tangential electric field times distance. The sum is the circulation of E, measured in volts. Faraday’s law makes it the negative time derivative of the signed magnetic flux.',
+      'Freeze the electric field at one instant and follow a fixed loop. On each short step multiply the tangential field by distance. A real charge travelling the loop over time could encounter a changing field. The sum is the circulation of E, measured in volts. Faraday’s law makes it the negative time derivative of the signed magnetic flux.',
       'For a loop of radius r inside the coil the changing area is πr². The circulation is $−πr²b$. Outside it is $−πa²b$. The minus sign means clockwise drive as seen by us. A positive current in that clockwise direction would produce a field into the page, opposing the increase.',
       'Assume cylindrical symmetry with no other electric sources breaking it. Divide by the circumference to find the tangential field. Inside it is $−br/2$. Outside it is $−ba²/(2r)$. The formulas agree at the edge. Volts divided by metres gives the right unit for a field.',
       'Now tile the disk with tiny oriented loops. Along a shared edge the two neighbouring walks run in opposite directions, so their contributions cancel. Only the outside rim survives. The circulation per area of a shrinking tile is the normal component of curl for a smooth field. This cancellation is the content of Stokes’ theorem.',

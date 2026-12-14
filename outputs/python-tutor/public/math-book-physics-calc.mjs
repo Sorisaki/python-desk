@@ -1,3 +1,4 @@
+import { transferFor } from './math-book-physics-transfer.mjs'
 import { extensionFor } from './math-dynamics-connections.mjs'
 import { expandChapter, university } from './math-physics-cases.mjs'
 import { calculusCases } from './math-physics-cases-calculus.mjs'
@@ -447,7 +448,7 @@ const lineChapter = {
 }
 
 export const calcChapters = [derivativeChapter, ftcChapter, taylorChapter, expTrigChapter, odeChapter, gradientChapter, lineChapter]
-  .map(chapter => expandChapter(chapter, calculusCases[chapter.id], extensionFor(chapter.id)))
+  .map(chapter => expandChapter(chapter, calculusCases[chapter.id], [...extensionFor(chapter.id), ...transferFor(chapter.id)]))
 
 // ---------- Applied exercises for the shared supplement chapter --------------------------------------
 export const calcApplied = [
