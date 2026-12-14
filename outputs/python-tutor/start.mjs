@@ -37,6 +37,7 @@ const appFiles = new Map([
     'math-figures-physics-calculus', 'math-figures-physics-linear', 'math-figures', 'math-guides', 'math-linear',
     'math-model', 'math-number-theory-powers', 'math-number-theory', 'math-physics-calc-a', 'math-physics-calc-b',
     'math-physics-calc-support', 'math-physics-calculus', 'math-physics-linear', 'math-physics-parts', 'math-figures-physics-applied',
+    'math-physics-plot', 'math-figures-physics-transfer', 'math-book-physics-transfer',
     'math-dynamics-connections', 'math-physics-dynamics', 'math-book-physics-dynamics', 'math-dynamics-labs', 'math-figures-dynamics',
     'math-physics-fields', 'math-methods-review', 'math-field-problems', 'math-figures-fields',
     'math-physics-cases', 'math-physics-cases-calculus', 'math-physics-cases-linear', 'math-physics-cases-fields',

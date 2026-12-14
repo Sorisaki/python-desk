@@ -183,3 +183,62 @@ for (const width of [390, 1440]) {
     await expect(page.locator('#math-book-calc-rc-charging')).toBeFocused()
   })
 }
+
+for (const [width, route] of [[390, 'learn/math-unit-physics-maths@1'], [1440, 'math-book/physics-maths']]) {
+  test('find and test a changed model from the section index at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light', reducedMotion: 'reduce' })
+    for (const [query, part, id, answers] of [
+      ['probe lag', 'probe-lag', 'probeLag', [6,2,10]],
+      ['radar ill conditioning', 'meter-bias', 'meterBias', [100,20,500]],
+      ['inverse problem', 'cloud-field', 'cloudField', [4,8,2]],
+      ['viscous coupling', 'wheel-pair', 'wheelPair', [10,4,13]]
+    ]) {
+      await page.goto('/math#' + route)
+      const nav = page.locator('.methods-index')
+      await nav.getByRole('searchbox').fill(query)
+      await nav.locator('.section-hits a[href$="/' + part + '"]').press('Enter')
+      await expect(page.locator('#math-book-' + part)).toBeFocused()
+      const figure = page.locator('[data-study-figure="' + id + '"]')
+      const predicted = figure.getByRole('spinbutton')
+      await predicted.fill('0')
+      await predicted.press('Enter')
+      await expect(figure.getByRole('status')).toContainText('You predicted')
+      for (const [i, answer] of answers.entries()) {
+        if (i) await figure.getByRole('combobox').press('ArrowDown')
+        await predicted.fill(String(answer))
+        await expect(figure.locator('.study-curve')).toHaveCount(0)
+        await predicted.press('Enter')
+        await expect(figure.getByRole('status')).toContainText('Correct.')
+        await expectPlotFits(figure)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+    }
+  })
+}
+
+test('search finds a physical phrase and a missed transfer links to the exact derivation', async ({ page }) => {
+  await page.goto('/math#math-book/physics-maths')
+  const nav = page.locator('.methods-index')
+  const search = nav.getByRole('searchbox')
+  await search.fill('power peak')
+  await expect(nav.getByRole('link', { name: 'A wattmeter and a ruler' })).toHaveAttribute('href', /power-peak$/)
+  await search.fill('')
+  await expect(nav.locator('.section-hits a')).toHaveCount(0)
+  const review = page.locator('.methods-review')
+  await review.locator('summary').press('Enter')
+  const action = name => review.getByRole('button', { name }).press('Enter')
+  await action('New situations · 4')
+  for (const answer of [null, 20, 5, null, 12]) {
+    if (answer === null) await action('Show solution')
+    else {
+      await review.getByRole('spinbutton').fill(String(answer))
+      await action('Check answer')
+      await expect(review.getByRole('status')).toContainText('Correct.')
+    }
+    await action(answer === 12 ? 'See results' : 'Next question')
+  }
+  await expect(review).toContainText('latest try · 3')
+  await review.getByRole('link', { name: 'Sensor lag and the integrating factor' }).press('Enter')
+  await expect(page.locator('#math-book-probe-lag')).toBeFocused()
+})

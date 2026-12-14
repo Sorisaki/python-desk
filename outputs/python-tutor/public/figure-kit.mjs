@@ -124,7 +124,13 @@ export function bindFigure(panel, f) {
     revealed = false
     draw()
   })
-  panel.querySelector('[data-reveal]')?.addEventListener('click', () => {
+  const reveal = panel.querySelector('[data-reveal]')
+  for (const guess of guesses) guess.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return
+    event.preventDefault()
+    reveal?.click()
+  })
+  reveal?.addEventListener('click', () => {
     if (f.predict?.kind === 'choice') {
       if (choices.length && !choices[0].reportValidity()) return
     } else {

@@ -46,7 +46,7 @@ export const methods = {
     `The z component is xFᵧ − yFₓ = −2 × ${n} = ${-2*n} N·m.`,
     [[2*n, 'Check the order of the cross product. The lever extends to the left.'], [0, 'A perpendicular pair has zero dot product. Torque uses the cross product.']]),
   'mp-lin-orthonormal': n => problem(
-    `A sensor axis is the unit vector (3/5, 4/5). What signed speed does it read for velocity (${5*n}, −5) m/s?`,
+    `A sensor axis is the unit vector (3/5, 4/5). What signed velocity component does it read for velocity (${5*n}, −5) m/s?`,
     3*n-4, 'Multiply matching components and keep the signs.',
     `The projection is ${3*n} − 4 = ${3*n-4} m/s.`,
     [[3*n+4, 'Check the downward velocity component. It opposes the sensor axis.'], [3*n, 'The sensor also responds to vertical motion.']]),
@@ -86,9 +86,9 @@ export const methods = {
     `Cosine of 120° is −1/2. The normal field is −1 T, giving −${n} Wb.`,
     [[n, 'An obtuse angle gives a negative projection.'], [2*n, 'That would put the field along the normal.']]),
   'mp-field-source': n => problem(
-    `F = (2x, −y, z) in SI units. Find the total outward flux through a closed surface enclosing ${n} m³.`,
+    `A velocity field is F = (2x, −y, z) in SI units. Find the total outward flux in m³/s through a closed surface enclosing ${n} m³.`,
     2*n, 'Sum the diagonal derivatives, then integrate over volume.',
-    `Divergence is 2 − 1 + 1 = 2. Multiplying by volume gives ${2*n}.`,
+    `Divergence is 2 − 1 + 1 = 2 per second. Multiplying by volume gives ${2*n} m³/s.`,
     [[2, 'That is outward flux per unit volume.'], [4*n, 'The y derivative is negative. Compression offsets expansion.']]),
   'mp-field-spin': n => problem(
     `F = (−y, x, 0). Find circulation around a clockwise rectangle of area ${n} in the xy plane as seen from +z.`,
@@ -102,16 +102,16 @@ export const methods = {
     [[2*n, 'The inner edge is traversed opposite to the flow.'], [0, 'The two rims cancel only when both are included.']]),
   'mp-dyn-stability': n => problem(
     `A bath stores ${6*n} J/K. Near balance an extra 1 K costs 3 W more heat loss. Find the local time constant in seconds.`,
-    2*n, 'Divide the change in heat loss per kelvin by the heat capacity to get a rate.',
+    2*n, 'Divide the change in heat loss per kelvin by the heat capacity to get a rate. Take its reciprocal to get a time.',
     `Each kelvin of excess stores ${6*n} J and costs 3 W. Their ratio is ${2*n} s.`,
     [[6*n, 'Divide the capacity by the loss per kelvin.'], [-2*n, 'A restoring rate is negative. The time scale is positive.']]),
   'mp-dyn-damping': n => problem(
-    `In a free decay the next positive crest is 1/${n} as high as the first. By what factor should you divide the first crest energy to obtain the second?`,
+    `In a freely decaying Hookean oscillator, the next positive displacement crest above equilibrium is 1/${n} as high as the first. By what factor should you divide the first crest energy to obtain the second?`,
     n*n, 'At a turn, where is all the energy?',
     `Spring energy is quadratic in displacement, so divide by ${n*n}.`,
     [[n, 'That is the amplitude factor. Square it for energy.'], [0, 'The velocity vanishes here but the spring is stretched.']]),
   'mp-dyn-resonance': n => problem(
-    `A spring is driven at its undamped natural frequency with force amplitude ${2*n} N. Damping is 2 kg/s. Find the settled mean power in watts.`,
+    `A mass on a linear spring is driven sinusoidally at its undamped natural frequency with force amplitude ${2*n} N. The viscous damping coefficient is 2 kg/s. Find the settled mean power in watts.`,
     n*n, 'At this setting force and velocity peak together. Balance the damper against the force.',
     `Velocity amplitude is ${n} m/s. Half the product of the two amplitudes gives ${n*n} W.`,
     [[2*n*n, 'That is peak instantaneous power. Average over the cycle.'], [0, 'The mean force vanishes but the product of force and velocity has the same sign on both strokes.']]),
@@ -120,6 +120,31 @@ export const methods = {
     -n, 'Reverse the motion seen by a camera moving with the centre of mass.',
     `The centre travels at ${n/2} cm/s. Twice that velocity minus the starting velocity gives −${n} cm/s.`,
     [[0, 'Exchanging velocities assumes equal masses.'], [-2*n, 'The centre keeps moving to the right. Reverse only the relative part.']])
+}
+
+// Same underlying operations in unfamiliar systems. Keys name the exact
+// derivation to revisit after the final attempt, without cueing a method first.
+export const transfers = {
+  'probe-lag': n => problem(
+    `A camera tracks a marker moving right at 3 m/s. The camera moves right at the signed gap (marker position minus camera position) divided by ${n} seconds. After a long time, how far behind is the camera in metres?`,
+    3*n, 'If the gap has settled, what must the two velocities be?',
+    `At a fixed gap the camera must travel at 3 m/s too. It needs a gap of 3 × ${n} = ${3*n} m. A larger gap would make it catch up.`,
+    [[0, 'At zero gap the camera would stop while the marker keeps moving.'], [3, 'That is the required speed. Convert it to a distance using the response time.']]),
+  'meter-bias': n => problem(
+    `A horizontal beam is in static equilibrium. Two vertical supports are 1/${n} m apart. An engineer infers the right reaction from the clockwise load moment about the left support. The moment reading is 5 N·m too high. How many newtons too high is the inferred reaction?`,
+    5*n, 'What force error times the support spacing gives 5 N·m?',
+    `The extra moment is 5 N·m. Dividing by the arm of 1/${n} m amplifies the force error to ${5*n} N.`,
+    [[5, 'A moment is a force times a length. Check the length here.'], [0, 'Force balance can preserve the total while the two inferred reactions shift oppositely.']]),
+  'cloud-field': n => problem(
+    `Inside a spherical planet the mass density is proportional to radius squared. Surface gravity is ${8*n} m/s². Only the mass inside your radius contributes and its pull scales as that mass divided by radius squared. Find the gravitational acceleration magnitude halfway to the centre in m/s².`,
+    n, 'How does the mass of a thin layer depend on radius? Include its area.',
+    `Layer mass scales as r⁴ dr, so enclosed mass scales as r⁵. Dividing by r² gives a cubic field. At half radius it is ${8*n}/8 = ${n} m/s².`,
+    [[4*n, 'A linear field would fit a uniform density. Here density also depends on radius.'], [32*n, 'The inverse-square factor grows by four, but how much mass is still enclosed?']]),
+  'wheel-pair': n => problem(
+    `A 2 kg cart moving right at ${6*n} cm/s is linked to a stationary 1 kg cart by a viscous damper with no spring. The track is frictionless. When their velocity difference first halves, find the lighter cart’s velocity in cm/s, positive right.`,
+    2*n, 'The damper dissipates energy. Which weighted sum of the velocities stays fixed?',
+    `Call the light cart’s velocity v. The heavy cart now moves at v + ${3*n} in cm/s. Conserving momentum gives 2(v + ${3*n}) + v = ${12*n}, so v = ${2*n} cm/s.`,
+    [[3*n, 'That is the remaining velocity difference. The heavier cart is still moving.'], [4*n, 'That is the common limiting velocity. A finite difference remains.']])
 }
 
 // Interleave calculus, linear algebra, fields and dynamics. A problem solved with
@@ -131,7 +156,7 @@ export function reviewSession(ids, start = 0) {
   return {
     get current() {
       const next = queue[0]
-      return next && { ...next, ...methods[next.id](next.variant + 3) }
+      return next && { ...next, ...(methods[next.id] ?? transfers[next.id])(next.variant + 3) }
     },
     get summary() { return { independent, revisit: [...revisit], remaining: queue.length } },
     advance(needsHelp) {
@@ -150,7 +175,7 @@ export function reviewSession(ids, start = 0) {
 
 export function reviewPanel() {
   return '<details class="study-disclosure methods-review"><summary>Mixed practice · Mathematics for physics</summary>' +
-    '<p>Try a short set without a grade. If you need a hint or miss a question, it returns once with new numbers. This set lasts until you leave the page.</p>' +
+    '<p>Try a short set without a grade. Choose New situations to apply familiar ideas in a different setting. If you need a hint or miss a question, it returns once with new numbers. This set lasts until you leave the page.</p>' +
     '<div class="actions spaced" data-review-start></div><div data-review-card></div></details>'
 }
 
@@ -179,6 +204,7 @@ export function bindReview(main, groups, chapterLink) {
     })
   }
   choose('All topics', mixed)
+  choose('New situations', Object.keys(transfers))
   topics.forEach((ids, i) => { if (ids.length) choose(groups[i].title, ids) })
   function reset() {
     card.replaceChildren()
@@ -190,7 +216,7 @@ export function bindReview(main, groups, chapterLink) {
     const { independent, revisit, remaining } = session.summary
     if (!item) {
       card.innerHTML = '<h3 tabindex="-1">Set complete</h3><p>Topics solved without help on the latest try · ' + independent + '</p>' +
-        (revisit.length ? '<p>Review these chapters before your next set.</p><ul>' +
+        (revisit.length ? '<p>Revisit these ideas before your next set.</p><ul>' +
           revisit.map(id => '<li>' + chapterLink(id) + '</li>').join('') + '</ul>' : '<p>You solved every topic in this set.</p>')
       button(card, 'Choose another set', reset)
       card.querySelector('h3').focus()
@@ -220,7 +246,7 @@ export function bindReview(main, groups, chapterLink) {
       session.advance(assisted || !correct)
       const { remaining } = session.summary
       result.textContent = (correct ? 'Correct. ' : 'Worked solution. ') + item.solution +
-        (assisted || !correct ? (item.retry ? ' This chapter is on your review list.' : ' Try this idea again later in the set.') : '')
+        (assisted || !correct ? (item.retry ? ' This idea is on your review list.' : ' Try this idea again later in the set.') : '')
       actions.replaceChildren()
       button(next, remaining ? 'Next question' : 'See results', () => show(session)).focus()
     }

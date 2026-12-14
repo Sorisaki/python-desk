@@ -377,6 +377,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
     return directory(groups, {
       escape,
       reading: chapter => readingLink(strand, chapter.id, undefined, chapter.topic),
+      sectionLink: (chapter, part) => link(mathReadingURL(strand, chapter.id, undefined, part.id), part.title),
       lesson: chapter => '<a class="small lesson-entry" href="' + escape(lesson(strand, chapter.id)) +
         '">Lesson and checkpoint<span class="visually-hidden"> for ' + escape(chapter.topic) + '</span></a>'
     })

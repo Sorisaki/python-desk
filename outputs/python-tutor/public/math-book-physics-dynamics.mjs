@@ -142,7 +142,7 @@ export const dynamics = [
     worked: ['Use m = 1 kg, k = 25 N/m, c = 6 kg/s and F₀ = 12 N. What happens at 5 rad/s?', 'The horizontal leg vanishes. All 12 N of force amplitude go into balancing resistance. Velocity amplitude is 12/6 = 2 m/s, so A = 2/5 = 0.40 m. The displacement lags by π/2. It crosses zero moving right at the force maximum.'],
     sections: [
       {
-        id: 'power-peak', title: 'A wattmeter and a ruler',
+        id: 'power-peak', searchTerms: 'power peak', title: 'A wattmeter and a ruler',
         prose: [
           'Over a settled cycle the cart finishes with the same energy it had at the start. The mean power supplied must therefore be the mean loss $c⟨v²⟩ = cω²A²/2$. The half comes from averaging a squared sinusoid. In particular the mean of a product can be large even when both factors separately average to zero.',
           'For the velocity amplitude ωA, divide the denominator of A by ω to obtain $ωA = F₀/√((k/ω − mω)² + c²)$ for ω positive. The square can vanish. That proves speed and mean power peak at $ω₀ = √(k/m)$. At that frequency power is $F₀²/(2c)$.',
@@ -259,7 +259,7 @@ export const dynamicsApplied = [
     questions: [
       ['Find the angular frequency of the current maximum. What is the mean resistor heating there?', 'Adding the drops gives 0.5q″ + 3q′ + 50q = 6 cos(ωt) in SI units. The inductor and capacitor drops cancel when 0.5ω² = 50, so ω = 10 rad/s. Current amplitude is 2 A. Mean heating is 3 × 2²/2 = 6 W.'],
       ['Find the setting that maximises capacitor voltage.', 'Capacitor voltage follows charge. The squared denominator of its response is proportional to (50 − 0.5y)² + 9y with y = ω². Differentiating gives −50 + 0.5y + 9, so y = 82. That meter peaks at about 9.06 rad/s.'],
-      ['Disconnect the source and close the same three components into a loop. What frequency could a scope report?', 'The decay rate is R/(2L) = 3 per second. A nonzero free trace rings at √(100 − 9) ≈ 9.54 rad/s. Checking the residual voltage or current just after switching would also be needed to predict its phase.']
+      ['Disconnect the source and close the same three components into a loop. What frequency could a scope report?', 'The decay rate is R/(2L) = 3 per second. A nonzero free trace rings at √(100 − 9) ≈ 9.54 rad/s. To predict the phase, use both the capacitor voltage and the inductor current at switching. They fix the initial charge and its derivative.']
     ]
   }
 ]
