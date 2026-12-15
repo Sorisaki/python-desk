@@ -4,13 +4,19 @@ import { physicsBook } from './physics-course.mjs'
 const base = '#practice/generator'
 const prefix = 'python-desk.physics.v1.fieldwork.'
 const topics = [...new Set(catalogue.flatMap(s => s.topics))].sort()
-const settings = [...new Set(catalogue.map(s => s.setting))].sort()
+const settings = [...new Set(catalogue.map(s => s.setting).filter(Boolean))].sort()
 const letter = i => 'ABC'[i]
 const minutes = study => Math.max(10, Math.round(duration(study) * 0.8)) + '–' + Math.round(duration(study) * 1.25) + ' min'
 const done = (records, study) => keys(study).filter(key => records[key]?.submitted).length
 
 // Small line illustrations on the index. Problem statements supply all measurements.
 const illustrations = {
+  incline: 'M5 45h46V17L5 45M20 36l-7-11 12-7 7 11M32 15l11-7m-6-1 6 1-2 6',
+  string: 'M6 10v36M50 10v36M6 28q11-32 22 0t22 0M6 28q11 32 22 0t22 0M6 28h44',
+  divider: 'M5 17v-6h8l3-4 4 8 4-8 4 8 3-4h19v14M5 17v8m-5 0h10m-8 6h6M5 31v15h45V31M44 25h11m-11 6h11M36 11v8l-4 3 8 4-8 4 8 4-4 3v9',
+  pulley: 'M28 5a12 12 0 1 0 .1 0M28 14a3 3 0 1 0 .1 0M16 17v15m-5 0h10v9H11zM40 17v22m-7 0h14v12H33z',
+  hoop: 'M28 8a20 20 0 1 0 .1 0M28 2v52M43 36a4 4 0 1 0 .1 0M28 28l12 10M20 5q-10 12 18 10l-4-3m4 3-4 4',
+  rod: 'M50 9H7v8l-4 4 8 4-8 4 8 4-4 4v10h43M34 5h5v46h-5zM34 28h-4l-3-6-4 12-4-12-4 12-3-6M43 18h9m-4-4 4 4-4 4',
   hall: 'M5 47h46M9 47V20h38v27M4 20 28 6l24 14M14 25h7v9h-7zM35 25h7v9h-7zM24 47V36h8v11',
   echo: 'M4 10h48M4 19h48M5 42l15-3 17 6 14-2M13 10l10 30 12-30M30 10l7 9 7-9',
   snow: 'M28 6v44M9 17l38 22M9 39l38-22M21 10l7 7 7-7M21 46l7-7 7 7M9 25l9-3-2-9M40 43l-2-9 9-3M9 31l9 3-2 9M40 13l-2 9 9 3',
@@ -28,7 +34,22 @@ const illustrations = {
 const art = s => `<svg class="fw-art" aria-hidden="true" viewBox="0 0 56 56"><path d="${illustrations[s.id]}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`
 
 export const generatorLink = `<a class="fw-entry card" href="${base}">${art(catalogue.find(s => s.id === 'transfer'))}
-  <span><strong>Physics problem generator</strong><span>Mix topics in ${catalogue.length} real-world scenarios, from foundations to expert.</span></span><span aria-hidden="true">→</span></a>`
+  <span><strong>Physics problem generator</strong><span>Mix topics in ${catalogue.length} traditional and real-world problems.</span></span><span aria-hidden="true">→</span></a>`
+
+const hintLabels = [
+  ['Small hint', 'Physical intuition'],
+  ['Medium hint', 'Method and equations'],
+  ['Big hint', 'Set up the calculation'],
+  ['Final hint', 'Last step']
+]
+
+function hintPanel(hints, escape) {
+  return `<section class="fw-hints" aria-label="Optional hints">
+    <div class="fw-line"><h3>Hints</h3><small>Choose any · no penalty</small></div>
+    ${hints.map((hint, i) => `<details><summary>${hintLabels[i][0]}<span>${hintLabels[i][1]}</span></summary>
+      <p>${escape(hint)}</p></details>`).join('')}
+  </section>`
+}
 
 export function createFieldwork({ main, escape, heading, breadcrumbs, storage, lessonURL }) {
   const temporary = new Map()
@@ -53,9 +74,10 @@ export function createFieldwork({ main, escape, heading, breadcrumbs, storage, l
   function index() {
     const log = records()
     const filters = read('filters') ?? {}
-    main.innerHTML = heading('Physics problem generator', 'Choose a scenario or generate one from your selection. Each has three data sets and a worked solution.', trail()) +
+    main.innerHTML = heading('Physics problem generator', 'Choose a traditional exercise or a real-world problem. Each has three data sets, optional hints and a worked solution.', trail()) +
       `<div class="fw fw-index"><form class="card fw-controls">
         <div class="fw-line"><h2>Build a problem</h2><button type="button" class="quiet" data-clear>Clear filters</button></div>
+        ${choose('format', 'Problem style', 'Both styles', ['Traditional', 'Real-world'], filters.format)}
         ${choose('level', 'Difficulty', 'All levels', levels, filters.level)}
         ${choose('setting', 'Setting', 'All settings', settings, filters.setting)}
         <fieldset><legend>Physics topics</legend>
@@ -75,14 +97,18 @@ export function createFieldwork({ main, escape, heading, breadcrumbs, storage, l
     const form = main.querySelector('.fw-controls')
     let pool
     function update() {
+      const traditional = form.elements.format.value === 'Traditional'
+      const setting = form.elements.setting
+      setting.closest('label').hidden = traditional
+      if (traditional) setting.value = ''
       const data = new FormData(form)
-      const state = { shuffle: data.has('shuffle'), level: data.get('level'), setting: data.get('setting'), match: data.get('match'), topics: data.getAll('topic') }
+      const state = { format: data.get('format'), shuffle: data.has('shuffle'), level: data.get('level'), setting: data.get('setting'), match: data.get('match'), topics: data.getAll('topic') }
       save('filters', state)
       pool = matchingStudies(state)
       const variants = pool.flatMap(keys)
       const unseen = variants.filter(key => !log[key]).length
       form.querySelector('[data-count]').textContent = pool.length ?
-        `${pool.length} scenario${pool.length === 1 ? '' : 's'} · ${unseen} of ${variants.length} data sets unseen` : 'No matches. Remove a filter or match any selected topic.'
+        `${pool.length} problem${pool.length === 1 ? '' : 's'} · ${unseen} of ${variants.length} data sets unseen` : 'No matches. Remove a filter or match any selected topic.'
       form.querySelector('[type="submit"]').disabled = !pool.length
       main.querySelector('.fw-list').innerHTML = pool.length ? levels.map((level, i) => {
         const group = pool.filter(s => s.level === level)
@@ -93,11 +119,11 @@ export function createFieldwork({ main, escape, heading, breadcrumbs, storage, l
           const count = done(log, s)
           const times = keys(s).map(k => log[k]?.firstTime).filter(Boolean)
           return `<a class="fw-item" href="${base}/${target}">${art(s)}
-            <span><small>${s.setting}${draft ? ' · Resume' : count ? ' · ' + count + ' of 3 graded' : ''}</small>
+            <span><small>${s.setting ?? s.format}${draft ? ' · Resume' : count ? ' · ' + count + ' of 3 graded' : ''}</small>
               <strong>${s.title}</strong><span>${s.topics.join(' · ')}</span></span>
             <span class="fw-time">${minutes(s)}${times.length ? '<span>Your time · ' + escape(times.join(', ')) + ' min</span>' : ''}</span></a>`
         }).join('')}</section>`
-      }).join('') : '<p class="card">No scenario fits this combination. Try a broader setting or remove a topic.</p>'
+      }).join('') : '<p class="card">No problem fits this combination. Try both styles or remove a filter.</p>'
     }
     form.onchange = update
     form.querySelector('[data-clear]').onclick = () => {
@@ -165,7 +191,7 @@ export function createFieldwork({ main, escape, heading, breadcrumbs, storage, l
         ;[order[i], order[j]] = [order[j], order[i]]
       }
     }
-    main.innerHTML = heading(study.title, [study.level, study.setting, minutes(study)].join(' · '), trail('Set ' + letter(indexOfSet))) +
+    main.innerHTML = heading(study.title, [study.level, study.setting ?? study.format, minutes(study)].join(' · '), trail('Set ' + letter(indexOfSet))) +
       `<div class="fw">
         <div class="fw-line fw-toolbar"><a href="${base}">← Problem library</a>
           <nav aria-label="Data set">Data set ${keys(study).map((k, i) => `<a href="${base}/${k}" ${k === key ? 'aria-current="page"' : ''}>${letter(i)}${log[k]?.submitted ? ' ✓' : ''}</a>`).join('')}</nav></div>
@@ -179,13 +205,13 @@ export function createFieldwork({ main, escape, heading, breadcrumbs, storage, l
             <fieldset ${locked ? 'disabled' : ''}><legend>${problem.model.question}</legend>
               ${order.map(i => `<label class="fw-choice"><input required type="radio" name="model" value="${i}"${response.model === String(i) ? ' checked' : ''}>${problem.model.choices[i][0]}</label>`).join('')}
             </fieldset>
-            <details><summary>Get a hint</summary><p>${problem.hint}</p></details>
+            ${hintPanel(problem.hints, escape)}
             <label class="fw-notes">Working notes <small>Optional · ungraded</small>
               <textarea class="why-answer" rows="4" name="notes" maxlength="8000" ${locked ? 'readonly' : ''} placeholder="Sketch your assumptions, equations and checks here or on paper.">${escape(response.notes)}</textarea></label>
           </section>
           <section class="card fw-fields">
             <h2>Your solution</h2>
-            <p class="small muted" id="fw-format">Use the units shown and at least 3 significant figures. Keep extra digits between steps. Scientific notation like 1.2e3 works. Tolerance ±0.5%.</p>
+            <p class="small muted" id="fw-format">Use the units shown and at least 3 significant figures. Keep extra digits between steps. Scientific notation like 1.2e3 works. Tolerance ±0.5%.${problem.parts.some(p => p.unit === 'integer') ? ' Integer answers must be exact.' : ''}</p>
             ${problem.parts.map((p, i) => `<label><span>${i + 1}. ${p.label}</span>
               <span class="fw-value"><input type="text" required name="p${i}" maxlength="40" aria-describedby="fw-format" autocomplete="off"
                 value="${escape(response['p' + i])}" ${locked ? 'readonly' : ''}><span>${p.unit}</span></span></label>`).join('')}

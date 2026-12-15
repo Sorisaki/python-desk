@@ -4,7 +4,7 @@ const fmt = x => Number(x.toPrecision(5))
 const part = (label, unit, value, cue, work) => ({ label, unit, value, cue, work })
 const model = (question, right, wrong, other) => ({ question, choices: [right, wrong, other] })
 
-export const studies = [
+const applications = [
   {
     id: 'hall', title: 'How draughty is the town hall?', setting: 'Building physics',
     topics: ['Heat', 'Energy', 'Exponential change'], level: 'Advanced', minutes: [9, 19, 5], lesson: 'physics-damped-motion',
@@ -21,7 +21,11 @@ export const studies = [
           ['It estimates the total outdoor air exchange, regardless of which openings carry it', 'A single concentration balance only sees the sum of all inflows from outside.'],
           ['It identifies the fraction of heat lost through the door', 'Windows or vents can produce the same decay. The measurement also misses heat conducted through walls.'],
           ['It gives the total energy needed to heat the building', 'Even perfect air-exchange data omit heat flow through the structure.']),
-        hint: 'Balance CO₂ entering and leaving in a short time. For the bounds, ask how the ratio of excess concentrations changes with the outdoor baseline.',
+        hints: [
+          'Think of the excess above outdoor CO₂ as a tracer. Does replacing a fixed volume each minute remove the same amount of tracer each time?',
+          'Balance inflow and outflow to write V dC/dt = Q(B − C) for outdoor level B and flow Q. Separate variables or recognise exponential decay.',
+          'Q/V = ln[(C₀ − B)/(C₁ − B)]/Δt. Choose time units carefully. Multiply Q in m³/s by 1.20 and the temperature difference for kW. Rewrite the log argument as 1 + (C₀ − C₁)/(C₁ − B) to locate the extremes.'
+        ],
         parts: [
           part('Nominal number of room volumes replaced per hour', 'h⁻¹', rate(420), 'Subtract outdoor CO₂ from both readings before taking a ratio.',
             `Let V be room volume, Q the volume flow per hour, C the reading and B the outdoor value. In dt hours the net tracer input is Q(B − C)dt in ppm·m³. Thus V dC/dt = Q(B − C). With C initially above B, integrating gives C − B = (C₀ − B) exp(−Qt/V). The rate Q/V is ln(${start - 420}/${end - 420}) × 60/${dt} per hour.`),
@@ -52,7 +56,11 @@ export const studies = [
           ['The change in vertical momentum plus the weight impulse magnitude', 'Gravity acts throughout contact, so the plate must also offset its downward impulse.'],
           ['Just the change in vertical momentum', 'That would be the area under the net force curve. The plate measures only one force.'],
           ['The weight impulse magnitude alone', 'Equal upward and downward impulses would leave the dancer moving down.']),
-        hint: 'Draw the contact trace as two trapezoids. The last endpoint is above zero.',
+        hints: [
+          'Sketch a force–time graph during stopping. The plate force is only one of the forces acting on the dancer.',
+          'Find the incoming speed from v² = 2gh. Integrate the net upward force over the stopping interval to get the change in vertical momentum.',
+          'For incoming speed v and stopping time t, the plate impulse is mv + mgt. Equate this to the areas of two trapezoids of width t/2, with endpoint forces (0, P) and (P, mg). Solve for P before dividing by mg.'
+        ],
         parts: [
           part('Speed at first contact', 'm/s', v, 'Use the drop before the feet touch.',
             `The free fall ends at contact. Equating lost gravitational energy to kinetic energy gives mgh = mv²/2. Mass cancels, so v = √(2 × 9.81 × ${h}) = ${fmt(v)} m/s.`),
@@ -80,7 +88,11 @@ export const studies = [
           ['The difference between the echo times', 'The two paths share the same ice crossings and electronics delay.'],
           ['The seabed timestamp minus the electronics delay', 'The deeper echo also crossed the ice twice.'],
           ['The difference between echo times, less one electronics delay', 'Subtracting the timestamps already removed the delay.']),
-        hint: 'Draw both rays all the way back to the source. Cross out the common segments.',
+        hints: [
+          'Trace each echo from the transmitter all the way back. Which sections of the two paths coincide?',
+          'Convert milliseconds to seconds. Each layer contributes 2d/v to a round trip. Write the two timestamps as sums of travel times and a common delay.',
+          'Subtract the delay from the first timestamp for the ice round trip. Subtract the first timestamp from the last for the water round trip. For the biased estimate, use the entire corrected final time with the slower speed, then compare depths from the same origin.'
+        ],
         parts: [
           part('Ice thickness', 'm', ice, 'Correct the first timestamp before halving it.',
             `Remove the fixed delay. The ice round trip takes ${first - lag} ms. One crossing covers 3800 × ${first - lag}/2000 = ${fmt(ice)} m. The factor 2000 handles both milliseconds and the return trip.`),
@@ -107,7 +119,11 @@ export const studies = [
           ['Tendon tension falls because the load has less leverage', 'The tendon angle and attachment stay fixed while the required opposing moment falls.'],
           ['Tension is unchanged because the weights are unchanged', 'The pin also carries force. Force balance alone does not determine the tension.'],
           ['Tension increases to compensate for the shorter arm of the load', 'It is the load’s arm that shortens. The tendon keeps its original arm.']),
-        hint: 'Take moments about the elbow to eliminate both unknown pin components.',
+        hints: [
+          'Choose a pivot that makes the unknown joint force disappear from the torque equation.',
+          'Use τ = rF sin φ. The tendon makes angle φ = 180° − θ with the rightward arm, so sin φ = sin θ. Set the net torque about the elbow to zero, then use vertical force balance.',
+          'Let W be the external load and d its distance in metres. Solve 0.04 T sin θ = 18 × 0.15 + Wd. For the pin force Rᵧ on the arm, use Rᵧ + T sin θ = 18 + W.'
+        ],
         parts: [
           part('Combined clockwise moment of the weights about the elbow, magnitude', 'N·m', moment, 'Use metres for both lever arms.',
             `The weights act perpendicular to the bar. Their clockwise moments add to 18 × 0.15 + ${w} × ${d / 100} = ${fmt(moment)} N·m. The pin has zero arm about itself.`),
@@ -134,7 +150,11 @@ export const studies = [
           ['It changes the liquid fraction at fixed temperature', 'The energy goes into the phase change until all the ice melts.'],
           ['It warms both phases at the average specific heat', 'This would skip the energy needed to change phase.'],
           ['It warms the liquid while leaving the ice at zero', 'Two equilibrium phases in thermal contact have the same temperature.']),
-        hint: 'Make a one-kilogram energy budget before calculating the size of the batch.',
+        hints: [
+          'Sketch the temperature of one kilogram against heat added. What happens to the temperature during melting?',
+          'Use P = VI with I = V/R. For the contents add mcΔT for each warming interval and mL for the phase change.',
+          'Write the energy per kilogram as cᵢ(0 − Tᵢ) + L + 4.18(5 − 0). Divide the useful energy ηPt by that cost. Use seconds and convert joules to kilojoules.'
+        ],
         parts: [
           part('Electrical input power', 'W', power, 'Start with input before thermal losses.',
             `The current is V/R = ${fmt(v / r)} A. Each coulomb delivers ${v} J, so the power VI is ${power} W.`),
@@ -162,7 +182,11 @@ export const studies = [
           ['A is heavier because it moves more slowly about the same centre of mass', 'The two momenta sum to zero in the centre-of-mass frame, and both speeds have the same projection factor.'],
           ['B is heavier because its line moves farther', 'A larger shift signals a higher speed. Equal and opposite momenta then require a smaller mass.'],
           ['The masses are equal because the period is shared', 'Different orbital radii allow different speeds at the same angular rate.']),
-        hint: 'At maximum splitting, project each velocity onto the line of sight. Then consider the motion of B relative to A.',
+        hints: [
+          'Sketch two circles about the common centre of mass. Both stars complete one turn together, but their speeds differ.',
+          'Convert Doppler shifts to line-of-sight speeds. At maximum splitting each is its true speed times sin i. Divide each projected speed by sin i, then add the two true speed magnitudes to obtain the relative speed v.',
+          'The separation vector turns once in period P, so r = vP/(2π). Subtract the acceleration vectors to get v²/r = G(Mₐ + Mᵦ)/r². To split the total, use Mₐvₐ = Mᵦvᵦ in the centre-of-mass frame.'
+        ],
         parts: [
           part('True relative orbital speed', 'km/s', speed, 'Undo the viewing angle and account for opposite directions.',
             `An edge-on orbit (i = 90°) shows the full speeds. At maximum splitting each contributes v sin i, with opposite signs. The projected difference is 300000 × (${a} + ${b})/500 km/s. Divide by sin(${i}°) to get ${fmt(speed)} km/s.`),
@@ -192,7 +216,11 @@ export const studies = [
           ['The temperature above room temperature', 'Heat flow vanishes at room temperature, so that is the origin of the decaying quantity.'],
           ['The reading in degrees Celsius', 'This predicts cooling below room temperature even without refrigeration.'],
           ['The heat capacity of the filled cup', 'The contents and their specific heats stay fixed. It is the stored excess energy that falls.']),
-        hint: 'Write a balance on excess energy C(T − 20). Determine the decay constant from the ratio of the two excesses.',
+        hints: [
+          'The thermometer approaches room temperature. Choose a temperature variable that tends to zero.',
+          'Let θ be temperature above ambient. Then dθ/dt = −kθ. Take the logarithm of the ratio of the two excess temperatures to find k.',
+          'With time in minutes, k = ln[θ(1)/θ(3)]/2. Extrapolate θ(0) = θ(1) exp(k × 1 min). Multiply by the combined heat capacity and reverse the sign for the reaction. Divide by moles of water and convert J to kJ. For the percentage error the heat capacity cancels.'
+        ],
         parts: [
           part('Positive decay constant of the temperature excess', 'min⁻¹', 60 * k, 'Use the two-minute gap and a natural logarithm.',
             `Write θ = T − 20 and C for combined heat capacity. The loss law C dθ/dt = −Hθ makes the fractional rate −H/C constant. Here θ stays positive. Integrating dθ/θ = −k dt gives θ(t) = θ₀ exp(−kt). Thus k = ln(${a}/${b})/2 per minute.`),
@@ -222,7 +250,11 @@ export const studies = [
           ['Kinetic energy, because each crosses the same voltage with the same charge', 'Electric work is qV, independent of mass.'],
           ['Speed, because the voltage is shared', 'At fixed energy the heavier ion moves more slowly.'],
           ['Momentum magnitude, because the charge is shared', 'Equal momenta would give identical radii in this field.']),
-        hint: 'Eliminate speed between the energy gained and the radial force equation. Mark the centre of each semicircle.',
+        hints: [
+          'Mark the centre of each semicircle. Think about what the voltage fixes before the ions enter the field.',
+          'Combine eV = mv²/2 with evB = mv²/r. Eliminate v to find how mass depends on radius.',
+          'Use half the slit-to-mark distance in metres for r. Squaring mv = eBr gives 2meV = e²B²r². For speed divide mv² by mv. For retuning, keep the heavier mass fixed and compare the two values of r²/V.'
+        ],
         parts: [
           part('Mass at the nearer mark', 'u', mass(x), 'The observed displacement spans a diameter.',
             `Electric work gives mv²/2 = eV. The sideways force e v B = mv²/r gives mv = eBr. Square this and divide by 2eV to get m = eB²r²/(2V). Use r = ${x / 2000} m and divide the mass in kg by 1.661 × 10⁻²⁷ kg/u.`),
@@ -253,7 +285,11 @@ export const studies = [
           ['The total about the shared centre of mass, using that centre before and after', 'The system centre moves uniformly and internal impulses exert no net torque on the pair.'],
           ['The pod’s alone, since its distance to the disk centre stays fixed during capture', 'The latch impulse changes the pod’s own angular momentum.'],
           ['Only the disk’s spin because the approaching pod is a point', 'A point mass moving along an offset line carries orbital angular momentum.']),
-        hint: 'Locate the new centre first. Draw the two offsets from it. The disk contributes both its central inertia and a parallel-axis term.',
+        hints: [
+          'Even before impact, the pod carries angular momentum about the pair’s centre of mass. Mark that centre on the line between the disk centre and the pod.',
+          'Use linear momentum for the motion of the centre. For rotation, apply the parallel-axis theorem to the disk and include the point mass in the inertia.',
+          'Write d = mR/(M + m), where m is the pod mass. Then I = MR²/2 + Md² + m(R − d)². Use Iω = −mv(R − d). In the energy balance subtract both (M + m)V²/2 and Iω²/2 from the initial kinetic energy.'
+        ],
         parts: [
           part('Distance from disk centre to combined centre of mass at capture', 'm', p * r / (m + p), 'The centre lies toward the pod.',
             `Put the disk centre at y = 0 and the pod at y = ${r}. Weight the two positions by mass. The shared centre lies at d = ${p} × ${r}/${m + p} m, leaving the pod an arm R − d.`),
@@ -283,7 +319,11 @@ export const studies = [
           ['A muon crossing the upper and lower stations, timed in its rest frame', 'The crossings occur at one place in that frame. The muon carries the decay clock.'],
           ['The two crossings timed by synchronised station clocks', 'Those clocks give laboratory time. A moving muon accumulates less proper time.'],
           ['Two simultaneous recordings of the stations’ positions in the muon frame', 'These give the contracted distance, but no elapsed time.']),
-        hint: 'Correct the counter first. A distance divided by proper time determines γv. Solve for γ before trying to find v.',
+        hints: [
+          'Separate decays in flight from losses in the detector. Which clock travels with the muon?',
+          'Correct the final count by dividing by efficiency. Invert the survival law with a natural logarithm. The lab travel time h/(βc) equals γ times the proper time τ.',
+          'Set u = h/(cτ) = γβ. From γ² − (γβ)² = 1 find γ without solving for β first. Remove rest energy from total energy. The distance in the muon frame is βcτ.'
+        ],
         parts: [
           part('Fraction surviving to the valley, before detection', 'fraction', f, 'Compute the count that perfect detection would have produced.',
             `Each survivor is counted with probability ${eff}. Thus ${count} = ${n} × f × ${eff}. Solving gives f = ${fmt(f)}. Treating every missed count as a decay would make the beam look slower.`),
@@ -316,7 +356,11 @@ export const studies = [
           ['Forward, since it arrives slower than the local circular speed', 'The coast orbit would fall back inward. Extra tangential speed keeps the radius constant.'],
           ['Backward, because it has gained potential energy', 'Braking would lower the opposite end of the orbit even further.'],
           ['Radially outward, to cancel an inward velocity', 'At aphelion the radial velocity is already zero.']),
-        hint: 'At the two turning points write ru = sw for specific angular momentum. The target keeps moving during half an elliptical period.',
+        hints: [
+          'Sketch the two circular orbits and the tangent ellipse. Where does the target have to be when the probe finishes its half-turn?',
+          'At radii r and s the velocities u and w are purely tangential. Use ru = sw and u²/2 − μ/r = w²/2 − μ/s. Compare with √(μ/r) at departure and √(μ/s) at arrival.',
+          'Substitute w = ru/s in the energy equation and factor the difference of squares. Use A = (r + s)/2 for the semimajor axis. During the coast time π√(A³/μ), the target advances at √(μ/s³) rad/s. Subtract its angular travel from π before converting to degrees.'
+        ],
         parts: [
           part('Heliocentric speed just after departure burn', 'km/s', u, 'Keep the solar potential negative at both ends.',
             `Let r and s be the inner and outer radii, u and w the coast speeds. Solar gravity exerts no torque about the Sun, so ru = sw. Energy gives (u² − w²)/2 = μ(1/r − 1/s). Substitute w = ru/s and cancel the common factor s − r to obtain u² = 2μs/[r(r + s)]. Use r = ${fmt(r)} km and s = ${fmt(s)} km.`),
@@ -350,7 +394,12 @@ export const studies = [
           ['The integral of thrust acceleration over the burn', 'Each bit of lost mass contributes the same speed increment at the same remaining mass, independent of the clock.'],
           ['Net upward impulse on the rocket over the burn', 'Gravity acts longer, and its impulse depends on the mass history.'],
           ['Height at burnout because the fuel load is unchanged', 'The time spent climbing changes even at the same mass ratio.']),
-        hint: 'Follow the rocket and a small expelled parcel together for dt. In the altitude integral substitute the remaining mass for time.',
+        hints: [
+          'Follow the rocket and the tiny parcel it expels over one short interval. The quoted exhaust speed is relative to the rocket.',
+          'Let q be positive mass lost per second. Momentum balance gives m dv/dt = uq − mg with m = M − qt. Substitute dm = −q dt when integrating.',
+          'From rest, v(t) = u ln[M/(M − qt)] − gt. For the height integral use the antiderivative m[ln(M/m) + 1] of ln(M/m) with respect to m. The coast adds v²/(2g) using burnout speed.',
+          'Stretch T by 1.2 and divide q by 1.2. The ideal logarithmic speed gain is unchanged. Recompute both the powered height and coast height before subtracting the original total.'
+        ],
         parts: [
           part('Initial net acceleration for the original burn', 'm/s²', u * rate / m - g, 'Use the initial mass and subtract gravity.',
             `Write q = (${m} − ${dry})/${t} = ${fmt(rate)} kg/s. Over dt the parcel q dt leaves at v − u in the ground frame. The momentum change of rocket plus parcel is m dv − uq dt to first order. Gravity supplies −mg dt, so dv/dt = uq/m − g. At launch m = ${m}. Even with q divided by 1.2 the initial acceleration is ${fmt(u * rate / (1.2 * m) - g)} m/s², positive and increasing as mass falls.`),
@@ -385,7 +434,12 @@ export const studies = [
           ['Equal and opposite displacements, even when the link stores energy', 'Averaging projects onto the common direction. The difference direction is perpendicular to it.'],
           ['Motion in phase with equal amplitudes', 'Identical signals survive averaging unchanged.'],
           ['Any motion at the lower peak', 'The low mode does not stretch the link, so both masses move together.']),
-        hint: 'Write the two force equations. Add and subtract them to isolate two scalar oscillators. Track the factors of two when reconstructing the positions.',
+        hints: [
+          'Imagine displacing the two masses equally in the same direction, then equally in opposite directions. When does the link stretch?',
+          'Start with m x₁″ = −kx₁ + K(x₂ − x₁) and its partner with indices exchanged. Add and subtract the equations to find two independent oscillators.',
+          'Let s = (x₁ + x₂)/2 and d = (x₁ − x₂)/2. Their squared angular frequencies are k/m and (k + 2K)/m. Use ω = 2πf. Both modes start from rest, so use cosines and recover x₂ = s − d.',
+          'At release the spring energy is k(x₁² + x₂²)/2 + K(x₁ − x₂)²/2. Substitute x₁ = s + d and x₂ = s − d. The mixed terms cancel. Find the share belonging to the coordinate absent from the average.'
+        ],
         parts: [
           part('Stiffness k of each frame spring', 'N/m', k, 'Find the mode for which the link exerts no force.',
             `Newton’s law gives m x₁″ = −kx₁ + K(x₂ − x₁) and m x₂″ = −kx₂ + K(x₁ − x₂). Add them and divide by two. The mean s obeys s″ = −(k/m)s, the (1, 1) mode. The link adds no stiffness here, so k = m(2π × ${f})².`),
@@ -407,12 +461,230 @@ export const studies = [
   }
 ]
 
+// Textbook exercises isolate the mathematical structure before applying it in a setting.
+const traditional = [
+  {
+    id: 'incline', title: 'A block on a rough incline',
+    topics: ['Forces', 'Motion', 'Energy'], level: 'Foundations', minutes: [4, 9, 4], lesson: 'physics-contact',
+    data: [[30, 0.2, 6], [40, 0.25, 8], [25, 0.15, 5]],
+    build([angle, mu, speed]) {
+      const theta = angle * Math.PI / 180
+      const slope = 9.81 * Math.sin(theta), drag = mu * 9.81 * Math.cos(theta)
+      const distance = speed ** 2 / (2 * (slope + drag)), back = slope - drag
+      return {
+        story: `A block slides up a fixed plane inclined at ${angle}° above horizontal. Its initial speed is ${speed} m/s. The coefficients of kinetic and static friction are ${mu} and 0.35 respectively. Determine the motion up the plane and back to the starting point.`,
+        assumptions: 'Take uphill as positive. Use g = 9.81 m/s². The plane is long enough for the entire motion. Neglect air resistance.',
+        model: model('What determines whether the block starts sliding back at the highest point?',
+          ['Compare the downslope component of weight with the maximum static friction', 'At the instant of rest, static friction can hold only up to its limiting value.'],
+          ['Compare the full weight with kinetic friction', 'Only the parallel component drives the slide. Kinetic friction applies once the block is moving.'],
+          ['Zero velocity requires zero acceleration from then on', 'A turning point can have zero speed even when a net force prevents rest.']),
+        hints: [
+          'Draw a separate force diagram for each direction of travel. Which force along the plane reverses?',
+          'Resolve the weight into mg sin θ and mg cos θ. At rest, test tan θ against the static coefficient. While sliding, use v² = u² + 2aΔx.',
+          'Write S = g sin θ and F = μₖg cos θ for the frictional acceleration magnitude. On ascent a = −S − F. Use the stopping distance d as the magnitude of the return displacement, with a = −S + F on descent. Compare squared speeds for the energy loss.'
+        ],
+        parts: [
+          part('Signed acceleration while moving uphill', 'm/s²', -slope - drag, 'Both forces along the plane oppose ascent.',
+            `The plane supports mg cos θ. Kinetic friction therefore contributes ${fmt(drag)} m/s² downhill, in addition to gravity’s ${fmt(slope)} m/s². Their sum has a negative sign on our axis.`),
+          part('Distance along the slope before stopping', 'm', distance, 'At the turn the final speed is zero.',
+            `Constant acceleration gives 0 = ${speed}² − 2 × ${fmt(slope + drag)} × d. Divide the initial squared speed by twice the deceleration magnitude.`),
+          part('Speed on returning to the starting point', 'm/s', Math.sqrt(2 * back * distance), 'Friction now points uphill.',
+            `Since tan(${angle}°) = ${fmt(Math.tan(theta))} exceeds 0.35, the block cannot stay put. The descent acceleration is −${fmt(back)} m/s². Starting from rest with displacement −d gives speed √(2 × ${fmt(back)} × ${fmt(distance)}).`),
+          part('Fraction of initial kinetic energy dissipated over the round trip', 'fraction', 2 * drag / (slope + drag), 'Compare kinetic energies at the same height.',
+            'The mass and factor of one half cancel in the ratio. Subtract the squared return speed divided by the squared initial speed from one. Gravity does zero net work on the closed path.')
+        ],
+        check: 'With no friction, the return speed equals the initial speed. If the static coefficient reaches tan θ, the block can stay at the top and the return calculation no longer applies.',
+        context: 'A slowly tilted plane gives a way to measure static friction. The critical angle tests the onset of sliding, whereas timing a moving block tests kinetic friction.'
+      }
+    }
+  },
+  {
+    id: 'string', title: 'Adjacent harmonics of a stretched string',
+    topics: ['Waves', 'Oscillations', 'Forces'], level: 'Foundations', minutes: [4, 10, 4], lesson: 'physics-wave-nodes',
+    data: [[1.2, 5, 120, 160], [0.9, 4, 250, 300], [1.5, 3, 160, 200]],
+    build([length, density, a, b]) {
+      const f = b - a, speed = 2 * length * f, tension = density / 1000 * speed ** 2
+      return {
+        story: `An ideal string of length ${length} m and linear density ${density} g/m is fixed at both ends. Two consecutive normal modes have frequencies ${a} Hz and ${b} Hz. Determine the initial tension, then retune the lower of these two modes to the original higher frequency.`,
+        assumptions: 'Assume small transverse oscillations, uniform tension and negligible bending stiffness. Length and linear density remain fixed during retuning.',
+        model: model('What stays fixed for the mode being retuned?',
+          ['Its number of half-wavelengths along the string', 'The fixed ends constrain the wavelength at a given mode index. Wave speed can change.'],
+          ['The wave speed because the length is unchanged', 'Speed depends on tension and linear density. Length enters the boundary condition.'],
+          ['The frequency difference between neighbours', 'That spacing changes with the wave speed, just like the fundamental.']),
+        hints: [
+          'Sketch successive standing waves with a node at each end. How many extra loops appear in the second sketch?',
+          'Use L = nλ/2 and v = fλ. Write the two frequencies for n and n + 1, then subtract to eliminate n.',
+          'Use the spacing as the fundamental f₁. Then v = 2Lf₁ and T = μv² with μ in kg/m. At fixed mode index, tension scales as frequency squared.'
+        ],
+        parts: [
+          part('Harmonic number of the lower observed mode', 'integer', a / f, 'Divide by the frequency spacing.',
+            `Nodes at the ends fit n half-wavelengths into L. Thus fₙ = nv/(2L). Taking the difference between adjacent modes gives f₁ = ${b} − ${a} = ${f} Hz. Divide ${a} by this fundamental.`),
+          part('Initial wave speed', 'm/s', speed, 'The fundamental wavelength is twice the length.',
+            `At n = 1 the end nodes span half a wavelength. Hence v = 2 × ${length} × ${f} m/s. The same speed must reproduce both measured frequencies.`),
+          part('Initial tension', 'N', tension, 'Convert grams per metre to kilograms per metre.',
+            `A taut string has speed √(T/μ), so the required tension is ${density / 1000} × ${fmt(speed)}² N.`),
+          part('New tension', 'N', tension * (b / a) ** 2, 'The wavelength stays fixed during this change.',
+            `Raise the wave speed by the factor ${b}/${a} to reach the new frequency at the original wavelength. This requires multiplying the initial tension by (${b}/${a})².`)
+        ],
+        check: 'If one resonance had been skipped, the observed gap would be twice the fundamental and this method would overestimate the tension by a factor of four.',
+        context: 'The same distinction separates two ways to tune a musical string. A tuning peg changes tension, while stopping a string with a finger changes its vibrating length.'
+      }
+    }
+  },
+  {
+    id: 'divider', title: 'A capacitor across a potential divider',
+    topics: ['Circuits', 'Energy', 'Exponential change'], level: 'Intermediate', minutes: [6, 14, 5], lesson: 'physics-capacitor-time',
+    data: [[12, 3, 6, 100], [9, 2, 4, 150], [15, 6, 4, 50]],
+    build([supply, r, s, c]) {
+      const final = supply * s / (r + s), resistance = r * s / (r + s), tau = c * resistance
+      return {
+        story: `A resistor R₁ = ${r} kΩ connects the positive terminal of a ${supply} V ideal source to node A through a switch. R₂ = ${s} kΩ and C = ${c} μF each connect A to the negative terminal. At t = 0 the switch closes with the capacitor uncharged.`,
+        assumptions: 'Take the negative terminal as zero potential. Find V(t) at A using current balance, then determine the first time it reaches 75% of its final value and the energy stored at that instant.',
+        model: model('Why does the capacitor charge to less than the source voltage?',
+          ['R₂ continues to conduct at steady state, so R₁ still has a voltage drop', 'The capacitor stops drawing current but the resistor path stays closed.'],
+          ['R₂ blocks all current at steady state', 'A resistor conducts at any nonzero voltage across it.'],
+          ['The capacitance fixes the final voltage independently of the resistors', 'Capacitance sets the charge required for a given voltage and changes the transient.']),
+        hints: [
+          'Draw the two paths from A to ground. At late times, which path still carries current?',
+          'Use C dV/dt = (Vₛ − V)/R₁ − V/R₂. Set the derivative to zero for the final voltage, then subtract that equilibrium.',
+          'The difference V∞ − V decays exponentially with τ = C/(1/R₁ + 1/R₂). Solve exp(−t/τ) = 1 − 0.75 by taking a logarithm. Use the instantaneous voltage in CV²/2.'
+        ],
+        parts: [
+          part('Final potential of A', 'V', final, 'Use both resistors at steady state.',
+            `At steady state the capacitor current vanishes. The common resistor current is ${supply}/(${r} + ${s}) mA. Multiply by ${s} kΩ for the drop from A to ground.`),
+          part('Time constant', 'ms', tau, 'Collect both terms proportional to V.',
+            `Balance currents at A to get C V′ = (Vₛ − V)/R₁ − V/R₂. Subtract the steady solution. The deviation obeys (V − V∞)′ = −(1/R₁ + 1/R₂)(V − V∞)/C. The effective resistance is ${fmt(resistance)} kΩ. Multiplying by ${c} μF gives milliseconds.`),
+          part('Time to reach 75% of the final voltage', 'ms', tau * Math.log(4), 'The unfilled fraction follows the exponential.',
+            `The initial deviation is −${fmt(final)} V. Thus V(t) = ${fmt(final)}[1 − exp(−t/${fmt(tau)})] V with t in ms. One quarter of the initial gap remains, so t = τ ln 4.`),
+          part('Energy stored at that time', 'μJ', c * (0.75 * final) ** 2 / 2, 'Square the actual capacitor voltage.',
+            `The capacitor stores energy ∫₀ᑫ(q′/C)dq′ = CV²/2. At this instant V = ${fmt(0.75 * final)} V. Using μF directly gives μJ.`)
+        ],
+        check: 'At t = 0, the voltage slope must be Vₛ/(R₁C) because R₂ carries no current yet. Differentiating the solution gives V∞/τ, exactly the same value.',
+        context: 'This is an example of Thévenin’s theorem. The capacitor sees a single equivalent voltage source and resistance even though current takes two paths.'
+      }
+    }
+  },
+  {
+    id: 'pulley', title: 'Atwood’s machine with a massive pulley',
+    topics: ['Forces', 'Rotation', 'Motion', 'Energy'], level: 'Intermediate', minutes: [6, 16, 5], lesson: 'physics-angular-momentum',
+    data: [[2, 5, 2, 1.2], [3, 4, 4, 0.8], [1.5, 3, 3, 1]],
+    build([m, n, disk, h]) {
+      const a = 9.81 * (n - m) / (n + m + disk / 2)
+      return {
+        story: `Two hanging masses A (${m} kg) and B (${n} kg) are joined by a light inextensible string passing over a uniform solid disk of mass ${disk} kg and radius 0.20 m. The system is released from rest. B descends ${h} m before reaching the floor.`,
+        assumptions: 'The string stays taut and does not slip. The axle is fixed and frictionless. Both masses move vertically without obstruction. Use g = 9.81 m/s² and neglect drag.',
+        model: model('Why can a massless string have different tensions on the two sides?',
+          ['Contact with the rim transfers a torque to the disk', 'The tensions on the two free spans differ because the wrapped part experiences a tangential contact force.'],
+          ['The heavier body stretches its end more', 'An inextensible string cannot explain the difference by stretching.'],
+          ['Equal tensions rotate the disk because the forces point down on both sides', 'Downward forces on opposite sides have opposite moments. Equal tensions would give no angular acceleration.']),
+        hints: [
+          'Draw three free-body diagrams. A and B share an acceleration magnitude, but the disk needs its own equation.',
+          'Use Tₐ − mg = ma, ng − Tᵦ = na for masses m and n. For the disk use net torque Iα with α = a/R.',
+          'Substituting I = MR²/2 gives Tᵦ − Tₐ = Ma/2. Add the two mass equations and substitute this tension difference. Then use v² = 2ah and ω = v/R.'
+        ],
+        parts: [
+          part('Downward acceleration of B', 'm/s²', a, 'Include the rotational inertia.',
+            `Write Tₐ − mg = ma and ng − Tᵦ = na. The rim torque gives (Tᵦ − Tₐ)R = (MR²/2)(a/R). Adding the force equations now gives a = (${n} − ${m}) × 9.81/(${n} + ${m} + ${disk}/2).`),
+          part('Tension on side A', 'N', m * (9.81 + a), 'A accelerates upward.',
+            `The upward pull on A exceeds its weight by ma. Its tension is ${m} × (9.81 + ${fmt(a)}) N.`),
+          part('Tension on side B', 'N', n * (9.81 - a), 'B accelerates downward.',
+            `The weight of B exceeds its upward tension by na. Its tension is ${n} × (9.81 − ${fmt(a)}) N. The difference between the two tensions must equal ${fmt(disk * a / 2)} N.`),
+          part('Angular speed just before B reaches the floor', 'rad/s', Math.sqrt(2 * a * h) / 0.2, 'Convert the rim speed to angular speed.',
+            `Constant acceleration over ${h} m gives v = √(2a × ${h}). With no slip, the string moves at the rim speed. Divide by 0.20 m.`),
+          part('Kinetic energy of the disk at that instant', 'J', disk * a * h / 2, 'Use the disk’s moment of inertia.',
+            `The rotational energy Iω²/2 is Mv²/4. With v² = 2ah this becomes ${disk} × ${fmt(a)} × ${h}/2 J.`)
+        ],
+        check: 'The net loss of potential energy is (n − m)gh. It must equal (m + n)v²/2 + Mv²/4. The radius cancels in this balance even though it affects angular speed.',
+        context: 'George Atwood’s eighteenth-century apparatus made gravitational acceleration easier to measure by letting two nearly equal weights oppose each other.'
+      }
+    }
+  },
+  {
+    id: 'hoop', title: 'Equilibria on a rotating hoop',
+    topics: ['Rotation', 'Forces', 'Oscillations', 'Calculus'], level: 'Advanced', minutes: [10, 21, 6], lesson: 'physics-shm-ode',
+    data: [[0.5, 6, 0.2], [0.8, 5, 0.15], [0.3, 8, 0.25]],
+    build([r, w, m]) {
+      const critical = Math.sqrt(9.81 / r), c = (critical / w) ** 2, omega = w * Math.sqrt(1 - c ** 2)
+      return {
+        story: `A bead of mass ${m} kg slides without friction on a vertical circular hoop of radius ${r} m. A motor rotates the hoop steadily about its vertical diameter at Ω = ${w} rad/s. Let θ be signed angular displacement along the hoop from its lowest point. Find the positive equilibrium below the horizontal diameter and analyse small oscillations about it.`,
+        assumptions: 'Work in the rotating frame. Use g = 9.81 m/s². The centrifugal force is mΩ²ρ outward from the axis at distance ρ. The Coriolis force has no component along the hoop. Derive the tangential equation and linearise in radians.',
+        model: model('What happens to the bottom equilibrium as Ω passes upward through the critical value?',
+          ['It remains an equilibrium but becomes unstable', 'Both tangential forces vanish at the bottom. Their slopes determine the response to a displacement.'],
+          ['It moves continuously up one side and ceases to exist at the bottom', 'The bottom is on the rotation axis for every speed. There is no preferred side.'],
+          ['It remains stable because gravitational potential is lowest there', 'In the rotating frame the centrifugal term also contributes to the response.']),
+        hints: [
+          'Sketch the unit tangent at positive θ. The bead’s horizontal distance to the axis changes as it moves along the hoop.',
+          'Project gravity and centrifugal force onto the tangent. For θ″ = F(θ), test stability at a root θ₀ using the sign of F′(θ₀).',
+          'Use F(θ) = sin θ (Ω² cos θ − g/R). Keep the sin θ = 0 branch when finding the threshold. At the other root, the bracket vanishes and the squared oscillation frequency is −F′(θ₀).'
+        ],
+        parts: [
+          part('Critical rotation rate for loss of linear stability at the bottom', 'rad/s', critical, 'Keep the bottom solution before dividing by sin θ.',
+            `At positive θ the axis distance is R sin θ. Project onto the tangent to get mRθ″ = −mg sin θ + mΩ²R sin θ cos θ. Near zero this gives θ″ ≈ (Ω² − g/R)θ. The restoring coefficient vanishes at Ω = √(9.81/${r}).`),
+          part('Positive equilibrium angle at the given rate', 'rad', Math.acos(c), 'At a nonzero equilibrium the two tangential forces balance.',
+            `Since Ω exceeds the critical rate, cos θ₀ = g/(RΩ²) = ${fmt(c)} lies between zero and one. Take the positive inverse cosine. Symmetry gives another equilibrium at −θ₀.`),
+          part('Magnitude of the centrifugal force there', 'N', m * w ** 2 * r * Math.sqrt(1 - c ** 2), 'The radius of the horizontal circle is smaller than R.',
+            `Insert ρ = ${r} sin θ₀ into mΩ²ρ. This force is horizontal. Only its component along the tangent balances the tangential part of gravity.`),
+          part('Angular frequency of small oscillations about the positive equilibrium', 'rad/s', omega, 'Differentiate the entire right side of the angular equation.',
+            'Write θ = θ₀ + δ. The derivative of sin θ (Ω² cos θ − g/R) at θ₀ is −Ω² sin² θ₀ because the bracket itself vanishes. Thus δ″ + Ω² sin² θ₀ δ ≈ 0. The negative slope restores the bead, giving frequency Ω sin θ₀.'),
+          part('Small oscillation period', 's', 2 * Math.PI / omega, 'Distinguish the motor rate from the oscillation rate.',
+            `A full cycle spans 2π radians of oscillation phase. Divide 2π by ${fmt(omega)} rad/s. The motor completes more than one turn in this time.`)
+        ],
+        check: 'As the rotation rate approaches the critical value from above, θ₀ tends to zero and the small oscillation period diverges. Exactly at the threshold, a linear approximation alone cannot classify stability.',
+        context: 'This is a pitchfork bifurcation. A symmetric stable state gives way to two equivalent stable states, and a tiny displacement from rest can confine oscillations to one side.'
+      }
+    }
+  },
+  {
+    id: 'rod', title: 'Magnetic damping of a spring oscillator',
+    topics: ['Magnetism', 'Circuits', 'Oscillations', 'Energy', 'Calculus'], level: 'Expert', minutes: [11, 26, 8], lesson: 'physics-damped-motion',
+    data: [[0.2, 5, 0.5, 2, 1, 8], [0.1, 10, 0.4, 2.5, 2, 6], [0.25, 4, 0.6, 2, 1.2, 10]],
+    build([m, k, l, b, r, cm]) {
+      const drag = (b * l) ** 2 / r, rate = drag / (2 * m), omega = Math.sqrt(k / m - rate ** 2)
+      const turn = Math.PI / omega, factor = Math.exp(-rate * turn)
+      return {
+        story: `A conducting rod of mass ${m} kg spans two parallel horizontal rails ${l} m apart. The rod slides along the rails, perpendicular to its length. A spring of stiffness ${k} N/m pulls it toward x = 0. A resistor closes the circuit at one end of the rails. Total resistance is ${r} Ω. A uniform ${b} T field is perpendicular to the rail plane.`,
+        assumptions: `Release the rod from rest at x = +${cm} cm. The rails extend far enough in both directions. Neglect friction, self-inductance and radiation. Use Faraday’s law and the magnetic force on a current to derive x(t). Find the first turning point after release and the Joule heat produced up to that time.`,
+        model: model('What fixes the sign of the magnetic force as the rod oscillates?',
+          ['It opposes velocity on both halves of the cycle', 'Reversing the velocity reverses the induced current, and therefore the magnetic force.'],
+          ['It always points toward x = 0', 'The spring responds to position. The emf responds to changing area.'],
+          ['It always points away from the resistor', 'The sign of the flux change reverses with the rod’s motion.']),
+        hints: [
+          'A displacement dx sweeps out a strip of area. Relate the rate at which flux changes to the current and then to the force.',
+          'With rod length ℓ, the emf magnitude is Bℓ|x′|. Use I = emf/R and force magnitude Bℓ|I|. Write the resulting equation as x″ + 2αx′ + ω₀²x = 0.',
+          'For α < ω₀, write x = exp(−αt)[A cos(ωt) + D sin(ωt)] with ω² = ω₀² − α². Rest at release gives Dω = αA. Differentiate the product before finding the next zero of velocity.',
+          'At the first later turning point ωt = π. Compare spring energies there and at release. With negligible inductance there is no stored circuit energy to subtract.'
+        ],
+        parts: [
+          part('Damping coefficient b in the force −bx′', 'kg/s', drag, 'Use both the induced current and the magnetic force it causes.',
+            `The flux changes at rate Bℓx′ up to orientation. The induced current magnitude is Bℓ|x′|/R. Multiplying by Bℓ again and applying Lenz’s law gives −(Bℓ)²x′/R. Thus b = (${b} × ${l})²/${r}.`),
+          part('Positive exponential decay rate of the displacement envelope', 's⁻¹', rate, 'The coefficient of x′ after division by mass is twice the decay rate.',
+            `Newton’s law gives mx″ + bx′ + kx = 0. Substitution of exp(st) gives ms² + bs + k = 0. The roots have real part −b/(2m), so α = ${fmt(drag)}/(2 × ${m}).`),
+          part('Damped angular frequency', 'rad/s', omega, 'Find the imaginary part of the characteristic roots.',
+            `Completing the square gives (s + α)² = α² − k/m. Here k/m = ${fmt(k / m)} s⁻² exceeds α² = ${fmt(rate ** 2)} s⁻². The two complex roots give ω = √(k/m − α²).`),
+          part('First positive time when the rod is at rest again', 's', turn, 'The derivative of the exponential contributes to the initial velocity.',
+            `For x₀ = ${cm} cm, x(0) = x₀ and x′(0) = 0 give x(t) = x₀ exp(−αt)[cos(ωt) + (α/ω)sin(ωt)]. Differentiate. The cosine terms cancel, leaving x′ = −x₀ exp(−αt)[k/(mω)] sin(ωt). The first later zero occurs at π/ω.`),
+          part('Signed displacement at that instant', 'cm', -cm * factor, 'Evaluate both trigonometric factors at π.',
+            `The sine vanishes and the cosine equals −1. Thus x = −${cm} exp(−απ/ω) cm. The rod has crossed equilibrium and retains ${fmt(100 * factor)}% of its original displacement magnitude.`),
+          part('Total heat released in the circuit by then', 'mJ', k * (cm / 100) ** 2 / 2 * (1 - factor ** 2) * 1000, 'Use the mechanical energy difference at two instants of zero speed.',
+            `The power lost to damping is b(x′)² = I²R. The missing mechanical energy all becomes heat. The initial spring energy is ${fmt(0.5 * k * (cm / 100) ** 2 * 1000)} mJ. Multiply by 1 − exp(−2απ/ω) because energy is quadratic in displacement.`)
+        ],
+        check: 'With the field switched off, b vanishes and the rod reaches the opposite displacement with no heat loss. Strong enough damping eliminates the second turning point altogether.',
+        context: 'Eddy-current dampers also turn motion into heat without sliding friction. Here a single conducting loop makes the energy balance explicit.'
+      }
+    }
+  }
+]
+
+export const studies = [
+  ...applications.map(s => ({ ...s, format: 'Real-world' })),
+  ...traditional.map(s => ({ ...s, format: 'Traditional' }))
+]
 export const duration = study => study.minutes.reduce((sum, n) => sum + n, 0)
 export const levels = ['Foundations', 'Intermediate', 'Advanced', 'Expert']
 export const catalogue = [...studies].sort((a, b) => duration(a) - duration(b))
 
-export function matchingStudies({ level, setting, topics = [], match } = {}) {
-  return catalogue.filter(study => (!level || study.level === level) && (!setting || study.setting === setting) &&
+export function matchingStudies({ level, format, setting, topics = [], match } = {}) {
+  return catalogue.filter(study => (!format || study.format === format) && (!level || study.level === level) && (!setting || study.setting === setting) &&
     (!topics.length || topics[match === 'any' ? 'some' : 'every'](topic => study.topics.includes(topic))))
 }
 
@@ -437,9 +709,10 @@ export function parseQuantity(input) {
 }
 
 export function gradeFieldwork(problem, response) {
-  const results = problem.parts.map(({ value, cue }, i) => {
+  const results = problem.parts.map(({ value, cue, unit }, i) => {
     const answer = parseQuantity(response['p' + i])
     if (answer === null) return { correct: false, feedback: 'Enter a finite number.' }
+    if (unit === 'integer' && !Number.isInteger(answer)) return { correct: false, feedback: 'The harmonic number must be an integer.' }
     const ratio = answer / value
     if (Math.abs(ratio - 1) <= 0.005 + Number.EPSILON) return { correct: true }
     const feedback = Math.abs(ratio + 1) < 0.005 ? 'The magnitude fits. Check the sign.' :

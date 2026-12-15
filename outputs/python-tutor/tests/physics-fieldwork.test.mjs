@@ -6,6 +6,12 @@ import { physicsBook } from '../public/physics-course.mjs'
 // Independent reviewer calculations from the student-facing measurements.
 // In particular: interval invariance, vis-viva, midpoint flight integration and RK4 coupled motion.
 const expected = {
+  incline: [[-6.604141842, 2.725562296, 4.180374653, 0.5145685489], [-8.184470448, 3.909843673, 5.883700491, 0.4590948208], [-5.479517056, 2.281222938, 3.582004075, 0.4867698722]],
+  string: [[3, 96, 46.08, 81.92], [5, 90, 32.4, 46.656], [4, 120, 43.2, 67.5]],
+  divider: [[8, 200, 277.2588722, 1800], [6, 200, 277.2588722, 1518.75], [6, 120, 166.3553233, 506.25]],
+  pulley: [[3.67875, 26.9775, 30.65625, 14.85681662, 4.4145], [1.09, 32.7, 34.88, 6.603029608, 1.744], [2.4525, 18.39375, 22.0725, 11.0736173, 3.67875]],
+  hoop: [[4.429446918, 0.9944072121, 3.018369759, 5.030616264, 1.248989185], [3.501785259, 1.058132904, 2.614323574, 4.357205957, 1.442021646], [5.718391382, 1.034521289, 4.126165744, 6.876942907, 0.9136596584]],
+  rod: [[1, 2.5, 4.330127019, 0.7255197457, -1.304268279, 15.57472106], [0.5, 2.5, 9.682458366, 0.3244622941, -2.666065351, 14.44604777], [1.2, 2.4, 3.2, 0.9817477042, -0.9478022484, 19.82033418]],
   hall: [[1.3862943611, 1.0397207708, 19.9626388001, 17.4630581347, 22.6121216987], [1.4648163849, 0.585926554, 14.062237295, 12.2843684327, 15.9540263835], [1.4712438795, 1.8537672882, 33.3678111875, 28.8110280408, 38.3390005326]],
   echo: [[26.6, 66.7, -16.45], [34.2, 92.61, -20.97], [20.9, 52.56, -12.98]],
   snow: [[192, 380.1, 1.022888713], [162, 396.9, 0.979591837], [216, 386.4, 1.173913043]],
@@ -28,6 +34,9 @@ for (const study of catalogue) test(study.id + ' · every variant matches the in
   study.data.forEach((data, j) => {
     const problem = study.build(data)
     stories.add(problem.story)
+    assert.ok(problem.hints.length >= 3 && problem.hints.length <= 5)
+    assert.equal(new Set(problem.hints).size, problem.hints.length)
+    assert.ok(problem.hints.every(hint => typeof hint === 'string' && hint.trim()))
     assert.doesNotMatch(JSON.stringify(problem), /undefined|NaN|Infinity/)
     const values = expected[study.id][j]
     assert.equal(problem.parts.length, values.length)
@@ -77,4 +86,14 @@ test('reject empty, malformed and non-finite inputs and flag unit and scale mist
   assert.ok(results[0].correct)
   assert.match(results[1].feedback, /unit/)
   assert.match(results[2].feedback, /factor of two/)
+})
+
+test('traditional exercises cover every level and require discrete mode numbers', () => {
+  const traditional = matchingStudies({ format: 'Traditional' })
+  assert.equal(traditional.length, 6)
+  assert.deepEqual([...new Set(traditional.map(s => s.level))], levels)
+  assert.equal(matchingStudies({ format: 'Real-world' }).length, 13)
+  const [string] = matchingStudies({ format: 'Traditional', topics: ['Waves'] })
+  const problem = string.build(string.data[0])
+  assert.equal(gradeFieldwork(problem, { p0: '3.01' }).results[0].correct, false)
 })
