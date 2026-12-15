@@ -242,6 +242,7 @@ function renderView(next) {
   if (page === 'progress') return renderProgress()
   if (page === 'exam') return examUI.render(next.key)
   if (page === 'practice') {
+    if (physics && next.key === 'generator') return physicsUI.fieldwork.render(next.detail, next.subsection)
     const events = history()
     const now = Date.now()
     const config = settings()
@@ -968,7 +969,7 @@ function exportData(link) {
     reviews: reviewUI.exportData(),
     ...(mathematics ? { readiness: mathUI.exportReadiness() } : {}),
     ...(projectUI ? { projects: projectUI.exportData() } : {}),
-    ...(physicsUI ? { physicsDiagnostics: physicsUI.exportDiagnostics() } : {}),
+    ...(physicsUI ? { physicsDiagnostics: physicsUI.exportDiagnostics(), physicsFieldwork: physicsUI.fieldwork.records() } : {}),
     ...(diagnosisUI?.enabled ? { diagnosisFeedback: diagnosisUI.exportData() } : {}) }
   clearExport()
   exportUrl = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))

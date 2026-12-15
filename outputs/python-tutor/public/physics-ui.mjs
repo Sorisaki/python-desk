@@ -1,3 +1,4 @@
+import { createFieldwork, generatorLink } from './physics-fieldwork-ui.mjs'
 import { mechanicsGuide } from './mechanics-bridges.mjs'
 import { bindFieldLab, fieldLab } from './mechanics-labs.mjs'
 import { courseArt } from './course-art.mjs'
@@ -32,6 +33,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
   const link = (url, label, css) => `<a href="${escape(url)}"${css ? ' class="' + css + '"' : ''}>${escape(label)}</a>`
   const diagnostics = createPhysicsDiagnostics({ escape, storage: localStorage, lessonURL })
   diagnostics.attach(main)
+  const fieldwork = createFieldwork({ main, escape, heading, breadcrumbs, storage: localStorage, lessonURL })
   const applications = part => physicsTrack.bank.filter(task => task.objective === part.id && (task.optional || task.kind === 'transfer'))
   const bridge = (key, surface) => {
     if (!key) return ''
@@ -251,11 +253,13 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     },
     learnLinks(selected) {
       return '<div class="book-entry actions">' + link(physicsBookURL(), 'Physics Textbook', 'button') +
+        link('#practice/generator', 'Problem generator', 'button') +
         (selected ? '' : physicsTopics.slice(1).map(topic => link(lessonURL(topic.units[0].id, topic.units[0].parts[0].id),
           'Start ' + topic.title.toLowerCase())).join('')) + '</div>'
     },
+    fieldwork,
     practiceIndex() {
-      main.innerHTML = heading('Practice', 'Try a fresh problem or choose an optional Python lab.') +
+      main.innerHTML = heading('Practice', 'Try a fresh problem or choose an optional Python lab.') + generatorLink +
         '<div class="learn-units">' + physicsBook.chapters.map(chapter => '<section class="card learn-unit"><header class="unit-heading">' +
           courseArt(chapter.id + '-unit') + '<h2>' + escape(chapter.title) + '</h2></header><ul class="library">' + physicsTrack.bank.filter(task => task.skill === chapter.id)
             .sort((a, b) => (a.level === 'foundation') - (b.level === 'foundation'))
@@ -401,7 +405,7 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
         chapter.parts.find(part => part.id === task.objective).title]
       const related = Object.entries(physicsBridges).filter(([, entry]) => entry.task === task.id)
       const codingGuide = task.id === 'physics-torque-directions' ? '<p>In the starter, load[2] is the horizontal force and load[3] the vertical force. The two offset lines measure from the pivot rather than the origin.</p>' : ''
-      return '<p class="return-link">' + link(...back) + '</p>' + codingGuide + (gated ? '' : refresherList(related, 'practice'))
+      return '<p class="return-link">' + link(...back) + ' · ' + link('#practice/generator', 'Problem generator') + '</p>' + codingGuide + (gated ? '' : refresherList(related, 'practice'))
     },
     busy: () => Boolean(pending),
     cancel() {
