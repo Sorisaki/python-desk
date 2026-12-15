@@ -6,6 +6,51 @@ const model = (question, right, wrong, other) => ({ question, choices: [right, w
 
 const applications = [
   {
+    id: 'flyby', title: 'The last message before a stellar flyby', setting: 'Future spaceflight',
+    topics: ['Special relativity', 'Motion', 'Waves'], level: 'Advanced', minutes: [8, 20, 7], lesson: 'physics-measure',
+    data: [[0.6, 0.8, 30, 20], [0.8, 0.42, 30, 30], [0.9, 0.25, 10, 5]],
+    build([beta, distance, wait, processing]) {
+      const year = 365.25, gamma = 1 / Math.sqrt(1 - beta ** 2)
+      const receipt = distance / beta + distance
+      const send = receipt + wait / year
+      const intercept = send / (1 - beta), flyby = 4.2 / beta
+      const lead = (flyby - intercept) * year / gamma
+      const margin = lead - processing
+      const latest = (1 - beta) * (flyby * year - gamma * processing) - receipt * year
+      const verdict = latest < 0 ? 'Even an immediate reply would be too late. The probe must choose for itself.' :
+        margin < 0 ? 'The reply arrives before the flyby, but processing ends too late. A faster Earth decision could save the shot.' :
+          'The new camera plan is ready in time. The probe can use Earth’s choice.'
+      return {
+        story: `A future probe gets one chance to photograph a planet as it races past a nearby star. At a distance of ${distance} light-years from Earth it spots an unexpected second planet and beams an alert home. Earth takes ${wait} days after receiving the alert to send a new camera plan. The probe needs ${processing} days on its own clock to prepare the shot. Processing starts immediately on receipt and must finish by the flyby. Can Earth still choose the target?`,
+        assumptions: `In the Earth frame, the probe passes Earth at t = 0 and coasts in a straight line at ${beta}c, continuing past the flyby point 4.2 light-years away. Earth and that point are at rest in this frame. Treat both messages as instantaneous pulses travelling at c in vacuum. Ignore gravity. Use c = 1 light-year per year, 365.25 days per year and γ = 1/√(1 − β²), where β = v/c. Keep full precision until the end.`,
+        model: model('Which interval should you compare directly with the time needed to prepare the shot?',
+          ['Time on the probe between receiving the reply and passing the flyby point', 'Both events happen at the probe. Its clock measures the time available to its computer.'],
+          ['Earth-frame time between transmitting the reply and the flyby', 'Part of that interval is spent waiting for the pulse to catch the probe.'],
+          ['Earth-frame time between the reply reaching the probe and the flyby', 'These are the right events, but the Earth frame assigns them a longer time interval than the probe records.']),
+        hints: [
+          'Sketch distance from Earth against Earth time. Draw the probe as one straight line and the two light pulses as lines with opposite slopes.',
+          'Find the time the alert leaves the probe, then add its travel time home. For the outward pulse, solve for the intersection of two position functions.',
+          'In light-years and years, x_probe = βt and x_reply = t − t_send. At their intersection the probe gets the new plan. Divide the signed Earth-frame interval from there to the flyby by γ.',
+          'Work backwards from the flyby. Processing takes γ times as long in the Earth frame. Find the latest reception time aboard, then use the same intersection equation to find the latest transmission from Earth.'
+        ],
+        parts: [
+          part('Earth receives the alert, measured from t = 0', 'yr', receipt, 'Include both the outward flight and the return of the alert.',
+            `It takes the probe ${distance}/${beta} years to reach the alert position. The pulse then crosses ${distance} light-years back to stationary Earth in ${distance} years. Add these intervals on the same clock system.`),
+          part('Earth-frame time when the reply reaches the probe, measured from t = 0', 'yr', intercept, 'The probe moves while the reply is in flight.',
+            `Earth transmits at tₛ = ${distance}/${beta} + ${distance} + ${wait}/365.25 years. At time t the reply has travelled t − tₛ light-years and the probe is ${beta}t light-years away. Equating positions gives t = tₛ/(1 − ${beta}). This works even if the pulse arrives beyond the star.`),
+          part('Probe clock at flyby minus probe clock at reply reception', 'days', lead, 'Subtract Earth-frame times first, then convert to proper time.',
+            `The flyby occurs at 4.2/${beta} years in the Earth frame. Both events lie on the same inertial trajectory, so the moving clock records the Earth interval divided by γ = ${fmt(gamma)}. Compute (4.2/${beta} − t) × 365.25/γ. A negative result means the planet is already behind the probe.`),
+          part('Time margin on the probe after processing, positive if early', 'days', margin, 'Processing is already measured on the probe.',
+            `Subtract ${processing} days from the signed interval on the probe clock. Processing can start only at reception. ${verdict}`),
+          part('Latest possible Earth transmission minus Earth receipt of the alert, negative if an advance decision was necessary', 'days', latest, 'Work backwards from the latest permissible reception on board.',
+            `In Earth days the last possible reception is 365.25 × 4.2/${beta} − γ × ${processing}. Multiply by (1 − ${beta}) to find when that pulse must leave Earth. Subtract 365.25 × (${distance}/${beta} + ${distance}) to measure the deadline relative to receipt of the alert. A negative deadline rules out any response based on the alert.`)
+        ],
+        check: `Each extra day Earth spends deciding costs the probe 1/[γ(1 − β)] = ${fmt(1 / (gamma * (1 - beta)))} days of preparation time. The later pulse must travel farther. As β approaches zero this penalty approaches one day.`,
+        context: 'Voyager controllers already have to plan around hours of signal travel. This hypothetical mission adds a relativistic effect. The probe moves so far during the exchange that even a small delay on Earth can decide whether the camera must act autonomously.'
+      }
+    }
+  },
+  {
     id: 'hall', title: 'How draughty is the town hall?', setting: 'Building physics',
     topics: ['Heat', 'Energy', 'Exponential change'], level: 'Advanced', minutes: [9, 19, 5], lesson: 'physics-damped-motion',
     data: [[30, 15, 6, 1420, 920, 30, 16, 20], [24, 12, 5, 1620, 820, 45, 20, 10], [36, 18, 7, 1220, 720, 40, 15, 40]],

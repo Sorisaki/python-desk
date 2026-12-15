@@ -6,6 +6,7 @@ import { physicsBook } from '../public/physics-course.mjs'
 // Independent reviewer calculations from the student-facing measurements.
 // In particular: interval invariance, vis-viva, midpoint flight integration and RK4 coupled motion.
 const expected = {
+  flyby: [[2.133333333, 5.538672142, 427, 407, 233.5], [0.945, 5.135677618, 25.05375, -4.94625, 28.35125], [0.5277777778, 5.551562856, -140.8832463, -145.8832463, -23.467912]],
   incline: [[-6.604141842, 2.725562296, 4.180374653, 0.5145685489], [-8.184470448, 3.909843673, 5.883700491, 0.4590948208], [-5.479517056, 2.281222938, 3.582004075, 0.4867698722]],
   string: [[3, 96, 46.08, 81.92], [5, 90, 32.4, 46.656], [4, 120, 43.2, 67.5]],
   divider: [[8, 200, 277.2588722, 1800], [6, 200, 277.2588722, 1518.75], [6, 120, 166.3553233, 506.25]],
@@ -92,7 +93,7 @@ test('traditional exercises cover every level and require discrete mode numbers'
   const traditional = matchingStudies({ format: 'Traditional' })
   assert.equal(traditional.length, 6)
   assert.deepEqual([...new Set(traditional.map(s => s.level))], levels)
-  assert.equal(matchingStudies({ format: 'Real-world' }).length, 13)
+  assert.equal(matchingStudies({ format: 'Real-world' }).length, 14)
   const [string] = matchingStudies({ format: 'Traditional', topics: ['Waves'] })
   const problem = string.build(string.data[0])
   assert.equal(gradeFieldwork(problem, { p0: '3.01' }).results[0].correct, false)
@@ -128,6 +129,13 @@ test('physical limits and decisions hold across the reviewed parameter ranges', 
     const [x, y, z, w] = data
     const near = (left, right) => assert.ok(Math.abs(left - right) < 1e-8 * Math.max(1, Math.abs(right)), study.id)
     switch (study.id) {
+      case 'flyby': {
+        const dt = 4.2 / x - b
+        const dx = 4.2 - x * b
+        near((c / 365.25) ** 2, dt ** 2 - dx ** 2)
+        near(d, (e - z) * Math.sqrt((1 + x) / (1 - x)))
+        break
+      }
       case 'echo': near(2000 * (a / 3800 + b / w) + z, y); break
       case 'snow': near(c * b, a * data[4] * 60 * w / 100000); break
       case 'landing': near((c / 2 + 0.25) * x * 9.81, b); break

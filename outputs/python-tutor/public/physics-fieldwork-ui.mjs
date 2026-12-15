@@ -11,6 +11,7 @@ const done = (records, study) => keys(study).filter(key => records[key]?.submitt
 
 // Small line illustrations on the index. Problem statements supply all measurements.
 const illustrations = {
+  flyby: 'M7 41a5 5 0 1 0 .1 0M12 42l29-25M16 44l16-5-4-3M43 4v16M35 12h16M38 7l10 10m0-10L38 17M22 20l9-4-3 9z',
   incline: 'M5 45h46V17L5 45M20 36l-7-11 12-7 7 11M32 15l11-7m-6-1 6 1-2 6',
   string: 'M6 10v36M50 10v36M6 28q11-32 22 0t22 0M6 28q11 32 22 0t22 0M6 28h44',
   divider: 'M5 17v-6h8l3-4 4 8 4-8 4 8 3-4h19v14M5 17v8m-5 0h10m-8 6h6M5 31v15h45V31M44 25h11m-11 6h11M36 11v8l-4 3 8 4-8 4 8 4-4 3v9',

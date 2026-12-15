@@ -4,9 +4,9 @@ test('generate from intersecting topics, recover from no matches and progress to
   await page.goto('/physics#practice')
   await page.getByRole('link', { name: /Physics problem generator/ }).click()
   const problems = page.locator('.fw-item')
-  await expect(problems).toHaveCount(19)
+  await expect(problems).toHaveCount(20)
   await page.getByRole('combobox', { name: 'Problem style' }).selectOption('Real-world')
-  await expect(problems).toHaveCount(13)
+  await expect(problems).toHaveCount(14)
   await page.getByRole('checkbox', { name: 'Energy' }).check()
   await page.getByRole('checkbox', { name: 'Gravity' }).check()
   await expect(problems).toHaveCount(2)
@@ -105,4 +105,19 @@ test('traditional practice offers independent hints without exposing or penalisi
   await page.goto('/physics#practice/generator/echo/1')
   await expect(hints.locator('details')).toHaveCount(3)
   await expect(hints.locator('details[open]')).toHaveCount(0)
+})
+
+test('a stellar flyby distinguishes late processing from a late message', async ({ page }) => {
+  await page.goto('/physics#practice/generator')
+  await page.getByRole('combobox', { name: 'Setting' }).selectOption('Future spaceflight')
+  await page.getByRole('link', { name: /last message before a stellar flyby/ }).click()
+  await page.getByRole('navigation', { name: 'Data set' }).getByText('B', { exact: true }).click()
+  await expect(page.locator('.fw-story')).toContainText('30 days on its own clock')
+  await page.getByRole('radio', { name: /Time on the probe/ }).check()
+  for (const [i, value] of ['0.945', '5.136', '25.05', '-4.946', '28.35'].entries()) {
+    await page.locator('[name="p' + i + '"]').fill(value)
+  }
+  await page.getByText('Submit solution').click()
+  await expect(page.getByRole('heading', { name: '6 of 6 correct' })).toBeVisible()
+  await expect(page.getByText(/processing ends too late/)).toBeVisible()
 })

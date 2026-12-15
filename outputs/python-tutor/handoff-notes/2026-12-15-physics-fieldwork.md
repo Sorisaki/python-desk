@@ -26,3 +26,7 @@ At `/physics#practice/generator/string/1`, try 3.01 as the harmonic number. The 
 Rechecked the 19 problems across all 57 data sets. The tests now include physical consistency checks, estimates at both ends of the grading tolerance, rejection just outside it, every distractor, and the numbers printed in the worked answers. Four prompts or options now specify the relevant force, clock or reference point more closely. Ion radii are displayed without floating-point noise. No numerical keys changed.
 
 The historical notes received a plausibility review. External reference retrieval was unavailable during this pass. The muon note identifies 1963 as the year of publication of Frisch and Smith’s “Measurement of the Relativistic Time Dilation Using μ-Mesons” in the American Journal of Physics, without assigning the fieldwork to that year.
+
+## Future spaceflight
+
+The twentieth problem adds three reviewed data sets, bringing the generator to 60 variants. Open `/physics#practice/generator/flyby/2` to check the difference between a message arriving in time and the onboard computer finishing in time. The independent calculations use the spacetime interval and the past light cone of the last permissible reception. Cases A, B and C distinguish success, a recoverable delay and a deadline that has already passed when Earth gets the alert.
