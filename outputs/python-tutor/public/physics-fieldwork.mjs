@@ -52,7 +52,7 @@ const applications = [
       return {
         story: `A coach says the force plate “only has to cancel the fall”. A ${m} kg dancer steps off a box. Video shows the centre of mass dropping ${h} m from rest in free fall before the feet touch. Over the next ${ms} ms the centre of mass stops descending. There is no bounce.`,
         assumptions: 'Take up as positive. Use g = 9.81 m/s² and neglect drag. The total upward plate force starts at zero, rises linearly to one peak, then falls linearly to body weight at the stop. The peak is halfway through this stopping interval.',
-        model: model('What should the area under the plate reading represent?',
+        model: model('What does the area under the plate force versus time curve represent during stopping?',
           ['The change in vertical momentum plus the weight impulse magnitude', 'Gravity acts throughout contact, so the plate must also offset its downward impulse.'],
           ['Just the change in vertical momentum', 'That would be the area under the net force curve. The plate measures only one force.'],
           ['The weight impulse magnitude alone', 'Equal upward and downward impulses would leave the dancer moving down.']),
@@ -257,16 +257,16 @@ const applications = [
         ],
         parts: [
           part('Mass at the nearer mark', 'u', mass(x), 'The observed displacement spans a diameter.',
-            `Electric work gives mv²/2 = eV. The sideways force e v B = mv²/r gives mv = eBr. Square this and divide by 2eV to get m = eB²r²/(2V). Use r = ${x / 2000} m and divide the mass in kg by 1.661 × 10⁻²⁷ kg/u.`),
+            `Electric work gives mv²/2 = eV. The sideways force e v B = mv²/r gives mv = eBr. Square this and divide by 2eV to get m = eB²r²/(2V). Use r = ${Number((x / 2000).toFixed(6))} m and divide the mass in kg by 1.661 × 10⁻²⁷ kg/u.`),
           part('Heavier mass minus lighter mass', 'u', mass(y) - mass(x), 'Subtract squared distances before rounding.',
             `At fixed voltage and field, m scales as the square of the mark distance. Multiply the first mass by [(${y}/${x})² − 1]. A linear ratio would apply to ions selected for equal speeds instead.`),
           part('Speed of the heavier ion on entry', 'km/s', 2 * v / (b * y / 2000) / 1000, 'Combine work and momentum without rounding the mass.',
-            `Use mv² = 2eV and mv = eBr. Dividing gives v = 2V/(Br), with r = ${y / 2000} m. Divide by 1000 to express the result in km/s. The magnetic force does no work.`),
+            `Use mv² = 2eV and mv = eBr. Dividing gives v = 2V/(Br), with r = ${Number((y / 2000).toFixed(6))} m. Divide by 1000 to express the result in km/s. The magnetic force does no work.`),
           part('Voltage needed to move the heavier mark to the old nearer position at fixed field', 'V', v * (x / y) ** 2, 'For one species the radius scales with the square root of voltage.',
             `Keeping m, e and B fixed makes r² proportional to V. Shrink the voltage to ${v} × (${x}/${y})² V. Both marks will shift.`)
         ],
         check: 'The speed is far below 300000 km/s, consistent with the energy law used here. A doubly charged ion could mimic a singly charged ion of half its mass.',
-        context: 'Francis Aston’s mass spectrograph helped establish stable isotopes. This simplified magnetic sector illustrates why an instrument sorts by mass per charge.'
+        context: 'Francis Aston used a mass spectrograph to identify isotopes of many elements. This simplified magnetic sector illustrates why an instrument sorts by mass per charge.'
       }
     }
   },
@@ -281,7 +281,7 @@ const applications = [
       return {
         story: `A ${p} kg supply pod glides right at ${v} m/s and sticks to the topmost point on the rim (in the overhead view) of a stationary, nonspinning circular platform in space. Viewed from above the platform is a uniform disk of mass ${m} kg and radius ${r} m. The pod’s straight path is tangent to the rim. Can a capture that conserves momentum still heat the latch?`,
         assumptions: 'Model the pod as a point at the rim and the joined system as rigid after impact. Ignore external forces and torques. Use the original inertial frame, rightward positive and counterclockwise positive. Disk inertia about its central normal is MR²/2.',
-        model: model('Which angular momentum can be equated across capture?',
+        model: model('About the shared centre of mass, which angular momentum is conserved across capture?',
           ['The total about the shared centre of mass, using that centre before and after', 'The system centre moves uniformly and internal impulses exert no net torque on the pair.'],
           ['The pod’s alone, since its distance to the disk centre stays fixed during capture', 'The latch impulse changes the pod’s own angular momentum.'],
           ['Only the disk’s spin because the approaching pod is a point', 'A point mass moving along an offset line carries orbital angular momentum.']),
@@ -315,7 +315,7 @@ const applications = [
       return {
         story: `A mountain station tags ${n} downward muons. A valley counter ${h} m directly below records ${count} of them. Its efficiency for surviving muons is ${eff * 100}%. A colleague argues that nearly all the muons should have decayed because even light takes several muon lifetimes to cross that gap. Infer their energy from the counts.`,
         assumptions: 'Treat counts as expected values. All tagged muons move vertically at one constant speed, with no energy loss or geometric loss. In the muon frame survival after proper time τ is exp(−τ/τ₀), with mean lifetime τ₀ = 2.197 μs. Use c = 299.8 m/μs, rest energy 105.7 MeV and γ = 1/√(1 − β²), where β = v/c. Lab time equals γτ and total energy equals γmc².',
-        model: model('Which pair of events defines the elapsed time in the survival law?',
+        model: model('Which elapsed time goes directly into the muon survival law?',
           ['A muon crossing the upper and lower stations, timed in its rest frame', 'The crossings occur at one place in that frame. The muon carries the decay clock.'],
           ['The two crossings timed by synchronised station clocks', 'Those clocks give laboratory time. A moving muon accumulates less proper time.'],
           ['Two simultaneous recordings of the stations’ positions in the muon frame', 'These give the contracted distance, but no elapsed time.']),
@@ -336,8 +336,8 @@ const applications = [
           part('Station separation measured simultaneously in the muon frame', 'm', h / gamma, 'Length contraction acts on the lab separation.',
             `The stations move past the muon. In τ they travel βcτ = ${fmt(beta)} × 299.8 × ${fmt(proper)} m. This agrees with h/γ. Each frame predicts the same survival fraction.`)
         ],
-        check: `Without time dilation even a speed approaching c would give at most ${fmt(100 * Math.exp(-h / (299.8 * 2.197)))}% survival. The measured fraction exceeds that ceiling. A broad energy spectrum would require averaging survival probabilities.`,
-        context: 'Frisch and Smith compared muon counts on Mount Washington and near sea level in 1963. Their real experiment had to select an energy range and account for energy loss. These are synthetic counts.'
+        check: `Without time dilation even a speed approaching c would give at most ${fmt(100 * Math.exp(-h / (299.8 * 2.197)))}% survival. The measured fraction exceeds that ceiling. At fixed survival fraction a longer trip requires greater energy but leaves the elapsed proper time unchanged. A broad energy spectrum would require averaging survival probabilities.`,
+        context: 'In 1963 Frisch and Smith published a comparison of muon counts on Mount Washington and near sea level. Their real experiment had to select an energy range and account for energy loss. These are synthetic counts.'
       }
     }
   },
@@ -392,7 +392,7 @@ const applications = [
         assumptions: 'Use constant mass flow during each burn, constant g = 9.81 m/s², no air or pressure thrust, and a free coast after burnout. Take up as positive. Derive the velocity law from a short momentum balance and integrate it for height. Check that both flights lift off immediately.',
         model: model('What stays fixed when the burn is stretched?',
           ['The integral of thrust acceleration over the burn', 'Each bit of lost mass contributes the same speed increment at the same remaining mass, independent of the clock.'],
-          ['Net upward impulse on the rocket over the burn', 'Gravity acts longer, and its impulse depends on the mass history.'],
+          ['The time integral of thrust minus weight over the burn', 'Gravity acts longer, and its impulse depends on the mass history.'],
           ['Height at burnout because the fuel load is unchanged', 'The time spent climbing changes even at the same mass ratio.']),
         hints: [
           'Follow the rocket and the tiny parcel it expels over one short interval. The quoted exhaust speed is relative to the rocket.',
@@ -454,7 +454,7 @@ const applications = [
           part('Fraction of total energy invisible to the average', 'fraction', m * z ** 2 * minus ** 2 / energy, 'Transform energy into the sum and difference coordinates.',
             `Substitute x₁ = s + d and x₂ = s − d. The cross terms cancel, leaving ks₀² + (k + 2K)d₀² at release. Each independent mode conserves its own energy. The hidden share is the second term, ${fmt(m * z ** 2 * minus ** 2)} μJ, divided by the total.`)
         ],
-        check: 'If both initial positions coincide, the link stays relaxed and the hidden fraction vanishes. If the masses differ, the simple average and difference cease to diagonalise the dynamics.',
+        check: 'For equal nonzero initial displacements and release from rest, the link stays relaxed and the hidden fraction vanishes. If the masses differ, the simple average and difference cease to diagonalise the dynamics.',
         context: 'After the great Chilean earthquake of 1960, researchers measured free oscillations of the whole Earth. A sensor can miss a mode at a node, just as the average here cancels a pattern with opposite signs.'
       }
     }
@@ -668,7 +668,7 @@ const traditional = [
           part('Total heat released in the circuit by then', 'mJ', k * (cm / 100) ** 2 / 2 * (1 - factor ** 2) * 1000, 'Use the mechanical energy difference at two instants of zero speed.',
             `The power lost to damping is b(x′)² = I²R. The missing mechanical energy all becomes heat. The initial spring energy is ${fmt(0.5 * k * (cm / 100) ** 2 * 1000)} mJ. Multiply by 1 − exp(−2απ/ω) because energy is quadratic in displacement.`)
         ],
-        check: 'With the field switched off, b vanishes and the rod reaches the opposite displacement with no heat loss. Strong enough damping eliminates the second turning point altogether.',
+        check: 'With no magnetic field from the outset, b vanishes and the rod reaches the opposite displacement with no heat loss. Strong enough damping eliminates the second turning point altogether.',
         context: 'Eddy-current dampers also turn motion into heat without sliding friction. Here a single conducting loop makes the energy balance explicit.'
       }
     }

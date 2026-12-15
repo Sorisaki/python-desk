@@ -97,3 +97,64 @@ test('traditional exercises cover every level and require discrete mode numbers'
   const problem = string.build(string.data[0])
   assert.equal(gradeFieldwork(problem, { p0: '3.01' }).results[0].correct, false)
 })
+
+test('all variants grade the displayed answers, both tolerance boundaries and both distractors', () => {
+  for (const study of catalogue) for (const data of study.data) {
+    const p = study.build(data)
+    const name = study.id + ' ' + data
+    assert.doesNotMatch(JSON.stringify(p, (key, value) => typeof value === 'number' ? undefined : value), /\d+\.\d{12,}/, name)
+    assert.equal(new Set(p.model.choices.map(([label]) => label)).size, 3)
+    assert.ok(p.model.choices.every(([, reason]) => reason.trim()))
+    assert.ok(p.context.trim() && p.check.trim())
+    for (const [i, part] of p.parts.entries()) {
+      const { value, unit } = part
+      assert.ok(Number.isFinite(value) && value !== 0 && part.work.trim() && part.cue.trim(), name)
+      const accepts = n => gradeFieldwork(p, { ['p' + i]: String(n) }).results[i].correct
+      assert.ok(accepts(Number(value.toPrecision(5))), name)
+      for (const sign of [-1, 1]) {
+        assert.equal(accepts(value * (1 + sign * 0.005)), unit !== 'integer', name)
+        assert.equal(accepts(value * (1 + sign * 0.00501)), false, name)
+      }
+      for (const wrong of [0, '', 'Infinity', value * 1000, value / 2]) assert.equal(accepts(wrong), false, name)
+    }
+    for (const model of ['1', '2', undefined]) assert.equal(gradeFieldwork(p, { model }).score, 0, name)
+  }
+})
+
+test('physical limits and decisions hold across the reviewed parameter ranges', () => {
+  const decisions = []
+  for (const study of catalogue) for (const data of study.data) {
+    const [a, b, c, d, e, f] = study.build(data).parts.map(p => p.value)
+    const [x, y, z, w] = data
+    const near = (left, right) => assert.ok(Math.abs(left - right) < 1e-8 * Math.max(1, Math.abs(right)), study.id)
+    switch (study.id) {
+      case 'echo': near(2000 * (a / 3800 + b / w) + z, y); break
+      case 'snow': near(c * b, a * data[4] * 60 * w / 100000); break
+      case 'landing': near((c / 2 + 0.25) * x * 9.81, b); break
+      case 'incline':
+        assert.ok(Math.tan(x * Math.PI / 180) > 0.35)
+        near(c ** 2 + 4 * y * 9.81 * Math.cos(x * Math.PI / 180) * b, z ** 2)
+        break
+      case 'string': near(Math.sqrt(d * 1000 / y) * a / (2 * x), w); break
+      case 'elbow': near(b * Math.sin(z * Math.PI / 180) + c, x + 18); break
+      case 'isotopes': near((a + b) * 1.661e-27 * (c * 1000) ** 2 / (2 * 1.602e-19), x); near(d * (a + b), x * a); break
+      case 'cup': near(b * Math.exp(-3 * a), y); break
+      case 'divider': near(d, w * (a * (1 - Math.exp(-c / b))) ** 2 / 2); break
+      case 'binary': near(d * y, (c - d) * z); break
+      case 'pulley': near((y - x) * 9.81 * w, (x + y) * a * w + e); break
+      case 'hall':
+        assert.ok(d < c && c < e)
+        decisions.push(data[7] < d ? 'short' : data[7] >= e ? 'enough' : 'uncertain')
+        break
+      case 'muons': near((299.8 * b) ** 2 + x ** 2, (299.8 * b * c) ** 2); near(x, c * e); break
+      case 'dock': near(y * w ** 2, (x + y) * b ** 2 + (x * z ** 2 / 2 + x * a ** 2 + y * (z - a) ** 2) * c ** 2 + 2 * d); break
+      case 'hoop': assert.ok(y > a && b > 0 && b < Math.PI / 2); near(d * e, 2 * Math.PI); break
+      case 'transfer': near((a - b) ** 2 * x, (a * x / y + c) ** 2 * y); break
+      case 'rod': near(f / 1000 + y * (e / 100) ** 2 / 2, y * (data[5] / 100) ** 2 / 2); break
+      case 'ascent': assert.ok((a + 9.81) / 1.2 > 9.81 && e < 0); near((d - c) * 1000, b ** 2 / 19.62); break
+      case 'modes': near(e * (1 - f), a * ((w + data[4]) / 2) ** 2); break
+      default: assert.fail('Add a physical cross-check for ' + study.id)
+    }
+  }
+  assert.deepEqual(decisions, ['uncertain', 'short', 'enough'])
+})

@@ -20,3 +20,9 @@ At `/physics#practice/generator/hall/1`, decide whether 20 kW is enough. The nom
 Select **Problem style → Traditional** to isolate the six textbook problems. Each of the four levels is represented. Switching to Traditional clears the real-world setting so it cannot silently exclude exercises. The small, medium and big hints can be opened independently and carry no penalty. The three expert problems also include a fourth hint for the final step. See the [pulley hints at 390 px](../../design-review/physics-fieldwork/pulley-hints-390.jpg).
 
 At `/physics#practice/generator/string/1`, try 3.01 as the harmonic number. The grader requires an integer. The other inputs accept rounding within 0.5%. The reviewer checked the new solutions by independent methods including a time integration of the conducting rod’s motion and heat. In Chromium all 57 sets accepted three-significant-figure answers with hints open at 390 px.
+
+## Accuracy audit
+
+Rechecked the 19 problems across all 57 data sets. The tests now include physical consistency checks, estimates at both ends of the grading tolerance, rejection just outside it, every distractor, and the numbers printed in the worked answers. Four prompts or options now specify the relevant force, clock or reference point more closely. Ion radii are displayed without floating-point noise. No numerical keys changed.
+
+The historical notes received a plausibility review. External reference retrieval was unavailable during this pass. The muon note identifies 1963 as the year of publication of Frisch and Smith’s “Measurement of the Relativistic Time Dilation Using μ-Mesons” in the American Journal of Physics, without assigning the fieldwork to that year.
