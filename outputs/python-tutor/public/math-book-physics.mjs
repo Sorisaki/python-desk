@@ -1,6 +1,8 @@
 import { dynamicsApplied } from './math-book-physics-dynamics.mjs'
 import { dynamicsBook } from './math-physics-dynamics.mjs'
 import { fieldBook } from './math-physics-fields.mjs'
+import { de1Book } from './math-book-physics-de1.mjs'
+import { de2Book } from './math-book-physics-de2.mjs'
 import { codingTask } from './math-linear.mjs'
 import { calcChapters, calcPracticeTasks, calcApplied, skill } from './math-book-physics-calc.mjs'
 import { linearBook } from './math-book-physics-linear.mjs'
@@ -26,7 +28,7 @@ export const maxAnglePractice = { ...codingTask('math-book-mp-small-angle-limit'
   ['Write agm(a, b) first and test it: AGM(1, 1) = 1.', 'Inside the scan, compute the exact ratio, the model, and the relative error. Stop at the first failure with break, and keep the angle before it.'],
   'The limit of a Taylor model grows slowly with accuracy: because the first neglected term is of order θ⁴, the angle you can trust scales like tol^(1/4).'), optional: true }
 
-export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, maxAnglePractice]
+export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, ...de1Book.practice, de1Book.application, ...de2Book.practice, de2Book.application, maxAnglePractice]
 
 // Mixed applications revisit M1 and M2 after the field sequence. Leave the
 // method out of the question so choosing it is part of the exercise.
@@ -82,10 +84,10 @@ const applied = {
   id: 'mp-applied', title: 'Applied exercises for physics', lesson: firstBlock, practice: maxAnglePractice.id,
   intro: 'Eleven mixed problems on motion, circuits, orbits, rotors, fields and heat. Decide which measurements matter before choosing a method.',
   before: 'Sketch the system and predict a reading before opening the steps. Try changing one setting in the capacitor, spin, flow and thermometer experiments. Use Related reading to revisit a method and follow the matching link back. These checks are ungraded.',
-  parts: [...calcApplied, ...linearBook.applied, ...fieldApplied, ...dynamicsApplied]
+  parts: [...calcApplied, ...linearBook.applied, ...fieldApplied, ...dynamicsApplied, ...de1Book.applied, ...de2Book.applied]
 }
 
-const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters]
+const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters, ...de1Book.chapters, ...de2Book.chapters]
 
 // Pair each challenge with the argument that repairs a missing skill.
 // Resolve both titles from the published parts so links stay in sync with the outline.
@@ -100,7 +102,12 @@ const methods = {
   'field-mystery': 'field-spin',
   'field-induction': 'mp-field-gate-model',
   'dyn-thermal-pair': 'mass-weight',
-  'dyn-radio': 'power-peak'
+  'dyn-radio': 'power-peak',
+  'de1-choose-the-tool': 'linearise-at-equilibrium',
+  'de1-quadratic-fall': 'order-of-a-method',
+  'de2-choose-the-form': 'settling-and-ringing',
+  'de2-rlc-ringdown': 'log-decrement-to-q',
+  'de2-lock-in': 'phase-lag-quadrant'
 }
 for (const problem of applied.parts) {
   const anchor = methods[problem.id]
@@ -108,6 +115,23 @@ for (const problem of applied.parts) {
   const method = chapter.parts.find(p => p.id === anchor)
   problem.related = [[chapter.id, method.id, method.title]]
   method.related = [...(method.related ?? []), [applied.id, problem.id, problem.title]]
+}
+
+// The differential-equations chapters teach solution techniques; the dynamics chapters teach reading
+// the same equations from measured traces. Link each pair of sections both ways, with no change to either text.
+const sectionLinks = [
+  ['de-equilibria', 'linearise-at-equilibrium', 'mp-dyn-stability', 'local-clock'],
+  ['de-equilibria', 'watershed', 'mp-dyn-stability', 'flat-rate'],
+  ['de-damping', 'settling-and-ringing', 'mp-dyn-damping', 'critical-launch'],
+  ['de-damping', 'log-decrement-to-q', 'mp-dyn-damping', 'fit-release'],
+  ['de-resonance', 'peak-and-width', 'mp-dyn-resonance', 'bandwidth'],
+  ['de-resonance', 'growth-on-resonance', 'mp-dyn-resonance', 'power-peak']
+]
+for (const [fromChapter, fromPart, toChapter, toPart] of sectionLinks) {
+  const a = chapters.find(c => c.id === fromChapter).parts.find(p => p.id === fromPart)
+  const b = chapters.find(c => c.id === toChapter).parts.find(p => p.id === toPart)
+  a.related = [...(a.related ?? []), [toChapter, b.id, b.title]]
+  b.related = [...(b.related ?? []), [fromChapter, a.id, a.title]]
 }
 
 export const physicsMathBook = {
@@ -122,6 +146,8 @@ export const physicsMathBook = {
     { title: 'Integration and flux', chapters: ['mp-field-rings', 'mp-field-gate', 'mp-field-source'] },
     { title: 'Circulation and curl', chapters: ['mp-field-spin', 'mp-field-hole'] },
     { title: 'Dynamics and response', chapters: dynamicsBook.chapters.map(c => c.id) },
+    { title: 'First-order equations', chapters: de1Book.chapters.map(c => c.id) },
+    { title: 'Second-order equations', chapters: de2Book.chapters.map(c => c.id) },
     { title: 'Mixed problems', chapters: [applied.id] }
   ],
   companions: [
