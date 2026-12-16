@@ -1,6 +1,8 @@
 // Each move points to a section of Mathematics for physics. Keep the physics
 // question, the short explanation and both directions of navigation together.
 const step = (reading, heading, label) => ({ reading: 'mp-' + reading, heading, label })
+// The differential-equations lessons keep their own ids, without the mp- prefix.
+const deStep = (reading, heading, label) => ({ reading, heading, label })
 const slope = step('calc-derivative-rules', 'rules-from-slopes', 'From an interval to a derivative')
 const chain = step('calc-derivative-rules', 'chain-rule-in-physics', 'The chain rule')
 const slices = step('calc-ftc-substitution', 'slices-and-sums', 'Build an integral from slices')
@@ -51,7 +53,7 @@ const paths = [
     'Dot with the uphill vector and the outward normal (−0.6, 0.8). The results are −30 N and −40 N. Rebuild the vector as −30(0.8, 0.6) − 40(−0.6, 0.8) = (0, −50) N. How do you get the normal from a vertical reference? Subtract 0.6 times the uphill vector from (0, 1). The remainder (−0.48, 0.64) has length 0.8. Divide by 0.8 to recover the outward normal.', dot, frame, orthogonalise, rotation],
   ['forces', 'contact', 'Compare sliding friction with linear drag',
     'A sliding block slows on a level surface. Does halving its speed halve the resisting force?',
-    'With kinetic friction alone, dv/dt = −μₖg while v > 0. Speed falls linearly until rest, where that law stops. With linear drag, m dv/dt = −bv. Each halving of speed halves the force and takes another (m/b) ln 2 seconds.', separate, exp, step('dyn-stability', 'local-clock', 'Find the local time scale')],
+    'With kinetic friction alone, dv/dt = −μₖg while v > 0. Speed falls linearly until rest, where that law stops. With linear drag, m dv/dt = −bv. Each halving of speed halves the force and takes another (m/b) ln 2 seconds.', separate, exp, step('dyn-stability', 'local-clock', 'Find the local time scale'), deStep('de-equilibria', 'linearise-at-equilibrium', 'Linearise at an equilibrium'), deStep('de-euler-rk4', 'order-of-a-method', 'Compare Euler, midpoint and Runge–Kutta')],
   ['forces', 'circular', 'Find acceleration at constant speed',
     'The position is r = R(cos ωt, sin ωt). Which derivative is perpendicular to r and which points inward?',
     'Differentiate each component. The velocity Rω(−sin ωt, cos ωt) has zero dot product with r. Differentiating again gives −ω²r. With R = 50 m and speed 10 m/s, ω = 0.2 rad/s and the inward acceleration is 2 m/s².', chain, sine, turn],
