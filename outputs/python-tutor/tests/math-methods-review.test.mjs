@@ -15,7 +15,8 @@ test('the four sets of numbers cover every working method with distinct diagnost
       -2*n, 3*n-4, -n, n+1, (2*n+2-2)/2, n-1, 3*n,
       2*(n*n-1), -n, (2-1+1)*n, -(1+1)*n, -n/2*4, 2*n, n*n, n*n, -n,
       n-1, n, 2*n, n, 1-2*n, n+1, 4*n, 5*n, 84*n, 20*n, 4*n,
-      n, n, 2*n, n*n-20, n, n
+      n, n, 2*n, n*n-20, n, n,
+      2*n, 10*n*n, n, 6*n, n, 5*n
     ]
     for (const [i, id] of ids.entries()) {
       const item = methods[id](n)

@@ -22,7 +22,7 @@ test('six dynamics connections and eleven applied problems have exact two-way li
     }
   }
   assert.equal(links, 12 + 4 + 8, 'twelve dynamics connections plus the differential-equation lesson links, each both ways')
-  assert.equal(appliedLinks, 22 + 4 + 6, 'eleven dynamics-era problems plus two first-order and three second-order problems, each linked both ways')
+  assert.equal(appliedLinks, 22 + 4 + 6 + 4, 'eleven dynamics-era problems plus two first-order and three second-order problems and two Fourier problems, each linked both ways')
 })
 
 test('free motion fits the launch and crest data as well as the independent static calibration', () => {

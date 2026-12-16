@@ -24,10 +24,12 @@ const ids = Object.values(sys)
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), a + ' vs ' + b)
 const range = (from, to, step) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step)
 
-test('the strand ends with the six systems blocks, each fully supplied', () => {
+test('the strand holds the six systems blocks in order, each fully supplied', () => {
   const strand = strands.find(item => item.id === 'physics-maths')
   const blockIds = strand.blocks.map(block => block.id)
-  assert.deepEqual(blockIds.slice(-6), ids)
+  const first = blockIds.indexOf(ids[0])
+  assert.ok(first > 0)
+  assert.deepEqual(blockIds.slice(first, first + ids.length), ids)
   assert.deepEqual(systemsPart.blocks.map(block => block.id), ids)
   for (const id of ids) {
     assert.ok(id.startsWith('de-'))

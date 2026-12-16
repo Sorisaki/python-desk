@@ -42,7 +42,9 @@ function integrate({ gamma, w0, force = () => 0, x0 = 0, v0 = 0, tEnd, steps, ki
 test('the strand holds the six second-order lessons, each fully supplied', () => {
   const strand = strands.find(item => item.id === 'physics-maths')
   const blockIds = strand.blocks.map(block => block.id)
-  assert.deepEqual(blockIds.filter(id => id.startsWith('de-')).slice(5, 11), ids)
+  const first = blockIds.indexOf(ids[0])
+  assert.ok(first > 0)
+  assert.deepEqual(blockIds.slice(first, first + ids.length), ids)
   assert.deepEqual(de2Part.blocks.map(block => block.id), ids)
   for (const id of ids) {
     assert.ok(strand.reading[id].heading && strand.reading[id].prompt && strand.reading[id].answer, id)
