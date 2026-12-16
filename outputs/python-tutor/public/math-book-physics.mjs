@@ -4,6 +4,7 @@ import { fieldBook } from './math-physics-fields.mjs'
 import { codingTask } from './math-linear.mjs'
 import { calcChapters, calcPracticeTasks, calcApplied, skill } from './math-book-physics-calc.mjs'
 import { linearBook } from './math-book-physics-linear.mjs'
+import { fourierBook } from './math-book-physics-fourier.mjs'
 import { calcPart } from './math-physics-calculus.mjs'
 import { taylor } from './math-physics-calc-a.mjs'
 
@@ -26,7 +27,7 @@ export const maxAnglePractice = { ...codingTask('math-book-mp-small-angle-limit'
   ['Write agm(a, b) first and test it: AGM(1, 1) = 1.', 'Inside the scan, compute the exact ratio, the model, and the relative error. Stop at the first failure with break, and keep the angle before it.'],
   'The limit of a Taylor model grows slowly with accuracy: because the first neglected term is of order θ⁴, the angle you can trust scales like tol^(1/4).'), optional: true }
 
-export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, maxAnglePractice]
+export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, ...fourierBook.practice, maxAnglePractice]
 
 // Mixed applications revisit M1 and M2 after the field sequence. Leave the
 // method out of the question so choosing it is part of the exercise.
@@ -80,12 +81,12 @@ const fieldApplied = [
 
 const applied = {
   id: 'mp-applied', title: 'Applied exercises for physics', lesson: firstBlock, practice: maxAnglePractice.id,
-  intro: 'Eleven mixed problems on motion, circuits, orbits, rotors, fields and heat. Decide which measurements matter before choosing a method.',
+  intro: 'Thirteen mixed problems on motion, circuits, orbits, rotors, fields, heat, vibrating strings and sampled signals. Decide which measurements matter before choosing a method.',
   before: 'Sketch the system and predict a reading before opening the steps. Try changing one setting in the capacitor, spin, flow and thermometer experiments. Use Related reading to revisit a method and follow the matching link back. These checks are ungraded.',
-  parts: [...calcApplied, ...linearBook.applied, ...fieldApplied, ...dynamicsApplied]
+  parts: [...calcApplied, ...linearBook.applied, ...fieldApplied, ...dynamicsApplied, ...fourierBook.applied]
 }
 
-const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters]
+const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters, ...fourierBook.chapters]
 
 // Pair each challenge with the argument that repairs a missing skill.
 // Resolve both titles from the published parts so links stay in sync with the outline.
@@ -100,7 +101,9 @@ const methods = {
   'field-mystery': 'field-spin',
   'field-induction': 'mp-field-gate-model',
   'dyn-thermal-pair': 'mass-weight',
-  'dyn-radio': 'power-peak'
+  'dyn-radio': 'power-peak',
+  'fou-one-basis-three-equations': 'decay-rates',
+  'fou-bandwidth-and-sampling': 'dft-aliasing'
 }
 for (const problem of applied.parts) {
   const anchor = methods[problem.id]
@@ -122,6 +125,7 @@ export const physicsMathBook = {
     { title: 'Integration and flux', chapters: ['mp-field-rings', 'mp-field-gate', 'mp-field-source'] },
     { title: 'Circulation and curl', chapters: ['mp-field-spin', 'mp-field-hole'] },
     { title: 'Dynamics and response', chapters: dynamicsBook.chapters.map(c => c.id) },
+    { title: 'Fourier modes and partial differential equations', chapters: fourierBook.chapters.map(c => c.id) },
     { title: 'Mixed problems', chapters: [applied.id] }
   ],
   companions: [

@@ -22,7 +22,7 @@ test('six dynamics connections and eleven applied problems have exact two-way li
     }
   }
   assert.equal(links, 12)
-  assert.equal(appliedLinks, 22)
+  assert.equal(appliedLinks, 26)
 })
 
 test('free motion fits the launch and crest data as well as the independent static calibration', () => {
@@ -102,7 +102,7 @@ test('four independent solutions pass, while physically plausible wrong models a
 })
 
 test('mixed problems conserve thermal energy and distinguish the two circuit meters', () => {
-  const problems = mathBooks['physics-maths'].chapters.at(-1).parts.slice(-2)
+  const problems = mathBooks['physics-maths'].chapters.at(-1).parts.filter(part => part.id.startsWith('dyn-'))
   assert.deepEqual(problems.map(p => p.id), ['dyn-thermal-pair', 'dyn-radio'])
   assert.deepEqual(problems.map(problem => problem.questions.length), [4, 3])
   // Integrate heat exchange directly, without assuming exponential decay.

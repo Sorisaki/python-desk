@@ -7,11 +7,11 @@ for (const width of [390, 1280]) {
     const lesson = '/math#learn/math-physics@1/mp-lin-symmetric'
     await page.goto('/math#learn/math-unit-physics-maths@1')
     const nav = page.getByRole('navigation', { name: 'Study by topic' })
-    await expect(nav.locator('h3')).toHaveCount(8)
-    await expect(nav.locator('a[href*="math-reading"]')).toHaveCount(23)
+    await expect(nav.locator('h3')).toHaveCount(9)
+    await expect(nav.locator('a[href*="math-reading"]')).toHaveCount(29)
     await nav.getByRole('link', { name: /Lesson and checkpoint for Coupled oscillators/ }).press('Enter')
     await expect(page).toHaveURL(new URL(lesson, page.url()).href)
-    await expect(page.locator('.learn-blocks .book-lesson-label')).toHaveCount(8)
+    await expect(page.locator('.learn-blocks .book-lesson-label')).toHaveCount(9)
     await page.getByRole('link', { name: /Read the chapter · Coupled oscillators/ }).press('Enter')
     const predict = page.locator('[data-math-book-check="mp-lin-symmetric-predict"]')
     await predict.getByRole('radio').first().press('Space')
@@ -52,8 +52,8 @@ test('methods reading guide and mixed practice use the same topic order', async 
     await expect(page.getByRole('link', { name: new RegExp(author) })).toBeVisible()
   }
   const topics = page.locator('.book-contents-group')
-  await expect(topics).toHaveCount(9)
-  await expect(topics.locator('li')).toHaveCount(24)
+  await expect(topics).toHaveCount(10)
+  await expect(topics.locator('li')).toHaveCount(30)
   const review = page.locator('.methods-review')
   await review.locator('summary').press('Enter')
   await review.getByRole('button', { name: 'Circulation and curl · 2' }).press('Enter')
@@ -112,7 +112,7 @@ test('contents reflow by topic and keep chapter numbers during search', async ({
   const contents = page.getByRole('navigation', { name: 'Contents' })
   const search = contents.getByRole('searchbox')
   const groups = contents.locator('section')
-  await expect(groups).toHaveCount(9)
+  await expect(groups).toHaveCount(10)
   for (const [width, columns] of [[1600, 3], [1024, 2], [390, 1]]) {
     await page.setViewportSize({ width, height: 900 })
     const starts = await groups.evaluateAll(list => list.map(el => el.getBoundingClientRect().left))
@@ -133,7 +133,7 @@ test('contents reflow by topic and keep chapter numbers during search', async ({
   await search.fill('02')
   await expect(result.locator('a')).toHaveText(/Impulse/)
   await search.fill('')
-  await expect(contents.getByRole('status')).toHaveText('24 chapters')
+  await expect(contents.getByRole('status')).toHaveText('30 chapters')
   expect(await horizontalOverflow(page)).toBe(0)
 })
 

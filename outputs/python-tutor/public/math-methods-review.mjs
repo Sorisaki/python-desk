@@ -119,7 +119,37 @@ export const methods = {
     `A 1 kg cart moves right at ${2*n} cm/s. A relaxed spring joins it to a stationary 3 kg cart on a free track. Find the first cart’s signed velocity in cm/s half a relative cycle later, positive right.`,
     -n, 'Reverse the motion seen by a camera moving with the centre of mass.',
     `The centre travels at ${n/2} cm/s. Twice that velocity minus the starting velocity gives −${n} cm/s.`,
-    [[0, 'Exchanging velocities assumes equal masses.'], [-2*n, 'The centre keeps moving to the right. Reverse only the relative part.']])
+    [[0, 'Exchanging velocities assumes equal masses.'], [-2*n, 'The centre keeps moving to the right. Reverse only the relative part.']]),
+  'de-function-inner-product': n => problem(
+    `On [0, 1] a shape is f(x) = ${4*n} sin(πx) + 3 sin(2πx). Find the inner product of f with sin(πx).`,
+    2*n, 'Which term of f overlaps with sin(πx)? What is the squared length of that mode?',
+    `The sin(2πx) term is orthogonal to sin(πx). The other term gives ${4*n} × ½ = ${2*n}.`,
+    [[4*n, 'That is the coefficient. The overlap also carries the squared length of the mode, which is ½.'], [2*n + 3, 'The second term is orthogonal to sin(πx) and adds nothing.']]),
+  'de-fourier-series': n => problem(
+    `A signal has only two harmonics, of amplitude ${2*n} V and ${4*n} V. Find its mean square in V².`,
+    10*n*n, 'What is the average of cos² over a cycle? Do the harmonics interfere in the average?',
+    `Each harmonic contributes half its amplitude squared, and the cross term averages to zero. The sum is ½(${4*n*n} + ${16*n*n}) = ${10*n*n} V².`,
+    [[20*n*n, 'That is the sum of the squared amplitudes. Each cos² averages to one half.'], [6*n, 'Adding amplitudes is not the same as adding mean squares. Square first.']]),
+  'de-fourier-complex': n => problem(
+    `A sensor samples at ${5*n} Hz and a pure tone at ${6*n} Hz is applied. At what frequency in Hz does the spectrum show it, between 0 and the Nyquist frequency?`,
+    n, 'Subtract whole multiples of the sampling rate until the tone is inside the usable range.',
+    `The tone lies ${n} Hz above the sampling rate, so its samples match those of a ${n} Hz tone. That is below the Nyquist frequency of ${2.5*n} Hz.`,
+    [[6*n, 'That is the true frequency, which is above the usable range of this recording.'], [5*n, 'That is the sampling rate. The tone shows up at the difference.']]),
+  'de-wave-separation': n => problem(
+    `A string of length 2 m with fixed ends carries waves at ${8*n} m/s. Find the frequency in Hz of its third mode.`,
+    6*n, 'The mode frequencies are multiples of one lowest frequency. What is it for fixed ends?',
+    `The lowest frequency is c/(2L) = ${8*n}/4 = ${2*n} Hz. The third mode is three times that.`,
+    [[2*n, 'That is the fundamental. The third mode is three times it.'], [12*n, 'The speed over the length is twice the fundamental, not the fundamental.']]),
+  'de-heat': n => problem(
+    `The slowest mode of a rod with cold fixed ends has time constant ${9*n} s. Find the time constant of the third mode in seconds.`,
+    n, 'How does the decay rate of mode k depend on k?',
+    `The rate grows like k², so the time constant shrinks like 1/k². For k = 3 divide ${9*n} by 9.`,
+    [[3*n, 'The rate grows like the square of the mode number, not like the number itself.'], [81*n, 'Higher modes decay faster, so their time constants are shorter.']]),
+  'de-laplace': n => problem(
+    `A relaxed grid gives each interior cell the average of its four neighbours. The neighbours of one cell read ${2*n}, ${4*n}, ${6*n} and ${8*n} °C. Find the value of that cell in °C.`,
+    5*n, 'The relaxation rule is an average. How many values are averaged?',
+    `The sum is ${20*n}, and dividing by four gives ${5*n} °C.`,
+    [[20*n, 'That is the sum of the four neighbours. Divide by four.'], [8*n, 'A harmonic value lies strictly between its neighbours’ extremes unless all four agree.']])
 }
 
 // Same underlying operations in unfamiliar systems. Keys name the exact
