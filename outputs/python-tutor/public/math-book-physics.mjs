@@ -1,5 +1,6 @@
 import { dynamicsApplied } from './math-book-physics-dynamics.mjs'
 import { dynamicsBook } from './math-physics-dynamics.mjs'
+import { systemsBook } from './math-book-physics-systems.mjs'
 import { fieldBook } from './math-physics-fields.mjs'
 import { de1Book } from './math-book-physics-de1.mjs'
 import { de2Book } from './math-book-physics-de2.mjs'
@@ -29,7 +30,7 @@ export const maxAnglePractice = { ...codingTask('math-book-mp-small-angle-limit'
   ['Write agm(a, b) first and test it: AGM(1, 1) = 1.', 'Inside the scan, compute the exact ratio, the model, and the relative error. Stop at the first failure with break, and keep the angle before it.'],
   'The limit of a Taylor model grows slowly with accuracy: because the first neglected term is of order θ⁴, the angle you can trust scales like tol^(1/4).'), optional: true }
 
-export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, ...de1Book.practice, de1Book.application, ...de2Book.practice, de2Book.application, ...fourierBook.practice, maxAnglePractice]
+export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, ...de1Book.practice, de1Book.application, ...de2Book.practice, de2Book.application, ...systemsBook.practice, ...fourierBook.practice, maxAnglePractice]
 
 // Mixed applications revisit M1 and M2 after the field sequence. Leave the
 // method out of the question so choosing it is part of the exercise.
@@ -88,7 +89,7 @@ const applied = {
   parts: [...calcApplied, ...linearBook.applied, ...fieldApplied, ...dynamicsApplied, ...de1Book.applied, ...de2Book.applied, ...fourierBook.applied]
 }
 
-const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters, ...de1Book.chapters, ...de2Book.chapters, ...fourierBook.chapters]
+const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters, ...de1Book.chapters, ...de2Book.chapters, ...systemsBook.chapters, ...fourierBook.chapters]
 
 // Pair each challenge with the argument that repairs a missing skill.
 // Resolve both titles from the published parts so links stay in sync with the outline.
@@ -151,6 +152,7 @@ export const physicsMathBook = {
     { title: 'Dynamics and response', chapters: dynamicsBook.chapters.map(c => c.id) },
     { title: 'First-order equations', chapters: de1Book.chapters.map(c => c.id) },
     { title: 'Second-order equations', chapters: de2Book.chapters.map(c => c.id) },
+    { title: 'Systems and the phase plane', chapters: systemsBook.chapters.map(c => c.id) },
     { title: 'Fourier modes and partial differential equations', chapters: fourierBook.chapters.map(c => c.id) },
     { title: 'Mixed problems', chapters: [applied.id] }
   ],
