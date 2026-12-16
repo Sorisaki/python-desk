@@ -45,7 +45,10 @@ test('a textbook matrix and its derivation fit a phone', async ({ page }) => {
 
 test('long formulas stay within a chapter summary on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/math#learn/math-physics@1/mp-dyn-modes')
+  // The chapter summary sits on the last lesson of the strand, so ask the app which one that is.
+  await page.goto('/math')
+  const last = await page.evaluate(async () => (await import('/math-model.mjs')).strands.find(item => item.id === 'physics-maths').blocks.at(-1).id)
+  await page.goto('/math#learn/math-physics@1/' + last)
   await expect(page.locator('.chapter-summary math').first()).toBeVisible()
   expect(await horizontalOverflow(page)).toBe(0)
 })
