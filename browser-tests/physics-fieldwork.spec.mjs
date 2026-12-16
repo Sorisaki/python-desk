@@ -69,6 +69,8 @@ test('phone · keep a draft, diagnose a signed error, review the lesson and retr
   await expect(page.getByRole('heading', { name: '4 of 4 correct' })).toBeVisible()
   await page.getByText('Try new data').click()
   await expect(page).toHaveURL(/generator\/echo\/2$/)
+  // The hash changes before the previous review and its second library link disappear.
+  await expect(page.getByRole('navigation', { name: 'Data set' }).locator('[aria-current="page"]')).toHaveText('B')
   await page.getByRole('link', { name: /Problem library/ }).click()
   await expect(page.getByText('Your time · 14 min')).toBeVisible()
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1)
