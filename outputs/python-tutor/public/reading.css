@@ -297,7 +297,7 @@ main:has(.lesson-layout) .page-head > p {
 }
 
 /* Mathematics for physics. Size the paper and its outline together so the
-   app rail, sheet and paragraph don't each reserve their own outer margins. */
+   sheet and paragraph share their outer margins. */
 main:has(.methods-index, .methods-reading, .methods-lesson, .methods-guide) {
   --gutter: clamp(1rem, 4vw - 2rem, 2.45rem);
   --body-size: clamp(1.1rem, .9rem + .4vw, 1.42rem);
@@ -465,7 +465,7 @@ main:has(> .methods-index) .chapter-list { margin: 0; }
 main:has(> .methods-index) .chapter-list li { border: 0; padding: 0; }
 main:has(> .methods-index) .chapter-list li > div { margin-right: auto; align-items: center; display: flex; flex-wrap: wrap; gap: .4rem .85rem; }
 main:has(.methods-index) > .methods-index { margin-top: 1.55rem; }
-@container (width < 60rem) {
+@container (width < 64rem) {
   .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (width < 40rem) {
