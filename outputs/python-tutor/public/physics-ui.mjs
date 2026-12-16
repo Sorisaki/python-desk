@@ -1,7 +1,6 @@
-import { createFieldwork, generatorLink } from './physics-fieldwork-ui.mjs'
+import { createFieldwork } from './physics-fieldwork-ui.mjs'
 import { mechanicsGuide } from './mechanics-bridges.mjs'
 import { bindFieldLab, fieldLab } from './mechanics-labs.mjs'
-import { courseArt } from './course-art.mjs'
 import { partFigures } from './study-figures.mjs'
 import { labels, taskKey } from './bank.mjs'
 import { createMathTextbook } from './math-textbook.mjs'
@@ -251,22 +250,11 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
         partContext: connected ? context : undefined, lessonPart: block?.id, returnPart: connected ? part : undefined
       })
     },
-    learnLinks(selected) {
+    learnLinks() {
       return '<div class="book-entry actions">' + link(physicsBookURL(), 'Physics Textbook', 'button') +
-        link('#practice/generator', 'Problem generator', 'button') +
-        (selected ? '' : physicsTopics.slice(1).map(topic => link(lessonURL(topic.units[0].id, topic.units[0].parts[0].id),
-          'Start ' + topic.title.toLowerCase())).join('')) + '</div>'
+        link('#practice/generator', 'Problem generator', 'button') + '</div>'
     },
     fieldwork,
-    practiceIndex() {
-      main.innerHTML = heading('Practice', 'Try a fresh problem or choose an optional Python lab.') + generatorLink +
-        '<div class="learn-units">' + physicsBook.chapters.map(chapter => '<section class="card learn-unit"><header class="unit-heading">' +
-          courseArt(chapter.id + '-unit') + '<h2>' + escape(chapter.title) + '</h2></header><ul class="library">' + physicsTrack.bank.filter(task => task.skill === chapter.id)
-            .sort((a, b) => (a.level === 'foundation') - (b.level === 'foundation'))
-            .map(task => '<li>' + link(practiceURL(task), task.title) + ' <span class="small muted">· ' +
-              escape(labels[task.kind] + (task.rung ? ' · ' + rungs[task.rung] : '') + (task.gateway ? ' · Gateway' : '') + (task.level === 'foundation' ? ' · Foundation' : '') + (task.optional && task.level !== 'core' ? ' · Optional Python' : '')) + '</span></li>').join('') +
-          '</ul></section>').join('') + '</div>'
-    },
     focusBook: reader.focus,
     graph: reader.graph,
     opener(chapter, block) {

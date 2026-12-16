@@ -13,7 +13,7 @@ test('the dashboard opens each study area and returns to the saved lesson', asyn
   await page.locator('[data-nav="today"]').click()
   await expect(start).toHaveText('Resume lesson')
   await expect(start).toHaveAttribute('href', /#learn\/expressions@1\/expressions-values/)
-  // Opening the worked example in Practice advances the recommendation. The lesson must remain accessible.
+  // #practice is a read-only Table of Contents; opening the recommended worked example from it advances the recommendation.
   for (const [index, section] of ['learn', 'practice', 'review', 'progress'].entries()) {
     await shortcuts.nth(index).click()
     await expect(page.locator('main')).toHaveAttribute('data-view', section)
@@ -21,6 +21,11 @@ test('the dashboard opens each study area and returns to the saved lesson', asyn
     await page.goBack()
     await expect(page.locator('main')).toHaveAttribute('data-view', 'today')
   }
+  await shortcuts.nth(1).click()
+  await expect(page.locator('main .toc-hero a.button.primary')).toHaveAttribute('href', /#practice\//)
+  await page.locator('main .toc-hero a.button.primary').click()
+  await expect(page.locator('main h1')).toBeVisible()
+  await page.locator('[data-nav="today"]').click()
   await expect(start).toHaveText('Start activity')
   await expect(page.getByRole('link', { name: /^Resume lesson/ })).toHaveAttribute('href', /#learn\/expressions@1\/expressions-values/)
 })

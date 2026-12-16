@@ -3,7 +3,8 @@ import { projectsForUnit, projectReturn, projectURL } from './python-projects.mj
 import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
 import { capstoneShelf } from './capstones.mjs'
-import { courseArt } from './course-art.mjs'
+import { artSrc, courseArt } from './course-art.mjs'
+import { physicsTopics } from './physics-course.mjs'
 import { lessonFigures } from './study-figures.mjs'
 import { lessonProse, noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
 import { taskKey, tasksFor } from './bank.mjs'
@@ -288,46 +289,288 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const relevantStudies = studies.filter(s => s.lessons.some(l => (selected ? selected.members : chapters.map(c => c.id)).includes(l[2])))
     const bookLinks = language === 'Python' ? anchor('#textbook', 'Search the book') :
       physicsUI?.learnLinks(selected) ?? (mathematics ? mathUI.bookEntry(selected?.members[0] ?? currentMathChapter()) : '')
+    const responses = store.checkpoints()
+    const triedSet = new Set(responses.filter(entry => entry.action === 'response' && entry.grade).map(entry => entry.item))
+    const verifiedSet = new Set(responses.filter(entry => entry.action === 'response' && entry.grade?.ok === true && !entry.grade.selfReview).map(entry => entry.item))
+    const blockState = block => {
+      const key = contentKey(block.checkpoint)
+      return verifiedSet.has(key) ? 'verified' : triedSet.has(key) ? 'tried' : 'open'
+    }
+    const chapterStats = chapter => {
+      let tried = 0, verified = 0
+      for (const block of chapter.blocks) {
+        const s = blockState(block)
+        if (s !== 'open') tried++
+        if (s === 'verified') verified++
+      }
+      return { total: chapter.blocks.length, tried, verified }
+    }
+    const unitStats = unit => unit.members.map(findChapter).filter(Boolean).reduce((acc, chapter) => {
+      const s = chapterStats(chapter)
+      return { total: acc.total + s.total, tried: acc.tried + s.tried, verified: acc.verified + s.verified }
+    }, { total: 0, tried: 0, verified: 0 })
+
+    const coverCard = ({ href, artId, index, labelPrefix = 'Unit', title, description, stats, badge = '' }) => {
+      const max = Math.max(1, stats.total)
+      return `<a class="unit-cover toc-card" href="${escape(href)}">
+        <span class="toc-card-art">
+          ${courseArt(artId)}
+          <span class="toc-card-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+          ${badge ? `<span class="toc-card-pill" data-kind="${badge === 'Complete' ? 'complete' : 'draft'}">${escape(badge)}</span>` : ''}
+        </span>
+        <span class="cover-copy toc-card-body">
+          <small class="toc-card-kicker">${escape(labelPrefix)} ${index + 1}</small>
+          <strong>${escape(title)}</strong>
+          <span class="toc-card-sub">${escape(description)}</span>
+          <span class="toc-card-foot">
+            <progress class="toc-progress" value="${stats.tried}" max="${max}" aria-label="${escape(title)}: ${stats.tried} of ${stats.total} checkpoints tried"></progress>
+            <small>${stats.tried}/${stats.total}</small>
+            <span class="cover-arrow" aria-hidden="true">→</span>
+          </span>
+        </span>
+      </a>`
+    }
+
     if (!selected) {
       const currentChapter = findChapter(saved.url.split('/')[1]) ?? chapters[0]
-      main.innerHTML = heading(language === 'Python' ? 'Python course book' : language + ' course', units.length + (units.length === 1 ? ' unit' : ' units') + ' · ' + chapters.length + ' chapters') + `
-        <section class="learn-feature">
-          <div><span class="kicker">${saved.position ? 'Your lesson' : 'First lesson'}</span>
-            <h2>${escape(saved.title)}</h2><p>${escape(saved.position ?? currentChapter.blocks[0].objective)}</p></div>
-          ${anchor(saved.url, saved.label, 'button primary')}
-        </section>
-        <div class="map-heading"><h2>${language === 'Python' ? 'Contents' : 'Course map'}</h2>
-          <div class="actions">${bookLinks}${anchor('#roadmap', 'View roadmap')}</div></div>
-        <nav class="unit-map" aria-label="Course units">${units.map((unit, index) => {
-          const members = unit.members.map(findChapter)
-          const description = members.length === 1 ? members[0].blocks[0].objective : members.map(chapter => chapter.title).join(' · ')
-          return `<a class="unit-cover" href="${escape(unitLink(unit))}">${courseArt(unit.id)}
-            <span class="cover-copy"><small>Unit ${index + 1}</small><strong>${escape(unit.title)}</strong>
-            <span>${escape(description)}</span></span><span class="cover-arrow" aria-hidden="true">→</span></a>`
-        }).join('')}</nav>${studyShelf(relevantStudies)}${capstoneShelf({ track: ({ '/c': 'c', '/math': 'math', '/physics': 'physics' })[location.pathname], escape })}`
+      const currentUnit = unitFor(currentChapter) ?? units[0]
+      const courseStats = units.reduce((acc, unit) => {
+        const s = unitStats(unit)
+        return { total: acc.total + s.total, tried: acc.tried + s.tried, verified: acc.verified + s.verified }
+      }, { total: 0, tried: 0, verified: 0 })
+      const headingSub = `${units.length} ${units.length === 1 ? 'unit' : 'units'} · ${chapters.length} ${chapters.length === 1 ? 'chapter' : 'chapters'} · ${courseStats.tried}/${courseStats.total} checkpoints tried`
+      const firstCardArtId = language === 'Physics'
+        ? (units.find(u => u.members.includes(physicsTopics[0]?.units[0]?.id))?.id ?? units[0]?.id)
+        : language === 'C'
+          ? findChapter(units[0].members[0])?.id
+          : units[0]?.id
+      let unitArtId = language === 'C' ? currentChapter.id : currentUnit.id
+      if (firstCardArtId && artSrc(unitArtId) === artSrc(firstCardArtId) && artSrc(firstCardArtId) !== '/study-desk.webp') {
+        unitArtId = 'study-desk'
+      }
+
+      const heroMarkup = `<section class="toc-hero" aria-labelledby="learn-hero-title">
+        <img class="toc-hero-img" src="${escape(artSrc(unitArtId))}" alt="" width="640" height="360" loading="eager" decoding="async">
+        <div class="toc-hero-copy">
+          <p class="toc-hero-eyebrow">${saved.position ? 'Continue learning' : 'Start here'} · ${escape(currentUnit.title)}</p>
+          <h2 id="learn-hero-title">${escape(saved.title)}</h2>
+          <p>${escape(saved.position ?? currentChapter.blocks[0].objective)}</p>
+          <div class="toc-hero-actions">
+            <a class="button primary" href="${escape(saved.url)}">${escape(saved.label)} <span aria-hidden="true">→</span></a>
+            <a class="toc-hero-secondary" href="#practice">Open Practice library</a>
+          </div>
+        </div>
+      </section>`
+
+      let galleryMarkup = ''
+      if (language === 'Physics') {
+        const domainButtons = `<div class="toc-domain-row"><div class="ptoc-filters toc-domain-bar" role="group" aria-label="Filter physics topics">
+          <button type="button" class="ptoc-chip" data-learn-domain="all" aria-pressed="true">All (${units.length})</button>
+          ${physicsTopics.map((topic, i) =>
+            `<button type="button" class="ptoc-chip" data-learn-domain="domain-${i}" aria-pressed="false">${escape(topic.title)} (${topic.units.length})</button>`
+          ).join('')}
+        </div><span class="small muted toc-domain-status" role="status"></span></div>`
+        const domainSections = physicsTopics.map((topic, i) => {
+          const cards = topic.units.map((pUnit, j) => {
+            const unit = units.find(u => u.members.includes(pUnit.id))
+            if (!unit) return ''
+            const stats = unitStats(unit)
+            const badge = stats.total && stats.tried === stats.total ? 'Complete' : stats.tried ? 'In progress' : ''
+            return coverCard({
+              href: unitLink(unit),
+              artId: unit.id,
+              index: j,
+              labelPrefix: 'Chapter',
+              title: unit.title,
+              description: pUnit.intro || pUnit.parts.map(p => p.title).join(' · '),
+              stats,
+              badge
+            })
+          }).join('')
+          return `<section class="toc-group" data-learn-group="domain-${i}" aria-labelledby="learn-domain-${i}">
+            <div class="toc-group-head">
+              <span class="toc-card-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+              <h3 id="learn-domain-${i}">${escape(topic.title)}</h3>
+              <span class="small muted">${topic.units.length} chapters</span>
+            </div>
+            <nav class="unit-map" aria-label="${escape(topic.title)} chapters">${cards}</nav>
+          </section>`
+        }).join('')
+        galleryMarkup = domainButtons + domainSections
+      } else if (units.length === 1 && !mathematics) {
+        const [onlyUnit] = units
+        const cards = onlyUnit.members.map(findChapter).filter(Boolean).map((chapter, index) => {
+          const stats = chapterStats(chapter)
+          const quizResult = chapter.quiz && store.quizResults(chapter.quiz).find(row => row.kind === 'first')
+          const badge = stats.total && stats.tried === stats.total && (!chapter.quiz || quizResult) ? 'Complete' : stats.tried ? 'In progress' : ''
+          return coverCard({
+            href: lessonLink(chapter),
+            artId: chapter.id,
+            index,
+            labelPrefix: 'Chapter',
+            title: chapter.title,
+            description: chapter.blocks.map(b => b.objective).slice(0, 2).join(' · '),
+            stats,
+            badge
+          })
+        }).join('')
+        galleryMarkup = `<nav class="unit-map" aria-label="Course chapters">${cards}</nav>`
+      } else {
+        const cards = units.map((unit, index) => {
+          const members = unit.members.map(findChapter).filter(Boolean)
+          const description = members.length === 1 ? members[0].blocks.map(b => b.objective).slice(0, 2).join(' · ') : members.map(chapter => chapter.title).join(' · ')
+          const stats = unitStats(unit)
+          const badge = stats.total && stats.tried === stats.total ? 'Complete' : unit === currentUnit && stats.tried ? 'Current' : ''
+          return coverCard({
+            href: unitLink(unit),
+            artId: unit.id,
+            index,
+            labelPrefix: mathematics ? 'Strand' : 'Unit',
+            title: unit.title,
+            description,
+            stats,
+            badge
+          })
+        }).join('')
+        galleryMarkup = `<nav class="unit-map" aria-label="Course units">${cards}</nav>`
+      }
+
+      const sectionNav = `<div class="toc-section-head">
+        <h2>${language === 'Python' ? 'Contents' : 'Course contents'}</h2>
+        <div class="actions">${bookLinks}${units.length === 1 && !mathematics ? anchor(unitLink(units[0]), 'All chapters & quizzes') : ''}${anchor('#roadmap', 'View roadmap')}</div>
+      </div>`
+
+      main.innerHTML = heading(language === 'Python' ? 'Python course book' : language + ' course', headingSub) +
+        heroMarkup + sectionNav + galleryMarkup +
+        studyShelf(relevantStudies) +
+        capstoneShelf({ track: ({ '/c': 'c', '/math': 'math', '/physics': 'physics' })[location.pathname], escape })
       return
     }
+
     const unit = selected
     const directory = mathematics ? mathUI.topicIndex(unit.members[0]) : ''
-    main.innerHTML = heading(unit.title, '', trail()) + `
-      ${directory ? '' : `<div class="unit-intro">${courseArt(selected.id)}<div><h2>Chapters and quizzes</h2>${bookLinks}</div></div>`}
-      <div class="learn-units">
-        <section class="card learn-unit" aria-label="${escape(unit.title)}">
-        <ol class="chapter-list">${unit.members.map(findChapter).filter(Boolean).map(chapter => {
-          const visited = store.progress().chapters[contentKey(chapter)]
-          const checked = chapter.blocks.filter(block => store.checkpointActivity(block.checkpoint).some(entry => entry.action !== 'skip')).length
-          const result = chapter.quiz && store.quizResults(chapter.quiz).find(row => row.kind === 'first')
-          return `<li><div>${anchor(lessonLink(chapter), chapter.title, mathematics && selected ? 'button primary' : '')}<span class="small muted">${visited ?
-            `${checked} of ${chapter.blocks.length} checkpoints tried` : `${chapter.blocks.length} lesson blocks`}${chapter.extension ? ' · Extension available' : ''}</span></div>
-            ${directory ? bookLinks : ''}
-            ${chapter.quiz ? anchor(quizLink(chapter.quiz), store.quizDraft(chapter.quiz) ? 'Resume chapter quiz' :
-              result ? `Quiz result · ${result.score}/${result.total}` : mathematics ? 'Math readiness check' : 'Chapter quiz', 'button') : ''}</li>`
-        }).join('')}</ol>${unit.quiz ? anchor(quizLink(unit.quiz), store.quizDraft(unit.quiz) ? 'Resume unit quiz' : 'Unit quiz', 'button') : ''}
-        ${unit.id === capstone?.afterUnit ? `<aside class="lesson-checkpoint" aria-label="Optional capstone">
-          <span class="kicker">Optional capstone</span><h3>${escape(capstone.skill.title)}</h3>
-          <p>${escape(capstone.description)}</p>
-          <div class="actions spaced">${anchor('#practice/' + taskKey(capstone.bank[0]), 'Open capstone', 'button')}</div>
-        </aside>` : ''}</section></div>${directory}${projectBrief(unit)}${studyShelf(relevantStudies,location.pathname + unitLink(unit))}`
+    const stats = unitStats(unit)
+    const unitChapters = unit.members.map(findChapter).filter(Boolean)
+    let firstPending
+    let nextBlock
+    for (const ch of unitChapters) {
+      const pending = ch.blocks.find(b => blockState(b) === 'open')
+      if (pending) { nextBlock = pending; firstPending = lessonLink(ch, pending); break }
+    }
+    const primaryHref = firstPending ?? (unitChapters[0] ? lessonLink(unitChapters[0]) : '#learn')
+    const primaryLabel = stats.tried && stats.tried < stats.total ? 'Continue unit' : stats.tried === stats.total && stats.total ? 'Review unit' : 'Start unit'
+    const practiceTarget = mathematics
+      ? '#practice/section/strand:' + unit.id.replace(/^math-unit-/, '')
+      : language === 'Physics'
+        ? '#practice/section/' + (['physics-mechanics', 'physics-waves', 'physics-em'][physicsTopics.findIndex(t => t.units.some(u => unit.members.includes(u.id)))] ?? 'physics-mechanics')
+        : language === 'C'
+          ? '#practice/section/' + (unitChapters[0]?.id ?? 'c-values-arrays')
+          : '#practice/section/' + unit.id
+    const strandId = mathematics ? unit.id.replace(/^math-unit-/, '') : ''
+    const eyebrowParts = [
+      language,
+      directory ? `${stats.total} topics` : `${unitChapters.length} ${unitChapters.length === 1 ? 'chapter' : 'chapters'}`,
+      `${stats.tried}/${stats.total} checkpoints tried`
+    ].join(' · ')
+    const heroHeadline = nextBlock ? `Next: ${nextBlock.objective}` : (stats.total ? `All ${stats.total} checkpoints tried` : unit.title)
+
+    const unitHero = `<section class="toc-hero toc-hero-compact" aria-labelledby="unit-hero-title">
+      <img class="toc-hero-img" src="${escape(artSrc(unit.id))}" alt="" width="640" height="360" loading="eager" decoding="async">
+      <div class="toc-hero-copy">
+        <p class="toc-hero-eyebrow">${escape(eyebrowParts)}</p>
+        <h2 id="unit-hero-title">${escape(heroHeadline)}</h2>
+        <div class="toc-hero-actions">
+          <a class="button primary" href="${escape(primaryHref)}">${escape(primaryLabel)} <span aria-hidden="true">→</span></a>
+          <a class="toc-hero-secondary" href="${escape(practiceTarget)}">Practice exercises</a>
+        </div>
+      </div>
+    </section>`
+
+    let unitBody = ''
+    if (directory) {
+      const ch = unitChapters[0]
+      const quizResult = ch?.quiz && store.quizResults(ch.quiz).find(row => row.kind === 'first')
+      const quizBtn = ch?.quiz ? anchor(quizLink(ch.quiz), store.quizDraft(ch.quiz) ? 'Resume chapter quiz' :
+        quizResult ? `Quiz result · ${quizResult.score}/${quizResult.total}` : 'Math readiness check', 'button') : ''
+      unitBody = `<div class="toc-unit-actions">${bookLinks}${quizBtn}</div>${directory}`
+    } else if (mathematics && unitChapters.length === 1) {
+      const [ch] = unitChapters
+      const quizResult = ch.quiz && store.quizResults(ch.quiz).find(row => row.kind === 'first')
+      const quizBtn = ch.quiz ? anchor(quizLink(ch.quiz), store.quizDraft(ch.quiz) ? 'Resume chapter quiz' :
+        quizResult ? `Quiz result · ${quizResult.score}/${quizResult.total}` : 'Math readiness check', 'button') : ''
+      unitBody = `<section class="card learn-unit toc-chapter-card" aria-label="${escape(unit.title)}">
+        <div class="toc-chapter-head">
+          <div>
+            <h3>Lessons and companion readings</h3>
+            <p class="small muted">${stats.tried} of ${stats.total} checkpoints tried · ${stats.verified} verified</p>
+          </div>
+          <div class="actions">${bookLinks}${quizBtn}</div>
+        </div>
+        <ol class="toc-block-list">${ch.blocks.map((block, i) => {
+          const s = blockState(block)
+          const label = s === 'verified' ? 'Verified' : s === 'tried' ? 'Tried' : 'Not tried'
+          return `<li data-state="${s}">
+            <span class="ptoc-dot" aria-hidden="true"></span>
+            <span class="toc-block-num">${String(i + 1).padStart(2, '0')}</span>
+            <span class="toc-block-main">${anchor(lessonLink(ch, block), block.objective)}
+              <a class="toc-block-reading" href="/math#math-reading/${escape(strandId)}/${escape(block.id)}">Textbook reading</a>
+            </span>
+            <span class="ptoc-badge ptoc-badge-${s === 'verified' ? 'passed' : s}">${label}</span>
+          </li>`
+        }).join('')}</ol>
+      </section>`
+    } else {
+      const chapterCards = unitChapters.map((chapter, idx) => {
+        const visited = store.progress().chapters[contentKey(chapter)]
+        const cStats = chapterStats(chapter)
+        const result = chapter.quiz && store.quizResults(chapter.quiz).find(row => row.kind === 'first')
+        const quizBtn = chapter.quiz ? anchor(quizLink(chapter.quiz), store.quizDraft(chapter.quiz) ? 'Resume chapter quiz' :
+          result ? `Quiz result · ${result.score}/${result.total}` : 'Chapter quiz', 'button') : ''
+        return `<section class="card learn-unit toc-chapter-card" aria-label="${escape(chapter.title)}">
+          <div class="toc-chapter-head">
+            <div>
+              <span class="toc-card-kicker">Chapter ${String(idx + 1).padStart(2, '0')}</span>
+              <h3>${anchor(lessonLink(chapter), chapter.title)}</h3>
+              <p class="small muted">${visited ? `${cStats.tried} of ${cStats.total} checkpoints tried` : `${cStats.total} lesson blocks`}${chapter.extension ? ' · Extension available' : ''}</p>
+            </div>
+            <div class="actions">${quizBtn}</div>
+          </div>
+          <ol class="toc-block-list">${chapter.blocks.map((block, bIdx) => {
+            const s = blockState(block)
+            const label = s === 'verified' ? 'Verified' : s === 'tried' ? 'Tried' : 'Open'
+            return `<li data-state="${s}">
+              <span class="ptoc-dot" aria-hidden="true"></span>
+              <span class="toc-block-num">${String(bIdx + 1).padStart(2, '0')}</span>
+              <span class="toc-block-main">${anchor(lessonLink(chapter, block), block.objective)}</span>
+              ${s === 'open' ? '' : `<span class="ptoc-badge ptoc-badge-${s === 'verified' ? 'passed' : s}">${label}</span>`}
+            </li>`
+          }).join('')}${optionalBlocks(chapter).map(entry =>
+            `<li data-state="optional"><span class="ptoc-dot" aria-hidden="true"></span><span class="toc-block-num">+</span><span class="toc-block-main">${anchor(lessonLink(chapter, entry), entry === chapter.study ? 'Debugging study: ' + entry.objective : 'Optional extension: ' + entry.objective)}</span></li>`
+          ).join('')}</ol>
+        </section>`
+      }).join('')
+      const unitQuiz = unit.quiz ? `<div class="toc-unit-footer card">
+        <div><strong>Unit quiz · ${escape(unit.quiz.title)}</strong><p class="small muted">Check your mastery across every chapter in this unit.</p></div>
+        ${anchor(quizLink(unit.quiz), store.quizDraft(unit.quiz) ? 'Resume unit quiz' : 'Unit quiz', 'button primary')}
+      </div>` : ''
+      const capPanel = unit.id === capstone?.afterUnit ? `<aside class="card lesson-checkpoint" aria-label="Optional capstone">
+        <span class="kicker">Optional capstone</span><h3>${escape(capstone.skill.title)}</h3>
+        <p>${escape(capstone.description)}</p>
+        <div class="actions spaced">${anchor('#practice/' + taskKey(capstone.bank[0]), 'Open capstone', 'button')}</div>
+      </aside>` : ''
+      unitBody = `<div class="learn-units toc-chapter-grid">${chapterCards}</div>${unitQuiz}${capPanel}`
+    }
+
+    const unitToolbar = directory || mathematics || !bookLinks
+      ? ''
+      : `<div class="toc-section-head"><h2>Chapters</h2><div class="actions">${bookLinks}</div></div>`
+
+    main.innerHTML = heading(unit.title, '', trail()) +
+      unitHero +
+      unitToolbar +
+      unitBody +
+      projectBrief(unit) +
+      studyShelf(relevantStudies, location.pathname + unitLink(unit))
     if (directory) mathUI.bindDirectory(main)
   }
 
@@ -791,6 +1034,25 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       panel.querySelector('.trace-frame').innerHTML = traceState(trace, steps[position], position, steps.length, id)
       for (const [action, disabled] of [[-1, position === 0], [1, position === steps.length - 1], [0, position === 0]]) {
         panel.querySelector(`[data-trace-action="${action}"]`).setAttribute('aria-disabled', disabled)
+      }
+      return
+    }
+    const domainBtn = event.target.closest('[data-learn-domain]')
+    if (domainBtn) {
+      const target = domainBtn.dataset.learnDomain
+      for (const btn of main.querySelectorAll('[data-learn-domain]')) {
+        btn.setAttribute('aria-pressed', String(btn === domainBtn))
+      }
+      for (const group of main.querySelectorAll('[data-learn-group]')) {
+        group.hidden = target !== 'all' && group.dataset.learnGroup !== target
+      }
+      const shownCount = [...main.querySelectorAll('[data-learn-group]')]
+        .filter(g => !g.hidden)
+        .reduce((sum, g) => sum + g.querySelectorAll('.toc-card').length, 0)
+      const statusEl = main.querySelector('.toc-domain-status')
+      if (statusEl) {
+        const domainName = domainBtn.textContent.replace(/\s*\(\d+\)$/, '').trim()
+        statusEl.textContent = target === 'all' ? `Showing all ${shownCount} chapters` : `Showing ${shownCount} ${domainName} chapters`
       }
       return
     }

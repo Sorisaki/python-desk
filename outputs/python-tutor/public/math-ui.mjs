@@ -379,7 +379,8 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
       reading: chapter => readingLink(strand, chapter.id, undefined, chapter.topic),
       sectionLink: (chapter, part) => link(mathReadingURL(strand, chapter.id, undefined, part.id), part.title),
       lesson: chapter => '<a class="small lesson-entry" href="' + escape(lesson(strand, chapter.id)) +
-        '">Lesson and checkpoint<span class="visually-hidden"> for ' + escape(chapter.topic) + '</span></a>'
+        '">Lesson and checkpoint<span class="visually-hidden"> for ' + escape(chapter.topic) + '</span></a>',
+      artFor: title => title
     })
   }
 
@@ -472,8 +473,10 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
     practiceTrail: task => {
       const strand = strandFor(task)
       return path(strand, task.kind === 'application' ? 'Math applications' : 'Practice',
-        '/math#applications', task.kind === 'application' ? 'Fresh application' : task.kind === 'diagnostic' ? 'Python readiness check' : 'Guided practice')
+        task.kind === 'application' ? '/math#applications' : '/math#practice/section/strand:' + strand.id,
+        task.kind === 'application' ? 'Fresh application' : task.kind === 'diagnostic' ? 'Python readiness check' : 'Guided practice')
     },
+    readiness: strand => evidence(strand),
     readinessMessage: activity => {
       const strand = strands.find(entry => entry.checks.includes(activity) || entry.diagnostics.includes(activity))
       if (!strand) return ''
