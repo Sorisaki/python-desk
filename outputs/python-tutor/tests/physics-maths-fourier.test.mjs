@@ -132,6 +132,14 @@ test('the figure models agree with independent calculations', () => {
     } else assert.ok(Math.max(...t.magnitude) < 0.5 || cycles % 1 === 0)
   }
   assert.equal(toneSpectrum(5, 8).peak, 3)
+  // The drawn axis must reach the largest bar: DC and Nyquist tones have |X|/N = 1.
+  for (const cycles of [0, 4, 8, 12]) {
+    const { plot } = fourierFigures.dftTone.draw({ cycles, n: 0 })
+    const tallest = Math.min(...[...plot.matchAll(/class="study-dot" cx="[^"]+" cy="([^"]+)"/g)].map(m => Number(m[1])))
+    const one = Number(plot.match(/points="42,([\d.]+) 46,[\d.]+"\/><text[^>]*>1<\/text>/)[1])
+    assert.ok(Math.abs(tallest - one) < 0.01, 'the tallest bar reaches the tick for 1, not a clamp')
+    assert.equal(Math.max(...toneSpectrum(cycles, 8).magnitude).toFixed(3), cycles % 8 === 0 || cycles % 8 === 4 ? '1.000' : '0.500')
+  }
   assert.equal(toneSpectrum(3.5, 16).onGrid, false)
   // Plucked string: the standing-wave series matches an independent projection, d'Alembert's pulses, and the starting shape.
   for (const a of [0.1, 0.3, 0.5, 0.9]) {
@@ -231,6 +239,8 @@ const slips = {
     ['divides by n − 1', s => s.replace('best * rate / n', 'best * rate / (n - 1)')],
     ['stops before n / 2', s => s.replace('range(1, n // 2 + 1)', 'range(1, n // 2)')],
     ['uses only the cosine sum', s => s.replace('im = -sum(samples[j] * math.sin(2 * math.pi * j * k / n) for j in range(n))', 'im = 0.0')],
+    ['adds the absolute real and imaginary parts', s => s.replace('math.hypot(re, im)', 'abs(re) + abs(im)')],
+    ['keeps the larger of the two parts', s => s.replace('math.hypot(re, im)', 'max(abs(re), abs(im))')],
     ['breaks ties towards the larger bin', s => s.replace('size > best_size + 1e-9', 'size >= best_size - 1e-9')]
   ],
   'pluck-displacement': [

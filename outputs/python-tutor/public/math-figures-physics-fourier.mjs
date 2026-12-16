@@ -91,9 +91,9 @@ export function toneSpectrum(cycles, n) {
   return { x, magnitude, alias, peak, onGrid, total }
 }
 function toneFigure(s) {
-  const n = [8, 16][s.n], t = toneSpectrum(s.cycles, n), b = box(320, 200, [0, n / 2 + 1], [0, 0.6])
-  let body = frame(b, Array.from({ length: n / 2 + 1 }, (_, k) => k).filter(k => k % 2 === 0), [0, 0.25, 0.5], 'bin k', '|X|/N')
-  t.magnitude.forEach((v, k) => { body += line(b.tx(k + 0.5), b.ty(0), b.tx(k + 0.5), b.ty(Math.min(0.6, v)), 'study-curve') + dot(b.tx(k + 0.5), b.ty(Math.min(0.6, v)), 'study-dot', 3) })
+  const n = [8, 16][s.n], t = toneSpectrum(s.cycles, n), b = box(320, 200, [0, n / 2 + 1], [0, 1.05])
+  let body = frame(b, Array.from({ length: n / 2 + 1 }, (_, k) => k).filter(k => k % 2 === 0), [0, 0.5, 1], 'bin k', '|X|/N')
+  t.magnitude.forEach((v, k) => { body += line(b.tx(k + 0.5), b.ty(0), b.tx(k + 0.5), b.ty(v), 'study-curve') + dot(b.tx(k + 0.5), b.ty(v), 'study-dot', 3) })
   const fell = s.cycles > n / 2
   return {
     plot: svg(320, 200, 'The spectrum of a cosine of ' + number(s.cycles) + ' cycles per window sampled ' + n + ' times', body),
