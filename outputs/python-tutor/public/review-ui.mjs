@@ -60,7 +60,7 @@ export function createReviewUI({ main, escape, prose = escape, heading, status, 
       <p class="small muted">${grade.ok ? 'This lesson’s next review moves further out.' :
         'This lesson comes back sooner. Rereading it now helps before the next try.'}</p>
       <div class="actions">${current ? '<button type="button" class="primary" data-review-action="next">Next question</button>' :
-        '<a class="button primary" href="#today">Back to Today</a>'}
+        '<a class="button primary" href="#today">Back to dashboard</a>'}
         ${grade.ok ? '' : lessonAnchor(item.objective, 'Reread the lesson')}</div>
     </section>`
   }

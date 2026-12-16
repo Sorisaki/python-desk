@@ -3,14 +3,16 @@
   color-scheme: light dark;
   color: var(--ink);
   background: var(--paper);
-  --ink: light-dark(#18263a, #ede4d6);
+  --desk-width: 80rem;
+  --desk-gutter: clamp(1rem, 5vw, 4rem);
+  --ink: light-dark(#122840, #f6f0e5);
   --muted: light-dark(#4c5b70, #aab7c8);
-  --paper: light-dark(#f6f1e7, #0d1522);
-  --surface: light-dark(#fffbf3, #152235);
-  --surface-alt: light-dark(#eee9df, #1c2c42);
-  --line: light-dark(#d2ccbf, #374960);
+  --paper: light-dark(#f8f7f3, #0c1624);
+  --surface: light-dark(#fffefa, #142439);
+  --surface-alt: light-dark(#f0eee8, #1d2e45);
+  --line: light-dark(#dedbd3, #35485e);
   --control: light-dark(#687484, #8296af);
-  --bronze: light-dark(#7d542f, #c99a65);
+  --bronze: light-dark(#8d5529, #e1ab78);
   --focus: var(--bronze);
   --link: light-dark(#204e7b, #a6cefa);
   --hover: light-dark(#e9edf0, #20344e);
@@ -35,14 +37,8 @@
   --series-alt: light-dark(#604390, #cdb8f7);
   --series-model: light-dark(#13635d, #86d5c7);
 
-  --nav: var(--sky-base);
-  --nav-fill: var(--sky-raise);
-  --nav-text: var(--sky-muted);
-  --nav-emphasis: var(--sky-ink);
-  --nav-line: var(--sky-control);
   --nav-accent: var(--accent);
   --nav-on-accent: var(--on-accent);
-  --nav-focus: var(--sky-focus);
   --backdrop: #0d1620c2;
   --radius: .7rem;
   --pad: clamp(1rem, 2.2vw, 1.65rem);
@@ -63,7 +59,7 @@
   --role-sky: #101c2d;
   --role-sky-line: #394c65;
   /* The atlas, locator artwork and canvas scenes opt into the night sky locally.
-     Mastheads, course navigation and Journey follow the reader's colour scheme. */
+     Page titles and course outlines follow the reader's colour scheme. */
   --sky-deep: light-dark(#f3eee4, #0b1421);
   --sky-base: light-dark(#fffbf3, var(--role-sky));
   --sky-panel: var(--surface);
@@ -172,7 +168,7 @@
 body, h1, h2, h3, p, pre { margin: 0; }
 [hidden] { display: none !important; }
 h1, h2, h3 { line-height: 1.16; font-weight: 700; overflow-wrap: anywhere; }
-h1 { font: 700 clamp(2.25rem, 4vw, 3.35rem)/1.1 var(--heading); letter-spacing: -.04em; overflow-wrap: anywhere; }
+h1 { font: 500 clamp(2rem, 3.3vw, 2.8rem)/1.12 var(--heading); letter-spacing: -.028em; overflow-wrap: anywhere; }
 h2 { font-size: clamp(1.24rem, 2vw, 1.55rem); letter-spacing: -.025em; }
 h3 { font-size: 1.06rem; }
 p + p { margin-top: .65rem; }
@@ -206,36 +202,12 @@ main:focus:not(:focus-visible) { outline: none; }
 .skip-link:focus { transform: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.shell { display: grid; grid-template-columns: 13rem minmax(0, 1fr); min-height: 100vh; }
-.rail {
-  --focus: var(--nav-focus); position: sticky; top: 0; align-self: start;
-  min-height: 100vh; max-height: 100vh; overflow-y: auto;
-  display: flex; flex-direction: column; gap: 1.15rem; padding: 1.65rem 1rem;
-  background: var(--nav); color: var(--nav-text);
-}
-.rail a { color: inherit; text-decoration: none; }
-.rail a:hover { color: var(--nav-emphasis); }
-.rail .brand { display: flex; align-items: center; gap: .65rem; color: var(--nav-emphasis); font-size: 1.07rem; font-weight: 720; }
-.brand-mark { display: grid; place-items: center; flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: .42rem; background: var(--nav-accent); color: var(--nav-on-accent); font: 700 .94rem var(--mono); }
-.theme-setting { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--nav-text); font-size: .86rem; }
-.theme-setting select { color: var(--nav-emphasis); border-color: var(--nav-line); background: var(--nav-fill); padding: .24rem .4rem; }
-.rail-group { min-width: 0; }
-.rail-label { margin: 0 0 .38rem; color: var(--nav-text); font-size: .81rem; font-weight: 690; }
-.main-nav a:hover { background: var(--nav-fill); }
-.main-nav { display: grid; gap: .25rem; }
-.main-nav a { display: flex; align-items: center; gap: .58rem; border-radius: .36rem; padding: .5rem .7rem; font-weight: 620; min-height: 2.65rem; }
-.main-nav a[aria-current] { background: var(--selected); color: var(--nav-emphasis); box-shadow: inset .18rem 0 var(--bronze); }
-.main-nav a span { width: 1.42rem; text-align: center; color: var(--nav-accent); font: 650 .82rem var(--mono); white-space: nowrap; }
-.rail-bottom { margin-top: auto; display: flex; align-items: center; gap: .52rem; font-size: .85rem; }
-.app-version { margin-left: auto; font-size: .72rem; font-variant-numeric: tabular-nums; }
-.local-dot { flex: 0 0 .5rem; height: .5rem; background: var(--nav-accent); border-radius: 50%; }
-
-main { width: 100%; max-width: 77rem; min-width: 0; margin-inline: auto; padding: clamp(1.55rem, 4vw, 2.8rem) clamp(1.1rem, 4vw, 3.5rem) 3rem; }
+main { width: 100%; max-width: var(--desk-width); min-width: 0; margin-inline: auto; padding: clamp(1.55rem, 3vw, 2.65rem) var(--desk-gutter) 3rem; }
 .page-head { margin-bottom: clamp(1rem, 2vw, 1.5rem); }
 .page-head p { margin-top: .32rem; color: var(--muted); }
 .page-head .eyebrow { margin: 0 0 .45rem; font-size: .875rem; font-weight: 650; }
 main[data-view="practice"] .page-head { margin-bottom: .8rem; }
-.kicker { display: block; color: var(--accent); font-size: .875rem; font-weight: 700; }
+.kicker { display: block; color: var(--bronze); font-size: .875rem; font-weight: 700; }
 .muted { color: var(--muted); }
 .small { font-size: .9rem; }
 .spaced { margin-top: .85rem; }
@@ -245,24 +217,6 @@ main[data-view="practice"] .page-head { margin-bottom: .8rem; }
 .card h2 + p, .card h3 + p { margin-top: .48rem; }
 .tag { display: inline-block; border-radius: .26rem; padding: .22rem .5rem; background: var(--surface-alt); color: var(--ink); font-size: .85rem; font-weight: 680; line-height: 1.4; }
 .tag.check { background: var(--accent-soft); color: var(--accent-hover); }
-
-.today-layout { display: grid; align-items: start; gap: .9rem; }
-.today-feature { padding: clamp(1.2rem, 3vw, 2.25rem); border-color: var(--accent-line); border-inline-start: .27rem solid var(--accent); background: var(--accent-soft); }
-.feature-context { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; justify-content: space-between; }
-.feature-context .tag { border: 1px solid var(--accent-line); background: var(--surface); }
-.today-feature h2 { font-family: var(--heading); font-size: clamp(1.65rem, 3.2vw, 2.65rem); margin-top: .55rem; max-width: 28ch; }
-.today-position { display: block; margin-top: .3rem; }
-.today-feature p { margin-top: .55rem; max-width: 56ch; }
-.today-feature .button { margin-top: 1.05rem; }
-.return-list h2 { margin-bottom: .35rem; font-size: 1.15rem; }
-.return-list a { display: grid; gap: .1rem; padding: .55rem 0; border-top: 1px solid var(--line); text-decoration: none; }
-.return-list a:first-of-type { border-top: 0; }
-.return-list a strong { text-decoration: underline; text-underline-offset: .18em; }
-.return-list a span { color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
-.today-side > * + * { margin-top: .55rem; padding-top: .7rem; border-top: 1px solid var(--line); }
-.upcoming-review h2 { font-size: 1.15rem; }
-.upcoming-review p { margin-top: .35rem; color: var(--muted); }
-.starting-check p { margin-top: .4rem; }
 
 .task-brief { margin-bottom: .95rem; }
 .task-brief .code { margin-top: .65rem; }
@@ -571,21 +525,11 @@ dialog fieldset label { display: block; margin-top: .32rem; }
   .lesson-layout .learn-blocks, .lesson-layout .lesson-content { grid-column: auto; grid-row: auto; }
 }
 @media (min-width: 66rem) {
-  .today-layout.has-side-panel { grid-template-columns: minmax(0, 1.75fr) minmax(15rem, 1fr); }
   .learn-units { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .learn-unit:only-child, .learn-unit:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 48rem) {
-  .shell { display: block; }
-  .rail { position: static; min-height: 0; max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); align-items: center; gap: .42rem .55rem; padding: .65rem .85rem; overflow: visible; }
-  .rail-group { grid-column: 1 / -1; }
-  .main-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .15rem; }
-  .main-nav:has([data-nav="textbook"]:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)); }
-  .main-nav:has([data-nav="applications"]:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .main-nav a { justify-content: center; text-align: center; padding: .24rem .1rem; font-size: .875rem; min-height: 2.35rem; overflow-wrap: anywhere; }
-  .main-nav a span, .rail-bottom { display: none; }
-  .main-nav a[aria-current] { box-shadow: inset 0 -.16rem var(--bronze); }
-  main { padding: 1.05rem .85rem 2rem; }
+  main { padding-block: 1.25rem 2rem; }
   .page-head { margin-bottom: .9rem; }
   .editor textarea { min-height: 8rem; }
   .editor textarea[data-reason-field] { min-height: 4rem; }
@@ -595,21 +539,10 @@ dialog fieldset label { display: block; margin-top: .32rem; }
   .capability-list .evidence-meta { margin-inline-start: 0; flex-basis: 100%; }
   .book-section :is(h2[id], :focus) { scroll-margin-block-start: 7.5rem; }
 }
-@media (max-width: 23rem) {
-  .main-nav, .main-nav:has([data-nav="textbook"]:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @media (max-height: 26rem) {
   .book-context { position: static; }
   .book-section :is(h2[id], :focus) { scroll-margin-block-start: .8rem; }
 }
-@media (max-width: 19rem) {
-  .rail { grid-template-columns: minmax(0, 1fr); }
-  .theme-setting { justify-content: start; }
-}
-@media (forced-colors: active) {
-  .rail a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
-}
-
 .math-path { max-width: var(--reading-width, 52rem); }
 .math-path .kicker { display: block; margin-block-end: .45rem; }
 .math-evidence { margin-block: .9rem; }
@@ -717,52 +650,38 @@ dialog fieldset label { display: block; margin-top: .32rem; }
   --leaf-line: light-dark(#a8bdad, #3d6158);
   --book-shadow: light-dark(#4e3a2312, #05090d59);
 }
-.page-head h1 { font-weight: 500; }
 .page-head { padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
-.rail { gap: 1.1rem; }
-.rail .brand { font-family: var(--heading); font-size: 1.13rem; white-space:nowrap; }
-.brand-mark { border-radius: .22rem .52rem .52rem .22rem; box-shadow: inset 3px 0 #0002; }
-.rail .theme-setting { order: 1; margin-top: auto; }
-.rail-bottom { order: 2; margin-top: 0; }
 .course-art {
-  --cover-bg: light-dark(#e5bb8e,#3a2f22);
-  --cover-ink: light-dark(#71412a,#f2c698);
+  --cover-bg: light-dark(#f0e5d7,#372d27);
+  --cover-ink: var(--bronze);
   position: relative; display:grid; place-items:center; isolation:isolate; overflow:hidden;
   color: var(--cover-ink); background-color: var(--cover-bg);
-  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb,currentColor 19%,transparent) 1px,transparent 1px);
-  background-size: 12px 12px;
 }
-.art-modules,.art-sort,.art-vectors,.art-field { --cover-bg:light-dark(#d5e2d3,#1d3631); --cover-ink:light-dark(#375a4a,#a9dbc7); }
-.art-records,.art-motion,.art-wave { --cover-bg:light-dark(#ccdee2,#1c3142); --cover-ink:light-dark(#355765,#a8c9eb); }
-.art-graph,.art-balance,.art-force { --cover-bg:light-dark(#e6d5a5,#363020); --cover-ink:light-dark(#665624,#e6d296); }
+.unit-cover:nth-child(4n+2) .course-art, .unit-cover:nth-child(4n+3) .course-art { --cover-bg:light-dark(#e2ebf2, #203852); --cover-ink:var(--link); }
 .course-art svg { display:block; width:88%; max-width:16rem; }
 .course-art svg path { fill:none; }
 .course-art svg g { fill:var(--cover-bg); stroke:currentColor; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
-.desk-feature {
-  display:grid; grid-template-columns:minmax(0,1fr) clamp(7rem,25%,16rem);
-  align-items:stretch; overflow:hidden; background:var(--surface); border:1px solid var(--line);
-  border-radius:.92rem; box-shadow:0 3px 9px var(--book-shadow); padding:0;
+.learn-feature {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem 1.5rem;
+  padding: 1.1rem var(--pad); border: 1px solid var(--line); border-inline-start: .24rem solid var(--bronze);
+  border-radius: var(--radius); background: linear-gradient(105deg, var(--surface), var(--accent-soft));
 }
-.feature-copy { padding:clamp(1.1rem,3vw,2.1rem); align-self:center; }
-.desk-feature .kicker,.cover-copy small,.lesson-sheet .kicker { font:700 .73rem/1.4 var(--mono); letter-spacing:.065em; text-transform:uppercase; }
-.desk-feature h2 { font:500 clamp(1.6rem,3vw,2.6rem)/1.1 var(--heading); margin:.45rem 0; }
-.desk-feature p { color:var(--muted); max-width:52ch; }
-.desk-feature .button { margin-top:1rem; }
-.desk-feature .course-art { border-inline-start:1px solid var(--line); }
-.desk-feature .course-art::before { content:""; position:absolute; width:82%; aspect-ratio:1.25; border:1px solid currentColor; border-radius:4px 12px 12px 4px; transform:rotate(-7deg); background:var(--cover-bg); box-shadow:3px 4px 0 var(--cover-ink); }
-.desk-feature .course-art svg { position:relative; width:76%; transform:rotate(-7deg); }
+.learn-feature > div { flex: 1 1 23rem; }
+.learn-feature .kicker, .cover-copy small, .lesson-sheet .kicker { font: 700 .73rem/1.4 var(--mono); letter-spacing: .065em; text-transform: uppercase; }
+.learn-feature h2 { font: 600 1.55rem/1.2 var(--heading); margin: .25rem 0; }
+.learn-feature p { color: var(--muted); font-size: .94rem; }
 .map-heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin:1.8rem 0 .8rem; }
 .map-heading h2,.unit-intro h2 { font:600 1.55rem/1.2 var(--heading); }
 .map-heading .book-entry { margin:0; }
-.unit-map { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr)); gap:.8rem; }
-.unit-cover { display:grid; grid-template-columns:clamp(4.2rem,7vw,6.2rem) minmax(0,1fr) auto; align-items:stretch; min-height:7rem; border:1px solid var(--line); border-radius:.68rem; background:var(--surface); color:var(--ink); text-decoration:none; }
+.unit-map { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap:.8rem; }
+.unit-cover { display:grid; grid-template-columns:clamp(4.2rem,6vw,5.2rem) minmax(0,1fr) auto; align-items:stretch; min-height:7rem; border:1px solid var(--line); border-radius:.68rem; background:var(--surface); color:var(--ink); text-decoration:none; }
 .unit-cover .course-art { border-radius:.62rem 0 0 .62rem; }
 .cover-copy { min-width:0; align-self:center; padding:.85rem .8rem; }
 .cover-copy > * { display:block; }
-.cover-copy small { color:var(--muted); }
+.cover-copy small, .cover-arrow { color:var(--bronze); }
 .cover-copy strong { font:600 1.26rem/1.18 var(--heading); margin:.23rem 0 .35rem; }
 .cover-copy > span { font-size:.86rem; line-height:1.42; color:var(--muted); }
-.cover-arrow { align-self:center; padding-inline-end:.8rem; color:var(--accent); }
+.cover-arrow { align-self:center; padding-inline-end:.8rem; }
 .unit-cover:hover,.unit-cover:focus-visible { border-color:var(--accent-line); background:var(--accent-soft); }
 .unit-intro { display:flex; align-items:center; gap:1rem; }
 .unit-intro .course-art { width:6rem; height:4.8rem; flex:none; border-radius:.5rem; }
@@ -808,16 +727,8 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 .quiz-position { background:var(--leaf); padding:.65rem .8rem; border:0; border-radius:.35rem; }
 .capability-card { border-inline-start:4px solid var(--moss); background:var(--leaf); }
 @media (max-width:48rem) {
-  .rail { gap:.45rem; }
-  .rail .theme-setting { order:0; margin:0; grid-column:2; grid-row:1; justify-content:end; }
-  .rail-group:has(.main-nav) > .rail-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  .desk-feature { grid-template-columns:minmax(0,1fr) minmax(3.2rem,23%); }
-  .desk-feature .course-art::before { width:93%; }
   .cover-copy { padding:.7rem; }
 }
-@media (max-width:22rem) { .rail .theme-setting { grid-column:auto; grid-row:auto; justify-content:start; } }
-
-
 /* Cross-course capstones (capstones.mjs) */
 .capstone-page {max-width:80ch}
 .capstone-page section {margin-block:1.6rem}
@@ -915,69 +826,10 @@ dialog fieldset label { display: block; margin-top: .32rem; }
 @media(max-width:65rem) { .project-layout { grid-template-columns:minmax(0,1fr); } }
 
 
-/* The Today panel follows the page palette. */
-.today-side {
-  border-color: var(--sky-line); box-shadow: 0 10px 28px #17191b1c;
-  background: radial-gradient(ellipse 120% 70% at 50% 0%, color-mix(in srgb, var(--sky-glow) 53%, transparent), transparent 70%), var(--sky-panel);
-}
-
-/* The masthead: a band of sky with a few fixed stars and two orbits, title in starlight. Every page head
-   except the Roadmap's, whose map is already sky, is one. */
-.page-head:not(.atlas-heading) {
-  position: relative; isolation: isolate; overflow: hidden;
-  padding: clamp(.95rem, 2.2vw, 1.45rem) clamp(1rem, 2.6vw, 1.85rem) clamp(1.05rem, 2.4vw, 1.6rem);
-  border: 1px solid var(--sky-line); border-radius: .75rem;
-  background:
-    radial-gradient(ellipse 60% 120% at 88% 0%, var(--sky-glow), transparent 70%),
-    radial-gradient(ellipse 50% 110% at 4% 110%, var(--surface-alt), transparent 72%),
-    linear-gradient(170deg, var(--sky-base), var(--sky-deep));
-  box-shadow: 0 14px 42px #17191b22;
-}
-/* Star specks, shared by the masthead and the rail. Tiles of unrelated prime sizes never line up into a grid. */
-.page-head:not(.atlas-heading)::before, .rail::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(circle at 23% 31%, var(--sky-speck) .8px, transparent 1.35px) 0 0 / 131px 89px,
-    radial-gradient(circle at 71% 64%, var(--sky-speck) .65px, transparent 1.2px) 37px 11px / 173px 113px,
-    radial-gradient(circle at 47% 17%, color-mix(in srgb, var(--sky-speck) 75%, transparent) .6px, transparent 1.1px) 0 0 / 97px 151px,
-    radial-gradient(circle at 12% 78%, var(--sky-speck) .55px, transparent 1.05px) 59px 0 / 79px 61px,
-    radial-gradient(circle at 63% 41%, color-mix(in srgb, var(--sky-gold) 80%, transparent) 1.1px, transparent 1.8px) 0 0 / 227px 167px;
-  opacity: .7;
-  /* Stars thin out behind the title so its text keeps full contrast. */
-  mask-image: linear-gradient(100deg, transparent 18%, #000a 52%, #000 78%);
-}
-.page-head:not(.atlas-heading)::after {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  right: -7rem; bottom: -5.5rem; width: min(30rem, 70%); aspect-ratio: 2.6;
-  border: 1px dashed var(--sky-orbit); border-radius: 50%; opacity: .26; transform: rotate(-9deg);
-  outline: 1px solid color-mix(in srgb, var(--sky-orbit) 55%, transparent); outline-offset: 1.9rem;
-}
-.page-head:not(.atlas-heading) h1 { color: var(--sky-ink); max-width: 30ch; text-wrap: balance; }
-.page-head:not(.atlas-heading) > p { color: var(--sky-muted); margin-top: .5rem; max-width: 62ch; }
-.page-head:not(.atlas-heading) > p::before { content: "✦" / ""; margin-inline-end: .55em; color: var(--sky-gold); }
+.page-head:not(.atlas-heading) h1 { text-wrap: balance; }
 .page-head:not(.atlas-heading) .breadcrumbs { font-size: .88rem; }
-.page-head:not(.atlas-heading) .breadcrumbs [aria-current] { color: var(--sky-muted); }
-.page-head:not(.atlas-heading) .study-locator { background: color-mix(in srgb, var(--sky-raise) 86%, transparent); }
-.page-head:not(.atlas-heading) .study-locator:hover { background: var(--sky-hover); }
-main[data-view="practice"] .page-head:not(.atlas-heading) { margin-bottom: 1rem; }
-
-/* The rail moves to the top on phones. Its current page shares the chapter rule. */
-.rail {
-  isolation: isolate; border-inline-end: 1px solid var(--sky-line);
-  background:
-    radial-gradient(ellipse 140% 45% at 0% 0%, var(--sky-glow), transparent 70%),
-    radial-gradient(ellipse 120% 40% at 100% 100%, var(--surface-alt), transparent 72%),
-    linear-gradient(180deg, var(--sky-base), var(--sky-deep));
-}
-.rail::before { opacity: .45; mask-image: linear-gradient(180deg, #000 0, #0008 40%, transparent 75%); }
-.rail .brand-mark { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky-gold) 22%, transparent); }
-.main-nav a:hover { color: var(--sky-gold-hover); }
-.theme-setting select:hover { background-color: var(--sky-hover); }
-.local-dot { background: var(--sky-mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky-mint) 22%, transparent); }
-@media (max-width: 48rem) {
-  .rail { position: relative; border-inline-end: 0; border-bottom: 1px solid var(--sky-line); }
-  .rail::before { mask-image: linear-gradient(90deg, transparent 10%, #000a 60%, #000); }
-}
+.page-head:not(.atlas-heading) .breadcrumbs [aria-current] { color: var(--muted); }
+main[data-view="practice"] .page-head { margin-bottom: 1rem; }
 
 /* Dialogs stay on paper with a band of sky along the top, over a night backdrop. */
 dialog { border-top: .32rem solid var(--sky-base); box-shadow: 0 22px 60px #0d16204d; }
@@ -992,108 +844,18 @@ dialog h2::before { content: "✦" / ""; margin-inline-end: .45em; color: var(--
   border: 1.5px dotted var(--moss); border-radius: 50%;
 }
 
-@media (max-width: 40rem) {
-  .page-head:not(.atlas-heading) { border-radius: .6rem; }
-  .page-head:not(.atlas-heading)::after { right: -10rem; bottom: -6rem; width: 22rem; }
-  .page-head:not(.atlas-heading)::before { opacity: .6; mask-image: radial-gradient(ellipse 90% 80% at 100% 0%, #000 10%, transparent 75%); }
-}
 @media (forced-colors: active) {
-  .page-head:not(.atlas-heading) { border-color: CanvasText; box-shadow: none; }
-  .page-head:not(.atlas-heading)::before, .page-head:not(.atlas-heading)::after, .rail::before { display: none; }
   #checkpoint-title::before { border-color: CanvasText; }
 }
-@media print {
-  .page-head:not(.atlas-heading) { color: #000; background: none; box-shadow: none; }
-  .page-head:not(.atlas-heading)::before, .page-head:not(.atlas-heading)::after { display: none; }
-}
 
-
-/* Desk sky ------------------------------------------------------------------------------------------------
-   Today, Progress and the course home pick up the lesson sky so the whole desk reads as one place. Their page
-   heads join the Lesson sky masthead above. Here: the Today side panel (saved work and reviews) is a piece of
-   sky; the next-activity and first-lesson features stay on paper with a corner constellation; units on the course map and skills on Progress are marks on an orbit.
-   To remove: delete this block and the today/progress/learn entry in the Lesson sky masthead selector. */
-.today-side :is(.return-list h2, .upcoming-review h2) { color: var(--sky-gold); font: 650 .74rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-.today-side .starting-check > summary { color: var(--sky-gold); }
-.today-side .return-list a { color: var(--sky-ink); }
-.today-side .return-list a:hover { color: var(--sky-gold-hover); }
-.today-side .return-list a span, .today-side .upcoming-review p { color: var(--sky-muted); }
-.today-side > * + * { border-top-color: var(--sky-line); }
-
-/* The next activity and first lesson stay on paper; a faint constellation marks the corner, as on the lesson sheet. */
-:is(.today-feature, .learn-feature) .feature-copy { position: relative; isolation: isolate; }
-:is(.today-feature, .learn-feature) .feature-copy::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none; top: 0; right: 0; width: min(13rem, 45%); height: 6.5rem;
-  background:
-    radial-gradient(circle at 18% 62%, var(--accent) 1.4px, transparent 2px),
-    radial-gradient(circle at 44% 34%, var(--accent) 2.1px, transparent 2.8px),
-    radial-gradient(circle at 71% 52%, var(--accent) 1.2px, transparent 1.8px),
-    radial-gradient(circle at 88% 22%, var(--accent) 1.7px, transparent 2.4px),
-    radial-gradient(ellipse 100% 100% at 100% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%);
-  opacity: .5;
-}
-:is(.today-feature, .learn-feature) .kicker::before { content: "✦" / ""; margin-inline-end: .5em; }
-.today-feature { background: var(--surface); }
-
-/* The course map: each unit carries a mark on its own small orbit; a hovered or focused unit lights its mark. */
-main[data-view="learn"] .map-heading h2::before { content: "✦" / ""; margin-inline-end: .45em; color: var(--accent); font-size: .7em; vertical-align: .18em; }
-.unit-cover .cover-copy small { display: flex; align-items: center; gap: .5rem; }
-.unit-cover .cover-copy small::before {
-  content: ""; flex: none; width: .62rem; height: .62rem; border-radius: 50%; border: 1.4px dotted var(--muted);
-}
-.unit-cover:is(:hover, :focus-visible) .cover-copy small::before {
-  border: 0; background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--accent);
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.4px var(--accent);
-}
-
-/* Progress: demonstrated capabilities are lit stars; the skill list is a route of marks along one orbit,
-   and an opened skill lights its mark. */
-.capability-card { position: relative; isolation: isolate; }
-.capability-card::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none; top: 0; right: 0; width: min(13rem, 40%); height: 6rem;
-  background:
-    radial-gradient(circle at 22% 58%, var(--moss) 1.3px, transparent 1.9px),
-    radial-gradient(circle at 48% 30%, var(--moss) 2px, transparent 2.7px),
-    radial-gradient(circle at 76% 55%, var(--moss) 1.2px, transparent 1.8px),
-    radial-gradient(circle at 90% 20%, var(--moss) 1.6px, transparent 2.3px);
-  opacity: .45;
-}
-.capability-list strong::before { content: "✦" / ""; margin-inline-end: .4em; color: var(--moss); }
-.skill-grid { position: relative; }
-.skill-grid::before {
-  content: ""; position: absolute; inset-block: 1.4rem 1.4rem; inset-inline-start: .36rem;
-  border-inline-start: 1px dashed color-mix(in srgb, var(--muted) 55%, transparent);
-}
-.skill-card { position: relative; }
-.skill-card > summary { position: relative; list-style: none; padding-inline-start: 1.45rem; }
-.skill-card > summary::-webkit-details-marker { display: none; }
-.skill-card > summary::before {
-  content: ""; position: absolute; inset-inline-start: 0; top: .42em; width: .72rem; height: .72rem; border-radius: 50%;
-  background: var(--surface); border: 1.4px dotted var(--muted);
-}
-.skill-card[open] > summary::before {
-  border: 0; background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--accent);
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.4px var(--accent);
-}
-.skill-card > summary::after { content: "›" / ""; display: inline-block; margin-inline-start: .45rem; color: var(--muted); transition: transform .15s; }
-.skill-card[open] > summary::after { transform: rotate(90deg); }
-.skill-card > :not(summary) { margin-inline-start: 1.45rem; }
-
-@media (max-width: 40rem) {
-  :is(.today-feature, .learn-feature) .feature-copy::before, .capability-card::before { width: 7rem; height: 2.8rem; }
-}
-@media (prefers-reduced-motion: reduce) { .skill-card > summary::after { transition: none; } }
-@media (forced-colors: active) {
-  .today-side { border-color: CanvasText; box-shadow: none; }
-  :is(.today-feature, .learn-feature) .feature-copy::before, .capability-card::before, .skill-grid::before { display: none; }
-  :is(.unit-cover .cover-copy small, .skill-card > summary)::before { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
-  :is(.unit-cover:is(:hover, :focus-visible) .cover-copy small, .skill-card[open] > summary)::before { forced-color-adjust: none; background: Highlight; border: 1px solid CanvasText; box-shadow: none; }
-}
-@media print {
-  .today-side { color: #000; background: none; box-shadow: none; }
-  :is(.today-feature, .learn-feature) .feature-copy::before, .capability-card::before, .skill-grid::before { display: none; }
-}
-
+/* Keep the skill name and status in the same order as the course outline. */
+.skill-card > summary { padding-block: .12rem; }
+.skill-card > summary::marker, .mastery-panel summary::marker { color: var(--bronze); }
+.mastery-panel, .exam-start { margin-block-end: 1rem; }
+.mastery-panel details { margin-top: .6rem; }
+.mastery-panel summary { padding-block: .4rem; }
+.mastery-panel details > p { margin-bottom: .65rem; }
+main:is([data-view="progress"], [data-view="exam"]) > .card h2 { font: 600 1.55rem/1.25 var(--heading); }
 /* Lesson notes (lesson-notes.mjs): key idea, words to know, common mistake, chapter summary. */
 .lesson-note { margin-block: 1rem; max-width: var(--measure); padding: .8rem 1rem; border-radius: .5rem; background: var(--surface-alt); }
 .lesson-note > p:last-child, .lesson-note dd { margin-block-end: 0; }
@@ -1205,10 +967,7 @@ textarea { caret-color: currentColor; }
 textarea::selection, .code::selection { color: var(--on-accent); background: var(--accent); }
 
 @media (forced-colors: active) {
-  .rail { border-inline-end: 1px solid CanvasText; }
   .editor textarea:not([data-reason-field]) { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
-  .main-nav a[aria-current] { background: Canvas; }
-  .page-head:not(.atlas-heading), .today-side, .rail .brand-mark { box-shadow: none; }
 }
 @media print {
   .editor textarea:not([data-reason-field]) { border: 1px solid #000; background: none; box-shadow: none; }

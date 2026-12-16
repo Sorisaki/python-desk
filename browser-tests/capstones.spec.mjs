@@ -56,12 +56,12 @@ test('the CRC-32 capstone joins a Maths milestone and a C milestone and shows bo
   await expect(main.locator('.capstone-milestone[data-state="passed"]')).toHaveCount(2)
 })
 
-test('the C course, the C journey and the Discrete Maths journey offer the capstone', async ({ page }) => {
+test('the C course, the C roadmap and the Discrete Maths roadmap offer the capstone', async ({ page }) => {
   await page.goto('/c#learn')
   await expect(page.locator('.capstone-shelf a')).toHaveAttribute('href', '#capstone/crc32')
   await page.goto('/c#roadmap')
   await expect(page.locator('.capstone-shelf a')).toHaveAttribute('href', '/c#capstone/crc32', { timeout: 20_000 })
-  // Maths shows it on the Discrete journey, which a Discrete lesson selects.
+  // Maths shows it on the Discrete roadmap, which a Discrete lesson selects.
   await page.goto('/math#learn/math-discrete@1/math-bitwise')
   await page.goto('/math#roadmap')
   await expect(page.locator('.capstone-shelf a')).toHaveAttribute('href', '/math#capstone/crc32', { timeout: 20_000 })
@@ -122,7 +122,7 @@ test('the circuit capstone joins a Physics milestone and a Maths milestone and s
   await expect(main.locator('.capstone-milestone[data-state="passed"]')).toHaveCount(2)
 })
 
-test('the Physics course and the Physics journey offer the circuit capstone', async ({ page }) => {
+test('the Physics course and the Physics roadmap offer the circuit capstone', async ({ page }) => {
   await page.goto('/physics#learn')
   await expect(page.locator('.capstone-shelf a')).toHaveAttribute('href', '#capstone/circuit')
   await page.goto('/physics#roadmap')

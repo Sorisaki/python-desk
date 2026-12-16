@@ -331,7 +331,7 @@ export function createAtlas({ main, escape }) {
     const next = course.next
     const positionLabel = course.activeUnit?.title ?? next?.unit.title ?? ''
     const resume = course.resumeHref ? link(course.resumeHref, 'Resume lesson', 'atlas-resume button primary') : next ?
-      link(course.nextHref, 'Start studying', 'atlas-resume') : link('#roadmap/' + current.id, 'Open your Journey', 'atlas-resume')
+      link(course.nextHref, 'Start studying', 'atlas-resume') : ''
     const evidence = new Map(graph.nodes.map(node => {
       const data = courseView(node.courseId ?? node.id)
       return [node.id, atlasProgress(data?.evidence ?? [], node, data?.activeUnit?.id)]
@@ -382,7 +382,7 @@ export function createAtlas({ main, escape }) {
 
     main.innerHTML = heading + '<div class="atlas-position"><span class="atlas-position-star" aria-hidden="true">✦</span><div>' +
       '<span class="atlas-kicker">Your study position</span><strong>' + escape(current.title) + (positionLabel ? ' · ' + escape(positionLabel) : '') +
-      '</strong><div class="atlas-position-links">' + link('#roadmap/' + current.id, '← Journey', 'atlas-journey') + resume + link(mapURL('map', current.id), 'Locate on map', 'atlas-locate') + '</div></div></div></header>' +
+      '</strong><div class="atlas-position-links">' + link('#roadmap/' + current.id, '← Roadmap') + resume + link(mapURL('map', current.id), 'Locate on map', 'atlas-locate') + '</div></div></div></header>' +
       '<div class="atlas-shell"><div class="atlas-toolbar"><nav aria-label="Curriculum roadmap view">' +
       '<a href="#roadmap/sky/' + escape(current.id) + '">Your tree</a>' +
       '<a href="' + mapURL('map', explicit && selected.id + (located ? '/' + located : '')) + '"' + (!index ? ' aria-current="page"' : '') + '>Map</a>' +

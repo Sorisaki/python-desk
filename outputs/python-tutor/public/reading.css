@@ -10,9 +10,7 @@ main:has(.lesson-sheet, .quiz-sheet, .book-section, .task-copy, .quiz-review, .r
   padding-top: clamp(1rem, 2.1vw, 2rem);
 }
 main:has(.lesson-sheet, .quiz-sheet, .book-section, .task-copy, .quiz-review, .review-sheet) .page-head {
-  padding: .85rem var(--gutter) 1.25rem;
-  border-radius: .55rem;
-  box-shadow: 0 2px 5px #1215191a;
+  padding-bottom: 1rem;
 }
 main:has(.lesson-sheet, .quiz-sheet, .book-section, .task-copy, .quiz-review, .review-sheet) .page-head h1 {
   font: 500 clamp(1.65rem, 3vw, 2.65rem)/1.15 var(--heading);

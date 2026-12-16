@@ -20,8 +20,8 @@ export const trackPlaces = {
   physics: { path: '/physics', prefix: 'python-desk.physics.v1.', label: 'Physics' },
   cpp: { path: '/cpp', prefix: 'python-desk.cpp.v1.', label: 'C++' }
 }
-// Journey course IDs that show a capstone. Maths strands share one track.
-const journeyCourses = { crc32: ['discrete', 'number-theory', 'c'], circuit: ['physics', 'linear', 'calculus'] }
+// Roadmap course IDs that show a capstone. Maths strands share one track.
+const roadmapCourses = { crc32: ['discrete', 'number-theory', 'c'], circuit: ['physics', 'linear', 'calculus'] }
 const shelfTracks = { crc32: ['math', 'c'], circuit: ['physics', 'math'] }
 
 export const capstoneURL = (id, path = '') => path + '#capstone/' + id
@@ -70,7 +70,7 @@ export function milestoneProgress(capstone, storage) {
 }
 
 export function capstoneShelf({ course, track, path = '', escape = String }) {
-  const shown = capstones.filter(capstone => (course && journeyCourses[capstone.id]?.includes(course)) ||
+  const shown = capstones.filter(capstone => (course && roadmapCourses[capstone.id]?.includes(course)) ||
     (track && shelfTracks[capstone.id]?.includes(track)))
   if (!shown.length) return ''
   return '<section class="field-shelf capstone-shelf" aria-label="Capstone projects"><h2>Capstone projects</h2><div>' +

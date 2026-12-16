@@ -2,10 +2,8 @@ import { programText } from './lesson-notes.mjs'
 import { studyText } from './math-typeset.mjs'
 import { createProjectUI } from './project-ui.mjs'
 import { courseTallies, createRoadmap } from './roadmap.mjs'
-import { miniRing } from './journey.mjs'
-import { atlasGraph, roadmapCourses } from './roadmap-graph.mjs'
+import { dashboard } from './dashboard.mjs'
 import { createFieldUI } from './field-ui.mjs'
-import { courseArt } from './course-art.mjs'
 import { bindStudyFigures } from './study-figures.mjs'
 import { labels, errorNames as pythonErrors,
   taskKey, tasksFor as bankTasksFor, findTask as bankFindTask, gradeAnswer } from './bank.mjs'
@@ -57,15 +55,14 @@ const runner = createRunner(subject)
 const codeLanguage = mathematics || physics ? 'Python' : language
 const courseButton = document.querySelector('#course-button')
 const courseMenu = document.querySelector('#course-menu')
-const courseFamily = new Map(atlasGraph(roadmapCourses()).nodes.map(node => [node.id, node.family]))
+const navToggle = document.querySelector('.nav-toggle')
+const nav = document.querySelector('#study-menu')
 const studyLinks = document.querySelectorAll('[data-nav]')
-document.querySelector('#study-label').textContent = language + ' study'
 const textbookNav = document.querySelector('[data-nav="textbook"]')
 textbookNav.hidden = !mathematics && !physics
-if (subject === 'python') document.querySelector('[data-nav="learn"]').lastChild.textContent = 'Course book'
+if (subject === 'python') document.querySelector('[data-nav="learn"]').textContent = 'Course book'
 // The legacy textbook routes are still part of the Python course book.
 
-document.querySelector('[data-nav="applications"]').hidden = !mathematics && subject !== 'python'
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 let active
@@ -109,7 +106,7 @@ const mathDraftFor = task => read(MATH_PREFIX + 'draft.' + taskKey(task), null)
 const projectUI = subject === 'python' ? createProjectUI({
   main, heading, breadcrumbs, escape, runner: createRunner('python'), runLabel, storage: localStorage, prefix: PREFIX, course
 }) : null
-const roadmap = createRoadmap({ main, heading, escape, storage: localStorage })
+const roadmap = createRoadmap({ main, escape, storage: localStorage })
 const fieldRunners = new Map()
 const fieldUI = createFieldUI({ main, heading, breadcrumbs, escape, runnerFor(lang) {
   if (!fieldRunners.has(lang)) fieldRunners.set(lang, createRunner(lang))
@@ -202,20 +199,24 @@ function render() {
     mathStrand = strands.find(strand => [strand.id, strand.skill, 'math-unit-' + strand.id].includes(skill)) ?? mathStrand
   }
   const textbookPage = page === 'math-book' || (page === 'math-reading' && bookChapter(mathStrand, next.detail))
-  const view = textbookPage ? 'textbook' : (['quiz', 'math-reading', 'field-study', 'project', 'capstone'].includes(page) ||
-    (page === 'textbook' && subject === 'python')) ? 'learn' : page === 'progress' ? 'roadmap' : page === 'exam' ? 'practice' : page
+  const section = {
+    quiz: 'learn', 'math-reading': 'learn', 'field-study': 'learn', project: 'learn', capstone: 'learn',
+    textbook: subject === 'python' ? 'learn' : 'textbook', progress: 'roadmap', applications: 'roadmap', exam: 'practice'
+  }
+  const view = textbookPage ? 'textbook' : section[page] ?? page
   studyLinks.forEach(link => {
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   })
   active = undefined
-  renderView(next)
+  const tallies = courseTallies(localStorage)
+  renderView(next, tallies)
   physicsUI?.bind()
   bindStudyFigures(main)
   const courseName = mathematics ? mathStrand.title : language
   if (mathematics && ui().mathCourse !== mathStrand.id) updateUI({ mathCourse: mathStrand.id })
   if (mathematics) textbookNav.href = mathBookURL(mathStrand)
-  renderCourseSwitch(mathematics ? mathStrand.id : subject)
+  renderCourseSwitch(mathematics ? mathStrand.id : subject, tallies)
   document.querySelector('#active-course').textContent = 'Studying ' + courseName
   document.querySelector('#study-label').textContent = courseName + ' study'
   const title = main.querySelector('.page-head h1')?.textContent
@@ -223,7 +224,7 @@ function render() {
   document.title = [...new Set([block || title, courseName, 'Python Desk'].filter(Boolean))].join(' · ')
 }
 
-function renderView(next) {
+function renderView(next, tallies) {
   if (page === 'project' && projectUI) return projectUI.render(next.key)
   if (page === 'review') return reviewUI.render()
   if (page === 'roadmap') return roadmap.render(next.key, mathematics ? mathStrand.id : subject, next.detail, next.subsection)
@@ -255,7 +256,7 @@ function renderView(next) {
     }
     if (mathematics) return mathUI.renderApplications(mathStrand)
   }
-  renderToday()
+  renderDashboard(tallies.find(entry => entry.id === (mathematics ? mathStrand.id : subject)))
 }
 
 function todayPlan(events, now, config) {
@@ -285,12 +286,11 @@ function todayPlan(events, now, config) {
     label: teach ? lesson.label : next.due ? 'Start due review' : resume && taskKey(resume) === taskKey(next.task) ? 'Resume activity' : 'Start activity' }
 }
 
-function renderToday() {
+function renderDashboard(current) {
   const events = history()
   const now = Date.now()
   const config = settings()
   const { next, resume, savedLesson, lesson, teach, url, title, label } = todayPlan(events, now, config)
-  const chapter = course.findChapter(teach ? lesson.url.split('/')[1] : next.task?.skill)
   const reviews = skills.map(skill => ({ skill, review: schedule(events, skill.id, now, config) })).filter(entry => entry.review?.task)
   const due = reviews.filter(entry => entry.review.ready).length
   const upcoming = reviews.filter(entry => !entry.review.ready).sort((a, b) => a.review.due - b.review.due)[0]
@@ -304,32 +304,16 @@ function renderToday() {
   ].filter(Boolean)
   const startingCheck = !mathematics && !physics && !ui().starting
   const spaced = reviewUI.summary(now)
-  const spacedReview = spaced.due ? `<section class="upcoming-review"><h2>Spaced review</h2>
-      <p>${spaced.due} ${spaced.due === 1 ? 'lesson is' : 'lessons are'} due for a quick recall check.</p>
-      <p><a class="button" href="#review">Start review</a></p></section>` : ''
-  main.innerHTML = heading('Today', (mathematics ? mathStrand.title : language) + ' study desk') + `
-    <div class="today-layout${returnLinks.length || startingCheck || upcoming || spacedReview ? ' has-side-panel' : ''}">
-    <section class="desk-feature today-feature" aria-labelledby="next-activity">
-      <div class="feature-copy"><div class="feature-context"><span class="kicker">Next activity · ${teach ? 'Lesson' : escape(activity(next.task))}</span>
-        ${due ? `<span class="tag check">${due} ${due === 1 ? 'review' : 'reviews'} due</span>` : ''}</div>
-      <h2 id="next-activity">${escape(title)}</h2>
-      ${teach && lesson.position ? `<span class="small muted today-position">${escape(lesson.position)}</span>` : ''}
-      <p>${escape(teach ? (lesson.label === 'Resume lesson' ? 'Pick up at your saved lesson block.' : lesson.label === 'Revisit lesson' ?
-        'Return to a block you’ve already studied.' : 'Start with a worked example and a short checkpoint.') : next.reason)}</p>
-      <a class="button primary" href="${escape(url)}">${escape(label)}</a></div>
-      ${courseArt(chapter ? course.unitFor(chapter).id : undefined)}
-    </section>
-    ${returnLinks.length || startingCheck || upcoming || spacedReview ? `<aside class="today-side card" aria-label="Saved work and reviews">
-      ${spacedReview}
-      ${returnLinks.length ? `<section class="return-list" aria-labelledby="return-title"><h2 id="return-title">Pick up where you left off</h2>${returnLinks.join('')}</section>` : ''}
-      ${upcoming ? `<section class="upcoming-review"><h2>Next scheduled review</h2><p>${escape(upcoming.skill.title)} ·
-        <time datetime="${new Date(upcoming.review.due).toISOString()}">${escape(dateTime.format(upcoming.review.due))}</time></p></section>` : ''}
-      ${startingCheck ? `<details class="starting-check"><summary>Optional starting check</summary><p>Try a short, unscored prediction.</p>
-        <div class="actions spaced"><button data-action="starting">Try starting check</button><button class="quiet" data-action="skip-starting">Skip</button></div></details>` : ''}
-    </aside>` : ''}
-    </div>
-    ${diagnosisUI?.panel('today') ?? ''}
-  `
+  const lessonDescriptions = {
+    'Resume lesson': 'Pick up at your saved lesson block.',
+    'Revisit lesson': 'Return to a block you’ve already studied.'
+  }
+  const description = teach ? lessonDescriptions[lesson.label] ?? 'Start with a worked example and a short checkpoint.' : next.reason
+  main.innerHTML = dashboard({
+    current, subject, now, escape, title, description, url, label, returnLinks, startingCheck, due,
+    position: teach && lesson.position, activity: teach ? 'Lesson' : activity(next.task),
+    spacedDue: spaced.due, upcoming, dateTime, units: course.units.length, chapters: course.chapters.length
+  }) + diagnosisUI.panel('today')
 }
 
 const isCapstone = task => Boolean(capstone && task?.skill === capstone.skill.id)
@@ -449,7 +433,7 @@ function renderPractice(task, events, attempt, mathOrigin) {
     main.innerHTML = heading('Delayed check', nameOf(task.skill)) + `<section class="card"><h2>Scheduled for later</h2><p>${
       review ? 'Your next fresh review is due ' + escape(dateTime.format(review.due)) + '.' :
         'Pass an independent check to schedule a fresh review.'
-    }</p><div class="actions spaced"><a class="button" href="#today">Back to Today</a></div></section>`
+    }</p><div class="actions spaced"><a class="button" href="#today">Back to dashboard</a></div></section>`
     return
   }
   const grades = itemExposure(events, task).grades
@@ -672,9 +656,9 @@ function gradeFeedback(grade, archived = false) {
     `<a href="${lessonLink(chapter, destination?.block ?? chapter.blocks[0])}">Review the lesson</a>` :
     isCapstone(task) ? (task.kind === 'guided' ? linkTo(capstone.bank[2], 'Build independently', 'button') :
       '<a class="button" href="#progress">See your capstone evidence</a>') :
-    scheduled && !next.due ? '<a class="button" href="#today">Continue on Today</a>' :
+    scheduled && !next.due ? '<a class="button" href="#today">Continue on the dashboard</a>' :
     next.url !== '#practice/' + taskKey(task) ? `<a class="button" href="${escape(next.url)}">${escape(next.label + ' · ' + next.title)}</a>` :
-      '<a class="button" href="#today">Back to Today</a>'
+      '<a class="button" href="#today">Back to dashboard</a>'
   const example = task && feedbackCase(task, grade)
   const nextMove = example && (result.caseDetail.inputChanged
     ? 'Compare the input before and after the call. Trace which object each name refers to when the first edit happens, then rerun this case.'
@@ -725,11 +709,11 @@ function eventRow(event) {
     ${event.category ? ' · ' + escape(errorNames[event.category] ?? event.category) : ''}</span></li>`
 }
 
-const journeyTrail = '<p class="eyebrow"><a href="#roadmap">← Journey</a></p>'
+const roadmapTrail = '<p class="eyebrow"><a href="#roadmap">← Roadmap</a></p>'
 
 function renderProgress() {
   if (mathematics) {
-    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', journeyTrail) + examUI.readinessPanel() + (diagnosisUI?.panel('progress') ?? '') + mathUI.progress() + learn.progressMarkup() +
+    main.innerHTML = heading('Results and evidence', 'Mathematics readiness and practice', roadmapTrail) + examUI.readinessPanel() + (diagnosisUI?.panel('progress') ?? '') + mathUI.progress() + learn.progressMarkup() +
       `<details class="card settings"><summary>Mathematics local data</summary>
         <p class="spaced">Export or reset Mathematics lessons, checks, and coding drafts on this browser.</p>
         <div class="actions spaced"><a class="button" data-action="export" href="${exportUrl ?? '#progress'}" download="math-desk-progress.json">Export JSON</a>
@@ -745,12 +729,12 @@ function renderProgress() {
     const task = latest?.outcome === 'pass' && findTask(keyOfEvent(latest))
     return task ? [{ task, latest }] : []
   })
-  main.innerHTML = heading('Results and evidence', `Evidence from the past ${config.windowDays} days · ${language}`, journeyTrail) + examUI.readinessPanel() + (diagnosisUI?.panel('progress') ?? '') + `
+  main.innerHTML = heading('Results and evidence', `Evidence from the past ${config.windowDays} days · ${language}`, roadmapTrail) + examUI.readinessPanel() + (diagnosisUI?.panel('progress') ?? '') + `
     <section class="card capability-card" aria-labelledby="capabilities-title"><h2 id="capabilities-title">Demonstrated capabilities</h2>
       ${mastered.length ? `<ul class="evidence capability-list">${mastered.map(({ task, latest }) =>
         `<li><span class="tag check">Verified</span> <strong>${attemptLink(task, latest, task.title)}</strong><span class="evidence-meta">${escape(labels[latest.activity])} · ${escape(latest.evidence)} · ${escape(date.format(new Date(latest.at)))}</span></li>`).join('')}</ul>` :
         `<p class="muted">A fresh independent pass will add your first capability here.</p>
-          <div class="actions spaced"><a href="#today">Find your next activity on Today</a></div>`}
+          <div class="actions spaced"><a href="#today">Find your next activity on the dashboard</a></div>`}
     </section>
     <section class="card skill-directory"><h2>Skills and practice</h2><div class="skill-grid">${skills.map(skill => {
       const report = summarize(events, skill.id, now, config)
@@ -1202,10 +1186,10 @@ function focusRoute(oldURL) {
       const star = main.querySelector('[data-node="algorithms"]:not([hidden])')
       if (star) { star.focus(); return }
     }
-    const unit = main.querySelector('#journey-unit')
+    const unit = main.querySelector('#outline-unit')
     if (unit && detail && detail !== 'unlocks') {
       // A unit (or chapter) address opens it under the route; bring its checkpoints into view.
-      const title = unit.querySelector('#journey-unit-title')
+      const title = unit.querySelector('#outline-unit-title')
       title.focus({ preventScroll: true })
       unit.scrollIntoView({ block: 'start' })
     }
@@ -1283,13 +1267,13 @@ addEventListener('storage', event => {
   }
 })
 
-// The rail's course switcher: one button naming the course with its progress ring, opening a grouped list of
-// every course with its own ring and count. The counts come from the same records as Journey.
-function renderCourseSwitch(currentId) {
-  const tallies = courseTallies(localStorage)
+// The menu and dashboard use the same snapshot of the course records.
+function renderCourseSwitch(currentId, tallies) {
   const current = tallies.find(entry => entry.id === currentId) ?? tallies[0]
-  document.querySelector('#course-ring').innerHTML = miniRing(current.tried, current.total, current.correct, courseFamily.get(current.id))
   document.querySelector('#course-name').textContent = current.title
+  document.querySelector('.short-course').textContent = mathematics ? 'Maths' : current.title
+  courseButton.title = 'Change course · ' + current.title
+  courseButton.setAttribute('aria-label', 'Change course, ' + (mathematics ? 'Maths, ' : '') + current.title)
   document.querySelector('#course-count').textContent = current.tried + ' of ' + current.total + ' tried'
   const groups = [['Programming', ['python', 'cpp', 'c']], ['Maths', ['linear', 'calculus', 'discrete', 'number-theory', 'physics-maths']], ['Science', ['physics']]]
   const listed = new Set(groups.flatMap(([, ids]) => ids))
@@ -1297,12 +1281,13 @@ function renderCourseSwitch(currentId) {
   courseMenu.innerHTML = [...groups, ...(extra.length ? [['More', extra]] : [])].map(([group, ids]) => {
     const entries = ids.map(id => tallies.find(entry => entry.id === id)).filter(Boolean)
     return entries.length ? '<p>' + group + '</p><ul role="list">' + entries.map(entry => '<li><a href="' + escape(entry.href) + '"' +
-      (entry.id === current.id ? ' aria-current="true"' : '') + '>' + miniRing(entry.tried, entry.total, entry.correct, courseFamily.get(entry.id)) +
+      (entry.id === current.id ? ' aria-current="true"' : '') + '>' +
       '<span>' + escape(entry.title) + '</span><small>' + entry.tried + '/' + entry.total + '<span class="visually-hidden"> checkpoints tried</span></small></a></li>').join('') + '</ul>' : ''
   }).join('')
 }
 
 function setCourseMenu(open, focus) {
+  if (open) setNavigation(false)
   courseMenu.hidden = !open
   courseButton.setAttribute('aria-expanded', String(open))
   if (open && focus) (courseMenu.querySelector('[aria-current]') ?? courseMenu.querySelector('a'))?.focus()
@@ -1329,17 +1314,45 @@ courseMenu.addEventListener('click', event => {
   setCourseMenu(false)
   if (destination.href === location.href) { event.preventDefault(); main.querySelector('h1')?.focus() }
 })
-function closeOutsideCourseMenu(event) {
-  if (!courseMenu.hidden && !event.target.closest('#course-switch')) setCourseMenu(false)
+function setNavigation(open) {
+  if (open) setCourseMenu(false)
+  navToggle.setAttribute('aria-expanded', String(open))
 }
-document.addEventListener('click', closeOutsideCourseMenu)
-document.addEventListener('focusin', closeOutsideCourseMenu)
+// In the compact header, keep the study menu last in both the visual and keyboard order.
+const compactBar = matchMedia('(max-width: 64rem)')
+function placeNavigation() {
+  setNavigation(false)
+  const group = navToggle.parentElement
+  if (compactBar.matches) document.querySelector('.desk-bar').append(group)
+  else document.querySelector('#course-switch').before(group)
+}
+compactBar.addEventListener('change', placeNavigation)
+placeNavigation()
+navToggle.addEventListener('click', () => setNavigation(navToggle.getAttribute('aria-expanded') !== 'true'))
+nav.addEventListener('click', event => {
+  const link = event.target.closest('a')
+  if (!link) return
+  setNavigation(false)
+  if (link.href === location.href) main.querySelector('h1')?.focus()
+})
+navToggle.parentElement.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+    setNavigation(false)
+    navToggle.focus()
+  }
+})
+function closeOutsideMenus(event) {
+  if (!courseMenu.hidden && !event.target.closest('#course-switch')) setCourseMenu(false)
+  if (navToggle.getAttribute('aria-expanded') === 'true' && !event.target.closest('.nav-switch')) setNavigation(false)
+}
+document.addEventListener('click', closeOutsideMenus)
+document.addEventListener('focusin', closeOutsideMenus)
 
 render()
 if (location.hash || route().section === 'textbook') focusRoute()
 
 
-// Subtle release tag in the rail footer; only an installed copy knows one.
+// Subtle release tag in the footer; only an installed copy knows one.
 import('/version.mjs').then(({ APP_VERSION }) => {
   const tag = document.getElementById('app-version')
   if (tag && APP_VERSION) { tag.textContent = APP_VERSION; tag.hidden = false; tag.title = 'Python Desk ' + APP_VERSION }
