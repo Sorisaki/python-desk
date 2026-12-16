@@ -1,5 +1,6 @@
 import { dynamicsApplied } from './math-book-physics-dynamics.mjs'
 import { dynamicsBook } from './math-physics-dynamics.mjs'
+import { systemsBook } from './math-book-physics-systems.mjs'
 import { fieldBook } from './math-physics-fields.mjs'
 import { codingTask } from './math-linear.mjs'
 import { calcChapters, calcPracticeTasks, calcApplied, skill } from './math-book-physics-calc.mjs'
@@ -26,7 +27,7 @@ export const maxAnglePractice = { ...codingTask('math-book-mp-small-angle-limit'
   ['Write agm(a, b) first and test it: AGM(1, 1) = 1.', 'Inside the scan, compute the exact ratio, the model, and the relative error. Stop at the first failure with break, and keep the angle before it.'],
   'The limit of a Taylor model grows slowly with accuracy: because the first neglected term is of order θ⁴, the angle you can trust scales like tol^(1/4).'), optional: true }
 
-export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, maxAnglePractice]
+export const physicsMathPractice = [...calcPracticeTasks, ...linearBook.practice, ...fieldBook.practice, ...dynamicsBook.practice, ...systemsBook.practice, maxAnglePractice]
 
 // Mixed applications revisit M1 and M2 after the field sequence. Leave the
 // method out of the question so choosing it is part of the exercise.
@@ -85,7 +86,7 @@ const applied = {
   parts: [...calcApplied, ...linearBook.applied, ...fieldApplied, ...dynamicsApplied]
 }
 
-const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters]
+const chapters = [...calcChapters, ...linearBook.chapters, ...fieldBook.chapters, ...dynamicsBook.chapters, ...systemsBook.chapters]
 
 // Pair each challenge with the argument that repairs a missing skill.
 // Resolve both titles from the published parts so links stay in sync with the outline.
@@ -122,6 +123,7 @@ export const physicsMathBook = {
     { title: 'Integration and flux', chapters: ['mp-field-rings', 'mp-field-gate', 'mp-field-source'] },
     { title: 'Circulation and curl', chapters: ['mp-field-spin', 'mp-field-hole'] },
     { title: 'Dynamics and response', chapters: dynamicsBook.chapters.map(c => c.id) },
+    { title: 'Systems and the phase plane', chapters: systemsBook.chapters.map(c => c.id) },
     { title: 'Mixed problems', chapters: [applied.id] }
   ],
   companions: [

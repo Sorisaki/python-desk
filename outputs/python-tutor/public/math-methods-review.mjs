@@ -119,7 +119,37 @@ export const methods = {
     `A 1 kg cart moves right at ${2*n} cm/s. A relaxed spring joins it to a stationary 3 kg cart on a free track. Find the first cart’s signed velocity in cm/s half a relative cycle later, positive right.`,
     -n, 'Reverse the motion seen by a camera moving with the centre of mass.',
     `The centre travels at ${n/2} cm/s. Twice that velocity minus the starting velocity gives −${n} cm/s.`,
-    [[0, 'Exchanging velocities assumes equal masses.'], [-2*n, 'The centre keeps moving to the right. Reverse only the relative part.']])
+    [[0, 'Exchanging velocities assumes equal masses.'], [-2*n, 'The centre keeps moving to the right. Reverse only the relative part.']]),
+  'de-system-eig': n => problem(
+    `A system x′ = Ax has eigenvalue −1 with eigenvector (1, 1) and eigenvalue −4 with eigenvector (1, −2). It starts at x(0) = (${3*n}, 0). Write x(0) = c₁(1, 1) + c₂(1, −2) and find c₂.`,
+    n, 'Solve the two equations c₁ + c₂ = first component and c₁ − 2c₂ = second component.',
+    `Subtract the equations: 3c₂ = ${3*n}, so c₂ = ${n}, and then c₁ = ${2*n}.`,
+    [[2*n, 'That is c₁, the coefficient of the slow mode. Look for the coefficient of (1, −2).'], [3*n, 'That is the first component of the start. Solve for the coefficients, not the components.']]),
+  'de-complex-eig': n => problem(
+    `The oscillator x″ + 4x′ + ${n*n + 4}x = 0 is written as a first-order system. Its eigenvalues are −2 ± iω. Find ω in rad/s.`,
+    n, 'The trace is −4. Find the determinant, then the imaginary part from det − (trace/2)².',
+    `The determinant is ${n*n + 4}, so ω² = ${n*n + 4} − 4 = ${n*n} and ω = ${n} rad/s.`,
+    [[n*n + 4, 'That is the squared natural frequency ω₀², which ignores the damping. Subtract the square of the real part.'], [2, 'That is the decay rate, the real part of the eigenvalue.']]),
+  'de-matrix-exp': n => problem(
+    `For A = [[0, ${n}], [0, 0]] the series for e^{At} stops after two terms. Find its upper-right entry at t = 2.`,
+    2*n, 'Square A. What happens to the terms after the linear one?',
+    `A² = 0, so e^{At} = I + tA, whose upper-right entry is t × ${n} = ${2*n}.`,
+    [[n, 'That is the entry of A. Multiply by the time.'], [4*n, 'The quadratic term is zero because A² = 0, so there is no t² contribution.']]),
+  'de-phase-plane': n => problem(
+    `A system x′ = Ax has A = [[−${n}, 1], [−5, 0]]. Find T² − 4D, where T is the trace and D the determinant. Its sign separates nodes from spirals.`,
+    n*n - 20, 'The trace is the sum of the diagonal entries. The determinant is ad − bc.',
+    `T = −${n} and D = 0 × (−${n}) − (1)(−5) = 5. So T² − 4D = ${n*n} − 20 = ${n*n - 20}.`,
+    [[n*n + 20, 'Check the sign of the determinant: the off-diagonal product −bc is +5.'], [n*n - 5, 'The determinant is multiplied by 4 in the discriminant.']]),
+  'de-linearise': n => problem(
+    `A pendulum obeys θ″ = −${n} sin θ. Let u = θ − π be a small departure from the upright position. Near u = 0 the equation is u″ = k u. Find k.`,
+    n, 'Expand sin(π + u) for small u.',
+    `sin(π + u) = −sin u ≈ −u, so θ″ = −${n}(−u) = ${n}u and k = ${n}. A positive k means u grows: a saddle.`,
+    [[-n, 'That is the hanging pendulum. At the top the sine changes sign.'], [0, 'The sine of π is zero, but its slope there is not.']]),
+  'de-generalised-eig': n => problem(
+    `Two carts with masses 2 and 1 have stiffness matrix K = ${2*n}[[3, −1], [−1, 1]]. For the shape φ = (1, 2) the equation Kφ = ω²Mφ holds with M = diag(2, 1). Find ω² in s⁻².`,
+    n, 'Compute Kφ and Mφ and compare them entry by entry.',
+    `Kφ = ${2*n}(1, 1) and Mφ = (2, 2), so ω² = ${2*n}/2 = ${n}.`,
+    [[2*n, 'Divide by the mass: Mφ = (2, 2), not φ.'], [4*n, 'Check the arithmetic of Kφ: 3 − 2 = 1 and −1 + 2 = 1.']])
 }
 
 // Same underlying operations in unfamiliar systems. Keys name the exact

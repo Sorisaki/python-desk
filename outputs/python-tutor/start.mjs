@@ -40,6 +40,8 @@ const appFiles = new Map([
     'math-physics-plot', 'math-figures-physics-transfer', 'math-book-physics-transfer',
     'math-dynamics-connections', 'math-physics-dynamics', 'math-book-physics-dynamics', 'math-dynamics-labs', 'math-figures-dynamics',
     'math-physics-fields', 'math-methods-review', 'math-field-problems', 'math-figures-fields',
+    'math-physics-systems', 'math-physics-systems-a', 'math-physics-systems-b', 'math-physics-systems-support', 'math-physics-cases-systems',
+    'math-figures-physics-systems', 'math-book-physics-systems',
     'math-physics-cases', 'math-physics-cases-calculus', 'math-physics-cases-linear', 'math-physics-cases-fields',
     'math-directory', 'math-physics', 'math-textbook', 'math-typeset', 'math-ui', 'misconceptions-c', 'misconceptions-cpp',
     'misconceptions-math', 'misconceptions-physics', 'misconceptions-python', 'misconceptions', 'model',
