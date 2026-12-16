@@ -4,10 +4,12 @@ import { dynamicsPart } from './math-physics-dynamics.mjs'
 import { fieldPart } from './math-physics-fields.mjs'
 import { calcPart } from './math-physics-calculus.mjs'
 import { linearPart } from './math-physics-linear.mjs'
+import { de1Part } from './math-physics-de1.mjs'
+import { de2Part } from './math-physics-de2.mjs'
 
 // One place that merges the calculus (M1), linear algebra (M2) fields and dynamics parts of Mathematics for physics.
 // math-guides, lesson-notes-math, math-figures and the strand module all read from here.
-export const parts = [calcPart, linearPart, fieldPart, dynamicsPart]
+export const parts = [calcPart, linearPart, fieldPart, dynamicsPart, de1Part, de2Part]
 export const physicsBlocks = parts.flatMap(part => part.blocks)
 export const physicsReading = Object.assign({}, ...parts.map(part => part.reading))
 export const physicsNotes = Object.assign({}, ...parts.map(part => part.notes))
