@@ -1258,7 +1258,7 @@ function drawDrive(s) {
 }
 
 function drawPendulum(s) {
-  const m = pendulumModel(s.start), cx = 175, cy = 20, len = 95, th = m.deg * Math.PI / 180
+  const m = pendulumModel(s.start), cx = 175, cy = 62, len = 55, th = m.deg * Math.PI / 180
   const bob = [cx + len * Math.sin(th), cy + len * Math.cos(th)]
   const body = line(cx, cy, cx, cy + len, 'study-axis') + line(cx, cy, bob[0], bob[1], 'study-first') + dot(bob[0], bob[1], 'study-open study-probe', 7) + label(cx, 142, `period ${number(m.T)} s, ${number(m.ratio)} × the small-angle value`, 'middle', 'study-tick')
   const result = `Start angle ${m.deg}° on a 1.0 m pendulum: period ${number(m.T)} s, ${number(m.ratio)} times 2.007 s; the series 1 + θ₀²/16 predicts ${number(m.series)}.`
