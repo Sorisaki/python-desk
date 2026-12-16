@@ -22,12 +22,15 @@ import { deepReadingForBlock, sectionForBlock, textbookURL } from './python-text
 import { createLearnStore } from './learn-model.mjs'
 import { createExamUI } from './exam-ui.mjs'
 import { createDiagnosisUI } from './diagnosis-ui.mjs'
-import { MATH_PREFIX, PYTHON_PREFIX, strands, strandFor, validMathOrigin, mathBookURL, bookChapter } from './math-model.mjs'
+import { MATH_PREFIX, PYTHON_PREFIX, strands, strandFor, validMathOrigin, mathBooks, mathBookURL, bookChapter } from './math-model.mjs'
 import { createMathUI } from './math-ui.mjs'
 import { createPhysicsUI } from './physics-ui.mjs'
 import { practicePlace, studyPlace } from './roadmap-locate.mjs'
 import { createReviewUI } from './review-ui.mjs'
 import { capstonePage, findCapstone, milestoneNote } from './capstones.mjs'
+import { buildPracticeModel, renderPracticeTOC, bindPracticeTOC } from './practice-toc.mjs'
+import { physicsTopics } from './physics-course.mjs'
+import { rungs } from './physics-problems-mechanics.mjs'
 
 const subject = ({ '/cpp': 'cpp', '/c': 'c', '/math': 'math', '/physics': 'physics' })[location.pathname] ?? 'python'
 const cpp = subject === 'cpp'
@@ -195,7 +198,13 @@ function render() {
   main.dataset.view = page
   if (mathematics) {
     const key = next.key?.split('@')[0]
-    const skill = page === 'practice' ? findTask(next.key)?.skill : page === 'quiz' ? course.findQuiz(next.key)?.chapter : key
+    const detail = next.detail ?? ''
+    const strandFromSection = detail.startsWith('strand:') ? detail.slice(7)
+      : detail.startsWith('mp-pillar-') ? 'physics-maths'
+      : strands.find(s => detail.startsWith(s.id + '-'))?.id
+    const skill = page === 'practice'
+      ? (next.key === 'section' ? strandFromSection : findTask(next.key)?.skill)
+      : page === 'quiz' ? course.findQuiz(next.key)?.chapter : key
     mathStrand = strands.find(strand => [strand.id, strand.skill, 'math-unit-' + strand.id].includes(skill)) ?? mathStrand
   }
   const textbookPage = page === 'math-book' || (page === 'math-reading' && bookChapter(mathStrand, next.detail))
@@ -247,14 +256,25 @@ function renderView(next, tallies) {
     const events = history()
     const now = Date.now()
     const config = settings()
-    const fallback = () => mathematics ? mathStrand.openingLab : recommend(events, now, config).task
-    const task = next.key ? findTask(next.key) : resumePractice(events, now, config) ?? (physics ? null : fallback())
-    if (physics && !task) return physicsUI.practiceIndex()
+    const isIndexRoute = !next.key || next.key === 'index' || next.key === 'section'
+    const task = isIndexRoute ? null : findTask(next.key)
     if (task) {
       if (mathematics) mathStrand = strandFor(task)
       return renderPractice(task, events, next.detail, next.subsection)
     }
-    if (mathematics) return mathUI.renderApplications(mathStrand)
+    const drafts = new Map(draftKeys().map(storageKey => [storageKey.slice(DRAFTS.length), read(storageKey, null)]))
+    const selectedId = next.key === 'section' && next.detail && !next.detail.startsWith('strand:') ? next.detail : undefined
+    const model = buildPracticeModel({
+      subject, track: tracks[subject], events, drafts, now, config,
+      schedule, recommend: () => recommend(events, now, config),
+      resumeTask: resumePractice(events, now, config),
+      mathStrand, mathReadiness: strand => mathUI.readiness(strand),
+      capstoneFollowupState: capstone?.transfer ? capstoneFollowup(events, now) : undefined,
+      mathBooks, physicsTopics, strands, labels, rungs
+    })
+    main.innerHTML = renderPracticeTOC(model, { selectedId, escape })
+    bindPracticeTOC(main, model, { selectedId })
+    return
   }
   renderDashboard(tallies.find(entry => entry.id === (mathematics ? mathStrand.id : subject)))
 }
@@ -481,9 +501,8 @@ function renderPractice(task, events, attempt, mathOrigin) {
   const chapter = course.findChapter(task.skill)
   const objective = course.objectiveFor(task.objective)
   const trail = mathematics ? mathUI.practiceTrail(task) :
-    breadcrumbs([[language + ' Learn', '#learn'], [nameOf(task.skill), chapter ? lessonLink(chapter) :
-      objective ? lessonLink(objective.chapter, objective.block) : undefined],
-      ['Practice']])
+    breadcrumbs([[language + ' Learn', '#learn'], ['Practice', '#practice'],
+      [nameOf(task.skill), chapter ? lessonLink(chapter) : objective ? lessonLink(objective.chapter, objective.block) : undefined]])
   const origin = task.kind === 'extra' && course.objectiveFor(task.objective)
   const reading = origin && sectionForBlock(origin.chapter.id, origin.block.id)
   const deeper = reading && deepReadingForBlock(origin.block.id)
@@ -1152,9 +1171,18 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   main.focus()
 })
 function focusRoute(oldURL) {
-  const { section, detail, subsection, focus } = route()
+  const { section, key, detail, subsection, focus } = route()
   // Arriving from the map, the location control briefly takes up the mark the learner chose there.
   if (oldURL && new URL(oldURL).hash.startsWith('#roadmap/')) main.querySelector('.study-locator')?.setAttribute('data-arrived', '')
+  if (section === 'practice' && key === 'section' && detail && !detail.startsWith('strand:')) {
+    const title = main.querySelector('#practice-section-title')
+    const panel = main.querySelector('#practice-panel')
+    if (title && panel) {
+      title.focus({ preventScroll: true })
+      panel.scrollIntoView({ block: 'start' })
+      return
+    }
+  }
   if (section === 'textbook' && (textbook?.focusDestination() || physicsUI?.focusBook(detail))) return
   if (section === 'math-reading' && mathematics && mathUI.focusBook(focus)) return
   if (mathematics && ((section === 'learn' && subsection === 'code-help') ||

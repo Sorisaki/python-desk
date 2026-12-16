@@ -23,7 +23,10 @@ const type = {
 }
 const appFiles = new Map([
   ...['/', '/cpp', '/c', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
-  ...['course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js']
+  ...['course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js', 'toc.css',
+    'art/art-code-foundations.webp', 'art/art-code-architecture.webp', 'art/art-code-records.webp', 'art/art-code-workshop.webp',
+    'art/art-code-combine.webp', 'art/art-code-algorithms.webp', 'art/art-code-graphs.webp', 'art/art-code-streams.webp',
+    'art/art-math-linear.webp', 'art/art-math-calculus.webp', 'art/art-math-dynamics.webp', 'art/art-physics-forces.webp']
     .map(name => ['/' + name, 'public/' + name]),
   ...[
     'app', 'bank', 'bridges', 'c-course', 'c-figures', 'capstone-circuit', 'capstone-crc', 'capstones',
@@ -57,7 +60,7 @@ const appFiles = new Map([
     'physics-stage-labs', 'physics-stage-opener', 'physics-stage', 'physics-stages-em', 'physics-stages-energy',
     'physics-stages-forces', 'physics-stages-interference', 'physics-stages-motion', 'physics-stages-oscillations',
     'physics-stages', 'physics-study', 'physics-symbolic', 'physics-ui', 'physics-visual-ui', 'physics-visuals',
-    'physics-wave-interference', 'physics-wave-motion', 'practice-objectives', 'project-ui', 'python-algorithms',
+    'physics-wave-interference', 'physics-wave-motion', 'practice-objectives', 'practice-toc', 'project-ui', 'python-algorithms',
     'python-capstone', 'python-combine', 'python-course-book', 'python-cs-defs', 'python-figures-adv',
     'python-figures-core', 'python-list-state', 'python-practical', 'python-practice-algorithms',
     'python-practice-foundations', 'python-practice-pilot', 'python-practice-records', 'python-projects',

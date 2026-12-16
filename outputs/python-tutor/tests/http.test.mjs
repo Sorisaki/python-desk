@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { readdir, readFile } from 'node:fs/promises'
 import { wanted } from '../tools/desk-update.mjs'
+import { ART_FILES } from '../public/course-art.mjs'
 
 test('loopback app and runner serve separate CSPs and only authorized read-only routes', async () => {
   const port = 45318
@@ -26,6 +27,9 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     assert.ok(lesson.headers.get('content-security-policy').includes('frame-src ' + sandbox))
     assert.match(lesson.headers.get('content-security-policy'), /img-src 'self';/)
     assert.ok(wanted('public/study-desk.webp'))
+    assert.ok(wanted('public/toc.css'))
+    assert.ok(wanted('public/practice-toc.mjs'))
+    for (const file of ART_FILES) assert.ok(wanted('public' + file))
     assert.match(await lesson.text(), /Python Desk/)
     const book = await fetch(app + '/textbook')
     assert.equal(book.status, 200)
@@ -55,7 +59,7 @@ test('loopback app and runner serve separate CSPs and only authorized read-only 
     }
     assert.match(courseMenu, /href="\/physics#learn"><span>Physics/)
     assert.doesNotMatch(courseMenu, /Source reasoning|>SQL</)
-    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap-solar.mjs', 'text/javascript'], ['roadmap-sky.mjs', 'text/javascript'], ['roadmap-locate.mjs', 'text/javascript'], ['roadmap.css', 'text/css'], ['course-outline.mjs', 'text/javascript'], ['course-outline.css', 'text/css'], ['desk.css', 'text/css'], ['desk-mark.svg', 'image/svg+xml'], ['study-desk.webp', 'image/webp'], ['roadmap-stars.mjs', 'text/javascript'], ['roadmap-tree-art.mjs', 'text/javascript'], ['roadmap-course-sky.mjs', 'text/javascript'], ['course-sky.css', 'text/css'], ['reading.css', 'text/css']]) {
+    for (const [asset, mime] of [['roadmap-atlas.mjs', 'text/javascript'], ['roadmap-graph.mjs', 'text/javascript'], ['roadmap-solar.mjs', 'text/javascript'], ['roadmap-sky.mjs', 'text/javascript'], ['roadmap-locate.mjs', 'text/javascript'], ['roadmap.css', 'text/css'], ['course-outline.mjs', 'text/javascript'], ['course-outline.css', 'text/css'], ['desk.css', 'text/css'], ['desk-mark.svg', 'image/svg+xml'], ['study-desk.webp', 'image/webp'], ['roadmap-stars.mjs', 'text/javascript'], ['roadmap-tree-art.mjs', 'text/javascript'], ['roadmap-course-sky.mjs', 'text/javascript'], ['course-sky.css', 'text/css'], ['reading.css', 'text/css'], ['toc.css', 'text/css'], ['practice-toc.mjs', 'text/javascript'], ...ART_FILES.map(file => [file.slice(1), 'image/webp'])]) {
       const response = await fetch(app + '/' + asset, { method: 'HEAD' })
       assert.equal(response.status, 200)
       assert.ok(response.headers.get('content-type').startsWith(mime))
