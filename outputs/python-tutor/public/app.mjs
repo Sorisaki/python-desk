@@ -1380,8 +1380,62 @@ render()
 if (location.hash || route().section === 'textbook') focusRoute()
 
 
-// Subtle release tag in the footer; only an installed copy knows one.
-import('/version.mjs').then(({ APP_VERSION }) => {
-  const tag = document.getElementById('app-version')
-  if (tag && APP_VERSION) { tag.textContent = APP_VERSION; tag.hidden = false; tag.title = 'Python Desk ' + APP_VERSION }
-}).catch(() => {})
+// Subtle release tag in the footer and a non-destructive reload notice when
+// the local launcher updates Python Desk in the background.
+let initialBuild = null
+let latestNotifiedBuild = null
+function parseAppVersion(source) {
+  const match = /export const APP_VERSION = ([^\n;]+)/.exec(source)
+  if (!match) return null
+  try { return JSON.parse(match[1]) } catch { return null }
+}
+function showUpdateBanner(version) {
+  const banner = document.getElementById('update-banner')
+  if (!banner) return
+  banner.textContent = ''
+  const text = document.createElement('span')
+  text.textContent = version
+    ? 'Python Desk updated to ' + version + '.'
+    : 'A newer version of Python Desk is ready.'
+  const actions = document.createElement('span')
+  actions.className = 'update-banner-actions'
+  const reload = document.createElement('button')
+  reload.type = 'button'
+  reload.className = 'update-banner-reload'
+  reload.textContent = 'Reload'
+  reload.addEventListener('click', () => location.reload())
+  const dismiss = document.createElement('button')
+  dismiss.type = 'button'
+  dismiss.className = 'update-banner-dismiss'
+  dismiss.setAttribute('aria-label', 'Dismiss update notice')
+  dismiss.textContent = 'Dismiss'
+  dismiss.addEventListener('click', () => { banner.hidden = true })
+  actions.append(reload, dismiss)
+  banner.append(text, actions)
+  banner.hidden = false
+}
+async function checkLocalBuild(isInitial = false) {
+  try {
+    const response = await fetch('/version.mjs', { cache: 'no-store' })
+    if (!response.ok) return
+    const build = response.headers.get('x-python-desk-build')
+    const version = parseAppVersion(await response.text())
+    if (isInitial) {
+      initialBuild = build
+      const tag = document.getElementById('app-version')
+      if (tag && version) { tag.textContent = version; tag.hidden = false; tag.title = 'Python Desk ' + version }
+      return
+    }
+    if (initialBuild && build && build !== initialBuild && build !== latestNotifiedBuild) {
+      latestNotifiedBuild = build
+      showUpdateBanner(version)
+    }
+  } catch {}
+}
+checkLocalBuild(true)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkLocalBuild(false)
+})
+setInterval(() => {
+  if (document.visibilityState === 'visible') checkLocalBuild(false)
+}, 60000)

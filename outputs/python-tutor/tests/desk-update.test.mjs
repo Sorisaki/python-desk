@@ -48,7 +48,7 @@ async function fakeGitHub(t) {
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
-  t.after(() => server.close())
+  t.after(() => { server.closeAllConnections?.(); server.close() })
   const base = 'http://127.0.0.1:' + server.address().port
   let counter = 0
   state.publish = (files, tag) => {
@@ -65,7 +65,7 @@ async function fakeGitHub(t) {
 
 async function installDir(t) {
   const dir = await mkdtemp(path.join(await realpath(tmpdir()), 'python-desk-install-test-'))
-  t.after(() => rm(dir, { recursive: true, force: true }))
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
   return dir
 }
 
@@ -174,10 +174,46 @@ test('a failed launcher build is retried on the next launch of the same release'
   assert.equal(JSON.parse(await readFile(manifestFile, 'utf8')).launcher, undefined)
   const again = await update(dir, { ...github.options, buildLauncher: async () => (++builds, true) })
   assert.equal(again.result, 'current')
+  assert.equal(again.launcherRebuilt, true)
   assert.equal(builds, 2)
   assert.match(JSON.parse(await readFile(manifestFile, 'utf8')).launcher, /^[0-9a-f]{40}:$/)
-  await update(dir, { ...github.options, buildLauncher: async () => (++builds, true) })
+  const third = await update(dir, { ...github.options, buildLauncher: async () => (++builds, true) })
+  assert.equal(third.launcherRebuilt, undefined)
   assert.equal(builds, 2)
+})
+
+test('a release with a commit SHA target_commitish avoids an extra commits lookup', async t => {
+  const dir = await installDir(t)
+  const requests = []
+  const sha = 'a'.repeat(40)
+  const files = { ...v1 }
+  const server = createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0])
+    requests.push(url)
+    const json = (body, headers = {}) => res.writeHead(200, { 'Content-Type': 'application/json', ...headers }).end(JSON.stringify(body))
+    if (url === `/repos/${repo}/releases/latest`) {
+      return json({ tag_name: 'v0.1.9', target_commitish: sha }, { ETag: '"v0.1.9"' })
+    }
+    if (url === `/repos/${repo}/git/trees/${sha}:${subdir}`) {
+      return json({
+        truncated: false,
+        tree: Object.entries(files).map(([file, contents]) =>
+          ({ path: file, type: 'blob', sha: blobHash(Buffer.from(contents)), size: Buffer.byteLength(contents) }))
+      })
+    }
+    const rawMatch = new RegExp(`^/${repo}/${sha}/${subdir}/(.+)$`).exec(url)
+    if (rawMatch && files[rawMatch[1]] !== undefined) return res.end(files[rawMatch[1]])
+    res.writeHead(404).end()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => { server.closeAllConnections?.(); server.close() })
+  const base = 'http://127.0.0.1:' + server.address().port
+  const result = await update(dir, { api: base, raw: base, repo, branch: 'main', subdir, token: '' })
+  assert.equal(result.result, 'updated')
+  assert.equal(result.version, 'v0.1.9')
+  assert.equal(result.commit, sha)
+  assert.equal(requests.some(u => u.includes('/commits/')), false)
 })
 
 test('files already on disk from a bootstrap are kept when they match', async t => {
@@ -224,4 +260,121 @@ test('the launcher builds with the C# compiler that ships with Windows', { ...wi
   }
   assert.equal(await buildLauncher(dir, app), true)
   assert.ok((await stat(path.join(dir, 'PythonDesk.exe'))).size > 10000)
+})
+
+test('running PythonDesk.exe auto-updates on shortcut relaunch and on background poll without crashing', { ...windowsOnly, timeout: 60000 }, async t => {
+  const github = await fakeGitHub(t)
+  const dir = await installDir(t)
+  const app = path.join(dir, 'app')
+  await mkdir(path.join(app, 'launcher'), { recursive: true })
+  await mkdir(path.join(app, 'windows'), { recursive: true })
+  await mkdir(path.join(app, 'tools'), { recursive: true })
+  for (const file of ['PythonDesk.cs', 'python-desk.ico']) {
+    await copyFile(new URL('../launcher/' + file, import.meta.url), path.join(app, 'launcher', file))
+  }
+  assert.equal(await buildLauncher(dir, app), true)
+  await copyFile(process.execPath, path.join(app, 'windows', 'node.exe'))
+  const realUpdater = await readFile(new URL('../tools/desk-update.mjs', import.meta.url))
+  await writeFile(path.join(app, 'tools', 'desk-update.mjs'), realUpdater)
+
+  // Minimal mock start.mjs that serves public/app.mjs over loopback and supports --stop via PID file.
+  const mockStart = [
+    "import { createServer } from 'node:http'",
+    "import { readFileSync, writeFileSync, rmSync } from 'node:fs'",
+    "import path from 'node:path'",
+    "import { fileURLToPath } from 'node:url'",
+    "const here = path.dirname(fileURLToPath(import.meta.url))",
+    "const pidFile = path.join(here, 'mock.pid')",
+    "if (process.argv.includes('--stop')) {",
+    "  try { const pid = Number(readFileSync(pidFile, 'utf8')); if (pid > 0) process.kill(pid) } catch {}",
+    "  try { rmSync(pidFile, { force: true }) } catch {}",
+    "  process.exit(0)",
+    "}",
+    "const port = Number(process.env.TUTOR_PORT)",
+    "const body = readFileSync(path.join(here, 'public', 'app.mjs'), 'utf8')",
+    "const server = createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end(body) })",
+    "server.listen(port, '127.0.0.1', () => {",
+    "  writeFileSync(pidFile, String(process.pid))",
+    "  console.log('Python Desk is ready at http://127.0.0.1:' + port)",
+    "})"
+  ].join('\n') + '\n'
+
+  const nodeBin = await readFile(process.execPath)
+  const baseFiles = {
+    'start.mjs': mockStart,
+    'windows/node.exe': nodeBin,
+    'tools/desk-update.mjs': realUpdater,
+    'public/app.mjs': 'v0.1.1-body'
+  }
+  github.publish(baseFiles, 'v0.1.1')
+
+  // Pick a free loopback port for the mock server.
+  const probe = createServer()
+  probe.listen(0, '127.0.0.1')
+  await once(probe, 'listening')
+  const port = probe.address().port
+  await new Promise(resolve => probe.close(resolve))
+
+  const env = {
+    ...process.env,
+    PYTHON_DESK_HOME: dir,
+    PYTHON_DESK_API: github.options.api,
+    PYTHON_DESK_RAW: github.options.raw,
+    PYTHON_DESK_REPO: github.options.repo,
+    PYTHON_DESK_TOKEN: '',
+    PYTHON_DESK_NO_BROWSER: '1',
+    PYTHON_DESK_POLL_SECONDS: '5',
+    TUTOR_PORT: String(port)
+  }
+
+  const exe = path.join(dir, 'PythonDesk.exe')
+  const launcher = spawn(exe, [], { env, stdio: 'ignore' })
+  try {
+    async function waitForBody(expected, timeoutMs = 15000) {
+      const deadline = Date.now() + timeoutMs
+      while (Date.now() < deadline) {
+        if (launcher.exitCode !== null) {
+          const log = await readFile(path.join(dir, 'launcher.log'), 'utf8').catch(() => '')
+          throw new Error(`PythonDesk.exe exited early with ${launcher.exitCode}:\n${log}`)
+        }
+        try {
+          const res = await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(500) })
+          if (res.ok && (await res.text()) === expected) return
+        } catch {}
+        await new Promise(resolve => setTimeout(resolve, 200))
+      }
+      const log = await readFile(path.join(dir, 'launcher.log'), 'utf8').catch(() => '')
+      throw new Error(`Timed out waiting for ${expected}. launcher.log:\n${log}`)
+    }
+
+    // 1. Initial launch installs v0.1.1 and starts mock server.
+    await waitForBody('v0.1.1-body')
+    assert.equal(launcher.exitCode, null)
+
+    // 2. Publish v0.1.2 and re-launch PythonDesk.exe while it is already running:
+    //    the second instance wakes the tray instance, which updates immediately.
+    github.publish({ ...baseFiles, 'public/app.mjs': 'v0.1.2-body' }, 'v0.1.2')
+    const second = spawn(exe, [], { env, stdio: 'ignore' })
+    const [secondExit] = await once(second, 'exit')
+    assert.equal(secondExit, 0)
+    await waitForBody('v0.1.2-body')
+    assert.equal(launcher.exitCode, null)
+
+    // 3. Publish v0.1.3 and wait for the background poll (5s interval) to auto-update seamlessly.
+    github.publish({ ...baseFiles, 'public/app.mjs': 'v0.1.3-body' }, 'v0.1.3')
+    await waitForBody('v0.1.3-body', 15000)
+    assert.equal(launcher.exitCode, null)
+  } finally {
+    // Stop launcher and mock server before installDir's after-hook removes the folder.
+    if (launcher.exitCode === null && launcher.signalCode === null) {
+      const closed = once(launcher, 'exit')
+      launcher.kill()
+      await Promise.race([closed, new Promise(resolve => setTimeout(resolve, 4000))])
+    }
+    try {
+      const pid = Number(await readFile(path.join(app, 'mock.pid'), 'utf8'))
+      if (pid > 0) process.kill(pid)
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 300))
+  }
 })

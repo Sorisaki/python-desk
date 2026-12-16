@@ -1021,3 +1021,21 @@ textarea::selection, .code::selection { color: var(--on-accent); background: var
 .diagnosis-in-lesson { border: 1px solid var(--line); border-radius: .5rem; padding: .8rem 1rem; margin: 1rem 0; background: var(--surface); }
 .diagnosis-in-lesson > h3 { margin: 0 0 .35rem; }
 .diagnosis-in-lesson > .diagnosis-card:first-of-type { border-top: 0; margin-top: .4rem; padding-top: 0; }
+
+/* Auto-update notice when the background launcher swaps in a newer build */
+.update-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem;
+  max-width: var(--desk-width); margin: .75rem auto 0; padding: .55rem var(--desk-gutter);
+  background: var(--success-soft); color: var(--ink); border-bottom: 1px solid var(--success);
+  font-size: .95rem; box-sizing: border-box; }
+.update-banner[hidden] { display: none; }
+.update-banner-actions { display: inline-flex; align-items: center; gap: .5rem; }
+.update-banner-reload { padding: .3rem .85rem; min-height: 2rem; border-radius: .4rem; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.update-banner-reload:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.update-banner-dismiss { padding: .3rem .75rem; min-height: 2rem; border-radius: .4rem; border: 1px solid var(--control);
+  background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.update-banner-dismiss:hover { background: var(--hover); }
+@media (forced-colors: active) {
+  .update-banner { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+}
+@media print { .update-banner { display: none; } }

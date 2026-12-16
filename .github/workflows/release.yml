@@ -1,22 +1,19 @@
-# Publishes a tested Windows release after a green merge to main when at least
-# one packaged app file changed since the latest vX.Y.Z tag (see
+# Publishes a tested Windows release immediately after a merge to main when at
+# least one packaged app file changed since the latest vX.Y.Z tag (see
 # .github/scripts/release-gate.mjs), so the Python Desk launcher
-# (outputs/python-tutor/launcher) always finds the current version without
-# cutting empty releases on docs or tooling merges. Each release gets the next
-# patch tag (v0.1.0, v0.1.1, ...). Pushing a v* tag by hand still works; pull
-# requests that touch this file, the gate script or the launcher build and
-# smoke-test without publishing.
+# (outputs/python-tutor/launcher) picks up merged PRs in ~1-2 minutes without
+# waiting for a second full Checks run or cutting empty releases on docs merges.
+# Each release gets the next patch tag (v0.1.0, v0.1.1, ...). Pushing a v* tag
+# by hand still works; pull requests that touch this file, the gate script, the
+# updater, or the launcher build and smoke-test without publishing.
 name: Windows release
 
 on:
-  workflow_run:
-    workflows: [Checks]
-    types: [completed]
-    branches: [main]
   push:
+    branches: [main]
     tags: ['v*']
   pull_request:
-    paths: ['.github/workflows/release.yml', '.github/scripts/release-gate.mjs', 'outputs/python-tutor/launcher/**']
+    paths: ['.github/workflows/release.yml', '.github/scripts/release-gate.mjs', 'outputs/python-tutor/launcher/**', 'outputs/python-tutor/tools/desk-update.mjs']
   workflow_dispatch:
 
 permissions:
@@ -52,6 +49,7 @@ jobs:
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
           HEAD_SHA: ${{ github.sha }}
           REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
         run: node .github/scripts/release-gate.mjs --github-action
 
   build:
@@ -194,7 +192,7 @@ jobs:
           SHA: ${{ needs.version.outputs.sha }}
         run: |
           $notes = "Tested Windows build of $env:SHA. Install or update with PythonDesk.exe; it keeps itself current from here on. The ZIP and checksums are for manual installs."
-          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
             gh release create $env:TAG python-desk.zip python-desk.zip.sha256 PythonDesk.exe PythonDesk.exe.sha256 `
               --verify-tag --title $env:TAG --notes $notes
           } else {
