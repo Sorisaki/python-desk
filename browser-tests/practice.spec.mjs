@@ -42,7 +42,7 @@ test('feedback case: sample runs unscored, repair passes, draft survives reload,
   await expect(main.locator('#feedback-case-run').getByText(/^No grade recorded\./)).toBeVisible()
 
   await button('Pause').click()
-  await expect(heading('Today')).toBeVisible()
+  await expect(heading('Dashboard')).toBeVisible()
   await page.reload()
   const resume = main.getByRole('link', { name: /Resume last draft.*Keep a valid zero measurement/ })
   await resume.click()

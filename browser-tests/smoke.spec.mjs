@@ -2,14 +2,14 @@
 import { test, expect } from './fixtures.mjs'
 
 const pages = [
-  ['/', 'Today', /^Today · Python · Python Desk$/],
-  ['/#roadmap', 'Journey', /^Journey · Python/],
+  ['/', 'Dashboard', /^Dashboard · Python · Python Desk$/],
+  ['/#roadmap', 'Roadmap', /^Roadmap · Python/],
   ['/#progress', 'Results and evidence', /^Results and evidence · Python/],
   ['/#roadmap/map', 'Knowledge constellation', /^Knowledge constellation/],
   ['/#learn/expressions@1/expressions-values', 'Expressions & variables', /Python Desk$/],
-  ['/cpp', 'Today', /^Today · C\+\+ · Python Desk$/],
-  ['/math', 'Today', /^Today · Linear Algebra · Python Desk$/],
-  ['/physics', 'Today', /^Today · Physics · Python Desk$/],
+  ['/cpp', 'Dashboard', /^Dashboard · C\+\+ · Python Desk$/],
+  ['/math', 'Dashboard', /^Dashboard · Linear Algebra · Python Desk$/],
+  ['/physics', 'Dashboard', /^Dashboard · Physics · Python Desk$/],
   ['/textbook', 'Python book index', /^Python book index/]
 ]
 
@@ -21,14 +21,14 @@ for (const [route, heading, title] of pages) {
   })
 }
 
-test('the main navigation reaches Journey and its results, and back to Today', async ({ page }) => {
+test('the main navigation reaches Roadmap and its results, and back to Dashboard', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Journey', exact: true }).click()
-  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Journey' })).toBeVisible()
-  await page.getByRole('link', { name: /All results, skill evidence and settings/ }).click()
+  await page.getByRole('link', { name: 'Roadmap', exact: true }).click()
+  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Roadmap' })).toBeVisible()
+  await page.getByRole('link', { name: /View results/ }).click()
   await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Results and evidence' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Journey', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('link', { name: 'Roadmap', exact: true })).toHaveAttribute('aria-current', 'page')
   await page.goBack()
   await page.goBack()
-  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
 })

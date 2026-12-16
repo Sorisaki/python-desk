@@ -9,8 +9,8 @@ Python Desk is an offline study app for Python, C++, Linear Algebra, Numerical C
 **From a Git checkout or ZIP, use the script.**
 
 1. In the app folder, double-click **Start Python Desk.cmd**. In a Git checkout it first brings a clean `main` up to date with GitHub and replaces any older Python Desk still running. A ZIP copy, local edits, another branch, or no network skip the update with a one-line reason. If you received a ZIP, extract the entire archive first. Keep the launcher window open during study.
-2. Choose a subject in the **Course** picker and select **Open**. Python opens **Course book**. The other subjects use **Learn** for lessons.
-3. For a first Python session, open **Course book → Python fundamentals → Expressions & variables**. Run the worked example, answer the checkpoint, and then open **Roadmap** to see what comes next.
+2. Select the course name in the top bar to switch subjects. Choose **Python Desk** to return to the dashboard for that subject.
+3. For a first Python session, select **Start lesson** on the dashboard to open **Expressions & variables**. Run the worked example, answer the checkpoint, and then open **Roadmap** to see what comes next.
 
 The usual address is [http://127.0.0.1:4317](http://127.0.0.1:4317). Use the address printed by the launcher if the browser does not open. If a different Python Desk build is running there, the launcher stops it and takes over the same address, so the browser keeps its saved data. `start.mjs --stop` stops the running copy without starting a new one. If an unrelated service occupies the port, Python Desk remembers a free app port in `.python-desk-port`. A busy runner port can move independently. Set `TUTOR_PORT` if this launch needs a specific base port.
 
@@ -20,14 +20,15 @@ On another platform, run `node tools/update.mjs --apply && node start.mjs` from 
 
 | Area | What you can do |
 | --- | --- |
-| **Today** | Start the recommended activity, take a due review, or resume a saved task, quiz, lesson, or Python project. |
+| **Dashboard** | Start the next activity or resume a saved lesson, project, draft or quiz. **Quick access** opens lessons, Practice, Review and Progress. The links underneath include exams and subject tools. |
 | **Course book** | Read and run examples across Python’s 17 chapters and 51 main lesson blocks. Use **Read deeper** inside a lesson and **Search the book** for the index, glossary, and sources. The index also opens at `/textbook`. |
-| **Learn** and **Textbook** | Study C++ through nine chapters and read alongside the examples in Learn. Maths includes Linear Algebra, Numerical Calculus, Discrete Mathematics, Number Theory and Mathematics for physics. Each strand pairs lessons with a textbook. Physics has ten chapters across mechanics, waves, and electromagnetism. |
-| **Journey** | See how far you've come and what's next in one place: the course ring, the next step and how much is left in the current unit, the unit route with every checkpoint's state, a logbook of recent results, and the cross-course applications. **Choose a course** switches courses. **Open the map** shows the Knowledge constellation or its Index, where you can search for a topic or lesson and follow a connection. Lessons and Practice show their place beside the study trail, for example **Algorithms 04**. Select it to see that lesson on the map, then use Browser Back to return to your work. |
+| **Learn** and **Textbook** | Study C and C++ and read alongside the examples in Learn. Maths includes Linear Algebra, Numerical Calculus, Discrete Mathematics, Number Theory and Mathematics for physics. Each strand pairs lessons with a textbook. Physics covers mechanics, waves and electromagnetism. |
+| **Roadmap** | Open a unit or chapter to see its lessons, checkpoints and quizzes. **Course map**, **Index** and **Lesson tree** give you other ways to find a topic. **Recent activity** shows your latest results. |
+| **Review** | Check how many lessons are due on the dashboard. Open **Review** for a recall question and feedback. |
 | **Practice** | Choose **Run sample** for ordinary output and **Submit check** for a grade. When feedback offers **Edit and rerun this case**, compare your revision with one case before submitting again. |
-| **Results and evidence** | From Journey, **All results, skill evidence and settings** opens dated results and evidence, review settings, export JSON, and a confirmed reset. |
+| **Results and evidence** | Select **Progress** on the dashboard. Expand **Skill breakdown and requirements** to see what each skill needs. Local data settings include JSON export and a confirmed reset. |
 
-The course button at the top of the rail switches courses and shows how far you are in each. Use Tab and Shift+Tab to move, Enter to activate controls, and Alt+Enter in the Practice or Python project editor to run. **Go to output** in Practice moves keyboard focus to the result. **Theme** offers System, Light, and Dark.
+The course menu lists checkpoints tried in each course. Press the arrow keys to move between courses or Escape to close the menu. On smaller screens, use the three-line menu button for study links. Use Tab and Shift+Tab to move, Enter to activate controls, and Alt+Enter in the Practice or Python project editor to run. **Go to output** in Practice moves keyboard focus to the result. Use the sun or moon icon to select **System**, **Light** or **Dark**.
 
 ## Build and explore
 
@@ -37,7 +38,7 @@ The course button at the top of the rail switches courses and shows how far you 
 - **Python projects.** Each of the eight units has a project workspace with a starter function, three public cases, one editable custom input, and saved notes. Start with **Course book → Python fundamentals → Build a trip estimate → Open project workspace**. After you edit a completed run’s code or input, the result is labeled **Output from before your latest edit** until you rerun or restore the original values. Unit 5 also offers **Plan a repair dispatch**, where you can write tests for rule priority and what a caller sees after changing a returned queue.
 - **Text streams.** Open **Course book → Text streams and reliable reports** after practicing loops, lists, and tests for small functions. Follow an iterator after a loop stops early, then build the greenhouse delivery report. Examples and project cases use text supplied in the editor. The reading shows how the same report function can take lines from a file in desktop Python.
 - **Attendance capstone.** Find **Event registration report** in **Course book → Practical Python**. Its optional maintenance follow-up opens seven elapsed days after your first independent build grade, including a miss. This timing is separate from core reviews.
-- **Math applications.** Python and Maths open the same catalog. Guided labs and prerequisite explanations are available immediately. A fresh application requires a correct first result on an eligible Maths form plus an eligible independent Python pass or readiness diagnostic. **Roadmap → Check application readiness** links to the checks and applications.
+- **Math applications.** Python and Maths open the same catalog. Guided labs and prerequisite explanations are available immediately. A fresh application requires a correct first result on an eligible Maths form plus an eligible independent Python pass or readiness diagnostic. **Roadmap → Cross-course applications** links to the checks and applications.
 - **Visual field studies.** Try **Balance the pulls** or **Read a timing gate** from the relevant course contents. Change the setup, predict the result, and run the matching code. Follow a linked lesson and return to the same setup in that tab. In Physics, try **Torque and static equilibrium → Predict a turn before balancing the beam** to compare signed torques.
 
 ## Evidence, reviews, and saved data
@@ -46,7 +47,7 @@ The course button at the top of the rail switches courses and shows how far you 
 - **Learn and quizzes** record checkpoint activity, drafts, and first quiz results separately from Practice. Correct quiz answers earn one point each. Results link missed objectives to their lessons. Quiz retakes, self-reviewed explanations, project runs, and textbook examples stay outside independent Practice evidence.
 - **Reviews** use default gaps of 1, 3, and 7 elapsed days. A delayed miss keeps the current step and halves its normal gap. A labeled refresher becomes available when the bank runs out of fresh items. Python and C++ have delayed item banks. Physics and the Maths pilots use their own course activities.
 - **Recommendations** use a 30-day evidence window by default. One independent miss since the latest pass prompts a recheck. Two distinct misses can prompt focused practice. A period comparison needs at least five comparable independent observations in each 30-day period.
-- **Saved work** belongs to the browser profile and loopback address. **Journey → All results, skill evidence and settings → Export JSON** saves a readable record. Confirmed reset clears the selected storage scope. All Maths strands share a scope, and their export includes a readiness snapshot. Python export owns the full Python history and project drafts. The app offers local storage and JSON export, with no built-in import or sync.
+- **Saved work** belongs to the browser profile and loopback address. **Dashboard → Progress → Review settings and local data → Export JSON** (or **Mathematics local data** for Maths) saves a readable record. Confirmed reset clears the selected storage scope. All Maths strands share a scope, and their export includes a readiness snapshot. Python export owns the full Python history and project drafts. The app offers local storage and JSON export, with no built-in import or sync.
 
 ## Builder checks
 

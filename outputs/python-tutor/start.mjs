@@ -17,19 +17,19 @@ const originFor = port => `http://${host}:${port}`
 const openBrowser = process.platform === 'win32' && process.argv.includes('--open')
 const stopOnly = process.argv.includes('--stop')
 const type = {
-  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.wasm': 'application/wasm', '.zip': 'application/zip', '.tar': 'application/x-tar'
 }
 const appFiles = new Map([
   ...['/', '/cpp', '/c', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
-  ...['course-sky.css', 'journey.css', 'physics-fieldwork.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js']
+  ...['course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js']
     .map(name => ['/' + name, 'public/' + name]),
   ...[
     'app', 'bank', 'bridges', 'c-course', 'c-figures', 'capstone-circuit', 'capstone-crc', 'capstones',
-    'course-art', 'course', 'cpp-bank', 'cpp-bridge-tallies', 'cpp-curriculum', 'cpp-figures', 'cpp-practical',
-    'curriculum', 'diagnose', 'diagnosis-ui', 'diagnostic-items', 'evidence', 'exam-ui', 'extensions',
-    'field-studies', 'field-ui', 'figure-kit', 'fsrs', 'journey', 'learn-model', 'learn', 'lesson-notes-c',
+    'course-art', 'course-outline', 'course', 'cpp-bank', 'cpp-bridge-tallies', 'cpp-curriculum', 'cpp-figures', 'cpp-practical',
+    'curriculum', 'dashboard', 'diagnose', 'diagnosis-ui', 'diagnostic-items', 'evidence', 'exam-ui', 'extensions',
+    'field-studies', 'field-ui', 'figure-kit', 'fsrs', 'learn-model', 'learn', 'lesson-notes-c',
     'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-python-adv',
     'lesson-notes-python', 'lesson-notes', 'mastery', 'math-book-calculus', 'math-book-discrete',
     'math-book-linear', 'math-book-number-theory-powers', 'math-book-number-theory', 'math-book-physics-calc',
@@ -78,7 +78,7 @@ const runtimeFiles = new Map([
     'wasi/wasi.js', 'wasi/fd.js', 'wasi/fs_mem.js', 'wasi/wasi_defs.js', 'wasi/debug.js']
     .map(name => ['/cpp/' + name, 'runtime/cpp/' + name])
 ])
-const appPolicy = runner => `default-src 'none'; script-src 'self'; style-src 'self'; frame-src ${runner}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+const appPolicy = runner => `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src ${runner}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
 const runnerPolicy = app => `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${app}`
 
 async function appBuild() {

@@ -46,12 +46,14 @@ export function createExamUI({
       <h2 id="mastery-title">Mastery and readiness</h2>
       <p class="mastery-summary"><strong>${escape(report.summary)}</strong>
         ${report.lastExam ? ` Last exam ${report.lastExam.percent}% on ${escape(dateTime.format(report.lastExam.at))}.` : ' No exam taken yet.'}</p>
+      <details><summary>${compact ? 'How mastery is measured' : 'Skill breakdown and requirements'}</summary>
       <p class="small muted">A skill is mastered after unaided first-try passes on ${MASTERY.minItems} different checks (fewer where a skill has fewer),
         at least ${Math.round(100 * MASTERY.passShare)}% of attempts passed, passes in sessions at least a day apart, and a transfer problem passed where one exists.</p>
       ${compact ? '' : `<div class="table-scroll"><table class="mastery-table">
         <thead><tr><th scope="col">Skill</th><th scope="col">Status</th><th scope="col">Checks</th><th scope="col">Passes</th>
           <th scope="col">Spaced</th><th scope="col">Transfer</th><th scope="col">Still needed</th></tr></thead>
         <tbody>${rows}</tbody></table></div>`}
+      </details>
       ${link ? '<div class="actions spaced"><a class="button primary" href="#exam">Mastery and exams</a></div>' : ''}
     </section>`
   }
@@ -59,7 +61,7 @@ export function createExamUI({
   function renderHome() {
     const report = readiness(evidence(), { now: now(), items: items(), skills, review: review() })
     const preview = buildExam(history(), evidence(), { seed: 1, startedAt: now(), items: items(), skills, length: 1000 })
-    main.innerHTML = heading('Mastery and exams', language + ' · proven, not just read') + readinessPanel({ link: false }) + `
+    main.innerHTML = heading('Mastery and exams', language) + readinessPanel({ link: false }) + `
       <section class="card exam-start" aria-labelledby="exam-start-title">
         <h2 id="exam-start-title">Take a mixed exam</h2>
         <p>An exam mixes skills, leads with your weakest ones, and gives no hints or solutions until you submit.

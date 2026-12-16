@@ -290,12 +290,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       physicsUI?.learnLinks(selected) ?? (mathematics ? mathUI.bookEntry(selected?.members[0] ?? currentMathChapter()) : '')
     if (!selected) {
       const currentChapter = findChapter(saved.url.split('/')[1]) ?? chapters[0]
-      const activeUnit = unitFor(currentChapter)
-      main.innerHTML = heading(language === 'Python' ? 'Python course book' : language + ' course', units.length + ' units · ' + chapters.length + ' chapters') + `
-        <section class="desk-feature learn-feature">
-          <div class="feature-copy"><span class="kicker">${saved.position ? 'Your lesson' : 'First lesson'}</span>
-          <h2>${escape(saved.title)}</h2><p>${escape(saved.position ?? currentChapter.blocks[0].objective)}</p>
-          ${anchor(saved.url, saved.label, 'button primary')}</div>${courseArt(activeUnit.id)}
+      main.innerHTML = heading(language === 'Python' ? 'Python course book' : language + ' course', units.length + (units.length === 1 ? ' unit' : ' units') + ' · ' + chapters.length + ' chapters') + `
+        <section class="learn-feature">
+          <div><span class="kicker">${saved.position ? 'Your lesson' : 'First lesson'}</span>
+            <h2>${escape(saved.title)}</h2><p>${escape(saved.position ?? currentChapter.blocks[0].objective)}</p></div>
+          ${anchor(saved.url, saved.label, 'button primary')}
         </section>
         <div class="map-heading"><h2>${language === 'Python' ? 'Contents' : 'Course map'}</h2>
           <div class="actions">${bookLinks}${anchor('#roadmap', 'View roadmap')}</div></div>

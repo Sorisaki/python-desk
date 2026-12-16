@@ -1,4 +1,3 @@
-// Journey: the roadmap and progress in one view, and the rail's course switcher.
 import { test, expect } from './fixtures.mjs'
 
 // Seeds Learn records the way the app writes them: tries and verified answers in Python's first unit.
@@ -17,39 +16,43 @@ async function seed(page) {
   await page.reload()
 }
 
-test('Journey shows the course ring, the next step, the route and this week from saved records', async ({ page }) => {
+test('Roadmap gives a direct next step and shows real checkpoint and quiz progress', async ({ page }) => {
   await seed(page)
   await page.goto('/#roadmap')
   const main = page.getByRole('main')
-  await expect(main.getByRole('heading', { level: 1, name: 'Journey' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Journey', exact: true })).toHaveAttribute('aria-current', 'page')
-  await expect(main.getByRole('img', { name: /^Python: 4 of \d+ checkpoints tried, 3 verified correct$/ })).toBeVisible()
-  await expect(main.locator('.journey-week')).toContainText('4 checkpoints tried · 3 verified')
-  await expect(main.getByRole('img', { name: /^Studied on 1 day this week/ })).toBeVisible()
-  await expect(main.locator('.journey-goal')).toContainText(/checkpoints? to finish this unit/)
-  await expect(main.locator('.journey-next').getByRole('link').first()).toHaveAttribute('href', /#(learn|quiz)\//)
-  // The route names each unit's progress; the first unit is the next step.
-  const route = main.locator('.journey-route-wide')
-  await expect(route.locator('a.route-stop')).toHaveCount(8)
-  await expect(route.locator('a.route-stop').first()).toHaveAttribute('aria-label', /^Unit 1, .*: 4 of \d+ checkpoints tried, 3 verified, next step$/)
-  // The logbook lists the newest wins with links back to the lessons.
-  await expect(main.locator('.journey-log li')).toHaveCount(4)
-  await expect(main.locator('.journey-tally dd').first()).toHaveText('3')
+  await expect(main.getByRole('heading', { level: 1, name: 'Roadmap' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Roadmap', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(main.locator('.outline-head')).toContainText(/Python · 4 of \d+ checkpoints tried · 3 verified/)
+  const primary = main.locator('.button.primary')
+  await expect(primary).toHaveCount(1)
+  await expect(primary).toHaveAttribute('href', /#(learn|quiz)\//)
+  const sections = main.locator('.outline-menu a')
+  await expect(sections).toHaveCount(8)
+  await expect(sections.first()).toHaveAttribute('aria-label', /^Unit 1, .*?, 4 of \d+ checkpoints tried, 3 verified, next step$/)
+  await expect(main.locator('#outline-unit [data-state=verified]')).toHaveCount(3)
+  await expect(main.locator('#outline-unit [data-state=tried]')).toHaveCount(1)
+  await main.getByText('Recent activity', { exact: true }).click()
+  await expect(main.locator('.outline-activity')).toContainText('1 day studied · 4 checkpoints tried · 3 verified')
+  await expect(main.locator('.outline-activity li')).toHaveCount(4)
+  await expect(main.locator('.outline-activity li a').first()).toHaveAttribute('href', /^\/#learn\//)
 })
 
-test('a unit address opens that unit under the route, and old Roadmap course links still work', async ({ page }) => {
+test('unit, application and single-chapter lesson links keep their destinations and focus', async ({ page }) => {
   await page.goto('/#roadmap/python/python-algorithms-unit')
-  await expect(page.locator('#journey-unit-title')).toBeFocused()
-  await expect(page.locator('#journey-unit-title')).toContainText('Algorithms and the cost of work')
-  await expect(page.locator('.journey-route-wide a[aria-current]')).toHaveAttribute('href', '#roadmap/python/python-algorithms-unit')
-  await page.locator('.journey-route-wide a.route-stop').first().click()
-  await expect(page).toHaveURL(/#roadmap\/python\/[^/]+$/)
-  await expect(page.locator('#journey-unit-title')).toBeFocused()
+  await expect(page.locator('#outline-unit-title')).toBeFocused()
+  await expect(page.locator('#outline-unit-title')).toContainText('Algorithms and the cost of work')
+  await expect(page.locator('.outline-menu a[aria-current]')).toHaveAttribute('href', '#roadmap/python/python-algorithms-unit')
+  await page.locator('.outline-menu a').first().click()
+  await expect(page).toHaveURL(/#roadmap\/python\/fundamentals$/)
+  await expect(page.locator('#outline-unit-title')).toBeFocused()
+  await expect(page.locator('#outline-unit a[href*="#project/"]').first()).toBeVisible()
   await page.goto('/#roadmap/python/unlocks')
   await expect(page.locator('#roadmap-unlocks')).toBeFocused()
+  await expect(page.locator('details:has(#roadmap-unlocks) a').first()).toBeVisible()
   await page.goto('/math#roadmap/calculus')
-  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Journey' })).toBeVisible()
-  await expect(page.locator('.journey-route-wide a.route-stop').first()).toHaveAttribute('href', /^\/math#learn\//)
+  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Roadmap' })).toBeVisible()
+  await expect(page.locator('.outline-menu')).toHaveCount(0)
+  await expect(page.locator('#outline-unit a').first()).toHaveAttribute('href', /^\/math#learn\//)
 })
 
 test('the course switcher lists every course with its count, by keyboard, and closes on Escape', async ({ page }) => {
@@ -76,15 +79,15 @@ test('the course switcher lists every course with its count, by keyboard, and cl
   await expect(page.locator('#course-name')).toHaveText('Linear Algebra')
 })
 
-test('the constellation map stays one click away and links back to Journey', async ({ page }) => {
+test('the constellation map stays one click away and links back to the outline', async ({ page }) => {
   await page.goto('/#roadmap')
-  await page.getByRole('link', { name: 'Open the map', exact: true }).click()
+  await page.getByRole('link', { name: 'Course map', exact: true }).click()
   await expect(page.getByRole('group', { name: 'Interactive curriculum map' })).toBeVisible()
-  await page.getByRole('link', { name: '← Journey' }).click()
-  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Journey' })).toBeVisible()
+  await page.getByRole('link', { name: '← Roadmap' }).click()
+  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Roadmap' })).toBeVisible()
 })
 
-test('legacy atlas and results addresses keep their destinations, Escape closes from the button, and the route follows a rotation', async ({ page }) => {
+test('legacy atlas and results addresses keep their destinations, Escape closes from the button, and the outline follows a rotation', async ({ page }) => {
   for (const mode of ['map', 'index', 'system']) {
     await page.goto('/#roadmap/' + mode + '/algorithms')
     await expect(page.locator('.atlas-inspector')).toHaveCount(1)
@@ -106,11 +109,21 @@ test('legacy atlas and results addresses keep their destinations, Escape closes 
   await expect(button).toBeFocused()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#roadmap')
-  await expect(page.locator('.journey-route-vertical')).toBeVisible()
-  await expect(page.locator('.journey-route-wide')).toBeHidden()
-  await page.setViewportSize({ width: 844, height: 390 })
-  await expect(page.locator('.journey-route-wide')).toBeVisible()
-  await expect(page.locator('.journey-route-vertical')).toBeHidden()
+  const menu = page.locator('.outline-menu')
+  const unit = page.locator('#outline-unit')
+  await expect(menu.locator('summary')).toBeVisible()
+  await expect(menu.locator('nav')).toBeHidden()
+  await expect(unit).toBeVisible()
+  await menu.locator('summary').click()
+  await expect(menu.locator('a')).toHaveCount(8)
+  await expect(menu.locator('a').last()).toBeVisible()
+  expect((await menu.boundingBox()).y).toBeLessThan((await unit.boundingBox()).y)
+  await page.setViewportSize({ width: 1024, height: 390 })
+  await expect(menu.locator('nav')).toBeVisible()
+  expect((await menu.boundingBox()).x).toBeLessThan((await unit.boundingBox()).x)
+  await menu.locator('a').last().click()
+  await expect(page.locator('#outline-unit-title')).toBeFocused()
+  await expect(page.locator('#outline-unit-title')).toContainText('Text streams and reliable reports')
 })
 
 test('a first quiz score in one Maths strand is not counted in another', async ({ page }) => {
@@ -125,8 +138,10 @@ test('a first quiz score in one Maths strand is not counted in another', async (
   })
   await page.goto('/math#roadmap/calculus')
   await page.reload()
-  await expect(page.locator('.journey-tally dd').nth(3)).toHaveText('0')
+  await page.getByText('Recent activity', { exact: true }).click()
+  await expect(page.locator('.outline-scores')).toHaveText('0 first quiz scores')
   await page.goto('/math#roadmap/linear')
   await page.reload()
-  await expect(page.locator('.journey-tally dd').nth(3)).toHaveText('1')
+  await page.getByText('Recent activity', { exact: true }).click()
+  await expect(page.locator('.outline-scores')).toHaveText('1 first quiz score')
 })
