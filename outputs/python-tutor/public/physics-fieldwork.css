@@ -1,0 +1,94 @@
+.fw-entry, .fw-item {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem;
+  color: var(--ink); text-decoration: none;
+}
+.fw-entry { border-color: var(--leaf-line); background: var(--leaf); margin-bottom: 1.25rem; }
+.fw-entry strong { color: var(--moss); font: 600 1.42rem var(--heading); }
+.fw-entry > span:last-child { color: var(--moss); font-size: 1.65rem; }
+.fw-entry span, .fw-item span { display: block; }
+.fw-entry:hover, .fw-item:hover { background: var(--hover); }
+.fw-entry:hover strong, .fw-item:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.fw-art { display: block; width: 3.6rem; padding: .3rem; background: var(--leaf); color: var(--moss); border-radius: 50%; }
+.fw { overflow-wrap: anywhere; }
+.fw-index, .fw-work { display: grid; gap: clamp(1rem, 2vw, 1.75rem); align-items: start; }
+.fw-index { grid-template-columns: minmax(18rem, 34%) minmax(0, 1fr); }
+.fw-line, .fw-toolbar nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; }
+.fw-controls { display: grid; gap: .9rem; }
+.fw-controls .quiet { font-size: .9rem; min-height: 2rem; padding: .2rem 0; }
+.fw fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+.fw legend { padding: 0; }
+.fw legend, .fw-controls > label, .fw-fields label, .fw-notes { font-weight: 650; }
+.fw select, .fw textarea, .fw input { font-weight: 400; }
+.fw select { width: 100%; margin-top: .3rem; }
+.fw-chips { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .75rem; }
+.fw-chips label { position: relative; cursor: pointer; }
+.fw-chips input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+.fw-chips span { display: block; padding: .27rem .63rem; border: 1px solid var(--line); border-radius: 1.2rem; font-size: .875rem; }
+.fw-chips input:focus-visible + span { outline: .18rem solid var(--focus); outline-offset: .13rem; }
+.fw-chips label:hover span, .fw-choice:hover { background: var(--hover); }
+.fw-chips input:checked + span { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.fw-chips input:checked + span::before { content: '✓ ' / ''; }
+.fw-controls p { margin: 0; }
+.fw-storage:empty { display: none; }
+.fw-list { margin: 1rem 0; }
+.fw-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 1rem; }
+.fw-group h3, .fw-tag { font-size: .81rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--bronze); }
+.fw-group h3 { padding: .8rem 1rem; background: var(--surface-alt); border-radius: var(--radius) var(--radius) 0 0; }
+.fw-item { padding: .9rem 1rem; border-top: 1px solid var(--line); }
+.fw-item:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.fw-item:nth-child(3n) .fw-art { color: var(--link); background: var(--selected); }
+.fw-item:nth-child(3n+1) .fw-art { color: var(--bronze); background: var(--surface-alt); }
+.fw-item small { color: var(--moss); font-weight: 650; }
+.fw-item strong { display: block; font: 600 1.22rem/1.28 var(--heading); margin: .14rem 0; }
+.fw-item span span, .fw-time, .fw label small { font-size: .86rem; color: var(--muted); font-weight: 400; }
+.fw-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fw-toolbar { margin: 0 0 1rem; }
+.fw-toolbar nav { gap: .4rem; font-size: .9rem; }
+.fw-toolbar nav a { text-decoration: none; padding: .38rem .7rem; border: 1px solid var(--line); border-radius: .4rem; }
+.fw-toolbar nav a[aria-current] { background: var(--selected); border-color: var(--accent); font-weight: bold; }
+.fw-work { grid-template-columns: minmax(0, 1.36fr) minmax(18rem, 1fr); }
+.fw-story { font: 1.25rem/1.5 var(--heading); }
+.fw-brief fieldset, .fw-brief details, .fw-notes { display: block; margin-top: 1rem; }
+.fw-brief details p { margin-top: .5rem; }
+.fw-brief fieldset { padding-top: .3rem; }
+.fw-choice { display: flex; align-items: start; gap: .6rem; padding: .65rem; border-radius: .45rem; border: 1px solid var(--line); margin-top: .45rem; cursor: pointer; }
+.fw-choice:has(:checked) { background: var(--selected); border-color: var(--accent); }
+.fw-choice input { margin: .35rem 0 0; flex: none; accent-color: var(--accent); }
+.fw-notes textarea, .fw-fields input[type=number] { margin-top: .35rem; }
+.fw-fields label { display: block; margin-top: 1rem; font-size: .96rem; }
+.fw-value { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6rem; margin-top: .35rem; }
+.fw-value input { min-width: 0; }
+.fw-value > span { color: var(--muted); font-weight: 500; min-width: 3.6rem; }
+.fw-fields .primary { width: 100%; margin: 1rem 0 .5rem; }
+.fw-review { margin-top: 1.25rem; }
+.fw-review p, .fw-review li { max-width: 73ch; }
+.fw-review h3, .fw-review .actions { margin-top: 1.5rem; }
+.fw-review ol { padding-left: 1.35rem; }
+.fw-review li { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.fw-review li::marker, .fw-review li div { font-weight: 650; }
+.fw-review li p, .fw-answer { display: block; margin-top: .45rem; }
+.fw-pass, .fw-answer { color: var(--success); }
+.fw-miss { color: var(--error); }
+@media (max-width: 68rem) {
+  .fw-index, .fw-work { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 38rem) {
+  .fw-entry, .fw-item { gap: .25rem .75rem; padding: .8rem; grid-template-columns: auto 1fr; }
+  .fw-entry > span:last-child { display: none; }
+  .fw-time { grid-column: 2; }
+  .fw-art { width: 2.7rem; }
+  .fw-entry strong { font-size: 1.2rem; }
+}
+.fw-controls > .fw-shuffle { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.fw-shuffle input { margin: 0; accent-color: var(--accent); width: 1rem; height: 1rem; }
+.fw-time span { white-space: normal; max-width: 10rem; }
+
+.fw-hints { margin-top: 1.35rem; padding-block: 1rem .3rem; border-top: 1px solid var(--line); }
+.fw-hints small, .fw-hints summary span { color: var(--muted); font-size: .85rem; font-weight: 400; }
+.fw-hints details { margin-top: .45rem; border: 1px solid var(--line); border-radius: .45rem; }
+.fw-hints summary { padding: .58rem .7rem; border-radius: .45rem; }
+.fw-hints summary span { display: inline-block; margin-left: .75rem; }
+.fw-hints details[open] { background: var(--leaf); border-color: var(--leaf-line); }
+.fw-hints details[open] summary { color: var(--moss); }
+.fw-hints summary:hover { background: var(--hover); }
+.fw-hints details p { padding: 0 .8rem .8rem; margin: 0; }
