@@ -38,7 +38,7 @@ const appFiles = new Map([
     'math-model', 'math-number-theory-powers', 'math-number-theory', 'math-physics-calc-a', 'math-physics-calc-b',
     'math-physics-calc-support', 'math-physics-calculus', 'math-physics-linear', 'math-physics-parts', 'math-figures-physics-applied',
     'math-physics-plot', 'math-figures-physics-transfer', 'math-book-physics-transfer',
-    'math-dynamics-connections', 'math-physics-dynamics', 'math-book-physics-dynamics', 'math-dynamics-labs', 'math-figures-dynamics',
+    'math-dynamics-connections', 'math-physics-dynamics', 'math-book-physics-dynamics', 'math-physics-de1', 'math-book-physics-de1', 'math-figures-physics-de1', 'math-physics-de2', 'math-book-physics-de2', 'math-figures-physics-de2', 'math-dynamics-labs', 'math-figures-dynamics',
     'math-physics-fields', 'math-methods-review', 'math-field-problems', 'math-figures-fields',
     'math-physics-systems', 'math-physics-systems-a', 'math-physics-systems-b', 'math-physics-systems-support', 'math-physics-cases-systems',
     'math-figures-physics-systems', 'math-book-physics-systems',

@@ -120,6 +120,61 @@ export const methods = {
     -n, 'Reverse the motion seen by a camera moving with the centre of mass.',
     `The centre travels at ${n/2} cm/s. Twice that velocity minus the starting velocity gives −${n} cm/s.`,
     [[0, 'Exchanging velocities assumes equal masses.'], [-2*n, 'The centre keeps moving to the right. Reverse only the relative part.']]),
+  'de-slope-field': n => problem(
+    `A falling object obeys dv/dt = ${2*n} − 4v in SI units. Start at v = 1 m/s and take one Euler step of 0.5 s. Find the speed after the step in m/s.`,
+    n-1, 'Read the slope at the starting speed, then move along it for half a second.',
+    `The slope at v = 1 is ${2*n} − 4 = ${2*n-4} m/s². Half a second adds ${n-2}, giving ${n-1} m/s.`,
+    [[2*n-3, 'That uses a one-second step. The step is half a second.'], [n-2, 'That is only the change. Add the starting speed.']]),
+  'de-equilibria': n => problem(
+    `A quantity obeys dx/dt = (x − 1)(${n} − x). It has two equilibria. Find the stable one.`,
+    n, 'Evaluate the slope of the rate at each equilibrium. A negative slope pulls deviations back.',
+    `The rate is zero at 1 and ${n}. Its slope is ${n+1} − 2x: it is ${n-1} at x = 1, which repels, and −${n-1} at x = ${n}, which attracts.`,
+    [[1, 'The slope there is positive, so a small push grows.'], [n-1, 'That is the size of the slope at the stable point, not its location.']]),
+  'de-integrating-factor': n => problem(
+    `A sensor with time constant ${n} s follows a quantity that rises steadily at 2 units per second. After a long time, how many units below the true value does it read?`,
+    2*n, 'After the start-up transient the sensor reads the input from one time constant ago.',
+    `The reading is the input delayed by ${n} s. The input rises 2 per second, so the gap is 2 × ${n} = ${2*n}.`,
+    [[n, 'That is the delay in seconds. Convert it with the rate.'], [2, 'That is the rate. Multiply by the delay.']]),
+  'de-uniqueness': n => problem(
+    `A runaway process obeys dv/dt = v² in SI units with v(0) = 1/${n} m/s. After how many seconds does the model give an infinite speed?`,
+    n, 'The solution is 1/(1/v₀ − t). When does the bracket reach zero?',
+    `The solution is 1/(${n} − t), which is infinite at t = ${n} s.`,
+    [[1, 'That is the blow-up time for a start at 1 m/s. Use the actual start.'], [n*n, 'Use 1/v₀, not its square.']]),
+  'de-euler-rk4': n => problem(
+    `Euler’s method with a step of 0.5 s is applied to y′ = −${4*n}y, starting from y(0) = 1. Find y after one step.`,
+    1-2*n, 'Euler adds the step times the slope to the current value.',
+    `The slope is −${4*n}. A half-second step adds −${2*n}, so y = 1 − ${2*n} = ${1-2*n}, which has the wrong sign for a decay: the step is beyond the stability limit.`,
+    [[2*n-1, 'The slope is negative, so the step subtracts.'], [-2*n, 'Add the starting value 1.']]),
+  'de-char-eq': n => problem(
+    `The equation x″ + ${n+2}x′ + ${n+1}x = 0 has two real roots. Find the larger decay rate, the root of larger size, in s⁻¹.`,
+    n+1, 'Factor r² + br + k. The roots multiply to k and add to −b.',
+    `r² + ${n+2}r + ${n+1} = (r + 1)(r + ${n+1}), so the roots are −1 and −${n+1}. The faster decay rate is ${n+1} s⁻¹.`,
+    [[n+2, 'That is the sum of the two rates, the coefficient of x′.'], [1, 'That is the slower decay.']]),
+  'de-damping': n => problem(
+    `A damped oscillator has γ = ${3*n} s⁻¹ and ω₀ = ${5*n} s⁻¹ in x″ + 2γx′ + ω₀²x = 0. Find the ringing frequency in rad/s.`,
+    4*n, 'The ringing frequency is √(ω₀² − γ²).',
+    `ω_d = √(${25*n*n} − ${9*n*n}) = √${16*n*n} = ${4*n} rad/s.`,
+    [[5*n, 'That is the undamped frequency ω₀.'], [2*n, 'That subtracts the frequencies. Subtract their squares under the root.']]),
+  'de-complex-exp': n => problem(
+    `A sinusoid is ${3*n} cos ωt + ${4*n} sin ωt. Find its amplitude.`,
+    5*n, 'Write the complex amplitude a − ib and take its length.',
+    `The length of ${3*n} − ${4*n}i is √(${9*n*n} + ${16*n*n}) = ${5*n}.`,
+    [[7*n, 'The cosine and the sine do not peak together, so the amplitudes do not add.'], [12*n, 'That multiplies the coefficients. The amplitude is the length of the arrow.']]),
+  'de-forced': n => problem(
+    `A driven oscillator has ω₀² − ω² = ${3*n} s⁻² and 2γω = ${4*n} s⁻² at the drive frequency, and the force per unit mass is ${420*n*n} m/s². Find the steady amplitude in metres.`,
+    84*n, 'The amplitude is the force divided by the length of ω₀² − ω² + 2iγω.',
+    `The length is √(${9*n*n} + ${16*n*n}) = ${5*n}, so the amplitude is ${420*n*n}/${5*n} = ${84*n} m.`,
+    [[140*n, 'That leaves out the damping term, which is the imaginary part.'], [60*n, 'The two parts are perpendicular, so they do not add: take the length √(a² + b²).']]),
+  'de-resonance': n => problem(
+    `A resonance has ω₀ = ${120*n} rad/s and a half-power bandwidth of 6 rad/s. Find its quality factor Q.`,
+    20*n, 'The bandwidth is about 2γ, and Q = ω₀/(2γ).',
+    `Q = ω₀/bandwidth = ${120*n}/6 = ${20*n}.`,
+    [[40*n, 'That divides by γ = 3 rather than by the bandwidth 2γ = 6.'], [720*n, 'That multiplies by the bandwidth. Q is ω₀ divided by it.']]),
+  'de-impulse': n => problem(
+    `A force of ${8*n} m/s² is switched on and held on an undamped oscillator with ω₀ = 2 rad/s, starting at rest. Find its largest displacement in metres.`,
+    4*n, 'The step response is (F/ω₀²)(1 − cos ω₀t). How large does 1 − cos get?',
+    `The response is ${2*n}(1 − cos 2t), which reaches ${2*n} × 2 = ${4*n} m when cos 2t = −1.`,
+    [[2*n, 'That is the final average F/ω₀². An undamped system overshoots to twice it.'], [8*n, 'That is the force. Divide by ω₀² and allow for the overshoot.']]),
   'de-system-eig': n => problem(
     `A system x′ = Ax has eigenvalue −1 with eigenvector (1, 1) and eigenvalue −4 with eigenvector (1, −2). It starts at x(0) = (${3*n}, 0). Write x(0) = c₁(1, 1) + c₂(1, −2) and find c₂.`,
     n, 'Solve the two equations c₁ + c₂ = first component and c₁ − 2c₂ = second component.',
