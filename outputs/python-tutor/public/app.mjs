@@ -1381,14 +1381,11 @@ if (location.hash || route().section === 'textbook') focusRoute()
 
 
 // Subtle release tag in the footer and a non-destructive reload notice when
-// the local launcher updates Python Desk in the background.
+// the local launcher updates Python Desk in the background. Uses dynamic
+// import() so the app keeps its restrictive default-src 'none' CSP.
 let initialBuild = null
 let latestNotifiedBuild = null
-function parseAppVersion(source) {
-  const match = /export const APP_VERSION = ([^\n;]+)/.exec(source)
-  if (!match) return null
-  try { return JSON.parse(match[1]) } catch { return null }
-}
+let lastBuildCheckAt = 0
 function showUpdateBanner(version) {
   const banner = document.getElementById('update-banner')
   if (!banner) return
@@ -1415,11 +1412,13 @@ function showUpdateBanner(version) {
   banner.hidden = false
 }
 async function checkLocalBuild(isInitial = false) {
+  const now = Date.now()
+  if (!isInitial && now - lastBuildCheckAt < 10000) return
+  lastBuildCheckAt = now
   try {
-    const response = await fetch('/version.mjs', { cache: 'no-store' })
-    if (!response.ok) return
-    const build = response.headers.get('x-python-desk-build')
-    const version = parseAppVersion(await response.text())
+    const mod = await import(isInitial ? '/version.mjs' : '/version.mjs?t=' + now)
+    const build = mod.APP_BUILD || null
+    const version = mod.APP_VERSION || null
     if (isInitial) {
       initialBuild = build
       const tag = document.getElementById('app-version')

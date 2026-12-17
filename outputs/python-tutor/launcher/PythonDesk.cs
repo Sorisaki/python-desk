@@ -45,6 +45,7 @@ static class Launcher
     const string Branch = "main";
     const string Subdir = "outputs/python-tutor";
     const int DefaultPollSeconds = 90;
+    static readonly Version MinWakeVersion = new Version(1, 1, 0, 0);
 
     static readonly string CustomHome = Environment.GetEnvironmentVariable("PYTHON_DESK_HOME");
 
@@ -153,16 +154,35 @@ static class Launcher
             }
             if (!acquired)
             {
-                // Already running: wake the tray instance so it checks for updates and opens the browser.
-                SignalWakeOrOpen();
-                return 0;
+                // Already running: wake a v1.1+ tray instance, or migrate a running legacy pre-1.1 launcher.
+                if (TrySignalWake(500)) return 0;
+                if (StopLegacyInstances())
+                {
+                    try
+                    {
+                        acquired = mutex.WaitOne(5000, false);
+                    }
+                    catch (AbandonedMutexException)
+                    {
+                        acquired = true;
+                    }
+                }
+                if (!acquired)
+                {
+                    if (!SuppressBrowser && File.Exists(Node)) RunNode("start.mjs --open", false);
+                    return 0;
+                }
             }
             try
             {
-                SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
-                using (Tray tray = new Tray(silent, notifyUpdated))
+                using (EventWaitHandle wakeEvent = new EventWaitHandle(false, EventResetMode.AutoReset, WakeEventName))
+                using (EventWaitHandle quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, QuitEventName))
                 {
-                    Application.Run(tray);
+                    SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+                    using (Tray tray = new Tray(silent, notifyUpdated, wakeEvent, quitEvent))
+                    {
+                        Application.Run(tray);
+                    }
                 }
             }
             finally
@@ -229,11 +249,98 @@ static class Launcher
         }
     }
 
-    static void SignalWakeOrOpen()
+    static bool EventExists(string name)
     {
-        if (SignalEvent(WakeEventName)) return;
-        // Fallback for an older pre-1.1 launcher that does not listen for WakeEventName.
-        if (!SuppressBrowser && File.Exists(Node)) RunNode("start.mjs --open", false);
+        try
+        {
+            using (EventWaitHandle handle = EventWaitHandle.OpenExisting(name))
+            {
+                return handle != null;
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    static bool TrySignalWake(int timeoutMs)
+    {
+        int waited = 0;
+        while (true)
+        {
+            if (SignalEvent(WakeEventName)) return true;
+            if (waited >= timeoutMs) return false;
+            Thread.Sleep(50);
+            waited += 50;
+        }
+    }
+
+    static void WaitForMutexRelease(int timeoutMs)
+    {
+        try
+        {
+            using (Mutex probe = new Mutex(false, MutexName))
+            {
+                bool free = false;
+                try { free = probe.WaitOne(timeoutMs, false); }
+                catch (AbandonedMutexException) { free = true; }
+                if (free)
+                {
+                    try { probe.ReleaseMutex(); } catch { }
+                }
+            }
+        }
+        catch { }
+    }
+
+    // Stops any running pre-1.1 PythonDesk.exe for this install directory that lacks
+    // Wake/Quit events so an upgrade can replace it and take over the tray mutex.
+    static bool StopLegacyInstances()
+    {
+        if (EventExists(WakeEventName) || EventExists(QuitEventName)) return false;
+        bool stoppedAny = false;
+        string installedPath = Path.GetFullPath(Installed);
+        string oldPath = installedPath + ".old";
+        bool legacyOldOnDisk = File.Exists(oldPath) && GetExeVersion(oldPath) < MinWakeVersion;
+        int selfPid = Process.GetCurrentProcess().Id;
+        Process[] all;
+        try { all = Process.GetProcesses(); }
+        catch { return false; }
+
+        foreach (Process proc in all)
+        {
+            try
+            {
+                if (proc.Id == selfPid) continue;
+                if (!proc.ProcessName.StartsWith("PythonDesk", StringComparison.OrdinalIgnoreCase)) continue;
+                string exePath = proc.MainModule != null ? Path.GetFullPath(proc.MainModule.FileName) : "";
+                if (!string.Equals(exePath, installedPath, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(exePath, oldPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                if (GetExeVersion(exePath) >= MinWakeVersion && !legacyOldOnDisk) continue;
+                proc.Kill();
+                proc.WaitForExit(5000);
+                stoppedAny = true;
+            }
+            catch { }
+            finally
+            {
+                try { proc.Dispose(); } catch { }
+            }
+        }
+        if (stoppedAny && File.Exists(Node) && File.Exists(Path.Combine(App, "start.mjs")))
+        {
+            try
+            {
+                Process stop = RunNode("start.mjs --stop", false);
+                stop.WaitForExit(10000);
+            }
+            catch { }
+        }
+        return stoppedAny;
     }
 
     static bool Install(string self)
@@ -251,23 +358,14 @@ static class Launcher
         {
             if (File.Exists(Installed))
             {
-                // Ask any running copy to quit cleanly before replacing the binary.
+                // Ask any running v1.1+ copy to quit cleanly, or stop a running pre-1.1 legacy copy.
                 if (SignalEvent(QuitEventName))
                 {
-                    try
-                    {
-                        using (Mutex probe = new Mutex(false, MutexName))
-                        {
-                            bool free = false;
-                            try { free = probe.WaitOne(5000, false); }
-                            catch (AbandonedMutexException) { free = true; }
-                            if (free)
-                            {
-                                try { probe.ReleaseMutex(); } catch { }
-                            }
-                        }
-                    }
-                    catch { }
+                    WaitForMutexRelease(5000);
+                }
+                else if (StopLegacyInstances())
+                {
+                    WaitForMutexRelease(5000);
                 }
                 upgraded = true;
             }
@@ -424,12 +522,12 @@ class Tray : ApplicationContext
     volatile bool updating;
     volatile bool relaunchRequested;
 
-    public Tray(bool silent, string notifyUpdated)
+    public Tray(bool silent, string notifyUpdated, EventWaitHandle wake, EventWaitHandle quit)
     {
         startSilent = silent;
         startupNotifyVersion = notifyUpdated;
-        wakeEvent = new EventWaitHandle(false, EventResetMode.AutoReset, Launcher.WakeEventName);
-        quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, Launcher.QuitEventName);
+        wakeEvent = wake;
+        quitEvent = quit;
 
         icon.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         ContextMenuStrip menu = new ContextMenuStrip();
@@ -845,8 +943,6 @@ class Tray : ApplicationContext
         if (disposing)
         {
             try { icon.Dispose(); } catch { }
-            try { wakeEvent.Dispose(); } catch { }
-            try { quitEvent.Dispose(); } catch { }
             try { checkNowEvent.Dispose(); } catch { }
         }
         base.Dispose(disposing);
