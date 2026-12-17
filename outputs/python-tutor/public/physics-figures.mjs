@@ -1265,6 +1265,86 @@ function drawPendulum(s) {
   return { plot: svg(350, 150, 'Pendulum released from a chosen angle: ' + result, body), result, detail: '<p class="small">The restoring force is weaker than a spring’s at large angles, so the period grows.</p>' }
 }
 
+
+// ---------- Coupled oscillators (physics-two-masses, -mode-expansion, -molecule-modes, -chain-limit) -----------
+export const couplingValues = [5, 50, 150]
+export const pullPatterns = ['Pull the left block only', 'Pull both the same way', 'Pull them in opposition']
+export function twoMassModel(couplingIdx, patternIdx) {
+  const m = 1, k = 100, kc = couplingValues[couplingIdx], w1 = Math.sqrt(k / m), w2 = Math.sqrt((k + 2 * kc) / m)
+  // In-phase mode (1, 1) and opposed mode (1, −1); amplitudes of each from the start (x1, x2) = (0.02, 0), (0.02, 0.02) or (0.02, −0.02).
+  const [c1, c2] = [[0.01, 0.01], [0.02, 0], [0, 0.02]][patternIdx]
+  return { kc, w1, w2, c1, c2, transfer: Math.PI / (w2 - w1), x1: t => c1 * Math.cos(w1 * t) + c2 * Math.cos(w2 * t), x2: t => c1 * Math.cos(w1 * t) - c2 * Math.cos(w2 * t) }
+}
+export const projectionMethods = ['Plain dot product', 'Mass-weighted dot product']
+export const projectionStarts = ['Pull the 1 kg block 3 cm', 'Pull the 2 kg block 3 cm']
+export function projectionModel(methodIdx, startIdx) {
+  const M = [1, 2], w = methodIdx === 0 ? [1, 1] : M, modes = [[1, 1], [2, -1]], x0 = [[0.03, 0], [0, 0.03]][startIdx]
+  const dot2 = (a, b) => w[0] * a[0] * b[0] + w[1] * a[1] * b[1]
+  const c = modes.map(phi => dot2(phi, x0) / dot2(phi, phi))
+  const rebuilt = [0, 1].map(i => c[0] * modes[0][i] + c[1] * modes[1][i])
+  return { c, x0, rebuilt, error: Math.hypot(rebuilt[0] - x0[0], rebuilt[1] - x0[1]) }
+}
+export const moleculeModes = [
+  { name: 'Symmetric stretch', shape: [1, 0, -1], omega: 5 },
+  { name: 'Asymmetric stretch', shape: [1, -4, 1], omega: Math.sqrt(125) },
+  { name: 'Translation of the whole molecule', shape: [1, 1, 1], omega: 0 }
+]
+export function moleculeModel(idx) {
+  const mode = moleculeModes[idx], masses = [2, 1, 2]
+  const cm = mode.shape.reduce((sum, v, i) => sum + masses[i] * v, 0)
+  const stretch = [mode.shape[1] - mode.shape[0], mode.shape[2] - mode.shape[1]]
+  return { ...mode, cm, stretch }
+}
+export const chainSizes = [5, 20, 50]
+export const chainPicks = ['Lowest mode', 'Middle mode', 'Highest mode']
+export function chainModel(sizeIdx, pickIdx) {
+  const N = chainSizes[sizeIdx], n = [1, Math.round(N / 2), N][pickIdx], w0 = 10
+  const chain = 2 * w0 * Math.sin(n * Math.PI / (2 * (N + 1))), string = n * Math.PI * w0 / (N + 1)
+  return { N, n, chain, string, ratio: chain / string, ceiling: 2 * w0 }
+}
+
+function drawTwoMasses(s) {
+  const m = twoMassModel(s.coupling, s.pattern), a = [], b = [], T = 7
+  for (let i = 0; i <= 700; i++) { const t = i / 700 * T; a.push([30 + t / T * 290, 70 - 2000 * m.x1(t)]); b.push([30 + t / T * 290, 70 - 2000 * m.x2(t)]) }
+  const body = line(30, 70, 320, 70, 'study-axis') + path(a, 'study-first') + path(b, 'study-curve') + label(320, 138, '7 s', 'end', 'study-tick') +
+    label(30, 14, `modes at ${number(m.w1)} and ${number(m.w2)} rad/s`, 'start', 'study-tick')
+  const beat = m.c1 > 0 && m.c2 > 0 ? `, energy changes blocks about every ${number(m.transfer)} s` : ', one mode only, so the blocks keep their pattern'
+  const result = `Wall springs 100 N/m, coupling ${m.kc} N/m, 1 kg blocks. Mode frequencies ${number(m.w1)} and ${number(m.w2)} rad/s${beat}.`
+  return { plot: svg(350, 145, 'Displacements of two coupled blocks against time: ' + result, body), result, detail: '<p class="small">Green is the left block and purple the right. Pulling one block excites both modes, and weak coupling makes slow beats.</p>' }
+}
+
+function drawProjection(s) {
+  const m = projectionModel(s.method, s.start), sc = 1500, base = 112
+  let body = line(30, base, 320, base, 'study-axis')
+  const bars = [[m.x0[0], 70, 'study-open'], [m.rebuilt[0], 95, 'study-first'], [m.x0[1], 185, 'study-open'], [m.rebuilt[1], 210, 'study-first']]
+  for (const [v, x, cls] of bars) body += rect(x, v >= 0 ? base - v * sc : base, 18, Math.abs(v) * sc, cls)
+  body += label(95, 132, 'block 1', 'middle', 'study-tick') + label(210, 132, 'block 2', 'middle', 'study-tick') + label(30, 14, 'open bar: start, filled bar: rebuilt from modes', 'start', 'study-tick')
+  const result = `${projectionMethods[s.method]}: amplitudes ${number(m.c[0] * 1000)} and ${number(m.c[1] * 1000)} mm rebuild (${number(m.rebuilt[0] * 1000)}, ${number(m.rebuilt[1] * 1000)}) mm against the start (${number(m.x0[0] * 1000)}, ${number(m.x0[1] * 1000)}) mm.`
+  return { plot: svg(350, 145, 'Starting displacement against the displacement rebuilt from two modes: ' + result, body), result, detail: '<p class="small">Only the mass-weighted dot product, with the 2 kg block counted twice, makes the two modes perpendicular, so only it rebuilds the start.</p>' }
+}
+
+function drawMolecule(s) {
+  const m = moleculeModel(s.mode), xs = [70, 175, 280], rs = [14, 9, 14], sc = 22
+  let body = line(40, 70, 310, 70, 'study-axis')
+  xs.forEach((x, i) => {
+    body += dot(x, 70, 'study-open', rs[i])
+    if (Math.abs(m.shape[i]) > 1e-9) body += arrow([x, 70], [x + m.shape[i] * sc, 70], 'study-first')
+  })
+  body += label(175, 118, `${m.name}: ω = ${number(m.omega)} rad/s`, 'middle', 'study-tick')
+  const result = `${m.name}: shape (${m.shape.map(number).join(', ')}), ω = ${number(m.omega)} rad/s, springs change length by ${number(m.stretch[0])} and ${number(m.stretch[1])} units, mass-weighted sum ${m.cm}.`
+  return { plot: svg(350, 135, 'Displacement arrows of one mode of a three-atom molecule: ' + result, body), result, detail: '<p class="small">The vibrations keep the centre of mass fixed. The translation stretches no spring, so its frequency is zero.</p>' }
+}
+
+function drawChain(s) {
+  const m = chainModel(s.size, s.pick), pts = []
+  for (let i = 0; i <= 100; i++) { const x = i / 100; pts.push([30 + x * 290, 118 - Math.sin(Math.PI * x / 2) * 100]) }
+  const x = (m.n / (m.N + 1)), px = 30 + x * 290, pyc = 118 - (m.chain / m.ceiling) * 100, pys = 118 - Math.min(m.string / m.ceiling, 1.08) * 100
+  const body = line(30, 118, 320, 118, 'study-axis') + path(pts, 'study-curve') + line(30, 118, 30 + 290 * 2 / Math.PI, 18, 'study-first') +
+    dot(px, pyc, 'study-dot', 5) + dot(px, pys, 'study-open study-probe', 4) + label(320, 136, 'mode number / (N + 1)', 'end', 'study-tick') + label(30, 14, 'curve: chain, straight line: string', 'start', 'study-tick')
+  const result = `${m.N} masses, mode ${m.n}: chain ${number(m.chain)} rad/s, string ${number(m.string)} rad/s, ratio ${number(m.ratio)}; the chain can never exceed ${m.ceiling} rad/s.`
+  return { plot: svg(350, 145, 'Chain mode frequency against a string line: ' + result, body), result, detail: '<p class="small">The curve is 2√(k/m) sin(θ/2). The low modes follow the straight line of a string, the high ones fall below it.</p>' }
+}
+
 export const physicsFigures = {
   physReferenceFrame: {
     title: 'Compare position, displacement, and distance across frames',
@@ -1679,5 +1759,41 @@ export const physicsFigures = {
     draw: drawPendulum,
     key: 'Larger swings take longer. The period is amplitude-independent only for a linear restoring force.',
     places: { lesson: ['physics-pendulum-limits'] }
+  },
+  physTwoMasses: {
+    title: 'Pull one coupled block and see both modes at work',
+    prompt: 'Two 1 kg blocks sit on 100 N/m wall springs and are joined by a coupling spring. Choose the coupling and the pull. Find which pull leaves a single frequency.',
+    presets: [{ label: 'Weak coupling, one block pulled', values: { coupling: 0, pattern: 0 } }, { label: 'Strong coupling, one block pulled', values: { coupling: 2, pattern: 0 } }, { label: 'Both pulled the same way', values: { coupling: 2, pattern: 1 } }],
+    controls: [choice('coupling', 'Coupling spring', couplingValues.map(c => `${c} N/m`)), choice('pattern', 'Starting pull', pullPatterns)],
+    draw: drawTwoMasses,
+    key: 'Green is the left block and purple the right. A pull along one mode shape leaves a single frequency.',
+    places: { lesson: ['physics-two-masses'] }
+  },
+  physModeProjection: {
+    title: 'Project a start onto the modes with and without the masses',
+    prompt: 'Blocks of 1 kg and 2 kg have modes (1, 1) and (2, −1). Project the start with each dot product and see whether the pieces rebuild it.',
+    presets: [{ label: 'Plain dot product', values: { method: 0, start: 0 } }, { label: 'Mass-weighted dot product', values: { method: 1, start: 0 } }],
+    controls: [choice('method', 'Projection', projectionMethods), choice('start', 'Start', projectionStarts)],
+    draw: drawProjection,
+    key: 'The kinetic energy ½ vᵀM v defines the dot product for which the modes are perpendicular.',
+    places: { lesson: ['physics-mode-expansion'] }
+  },
+  physMoleculeModes: {
+    title: 'Look at the three modes of a three-atom molecule',
+    prompt: 'End atoms are 2 kg, the middle atom 1 kg, springs 50 N/m. Step through the modes and find the one that is not a vibration.',
+    presets: [{ label: 'Symmetric stretch', values: { mode: 0 } }, { label: 'Asymmetric stretch', values: { mode: 1 } }, { label: 'Translation', values: { mode: 2 } }],
+    controls: [choice('mode', 'Mode', moleculeModes.map(m => m.name))],
+    draw: drawMolecule,
+    key: 'Arrows show each atom’s displacement in the mode. A mode that stretches no spring has zero frequency.',
+    places: { lesson: ['physics-molecule-modes'] }
+  },
+  physChainModes: {
+    title: 'Compare a chain of masses with a string',
+    prompt: 'For k/m = 100 s⁻², compare the chain’s mode frequency with the string value for the lowest, middle and highest modes of chains of 5, 20 and 50 masses.',
+    presets: [{ label: '5 masses, highest mode', values: { size: 0, pick: 2 } }, { label: '50 masses, lowest mode', values: { size: 2, pick: 0 } }, { label: '50 masses, highest mode', values: { size: 2, pick: 2 } }],
+    controls: [choice('size', 'Number of masses', chainSizes.map(n => `${n}`)), choice('pick', 'Mode', chainPicks)],
+    draw: drawChain,
+    key: 'The low modes follow the string line. The chain has a ceiling at 2√(k/m) that a string does not have.',
+    places: { lesson: ['physics-chain-limit'] }
   }
 }

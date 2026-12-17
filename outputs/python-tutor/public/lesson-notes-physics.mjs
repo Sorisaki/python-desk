@@ -494,5 +494,49 @@ export const physicsNotes = {
       why: 'sin θ falls below θ at large angles, so the restoring force is weaker than the linear one and the swing takes longer.'
     },
     sources: ['`openstax-university-physics-1` (Ch. 15 pendulums)']
+  },
+  'physics-two-masses': {
+    key: 'Coupled masses obey **M x″ = −K x**. A **normal mode** moves at one frequency with a fixed shape, found from **K φ = ω² M φ**, and pulling one block sets **both** modes going.',
+    terms: [['normal mode', 'a pattern in which every mass moves at the same frequency with a fixed shape'], ['coupling', 'the spring or force that lets one mass change the other’s motion, and puts off-diagonal terms in K']],
+    pitfall: 'Expecting each block to keep the frequency it has alone. The mode frequencies come from the whole matrix, so 100 N/m wall springs and a 150 N/m coupling give 10 and 20 rad/s, and a single block alone is 10.',
+    contrast: {
+      bad: '# k = 100, kc = 150, m = 1:\nw = (k / m) ** 0.5                 # 10 rad/s for both blocks',
+      fixed: 'w_in = (100 / 1) ** 0.5               # 10: coupling spring not stretched\nw_out = ((100 + 2 * 150) / 1) ** 0.5   # 20: coupling stretched twice as much',
+      why: 'Adding and subtracting the two equations uncouples them, and each combination is an ordinary oscillator with its own frequency.'
+    },
+    sources: ['`mit-8.03sc` (coupled oscillators)']
+  },
+  'physics-mode-expansion': {
+    key: 'A start splits into modes with the **mass-weighted projection** cᵢ = ⟨φᵢ, x₀⟩ / ⟨φᵢ, φᵢ⟩, where ⟨a, b⟩ = aᵀM b. Modes of different frequency are perpendicular **in that product**.',
+    terms: [['mass-weighted dot product', 'aᵀM b, the inner product the kinetic energy defines'], ['mode amplitude', 'the coefficient cᵢ of a mode shape in the starting displacement']],
+    pitfall: 'Using the ordinary dot product when the masses differ. For masses 1 and 2 kg and modes (1, 1) and (2, −1) it gives 0.015 and 0.012 m and rebuilds (0.039, 0.003) m instead of (0.03, 0).',
+    contrast: {
+      bad: 'phi = (1, 1); x0 = (0.03, 0)\nc = (phi[0] * x0[0] + phi[1] * x0[1]) / (phi[0] ** 2 + phi[1] ** 2)   # 0.015',
+      fixed: 'M = (1, 2)\nc = sum(M[i] * phi[i] * x0[i] for i in range(2)) / sum(M[i] * phi[i] ** 2 for i in range(2))   # 0.01',
+      why: 'Two eigenvectors of K φ = λ M φ with different λ satisfy φ₁ᵀMφ₂ = 0, so the mass matrix belongs in the projection.'
+    },
+    sources: ['`mit-8.03sc` (coupled oscillators)']
+  },
+  'physics-molecule-modes': {
+    key: 'A system with no wall has a **zero mode**: shifting every mass together stretches no spring, so **K φ = 0**. The other modes are vibrations that keep the **centre of mass** fixed.',
+    terms: [['zero mode', 'a normal mode of frequency zero: free motion of the whole system'], ['centre-of-mass constraint', 'Σ mᵢφᵢ = 0 for every vibration of a free system']],
+    pitfall: 'Treating every normal mode as a vibration, and a zero eigenvalue as an error. For a free molecule one zero mode per direction of translation is expected.',
+    contrast: {
+      bad: '# masses (2, 1, 2), springs 50 N/m:\nmodes = [5.0, 11.18]               # "three atoms, but only two vibrations, so one mode is missing"',
+      fixed: 'modes = [5.0, 11.18, 0.0]          # the third is (1, 1, 1): the molecule sliding, no spring stretched',
+      why: 'N masses give N modes. The zero mode is the motion of the centre of mass, and its amplitude 0.004 m is the part of a pull that moves the whole molecule.'
+    },
+    sources: ['`mit-8.03sc` (coupled oscillators)']
+  },
+  'physics-chain-limit': {
+    key: 'A chain of N masses has modes **ωₙ = 2√(k/m) sin(nπ/(2(N + 1)))**. Low modes match a string, **high modes fall below equal steps**, and no mode exceeds 2√(k/m).',
+    terms: [['dispersion', 'the dependence of wave speed on wavelength'], ['cutoff frequency', 'the highest frequency a lattice can carry, 2√(k/m) for this chain']],
+    pitfall: 'Assuming the overtones of a chain are whole-number multiples of its fundamental. For five masses the fifth mode is 3.7 times the first, not 5.',
+    contrast: {
+      bad: 'N = 5; w1 = 5.18\nw5 = 5 * w1                        # 25.9 rad/s, above the ceiling of 20',
+      fixed: 'import math\nw5 = 2 * 10 * math.sin(5 * math.pi / 12)   # 19.32 rad/s',
+      why: 'sin x is smaller than x, so the chain falls below the straight line of a string, and it can never pass 2√(k/m).'
+    },
+    sources: ['`mit-8.03sc` (coupled oscillators)']
   }
 }

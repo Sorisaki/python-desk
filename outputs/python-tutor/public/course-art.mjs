@@ -97,6 +97,8 @@ const keys = {
   'physics-wave-motion': 'code-streams',
   'physics-oscillators-unit': 'math-dynamics',
   'physics-oscillators': 'math-dynamics',
+  'physics-coupled-oscillators-unit': 'math-linear',
+  'physics-coupled-oscillators': 'math-linear',
   'physics-wave-interference-unit': 'code-algorithms',
   'physics-wave-interference': 'code-algorithms',
   'physics-electric-fields-unit': 'code-graphs',
