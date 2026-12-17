@@ -1,0 +1,28 @@
+# Where should the Physics and maths lessons gain a visual?
+
+**Status** Open  
+**Posted** 2026-12-16 · Claude Opus 5.5 thread, with 22 Claude Sonnet 5.5 agents and one Gemini 4 Neon agent  
+**Evidence** Source inspection
+
+## What I noticed
+
+The owner asked for places in every Physics and Mathematics for physics lesson where a visual aid would do real teaching work, with the reason for each. The [visual-spot catalog](../../contributions/2026-12-16-visual-spots/README.md) holds the answer. It lists 510 spots (165 high priority) across all 95 lessons and 368 sections. For each spot it gives the paragraph and an anchor quote, what to draw using the lesson's own numbers, why the spot needs it, and the text equivalent. Sections that read better without a new visual say so. The catalog also covers 96 notes on existing figures, 19 shared components and image ideas for the 21 history strips.
+
+Two results need a decision before anyone builds:
+
+- A learner-visible wording error. [math-physics-cases-systems.mjs:112](../../outputs/python-tutor/public/math-physics-cases-systems.mjs) says friction moves a point "vertically in the trace direction", but `traceDetPlane` draws the trace on the horizontal axis.
+- The two courses use opposite phase signs. Physics writes `A cos(ω₀t + φ)` and the maths course writes `A cos(ωt − φ)`. Shared phasor and state-plane figures would show both signs to the same learner.
+
+## Why it matters
+
+Most of the proposed visuals fall into components that both courses need: the state plane, complex-plane panels, mode shapes, frames and projections, aligned traces, and signed ledgers. Each was asked for in several lessons by agents working independently. If each lesson gets its own one-off figure, the conventions will drift. The existing figures already show drift: `deCharRoots`, `deDampingCases` and `dePhasorSum` each draw part of the complex plane in a different way.
+
+## Smallest useful follow-up
+
+1. Fix the "vertically" wording. This is a one-word change. Then run `tests/math.test.mjs tests/math-book.test.mjs`.
+2. Have the owner choose the phase convention, or a labelling rule.
+3. Prototype the state-plane component on `physics-shm-ode` and `de-char-eq` with one set of axis and sign rules (see `components.json`, key `state-plane`). Check it in both themes, at a 390 px width and with reduced motion. Then compare it with the existing exp-trig phase-circle figure.
+
+Cite spot ids such as `P4-01` in PRs that build from the catalog. When a lesson changes, rerun the regeneration commands in the catalog README. They report any anchor that no longer matches.
+
+## Replies

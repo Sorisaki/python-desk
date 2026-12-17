@@ -1,0 +1,557 @@
+{
+ "batch": "M11",
+ "lessons_covered": [
+  "de-phase-plane",
+  "de-linearise",
+  "de-generalised-eig"
+ ],
+ "spots": [
+  {
+   "lesson": "de-phase-plane",
+   "surface": "learn",
+   "section": "learn-L2",
+   "anchor": "L2",
+   "anchor_quote": "Solve it: λ = (T ± √(T² − 4D))/2. If D < 0 the eigenvalues are real with opposite signs, since",
+   "placement": "after",
+   "title": "Six phase portraits next to the six verdicts",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "geometry",
+    "summary-or-recap",
+    "new-concept"
+   ],
+   "what_it_shows": "Six small phase-plane panels in a 3 x 2 grid, each labelled with its (T, D) rule from L2: saddle (D < 0), stable node (T < 0, T² > 4D), unstable node (T > 0, T² > 4D), stable spiral (T < 0, T² < 4D), unstable spiral, and centre (T = 0, D > 0). Each panel draws 6 to 8 trajectories with arrowheads and, for the real-eigenvalue cases, the two eigendirections as straight lines, the stable one dashed and the unstable one solid. The saddle panel shows trajectories bending away along the unstable line, as the text says solutions grow along one eigendirection and shrink along the other.",
+   "interaction": null,
+   "reasoning": "L2 gives the whole classification in words (saddle, node, spiral, centre) but the learner never sees what any of those names looks like. The existing trace-determinant figure shows only the (T, D) plane and a verdict string, so the words stay labels. A static gallery gives each name a shape before the learner moves the point.",
+   "existing_overlap": "The traceDetPlane figure draws the parameter plane only, with no trajectories. This gallery shows the state plane, so it is complementary, not a duplicate.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Six phase portraits: a saddle with trajectories passing by and leaving along one line, stable and unstable nodes, stable and unstable spirals, and closed ellipse-like orbits for the centre.",
+   "verify": "Use matrices whose (T, D) pairs fall in the six regions, and draw the portraits with the same code as the trace-det figure upgrade so the two stay consistent.",
+   "id": "M11-01",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-phase-plane",
+   "surface": "textbook",
+   "section": "trace-det-plane",
+   "anchor": "P2",
+   "anchor_quote": "The plane has four regions that matter. Below D = 0 is a saddle.",
+   "placement": "upgrade existing",
+   "title": "Live phase portrait beside the trace-determinant point",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "multi-representation",
+    "interactive-exploration",
+    "graph-reading"
+   ],
+   "what_it_shows": "The existing (T, D) plane with the movable point, plus a second panel that draws the phase portrait of z′ = [[0, 1], [−D, T]]z for the chosen T and D, with eigendirections when the eigenvalues are real. Both panels share the readout: the verdict, the eigenvalues and a one-line description of what trajectories do. Region labels use the same names as the portrait.",
+   "interaction": "The learner drags the T and D sliders (the existing ones). The portrait redraws, and crossing the parabola T² = 4D or an axis visibly changes the portrait from spiral to node or from node to saddle.",
+   "reasoning": "P2 asks the learner to hold four regions in mind, and the program only prints verdicts for eight pairs. The existing figure moves a dot, but the effect of moving it is a text string. Seeing the portrait change shape as the dot crosses a border turns the region list into something felt, which is the prediction the figure prompt already asks for.",
+   "existing_overlap": "Upgrades the existing traceDetPlane, which has the parameter plane and a readout but no state-plane picture.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "At the chosen T and D the point is a named kind with stated eigenvalues, and the trajectories do the named thing (spiral in, run away along one line, and so on).",
+   "verify": "The companion form [[0,1],[-D,T]] has trace T and determinant D, matching P3, so the portrait agrees with the program. Check that two panels stack on a 390 px width.",
+   "id": "M11-02",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-phase-plane",
+   "surface": "textbook",
+   "section": "de-phase-plane-model",
+   "anchor": "P4",
+   "anchor_quote": "Friction never moves the determinant, so it can never move a point across the line D = 0, where stability is lost.",
+   "placement": "after",
+   "title": "Friction slides the point along a horizontal line",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "multi-representation",
+    "mechanism",
+    "misconception-repair"
+   ],
+   "what_it_shows": "The (T, D) plane with two horizontal lines for the bead x″ + cx′ + kx = 0, where T = −c and D = k. The line D = 4 (valley) starts at T = 0 on the centre line and runs left through the parabola at c = 4 (critical damping) into the node region. The line D = −4 (the hilltop of the predict section) lies below D = 0 and stays in the saddle region at every c, with a marked point at c = 5 (T = −5, D = −4). Arrows show increasing c, and small portrait icons mark centre, spiral and node.",
+   "interaction": null,
+   "reasoning": "The prose says friction moves a point only vertically, but T is the horizontal axis of the plane, so friction moves the point horizontally. Drawing the actual path settles the geometry and shows why the answer to the syrup question is no: no horizontal motion at D = −4 can leave the saddle region.",
+   "existing_overlap": "The existing figure is placed in a later section and has no path drawn. This is a static annotated copy of the plane for this section only, with the lesson numbers.",
+   "priority": "high",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Raising friction c moves the point left along the line D = k; at k = 4 the line crosses the parabola at c = 4, and at k = −4 the point never leaves the saddle region.",
+   "verify": "The text says friction moves a point vertically in the trace direction; the trace is the horizontal axis. Report this wording to the lesson author when building.",
+   "id": "M11-03",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-phase-plane",
+   "surface": "textbook",
+   "section": "de-phase-plane-predict",
+   "anchor": "P3",
+   "anchor_quote": "Decide whether the bead stays at the rest point if it is nudged. Imagine pouring syrup over the hill.",
+   "placement": "beside",
+   "title": "Bead on a hilltop, then the saddle it makes",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "mechanism",
+    "geometry"
+   ],
+   "what_it_shows": "Setup state: a smooth wire with a hilltop at the rest point, a bead on top, a small nudge arrow, and the labels k = −4 and c = 5 (syrup). Reveal state: a phase portrait in (x, x′) with the saddle, the stable eigenline (eigenvalue −5.70) and the unstable eigenline (eigenvalue 0.70), a nudged start and its trajectory sliding away along the unstable line; caption: growth e^{0.7t}, against e^{2t} without syrup.",
+   "interaction": null,
+   "reasoning": "The question is built to tempt the answer that heavy friction stabilises. A setup picture fixes the physical decision before commitment, and the reveal shows the bead leaving along a line, which carries the lesson that friction slows the fall but cannot create a restoring force.",
+   "existing_overlap": "None in this section; the later trace-det figure never draws trajectories.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "Setup: a bead on a hilltop with friction c = 5 and k = −4. Reveal: the bead still leaves the rest point, growing like e^{0.7t} along the unstable eigenline.",
+   "verify": null,
+   "id": "M11-04",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-phase-plane",
+   "surface": "textbook",
+   "section": "borderline-cases",
+   "anchor": "P1",
+   "anchor_quote": "A centre needs the trace to be exactly 0. A friction of strength 0.02, or",
+   "placement": "after",
+   "title": "Three orbits for epsilon = −0.02, 0 and +0.02",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "regime-or-breakdown",
+    "graph-reading",
+    "misconception-repair"
+   ],
+   "what_it_shows": "Three phase-plane panels of x″ + εx′ + 4x = 0 started at (1, 0) and run to t = 20 on the same scale: ε = −0.02 spirals outward by about e^{0.2}, ε = 0 closes on itself, ε = +0.02 spirals in by about e^{−0.2} = 0.82. Each panel is labelled with T = −ε and marks the start and end point. Below, a small plot of the envelope against time for the three cases.",
+   "interaction": null,
+   "reasoning": "The text states that a tiny trace shift changes the verdict and the final size, but the effect of 0.02 is hard to picture. At this scale the three orbits look the same for one turn and differ only after several, which is the actual lesson about the boundary and why a centre cannot be confirmed numerically.",
+   "existing_overlap": "None. The trace-det figure shows the point at a trace, not the orbit consequences.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "At t = 20 the envelope has changed by about e^{0.2} for ε = −0.02, not at all for ε = 0, and by about e^{−0.2} = 0.82 for ε = +0.02.",
+   "verify": "The factor e^{±0.2} is for the envelope; check the end radius against the existing program output before quoting.",
+   "id": "M11-05",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-phase-plane",
+   "surface": "learn",
+   "section": "learn-L3",
+   "anchor": "L3",
+   "anchor_quote": "Stability needs both eigenvalues to have a negative real part, and in the (T, D) plane that is the quadrant T < 0, D > 0.",
+   "placement": "beside",
+   "title": "Eigenvalue plane linked to the (T, D) point",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "multi-representation",
+    "notation-decoding",
+    "transfer-bridge"
+   ],
+   "what_it_shows": "Two linked panels: the (T, D) plane with the movable point, and the complex plane of λ with the two eigenvalues as dots (a mirrored pair when complex) and the imaginary axis shaded as the boundary. The quadrant T < 0, D > 0 and the left half-plane share one tint. Crossing D = 0 shows a real eigenvalue passing through 0, and crossing T = 0 at D > 0 shows the pair meeting the imaginary axis.",
+   "interaction": "T and D sliders move the point and the eigenvalue dots together.",
+   "reasoning": "L3 gives the edges of the stable quadrant a physical meaning (one eigenvalue through 0, a pair crossing the imaginary axis), but the learner has to translate between two planes mentally. Showing the eigenvalues move as the point moves does that translation visually and prepares the next lesson, where stability is read from Jacobian eigenvalues.",
+   "existing_overlap": "The existing figure shows the eigenvalues only as text. Could be folded into the portrait upgrade as a third panel; if effort must be kept down, build the portrait upgrade first.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The eigenvalues sit in the left half-plane exactly when the point has T < 0 and D > 0.",
+   "verify": null,
+   "id": "M11-06",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-linearise",
+   "surface": "learn",
+   "section": "learn-L3",
+   "anchor": "L3",
+   "anchor_quote": "For the pendulum, J = [[0, 1], [−(g/L) cos θ*, −c]]. At the bottom cos θ* = 1, so D = g/L > 0",
+   "placement": "beside",
+   "title": "Pendulum phase portrait with linear patches at each fixed point",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "geometry",
+    "multi-representation",
+    "new-concept",
+    "regime-or-breakdown"
+   ],
+   "what_it_shows": "The (θ, ω) phase plane for θ″ = −(g/L) sin θ − cθ′ with g/L = 4, θ from −2π to 2π and ω from −4 to 4. Fixed points at θ = 0 and ±2π (bottom) and θ = ±π (top). Around the bottom a small patch shows the Jacobian [[0, 1], [−4, −c]] and its portrait (centre when c = 0, stable spiral for small c); around θ = π a patch shows [[0, 1], [4, −c]] with its saddle and eigenlines. Full-system trajectories are drawn on top, and the saddle eigenlines are extended as the boundary between swinging and tumbling.",
+   "interaction": "A slider for damping c (0 to 1) and a click or drag to choose an initial state, which draws the trajectory; a toggle shows or hides the linear patches.",
+   "reasoning": "The lesson says that near a fixed point the real portrait is a distorted copy of the linear one, and that this is local. No existing picture shows a nonlinear portrait, the Jacobian patches, or the saddle boundary that L4 mentions; the time-series figure shows only the bottom. Seeing the saddle at the top and the swing-or-tumble boundary makes local versus global concrete.",
+   "existing_overlap": "The pendulumLinearised figure shows angle against time from rest at the bottom only. This is the state-plane view and adds the top.",
+   "priority": "high",
+   "effort": "L",
+   "build_with": "figure-kit",
+   "text_equivalent": "Phase portrait of the pendulum: closed or spiralling orbits around θ = 0, a saddle at θ = π whose eigenlines separate swinging from tumbling, with the linear matrix shown at each fixed point.",
+   "verify": "Match the Python example parameters (g/L = 4, damping 0 and 0.6). The layout must work at 390 px.",
+   "id": "M11-07",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-linearise",
+   "surface": "learn",
+   "section": "learn-L2",
+   "anchor": "L2",
+   "anchor_quote": "Write s = s* + u with u small. The Taylor expansion of f about s* has no constant term",
+   "placement": "after",
+   "title": "Jacobian entries tied to the arrows of the vector field",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "notation-decoding",
+    "geometry"
+   ],
+   "what_it_shows": "A zoomed picture of the pendulum phase plane near s* = (π, 0) with shifted axes u₁ = θ − π and u₂ = ω, the small vector field of f drawn as arrows, and beside it the 2 x 2 matrix J = [[0, 1], [4, 0]] with each entry coloured and linked to the arrow component it controls: ∂f₂/∂θ = −(g/L) cos π = +4 coloured like the arrow component that grows with u₁. A caption states that the error shrinks like |u|².",
+   "interaction": null,
+   "reasoning": "Jᵢⱼ = ∂fᵢ/∂sⱼ is the densest notation in the lesson, and the text calls it the tangent-plane approximation with one equation per component. A picture that ties each entry to a visible rate of change of an arrow makes the Jacobian less of a recipe.",
+   "existing_overlap": "None. Optional: merge into the portrait spot as a zoom view if effort is a concern.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Near (π, 0) the vector field is approximately the arrows of u′ = Ju with J = [[0, 1], [4, 0]].",
+   "verify": null,
+   "id": "M11-08",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-linearise",
+   "surface": "textbook",
+   "section": "de-linearise-predict",
+   "anchor": "P3",
+   "anchor_quote": "Decide what happens to a bead resting at the bottom when the hoop is spun at Ω = 5 rad/s and the bead is nudged.",
+   "placement": "beside",
+   "title": "Spinning hoop: setup and the rest angles",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry",
+    "mechanism"
+   ],
+   "what_it_shows": "Setup: a vertical hoop of radius R with a bead at the bottom, a rotation arrow about the vertical diameter labelled Ω = 5 rad/s, the angle θ measured from the bottom, and g/R = 16 s⁻² written beside it. Reveal: the same hoop with the bead at the two new rest angles θ* = ±0.876 rad (50.2°), the bottom marked unstable, and a small plot of f(θ) = sin θ (25 cos θ − 16) with zero crossings at 0, ±0.876 and π.",
+   "interaction": null,
+   "reasoning": "The set-up (a hoop spinning about a vertical diameter, with θ in the rotating frame) is hard to read from words. The setup picture fixes what θ is before the prediction, and the reveal shows that the bead moves out to a new rest angle instead of simply falling.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "Setup: a bead at the bottom of a hoop spinning at 5 rad/s. Reveal: the bottom is unstable and the bead settles about θ* = 0.876 rad.",
+   "verify": null,
+   "id": "M11-09",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-linearise",
+   "surface": "textbook",
+   "section": "de-linearise-model",
+   "anchor": "P2",
+   "anchor_quote": "At the bottom θ* = 0, f′ = Ω² − g/R = 25 − 16 = 9 > 0. The Jacobian of the first-order system is [[0, 1], [9, 0]]",
+   "placement": "after",
+   "title": "Rest angles and their stability against spin rate",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "interactive-exploration",
+    "regime-or-breakdown",
+    "graph-reading"
+   ],
+   "what_it_shows": "A bifurcation diagram: Ω² on the horizontal axis from 0 to 36 s⁻², θ* on the vertical axis. The bottom branch θ* = 0 is solid (stable) up to Ω² = 16 and dashed (unstable) beyond; the top branch θ* = π is dashed throughout; two new solid branches θ* = ±arccos(16/Ω²) appear at Ω² = 16. A marker at Ω² = 25 shows the text values: f′(0) = 9, f′(θ*) = −14.76, frequency 3.84 rad/s. A readout lists f′ and the verdict on each branch.",
+   "interaction": "A slider for Ω moves the marker; the readout updates f′ at every rest angle and the type (saddle or centre).",
+   "reasoning": "The model section gives numbers for Ω = 5, P4 mentions the borderline Ω² = g/R, and the problems use Ω = 3 and 4. A single picture of where rest angles exist and which are stable lets one parameter explain all those cases, and shows why Ω = 4 is the borderline where the linearisation is silent.",
+   "existing_overlap": "None.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Below Ω² = 16 the bottom is the only stable rest angle; above it the bottom is a saddle and two rest angles at ±arccos(16/Ω²) are centres.",
+   "verify": "The friction problem turns the new centre into a spiral; an optional damping control could cover it.",
+   "id": "M11-10",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-linearise",
+   "surface": "textbook",
+   "section": "jacobian-by-hand",
+   "anchor": "P2",
+   "anchor_quote": "The competition model x′ = x(1 − x − ay) and y′ = y(1 − y − bx) has a fixed point with both species present",
+   "placement": "beside",
+   "title": "Competition model: nullclines and the coexistence point",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "geometry",
+    "worked-example-step",
+    "new-concept"
+   ],
+   "what_it_shows": "The (x, y) quadrant for a = 0.5, b = 0.4 with the nullclines x = 0, y = 0, 1 − x − 0.5y = 0 and 1 − y − 0.4x = 0, the fixed points (0, 0), (1, 0), (0, 1) and the coexistence point (x*, y*) = (0.625, 0.75) where the two non-trivial nullclines cross, a few arrows for the flow in each region, and the matrix [[−x*, −ax*], [−by*, −y*]] written at the crossing.",
+   "interaction": null,
+   "reasoning": "The section asks the learner to find a fixed point and simplify the Jacobian, but no picture shows where the point is or why the brackets vanish: it is where two nullclines cross. It is also the only place in the lesson where a system has several fixed points to classify.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "M",
+   "build_with": "graph data",
+   "text_equivalent": "The two non-trivial nullclines cross at (0.625, 0.75); the other three fixed points lie on the axes.",
+   "verify": "Values from x* = (1 − a)/(1 − ab) = 0.5/0.8 and y* = (1 − b)/(1 − ab) = 0.6/0.8; check against the program output.",
+   "id": "M11-11",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-linearise",
+   "surface": "textbook",
+   "section": "where-linearisation-fails",
+   "anchor": "P1",
+   "anchor_quote": "For x′ = −x r² − y, y′ = −y r² + x, with r² = x² + y², the Jacobian at the origin is",
+   "placement": "upgrade existing",
+   "title": "Linear centre against the real inward spiral in the phase plane",
+   "visual_kind": "comparison",
+   "purposes": [
+    "regime-or-breakdown",
+    "misconception-repair",
+    "graph-reading"
+   ],
+   "what_it_shows": "Two phase-plane panels from the start (1, 0): the left shows the linear prediction, a circle of radius 1 closed on itself; the right shows the true trajectory spiralling in, with radius r₀/√(1 + 2r₀²t) marked at the four times the program tests, and a small graph of r against t comparing the t^{−1/2} decay with an exponential.",
+   "interaction": "A time slider moves a dot along both orbits at once and shows the radius from each in the readout.",
+   "reasoning": "The only visual placed here is the pendulum time series, a different example that does not show a centre failing. The text relies on r′ = −r³, which the learner cannot check by eye; a phase-plane comparison shows one matrix with two outcomes, and the slow t^{−1/2} decay is the point hardest to feel.",
+   "existing_overlap": "The pendulumLinearised figure compares the pendulum time series and does not cover the borderline centre. It suits the Learn lesson better; consider keeping it there and adding this as a second figure.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "From (1, 0) the linear system circles at radius 1 forever, while the real system spirals in with r = 1/√(1 + 2t).",
+   "verify": "The Learn L4 system has the opposite rotation sense (x′ = y − …); use the section system for this figure.",
+   "id": "M11-12",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "surface": "textbook",
+   "section": "de-generalised-eig-predict",
+   "anchor": "P3",
+   "anchor_quote": "Before calculating, picture the slow pattern. Do the two floors move together or in opposition, and which floor moves farther?",
+   "placement": "beside",
+   "title": "Two-floor building: setup, then the two sway patterns",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "mechanism",
+    "real-world-anchor"
+   ],
+   "what_it_shows": "Setup: a side view of a two-storey frame, with the lower floor of mass 2m on a spring k to the ground and the upper floor of mass m on a second spring k above it, displacements x₁ and x₂ marked with a sign convention (right is positive). Reveal: two copies of the frame deformed in the two patterns, the slow one with both floors leaning the same way and the upper floor 1.41 times farther (φ = (1, √2)), and the fast one with the floors opposed (φ = (1, −√2)), with periods 1.16 s and 0.48 s for k/m = 100 s⁻².",
+   "interaction": null,
+   "reasoning": "The prediction question is about a spatial pattern, and the text supplies only symbols. A drawn building anchors x₁, x₂ and the masses, and a reveal pair lets the learner compare their guess with a shape instead of a pair of numbers. The setup must come before commitment and the reveal after.",
+   "existing_overlap": "chainModes covers three carts between walls, not this two-floor system with a lighter top floor.",
+   "priority": "high",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "Setup: two floors on springs with masses 2m and m. Reveal: the slow mode has both floors moving the same way with the top floor 1.41 times farther, and the fast mode has them opposed.",
+   "verify": "Keep labels consistent with the problem set, which says the top floor moves 1 cm and the lower 0.71 cm in the slow mode.",
+   "id": "M11-13",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "surface": "textbook",
+   "section": "de-generalised-eig-model",
+   "anchor": "P3",
+   "anchor_quote": "The two shapes are orthogonal in the mass-weighted product: 2m·(1)(1) + m·(√2)(−√2) = 2m − 2m = 0.",
+   "placement": "after",
+   "title": "Perpendicular only after the masses are stretched in",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "geometry",
+    "notation-decoding",
+    "misconception-repair"
+   ],
+   "what_it_shows": "Left panel: the (x₁, x₂) plane with the mode vectors φ₁ = (1, √2) and φ₂ = (1, −√2), which meet at about 109.5° in the plain picture, with the plain dot product −1. Right panel: the same two vectors after the rescale y = M^{1/2}x (axes scaled by √(2m) and √m), where they meet at a right angle, labelled with the weighted product 0. The energy ellipse 2m x₁² + m x₂² = const in the left panel becomes a circle on the right.",
+   "interaction": null,
+   "reasoning": "The text says the weight is needed, but a learner can only accept it. Showing that unequal masses stretch the axes, and that after the rescale the two modes are at a right angle, explains the weighted product and the symmetric route S = M^{−1/2}KM^{−1/2} in one picture.",
+   "existing_overlap": "The chainModes figure in the next section reports the two products as numbers but draws no geometry.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "In the plain plane the modes (1, √2) and (1, −√2) are not at right angles; after scaling the axes by √(2m) and √m they are.",
+   "verify": "Plain cosine of the angle is −1/3, about 109.5°. Confirm before printing.",
+   "id": "M11-14",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "surface": "learn",
+   "section": "learn-L1",
+   "anchor": "L1",
+   "anchor_quote": "Three carts on a frictionless track are joined to each other and to the walls by identical springs.",
+   "placement": "after",
+   "title": "Pluck one cart: irregular motion built from three clean modes",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "mechanism",
+    "multi-representation",
+    "predict-then-reveal"
+   ],
+   "what_it_shows": "The three-cart chain (m, 2m, m) with the first cart displaced, and below it the displacement traces x₁(t), x₂(t), x₃(t), which look irregular. A second row shows the same motion split into the three mode traces at frequencies 0.618, 1.414 and 1.618 (units of √(k/m)), with bars for the energy in each mode, constant in time.",
+   "interaction": "A choice of start (pluck the first cart, pluck the middle cart, or start in one mode) and a time slider; the chain, the traces and the mode bars update together.",
+   "reasoning": "L1 opens with the claim that irregular motion is a sum of special in-step motions. The learner has no picture of the irregularity or of the decomposition, and a pluck-one-cart start makes the claim visible before the maths.",
+   "existing_overlap": "chainModes shows one mode at a time with a phase slider, not the sum or the decomposition of a general start. This extends it.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Plucking cart 1 gives irregular motion on all three carts; splitting it into three modes gives three steady oscillations with constant energy each.",
+   "verify": "Mode amplitudes aₖ = φₖᵀMx(0) need mass-normalised mode shapes.",
+   "id": "M11-15",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "surface": "both",
+   "section": "learn-L4",
+   "anchor": "L4",
+   "anchor_quote": "The same method applies to molecules. Take carbon dioxide as three masses on a line, O–C–O,",
+   "placement": "after",
+   "title": "Three modes of CO2, including the one that is not a vibration",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "new-concept",
+    "geometry",
+    "real-world-anchor",
+    "scale-or-magnitude"
+   ],
+   "what_it_shows": "Three rows, each an O–C–O line of balls joined by two springs, with displacement arrows: translation φ = (1, 1, 1) with ω = 0 and the label no restoring force; symmetric stretch φ = (1, 0, −1) with the carbon still and ω² = k/m_O; asymmetric stretch φ = (1, −2m_O/m_C, 1) = (1, −2.67, 1) for masses 16 and 12, with ω² = k(1/m_O + 2/m_C), and a note on the model ratio 1.91 against the measured ratio near 1.75.",
+   "interaction": null,
+   "reasoning": "The three vectors are given as lists of numbers, and the zero-eigenvalue mode is a surprise (a mode that is not a vibration). Arrow diagrams make the still carbon and the carbon moving against the oxygens readable at once and show why the asymmetric stretch is stiffer. The textbook section free-molecule uses the same picture, so build it once for both surfaces.",
+   "existing_overlap": "chainModes has walls and cannot show a zero mode.",
+   "priority": "high",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Three arrow diagrams of O–C–O: all three atoms shift together (zero frequency), the oxygens move oppositely with the carbon still, and the oxygens move together against the carbon.",
+   "verify": "The packet already flags the measured band positions (about 2349 and 1340 cm⁻¹) as needing a spectroscopy source; keep that note in any caption.",
+   "id": "M11-16",
+   "course": "maths-for-physics"
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "surface": "textbook",
+   "section": "de-generalised-eig-problems",
+   "anchor": "questions",
+   "anchor_quote": "Let the top floor become very light. Predict what happens to the two frequencies.",
+   "placement": "after",
+   "title": "Two frequencies as the top floor gets lighter",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading",
+    "regime-or-breakdown",
+    "interactive-exploration"
+   ],
+   "what_it_shows": "The two floor frequencies in rad/s against the top-floor mass m₂/m (log scale, 0.01 to 2) with k/m = 100 s⁻² and lower mass 2m. The lower curve tends to 7.07 rad/s (dashed asymptote √(k/2m)), the upper grows without limit as m₂ → 0. A marker at m₂ = m shows 5.41 and 13.07 rad/s.",
+   "interaction": "A slider for the top-floor mass moves the marker and shows both mode shapes as small bars.",
+   "reasoning": "The problem asks for a prediction about a limit, and the answer is a pair of curves, one finite and one divergent. Seeing them explains why a light floor rides on the heavy one.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "graph data",
+   "text_equivalent": "As the top floor mass goes to zero, the lower frequency tends to 7.07 rad/s and the higher grows without limit.",
+   "verify": "Compute the curves from det(K − λM) = 0 with M = diag(2m, m₂).",
+   "id": "M11-17",
+   "course": "maths-for-physics"
+  }
+ ],
+ "no_spot": [
+  {
+   "lesson": "de-phase-plane",
+   "section": "learn-L1",
+   "why": "Real-world list (suspension, door closer, inverted pendulum) is motivation only; photos would be decoration, and the key idea is covered by the portrait gallery at L2."
+  },
+  {
+   "lesson": "de-phase-plane",
+   "section": "learn-L4",
+   "why": "The borderline warning is covered by the perturbation spot in borderline-cases and by the boundary shading suggested for the traceDetPlane upgrade; another picture would be clutter."
+  },
+  {
+   "lesson": "de-phase-plane",
+   "section": "de-phase-plane-problems",
+   "why": "Short numerical exercises; their needs are covered by earlier spots (the horizontal friction path and the portraits)."
+  },
+  {
+   "lesson": "de-linearise",
+   "section": "learn-L1",
+   "why": "Setting-up paragraph; the portrait spot at L3 does the job, and a second figure this early would crowd the lesson."
+  },
+  {
+   "lesson": "de-linearise",
+   "section": "learn-L4",
+   "why": "The saddle boundary is shown by the portrait spot at L3 and the centre failure by the where-linearisation-fails spot; avoid duplicating."
+  },
+  {
+   "lesson": "de-linearise",
+   "section": "de-linearise-problems",
+   "why": "Questions are numerical and covered by the bifurcation-diagram spot (Ω = 3, 4 and 5 are marks on it)."
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "section": "learn-L2",
+   "why": "The weighted inner product is pictured by the textbook model-section spot; L2 derives the equations from Newton and a drawing would repeat the L1 and L3 figures."
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "section": "learn-L3",
+   "why": "The existing chainModes figure already shows the three modes and the products; the L1 spot covers the decomposition."
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "section": "mass-weighted-product",
+   "why": "The existing chainModes figure does the job; the geometric picture is placed in the model section where the numbers arise. See observation."
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "section": "free-molecule",
+   "why": "Covered by the CO2 mode diagram (surface both, anchored at Learn L4)."
+  }
+ ],
+ "existing_visual_observations": [
+  {
+   "lesson": "de-phase-plane",
+   "visual": "traceDetPlane",
+   "observation": "Shows only the parameter plane and a verdict string; there is no state-plane picture of what a node, spiral or saddle does, and the borderline set (T = 0, D = 0, T² = 4D) is not marked as fragile.",
+   "suggestion": "Add a live phase portrait and mark the borderline set, as L4 says."
+  },
+  {
+   "lesson": "de-phase-plane",
+   "visual": "de-phase-plane-model prose, P4",
+   "observation": "The text says friction moves a point only vertically in the trace direction, but T is the horizontal axis of the plane, so friction moves the point horizontally.",
+   "suggestion": "Correct the wording to horizontally (along the trace axis)."
+  },
+  {
+   "lesson": "de-linearise",
+   "visual": "pendulumLinearised",
+   "observation": "A time-series comparison from rest at the bottom. It does not show the saddle at the top or a borderline centre, yet it is placed on where-linearisation-fails, whose text is about a centre that spirals in.",
+   "suggestion": "Keep it in the Learn lesson, where the text is about the pendulum, and use a phase-plane figure for where-linearisation-fails."
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "visual": "chainModes",
+   "observation": "Models three masses between two walls, matching Learn L1 to L3 but not the building or CO2 examples; the bars show mode shapes with no energy or decomposition.",
+   "suggestion": "Keep it for Learn and mass-weighted-product; add the building and molecule pictures as separate illustrations."
+  }
+ ],
+ "motifs": [
+  {
+   "name": "Phase portrait panel",
+   "lessons": [
+    "de-phase-plane",
+    "de-linearise"
+   ],
+   "description": "A reusable state-plane drawing: trajectories with arrowheads, eigenlines, fixed points, optional linear patch. Used for the gallery, the live trace-det portrait, the pendulum portrait and the centre-failure comparison."
+  },
+  {
+   "name": "Mode-shape diagram",
+   "lessons": [
+    "de-generalised-eig"
+   ],
+   "description": "Balls on springs with displacement arrows for a given vector, with masses as ball sizes; used for the building, the CO2 modes and the plucked chain."
+  },
+  {
+   "name": "Parameter sweep with marker",
+   "lessons": [
+    "de-phase-plane",
+    "de-linearise",
+    "de-generalised-eig"
+   ],
+   "description": "Branch or curve diagram against one parameter with a movable marker: friction path in the (T, D) plane, rest angles against spin rate, floor frequencies against top-floor mass."
+  }
+ ]
+}

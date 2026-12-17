@@ -1,0 +1,636 @@
+{
+ "batch": "M7",
+ "lessons_covered": [
+  "de-slope-field",
+  "de-equilibria",
+  "de-integrating-factor",
+  "de-uniqueness",
+  "de-euler-rk4"
+ ],
+ "spots": [
+  {
+   "id": "M7-01",
+   "course": "maths-for-physics",
+   "lesson": "de-slope-field",
+   "surface": "both",
+   "section": "phase-line",
+   "anchor": "P1",
+   "anchor_quote": "When the rate does not depend on time, one line carries all the information.",
+   "placement": "after",
+   "title": "The phase line drawn beside the slope field",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "new-concept",
+    "multi-representation",
+    "notation-decoding"
+   ],
+   "what_it_shows": "A vertical line of state values with f plotted against it. Lesson version: f(v) = 9.8 − 0.5v, a straight line crossing zero at v = 19.6, arrows up below and down above, marked levels v = 0 (+9.8), 10 (+4.8) and 25 (−2.7). Section version: f(y) = 2 − y^2 with dots at ±√2 (±1.414), a filled dot at +√2, an open dot at −√2, arrows between them, and a start at y = 5 with slope −23. Dotted horizontal guides carry each marked level across to a miniature slope field so the same level reads as the same row of segments.",
+   "interaction": "Optional: drag the start level; the arrow and the sign of f update and the miniature walk heads for the nearest attracting level.",
+   "reasoning": "The Learn lesson (L3), the Reading card and this section all call the phase line the picture that carries everything, yet nothing draws it. The learner builds arrows and sign changes from sentences. deSlopeField shows the field and the walk but never f(v) against v.",
+   "existing_overlap": "deSlopeField (lesson and field-by-hand) draws field, walk and exact curve, with no phase line. dePhaseLine in the next lesson draws f(x) with dots but not for these equations, and it is not placed here.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "For dy/dt = 2 − y^2 the arrows point down above √2, up between −√2 and √2, and down below −√2, so √2 attracts and −√2 repels.",
+   "verify": "Check whether the section figure can reuse the dePhaseLine drawing with f = 2 − y^2 instead of a new module."
+  },
+  {
+   "id": "M7-02",
+   "course": "maths-for-physics",
+   "lesson": "de-slope-field",
+   "surface": "textbook",
+   "section": "de-slope-field-model",
+   "anchor": "worked",
+   "anchor_quote": "Use dv/dt = 9.8 − 0.5v from v = 0 with two Euler steps of 1 s.",
+   "placement": "inside worked reasoning",
+   "title": "Two Euler steps against the exact curve",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "worked-example-step",
+    "geometry"
+   ],
+   "what_it_shows": "A small (t, v) plot with t from 0 to 2 s and v from 0 to 14 m/s. The exact curve 19.6(1 − e^(−t/2)) is solid. Two tangent segments: slope 9.8 from (0, 0) to (1, 9.8), then slope 4.9 from (1, 9.8) to (2, 14.7). A bracket at t = 2 labels 14.7 against 12.39, a gap of 2.3 m/s, with a note that the curve bends below each tangent.",
+   "interaction": null,
+   "reasoning": "The worked step ends with a claim that tangents lie above a curve that bends downward. That is the geometric reason for the sign of the error, and it is easy to accept without seeing it. Using the lesson’s own two steps keeps it small.",
+   "existing_overlap": "deSlopeField shows many-step walks with an error readout, never the two-step case with labelled slopes.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Two Euler steps give 9.8 then 14.7 m/s, above the exact 12.39 m/s at 2 s because each tangent lies over the downward-bending curve.",
+   "verify": null
+  },
+  {
+   "id": "M7-03",
+   "course": "maths-for-physics",
+   "lesson": "de-slope-field",
+   "surface": "textbook",
+   "section": "de-slope-field-predict",
+   "anchor": "P2",
+   "anchor_quote": "Check it at three speeds: 0, 10 and 19.6 m/s.",
+   "placement": "before",
+   "title": "Ball in oil: what does the law alone say?",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "new-concept"
+   ],
+   "what_it_shows": "Setup: a tall oil tube with a steel ball drawn at three heights labelled 0, 10 and 19.6 m/s, with an empty arrow slot beside each for the acceleration. Reveal: the slots filled with arrows proportional to 9.8, 4.8 and 0 m/s^2, with the 19.6 m/s level highlighted as the speed that stops changing.",
+   "interaction": "The learner chooses for each speed whether the speed rises, falls or holds, then reveals.",
+   "reasoning": "The section asks for this prediction before any solving. Committing three small answers first makes the later phase line and field read as an answer to the learner’s own sentence.",
+   "existing_overlap": "None in this section; the figure-kit figure appears later in field-by-hand.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "The acceleration is 9.8 m/s^2 at 0, 4.8 m/s^2 at 10 and 0 at 19.6 m/s, so the speed rises toward 19.6 from below.",
+   "verify": null
+  },
+  {
+   "id": "M7-04",
+   "course": "maths-for-physics",
+   "lesson": "de-slope-field",
+   "surface": "textbook",
+   "section": "de-slope-field-predict",
+   "anchor": "margin",
+   "anchor_quote": "In 1768 Euler described, in his textbook on the integral calculus, how to follow a solution",
+   "placement": "beside",
+   "title": "Euler’s integral calculus: the polygon method",
+   "visual_kind": "historical image",
+   "purposes": [
+    "historical-biographical"
+   ],
+   "what_it_shows": "A public-domain page or figure from Euler’s integral-calculus textbook showing the polygonal approximation of a solution, with a caption naming the book.",
+   "interaction": null,
+   "reasoning": "Gives the margin story a physical document. Low priority because the lesson works without it.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "L",
+   "build_with": "history strip image",
+   "text_equivalent": "Facsimile of the page in Euler’s integral-calculus text where the stepping method is described.",
+   "verify": "Find which page shows the construction, a scan source and its public-domain status. Do not rely on the date or page in the packet beyond what a scan confirms."
+  },
+  {
+   "id": "M7-05",
+   "course": "maths-for-physics",
+   "lesson": "de-equilibria",
+   "surface": "both",
+   "section": "de-equilibria-predict",
+   "anchor": "P1",
+   "anchor_quote": "A bead moves through thick oil in a bowl with two dents and a ridge between them.",
+   "placement": "upgrade existing",
+   "title": "Landscape U(x) paired with rate f(x)",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "multi-representation",
+    "new-concept",
+    "misconception-repair",
+    "predict-then-reveal"
+   ],
+   "what_it_shows": "Two panels sharing the x axis from −2 to 2. Top: U(x) = −x^2/2 + x^4/4 as a bowl with dents at x = ±1 and a ridge at 0, with the bead drawn on it. Bottom: f(x) = x − x^3 (the existing dePhaseLine curve) with dots at −1, 0 and 1. Dashed vertical guides join the panels and the bead’s motion arrow matches the arrow below. Predict step: before nudging the bead at 0 by +0.01 or −0.01, choose where it ends.",
+   "interaction": "Drag the start x0 and the tilt c; the bead on the landscape and the dot on the rate curve move together; reveal the settling path.",
+   "reasoning": "The lesson begins from a potential and thick oil, but the only picture is the rate curve. A learner who pictures a ball in a bowl carries inertia into the scene. Seeing dx/dt = −U′ as the slope of the landscape ties the bead to the sign of f, answers the ridge-versus-dent question of the predict section and repairs the idea that resting alone means stable.",
+   "existing_overlap": "dePhaseLine shows f(x), the equilibria and the start, with no potential and no bead. This adds the landscape and keeps the existing controls.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The bead can rest at −1, 0 and 1; the slopes of f there are −2, +1 and −2, so the dents are stable and the ridge is not.",
+   "verify": "The tilt c adds c to the rate, which corresponds to tilting U by −c x; keep the sign consistent in the landscape."
+  },
+  {
+   "id": "M7-06",
+   "course": "maths-for-physics",
+   "lesson": "de-equilibria",
+   "surface": "learn",
+   "section": "de-equilibria",
+   "anchor": "L4",
+   "anchor_quote": "The linear estimate is only as good as the pushes are small, and it can say nothing when f′(x*) = 0.",
+   "placement": "after",
+   "title": "Three equilibria with f′ = 0",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "regime-or-breakdown",
+    "multi-representation"
+   ],
+   "what_it_shows": "Three phase lines side by side for y′ = −y^3, y′ = y^3 and y′ = y^2, each with the sign of f and arrows. Under each a small y(t) curve from ±0.5: algebraic decay for −y^3, blow-up for y^3, and for y^2 attraction from below and repulsion from above. A faint comparison panel for y′ = −y shows exponential decay.",
+   "interaction": "Optional: a shared start slider across the panels.",
+   "reasoning": "The lesson and Reading card say that f′ = 0 breaks the linear rule and the sign of f decides. Three same-shaped panels show that f′ = 0 hides three different behaviours, which the sentence cannot show side by side.",
+   "existing_overlap": "dePhaseLine uses only nondegenerate zeros.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "graph data",
+   "text_equivalent": "At f′ = 0, y′ = −y^3 attracts slowly, y′ = y^3 repels, and y′ = y^2 attracts from below and repels from above.",
+   "verify": null
+  },
+  {
+   "id": "M7-07",
+   "course": "maths-for-physics",
+   "lesson": "de-equilibria",
+   "surface": "textbook",
+   "section": "linearise-at-equilibrium",
+   "anchor": "P2",
+   "anchor_quote": "Logistic growth, y′ = r y (1 − y/K), has equilibria at 0 and K.",
+   "placement": "after",
+   "title": "Linear estimate against the full decay",
+   "visual_kind": "plot",
+   "purposes": [
+    "regime-or-breakdown",
+    "graph-reading"
+   ],
+   "what_it_shows": "Plot of the deviation K − y against t for r = 0.8 and K = 50, starting 1 below K: the full simulation solid, the linear estimate e^(−rt) dashed, with half-life marks 0.879 s and 0.866 s. A second pair for a start 25 below K shows the gap widening. Beside it the rate curve with its tangent line at y = K.",
+   "interaction": "Slider for the starting deviation from 1 to 49; readout of the percentage difference in half-life.",
+   "reasoning": "The text says the gap is 1.5 % and grows as the start moves away, but the learner cannot see where the tangent stops being a good stand-in for the curve.",
+   "existing_overlap": "dePhaseLine prints slopes in its readout and does not draw a tangent or compare decay curves.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Starting 1 below K, the deviation halves in 0.879 s against 0.866 s from the linear estimate, and the difference grows with the start.",
+   "verify": null
+  },
+  {
+   "id": "M7-08",
+   "course": "maths-for-physics",
+   "lesson": "de-equilibria",
+   "surface": "textbook",
+   "section": "watershed",
+   "anchor": "P2",
+   "anchor_quote": "The program finds the watershed two ways for c = 0.1.",
+   "placement": "after",
+   "title": "Where starts end up, and the bisection closing in",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading",
+    "mechanism"
+   ],
+   "what_it_shows": "Final state against starting value x0 from −1.5 to 1.5 for c = 0.1: a step with shelves near −0.95 and 1.05 and the jump at x0 = −0.101. An optional strip below shows the bisection interval shrinking over 30 halvings onto the jump, and a marker shows the rate’s zero at the same place.",
+   "interaction": "Drag the tilt c and the step moves; stepping through the bisection shows the interval closing.",
+   "reasoning": "The text explains the bisection in words and the question asks why it finds the unstable point. A step plot of outcome against start makes the basin boundary visible.",
+   "existing_overlap": "dePhaseLine supports tilt and a start but shows one start at a time, not the whole outcome map.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "graph data",
+   "text_equivalent": "With c = 0.1, starts below −0.101 end in the left well and starts above it end in the right well.",
+   "verify": null
+  },
+  {
+   "id": "M7-09",
+   "course": "maths-for-physics",
+   "lesson": "de-integrating-factor",
+   "surface": "both",
+   "section": "de-integrating-factor",
+   "anchor": "L2",
+   "anchor_quote": "Read it as a memory: the voltage at time t is a sum over earlier times s",
+   "placement": "beside",
+   "title": "The weighted past: e^(−(t−s)/τ) under the drive",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "new-concept",
+    "multi-representation",
+    "notation-decoding"
+   ],
+   "what_it_shows": "Top: the drive V(s) from 0 to t, with a shaded weight band of height e^(−(t−s)/τ), highest at s = t and fading to the left, and the product drive times weight shaded. Bottom: the output v(t) with a marker at the chosen t. For the lesson’s ramp (a = 3 V/s, τ = 2 s) the weight is centred about τ before t, which makes the lag visible. The weight at s = t − τ is marked 1/e.",
+   "interaction": "Sliders for t and τ and a choice of drive (ramp, sinusoid, step); the band and v(t) change together.",
+   "reasoning": "The idea that the output is the drive averaged over a fading past carries the lag, the low-pass filtering and the later convolution lesson, but it is told only in words. The Python example computes the sum and draws nothing. The same picture serves the textbook model section (P2).",
+   "existing_overlap": "deRcDrive shows drive and output with no kernel. This explains it and does not replace it.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The output at time t is the sum of earlier drive values weighted by e^(−age/τ), so with τ = 2 s the drive from 2 s ago has weight 0.37.",
+   "verify": null
+  },
+  {
+   "id": "M7-10",
+   "course": "maths-for-physics",
+   "lesson": "de-integrating-factor",
+   "surface": "learn",
+   "section": "de-integrating-factor",
+   "anchor": "L4",
+   "anchor_quote": "For a sinusoid V = sin ωt the same recipe gives a steady output of amplitude",
+   "placement": "after",
+   "title": "Low-pass response: amplitude and phase against ωτ",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading",
+    "summary-or-recap",
+    "scale-or-magnitude"
+   ],
+   "what_it_shows": "Two stacked panels with ωτ on a log axis from 0.1 to 100: amplitude 1/√(1 + ω^2τ^2) falling from 1 toward 0.01, and phase arctan(ωτ) from 0 to 90 degrees. Markers at ωτ = 1 (0.707, 45 degrees) and at the problems section’s ripple ωτ = 6.28 (0.157).",
+   "interaction": "Sliders for ω and τ move the marker along both curves with readout of amplitude and delay.",
+   "reasoning": "The text gives two limits (ωτ much less than 1 and much greater than 1) but the middle and the corner at ωτ = 1 are only formulas. The problems section also asks for an amplitude factor that a marked curve answers.",
+   "existing_overlap": "deRcDrive shows time traces for one ω at a time; the response curve is missing.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The amplitude falls from 1 at small ωτ to 0.707 at ωτ = 1 and 0.157 at ωτ = 6.28, with the delay rising toward a quarter period.",
+   "verify": "Check how a log axis reads at 390 px wide."
+  },
+  {
+   "id": "M7-11",
+   "course": "maths-for-physics",
+   "lesson": "de-integrating-factor",
+   "surface": "textbook",
+   "section": "integrating-factor-recipe",
+   "anchor": "P2",
+   "anchor_quote": "Take y′ + 2t y = 2t with y(0) = 2.",
+   "placement": "inside worked reasoning",
+   "title": "Colour-matched recipe for y′ + 2ty = 2t",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "notation-decoding",
+    "worked-example-step"
+   ],
+   "what_it_shows": "The recipe as a vertical chain with matched symbols: p = 2t, ∫p = t^2, μ = e^(t^2), (μy)′ = 2te^(t^2), μy = e^(t^2) + C, y = 1 + Ce^(−t^2), C = 1. A mini plot of y falling from 2 toward 1, with 1.0183 at t = 2.",
+   "interaction": null,
+   "reasoning": "The chain has symbols that look alike (μ, p, ∫p, C). A matched layout helps the learner see which step is being done. The text is already short, so this stays low.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "The solution y = 1 + e^(−t^2) falls from 2 toward 1 and equals 1.0183 at t = 2.",
+   "verify": null
+  },
+  {
+   "id": "M7-12",
+   "course": "maths-for-physics",
+   "lesson": "de-uniqueness",
+   "surface": "both",
+   "section": "de-uniqueness-predict",
+   "anchor": "P1",
+   "anchor_quote": "Water drains from a bucket through a hole, and the depth obeys dh/dt = −k√h.",
+   "placement": "upgrade existing",
+   "title": "Empty at noon: what was in the bucket at 11:00?",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "misconception-repair",
+    "real-world-anchor"
+   ],
+   "what_it_shows": "Setup: a bucket drawn empty at 12:00 with a time axis and a question mark at 11:00. Reveal: the h(t) graph with the fan of curves (k/2)^2 (T − t)^2 for k = 0.4 m^(1/2)/s and T = 2, 3, 4 s as in the example, plus the resting curve, each reaching zero at a different time. The earlier column highlights a different depth on each curve.",
+   "interaction": "The learner chooses a depth at 11:00, then reveals; a slider moves T.",
+   "reasoning": "deBranching draws y′ = 2√|y| with time reversed, which asks the learner to undo the reversal. The lesson’s story is the bucket in real time. Drawing it in h and t keeps the story physical and the two-state form keeps the prediction honest.",
+   "existing_overlap": "deBranching covers the same mathematics in the reversed variable; this redraws it in the bucket’s own variables with a predict step first.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "two-state illustration",
+   "text_equivalent": "An empty bucket at noon is consistent with any earlier depth, because any emptying time T later than the earlier time gives a solution.",
+   "verify": null
+  },
+  {
+   "id": "M7-13",
+   "course": "maths-for-physics",
+   "lesson": "de-uniqueness",
+   "surface": "learn",
+   "section": "de-uniqueness",
+   "anchor": "L3",
+   "anchor_quote": "What goes wrong is visible in the slope field.",
+   "placement": "after",
+   "title": "Lipschitz as a cone: chords from the origin",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "geometry",
+    "notation-decoding",
+    "regime-or-breakdown"
+   ],
+   "what_it_shows": "The graph of f(y) = 2√y beside f(y) = y^2 for comparison, y from 0 to 1. For each, chords from the origin to y = 1, 0.01, 0.0001 and 0.000001 with slopes labelled 2, 20, 200, 2000 for the square root. A wedge of slopes ±L drawn at the origin for a linear f shows a Lipschitz cone, and the square-root curve escapes every such wedge.",
+   "interaction": "Drag the point y toward 0 on a log scale; the chord steepens and the ratio updates.",
+   "reasoning": "The Lipschitz condition is the key idea of the lesson and is stated algebraically. The ratios 2, 20, 200, 2000 are a printed list. A chord picture gives the learner a geometric reason that no L works at 0.",
+   "existing_overlap": "deBranching has a log-depth slider that prints the ratio only as a number and draws no graph of f.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The chord slope from the origin to (y, 2√y) is 2/√y, which is 2, 20, 200 and 2000 at y = 1, 0.01, 0.0001 and 0.000001, so no single L bounds it.",
+   "verify": null
+  },
+  {
+   "id": "M7-14",
+   "course": "maths-for-physics",
+   "lesson": "de-uniqueness",
+   "surface": "textbook",
+   "section": "blow-up-in-finite-time",
+   "anchor": "P2",
+   "anchor_quote": "The program steps the equation with three step sizes until y passes 1000",
+   "placement": "after",
+   "title": "Euler running toward t = 2",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading",
+    "regime-or-breakdown"
+   ],
+   "what_it_shows": "Plot of y(t) from y(0) = 0.5: the exact 1/(2 − t) going vertical at t = 2 with a dashed asymptote, and three Euler walks (h = 0.01, 0.001, 0.0001) crossing y = 1000 at 2.07, 2.007 and about 2.0, with the y axis clipped.",
+   "interaction": "Choose h; readout of the crossing time against 1.999.",
+   "reasoning": "The text reports three times without showing why the walk overshoots the exact time or why no step can see the blow-up in advance. No existing figure covers blow-up.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "From y(0) = 0.5 the solution 1/(2 − t) reaches 1000 at 1.999, and Euler with h = 0.01, 0.001, 0.0001 reaches it at 2.07, 2.007 and 2.0.",
+   "verify": "Run the Python example to confirm the printed crossing times before quoting them."
+  },
+  {
+   "id": "M7-15",
+   "course": "maths-for-physics",
+   "lesson": "de-uniqueness",
+   "surface": "textbook",
+   "section": "de-uniqueness-problems",
+   "anchor": "P1",
+   "anchor_quote": "Container A obeys dh/dt = −0.3h. Container B obeys dh/dt = −0.3√h.",
+   "placement": "after",
+   "title": "Two leaks side by side",
+   "visual_kind": "comparison",
+   "purposes": [
+    "misconception-repair",
+    "graph-reading"
+   ],
+   "what_it_shows": "Two panels from h = 4 cm: A as 4e^(−0.3t), never reaching 0, and B as a parabola reaching 0 at 13.3 min and flat afterwards. A faint fan of earlier parabolas appears for B and none for A.",
+   "interaction": null,
+   "reasoning": "The questions ask which empties and whether the past is unique. The pairing answers both. Low because it is a practice section and earlier figures cover B.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "graph data",
+   "text_equivalent": "Container A decays and never empties; container B empties at 13.3 minutes and its earlier history is not determined.",
+   "verify": null
+  },
+  {
+   "id": "M7-16",
+   "course": "maths-for-physics",
+   "lesson": "de-euler-rk4",
+   "surface": "learn",
+   "section": "de-euler-rk4",
+   "anchor": "L1",
+   "anchor_quote": "Following the slope field with steps of length h gives Euler’s method",
+   "placement": "after",
+   "title": "Anatomy of one step: k1, k2, k3, k4",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "mechanism",
+    "notation-decoding",
+    "geometry"
+   ],
+   "what_it_shows": "One step of length h on y′ = −y from y = 1 over a faint slope field. Euler: the tangent k1 across the step. Midpoint: k1 to the middle, then the slope there used for the whole step. RK4: four sampled slopes (k1 at the start, k2 and k3 at the middle, k4 at the end) and the weighted average (k1 + 2k2 + 2k3 + k4)/6 as the bold step, next to the exact e^(−h).",
+   "interaction": "Step through the three methods; a slider for h; readout of each k and the end values.",
+   "reasoning": "The text lists four slopes with different guesses in a single sentence, and the existing figure shows only the final dots. Seeing where each slope is taken explains the weights 1, 2, 2, 1.",
+   "existing_overlap": "deStepMethods shows results over 2 s, never how a single step is built.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "One RK4 step samples four slopes and combines them as (k1 + 2k2 + 2k3 + k4)/6.",
+   "verify": null
+  },
+  {
+   "id": "M7-17",
+   "course": "maths-for-physics",
+   "lesson": "de-euler-rk4",
+   "surface": "textbook",
+   "section": "order-of-a-method",
+   "anchor": "P1",
+   "anchor_quote": "For a method of order p the error at a fixed time is proportional to hᵖ.",
+   "placement": "after",
+   "title": "Error against step: slopes 1, 2 and 4 on log-log axes",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading",
+    "multi-representation"
+   ],
+   "what_it_shows": "Log-log plot of error at t = 2 against h for y′ = 1 − y^2, three straight lines for Euler, midpoint and RK4 with slope triangles 1, 2 and 4. A toggle swaps the horizontal axis to the number of evaluations, showing the Learn lesson’s 4096 against 32 for an error below 10^-4 on y′ = −y.",
+   "interaction": "Choose methods and step counts; points and fitted slope update; toggle the axis.",
+   "reasoning": "The idea that order is the slope on a log-log plot is the core of the test, yet the text offers only ratios 2, 4 and 16. The cost comparison in the Learn lesson is also only a number.",
+   "existing_overlap": "deStepMethods shows the ratio as text and plots y(t), not error against h.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "On log-log axes the error is a straight line of slope 1 for Euler, 2 for midpoint and 4 for RK4, so doubling the steps divides the error by about 2, 4 and 16.",
+   "verify": null
+  },
+  {
+   "id": "M7-18",
+   "course": "maths-for-physics",
+   "lesson": "de-euler-rk4",
+   "surface": "textbook",
+   "section": "stability-limit",
+   "anchor": "P1",
+   "anchor_quote": "For y′ = −λy each method multiplies y by a fixed number R(z) per step",
+   "placement": "after",
+   "title": "Where |R(z)| crosses 1",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "graph-reading",
+    "interactive-exploration",
+    "multi-representation"
+   ],
+   "what_it_shows": "R(z) for Euler, midpoint and RK4 against z = λh from 0 to 3, with lines at +1 and −1 and a shaded band for |R| < 1. Crossings marked at 2, 2 and about 2.79, and the alternating-sign zone 1 < z < 2 for Euler marked. The predict section’s case y′ = −50y is marked on the Euler line at h = 0.05, 0.025 and 0.0125 (z = 2.5, 1.25, 0.625), matching factors −1.5, −0.25 and 0.375. A strip of dots below shows the resulting y values.",
+   "interaction": "Sliders for λ and h move a point along the three curves.",
+   "reasoning": "The section is about a number you can only see as a graph: where a polynomial crosses 1. The three behaviours of the predict section (growing, alternating, smooth) are three zones on one curve, which links the first section to this one.",
+   "existing_overlap": "deStepMethods shows dots for one method and one λ with no R(z) curve, and its λ stops at 30.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Euler is stable for λh < 2 and alternates in sign for 1 < λh < 2; RK4 is stable up to about 2.79.",
+   "verify": null
+  },
+  {
+   "id": "M7-19",
+   "course": "maths-for-physics",
+   "lesson": "de-euler-rk4",
+   "surface": "textbook",
+   "section": "de-euler-rk4-predict",
+   "anchor": "P2",
+   "anchor_quote": "The student halves the step to 0.025 s, and the values now alternate in sign but shrink.",
+   "placement": "before",
+   "title": "Three step sizes on y′ = −50y",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "misconception-repair"
+   ],
+   "what_it_shows": "Setup: three empty panels labelled h = 0.05, 0.025 and 0.0125 s over 0 to 0.5 s with the true decay faintly drawn. Reveal: the Euler dots in each with factors −1.5, −0.25 and 0.375 (1 − λh with λ = 50).",
+   "interaction": "The learner sketches or chooses growth, alternating or smooth for each step size, then reveals.",
+   "reasoning": "The text states the outcomes as a puzzle. A setup then reveal gives a commitment and moves the sign of 1 − λh to the foreground. It overlaps in content with the stability graph, so it stays low and the stability graph is the main piece.",
+   "existing_overlap": "deStepMethods cannot reach these cases: its λ is capped at 30 and its steps cover 2 s.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "With λ = 50 Euler multiplies by −1.5, −0.25 and 0.375 for h = 0.05, 0.025 and 0.0125 s: growing and alternating, shrinking and alternating, then smooth decay.",
+   "verify": "Factors are 1 − λh; recompute before building. The packet’s 1, −1.5, 2.25 for h = 0.05 is consistent with −1.5."
+  }
+ ],
+ "no_spot": [
+  {
+   "lesson": "de-slope-field",
+   "section": "de-slope-field (Learn L1, L2, L4)",
+   "why": "L1 gives three numbers, L2 and L4 are covered by deSlopeField (field, walk, exact curve), and spot 01 covers L3. The no-crossing argument in L4 is a short sentence."
+  },
+  {
+   "lesson": "de-slope-field",
+   "section": "field-by-hand",
+   "why": "Already has deSlopeField; see the observation about the capacitor wording."
+  },
+  {
+   "lesson": "de-slope-field",
+   "section": "de-slope-field-problems",
+   "why": "The 10 minute bounce from 20 to 140 is reachable with the existing step control."
+  },
+  {
+   "lesson": "de-equilibria",
+   "section": "de-equilibria (Learn L2, L3)",
+   "why": "Covered by dePhaseLine and spot 05; a tangent line is suggested in the observations."
+  },
+  {
+   "lesson": "de-equilibria",
+   "section": "de-equilibria-model",
+   "why": "Short and covered by spots 05 and 07."
+  },
+  {
+   "lesson": "de-equilibria",
+   "section": "de-equilibria-problems",
+   "why": "A rate with one zero; the answer is a short calculation and a plot would only repeat it."
+  },
+  {
+   "lesson": "de-integrating-factor",
+   "section": "de-integrating-factor-predict",
+   "why": "The thermometer prediction is answered by deRcDrive in ramp-and-lag, and a setup picture would add little."
+  },
+  {
+   "lesson": "de-integrating-factor",
+   "section": "de-integrating-factor-model",
+   "why": "Spot 09 covers the weighted-past picture (its P2)."
+  },
+  {
+   "lesson": "de-integrating-factor",
+   "section": "ramp-and-lag",
+   "why": "Covered by deRcDrive; see the observation about using the lesson’s a and τ."
+  },
+  {
+   "lesson": "de-integrating-factor",
+   "section": "de-integrating-factor-problems",
+   "why": "Spot 10 supplies the response curve for the ripple question."
+  },
+  {
+   "lesson": "de-uniqueness",
+   "section": "de-uniqueness-model",
+   "why": "Spot 13 covers the Lipschitz condition and deBranching covers the worked example."
+  },
+  {
+   "lesson": "de-uniqueness",
+   "section": "non-unique-solutions",
+   "why": "Has deBranching; see the observation about the reversed time axis and spot 12."
+  },
+  {
+   "lesson": "de-euler-rk4",
+   "section": "de-euler-rk4-model",
+   "why": "Spots 16 to 18 cover it."
+  },
+  {
+   "lesson": "de-euler-rk4",
+   "section": "de-euler-rk4-problems",
+   "why": "Short numerical questions; a figure would only repeat the arithmetic."
+  }
+ ],
+ "existing_visual_observations": [
+  {
+   "lesson": "de-slope-field",
+   "visual": "deSlopeField",
+   "observation": "The field-by-hand section is about a capacitor charging to 5 V, while the figure speaks of falling speed with g and k, so the learner must translate.",
+   "suggestion": "Add a preset or relabel so the section shows V = 5, τ = 1 and four steps of 0.5 s as in its Python example. Add a one-step inset where the tangent lies above the curve."
+  },
+  {
+   "lesson": "de-equilibria",
+   "visual": "dePhaseLine",
+   "observation": "It draws f(x) and dots, but no tangent lines and no landscape U(x), and the linearisation is told only in symbols.",
+   "suggestion": "Draw a short tangent at the zero nearest the start with its slope printed, and consider the paired U(x) panel of spot 05."
+  },
+  {
+   "lesson": "de-integrating-factor",
+   "visual": "deRcDrive",
+   "observation": "The ramp has fixed slope 1 V/s, while the Learn lesson uses a = 3 V/s with τ = 2 s and the thermometer a = 0.5 °C/min with τ = 3 min, so the figure’s gap equals τ rather than aτ.",
+   "suggestion": "Add a ramp-slope control and mark the horizontal shift τ as well as the vertical gap aτ."
+  },
+  {
+   "lesson": "de-uniqueness",
+   "visual": "deBranching",
+   "observation": "It plots y′ = 2√|y| forward, but the lesson’s story is the bucket run backward in time.",
+   "suggestion": "Add a bucket-variable view (h against t) as in spot 12, or relabel the axes."
+  },
+  {
+   "lesson": "de-euler-rk4",
+   "visual": "deStepMethods",
+   "observation": "λ is limited to 30 over a 2 s window, so the predict section’s λ = 50 case cannot be reproduced, and the order is not shown as a slope.",
+   "suggestion": "Extend λ or add a preset, and link to the figures of spots 17 and 18."
+  }
+ ],
+ "motifs": [
+  {
+   "name": "Phase-line strip",
+   "lessons": [
+    "de-slope-field",
+    "de-equilibria",
+    "de-uniqueness"
+   ],
+   "description": "A one-dimensional line of the state with sign arrows and filled or open dots, reused beside the slope field, the double well and the degenerate cases."
+  },
+  {
+   "name": "Level guides across panels",
+   "lessons": [
+    "de-slope-field",
+    "de-equilibria",
+    "de-euler-rk4"
+   ],
+   "description": "Dashed guides linking the same value across a landscape, a rate plot and a time plot."
+  },
+  {
+   "name": "Log-axis response plot",
+   "lessons": [
+    "de-integrating-factor",
+    "de-euler-rk4"
+   ],
+   "description": "A reusable log-axis plot with slope triangles and movable markers, for the low-pass response and the error-against-step test."
+  },
+  {
+   "name": "Two-state predict/reveal with time axis",
+   "lessons": [
+    "de-uniqueness",
+    "de-euler-rk4",
+    "de-slope-field"
+   ],
+   "description": "A setup sketch with blank slots followed by the filled reveal, for the bucket, the exploding Euler and the ball in oil."
+  }
+ ]
+}

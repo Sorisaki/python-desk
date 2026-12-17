@@ -1,0 +1,753 @@
+{
+ "batch": "M3",
+ "lessons_covered": [
+  "mp-lin-dot-cross",
+  "mp-lin-orthonormal",
+  "mp-lin-rotation",
+  "mp-lin-gram-schmidt"
+ ],
+ "spots": [
+  {
+   "id": "M3-01",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-dot-cross",
+   "surface": "learn",
+   "section": "mp-lin-dot-cross (Learn)",
+   "anchor": "L3",
+   "anchor_quote": "For the wrench, τ = (0, −8, 6) N·m: the push has an out-of-plane part",
+   "placement": "after",
+   "title": "The wrench in 3D: r, F, the squeeze part and the turning part",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "geometry",
+    "new-concept",
+    "worked-example-step"
+   ],
+   "what_it_shows": "A right-handed x-y-z frame. The handle r = (2, 0, 0) m lies along x. F = (0, 3, 4) N starts at the handle tip with its y part (3 N) and z part (4 N) as dashed legs. F has no x part, so the squeeze readout shows F·r̂ = 0 N. The torque arrow τ = (0, −8, 6) N·m is drawn from the origin, perpendicular to the plane of r and F, with the curl arrow of the right-hand rule around it. The components of τ are tied to the legs: τ_y = −r_x F_z = −8 and τ_z = r_x F_y = 6.",
+   "interaction": "Optional slider that rotates F about x so τ swings in the y-z plane while |τ| = 2·5 = 10 N·m stays fixed; a toggle that adds an x part to F, which changes the squeeze readout but not τ.",
+   "reasoning": "L1 poses two questions (how much squeezes, which axis turns) and L3 answers them in numbers only. The learner has to hold three vectors in 3D, two of them out of the page, with no drawing. The existing crossArea figure is a plane picture with generic vectors and does not show the wrench numbers or the mixed signs in τ.",
+   "existing_overlap": "crossArea is generic and flat. This one uses the lesson's own wrench and shows the out-of-plane direction.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The handle r = (2, 0, 0) m and the force F = (0, 3, 4) N give the torque τ = (0, −8, 6) N·m, which is perpendicular to both and has length 10 N·m; no part of F acts along the handle.",
+   "verify": "Needs an oblique 3D projection that stays readable at 390 px; do not use colour alone to tell the legs apart. Check the sign of τ_y against the lesson (cross(r, f) in the Python example)."
+  },
+  {
+   "id": "M3-02",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-dot-cross",
+   "surface": "textbook",
+   "section": "cross-as-area-and-torque",
+   "anchor": "P1",
+   "anchor_quote": "The cross product a × b is perpendicular to both a and b, has length",
+   "placement": "upgrade existing",
+   "title": "Right-hand rule and the out-of-plane a × b",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "geometry",
+    "new-concept",
+    "multi-representation"
+   ],
+   "what_it_shows": "Extend crossArea with a 3D view: a lies in the page, b turns about a at angle θ, and a × b is an arrow perpendicular to the page whose length equals the shaded parallelogram area. A curl arrow runs from a toward b. A swap toggle turns a × b into b × a and flips the arrow. At θ = 0 and 180° the arrow collapses to a point. Readouts: components of a × b, |a||b| sin θ, parallelogram area.",
+   "interaction": "Slider for θ, a swap-order toggle, optional rotation of the scene so the learner can look along the thumb.",
+   "reasoning": "P1 asks the learner to follow a right-hand rule and a perpendicular direction, but crossArea draws only the plane quantities, so the direction of the product is never seen. The question \"which way does a 20 N push along +y at 0.3 m along +x turn a bolt?\" depends on exactly this picture.",
+   "existing_overlap": "crossArea shows area and the projection (dot part) but not the perpendicular arrow; this upgrades it rather than duplicating.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Turning b away from a changes the parallelogram area as |a||b| sin θ, and a × b is an arrow perpendicular to the page whose direction flips when the order is swapped.",
+   "verify": "Confirm in math-figures-physics-linear.mjs (crossAreaFigure) whether the out-of-plane arrow can be added without a new 3D helper."
+  },
+  {
+   "id": "M3-03",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-dot-cross",
+   "surface": "textbook",
+   "section": "triple-product-volume",
+   "anchor": "P1",
+   "anchor_quote": "The triple product a·(b × c) is a single number. Its size is the volume",
+   "placement": "before",
+   "title": "The box spanned by three vectors, and the flat box",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "geometry",
+    "new-concept",
+    "regime-or-breakdown"
+   ],
+   "what_it_shows": "An oblique view of the parallelepiped of a = (1, 0, 0), b = (1, 2, 0), c = (1, 1, 3), with the base parallelogram of b and c shaded and the height of a above it marked. Readouts: |b × c| (area), height a·n̂, volume 6. A preset swaps in (1, 2, 3), (4, 5, 6), (7, 8, 9): the box collapses into a flat sheet and the volume reads 0. A third preset swaps two vectors to show the sign flip.",
+   "interaction": "Presets for the two sets in the Python example, a swap of two vectors, and a slider that tilts c toward the plane of a and b.",
+   "reasoning": "The text relies on base times height and on \"coplanar means zero\", both spatial. The rows (1, 2, 3), (4, 5, 6), (7, 8, 9) look innocuous as numbers, and seeing the box collapse makes the zero meaningful.",
+   "existing_overlap": "None; no volume figure exists. The asset is reused for Gram–Schmidt (qr-and-volume spot).",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The vectors (1, 0, 0), (1, 2, 0), (1, 1, 3) span a box of volume 6, while the rows (1, 2, 3), (4, 5, 6), (7, 8, 9) lie in one plane and span volume 0.",
+   "verify": "Needs the 3D oblique helper shared with the wrench spot."
+  },
+  {
+   "id": "M3-04",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-dot-cross",
+   "surface": "textbook",
+   "section": "mp-lin-dot-cross-predict",
+   "anchor": "P2",
+   "anchor_quote": "Picture a door with a vertical hinge. Let x run from hinge to handle",
+   "placement": "after",
+   "title": "Door set-up: top view and tilt view",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry",
+    "worked-example-step"
+   ],
+   "what_it_shows": "Setup state: top view of the door with the hinge at the origin, the handle at r = (0.8, 0, 0) m, the force F = (30, 20, −10) N and axes x, y, z (z up). The learner sketches the displacement for a tiny dθ. Reveal state: the handle moves 0.8 dθ along +y and the work is 20 × 0.8 dθ = 16 dθ J. A side view shows the −10 N pushing down, with the 8 N m tilt moment the hinge must resist, and the 30 N along the door doing no work.",
+   "interaction": null,
+   "reasoning": "P3 asks the learner to sketch the displacement before any multiplication, and the model section produces dW = 16 dθ and the extra 8 N m tilt moment. A setup/reveal pair makes the commitment concrete and shows why only F_y does work while F_z creates a moment about a different axis.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "The handle 0.8 m from the hinge moves 0.8 dθ along +y, so only the 20 N y part of F = (30, 20, −10) N does work, 16 dθ joules; the 30 N is along the door and the 10 N downward part tilts it.",
+   "verify": "Keep the reveal hidden until the learner commits, as in other predict/reveal illustrations."
+  },
+  {
+   "id": "M3-05",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-dot-cross",
+   "surface": "textbook",
+   "section": "dot-as-projection",
+   "anchor": "M1",
+   "anchor_quote": "a = (a·u) u + (a − (a·u) u),  where  u·(a − (a·u) u) = 0",
+   "placement": "after",
+   "title": "Split F = (3, 4, 5) N along and across u",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "notation-decoding",
+    "geometry"
+   ],
+   "what_it_shows": "A 3D sketch of u = (0.6, 0.8, 0) as a unit arrow in the x-y plane, F = (3, 4, 5) N with its shadow (3, 4, 0) N along u (length 5 N) and the leftover (0, 0, 5) N standing perpendicular. Each symbol of M1 is labelled on the picture: (a·u) as a length, (a·u)u as the shadow vector, the bracket as the leftover.",
+   "interaction": null,
+   "reasoning": "M1 and M2 are compact notation and the exercise numbers have an easy geometric reading. A picture ties each symbol to an arrow before the learner meets b of non-unit length in M2.",
+   "existing_overlap": "crossArea draws the projection of b onto a in a plane; this is the lesson-specific 3D split and could be a preset of the same figure.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "F = (3, 4, 5) N splits into 5 N along u, the vector (3, 4, 0) N, plus (0, 0, 5) N across it, and the two parts are perpendicular.",
+   "verify": "If crossArea can show a projection preset, this becomes a preset rather than a new figure."
+  },
+  {
+   "id": "M3-06",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-dot-cross",
+   "surface": "textbook",
+   "section": "mp-lin-dot-cross-problems",
+   "anchor": "P1",
+   "anchor_quote": "Keep a 20 N force pointing along the original y direction while the handle sweeps",
+   "placement": "after",
+   "title": "Fixed force versus tangential force on the sweeping handle",
+   "visual_kind": "comparison",
+   "purposes": [
+    "misconception-repair",
+    "multi-representation"
+   ],
+   "what_it_shows": "Two side-by-side top views of the handle path from (0.8, 0) to (0, 0.8) m. Left: a 20 N force always along +y, lever arm 0.8 cos θ, net displacement (−0.8, 0.8) m; torque 16 cos θ and work 16 J. Right: a force that turns with the handle, torque constant at 16 N m, work 8π J. A shared small plot shows torque against θ for both.",
+   "interaction": "Slider for the handle angle θ that moves both panels and the two torque readouts.",
+   "reasoning": "The last question says multiplying one force vector by the net displacement fails when the vector turns. The side-by-side makes the wrong model visible.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "With a fixed 20 N force along y the torque is 16 cos θ N m and the work is 16 J, while a force that turns with the handle keeps the torque at 16 N m and does 8π J.",
+   "verify": null
+  },
+  {
+   "id": "M3-07",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-orthonormal",
+   "surface": "learn",
+   "section": "mp-lin-orthonormal (Learn)",
+   "anchor": "L2",
+   "anchor_quote": "A basis e₁, e₂, e₃ is orthonormal when every vector has length 1",
+   "placement": "after",
+   "title": "The 50 N crate in slope axes",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "geometry",
+    "worked-example-step",
+    "new-concept"
+   ],
+   "what_it_shows": "Setup: a ramp at 30° with the 50 N weight straight down and two choices of axes, horizontal-vertical and slope-and-normal. Reveal: the weight splits into c₁ = −25 N along the slope and c₂ = −43.301 N across it, with the right-angle box and the check 25² + 43.301² = 50². The frame e₁ = (cos 30°, sin 30°), e₂ = (−sin 30°, cos 30°) is drawn at the crate.",
+   "interaction": "Slider for the ramp angle updating c₁, c₂ and the length check.",
+   "reasoning": "L1 motivates the lesson with the crate, but the numbers in L2 (−25 N and −43.301 N) have no picture. The existing frameCoords uses an abstract v = (4, 3).",
+   "existing_overlap": "frameCoords is abstract; this is a concrete physical anchor and could be a preset instead of a new figure.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "In axes along the slope the 50 N weight has coordinates −25 N along the slope and −43.301 N across it, and their squares sum to 50².",
+   "verify": "Check the sign convention against the Python example (e1 up the slope, weight (0, −50))."
+  },
+  {
+   "id": "M3-08",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-orthonormal",
+   "surface": "textbook",
+   "section": "mp-lin-orthonormal-model",
+   "anchor": "P3",
+   "anchor_quote": "What would a deck display show for velocity over land? Dot (5, 4)",
+   "placement": "after",
+   "title": "Boat: chart axes, deck axes and the current",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "multi-representation",
+    "geometry",
+    "notation-decoding"
+   ],
+   "what_it_shows": "One chart with east and north axes and a second pair rotated by the angle of (3/5, 4/5): forward and port. Arrows: the through-water velocity (5, 0) deck = (3, 4) chart, the current (2, 0) chart = (1.2, −1.6) deck, and the land velocity (5, 4) chart = (6.2, −1.6) deck, drawn as a head-to-tail triangle. Right-angle ticks mark both frames. A readout lists both coordinate pairs and the common length √41.",
+   "interaction": "Toggle between chart and deck coordinates for the same arrows (arrows fixed, labels change). Optional slider for the current speed.",
+   "reasoning": "The section mixes a rotation (Q) with an addition (the current) and warns that they solve different problems. The three arrows are easy to place in the wrong frame, and seeing one arrow with two coordinate pairs is the key idea. The chapter has no figure here.",
+   "existing_overlap": "None.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The land velocity is (5, 4) m/s in chart axes and (6.2, −1.6) m/s in deck axes, one arrow of length √41 m/s read in two frames.",
+   "verify": "Check Q direction: columns (3/5, 4/5) and (−4/5, 3/5); deck coordinates = Qᵀ·chart."
+  },
+  {
+   "id": "M3-09",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-orthonormal",
+   "surface": "textbook",
+   "section": "mp-lin-orthonormal-predict",
+   "anchor": "P2",
+   "anchor_quote": "Draw the tip of the bow axis three squares east and four north",
+   "placement": "before",
+   "title": "Which observer owns this arrow? A setup sketch",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "predict-then-reveal",
+    "misconception-repair"
+   ],
+   "what_it_shows": "A chart grid with the bow axis tip at (3, 4), the port axis a quarter turn anticlockwise, the log reading 5 m/s ahead and a river arrow of 2 m/s east. The sum is left out, so the learner completes \"velocity of the boat relative to …\" for each arrow before the model section reveals the numbers.",
+   "interaction": null,
+   "reasoning": "P3 asks the learner to complete a sentence about reference bodies. A picture of the arrows and two frames makes the question answerable, and leaving the sum out keeps the prediction open.",
+   "existing_overlap": "Same asset as M3-08 in an earlier state; build one drawing in two states.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "A boat heads along a chart axis through (3, 4), steaming at 5 m/s through water that flows east at 2 m/s relative to land.",
+   "verify": "Share the asset with M3-08."
+  },
+  {
+   "id": "M3-10",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-orthonormal",
+   "surface": "textbook",
+   "section": "coordinates-by-dot-product",
+   "anchor": "P2",
+   "anchor_quote": "If e₁, e₂, e₃ are orthonormal, every vector is v = c₁e₁ + c₂e₂ + c₃e₃",
+   "placement": "upgrade existing",
+   "title": "Failure case for the slanted basis",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "misconception-repair",
+    "regime-or-breakdown"
+   ],
+   "what_it_shows": "In frameCoords, add a preset with the exercise basis (1, 0), (1, 1) and v = (1, 1). The dotted rebuild lands at (3, 2) instead of (1, 1), with the true coordinates 0 and 1 shown in a second readout.",
+   "interaction": "Preset button for the exact basis in the exercise.",
+   "reasoning": "The exercise \"why does the recipe fail for (1, 0), (1, 1)?\" has a numeric answer the figure can show directly if the preset exists.",
+   "existing_overlap": "frameCoords has a slanted frame but uses v = (4, 3); this is a preset change only.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "figure-kit",
+   "text_equivalent": "For the basis (1, 0), (1, 1) the dot products 1 and 2 rebuild (3, 2), not v = (1, 1), whose true coordinates are 0 and 1.",
+   "verify": "Check what slanted angle the figure offers."
+  },
+  {
+   "id": "M3-11",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-orthonormal",
+   "surface": "textbook",
+   "section": "boost-is-not-a-basis-change",
+   "anchor": "P1",
+   "anchor_quote": "Changing the basis keeps the origin and the observer fixed and relabels",
+   "placement": "after",
+   "title": "A boost moves the origin; a rotation does not",
+   "visual_kind": "comparison",
+   "purposes": [
+    "misconception-repair",
+    "geometry"
+   ],
+   "what_it_shows": "Two small velocity-space panels. Left: a basis change turns the axes and every arrow keeps its tip relative to the origin (v → Qᵀv). Right: a boost by u = (3, 0, 0) shifts the particles (5, 1, 0), (1, −1, 0) to (2, 1, 0), (−2, −1, 0). The vector between them (−4, −2, 0) is unchanged, and a particle at rest now sits at −u.",
+   "interaction": "Slider for u; the difference arrow stays fixed while the origin dot moves.",
+   "reasoning": "The text says a basis change sends 0 to 0 and a boost does not, and that differences survive. That is easy to say and hard to picture; a side-by-side makes the affine versus linear distinction visible.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "A boost by u shifts every velocity by −u and moves the origin, but the difference between two velocities stays (−4, −2, 0).",
+   "verify": null
+  },
+  {
+   "id": "M3-12",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-orthonormal",
+   "surface": "textbook",
+   "section": "mp-lin-orthonormal-problems",
+   "anchor": "P1",
+   "anchor_quote": "The boat can now turn. Its speed through the water stays 5 m/s",
+   "placement": "after",
+   "title": "Heading chooser: velocity triangle for the crossing",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "geometry",
+    "interactive-exploration"
+   ],
+   "what_it_shows": "A velocity triangle with the current (2, 0) m/s east and a circle of radius 5 m/s for the possible through-water velocities. The learner picks a heading and sees the land velocity from the tip. Two presets: straight north (46 s, 92 m drift) and (−2, √21)/5 (50.2 s, no drift). A readout of time to cross 230 m.",
+   "interaction": "Heading slider or drag; readouts of the north component, drift and crossing time.",
+   "reasoning": "The problems ask to choose the heading without calculating an angle and compare the quickest and straight crossings. The speed circle also makes the last question (current 5 m/s) obvious: the circle no longer reaches the north axis.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "With a 5 m/s boat in a 2 m/s east current, heading (−2, √21)/5 gives a straight north track at √21 m/s in 50.2 s, while heading north takes 46 s and drifts 92 m east.",
+   "verify": "Check the 46 s and 50.2 s figures against the text."
+  },
+  {
+   "id": "M3-13",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-rotation",
+   "surface": "textbook",
+   "section": "rotation-columns",
+   "anchor": "P2",
+   "anchor_quote": "A rotation sends the unit arrows e₁, e₂, e₃ to a new orthonormal triple",
+   "placement": "after",
+   "title": "Read the columns: where e₁ and e₂ land",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "new-concept",
+    "geometry",
+    "multi-representation",
+    "notation-decoding"
+   ],
+   "what_it_shows": "A plane with the original e₁, e₂ (faint) and their images (cos θ, sin θ), (−sin θ, cos θ) (bold), the matrix R_z(θ) beside it with each column line-coded to its arrow, and the dot products of the columns. A reflection toggle shows [[0, 1], [1, 0]] with det −1 and the orientation reversed. The third axis stays at (0, 0, 1).",
+   "interaction": "Slider for θ (30° preset from the Python example); a toggle between rotation and reflection.",
+   "reasoning": "\"A matrix sends unit arrows to its columns\" is in L1 and P2, but the existing rotationOrder shows the composition of two 3D rotations, not the single-column reading. The questions ask learners to tell a rotation from a reflection, which is easy to see.",
+   "existing_overlap": "rotationOrder builds on the columns idea; this is the prior step.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "For R_z(θ) the first column is the image of e₁ and the second the image of e₂, both unit vectors, perpendicular, with determinant +1; a reflection has the same orthonormal columns but determinant −1.",
+   "verify": null
+  },
+  {
+   "id": "M3-14",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-rotation",
+   "surface": "textbook",
+   "section": "mp-lin-rotation-predict",
+   "anchor": "P1",
+   "anchor_quote": "On a slowly turning platform, draw a straight radial groove. Slide a bead",
+   "placement": "after",
+   "title": "Two films of one bead: platform view and room view",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry",
+    "mechanism"
+   ],
+   "what_it_shows": "Two panels with a shared time slider t from 0 to 0.5 s. Platform view: the groove along east and the bead at 0.30 m + 0.40 t m. Room view: the same bead on an outward spiral; a clipped-bead toggle turns the room path into a circle. In the setup state the room panel is hidden until the learner sketches the spiral.",
+   "interaction": "Time slider with stepped frames at 0, 0.1 … 0.5 s as fallback; clipped-bead toggle; ω = 2 rad/s fixed.",
+   "reasoning": "P1 and P2 describe two films that no picture shows, and P3 supplies the numbers. A changing basis carrying \"an entire velocity\" is the hardest idea in the lesson and is truly about change over time.",
+   "existing_overlap": "The part graph \"first half second after the guide…\" belongs to the prediction question but is a plot, not the two views.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "At the release instant the groove points east, the bead is 0.30 m out and slides at 0.40 m/s; in the room frame it also moves 0.60 m/s north because the platform turns at 2 rad/s.",
+   "verify": "Check whether the part.graph in the model section already holds one of these views."
+  },
+  {
+   "id": "M3-15",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-rotation",
+   "surface": "textbook",
+   "section": "mp-lin-rotation-model",
+   "anchor": "P3",
+   "anchor_quote": "Differentiate again. The radial velocity changes direction, contributing $r′ω$ along the transverse axis.",
+   "placement": "after",
+   "title": "Acceleration of the bead: the rotating pair eᵣ, eθ",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "mechanism",
+    "geometry",
+    "notation-decoding",
+    "worked-example-step"
+   ],
+   "what_it_shows": "Two successive film frames a small step apart. They show eᵣ and eθ at θ and θ + ωΔt with the three changes marked: the radial velocity turning gives r′ω along eθ, the transverse speed rω growing gives another r′ω, and the transverse direction turning gives −rω² along eᵣ. A table pairs each with its value for r = 0.30 m, ω = 2 rad/s, r′ = 0.40 m/s: −rω² = −1.20 m/s² and 2r′ω = 1.60 m/s².",
+   "interaction": "Step button through the three contributions, each highlighted in turn.",
+   "reasoning": "P3 says these are three separate changes you could mark on two successive film frames, which is a direct request for the picture. P4 gives the sum and warns that missing a term halves the side load.",
+   "existing_overlap": "None.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The bead's acceleration has −rω² = −1.20 m/s² along the radius and r′ω + r′ω = 1.60 m/s² along the transverse direction.",
+   "verify": "Keep the notation consistent with the Forces chapter's rotating-frame lessons."
+  },
+  {
+   "id": "M3-16",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-rotation",
+   "surface": "textbook",
+   "section": "rotating-position",
+   "anchor": "P1",
+   "anchor_quote": "A point on a circle of radius R turning at the angular speed ω has the position",
+   "placement": "after",
+   "title": "Circle with r, v = ω ẑ × r and the centripetal a",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "geometry",
+    "multi-representation"
+   ],
+   "what_it_shows": "A circle of radius 3 m with the point at ωt = 1 rad, r from the centre, v perpendicular (a further quarter turn) of length 6 m/s with components (−5.0488, 3.2418), and the acceleration toward the centre of length 12 m/s². A small arc arrow marks the quarter turn of ẑ × r.",
+   "interaction": "None, or a slider for t.",
+   "reasoning": "P1 says \"ω times r turned a further quarter turn\" and the questions ask for the direction of the acceleration. The standard circle picture is missing from the section.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "At t = 0.5 s the point at radius 3 m has velocity (−5.0488, 3.2418) m/s of speed 6 m/s perpendicular to r, and an acceleration of 12 m/s² toward the centre.",
+   "verify": null
+  },
+  {
+   "id": "M3-17",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-rotation",
+   "surface": "learn",
+   "section": "mp-lin-rotation (Learn)",
+   "anchor": "L4",
+   "anchor_quote": "Let the angle depend on time, r(t) = R_z(ωt) r₀. Differentiating the columns gives",
+   "placement": "after",
+   "title": "K as a quarter turn: ẑ × v",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "notation-decoding",
+    "geometry",
+    "transfer-bridge"
+   ],
+   "what_it_shows": "Three small panels: v, then Kv = ẑ × v (a quarter turn, same length), then K²v = −v in the xy plane. Under them the equations ṙ = ω ẑ × r and r̈ = −ω² r with the two arrows on the circle.",
+   "interaction": null,
+   "reasoning": "L4 compresses several steps (dR/dt = ωKR, Kv = ẑ × v, K² = −diag(1, 1, 0)) into four lines. A picture of K as a quarter turn makes the acceleration result follow without algebra and links to the rotating-frames lesson.",
+   "existing_overlap": "Overlaps the rotating-position spot; use one circle asset with Learn and textbook placement.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Applying K to a vector in the xy plane turns it a quarter turn, and applying it twice reverses it, which is why r̈ = −ω² r.",
+   "verify": "Share the asset with M3-16."
+  },
+  {
+   "id": "M3-18",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-rotation",
+   "surface": "learn",
+   "section": "mp-lin-rotation (Learn)",
+   "anchor": "L3",
+   "anchor_quote": "In two dimensions rotations commute. In three they do not. A quarter turn about x",
+   "placement": "upgrade existing",
+   "title": "rotationOrder: preset for the (1, 2, 3) example",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "worked-example-step",
+    "multi-representation"
+   ],
+   "what_it_shows": "Add a preset to rotationOrder that applies quarter turns about x and y to the vector (1, 2, 3) and shows (2, −3, −1) against (3, 1, 2), plus a small-angle slider range so the two results converge.",
+   "interaction": "Preset button; small-angle slider.",
+   "reasoning": "L3 quotes two outputs that the existing figure shows only as three unit arrows. The small-angle remark in the textbook (angular velocity adds as a vector) is a good slider test.",
+   "existing_overlap": "rotationOrder exists; this is an extension.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "figure-kit",
+   "text_equivalent": "A quarter turn about x then about y sends (1, 2, 3) to (2, −3, −1), and the other order sends it to (3, 1, 2).",
+   "verify": "Check the existing preset list in rotationOrder."
+  },
+  {
+   "id": "M3-19",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-rotation",
+   "surface": "textbook",
+   "section": "mp-lin-rotation-problems",
+   "anchor": "P1",
+   "anchor_quote": "Return to outward sliding and the original instant. The groove and its drive disappear",
+   "placement": "after",
+   "title": "Released bead: a straight line in the room, a trailing groove in the camera",
+   "visual_kind": "comparison",
+   "purposes": [
+    "multi-representation",
+    "mechanism",
+    "graph-reading"
+   ],
+   "what_it_shows": "Left: the room frame, the bead from (0.30, 0) m moving at (0.40, 0.60) m/s to (0.50, 0.30) m at t = 0.5 s, with the groove drawn at t = 0 and at t = 0.5 s (turned 1 rad). Right: the camera frame, where the bead trails the groove at −0.259 m transverse. The area rate x vᵧ − y vₓ = 0.18 m²/s is shown as a thin triangle growing at a constant rate.",
+   "interaction": "Time slider.",
+   "reasoning": "The questions ask for a predicted sign of the transverse coordinate and a conserved quantity, and the geometry (the groove turns away from a straight track) explains both.",
+   "existing_overlap": "Related to the predict-section spot; the part.graph in the model section may show the released track.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "After release the bead moves in a straight line at (0.40, 0.60) m/s, reaching (0.50, 0.30) m at 0.50 s, while the groove has turned 1 rad and the bead lies −0.259 m transverse to it.",
+   "verify": "Check what the part.graph in the model section already plots."
+  },
+  {
+   "id": "M3-20",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-gram-schmidt",
+   "surface": "textbook",
+   "section": "mp-lin-gram-schmidt-predict",
+   "anchor": "P2",
+   "anchor_quote": "Imagine shining light straight down the plumb line. The shadow of the second arrow",
+   "placement": "after",
+   "title": "Plumb line, dipping sensor and its shadow",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry",
+    "new-concept"
+   ],
+   "what_it_shows": "3D view with the up vector a = (0, 3, 4) (normalised u = (0, 3/5, 4/5)) and the second reading b = (2, 3, 4). Setup: both arrows and the floor plane. Reveal: the component b·u = 5 along u and the leftover (2, 0, 0) perpendicular to u, with a right-angle marker and the leftover length 2.",
+   "interaction": "Predict step: the learner estimates the shadow length before it appears.",
+   "reasoning": "The section hangs on \"what is left after removing the part along up\", a geometric operation described in words only. This is the first place the learner meets the leftover vector.",
+   "existing_overlap": "gramStep appears in the next section and is 2D; this one precedes it with a concrete 3D story.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Removing the 5-unit part of b = (2, 3, 4) along the plumb direction (0, 3/5, 4/5) leaves the horizontal vector (2, 0, 0), perpendicular to it.",
+   "verify": "Same 3D helper as the dot-cross spots."
+  },
+  {
+   "id": "M3-21",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-gram-schmidt",
+   "surface": "textbook",
+   "section": "mp-lin-gram-schmidt-model",
+   "anchor": "P4",
+   "anchor_quote": "What if the second vector is almost vertical? Its shadow is a small difference",
+   "placement": "after",
+   "title": "A short shadow amplifies error",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "regime-or-breakdown",
+    "interactive-exploration",
+    "scale-or-magnitude"
+   ],
+   "what_it_shows": "The u axis and a second reading nearly parallel to it. The leftover arrow shrinks to length 2 or 0.01 and a fixed perpendicular error of 0.01 is drawn as a small cone around it. Readouts: heading error ≈ 0.005 rad for a shadow of 2 and 45° for a shadow of 0.01; at exact verticality every heading is possible.",
+   "interaction": "Slider for the angle between b and u (so the shadow length changes); toggle for the error size.",
+   "reasoning": "P4 gives numbers (shadow 2 and 0.01, error 0.01, 0.005 rad and 45°) that a dragging learner can feel. It is the numerical breakdown of the algorithm and returns in the classical versus modified paragraph of the Learn block.",
+   "existing_overlap": "The gramStep prompt asks what happens to the leftover when vectors become parallel; this adds the error side, so link or fold into one figure.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "An error of 0.01 across a shadow of length 2 turns the heading by about 0.005 rad, but the same error across a shadow of length 0.01 turns it by 45°.",
+   "verify": "Check: arctan(0.01/2) ≈ 0.005 and arctan(1) = 45°."
+  },
+  {
+   "id": "M3-22",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-gram-schmidt",
+   "surface": "both",
+   "section": "subtract-and-normalise",
+   "anchor": "P2",
+   "anchor_quote": "Start with a nonzero vector and keep its direction by setting q₁ = v₁ / |v₁|.",
+   "placement": "after",
+   "title": "Three-vector Gram–Schmidt stepper",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "mechanism",
+    "worked-example-step",
+    "geometry"
+   ],
+   "what_it_shows": "A 3D stepper for v₁ = (1, 1, 0), v₂ = (1, 0, 1), v₃ = (0, 1, 1): step 1 q₁, step 2 subtract the part along q₁ and normalise to q₂, step 3 subtract both parts and normalise to q₃. Each step lists the dot products, the leftover and its length (√2, √1.5, 2/√3) and a running Gram matrix.",
+   "interaction": "Next/back buttons; a reorder button that changes the first vector and the frame; an optional dependent third vector showing a zero leftover.",
+   "reasoning": "gramStep stops after one 2D step. The textbook and Learn say \"and so on\", and the third vector needs both subtractions. The Learn example prints the final numbers without the steps.",
+   "existing_overlap": "gramStep shows one step in 2D; this continues to three vectors.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Gram–Schmidt on (1, 1, 0), (1, 0, 1), (0, 1, 1) yields three orthonormal vectors in turn with leftover lengths √2, √1.5 and 2/√3.",
+   "verify": "Check that gramStep does not already offer a 3D mode."
+  },
+  {
+   "id": "M3-23",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-gram-schmidt",
+   "surface": "textbook",
+   "section": "qr-and-volume",
+   "anchor": "P1",
+   "anchor_quote": "The lengths |uₖ| are the leftovers: how much new direction each vector brings.",
+   "placement": "after",
+   "title": "Volume as the product of leftover heights",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "multi-representation",
+    "geometry",
+    "transfer-bridge"
+   ],
+   "what_it_shows": "The parallelepiped of (1, 1, 0), (1, 0, 1), (0, 1, 1) built in three stages: a segment of length √2, a parallelogram of height √1.5, then the box of height 2/√3. The product 2 is shown against |det A|. A nearly flat third vector shows a leftover near zero.",
+   "interaction": "Slider that flattens the third vector (leftover and volume fall).",
+   "reasoning": "The text says the leftovers are base times height. The same box is used for the triple product in the dot-cross lesson, so the figure links the two lessons.",
+   "existing_overlap": "Reuses the triple-product box of mp-lin-dot-cross.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "figure-kit",
+   "text_equivalent": "The box of (1, 1, 0), (1, 0, 1), (0, 1, 1) has volume 2, equal to the product of the leftover lengths √2 · √1.5 · 2/√3.",
+   "verify": "Needs the shared box component."
+  },
+  {
+   "id": "M3-24",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-gram-schmidt",
+   "surface": "learn",
+   "section": "mp-lin-gram-schmidt (Learn)",
+   "anchor": "L4",
+   "anchor_quote": "In exact arithmetic the two common versions agree. Classical Gram–Schmidt subtracts",
+   "placement": "after",
+   "title": "Loss of orthogonality against near-dependence",
+   "visual_kind": "plot",
+   "purposes": [
+    "regime-or-breakdown",
+    "graph-reading"
+   ],
+   "what_it_shows": "A log-scale plot with a dependence parameter ε on one axis and the largest off-diagonal entry of QᵀQ on the other, with one curve for classical and one for modified Gram–Schmidt. Both rise as ε → 0 and the modified curve stays lower but not zero.",
+   "interaction": "Slider for ε with the matching Gram matrices shown.",
+   "reasoning": "L4 mentions a second experiment and makes claims (\"loses orthogonality\", \"does better here\", \"it too can lose\") that are better seen as a plot than read.",
+   "existing_overlap": "The Learn experiment is runnable but prints numbers; the plot would summarise them.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "graph data",
+   "text_equivalent": "As the vectors become nearly dependent, classical Gram–Schmidt loses orthogonality faster than the modified version, which also degrades.",
+   "verify": "Use data from the actual Learn experiment; do not invent values."
+  },
+  {
+   "id": "M3-25",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-gram-schmidt",
+   "surface": "textbook",
+   "section": "mp-lin-gram-schmidt-problems",
+   "anchor": "P1",
+   "anchor_quote": "A telescope must point along (1, 1, 0). A second reference star lies along (1, 2, 2).",
+   "placement": "after",
+   "title": "Telescope axes from the pointing direction and a second star",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "geometry",
+    "worked-example-step"
+   ],
+   "what_it_shows": "A 3D sketch with the pointing direction (1, 1, 0), the star (1, 2, 2), the 3/2 shadow along the pointing direction and the leftover (−1/2, 1/2, 2); the third axis (2, −2, 1)/3 completes the right-handed frame.",
+   "interaction": null,
+   "reasoning": "The exercise needs a subtraction, a cross product and a three-axis frame in one problem; a picture checks right-handedness.",
+   "existing_overlap": "Another use of the 3D helper; small.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Subtracting 3/2 of (1, 1, 0) from (1, 2, 2) leaves (−1/2, 1/2, 2), perpendicular to the pointing direction.",
+   "verify": null
+  }
+ ],
+ "no_spot": [
+  {
+   "lesson": "mp-lin-dot-cross",
+   "section": "mp-lin-dot-cross (Learn) L2, L4 and reading card",
+   "why": "L2 (dot product, projection, work) is covered by the projection arrow in crossArea; L4 (triple product, a × (b × c) identity) is a short pointer to a later lesson, and the box spot lives in the textbook section."
+  },
+  {
+   "lesson": "mp-lin-dot-cross",
+   "section": "mp-lin-dot-cross-model",
+   "why": "The door calculation is covered by the setup/reveal door spot in the predict section; a second figure here would be clutter."
+  },
+  {
+   "lesson": "mp-lin-orthonormal",
+   "section": "mp-lin-orthonormal (Learn) L3 and L4",
+   "why": "L3 (rebuild, Pythagoras, matrix form) is algebra that frameCoords already reads out; L4 (frame change versus boost) is handled by the boost section spot."
+  },
+  {
+   "lesson": "mp-lin-rotation",
+   "section": "rotations-do-not-commute",
+   "why": "The existing rotationOrder figure does the job; only a preset is suggested in the Learn spot."
+  },
+  {
+   "lesson": "mp-lin-rotation",
+   "section": "mp-lin-rotation (Learn) L1 and L2",
+   "why": "L1 and L2 are served by the rotation-columns spot in the textbook, including the reflection toggle."
+  },
+  {
+   "lesson": "mp-lin-gram-schmidt",
+   "section": "mp-lin-gram-schmidt (Learn) L1, L2 and L3",
+   "why": "L2 is covered by the existing gramStep figure; L1 is motivation, and L3 (QR) is better served by the qr-and-volume spot than by a separate figure."
+  }
+ ],
+ "existing_visual_observations": [
+  {
+   "lesson": "mp-lin-dot-cross",
+   "visual": "crossArea",
+   "observation": "It is a plane picture. It does not show the perpendicular direction of a × b or the order flip, and it is used at both the Learn block and the textbook section.",
+   "suggestion": "Add the out-of-plane arrow and a swap toggle (M3-02) and a wrench preset for the Learn block (M3-01)."
+  },
+  {
+   "lesson": "mp-lin-orthonormal",
+   "visual": "frameCoords",
+   "observation": "It uses v = (4, 3) and a turnable frame. The Learn crate numbers and the textbook basis (1, 0), (1, 1) are not shown.",
+   "suggestion": "Add presets for the 30° crate (−25 N, −43.301 N) and for the basis (1, 0), (1, 1) with v = (1, 1)."
+  },
+  {
+   "lesson": "mp-lin-rotation",
+   "visual": "rotationOrder",
+   "observation": "It is placed at the Learn block and in rotations-do-not-commute, but no figure shows a single rotation and its columns first.",
+   "suggestion": "Put the single-rotation column figure first (M3-13) and keep rotationOrder for non-commutation; add a (1, 2, 3) preset (M3-18)."
+  },
+  {
+   "lesson": "mp-lin-rotation",
+   "visual": "part.graph in mp-lin-rotation-model",
+   "observation": "A graph titled \"The first half second after the guide either stays or disappears\" sits in the model section. Its relation to the prediction text is not visible in the packet.",
+   "suggestion": "Check its content against the two-frame spots (M3-14, M3-19) before building a new figure."
+  },
+  {
+   "lesson": "mp-lin-gram-schmidt",
+   "visual": "gramStep",
+   "observation": "One 2D step only; the lesson goes on to three vectors, QR and volume.",
+   "suggestion": "Extend with the 3D stepper (M3-22) and link the leftover length to the error spot (M3-21)."
+  }
+ ],
+ "motifs": [
+  {
+   "name": "Shared oblique 3D vector view",
+   "lessons": [
+    "mp-lin-dot-cross",
+    "mp-lin-gram-schmidt",
+    "mp-lin-rotation"
+   ],
+   "description": "An oblique projection with right-handed axes, labelled arrows, shaded parallelogram faces and right-angle markers, reused for the wrench, the box, the plumb-line shadow and the telescope. Every vector needs a text readout."
+  },
+  {
+   "name": "Parallelepiped from three vectors",
+   "lessons": [
+    "mp-lin-dot-cross",
+    "mp-lin-gram-schmidt"
+   ],
+   "description": "One box component that shows base, height and volume, used for the triple product and for the product of Gram–Schmidt leftover lengths."
+  },
+  {
+   "name": "Same arrow, two coordinate frames",
+   "lessons": [
+    "mp-lin-orthonormal",
+    "mp-lin-rotation"
+   ],
+   "description": "A toggle that keeps arrows fixed and switches the labels between chart and deck axes, or between room and rotating-platform axes."
+  },
+  {
+   "name": "Projection and leftover",
+   "lessons": [
+    "mp-lin-dot-cross",
+    "mp-lin-orthonormal",
+    "mp-lin-gram-schmidt"
+   ],
+   "description": "The split of a vector into the part along a direction and the perpendicular remainder, used in dot-as-projection, in frame coordinates and in each Gram–Schmidt step."
+  }
+ ]
+}
