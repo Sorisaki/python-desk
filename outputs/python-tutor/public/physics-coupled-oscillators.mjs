@@ -7,11 +7,11 @@ import { choice, practice } from './studio-defs.mjs'
 const id = 'physics-coupled-oscillators'
 
 export const modeTask = practice('physics-mode-amplitudes', id, 'independent', 'Split a start into normal modes', {
-  objective: 'physics-mode-expansion', physicsWritten: true, format: 'integer-list', accepted: ['[10,10,20]'], solution: '[10, 10, 20]',
-  prompt: 'Two blocks have mass matrix M = diag(1, 2) kg and stiffness matrix K = [[300, −200], [−200, 400]] N/m. Its normal modes are φ₁ = (1, 1) at 10 rad/s and φ₂ = (2, −1) at 20 rad/s. The first block is pulled 0.03 m, the second is left at its rest position, and both are released from rest. Enter [amplitude of mode 1 in mm, amplitude of mode 2 in mm, angular frequency of mode 2 in rad/s] as whole numbers.',
-  reflection: 'Optional reasoning, saved with your draft. Rebuild both starting displacements from your two amplitudes, and say why the plain dot product of φ₁ and φ₂ is not zero although the modes are independent.',
-  category: 'mode-projection', hints: ['Mode amplitudes come from projecting with the mass matrix: c = φᵀMx₀ / φᵀMφ.', 'Mode 1: φᵀMx₀ = 1 × 1 × 0.03 = 0.03 and φᵀMφ = 1 × 1 + 2 × 1 = 3.', 'Mode 2: φᵀMx₀ = 2 × 1 × 0.03 = 0.06 and φᵀMφ = 1 × 4 + 2 × 1 = 6.'],
-  explanation: 'c₁ = 0.03/3 = 0.01 m = 10 mm and c₂ = 0.06/6 = 0.01 m = 10 mm. Rebuild: 0.01(1, 1) + 0.01(2, −1) = (0.03, 0), the starting displacements. Mode 2 runs at 20 rad/s. The modes are orthogonal in the mass inner product, not in the plain dot product, because the masses differ.'
+  objective: 'physics-mode-expansion', physicsWritten: true, format: 'integer-list', accepted: ['[30,-10,524]'], solution: '[30, -10, 524]',
+  prompt: 'A 1 kg block and a 3 kg block have M = diag(1, 3) kg and K = [[117, −81], [−81, 189]] N/m. Their normal modes are φ₁ = (1, 1) at 6 rad/s and φ₂ = (3, −1) at 12 rad/s. The 3 kg block is pulled 0.04 m while the 1 kg block stays at its rest position, and both are released from rest. Enter [amplitude of mode 1 in mm, amplitude of mode 2 in mm (negative if its pattern starts reversed), period of mode 2 in ms rounded to a whole number].',
+  reflection: 'Optional reasoning, saved with your draft. Rebuild the starting displacements from your two amplitudes, and say what the plain dot product would have given for mode 1 and why it is wrong here.',
+  category: 'mode-projection', hints: ['Mode amplitudes come from projecting with the mass matrix: c = φᵀMx₀ / φᵀMφ.', 'Mode 1: φᵀMx₀ = 3 × 1 × 0.04 = 0.12 and φᵀMφ = 1 × 1 + 3 × 1 = 4.', 'Mode 2: φᵀMx₀ = 3 × (−1) × 0.04 = −0.12 and φᵀMφ = 1 × 9 + 3 × 1 = 12. The period is 2π divided by the angular frequency.'],
+  explanation: 'c₁ = 0.12/4 = 0.03 m = 30 mm and c₂ = −0.12/12 = −0.01 m = −10 mm. Rebuild: 0.03 (1, 1) − 0.01 (3, −1) = (0, 0.04), the starting displacements. The period of mode 2 is 2π/12 = 0.524 s = 524 ms. The plain dot product would give 0.04/2 = 20 mm for mode 1, because the modes are perpendicular in the mass-weighted product and not in the plain one.'
 })
 
 export const coupledOscillatorsUnit = {
