@@ -1336,13 +1336,15 @@ function drawMolecule(s) {
 }
 
 function drawChain(s) {
-  const m = chainModel(s.size, s.pick), pts = []
-  for (let i = 0; i <= 100; i++) { const x = i / 100; pts.push([30 + x * 290, 118 - Math.sin(Math.PI * x / 2) * 100]) }
-  const x = (m.n / (m.N + 1)), px = 30 + x * 290, pyc = 118 - (m.chain / m.ceiling) * 100, pys = 118 - Math.min(m.string / m.ceiling, 1.08) * 100
-  const body = line(30, 118, 320, 118, 'study-axis') + path(pts, 'study-curve') + line(30, 118, 30 + 290 * 2 / Math.PI, 18, 'study-first') +
-    dot(px, pyc, 'study-dot', 5) + dot(px, pys, 'study-open study-probe', 4) + label(320, 136, 'mode number / (N + 1)', 'end', 'study-tick') + label(30, 14, 'curve: chain, straight line: string', 'start', 'study-tick')
+  // The vertical axis runs to 1.6 times the ceiling, so the string line (π/2 times the ceiling at the far end) and every marker fit without clamping.
+  const m = chainModel(s.size, s.pick), pts = [], top = 1.6, yOf = value => 118 - value / (top * m.ceiling) * 100
+  for (let i = 0; i <= 100; i++) { const x = i / 100; pts.push([30 + x * 290, yOf(m.ceiling * Math.sin(Math.PI * x / 2))]) }
+  const x = m.n / (m.N + 1), px = 30 + x * 290
+  const body = line(30, 118, 320, 118, 'study-axis') + line(30, yOf(0), 320, yOf(m.ceiling * Math.PI / 2), 'study-first') + path(pts, 'study-curve') +
+    line(30, yOf(m.ceiling), 320, yOf(m.ceiling), 'study-axis') + label(34, yOf(m.ceiling) - 3, 'ceiling 2√(k/m)', 'start', 'study-tick') +
+    dot(px, yOf(m.chain), 'study-dot', 5) + dot(px, yOf(m.string), 'study-open study-probe', 4) + label(320, 136, 'mode number / (N + 1)', 'end', 'study-tick') + label(30, 12, 'curve: chain, straight line: string', 'start', 'study-tick')
   const result = `${m.N} masses, mode ${m.n}: chain ${number(m.chain)} rad/s, string ${number(m.string)} rad/s, ratio ${number(m.ratio)}; the chain can never exceed ${m.ceiling} rad/s.`
-  return { plot: svg(350, 145, 'Chain mode frequency against a string line: ' + result, body), result, detail: '<p class="small">The curve is 2√(k/m) sin(θ/2). The low modes follow the straight line of a string, the high ones fall below it.</p>' }
+  return { plot: svg(350, 145, 'Chain mode frequency against a string line: ' + result, body), result, detail: '<p class="small">The curve is 2√(k/m) sin(θ/2). The low modes follow the straight line of a string, the high ones fall below it, and the string line passes the chain’s ceiling.</p>' }
 }
 
 export const physicsFigures = {
