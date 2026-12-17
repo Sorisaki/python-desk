@@ -101,11 +101,13 @@ export function decideRelease({
   headSha,
   runSha = '',
   refName = '',
+  refType = '',
   tags = [],
   isAhead = () => false,
   changedFilesBetween = () => []
 }) {
-  if (event === 'push') {
+  const isTagPush = event === 'push' && (refType === 'tag' || (!refType && parseSemverTag(refName) !== null))
+  if (isTagPush) {
     return {
       sha: headSha,
       tag: refName,
@@ -118,7 +120,8 @@ export function decideRelease({
     }
   }
 
-  if (event !== 'workflow_run') {
+  const isAutoRelease = event === 'workflow_run' || event === 'push'
+  if (!isAutoRelease) {
     const latest = pickLatestReleaseTag(tags)
     let dryRun = null
     if (latest) {
@@ -140,7 +143,7 @@ export function decideRelease({
     }
   }
 
-  const sha = runSha
+  const sha = event === 'workflow_run' ? runSha : headSha
   const semverTags = tags.filter(entry => parseSemverTag(entry.name))
   const already = semverTags.find(entry => entry.sha === sha)
   if (already) {
@@ -297,6 +300,7 @@ export function main(argv = process.argv.slice(2), env = process.env, cwd = repo
     const headSha = env.HEAD_SHA || env.GITHUB_SHA || ''
     const runSha = env.RUN_SHA || ''
     const refName = env.REF_NAME || env.GITHUB_REF_NAME || ''
+    const refType = env.REF_TYPE || env.GITHUB_REF_TYPE || ''
 
     const targetSha = event === 'workflow_run' ? runSha : headSha
     if (targetSha && !gitOk(['cat-file', '-e', `${targetSha}^{commit}`], cwd)) {
@@ -309,6 +313,7 @@ export function main(argv = process.argv.slice(2), env = process.env, cwd = repo
       headSha,
       runSha,
       refName,
+      refType,
       tags,
       isAhead: (baseSha, sha) => gitIsAhead(baseSha, sha, cwd),
       changedFilesBetween: (baseSha, sha) => gitChangedFiles(baseSha, sha, cwd)

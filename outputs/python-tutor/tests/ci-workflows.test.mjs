@@ -235,11 +235,51 @@ test('decideRelease handles workflow_run skip/publish, out-of-order runs, tags, 
     event: 'push',
     headSha: 'tagsha',
     refName: 'v1.0.0',
+    refType: 'tag',
     tags
   })
   assert.equal(pushTag.decision, 'publish')
   assert.equal(pushTag.tag, 'v1.0.0')
   assert.equal(pushTag.shouldBuild, true)
+
+  // Branch push to main (merged PR): publishes next patch tag when packaged files changed.
+  const pushMainApp = decideRelease({
+    event: 'push',
+    headSha: 'ddd111',
+    refName: 'main',
+    refType: 'branch',
+    tags,
+    isAhead: () => true,
+    changedFilesBetween: () => ['outputs/python-tutor/public/app.mjs']
+  })
+  assert.equal(pushMainApp.decision, 'publish')
+  assert.equal(pushMainApp.tag, 'v0.1.11')
+  assert.equal(pushMainApp.shouldBuild, true)
+
+  // Branch push to main with docs-only changes: skips release.
+  const pushMainDocs = decideRelease({
+    event: 'push',
+    headSha: 'ddd222',
+    refName: 'main',
+    refType: 'branch',
+    tags,
+    isAhead: () => true,
+    changedFilesBetween: () => ['COLLABORATION.md', 'outputs/python-tutor/handoff-notes/x.md']
+  })
+  assert.equal(pushMainDocs.decision, 'skip')
+  assert.equal(pushMainDocs.tag, '')
+  assert.equal(pushMainDocs.shouldBuild, false)
+
+  // Branch push to main already released: skips.
+  const pushMainAlready = decideRelease({
+    event: 'push',
+    headSha: 'aaa010',
+    refName: 'main',
+    refType: 'branch',
+    tags
+  })
+  assert.equal(pushMainAlready.decision, 'skip')
+  assert.equal(pushMainAlready.shouldBuild, false)
 
   // Pull request: build-only smoke test with dry-run gate decision logged.
   const prDrySkip = decideRelease({
@@ -272,4 +312,7 @@ test('release-gate CLI handles NUL-separated paths with spaces and release.yml w
 
   assert.match(releaseYml, /node \.github\/scripts\/release-gate\.mjs --github-action/)
   assert.match(releaseYml, /if:\s*needs\.version\.outputs\.should_build == 'true'/)
+  assert.match(releaseYml, /branches:\s*\[main\]/)
+  assert.match(releaseYml, /REF_TYPE:\s*\$\{\{\s*github\.ref_type\s*\}\}/)
+  assert.match(releaseYml, /if \(\$env:GITHUB_REF_TYPE -eq 'tag'\)/)
 })

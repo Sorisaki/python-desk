@@ -136,9 +136,12 @@ function serve(files, role, connection) {
       res.end(req.method === 'GET' ? config : undefined)
       return
     }
-    if (role === 'app' && req.url === '/version.mjs') {
+    if (role === 'app' && /^\/version\.mjs(?:\?t=\d+)?$/.test(req.url)) {
       res.setHeader('Content-Type', type['.mjs'])
-      res.end(req.method === 'GET' ? 'export const APP_VERSION = ' + JSON.stringify(await installedVersion()) : undefined)
+      res.setHeader('Cache-Control', 'no-store')
+      res.end(req.method === 'GET'
+        ? `export const APP_VERSION = ${JSON.stringify(await installedVersion())}\nexport const APP_BUILD = ${JSON.stringify(connection.build)}\n`
+        : undefined)
       return
     }
     const relative = files.get(req.url)

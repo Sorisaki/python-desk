@@ -11,7 +11,9 @@
 //   staging/        downloads in progress (cleared after each run)
 //
 // Lines on stdout starting with "status: " are short progress messages for the
-// launcher's tray icon. The last line is "result: current|updated|offline|failed".
+// launcher's tray icon. Optional machine-readable lines are "version: <tag>"
+// and "launcher-rebuilt: true". The last line is
+// "result: current|updated|offline|failed".
 // Exit code 0 means app/ can be started; 2 means there is nothing to start yet.
 import { createHash } from 'node:crypto'
 import { execFile } from 'node:child_process'
@@ -115,7 +117,10 @@ export async function buildLauncher(dir, app) {
     '/win32icon:' + path.join(app, 'launcher', 'python-desk.ico'),
     '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll',
     path.join(app, 'launcher', 'PythonDesk.cs')])
-  if (!result.ok) return false
+  if (!result.ok) {
+    if (result.out.trim()) console.error(result.out.trim())
+    return false
+  }
   await replace(next, path.join(dir, 'PythonDesk.exe'))
   return true
 }
@@ -126,9 +131,10 @@ const launcherFingerprint = files => ['launcher/PythonDesk.cs', 'launcher/python
 // a failed build is retried on the next launch even if the release is unchanged.
 async function refreshLauncher(dir, app, files, built, build = buildLauncher) {
   const wantedBuild = launcherFingerprint(files)
-  if (wantedBuild === built || !files['launcher/PythonDesk.cs']) return built
+  if (wantedBuild === built || !files['launcher/PythonDesk.cs']) return { built, rebuilt: false }
   say('Rebuilding the launcher')
-  return await build(dir, app) ? wantedBuild : built
+  const ok = await build(dir, app)
+  return { built: ok ? wantedBuild : built, rebuilt: Boolean(ok) }
 }
 
 async function writeManifest(file, manifest) {
@@ -137,13 +143,35 @@ async function writeManifest(file, manifest) {
 }
 
 async function download(url, file, entry) {
-  const response = await request(url, { timeout: 600000 })
-  if (!response.ok) throw Error('HTTP ' + response.status + ' for ' + url)
-  const contents = Buffer.from(await response.arrayBuffer())
-  if (blobHash(contents) !== entry.sha) throw Error('Downloaded ' + entry.path + ' does not match GitHub.')
-  await mkdir(path.dirname(file), { recursive: true })
-  await writeFile(file, contents)
-  return contents.length
+  let lastError
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let response
+    try {
+      response = await request(url, { timeout: 600000 })
+    } catch (error) {
+      lastError = error
+      if (attempt === 0) {
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        continue
+      }
+      throw error
+    }
+    if (!response.ok) {
+      lastError = Error('HTTP ' + response.status + ' for ' + url)
+      if (attempt === 0 && response.status >= 500) {
+        await response.body?.cancel()
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        continue
+      }
+      throw lastError
+    }
+    const contents = Buffer.from(await response.arrayBuffer())
+    if (blobHash(contents) !== entry.sha) throw Error('Downloaded ' + entry.path + ' does not match GitHub.')
+    await mkdir(path.dirname(file), { recursive: true })
+    await writeFile(file, contents)
+    return contents.length
+  }
+  throw lastError
 }
 
 export async function update(dir, options = {}) {
@@ -170,25 +198,38 @@ export async function update(dir, options = {}) {
     } else {
       // The newest release; before the first release exists, the branch itself.
       if (latest.ok) {
-        version = (await latest.json()).tag_name
+        const release = await latest.json()
+        version = release.tag_name
         etag = latest.headers.get('etag') || undefined
+        if (/^[0-9a-f]{40}$/i.test(release.target_commitish || '')) {
+          commit = release.target_commitish.toLowerCase()
+        }
       } else if (latest.status === 404) {
         await latest.body?.cancel()
         version = branch
         etag = undefined
       } else throw Error('HTTP ' + latest.status)
-      const resolved = await request(`${api}/repos/${repo}/commits/${encodeURIComponent(version)}`,
-        { headers: { Accept: 'application/vnd.github+json', ...auth } })
-      if (!resolved.ok) throw Error('HTTP ' + resolved.status)
-      commit = (await resolved.json()).sha
+      if (!commit) {
+        const resolved = await request(`${api}/repos/${repo}/commits/${encodeURIComponent(version)}`,
+          { headers: { Accept: 'application/vnd.github+json', ...auth } })
+        if (!resolved.ok) throw Error('HTTP ' + resolved.status)
+        commit = (await resolved.json()).sha
+      }
     }
-  } catch {
+  } catch (error) {
+    if (error?.message) say('Could not check GitHub (' + error.message + ')')
     return { result: 'offline', usable }
   }
   if (usable && commit === manifest.commit) {
-    const launcher = await refreshLauncher(dir, app, manifest.files, manifest.launcher, options.buildLauncher)
-    if (launcher !== manifest.launcher) await writeManifest(manifestFile, { ...manifest, launcher })
-    return { result: 'current', usable, commit, version }
+    const refreshed = await refreshLauncher(dir, app, manifest.files, manifest.launcher, options.buildLauncher)
+    if (refreshed.built !== manifest.launcher) await writeManifest(manifestFile, { ...manifest, launcher: refreshed.built })
+    return {
+      result: 'current',
+      usable,
+      commit,
+      version,
+      ...(refreshed.rebuilt ? { launcherRebuilt: true } : {})
+    }
   }
 
   const listing = await request(`${api}/repos/${repo}/git/trees/${commit}:${subdir}?recursive=1`,
@@ -219,7 +260,8 @@ export async function update(dir, options = {}) {
     await Promise.all(Array.from({ length: 4 }, async () => {
       for (let entry = queue.shift(); entry; entry = queue.shift()) {
         const url = `${raw}/${repo}/${commit}/${subdir}/${entry.path.split('/').map(encodeURIComponent).join('/')}`
-        done += await download(url, path.join(staging, entry.path), entry)
+        const bytes = await download(url, path.join(staging, entry.path), entry)
+        done += bytes
         count++
         say(`Downloading update: ${count} of ${changed.length} files, ${mb(done)} of ${mb(total)} MB`)
       }
@@ -235,9 +277,17 @@ export async function update(dir, options = {}) {
   for (const file of removed) await rm(path.join(app, file), { force: true })
   await rm(staging, { recursive: true, force: true })
 
-  const launcher = await refreshLauncher(dir, app, files, manifest.launcher, options.buildLauncher)
-  await writeManifest(manifestFile, { version, commit, etag, launcher, files })
-  return { result: 'updated', usable: true, version, commit, changed: changed.length, removed: removed.length }
+  const refreshed = await refreshLauncher(dir, app, files, manifest.launcher, options.buildLauncher)
+  await writeManifest(manifestFile, { version, commit, etag, launcher: refreshed.built, files })
+  return {
+    result: 'updated',
+    usable: true,
+    version,
+    commit,
+    changed: changed.length,
+    removed: removed.length,
+    ...(refreshed.rebuilt ? { launcherRebuilt: true } : {})
+  }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
@@ -254,7 +304,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     outcome = { result: 'failed', usable: await present(path.join(dir, 'app'), (await readManifest(path.join(dir, 'manifest.json'))).files), reason: error.message }
   }
   if (outcome.reason) console.log('status: ' + outcome.reason)
-  if (outcome.version) console.log('status: Python Desk ' + outcome.version)
+  if (outcome.version) {
+    console.log('version: ' + outcome.version)
+    console.log('status: Python Desk ' + outcome.version)
+  }
+  if (outcome.launcherRebuilt) console.log('launcher-rebuilt: true')
   console.log('result: ' + outcome.result)
   process.exitCode = outcome.usable ? 0 : 2
 }
