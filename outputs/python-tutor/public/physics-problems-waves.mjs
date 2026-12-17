@@ -291,7 +291,7 @@ export const coupledSet = [
     principle: 'The centre-of-mass velocity is Σ mᵢvᵢ/Σ mᵢ, and the translation mode carries ½ (Σ mᵢ) v_cm². The symmetric stretch needs the end atoms to move, and by symmetry the middle atom does not couple to it.',
     setup: 'v_cm = 1 × 1/(2 + 1 + 2). The total kinetic energy is ½ × 1 × 1². ⟨φ₁, v₀⟩ = 2 × 1 × 0 + 1 × 0 × 1 + 2 × (−1) × 0.',
     check: 'The three shares must add to 100 %. The asymmetric stretch gets what is left: 80 %.',
-    explanation: 'v_cm = 1/5 = 0.2 m/s = 20 cm/s. The translation mode holds ½ × 5 × 0.04 = 0.1 J out of 0.5 J, which is 20 %. The symmetric stretch has ⟨φ₁, v₀⟩ = 0, so it gets 0 %. The remaining 80 % goes into the asymmetric stretch.',
+    explanation: 'v_cm = 1/5 = 0.2 m/s = 20 cm/s. The translation mode holds ½ × 5 × 0.04 = 0.1 J out of 0.5 J, which is 20 %. The translation mode has zero frequency, so it moves steadily as φ(c + bt) with b = ⟨φ, v₀⟩/⟨φ, φ⟩ = 1/5 = 0.2 m/s, with no sine to fit. The symmetric stretch has ⟨φ₁, v₀⟩ = 0, so it gets 0 %. The remaining 80 % goes into the asymmetric stretch.',
     mistake: [[0, 0, 0], 'phys.free-body-all-modes-vibrate']
   }),
   coached('five-bead-chain', 'coupled-oscillators', 'chain-limit', 'context', 'Compare a five-bead chain with the string model', [20, 40, 36], {
