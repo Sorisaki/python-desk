@@ -474,7 +474,34 @@ export const physicsMisconceptions = {
     appeal: 'The small-angle formula 2π√(L/g) has no amplitude in it, and clocks keep good time.',
     breaker: 'Integrate the full equation for a 1.0 m pendulum: the period is 2.007 s at tiny angles, 2.154 s from 60° and 2.756 s from 120°.',
     model: 'sin θ is smaller than θ, so at large angles the restoring force is weaker than the linear one and the period grows. Isochronism is exact only for a linear restoring force.',
-    confront: 'physics-pendulum-limits', prereq: ['physics-spring-motion'], sources: [college, 'mit-8.01sc']
+    confront: 'physics-pendulum-limits', prereq: ['physics-spring-motion'], sources: [college, 'mit-8.01sc']  },
+  'phys.coupled-keeps-own-frequency': {
+    belief: 'When coupled oscillators are set going, each keeps oscillating at the frequency it would have alone.',
+    appeal: 'A single block on a spring has a frequency printed in its equation, so it seems to carry it everywhere.',
+    breaker: 'Two 1 kg blocks on 100 N/m wall springs, joined by a 150 N/m spring, are 10 rad/s alone. Pull one and release: each block moves as a mix of 10 and 20 rad/s, and neither moves at a single block’s frequency.',
+    model: 'The coupled equations M x″ = −K x are solved by normal modes, patterns that move at one frequency each. The mode frequencies come from K and M together and differ from the single-block frequency.',
+    confront: 'physics-two-masses', prereq: ['physics-shm-ode'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.mode-plain-dot': {
+    belief: 'The share of each normal mode in a starting shape comes from the ordinary dot product, whatever the masses are.',
+    appeal: 'Components along perpendicular axes come from dot products, and the modes are independent patterns.',
+    breaker: 'Blocks of 1 kg and 2 kg have modes (1, 1) and (2, −1). The plain dot product gives 0.015 and 0.012 m for a 3 cm pull of the light block and rebuilds (0.039, 0.003) m, not (0.03, 0).',
+    model: 'The modes are perpendicular in the dot product weighted by the mass matrix, aᵀM b, the product that the kinetic energy defines. Only there does projection onto one mode ignore the others.',
+    confront: 'physics-mode-expansion', prereq: ['physics-two-masses'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.free-body-all-modes-vibrate': {
+    belief: 'Every normal mode of a system of masses and springs is a vibration, so a free molecule has no mode of zero frequency.',
+    appeal: 'Normal modes were introduced as the vibrations of a system, and zero frequency sounds like no motion.',
+    breaker: 'For masses 2, 1 and 2 kg with two 50 N/m springs, K(1, 1, 1) = 0, so (1, 1, 1) is a mode with zero frequency: the whole molecule slides and no spring stretches.',
+    model: 'Shifting every mass by the same amount stretches no spring, so K sends that shape to zero. A system with no wall has one zero mode for each direction it can translate.',
+    confront: 'physics-molecule-modes', prereq: ['physics-two-masses'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.chain-harmonics-exact': {
+    belief: 'The normal modes of any chain of masses and springs have frequencies in whole-number multiples of the lowest, as a string’s do.',
+    appeal: 'Guitar strings and organ pipes have overtones at whole-number multiples, and a chain looks like a string.',
+    breaker: 'For five 1 kg masses with 100 N/m springs the modes are 5.18, 10.0, 14.1, 17.3 and 19.3 rad/s. The fifth is 3.7 times the first, not 5, and none can exceed 20 rad/s.',
+    model: 'The chain’s frequencies are 2√(k/m) sin(nπ/(2(N + 1))). The sine is below its argument, so the modes lie below equal steps, with a ceiling at 2√(k/m). Equal steps appear only for slow, long-wavelength modes.',
+    confront: 'physics-chain-limit', prereq: ['physics-mode-expansion'], sources: [college, 'mit-8.03sc']
   }
 }
 
@@ -684,6 +711,35 @@ export const physicsDiagnostics = {
         'At 60° the period is about 7 % longer than at small angles, so the clock loses time.',
         { 0: 'phys.pendulum-period-fixed', 2: 'phys.pendulum-period-fixed' }) }
   ],
+  'physics-coupled-oscillators': [
+    { id: 'physics-diag-coupled-pair', misconception: 'phys.coupled-keeps-own-frequency',
+      pre: item('Two identical pendulums hang from one slightly flexible beam. One is pulled aside and released while the other starts at rest. What happens over the next minute?',
+        ['Both swing at exactly the frequency one pendulum has alone, with steady amplitudes', 'Both swing at exactly the frequency one pendulum has alone, and the beam only passes the first one’s swing to the second', 'The swing passes back and forth between them, because the motion is a sum of two modes with slightly different frequencies'], 2,
+        'Coupled pendulums have two normal modes with slightly different frequencies. Their sum beats, and the energy moves from one pendulum to the other.',
+        { 0: 'phys.coupled-keeps-own-frequency', 1: 'phys.coupled-keeps-own-frequency' }),
+      post: item('Two identical blocks are joined to their own walls and to each other by springs. One block is pulled aside and released. Which frequencies appear in the motion?',
+        ['Only the frequency one block would have on its own wall spring, since the coupling spring is not attached to the wall', 'Only the frequency one block would have alone, since the other block does not move until it is pulled', 'Two: the in-phase and the opposed mode frequencies'], 2,
+        'The coupling spring acts at once, so both normal modes are excited. The motion contains both mode frequencies.',
+        { 0: 'phys.coupled-keeps-own-frequency', 1: 'phys.coupled-keeps-own-frequency' }) },
+    { id: 'physics-diag-mode-weights', misconception: 'phys.mode-plain-dot',
+      pre: item('Blocks of 1 kg and 2 kg have two normal-mode shapes. To find how much of each mode a starting shape contains, which dot product is correct?',
+        ['The ordinary dot product, as with perpendicular axes', 'The ordinary dot product, once each mode is scaled to length 1', 'The dot product with each term weighted by the mass of its block'], 2,
+        'The modes are perpendicular only in the mass-weighted product. Scaling the modes to length 1 does not change that.',
+        { 0: 'phys.mode-plain-dot', 1: 'phys.mode-plain-dot' }),
+      post: item('Why does the ordinary dot product fail to split a start into normal modes for blocks of different mass?',
+        ['It does not fail: the ordinary dot product works for any masses', 'It fails only when the start has a velocity, and works for a start from rest', 'The modes are perpendicular in the mass-weighted product, not in the ordinary one'], 2,
+        'The kinetic energy defines the mass-weighted product, and the modes are perpendicular there. In the ordinary product they generally are not.',
+        { 0: 'phys.mode-plain-dot', 1: 'phys.mode-plain-dot' }) },
+    { id: 'physics-diag-free-molecule', misconception: 'phys.free-body-all-modes-vibrate',
+      pre: item('Three atoms joined by two springs float in space with no walls. How many of its normal modes along the line have a frequency of zero?',
+        ['None, since every normal mode of a spring system is a vibration', 'None, since a zero frequency would mean the system does not move at all', 'One: the whole molecule moving along its line'], 2,
+        'Sliding every atom by the same amount stretches no spring, so there is no restoring force. That shape is a mode with zero frequency.',
+        { 0: 'phys.free-body-all-modes-vibrate', 1: 'phys.free-body-all-modes-vibrate' }),
+      post: item('A normal-mode calculation for a free structure of masses and springs returns one eigenvalue of exactly zero. What follows?',
+        ['The stiffness matrix has an error, since every mode of a spring system has a positive eigenvalue', 'The mode is a very slow vibration that the calculation rounds to zero', 'The structure can move as a whole without stretching any spring'], 2,
+        'A zero eigenvalue is a shape that K sends to zero: a motion that stretches nothing. For a free structure it is a translation or a rotation.',
+        { 0: 'phys.free-body-all-modes-vibrate', 1: 'phys.free-body-all-modes-vibrate' }) }
+  ],
   'physics-wave-interference': [
     { id: 'physics-diag-cancel', misconception: 'phys.cancelled-pulses-gone',
       pre: item('Two equal pulses, one up and one down, travel toward each other on a string. When they overlap exactly the string is flat. What happens next?',
@@ -880,5 +936,12 @@ export const physicsCheckTags = {
   'physics-pendulum-limits-check': { 0: 'phys.pendulum-period-fixed' },
   'physics-q-spring-amplitude': { 0: 'phys.period-grows-with-amplitude' },
   'physics-q-door-damper': { 0: 'phys.more-damping-settles-faster' },
-  'physics-q-driven-frequency': { 0: 'phys.driven-uses-natural-frequency' }
+  'physics-q-driven-frequency': { 0: 'phys.driven-uses-natural-frequency' },
+  'physics-two-masses-check': { 2: 'phys.coupled-keeps-own-frequency' },
+  'physics-mode-expansion-check': { 0: 'phys.mode-plain-dot' },
+  'physics-molecule-modes-check': { 0: 'phys.free-body-all-modes-vibrate' },
+  'physics-chain-limit-check': { 0: 'phys.chain-harmonics-exact' },
+  'physics-q-pull-one-block': { 1: 'phys.coupled-keeps-own-frequency' },
+  'physics-q-mode-projection': { 0: 'phys.mode-plain-dot' },
+  'physics-q-chain-ceiling': { 0: 'phys.chain-harmonics-exact' }
 }

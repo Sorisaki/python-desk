@@ -54,6 +54,16 @@ export const physicsModelNotes = {
     check: 'Among these four dampers the shortest time is 1.33 s at c = 20, and c = 50 takes 4.46 s, about as long as c = 4.',
     related: ['physics-wave-motion', 'physics-spring-motion', 'Compare with the undamped spring in the earlier chapter']
   },
+  'physics-two-masses': {
+    title: 'Change the coupling, not the blocks',
+    model: 'Two 1 kg blocks are each held by a 100 N/m wall spring and joined by a coupling spring. The left block is pulled 2 cm and both are released from rest. Ignore friction.',
+    predict: 'With a coupling of 5, 50 or 150 N/m, how often does the energy pass from the left block to the right?',
+    comparison: { caption: 'The same blocks, three couplings', columns: ['Coupling (N/m)', 'Mode frequencies (rad/s)', 'Energy passes in (s)'],
+      rows: [['5', '10 and 10.49', '6.44'], ['50', '10 and 14.14', '0.76'], ['150', '10 and 20', '0.31']] },
+    reason: 'The pull is half of each normal mode. The in-phase mode never stretches the coupling spring and stays at 10 rad/s, while the opposed mode stretches it twice as much and has ω² = (k + 2κ)/m. The energy changes blocks after half a beat, π divided by the difference of the two frequencies.',
+    check: 'Run the three couplings in the lesson: the transfer time falls from 6.44 s to 0.31 s as the coupling grows.',
+    related: ['physics-oscillators', 'physics-damped-motion', 'Compare with a single block on one spring']
+  },
   'physics-inertia': {
     title: 'Change the axis and the shape, not the mass',
     model: 'A uniform rod of mass 3 kg and length 1.2 m is spun by a steady 3.6 N·m torque, once about an axis through its centre and once about one end. Both axes are perpendicular to the rod. Treat the rod as thin and ignore friction.',

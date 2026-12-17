@@ -239,6 +239,94 @@ export const oscillatorsCode = [
     'The two terms under the root add as squares because the spring-and-mass force and the damper force are a quarter cycle apart. The damper is what keeps the resonant peak finite.'), optional: true, rung: 'two', level: 'core' }
 ]
 
+export const coupledSet = [
+  coached('pair-frequencies', 'coupled-oscillators', 'two-masses', 'warmup', 'Find both mode frequencies of a coupled pair', [10, 20, 314], {
+    prompt: 'Two 2 kg blocks are each held by a 200 N/m wall spring and joined by a 300 N/m spring. Enter [angular frequency of the mode in which they move together in rad/s, angular frequency of the mode in which they move in opposition in rad/s, period of the opposed mode in ms rounded to a whole number].',
+    picture: 'Sketch the blocks between the walls. In the first pattern both arrows point the same way, in the second they point opposite ways.',
+    principle: 'Moving together leaves the coupling spring unstretched. Moving in opposition stretches it by twice a block’s displacement, so it acts with twice its stiffness on each block.',
+    setup: 'ω₁² = k/m. ω₂² = (k + 2κ)/m. Period = 2π/ω.',
+    check: 'The opposed mode must be the faster one, since the coupling spring adds a restoring force.',
+    explanation: 'ω₁ = √(200/2) = 10 rad/s. ω₂ = √((200 + 600)/2) = 20 rad/s. The opposed period is 2π/20 = 0.314 s = 314 ms.',
+    mistake: [[10, 10, 628], 'phys.coupled-keeps-own-frequency']
+  }),
+  coached('in-phase-release', 'coupled-oscillators', 'two-masses', 'standard', 'Pull both blocks the same way', [10, 0, 10], {
+    prompt: 'Two 1 kg blocks on 100 N/m wall springs are joined by a 50 N/m spring. Both are pulled 1 cm to the right and released from rest. Enter [angular frequency of the motion in rad/s, force on each block from the coupling spring at the moment of release in mN as a whole number, amplitude of the right block in mm].',
+    picture: 'Both blocks sit 1 cm to the right of their rest positions, with the coupling spring at its natural length.',
+    principle: 'The start is the in-phase pattern alone, so only the in-phase mode is excited. It never stretches the coupling spring.',
+    setup: 'ω = √(k/m) for the in-phase mode. The coupling spring’s length is x₂ − x₁ + natural length.',
+    check: 'A single frequency means the blocks keep their pattern. The coupling spring does nothing in this pattern, so the answer should not contain κ.',
+    explanation: 'The blocks move together, so the coupling spring is never stretched and exerts no force: 0 mN. Each block behaves like a 1 kg mass on a 100 N/m spring: ω = 10 rad/s, amplitude 10 mm.',
+    mistake: [[14, 0, 10], null]
+  }),
+  coached('beat-clock', 'coupled-oscillators', 'two-masses', 'two', 'Time the energy transfer between two coupled blocks', [12, 1571, 3142], {
+    prompt: 'Two 1 kg blocks on 100 N/m wall springs are joined by a 22 N/m spring, and only the left block is pulled and released. Enter [angular frequency of the faster mode in rad/s, time in ms for the energy to pass from the left block to the right block, rounded to a whole number, time in ms for it to return to the left block, rounded to a whole number].',
+    picture: 'Sketch the two blocks’ swing sizes against time: one shrinks while the other grows, then they swap back.',
+    principle: 'The motion is a sum of modes at ω₁ and ω₂. The swing sizes follow the slow envelope with angular frequency Δω = ω₂ − ω₁. Energy passes across after π/Δω and returns after 2π/Δω.',
+    setup: 'ω₂ = √((k + 2κ)/m) = √144. Δω = ω₂ − ω₁. t = π/Δω.',
+    check: 'A larger coupling should shorten the transfer time. If κ → 0, Δω → 0 and the time becomes very long.',
+    explanation: 'ω₁ = 10 and ω₂ = √(100 + 44) = 12 rad/s, so Δω = 2 rad/s. The energy passes across after π/2 = 1.571 s = 1571 ms and is back after 2π/2 = 3.142 s = 3142 ms.',
+    mistake: [[12, 3142, 6283], null]
+  }),
+  coached('heavy-pulled', 'coupled-oscillators', 'mode-expansion', 'standard', 'Split a pull of the heavy block into modes', [20, -10, 180], {
+    prompt: 'Blocks of 1 kg and 2 kg have M = diag(1, 2) kg and K = [[300, −200], [−200, 400]] N/m, with modes φ₁ = (1, 1) and φ₂ = (2, −1). The 2 kg block is pulled 3 cm and the 1 kg block stays at rest. Both are released from rest. Enter [amplitude of mode 1 in mm, amplitude of mode 2 in mm (a negative number if reversed), total energy in mJ].',
+    picture: 'Write the start as the column (0, 0.03) and the modes as columns. Check by eye that no multiple of one mode gives the start.',
+    principle: 'The amplitudes are cᵢ = ⟨φᵢ, x₀⟩/⟨φᵢ, φᵢ⟩ with ⟨a, b⟩ = aᵀM b. The energy is ½ x₀ᵀK x₀, and also Σ ½ ωᵢ² cᵢ² ⟨φᵢ, φᵢ⟩.',
+    setup: '⟨φ₁, x₀⟩ = 2 × 1 × 0.03 and ⟨φ₁, φ₁⟩ = 3. ⟨φ₂, x₀⟩ = 2 × (−1) × 0.03 and ⟨φ₂, φ₂⟩ = 6. Energy = ½ × 400 × 0.03².',
+    check: 'Rebuild: 0.02 (1, 1) − 0.01 (2, −1) = (0, 0.03). The mode energies 60 mJ and 120 mJ add to the total.',
+    explanation: 'c₁ = 0.06/3 = 0.02 m = 20 mm. c₂ = −0.06/6 = −0.01 m = −10 mm. The energy is ½ × 400 × 0.0009 = 0.18 J = 180 mJ. In modes: ½ × 100 × 0.02² × 3 = 60 mJ and ½ × 400 × 0.01² × 6 = 120 mJ, which add to 180 mJ.',
+    mistake: [[15, -6, 180], 'phys.mode-plain-dot']
+  }),
+  coached('struck-block', 'coupled-oscillators', 'mode-expansion', 'challenge', 'Strike the light block and find the mode amplitudes', [20, 10, 180], {
+    prompt: 'The same system (M = diag(1, 2) kg, modes (1, 1) at 10 rad/s and (2, −1) at 20 rad/s) is at rest at equilibrium when the 1 kg block is struck, giving it a velocity of 0.6 m/s. Enter [displacement amplitude of mode 1 in mm, displacement amplitude of mode 2 in mm, total kinetic energy just after the strike in mJ].',
+    picture: 'The start has no displacement and one nonzero velocity. Each mode is then a sine, not a cosine.',
+    principle: 'Each mode oscillates as sᵢ sin ωᵢt, with sᵢ = ⟨φᵢ, v₀⟩/(ωᵢ ⟨φᵢ, φᵢ⟩). The total kinetic energy at the strike is ½ v₀ᵀM v₀.',
+    setup: '⟨φ₁, v₀⟩ = 1 × 1 × 0.6. ⟨φ₂, v₀⟩ = 1 × 2 × 0.6. Divide by ωᵢ ⟨φᵢ, φᵢ⟩ with ⟨φ₁, φ₁⟩ = 3 and ⟨φ₂, φ₂⟩ = 6.',
+    check: 'The mode energies ½ ωᵢ² sᵢ² ⟨φᵢ, φᵢ⟩ are 60 mJ and 120 mJ, which add to the kinetic energy at the strike.',
+    explanation: 's₁ = 0.6/(10 × 3) = 0.02 m = 20 mm. s₂ = 1.2/(20 × 6) = 0.01 m = 10 mm. The kinetic energy is ½ × 1 × 0.36 = 0.18 J = 180 mJ, and the modes hold ½ × 100 × 0.02² × 3 = 60 mJ and ½ × 400 × 0.01² × 6 = 120 mJ.',
+    mistake: [[30, 12, 180], 'phys.mode-plain-dot']
+  }),
+  coached('struck-middle', 'coupled-oscillators', 'molecule-modes', 'context', 'Strike the middle atom of a free molecule', [20, 20, 0], {
+    prompt: 'A linear molecule has end atoms of 2 kg, a middle atom of 1 kg and two 50 N/m springs, with modes (1, 0, −1), (1, −4, 1) and (1, 1, 1). The middle atom is struck, so it moves at 1 m/s and the end atoms start at rest. Enter [speed of the centre of mass in cm/s, percentage of the kinetic energy that goes into the translation mode, percentage that goes into the symmetric stretch (1, 0, −1)].',
+    picture: 'Draw the three atoms with one arrow on the middle atom. Ask which of the three mode shapes the arrow has any share of.',
+    principle: 'The centre-of-mass velocity is Σ mᵢvᵢ/Σ mᵢ, and the translation mode carries ½ (Σ mᵢ) v_cm². The symmetric stretch needs the end atoms to move, and by symmetry the middle atom does not couple to it.',
+    setup: 'v_cm = 1 × 1/(2 + 1 + 2). The total kinetic energy is ½ × 1 × 1². ⟨φ₁, v₀⟩ = 2 × 1 × 0 + 1 × 0 × 1 + 2 × (−1) × 0.',
+    check: 'The three shares must add to 100 %. The asymmetric stretch gets what is left: 80 %.',
+    explanation: 'v_cm = 1/5 = 0.2 m/s = 20 cm/s. The translation mode holds ½ × 5 × 0.04 = 0.1 J out of 0.5 J, which is 20 %. The translation mode has zero frequency, so it moves steadily as φ(c + bt) with b = ⟨φ, v₀⟩/⟨φ, φ⟩ = 1/5 = 0.2 m/s, with no sine to fit. The symmetric stretch has ⟨φ₁, v₀⟩ = 0, so it gets 0 %. The remaining 80 % goes into the asymmetric stretch.',
+    mistake: [[0, 0, 0], 'phys.free-body-all-modes-vibrate']
+  }),
+  coached('five-bead-chain', 'coupled-oscillators', 'chain-limit', 'context', 'Compare a five-bead chain with the string model', [20, 40, 36], {
+    prompt: 'Five equal beads sit between two walls, joined by six identical springs, with k/m = 400 s⁻². Enter [angular frequency of mode 2 in rad/s, the highest frequency any mode of any longer chain could have in rad/s, percentage by which the string formula nπ√(k/m)/(N + 1) overestimates mode 5, rounded to a whole number].',
+    picture: 'Mode 2 has one node in the middle. Mode 5 has neighbouring beads moving in opposition, almost the fastest pattern a chain can have.',
+    principle: 'ωₙ = 2√(k/m) sin(nπ/(2(N + 1))). The string law replaces the sine by its argument, which is exact only for small arguments.',
+    setup: '√(k/m) = 20. Mode 2: 40 sin 30°. Ceiling: 40. Mode 5: chain 40 sin 75°, string 5π × 20/6.',
+    check: 'The string value for mode 5 (52.4 rad/s) is above the ceiling of 40, which no real chain mode can reach.',
+    explanation: 'Mode 2: 2 × 20 × sin 30° = 20 rad/s. The ceiling is 2√(k/m) = 40 rad/s. Mode 5 is 40 sin 75° = 38.6 rad/s in the chain and 5π × 20/6 = 52.4 rad/s in the string formula, which is 35.5 %, or 36 % to a whole number, too high.',
+    mistake: [[20, 40, 0], 'phys.chain-harmonics-exact']
+  }),
+  coached('crystal-row', 'coupled-oscillators', 'chain-limit', 'challenge', 'Read a crystal’s sound speed and cutoff from a chain model', [4, 5000, 5], {
+    prompt: 'A row of atoms of mass 4.0 × 10⁻²⁶ kg is spaced 0.25 nm apart and joined by springs of stiffness 16 N/m. Enter [the highest frequency a vibration can have, in units of 10¹³ rad/s, the speed of long-wavelength waves in m/s, the shortest wavelength a vibration can have in tenths of a nanometre].',
+    picture: 'The fastest vibration has neighbouring atoms moving in opposition, so one wavelength spans two atoms.',
+    principle: 'The ceiling is 2√(k/m). Long waves travel at v = a√(k/m), the string law with the spacing a. The shortest wavelength is 2a.',
+    setup: 'k/m = 16/(4 × 10⁻²⁶) = 4 × 10²⁶ s⁻², so √(k/m) = 2 × 10¹³ s⁻¹. Then the ceiling is 2 × that and v = 0.25 × 10⁻⁹ × 2 × 10¹³.',
+    check: 'A speed of 5 km/s is typical of sound in a solid metal, a useful sanity check on the model.',
+    explanation: '√(k/m) = 2 × 10¹³ s⁻¹. The ceiling is 2 × 2 × 10¹³ = 4 × 10¹³ rad/s. The sound speed is 0.25 × 10⁻⁹ × 2 × 10¹³ = 5000 m/s. The shortest wavelength is 2 × 0.25 = 0.5 nm = 5 tenths of a nanometre.',
+    mistake: [[2, 5000, 5], null]
+  })
+]
+
+export const coupledCode = [
+  { ...codingTask('physics-code-mode-amplitudes', 'physics-coupled-oscillators', 'physics-mode-expansion', 'independent', 'Project a start onto normal modes',
+    'Finish mode_amplitudes(masses, modes, x0). masses lists the mass of each block, modes is a list of mode shapes (each a list with one entry per block) and x0 is the starting displacement of each block. Return the list of amplitudes c, one per mode, from the mass-weighted projection. If a mode shape is all zeros, return None.',
+    'def mode_amplitudes(masses, modes, x0):\n    result = []\n    for phi in modes:\n        top = sum(p * x for p, x in zip(phi, x0))\n        bottom = sum(p * p for p in phi)\n        result.append(top / bottom)\n    return result',
+    'def mode_amplitudes(masses, modes, x0):\n    result = []\n    for phi in modes:\n        bottom = sum(m * p * p for m, p in zip(masses, phi))\n        if bottom == 0:\n            return None\n        top = sum(m * p * x for m, p, x in zip(masses, phi, x0))\n        result.append(top / bottom)\n    return result',
+    [['mode_amplitudes', [[1, 2], [[1, 1], [2, -1]], [0.03, 0]], [0.01, 0.01], 'Unequal masses', 'The modes are perpendicular only in the mass-weighted product: 0.03/3 and 0.06/6.'],
+     ['mode_amplitudes', [[2, 1, 2], [[1, 0, -1], [1, -4, 1], [1, 1, 1]], [0.01, 0, 0]], [0.005, 0.001, 0.004], 'A free molecule', 'The three amplitudes 0.02/4, 0.02/20 and 0.02/5 rebuild the pull on one end atom.'],
+     ['mode_amplitudes', [[1, 1], [[1, 1], [1, -1]], [0.02, 0]], [0.01, 0.01], 'Equal masses', 'With equal masses the weighting changes nothing and the ordinary dot product also works.'],
+     ['mode_amplitudes', [[1, 2], [[0, 0], [2, -1]], [0.03, 0]], null, 'A zero shape', 'An all-zero shape is not a mode, and dividing by its zero norm must not be attempted.']],
+    ['Weight every product by the mass of the block it belongs to, both in the numerator and in the squared length.', 'Check for a zero squared length before dividing.'],
+    'The mass matrix belongs in the projection because the kinetic energy defines the product in which the modes are perpendicular.'), optional: true, rung: 'two', level: 'core' }
+]
+
 const wavesCodeBase = [
   { ...codingTask('physics-code-epicentre', 'physics-wave-motion', 'physics-wave-travel', 'independent', 'Locate an earthquake from a wave delay',
     'Finish distance(vp, vs, delay). P waves travel at vp and S waves at vs (km/s, with vp > vs) through the same rock, and the S waves arrive delay seconds after the P waves. Return the distance in km. If the two speeds are equal, the delay cannot locate anything: return None.',
@@ -260,5 +348,5 @@ const wavesCodeBase = [
     'Superposition is addition point by point. A flat result does not mean the pulses are gone.'), optional: true, level: 'foundation', rung: 'standard' }
 ]
 
-export const wavesCode = [...wavesCodeBase, ...oscillatorsCode]
-export const wavesProblems = [...waveMotionSet, ...oscillatorsSet.map(task => ({ ...task, level: 'core' })), ...interferenceSet]
+export const wavesCode = [...wavesCodeBase, ...oscillatorsCode, ...coupledCode]
+export const wavesProblems = [...waveMotionSet, ...oscillatorsSet.map(task => ({ ...task, level: 'core' })), ...coupledSet.map(task => ({ ...task, level: 'core' })), ...interferenceSet]

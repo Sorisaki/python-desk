@@ -66,7 +66,7 @@ test('Physics Learn TOC filters domains cleanly and links units directly to thei
   await page.locator('[data-learn-domain="domain-1"]').click()
   await expect(page.locator('[data-learn-group="domain-0"]')).toBeHidden()
   await expect(page.locator('[data-learn-group="domain-1"]')).toBeVisible()
-  await expect(page.locator('.toc-domain-status')).toContainText('Showing 3 Wave mechanics chapters')
+  await expect(page.locator('.toc-domain-status')).toContainText('Showing 4 Wave mechanics chapters')
   await page.locator('[data-learn-domain="all"]').click()
   await expect(page.locator('[data-learn-group="domain-0"]')).toBeVisible()
 
