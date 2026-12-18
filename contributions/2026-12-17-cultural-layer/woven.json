@@ -1,0 +1,4784 @@
+{
+ "lessons": [
+  {
+   "lesson": "physics-measure",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P1-05"
+    },
+    {
+     "visual": "P1-04"
+    },
+    {
+     "story": "R1-02"
+    },
+    {
+     "visual": "P1-01"
+    },
+    {
+     "visual": "P1-02"
+    },
+    {
+     "story": "R1-01"
+    },
+    {
+     "visual": "P1-03"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-graphs",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P1-08"
+    },
+    {
+     "story": "R1-03"
+    },
+    {
+     "visual": "P1-06"
+    },
+    {
+     "story": "R1-04"
+    },
+    {
+     "visual": "P1-07"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-acceleration",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P1-13"
+    },
+    {
+     "story": "R1-05"
+    },
+    {
+     "visual": "P1-11"
+    },
+    {
+     "story": "R1-06"
+    },
+    {
+     "story": "R1-07"
+    },
+    {
+     "visual": "P1-09"
+    },
+    {
+     "visual": "P1-12"
+    },
+    {
+     "visual": "P1-10"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-samples",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P1-18"
+    },
+    {
+     "visual": "P1-14"
+    },
+    {
+     "story": "R1-08"
+    },
+    {
+     "visual": "P1-15"
+    },
+    {
+     "visual": "P1-16"
+    },
+    {
+     "story": "R1-09"
+    },
+    {
+     "visual": "P1-17"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-system",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P2-04"
+    },
+    {
+     "visual": "P2-01"
+    },
+    {
+     "story": "R1-11"
+    },
+    {
+     "visual": "P2-02"
+    },
+    {
+     "story": "R1-10"
+    },
+    {
+     "visual": "P2-03"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-components",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P2-08"
+    },
+    {
+     "visual": "P2-05"
+    },
+    {
+     "story": "R1-14"
+    },
+    {
+     "visual": "P2-06"
+    },
+    {
+     "visual": "P2-07"
+    },
+    {
+     "story": "R1-13"
+    },
+    {
+     "story": "R1-15"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-contact",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P2-12"
+    },
+    {
+     "visual": "P2-09"
+    },
+    {
+     "story": "R1-16"
+    },
+    {
+     "visual": "P2-10"
+    },
+    {
+     "visual": "P2-11"
+    },
+    {
+     "story": "R1-17"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-circular",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P2-18"
+    },
+    {
+     "visual": "P2-17"
+    },
+    {
+     "story": "ED-01"
+    },
+    {
+     "visual": "P2-14"
+    },
+    {
+     "visual": "P2-15"
+    },
+    {
+     "story": "ED-02"
+    },
+    {
+     "visual": "P2-13"
+    },
+    {
+     "story": "R1-19"
+    },
+    {
+     "visual": "P2-16"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-work",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P3-05"
+    },
+    {
+     "visual": "P3-01"
+    },
+    {
+     "visual": "P3-02"
+    },
+    {
+     "story": "R2-01"
+    },
+    {
+     "visual": "P3-03"
+    },
+    {
+     "story": "R2-02"
+    },
+    {
+     "visual": "P3-04"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-energy",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P3-10"
+    },
+    {
+     "visual": "X-13"
+    },
+    {
+     "visual": "P3-11"
+    },
+    {
+     "visual": "P3-06"
+    },
+    {
+     "visual": "P3-07"
+    },
+    {
+     "story": "R2-03"
+    },
+    {
+     "visual": "P3-08"
+    },
+    {
+     "visual": "P3-09"
+    },
+    {
+     "story": "R2-04"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-impulse",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P3-16"
+    },
+    {
+     "story": "R2-06"
+    },
+    {
+     "visual": "P3-13"
+    },
+    {
+     "visual": "P3-14"
+    },
+    {
+     "visual": "P3-15"
+    },
+    {
+     "story": "R2-05"
+    },
+    {
+     "visual": "P3-12"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-moments",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "X-11"
+    },
+    {
+     "visual": "P3-19"
+    },
+    {
+     "visual": "P3-18"
+    },
+    {
+     "story": "R2-07"
+    },
+    {
+     "story": "R2-08"
+    },
+    {
+     "visual": "P3-17"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-couple",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P3-20"
+    },
+    {
+     "story": "R2-09"
+    },
+    {
+     "visual": "P3-21"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-supports",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "X-12"
+    },
+    {
+     "visual": "P3-22"
+    },
+    {
+     "story": "R2-10"
+    },
+    {
+     "visual": "P3-23"
+    },
+    {
+     "visual": "P3-24"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-balance",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P3-25"
+    },
+    {
+     "story": "R2-11"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-rotation",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "X-05"
+    },
+    {
+     "visual": "P4-03"
+    },
+    {
+     "story": "R2-13"
+    },
+    {
+     "visual": "P4-02"
+    },
+    {
+     "visual": "P4-01"
+    },
+    {
+     "story": "R2-12"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-inertia",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P4-04"
+    },
+    {
+     "story": "R2-14"
+    },
+    {
+     "story": "R2-15"
+    },
+    {
+     "visual": "P4-05"
+    },
+    {
+     "visual": "P4-06"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-angular-momentum",
+   "course": "physics",
+   "blocks": [
+    {
+     "story": "R2-17"
+    },
+    {
+     "visual": "P4-08"
+    },
+    {
+     "story": "R2-16"
+    },
+    {
+     "visual": "P4-07"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-spin-axes",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P4-11"
+    },
+    {
+     "visual": "X-07"
+    },
+    {
+     "visual": "P4-10"
+    },
+    {
+     "visual": "X-06"
+    },
+    {
+     "visual": "P4-09"
+    },
+    {
+     "story": "R2-18"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-repeat-motion",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P4-12"
+    },
+    {
+     "story": "R3-01"
+    },
+    {
+     "visual": "P4-13"
+    },
+    {
+     "story": "R3-02"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-spring-motion",
+   "course": "physics",
+   "blocks": [
+    {
+     "story": "R3-03"
+    },
+    {
+     "visual": "P4-15"
+    },
+    {
+     "story": "R3-04"
+    },
+    {
+     "visual": "P4-14"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-wave-travel",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P4-19"
+    },
+    {
+     "visual": "P4-16"
+    },
+    {
+     "story": "R3-06"
+    },
+    {
+     "visual": "P4-17"
+    },
+    {
+     "visual": "P4-18"
+    },
+    {
+     "story": "R3-05"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-shm-ode",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P5-03"
+    },
+    {
+     "visual": "P5-01"
+    },
+    {
+     "story": "R3-08"
+    },
+    {
+     "visual": "P5-02"
+    },
+    {
+     "story": "R3-07"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-damped-motion",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P5-05"
+    },
+    {
+     "story": "R3-10"
+    },
+    {
+     "visual": "P5-04"
+    },
+    {
+     "visual": "P5-06"
+    },
+    {
+     "visual": "P5-07"
+    },
+    {
+     "visual": "P5-08"
+    },
+    {
+     "story": "R3-09"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-driven-resonance",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P5-09"
+    },
+    {
+     "visual": "X-14"
+    },
+    {
+     "visual": "P5-11"
+    },
+    {
+     "story": "R3-11"
+    },
+    {
+     "visual": "P5-10"
+    },
+    {
+     "story": "R3-12"
+    },
+    {
+     "visual": "P5-12"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-pendulum-limits",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P5-13"
+    },
+    {
+     "story": "R3-13"
+    },
+    {
+     "visual": "P5-14"
+    },
+    {
+     "visual": "P5-16"
+    },
+    {
+     "visual": "P5-15"
+    },
+    {
+     "story": "R3-14"
+    },
+    {
+     "visual": "P5-17"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-two-masses",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P5-21"
+    },
+    {
+     "visual": "X-08"
+    },
+    {
+     "visual": "P5-19"
+    },
+    {
+     "visual": "P5-18"
+    },
+    {
+     "story": "R4-02"
+    },
+    {
+     "visual": "P5-20"
+    },
+    {
+     "story": "R4-01"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-mode-expansion",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P5-22"
+    },
+    {
+     "story": "R4-04"
+    },
+    {
+     "visual": "P5-23"
+    },
+    {
+     "story": "R4-03"
+    },
+    {
+     "visual": "P5-24"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-molecule-modes",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "X-09"
+    },
+    {
+     "visual": "P5-25"
+    },
+    {
+     "story": "R4-06"
+    },
+    {
+     "visual": "P5-26"
+    },
+    {
+     "story": "R4-05"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-chain-limit",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "X-10"
+    },
+    {
+     "visual": "P5-28"
+    },
+    {
+     "visual": "P5-27"
+    },
+    {
+     "story": "R4-07"
+    },
+    {
+     "visual": "P5-29"
+    },
+    {
+     "visual": "P5-30"
+    },
+    {
+     "story": "R4-08"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-wave-superpose",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P6-03"
+    },
+    {
+     "visual": "P6-01"
+    },
+    {
+     "story": "R4-10"
+    },
+    {
+     "visual": "P6-02"
+    },
+    {
+     "story": "R4-09"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-wave-nodes",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P6-07"
+    },
+    {
+     "visual": "P6-04"
+    },
+    {
+     "visual": "P6-05"
+    },
+    {
+     "story": "R4-11"
+    },
+    {
+     "visual": "P6-06"
+    },
+    {
+     "story": "R4-12"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-wave-sound",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P6-11"
+    },
+    {
+     "visual": "P6-08"
+    },
+    {
+     "story": "R4-14"
+    },
+    {
+     "visual": "P6-09"
+    },
+    {
+     "visual": "P6-10"
+    },
+    {
+     "story": "R4-13"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-charge-interactions",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "X-01"
+    },
+    {
+     "visual": "P6-14"
+    },
+    {
+     "story": "R5-01"
+    },
+    {
+     "visual": "P6-12"
+    },
+    {
+     "visual": "P6-13"
+    },
+    {
+     "story": "R5-02"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-electric-field",
+   "course": "physics",
+   "blocks": [
+    {
+     "story": "R5-03"
+    },
+    {
+     "visual": "P6-15"
+    },
+    {
+     "story": "R5-04"
+    },
+    {
+     "visual": "P6-16"
+    },
+    {
+     "visual": "P6-17"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-electric-potential",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P6-20"
+    },
+    {
+     "story": "R5-05"
+    },
+    {
+     "visual": "P6-18"
+    },
+    {
+     "story": "R5-06"
+    },
+    {
+     "visual": "P6-19"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-capacitance",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P6-21"
+    },
+    {
+     "story": "R5-07"
+    },
+    {
+     "story": "R5-08"
+    },
+    {
+     "visual": "P6-22"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-current-voltage",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P7-03"
+    },
+    {
+     "visual": "X-15"
+    },
+    {
+     "story": "R5-09"
+    },
+    {
+     "visual": "P7-01"
+    },
+    {
+     "visual": "P7-02"
+    },
+    {
+     "story": "R5-10"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-resistor-network",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P7-04"
+    },
+    {
+     "story": "R5-11"
+    },
+    {
+     "visual": "P7-06"
+    },
+    {
+     "story": "R5-12"
+    },
+    {
+     "visual": "P7-05"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-kirchhoff",
+   "course": "physics",
+   "blocks": [
+    {
+     "story": "R5-13"
+    },
+    {
+     "visual": "P7-07"
+    },
+    {
+     "visual": "P7-08"
+    },
+    {
+     "visual": "P7-09"
+    },
+    {
+     "story": "R5-14"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-capacitor-time",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P7-13"
+    },
+    {
+     "visual": "P7-12"
+    },
+    {
+     "visual": "P7-10"
+    },
+    {
+     "story": "R5-15"
+    },
+    {
+     "visual": "P7-11"
+    },
+    {
+     "story": "R5-16"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-magnetic-sources",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P7-17"
+    },
+    {
+     "visual": "X-02"
+    },
+    {
+     "story": "R6-01"
+    },
+    {
+     "visual": "P7-14"
+    },
+    {
+     "visual": "P7-15"
+    },
+    {
+     "story": "R6-02"
+    },
+    {
+     "visual": "P7-16"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-magnetic-force",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P7-19"
+    },
+    {
+     "visual": "P7-18"
+    },
+    {
+     "story": "R6-04"
+    },
+    {
+     "visual": "P7-20"
+    },
+    {
+     "story": "R6-03"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-magnetic-paths",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P7-24"
+    },
+    {
+     "visual": "P7-21"
+    },
+    {
+     "visual": "P7-22"
+    },
+    {
+     "visual": "X-16"
+    },
+    {
+     "story": "R6-05"
+    },
+    {
+     "story": "R6-06"
+    },
+    {
+     "visual": "P7-23"
+    },
+    {
+     "visual": "X-17"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-magnetic-flux",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P8-01"
+    },
+    {
+     "story": "R6-08"
+    },
+    {
+     "visual": "P8-03"
+    },
+    {
+     "story": "R6-07"
+    },
+    {
+     "visual": "P8-02"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-faraday-lenz",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "P8-06"
+    },
+    {
+     "story": "R6-09"
+    },
+    {
+     "visual": "P8-05"
+    },
+    {
+     "visual": "P8-04"
+    },
+    {
+     "story": "R6-10"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-generator-transformer",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "X-18"
+    },
+    {
+     "visual": "P8-09"
+    },
+    {
+     "story": "R6-11"
+    },
+    {
+     "visual": "P8-08"
+    },
+    {
+     "visual": "P8-07"
+    },
+    {
+     "story": "R6-12"
+    }
+   ]
+  },
+  {
+   "lesson": "physics-electromagnetic-waves",
+   "course": "physics",
+   "blocks": [
+    {
+     "visual": "X-04"
+    },
+    {
+     "visual": "P8-12"
+    },
+    {
+     "story": "R6-13"
+    },
+    {
+     "visual": "X-03"
+    },
+    {
+     "visual": "P8-11"
+    },
+    {
+     "visual": "P8-10"
+    },
+    {
+     "story": "R6-14"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-calc-derivative-rules",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M1-01"
+    },
+    {
+     "story": "R7-02"
+    },
+    {
+     "visual": "M1-02"
+    },
+    {
+     "visual": "M1-03"
+    },
+    {
+     "story": "R7-03"
+    },
+    {
+     "visual": "M1-04"
+    },
+    {
+     "visual": "M1-06"
+    },
+    {
+     "visual": "M1-05"
+    },
+    {
+     "story": "R7-01"
+    },
+    {
+     "visual": "M1-07"
+    },
+    {
+     "visual": "M1-08"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-calc-ftc-substitution",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M1-09"
+    },
+    {
+     "visual": "M1-10"
+    },
+    {
+     "visual": "M1-11"
+    },
+    {
+     "visual": "M1-12"
+    },
+    {
+     "visual": "M1-13"
+    },
+    {
+     "story": "R7-05"
+    },
+    {
+     "visual": "M1-14"
+    },
+    {
+     "story": "R7-04"
+    },
+    {
+     "visual": "M1-15"
+    },
+    {
+     "story": "R7-06"
+    },
+    {
+     "visual": "M1-16"
+    },
+    {
+     "visual": "M1-17"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-calc-taylor",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M1-18"
+    },
+    {
+     "visual": "M1-19"
+    },
+    {
+     "visual": "M1-20"
+    },
+    {
+     "visual": "M1-21"
+    },
+    {
+     "story": "R7-07"
+    },
+    {
+     "story": "R7-08"
+    },
+    {
+     "visual": "M1-22"
+    },
+    {
+     "story": "R7-09"
+    },
+    {
+     "visual": "M1-23"
+    },
+    {
+     "visual": "M1-24"
+    },
+    {
+     "visual": "M1-25"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-calc-exp-trig",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M1-26"
+    },
+    {
+     "visual": "M1-27"
+    },
+    {
+     "visual": "M1-28"
+    },
+    {
+     "visual": "M1-29"
+    },
+    {
+     "story": "R7-11"
+    },
+    {
+     "visual": "M1-30"
+    },
+    {
+     "story": "R7-12"
+    },
+    {
+     "story": "R7-10"
+    },
+    {
+     "visual": "M1-31"
+    },
+    {
+     "visual": "M1-32"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-calc-first-order-ode",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M2-01"
+    },
+    {
+     "visual": "M2-02"
+    },
+    {
+     "visual": "M2-03"
+    },
+    {
+     "visual": "M2-04"
+    },
+    {
+     "story": "R7-13"
+    },
+    {
+     "visual": "M2-05"
+    },
+    {
+     "visual": "M2-06"
+    },
+    {
+     "visual": "M2-07"
+    },
+    {
+     "story": "R7-15"
+    },
+    {
+     "visual": "M2-10"
+    },
+    {
+     "visual": "M2-08"
+    },
+    {
+     "story": "R7-14"
+    },
+    {
+     "visual": "M2-09"
+    },
+    {
+     "visual": "M2-11"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-calc-gradient",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "story": "R7-17"
+    },
+    {
+     "visual": "M2-12"
+    },
+    {
+     "story": "R7-16"
+    },
+    {
+     "visual": "M2-13"
+    },
+    {
+     "visual": "M2-14"
+    },
+    {
+     "visual": "M2-15"
+    },
+    {
+     "visual": "M2-16"
+    },
+    {
+     "visual": "M2-17"
+    },
+    {
+     "story": "R7-18"
+    },
+    {
+     "visual": "M2-18"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-calc-line-integral",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M2-19"
+    },
+    {
+     "visual": "M2-20"
+    },
+    {
+     "visual": "M2-21"
+    },
+    {
+     "story": "R7-20"
+    },
+    {
+     "visual": "M2-22"
+    },
+    {
+     "visual": "M2-23"
+    },
+    {
+     "visual": "M2-24"
+    },
+    {
+     "story": "R7-19"
+    },
+    {
+     "visual": "M2-25"
+    },
+    {
+     "story": "R7-21"
+    },
+    {
+     "visual": "M2-26"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-lin-dot-cross",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M3-01"
+    },
+    {
+     "story": "R8-01"
+    },
+    {
+     "visual": "M3-04"
+    },
+    {
+     "story": "R8-02"
+    },
+    {
+     "visual": "M3-05"
+    },
+    {
+     "visual": "M3-02"
+    },
+    {
+     "visual": "M3-03"
+    },
+    {
+     "visual": "M3-06"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-lin-orthonormal",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M3-07"
+    },
+    {
+     "visual": "M3-09"
+    },
+    {
+     "visual": "M3-08"
+    },
+    {
+     "visual": "M3-10"
+    },
+    {
+     "story": "R8-04"
+    },
+    {
+     "visual": "M3-11"
+    },
+    {
+     "story": "R8-03"
+    },
+    {
+     "visual": "M3-12"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-lin-rotation",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M3-18"
+    },
+    {
+     "visual": "M3-17"
+    },
+    {
+     "visual": "M3-14"
+    },
+    {
+     "visual": "M3-15"
+    },
+    {
+     "story": "R8-06"
+    },
+    {
+     "visual": "M3-13"
+    },
+    {
+     "story": "R8-05"
+    },
+    {
+     "visual": "M3-16"
+    },
+    {
+     "visual": "M3-19"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-lin-gram-schmidt",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "story": "R8-08"
+    },
+    {
+     "visual": "M3-24"
+    },
+    {
+     "visual": "X-26"
+    },
+    {
+     "visual": "M3-20"
+    },
+    {
+     "visual": "M3-21"
+    },
+    {
+     "visual": "M3-22"
+    },
+    {
+     "story": "R8-07"
+    },
+    {
+     "visual": "M3-23"
+    },
+    {
+     "visual": "M3-25"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-lin-elimination",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M4-02"
+    },
+    {
+     "story": "R8-09"
+    },
+    {
+     "visual": "M4-01"
+    },
+    {
+     "visual": "M4-03"
+    },
+    {
+     "visual": "M4-04"
+    },
+    {
+     "visual": "M4-05"
+    },
+    {
+     "visual": "M4-06"
+    },
+    {
+     "story": "R8-10"
+    },
+    {
+     "visual": "M4-07"
+    },
+    {
+     "visual": "M4-08"
+    },
+    {
+     "story": "R8-11"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-lin-symmetric",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M4-09"
+    },
+    {
+     "story": "R8-13"
+    },
+    {
+     "visual": "M4-10"
+    },
+    {
+     "visual": "M4-11"
+    },
+    {
+     "visual": "M4-12"
+    },
+    {
+     "visual": "M4-13"
+    },
+    {
+     "visual": "M4-14"
+    },
+    {
+     "visual": "M4-15"
+    },
+    {
+     "story": "R8-12"
+    },
+    {
+     "visual": "M4-16"
+    },
+    {
+     "visual": "M4-17"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-lin-principal-axes",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M4-18"
+    },
+    {
+     "visual": "M4-19"
+    },
+    {
+     "visual": "M4-20"
+    },
+    {
+     "visual": "M4-21"
+    },
+    {
+     "visual": "M4-22"
+    },
+    {
+     "story": "R8-15"
+    },
+    {
+     "visual": "M4-23"
+    },
+    {
+     "story": "R8-14"
+    },
+    {
+     "visual": "M4-24"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-field-rings",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M5-01"
+    },
+    {
+     "story": "R9-01"
+    },
+    {
+     "story": "R9-02"
+    },
+    {
+     "visual": "M5-02"
+    },
+    {
+     "visual": "M5-03"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-field-gate",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M5-04"
+    },
+    {
+     "visual": "M5-05"
+    },
+    {
+     "visual": "M5-06"
+    },
+    {
+     "story": "R9-04"
+    },
+    {
+     "visual": "M5-09"
+    },
+    {
+     "story": "R9-03"
+    },
+    {
+     "visual": "M5-07"
+    },
+    {
+     "visual": "M5-08"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-field-source",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M5-10"
+    },
+    {
+     "story": "R9-06"
+    },
+    {
+     "visual": "M5-11"
+    },
+    {
+     "visual": "M5-12"
+    },
+    {
+     "story": "R9-05"
+    },
+    {
+     "visual": "M5-13"
+    },
+    {
+     "visual": "M5-14"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-field-spin",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M5-15"
+    },
+    {
+     "story": "R9-08"
+    },
+    {
+     "visual": "M5-16"
+    },
+    {
+     "visual": "M5-17"
+    },
+    {
+     "visual": "M5-18"
+    },
+    {
+     "visual": "M5-19"
+    },
+    {
+     "story": "R9-07"
+    },
+    {
+     "visual": "M5-20"
+    },
+    {
+     "visual": "M5-21"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-field-hole",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M5-22"
+    },
+    {
+     "visual": "M5-23"
+    },
+    {
+     "story": "R9-10"
+    },
+    {
+     "visual": "M5-24"
+    },
+    {
+     "story": "R9-09"
+    },
+    {
+     "visual": "M5-25"
+    },
+    {
+     "visual": "M5-26"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-dyn-stability",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M6-09"
+    },
+    {
+     "visual": "M6-01"
+    },
+    {
+     "story": "R9-11"
+    },
+    {
+     "visual": "M6-02"
+    },
+    {
+     "visual": "X-21"
+    },
+    {
+     "visual": "M6-03"
+    },
+    {
+     "visual": "M6-04"
+    },
+    {
+     "story": "R9-12"
+    },
+    {
+     "visual": "M6-05"
+    },
+    {
+     "visual": "M6-06"
+    },
+    {
+     "visual": "M6-07"
+    },
+    {
+     "visual": "M6-08"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-dyn-damping",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M6-14"
+    },
+    {
+     "visual": "M6-10"
+    },
+    {
+     "story": "R9-13"
+    },
+    {
+     "visual": "X-19"
+    },
+    {
+     "visual": "M6-11"
+    },
+    {
+     "visual": "M6-12"
+    },
+    {
+     "visual": "M6-13"
+    },
+    {
+     "story": "R9-14"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-dyn-resonance",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M6-19"
+    },
+    {
+     "story": "R9-15"
+    },
+    {
+     "visual": "M6-15"
+    },
+    {
+     "visual": "X-20"
+    },
+    {
+     "visual": "M6-16"
+    },
+    {
+     "visual": "M6-17"
+    },
+    {
+     "visual": "M6-18"
+    },
+    {
+     "story": "R9-16"
+    },
+    {
+     "visual": "M6-20"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-dyn-modes",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M6-26"
+    },
+    {
+     "visual": "M6-21"
+    },
+    {
+     "visual": "M6-22"
+    },
+    {
+     "visual": "M6-23"
+    },
+    {
+     "visual": "M6-24"
+    },
+    {
+     "visual": "M6-25"
+    },
+    {
+     "visual": "M6-27"
+    },
+    {
+     "story": "R9-18"
+    }
+   ]
+  },
+  {
+   "lesson": "de-slope-field",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M7-03"
+    },
+    {
+     "visual": "M7-04"
+    },
+    {
+     "visual": "M7-02"
+    },
+    {
+     "story": "R10-01"
+    },
+    {
+     "story": "R10-02"
+    },
+    {
+     "visual": "M7-01"
+    }
+   ]
+  },
+  {
+   "lesson": "de-equilibria",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M7-06"
+    },
+    {
+     "visual": "M7-05"
+    },
+    {
+     "visual": "M7-07"
+    },
+    {
+     "story": "R10-04"
+    },
+    {
+     "visual": "M7-08"
+    }
+   ]
+  },
+  {
+   "lesson": "de-integrating-factor",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M7-09"
+    },
+    {
+     "visual": "M7-10"
+    },
+    {
+     "story": "R10-06"
+    },
+    {
+     "story": "R10-05"
+    },
+    {
+     "visual": "M7-11"
+    }
+   ]
+  },
+  {
+   "lesson": "de-uniqueness",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M7-13"
+    },
+    {
+     "story": "R10-07"
+    },
+    {
+     "visual": "M7-12"
+    },
+    {
+     "visual": "X-32"
+    },
+    {
+     "story": "R10-08"
+    },
+    {
+     "visual": "M7-14"
+    },
+    {
+     "visual": "M7-15"
+    }
+   ]
+  },
+  {
+   "lesson": "de-euler-rk4",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M7-16"
+    },
+    {
+     "story": "R10-09"
+    },
+    {
+     "visual": "M7-19"
+    },
+    {
+     "visual": "M7-17"
+    },
+    {
+     "visual": "M7-18"
+    },
+    {
+     "story": "R10-10"
+    }
+   ]
+  },
+  {
+   "lesson": "de-char-eq",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M8-04"
+    },
+    {
+     "visual": "M8-01"
+    },
+    {
+     "visual": "M8-03"
+    },
+    {
+     "story": "R10-11"
+    },
+    {
+     "story": "R10-12"
+    },
+    {
+     "visual": "M8-02"
+    }
+   ]
+  },
+  {
+   "lesson": "de-damping",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "X-22"
+    },
+    {
+     "story": "R10-14"
+    },
+    {
+     "visual": "M8-05"
+    },
+    {
+     "visual": "M8-06"
+    },
+    {
+     "visual": "M8-09"
+    },
+    {
+     "visual": "M8-08"
+    },
+    {
+     "story": "R10-13"
+    },
+    {
+     "visual": "M8-07"
+    }
+   ]
+  },
+  {
+   "lesson": "de-complex-exp",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M8-14"
+    },
+    {
+     "visual": "M8-12"
+    },
+    {
+     "visual": "M8-10"
+    },
+    {
+     "story": "R10-16"
+    },
+    {
+     "visual": "M8-15"
+    },
+    {
+     "visual": "M8-11"
+    },
+    {
+     "story": "R10-15"
+    },
+    {
+     "visual": "M8-13"
+    }
+   ]
+  },
+  {
+   "lesson": "de-forced",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M9-01"
+    },
+    {
+     "visual": "M9-03"
+    },
+    {
+     "story": "R10-17"
+    },
+    {
+     "story": "R10-18"
+    },
+    {
+     "visual": "M9-04"
+    },
+    {
+     "visual": "M9-02"
+    }
+   ]
+  },
+  {
+   "lesson": "de-resonance",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M9-06"
+    },
+    {
+     "visual": "M9-05"
+    },
+    {
+     "story": "R10-19"
+    },
+    {
+     "visual": "M9-07"
+    },
+    {
+     "story": "R10-20"
+    },
+    {
+     "visual": "M9-08"
+    }
+   ]
+  },
+  {
+   "lesson": "de-impulse",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M9-09"
+    },
+    {
+     "visual": "M9-10"
+    },
+    {
+     "story": "R10-22"
+    },
+    {
+     "visual": "M9-11"
+    },
+    {
+     "visual": "M9-13"
+    },
+    {
+     "visual": "M9-12"
+    },
+    {
+     "story": "R10-21"
+    }
+   ]
+  },
+  {
+   "lesson": "de-system-eig",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "story": "R11-01"
+    },
+    {
+     "visual": "M10-01"
+    },
+    {
+     "story": "R11-02"
+    },
+    {
+     "visual": "M10-02"
+    },
+    {
+     "visual": "M10-03"
+    },
+    {
+     "visual": "M10-04"
+    },
+    {
+     "visual": "M10-05"
+    }
+   ]
+  },
+  {
+   "lesson": "de-complex-eig",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M10-06"
+    },
+    {
+     "visual": "M10-07"
+    },
+    {
+     "visual": "M10-08"
+    },
+    {
+     "story": "R11-03"
+    },
+    {
+     "visual": "M10-09"
+    }
+   ]
+  },
+  {
+   "lesson": "de-matrix-exp",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "story": "R11-06"
+    },
+    {
+     "visual": "M10-10"
+    },
+    {
+     "visual": "M10-11"
+    },
+    {
+     "visual": "M10-12"
+    },
+    {
+     "visual": "M10-13"
+    },
+    {
+     "story": "R11-05"
+    }
+   ]
+  },
+  {
+   "lesson": "de-phase-plane",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M11-01"
+    },
+    {
+     "story": "R11-07"
+    },
+    {
+     "visual": "M11-06"
+    },
+    {
+     "story": "R11-08"
+    },
+    {
+     "visual": "M11-04"
+    },
+    {
+     "visual": "M11-03"
+    },
+    {
+     "visual": "M11-02"
+    },
+    {
+     "visual": "M11-05"
+    }
+   ]
+  },
+  {
+   "lesson": "de-linearise",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "story": "R11-10"
+    },
+    {
+     "visual": "M11-08"
+    },
+    {
+     "visual": "M11-07"
+    },
+    {
+     "visual": "M11-09"
+    },
+    {
+     "visual": "M11-10"
+    },
+    {
+     "story": "R11-09"
+    },
+    {
+     "visual": "M11-11"
+    },
+    {
+     "visual": "M11-12"
+    }
+   ]
+  },
+  {
+   "lesson": "de-generalised-eig",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M11-15"
+    },
+    {
+     "story": "R11-11"
+    },
+    {
+     "story": "R11-12"
+    },
+    {
+     "visual": "M11-16"
+    },
+    {
+     "visual": "M11-13"
+    },
+    {
+     "visual": "M11-14"
+    },
+    {
+     "visual": "M11-17"
+    }
+   ]
+  },
+  {
+   "lesson": "de-function-inner-product",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "story": "R11-13"
+    },
+    {
+     "visual": "M12-03"
+    },
+    {
+     "visual": "M12-04"
+    },
+    {
+     "visual": "M12-05"
+    },
+    {
+     "visual": "M12-02"
+    },
+    {
+     "visual": "M12-01"
+    },
+    {
+     "visual": "M12-06"
+    },
+    {
+     "visual": "M12-07"
+    }
+   ]
+  },
+  {
+   "lesson": "de-fourier-series",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M12-09"
+    },
+    {
+     "visual": "M12-08"
+    },
+    {
+     "visual": "X-23"
+    },
+    {
+     "visual": "M12-15"
+    },
+    {
+     "visual": "M12-10"
+    },
+    {
+     "visual": "M12-12"
+    },
+    {
+     "visual": "M12-11"
+    },
+    {
+     "story": "R11-16"
+    },
+    {
+     "visual": "M12-13"
+    },
+    {
+     "story": "R11-15"
+    },
+    {
+     "visual": "M12-14"
+    }
+   ]
+  },
+  {
+   "lesson": "de-fourier-complex",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M12-19"
+    },
+    {
+     "story": "R11-17"
+    },
+    {
+     "visual": "M12-20"
+    },
+    {
+     "visual": "X-24"
+    },
+    {
+     "visual": "M12-17"
+    },
+    {
+     "visual": "M12-16"
+    },
+    {
+     "visual": "M12-18"
+    },
+    {
+     "story": "R11-18"
+    },
+    {
+     "visual": "M12-21"
+    }
+   ]
+  },
+  {
+   "lesson": "de-wave-separation",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M13-02"
+    },
+    {
+     "visual": "M13-01"
+    },
+    {
+     "visual": "M13-03"
+    },
+    {
+     "visual": "M13-04"
+    },
+    {
+     "story": "R11-19"
+    },
+    {
+     "visual": "M13-05"
+    },
+    {
+     "visual": "M13-06"
+    },
+    {
+     "visual": "M13-07"
+    },
+    {
+     "visual": "M13-09"
+    },
+    {
+     "story": "R11-20"
+    },
+    {
+     "visual": "M13-08"
+    }
+   ]
+  },
+  {
+   "lesson": "de-heat",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M13-10"
+    },
+    {
+     "story": "R11-21"
+    },
+    {
+     "visual": "M13-12"
+    },
+    {
+     "visual": "M13-11"
+    },
+    {
+     "visual": "M13-13"
+    },
+    {
+     "visual": "M13-14"
+    },
+    {
+     "visual": "X-25"
+    },
+    {
+     "visual": "M13-15"
+    },
+    {
+     "story": "R11-22"
+    },
+    {
+     "visual": "M13-16"
+    }
+   ]
+  },
+  {
+   "lesson": "de-laplace",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M13-17"
+    },
+    {
+     "story": "R11-23"
+    },
+    {
+     "visual": "M13-18"
+    },
+    {
+     "story": "R11-24"
+    },
+    {
+     "visual": "M13-19"
+    },
+    {
+     "visual": "M13-20"
+    },
+    {
+     "visual": "M13-22"
+    },
+    {
+     "visual": "M13-21"
+    },
+    {
+     "visual": "M13-23"
+    },
+    {
+     "visual": "M13-24"
+    }
+   ]
+  },
+  {
+   "lesson": "mp-applied",
+   "course": "maths-for-physics",
+   "blocks": [
+    {
+     "visual": "M14-02"
+    },
+    {
+     "visual": "M14-01"
+    },
+    {
+     "visual": "M14-03"
+    },
+    {
+     "visual": "M14-04"
+    },
+    {
+     "visual": "M14-06"
+    },
+    {
+     "visual": "M14-05"
+    },
+    {
+     "visual": "M14-07"
+    },
+    {
+     "visual": "X-28"
+    },
+    {
+     "visual": "M14-08"
+    },
+    {
+     "visual": "M14-09"
+    },
+    {
+     "visual": "M14-10"
+    },
+    {
+     "story": "R11-25"
+    },
+    {
+     "visual": "M14-11"
+    },
+    {
+     "visual": "M14-12"
+    },
+    {
+     "visual": "M14-13"
+    },
+    {
+     "visual": "M14-14"
+    },
+    {
+     "visual": "M14-15"
+    },
+    {
+     "visual": "M14-16"
+    },
+    {
+     "visual": "M14-17"
+    },
+    {
+     "visual": "M14-18"
+    },
+    {
+     "visual": "M14-19"
+    },
+    {
+     "visual": "M14-20"
+    },
+    {
+     "visual": "X-29"
+    },
+    {
+     "visual": "M14-21"
+    },
+    {
+     "visual": "M14-22"
+    },
+    {
+     "visual": "M14-23"
+    },
+    {
+     "visual": "X-27"
+    },
+    {
+     "visual": "M14-24"
+    },
+    {
+     "visual": "M14-25"
+    },
+    {
+     "visual": "X-31"
+    },
+    {
+     "story": "R11-26"
+    },
+    {
+     "visual": "M14-26"
+    },
+    {
+     "visual": "X-30"
+    },
+    {
+     "visual": "M14-27"
+    },
+    {
+     "visual": "M14-28"
+    }
+   ]
+  }
+ ],
+ "forSpot": {
+  "P1-05": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "Galileo’s sealed cabin, from the Dialogue of 1632: small winged creatures in the air, fish in a tub, a bottle dripping into a narrow-necked one below. One ship lies at anchor and the other glides at a steady speed. Compare where the drops land. Nothing in the room tells the two apart.",
+    "source": [
+     "Galileo, Dialogue (1632), the ship passage, MacTutor extract",
+     "https://mathshistory.st-andrews.ac.uk/Extras/Galileo_Dialogue"
+    ]
+   }
+  ],
+  "P3-16": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "The first page of Christopher Wren’s paper on the law of nature in collisions, read to the Royal Society on 17 December 1668 (Classified Papers, CLP/3i/43). Wren took springy bodies, which rebound; John Wallis took hard ones. They stand at the two ends of the lesson’s restitution slider.",
+    "source": [
+     "Royal Society, Science in the Making, CLP/3i/43",
+     "https://makingscience.royalsociety.org/items/clp_3i_43/paper-lex-naturae-de-collisione-corporum-the-law-of-nature-concerning-the-collision-of-bodies-by-christopher-wren"
+    ]
+   }
+  ],
+  "P4-19": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "A page of Lagrange’s memoir on the nature and propagation of sound (1759). In it a string is a row of n masses on a weightless thread, and only at the end is n allowed to grow without bound. The moving beads of this lesson are his first step.",
+    "source": [
+     "Lagrange, Recherches sur la nature et la propagation du son (1759), BnF record",
+     "https://catalogue.bnf.fr/ark:/12148/cb41682102r"
+    ]
+   }
+  ],
+  "P5-03": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "Hooke’s spring law as he first made it public in 1676: not a sentence but its letters in alphabetical order, ceiiinosssttuv. In 1678 he gave the solution, ut tensio, sic vis: as the stretch, so the force. That proportion is the lesson’s −ω²x.",
+    "source": [
+     "Hooke’s law, Wikipedia",
+     "https://en.wikipedia.org/wiki/Hooke%27s_law"
+    ]
+   }
+  ],
+  "P7-13": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "A Leyden jar cut open: metal inside, metal outside, and glass between them to keep the two charges apart. The modern capacitor symbol beside it is the same drawing with everything but the two plates taken away. In April 1749 Franklin wrote to Peter Collinson about sharing charge between two such jars.",
+    "source": [
+     "Franklin to Collinson, 29 April 1749, Founders Online",
+     "https://founders.archives.gov/documents/Franklin/01-03-02-0148"
+    ]
+   }
+  ],
+  "P5-21": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "Two clocks, one beam, two chairs: Huygens’s arrangement of 1665 as a diagram. The beam is the coupling, the weak spring κ of this lesson, and the opposed swing he saw is the (1, −1) mode.",
+    "source": [
+     "Peña Ramírez et al., Scientific Reports 6 (2016)",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC4810368/"
+    ]
+   },
+   {
+    "role": "cue",
+    "story": "R4-01",
+    "text": "Beside the sketch, draw the beam as the coupling spring between two pendula and mark the opposed swing as the (1, −1) mode. Add a second small panel with a drive and a loss for each clock, ending in a single shared swing, so the schematic shows what the lossless blocks leave out."
+   }
+  ],
+  "P6-03": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "Two waves reach one point by two routes. Where the routes differ by half a wave the motions cancel; where they differ by a whole wave they double. Thomas Young put this to the Royal Society on 12 November 1801, and made cancellation the mark of a wave.",
+    "source": [
+     "Young, On the Theory of Light and Colours (1802), Project Gutenberg",
+     "https://www.gutenberg.org/cache/epub/79490/pg79490-images.html"
+    ]
+   },
+   {
+    "role": "cue",
+    "story": "R4-09",
+    "text": "Use a redrawn schematic of the 1803 setup instead of a generic two-source sketch: needle-hole, slip of card about 1/30 inch wide, and a wall with the interior stripes. Add a small screen the reader can slide over either edge of the shadow; the stripes switch off."
+   }
+  ],
+  "M6-09": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "The opening page of James Clerk Maxwell’s On Governors (1868), where he sorted a machine’s disturbances by what became of them after a nudge: growing or fading, with or without swinging. A tank whose only state is its depth can do just two of those four things.",
+    "source": [
+     "Maxwell, On Governors (1868)",
+     "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/maxwell1"
+    ]
+   }
+  ],
+  "X-21": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "A centrifugal governor of the kind fitted to steam engines. As the shaft speeds up, the balls swing out and lift a linkage that closes the valve. The balls have a position and a speed of their own, so the correction can arrive late and overshoot. That extra state is what the lesson’s tank lacks.",
+    "source": [
+     "Maxwell, On Governors (1868)",
+     "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/maxwell1"
+    ]
+   }
+  ],
+  "M6-26": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "Huygens’s two clocks of 1665, hung side by side from one support. Nothing joins the pendulums but the wood they hang from, which gives a little at every swing. It plays the part of the lesson’s middle spring, with one difference: the clocks are driven, and they forget how they were started.",
+    "source": [
+     "Bennett, Schatz, Rockwood and Wiesenfeld, Huygens’s clocks (2002)",
+     "https://cdanfort.w3.uvm.edu/courses/266/huygens.pdf"
+    ]
+   }
+  ],
+  "M6-14": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "The seismograph room at Göttingen, about 1905. The walkway hangs clear of the floor so that an observer’s footsteps do not reach the instruments. It keeps an unwanted push out. The air damper on each instrument does something else: it changes how the instrument answers every push.",
+    "source": [
+     "Steffen et al., 111 years of earthquake recording in Göttingen (2014), fig. 6",
+     "https://hgss.copernicus.org/articles/5/1/2014/hgss-5-1-2014.pdf"
+    ]
+   },
+   {
+    "role": "cue",
+    "story": "R9-13",
+    "text": "Label two parts on the Göttingen room view or the instrument drawing: the air piston (the damper) and the counterweighted stylus (the friction fix), so the picture shows what the walkway story leaves out."
+   }
+  ],
+  "X-19": [
+   {
+    "role": "caption",
+    "story": null,
+    "text": "Wiechert’s instruments at Göttingen, about 1905. The heavy mass tends to stay put while the building moves under it, and the air damper stops it ringing afterwards. The suspended walkway is for the visitor, whose steps would otherwise be recorded along with the Earth’s.",
+    "source": [
+     "Steffen et al., 111 years of earthquake recording in Göttingen (2014), fig. 6",
+     "https://hgss.copernicus.org/articles/5/1/2014/hgss-5-1-2014.pdf"
+    ]
+   },
+   {
+    "role": "cue",
+    "story": "R9-13",
+    "text": "Add the same two callouts to the Wiechert photograph, with a line from the air piston to the words changes the response and a line from the stylus counterweight to the words limits rubbing."
+   }
+  ],
+  "P1-04": [
+   {
+    "role": "cue",
+    "story": "R1-01",
+    "text": "In the reveal state, draw the ±1 cm eye-placement band around the 1.25 m reading and beside it a hairline marked 0.2 mm, the shortfall of the 1799 bar, so the figure sets the learner’s uncertainty against the error that history decided to live with."
+   }
+  ],
+  "P1-08": [
+   {
+    "role": "caption",
+    "story": "R1-03",
+    "text": "A tracing from Marey’s graphic method, scratched by a stylus on smoke-blackened paper or a revolving cylinder, beside the instrument that made it. Read the horizontal direction as time and the stylus’s height as the quantity recorded, here the beat of a pulse or a step."
+   }
+  ],
+  "P1-06": [
+   {
+    "role": "cue",
+    "story": "R1-03",
+    "text": "Add a marker at h = 1/12 s ≈ 0.083 s on the secant-closing figure, labelled with Marey’s camera rate, and a row in the table for the secant slope 12.51 m/s at that step."
+   },
+   {
+    "role": "cue",
+    "story": "R1-04",
+    "text": "Add two labelled rows under the h-table, “divide by h: 12 + 6h + h²” and “then set h = 0: 12”, so the figure shows Fermat’s two moves separately."
+   }
+  ],
+  "P1-13": [
+   {
+    "role": "cue",
+    "story": "R1-05",
+    "text": "Beside the 1 : 4 : 9 marks along the groove, add a second strip of speeds 1 : 2 : 3 at the same times, and a small readout of speed ÷ distance falling with time while speed ÷ time stays constant."
+   }
+  ],
+  "P1-12": [
+   {
+    "role": "cue",
+    "story": "R1-06",
+    "text": "Draw Tartaglia’s three-part path faintly under the strobe, a straight rise, a rounded top and a vertical drop at the end, with the same half-second dots on it, so the learner sees the horizontal spacing collapse where the plunge begins."
+   }
+  ],
+  "P1-14": [
+   {
+    "role": "cue",
+    "story": "R1-08",
+    "text": "Label the two parallel sides of each trapezoid in the right-hand panel “long side” and “short side”, as the scribes did, and note the width of the interval beneath, so the lesson’s 2 × (2 + 6)/2 reads as their rule."
+   }
+  ],
+  "P1-18": [
+   {
+    "role": "cue",
+    "story": "R1-08",
+    "text": "Add a third panel beside Oresme’s triangle: a trapezoid of falling speed over 60 days, split by a vertical line into two trapezoids of equal area, with the dividing day marked before the midpoint."
+   }
+  ],
+  "P1-16": [
+   {
+    "role": "cue",
+    "story": "R1-09",
+    "text": "On the noisy accelerometer overlay, add a marker for an external reset, “position fix”, after which the summed v and x errors in the lower rows drop back toward zero and start growing again."
+   }
+  ],
+  "P2-08": [
+   {
+    "role": "caption",
+    "story": "R1-13",
+    "text": "Stevin’s wreath of spheres (clootcrans) from De Beghinselen der Weeghconst (Leiden, 1586): a closed string of fourteen spheres over a triangle whose slopes are in the ratio 2:1. Look at the symmetric loop hanging below, whose pulls cancel, leaving four spheres to balance two."
+   }
+  ],
+  "P2-07": [
+   {
+    "role": "cue",
+    "story": "R1-13",
+    "text": "Beside the slope-axis readout −40 sin θ, draw the right triangle of the slope with its height h and length L and print h/L. At 30° the figure should show h/L = ½ and 20 N, so the component reads as Stevin’s ratio of height to length."
+   }
+  ],
+  "P2-05": [
+   {
+    "role": "cue",
+    "story": "R1-14",
+    "text": "After the two columns, add a closing step that composes the components (12, 5) back into the single 13 N arrow, labelled with √(12² + 5²), so the learner sees that sorting into columns loses nothing."
+   }
+  ],
+  "P2-12": [
+   {
+    "role": "cue",
+    "story": "R1-16",
+    "text": "In the reveal, add a schematic cutaway of the contact showing the same few asperity peaks under both orientations, with their total real area equal. Mark it schematic and label the real area as a small fraction of the apparent face."
+   }
+  ],
+  "P2-09": [
+   {
+    "role": "cue",
+    "story": "R1-16",
+    "text": "Draw a second, fainter staircase for N = 100 N (limit 50 N, plateau 30 N) so both levels visibly scale with load, the doubling that the crushed peaks require. Keep the 20 N and 30 N pushes marked on the N = 50 N curve."
+   }
+  ],
+  "P2-11": [
+   {
+    "role": "cue",
+    "story": "R1-17",
+    "text": "In the real-pulley panel add a small inset of Atwood’s arrangement, the light pulley’s axle on the rims of four small wheels, labelled Atwood, 1784. Keep T₁ ≠ T₂ and the I/R² term visible beside it."
+   }
+  ],
+  "P2-13": [
+   {
+    "role": "cue",
+    "story": "ED-01",
+    "text": "Add a Moon preset to the velocity-difference figure, using Newton’s radius of 60 Earth radii and his period of 27 d 7 h 43 min. Mark the one-minute drop below the tangent as 15 1⁄12 Paris feet (4.9 m), so that the inward Δv and Newton’s fall read as one thing."
+   },
+   {
+    "role": "cue",
+    "story": "ED-02",
+    "text": "Open the figure with Newton’s polygon: a square inscribed in the circle with an inward impulse arrow at each corner, then 8, 16 and 32 sides, before the smooth tail-to-tail Δv construction. Draw the impulse arrows and the Δv arrows in the same colour."
+   }
+  ],
+  "P2-18": [
+   {
+    "role": "cue",
+    "story": "R1-19",
+    "text": "Label panel 1 “centrifugal: the tension the whirler feels” and panel 2 “centripetal: Newton’s name for the sling’s pull on the stone”, and put T = 4 N on both arrows for the 0.5 kg puck at r = 2 m and v = 4 m/s."
+   }
+  ],
+  "P3-05": [
+   {
+    "role": "caption",
+    "story": "R2-01",
+    "text": "Title page of Coriolis, Du calcul de l’effet des machines (Paris: Carilian-Goeury, 1829), the book that proposed the dynamode, 1,000 kilogram-metres, as a common unit for men, horses and steam engines. Look at how plainly the full title promises a calculation of what machines do."
+   }
+  ],
+  "P3-04": [
+   {
+    "role": "cue",
+    "story": "R2-01",
+    "text": "Beside the joule ledger, add a thin scale bar labelled “1 dynamode ≈ 9,800 J”, so the 15 J pull and the −3 J of friction read as slivers of it. The figure then shows how small a sled is next to the machines the word was coined for."
+   }
+  ],
+  "P3-03": [
+   {
+    "role": "cue",
+    "story": "R2-02",
+    "text": "Add a third panel to the two-path figure: a closed loop (out along the straight path, back along the corner path) with its enclosed area shaded and labelled (a − b)XY/2 as the work per circuit. It is the indicator diagram of an engine whose force depends on the path."
+   }
+  ],
+  "P3-10": [
+   {
+    "role": "cue",
+    "story": "R2-03",
+    "text": "Keep the schematic label, and add a second row for du Châtelet’s question as a table of drop height against speed and imprint: h, 4h, 9h give v, 2v, 3v and imprints 1, 4, 9, so the depths grow with v² and not with v."
+   }
+  ],
+  "P3-06": [
+   {
+    "role": "cue",
+    "story": "R2-03",
+    "text": "On the reveal slide, print ½v² = gh = 50 J/kg beside the 10 m/s bar. The same number on both slides is what the quarrel over v² was about: the speed squared, not the path, is set by the height."
+   }
+  ],
+  "X-13": [
+   {
+    "role": "caption",
+    "story": "R2-04",
+    "text": "Plate of the falling-weight paddle apparatus from Joule’s 1850 paper in the Philosophical Transactions. Follow the cord from the weights to the paddle’s shaft. Twenty descents of about 63 inches warmed the water by roughly a third of a degree centigrade."
+   }
+  ],
+  "P3-11": [
+   {
+    "role": "caption",
+    "story": "R2-04",
+    "text": "Joule’s falling weights turn a paddle wheel in a water-filled vessel, so that mgh lost turns up as a temperature rise. His original copper mixing vessel, with vane and spindle, is preserved in the Science Museum, London."
+   }
+  ],
+  "P3-07": [
+   {
+    "role": "cue",
+    "story": "R2-04",
+    "text": "Next to the 540 J internal-energy bar, add a thermometer glyph reading “+0.13 °C for 1 kg of water”. The bar is large on the page, but the warming it stands for is easy to miss, and that is Joule’s problem."
+   }
+  ],
+  "P3-14": [
+   {
+    "role": "cue",
+    "story": "R2-05",
+    "text": "Label the exhaust arrow “v − u” and add a third frame with the rocket drawn as a fraction: dm/m is the sliver, and dv = u dm/m is its gain. The logarithm then reads as the sum of those slivers."
+   }
+  ],
+  "P3-15": [
+   {
+    "role": "cue",
+    "story": "R2-05",
+    "text": "Add a second axis or readout on the v(t) plot for the mass ratio m₀/m, with a marker at 24.5 labelled “8,000 m/s needs this with u = 2,500 m/s”. The 20 s burn reaches only 1.25 of it."
+   }
+  ],
+  "P3-13": [
+   {
+    "role": "cue",
+    "story": "R2-06",
+    "text": "Add a ballistic-pendulum preset: m = 1, M = 1,000, bullet at +v. The velocity line shows v_cm = v/1,001 and the energy bar shows 1/1,001 of the original K surviving, the same split of ½(m₁ + m₂)v_cm² from ½μ(v₁ − v₂)² as the 2 kg and 1 kg carts."
+   }
+  ],
+  "X-11": [
+   {
+    "role": "caption",
+    "story": "R2-07",
+    "text": "Diagram for Proposition 6 of On the Equilibrium of Planes, Book I, in T. L. Heath’s 1897 translation. Unequal weights are cut into equal pieces and strung along an extended beam until the whole row is symmetric about the fulcrum."
+   }
+  ],
+  "P3-19": [
+   {
+    "role": "caption",
+    "story": "R2-07",
+    "text": "A lever with weights inversely proportional to their distances from the fulcrum, as in Archimedes’s Proposition 6: W₁d₁ = W₂d₂. Look at the 3 N and 2 N weights at 2 m and 3 m, where both products equal 6 N·m."
+   }
+  ],
+  "P3-18": [
+   {
+    "role": "cue",
+    "story": "R2-07",
+    "text": "Mark on the wrench figure that Archimedes’s weights always hang at right angles to the beam. The perpendicular case, d⊥ = 0.25 m, is his; the 30° case, d⊥ = 0.125 m, is what the lesson adds."
+   }
+  ],
+  "P3-17": [
+   {
+    "role": "cue",
+    "story": "R2-08",
+    "text": "Add a one-line caption under the figure that reads “moment = turning effect, F d⊥ (not a length of time)”, so the −8 N·m answer is read as a lever effect and the √13 m distance is not mistaken for a moment arm."
+   }
+  ],
+  "P3-20": [
+   {
+    "role": "cue",
+    "story": "R2-09",
+    "text": "Under each panel, add a two-line label in Poinsot’s terms: (a) and (c) “force 6 N, couple 0 about the centre”, (b) “force 0, couple 3 N·m”. The three panels then show the single-force-plus-couple reduction directly."
+   }
+  ],
+  "P3-21": [
+   {
+    "role": "cue",
+    "story": "R2-09",
+    "text": "Add a preset that parks the moment centre at x = 5 m and prints the two terms, −32 and +48 N·m, with their +16 N·m total. A large cancelling pair of terms makes the independence of the centre unmistakable."
+   }
+  ],
+  "P3-22": [
+   {
+    "role": "cue",
+    "story": "R2-10",
+    "text": "Add an overhang variant: a light 2 m arm past the right support, with the 40 N load at its tip, 6 m from the left support. The fraction rule gives L as −10 N, drawn as a downward arrow with the label “held down: anchorage rope or bolt”."
+   }
+  ],
+  "X-12": [
+   {
+    "role": "cue",
+    "story": "R2-10",
+    "text": "Choose an elevation in which each bearing is drawn pushing up only, and place beside it a sketch of Baker’s human cantilever. The contrast shows what a simple bearing cannot supply and where a hold-down has to come from."
+   }
+  ],
+  "P3-25": [
+   {
+    "role": "cue",
+    "story": "R2-11",
+    "text": "Add a steelyard toggle: fix the right child at 400 N and let the left load step through 100, 200 and 300 N at 2.0 m. The balancing distance reads 0.5, 1.0 and 1.5 m, evenly spaced, so the seat position becomes a scale marked in newtons."
+   }
+  ],
+  "P4-03": [
+   {
+    "role": "cue",
+    "story": "R2-12",
+    "text": "Mark the cusp (0 m/s) and the crest (12 m/s) on the traced arch, and print Wren’s arch length 8R = 2.40 m beside the axle’s 2πR = 1.88 m for one turn. Add a toggle that draws the two component arrows, 6 m/s forward and 6 m/s along the circle, summing to the tangent."
+   }
+  ],
+  "P4-01": [
+   {
+    "role": "cue",
+    "story": "R2-12",
+    "text": "In panel (b), draw Roberval’s parallelogram at the side point: the 6 m/s translation arrow and the 6 m/s spin arrow, with their sum 6√2 m/s drawn on the same point and the perpendicular to the contact point dotted."
+   }
+  ],
+  "P4-02": [
+   {
+    "role": "cue",
+    "story": "R2-13",
+    "text": "Label ω in rad/s on the figure, and add a one-line aside showing the same 20 rad/s as about 1146°/s, with the factor π/180 that v = ωR would then need."
+   }
+  ],
+  "P4-04": [
+   {
+    "role": "cue",
+    "story": "R2-14",
+    "text": "Under each slice, add the speed it would have at the bottom of a swing (proportional to x) and the height it would climb alone (proportional to x²), so the bar (M/n)x² is seen to be the climb of that slice weighted by its mass."
+   }
+  ],
+  "P4-05": [
+   {
+    "role": "cue",
+    "story": "R2-14",
+    "text": "On the rod drawn with its end axis, mark the point 0.80 m from the pivot where all the mass could be placed to swing at the same rate, 0.2 m past the centre, and label the length l = I/(Md)."
+   },
+   {
+    "role": "cue",
+    "story": "R2-15",
+    "text": "Add a second pivot to the rod drawing at 0.80 m from the end, with a note that hanging the rod from either point gives the same period, and show d(l − d) = 0.12 m², equal to the 0.36 in the stacked bar divided by M, next to it."
+   }
+  ],
+  "P4-08": [
+   {
+    "role": "cue",
+    "story": "R2-16",
+    "text": "Add a toggle that rotates the whole panel (r, p, F and the axes together) about O through a chosen angle, with the L = r × p arrow turning with it and its component along the axis held fixed, so the picture shows what “the laws do not care how space is turned” means."
+   },
+   {
+    "role": "cue",
+    "story": "R2-17",
+    "text": "In the small fixed-axis panel, show two states of the skater (I = 4.0, ω = 2 and I = 1.6, ω = 5) with L arrows of equal length, and add a third, much smaller ring labelled “collapsed core” with a much longer ω arrow, drawn on a scale note."
+   }
+  ],
+  "P4-11": [
+   {
+    "role": "caption",
+    "story": "R2-18",
+    "text": "Title page of Euler’s Theoria motus corporum solidorum seu rigidorum (English: on the motion of solid bodies), written in 1760 and published in 1765 as a 520-page quarto, held in the Euler Archive as E289. The words “solidorum seu rigidorum” mean extended bodies, not points."
+   }
+  ],
+  "X-07": [
+   {
+    "role": "caption",
+    "story": "R2-18",
+    "text": "A figure plate from the 1765 treatise, whose main tract of nineteen chapters treats rigid bodies. Read it beside the lesson’s three principal axes, the directions along which L comes out parallel to ω and the spin needs no torque."
+   }
+  ],
+  "P4-10": [
+   {
+    "role": "cue",
+    "story": "R2-18",
+    "text": "Label the off-diagonal entry −2 on the inertia ellipse’s axes as Euler’s “product of inertia”, show L = (8, −2, 0) tilted 14° from ω = (1, 0, 0), and mark (1, 1, 0) and (1, −1, 0) as the two principal directions in the plane, where L and ω line up."
+   }
+  ],
+  "P4-12": [
+   {
+    "role": "cue",
+    "story": "R3-01",
+    "text": "Give the timeline a second, compressed strip: a run of thousands of strokes (3,212 in 3,192 s) with the same 0.2 s start-and-stop error drawn as a hairline, so the learner sees the error shrink as the count grows. Mark every pass, but label only the same-direction ones as cycles, since Riccioli’s strokes were half-periods."
+   }
+  ],
+  "P4-13": [
+   {
+    "role": "cue",
+    "story": "R3-02",
+    "text": "On the spring cart trace, label the bracket between equivalent peaks “T = 4 s” and add a second label “f = 1/T = 0.25 Hz = 0.25 cycles per second”, so the unit reads as a count of cycles rather than a new quantity."
+   }
+  ],
+  "P4-15": [
+   {
+    "role": "cue",
+    "story": "R3-03",
+    "text": "Under the three force arrows at −0.10, 0 and +0.10 m, add one line: F = −kx has no g in it, and T = 2π√(m/k) has only m and k. The arrows then show the property Hooke wanted for a ship’s clock: a restoring force that does not care which way is down."
+   }
+  ],
+  "P4-18": [
+   {
+    "role": "cue",
+    "story": "R3-05",
+    "text": "Add Russell’s heap as a second preset: v = 3.6 m/s, a pulse 9.1 m long, with the dashed relation x − vt = x₀ drawn for the whole heap and not only the crest. Mark the 2.5 s a fixed marker sees it, so that the moving shape and the bobbing marker stay distinct."
+   }
+  ],
+  "P4-16": [
+   {
+    "role": "cue",
+    "story": "R3-06",
+    "text": "Add a second preset to the knot figure: deep ocean into a shallow coast with a fixed 20-minute period. Keep the marker on either side bobbing at the same rate, label the speeds 198 m/s and 19.8 m/s, and let the crest spacing shrink tenfold, so the knot and the shoreline read as one rule."
+   }
+  ],
+  "P5-02": [
+   {
+    "role": "cue",
+    "story": "R3-08",
+    "text": "Drop a vertical line from the moving point to the x-axis and label its foot P. Mark the top of the circle, where the orbit crosses x = 0 moving right, as the start of Thomson and Tait’s phase, and shade the arc from there to the start point (0.02, 0.015): 53°, or 0.148 of a turn."
+   }
+  ],
+  "P5-08": [
+   {
+    "role": "cue",
+    "story": "R3-09",
+    "text": "Under the correspondence lines m↔L, c↔R, k↔1/C, add Thomson’s threshold C = 4L/R² beside c = 2√(mk), with the lesson’s numbers on both sides: 2 kg, 50 N/m, 20 kg/s against 2 H, 0.02 F, 20 Ω. Label the loop’s charge decay with the factor e^{−RT/2L} per period."
+   }
+  ],
+  "P5-06": [
+   {
+    "role": "cue",
+    "story": "R3-09",
+    "text": "Beside the underdamped panel, add a small strip showing a spark smeared by a revolving mirror into separate bright dashes, as Thomson predicted and Feddersen photographed, and the critical panel as a single streak with no dark gaps."
+   }
+  ],
+  "P5-05": [
+   {
+    "role": "cue",
+    "story": "R3-10",
+    "text": "In the setup state, draw the damper either as the piston and cylinder or as a copper disc between magnet poles, and label both with the same c, so the learner sees that the force law, not the hardware, defines the damper."
+   }
+  ],
+  "X-14": [
+   {
+    "role": "cue",
+    "story": "R3-11",
+    "text": "Make the bridge panel the Millennium Bridge: label its lateral modes 0.5, 0.8 and 1.0 Hz (3.1, 5.0, 6.3 rad/s) and show the resonance peak before and after the 37 viscous dampers, with c raised and the peak shorter and wider."
+   }
+  ],
+  "P5-12": [
+   {
+    "role": "cue",
+    "story": "R3-11",
+    "text": "Add a third row, “walkers on a swaying deck”, with the force trace having a component along the velocity so that F·v has a positive mean, and label the mean as a negative contribution to c."
+   }
+  ],
+  "P5-11": [
+   {
+    "role": "cue",
+    "story": "R3-12",
+    "text": "Beside the wine glass, draw a bridge as a mass–spring–damper and tag it with the two cases, Broughton 1831 (a failed chain bolt) and Angers 1850 (storm and corroded anchors), so the picture shows a driven resonance meeting a weak part."
+   }
+  ],
+  "P5-13": [
+   {
+    "role": "cue",
+    "story": "R3-13",
+    "text": "Add a second panel for Huygens’s cycloid: the restoring force g sin ψ plotted against arc length s from the lowest point, a straight line of slope g/4R, beside the circle’s curve that bends below it, with the two cheeks sketched beside the cord."
+   }
+  ],
+  "P5-16": [
+   {
+    "role": "cue",
+    "story": "R3-13",
+    "text": "Label the flat line T/T₀ = 1 as also what the cycloidal pendulum achieves at every amplitude (Huygens, 1659), with a small inset of the cord wrapping a cheek, so the figure shows both the bare pendulum’s rise and the repair."
+   },
+   {
+    "role": "cue",
+    "story": "R3-14",
+    "text": "Mark the exact curve’s points at 60° (1.0732) and 120° (1.373) with the elliptic-integral values (2/π)K(sin 30°) and (2/π)K(sin 60°), as a printed table such as Legendre’s would list them."
+   }
+  ],
+  "X-08": [
+   {
+    "role": "caption",
+    "story": "R4-01",
+    "text": "Christiaan Huygens’s own drawing of his 1665 experiment: two pendulum clocks hung from one wooden structure, a beam on two chairs. Look at what joins them. There is no spring, only the beam, and it is the weak coupling this lesson models."
+   }
+  ],
+  "P5-20": [
+   {
+    "role": "cue",
+    "story": "R4-01",
+    "text": "Add a toggle, “add a drive and a drag”, that turns the endless beats of κ = 5 N/m into a decay of one mode while the other persists. The 6.4 s transfer marker stays for the lossless case; the clocks needed about 30 minutes, so the toggle should show a slow settling, not a copy of the clock scale."
+   }
+  ],
+  "P5-18": [
+   {
+    "role": "cue",
+    "story": "R4-02",
+    "text": "Add an optional preset with a much lighter right block on a soft coupling spring, so the learner sees the pair again split into two modes, now with unequal shapes, and sees the heavy block move little in the mode where the light one swings widely."
+   }
+  ],
+  "P5-23": [
+   {
+    "role": "cue",
+    "story": "R4-03",
+    "text": "Draw the left panel as Thomson and Tait did: the ellipse of constant kinetic energy and the modes as oblique conjugate directions. Let the arrow y = √M x turn the ellipse into a circle and print the dot product 1 before and 0 after, with the lesson’s numbers (1, √2) and (2, −√2)."
+   }
+  ],
+  "P5-24": [
+   {
+    "role": "cue",
+    "story": "R4-03",
+    "text": "Add one line under the paired bars: 0.015 J + 0.12 J = 0.135 J with no cross term, so the figure reads as the potential-energy theorem of § 338 in the lesson’s numbers."
+   }
+  ],
+  "P5-22": [
+   {
+    "role": "cue",
+    "story": "R4-04",
+    "text": "Under the oblique-axes figure, add one line noting that the mass weights are the discrete form of the weight function in string problems, so a learner who meets Sturm–Liouville theory later recognises the same condition."
+   }
+  ],
+  "P5-26": [
+   {
+    "role": "cue",
+    "story": "R4-05",
+    "text": "Mark each of the schematic’s modes with the same dipole-change marker the story uses, and place a two-atom molecule beside it with its single stretch marked as no change. That puts Tyndall’s divide between oxygen and nitrogen on one side and carbon dioxide on the other into the figure."
+   },
+   {
+    "role": "cue",
+    "story": "R4-06",
+    "text": "In the spectrum sketch, add a second strip for scattered light, with the symmetric stretch marked as the line that infrared lacks."
+   }
+  ],
+  "X-09": [
+   {
+    "role": "cue",
+    "story": "R4-05",
+    "text": "Label the real spectrum’s absorption bands as the modes that change the dipole and leave a visible gap where the symmetric stretch would sit. Add a footnote that Foote and Tyndall measured how much heat got through, not a spectrum."
+   }
+  ],
+  "P5-25": [
+   {
+    "role": "cue",
+    "story": "R4-06",
+    "text": "Add a small note on the symmetric (1, 0, −1) arrow: no dipole change, so dark in infrared, but it shows up as a shifted line in light scattered from the molecule."
+   }
+  ],
+  "P5-29": [
+   {
+    "role": "cue",
+    "story": "R4-07",
+    "text": "Overlay the dispersion curves of the same string cut into 5, 11 and 23 beads, plotting ω against wavenumber for fixed length and wave speed. The curves hug the straight string line over more and more of its range while the ceiling at 2√(k/m) climbs from 20 to 40 to 80 rad/s."
+   }
+  ],
+  "P5-27": [
+   {
+    "role": "cue",
+    "story": "R4-07",
+    "text": "Add a caption line to the five panels: these are the shapes of a cord with five equal masses on it, the system Lagrange solved before letting the number of masses grow."
+   }
+  ],
+  "P5-30": [
+   {
+    "role": "cue",
+    "story": "R4-08",
+    "text": "Under the LC-ladder row, add the rule “several sections to a wavelength” with the lesson’s figures: 12 spacings per wave gives 1 % error, 4 gives 10 %, and a wavelength of 2 spacings is the cutoff itself."
+   }
+  ],
+  "P6-02": [
+   {
+    "role": "cue",
+    "story": "R4-09",
+    "text": "Add a switch to the vertical-line figure that deletes the second pulse. At the +2 mm and −2 mm reading line the sum bar jumps from 0 mm to +2 mm, which is what Young’s screen did to the stripes: one term gone, nothing left to cancel."
+   }
+  ],
+  "P6-01": [
+   {
+    "role": "cue",
+    "story": "R4-10",
+    "text": "Add a third state beside the flat-string reveal: the same two pulses drawn as a pressure wave in a pipe, with a microphone and loudspeaker mid-pipe, so that the inverted pulse is visibly produced on purpose rather than met by chance."
+   }
+  ],
+  "P6-04": [
+   {
+    "role": "cue",
+    "story": "R4-11",
+    "text": "In the reveal, add a small Chladni plate beside the guitar string: a light touch at the string’s middle forces a node there, as a finger at the edge of a bowed plate forces a nodal line. Keep the string as the main picture."
+   }
+  ],
+  "P6-05": [
+   {
+    "role": "cue",
+    "story": "R4-11",
+    "text": "Under the t = T/4 frame, where the sum is flat, add a note that the dots mark points that are zero at every instant, not only in this snapshot. A plate picture beside it shows the same idea with sand marking whole curves."
+   }
+  ],
+  "P6-06": [
+   {
+    "role": "cue",
+    "story": "R4-12",
+    "text": "Add a row under the harmonic ladder showing the same string stretched a hundredfold, with its fundamental falling from 110 Hz to 1.1 Hz and a seconds-pendulum tick beside it, so that f ∝ 1/L is something one can count."
+   }
+  ],
+  "P6-09": [
+   {
+    "role": "cue",
+    "story": "R4-13",
+    "text": "Add a second frequency-axis inset for the same 258 + 262 Hz sum with the spectrum marked “linear: two lines only”. Beside it, show a version passed through a small x² term, with extra lines at the difference and the sum, to separate envelope from spectrum."
+   }
+  ],
+  "P6-08": [
+   {
+    "role": "cue",
+    "story": "R4-14",
+    "text": "Add a fourth row to the reveal for Lake Geneva in 1826: 1,435 m/s at 8.1 °C, so the 686 Hz wavelength is 2.09 m, between the 0.50 m air row and the roughly 2.2 m row at 1,480 m/s. The frequency label stays the same on every row."
+   }
+  ],
+  "X-01": [
+   {
+    "role": "caption",
+    "story": "R5-01",
+    "text": "The plate from Coulomb’s first memoir on electricity and magnetism (1785): glass cylinder, micrometer head with its 360° dial at the top, needle carrying a pith ball, fixed second ball, and a degree scale around the wall. Look for the dial that read force as twist."
+   }
+  ],
+  "P6-14": [
+   {
+    "role": "cue",
+    "story": "R5-01",
+    "text": "Label the dial turn (126°, 567°) separately from the balls’ separation (18°, 8½°) and show total twist as their sum, 144° and 575½°, which Coulomb rounded to 576°. Fix the note to say that halving the separation needs four times the twist, matching Coulomb’s numbers."
+   }
+  ],
+  "P6-13": [
+   {
+    "role": "cue",
+    "story": "R5-02",
+    "text": "Draw the shifted charges in the neutral conductor and insulator as a ledger: a small plus on one side, an equal minus on the other, and a running total of zero beside the object, so the picture shows redistribution with nothing created."
+   }
+  ],
+  "P6-15": [
+   {
+    "role": "cue",
+    "story": "R5-03",
+    "text": "Under the three frames add a line that reports only the field, +2.0 × 10⁵ N/C, labelled as the number a distant lab could compare, with each force reading crossed out as belonging to its probe."
+   }
+  ],
+  "P6-17": [
+   {
+    "role": "cue",
+    "story": "R5-04",
+    "text": "Behind each midpoint pair draw Faraday-style lines: for the like charges they leave both sources and part around the midpoint, where the line spacing opens out to a zero; for the opposite pair they run from the plus to the minus and crowd together through the midpoint."
+   }
+  ],
+  "P6-19": [
+   {
+    "role": "cue",
+    "story": "R5-05",
+    "text": "Write the midpoint voltage as Green’s sum, a plain list of one term per source (+kq/r + kq/r for like charges, +kq/r − kq/r for opposite), so the zero-or-large voltage reads as an addition before any direction appears."
+   }
+  ],
+  "P6-20": [
+   {
+    "role": "cue",
+    "story": "R5-05",
+    "text": "On the contour map, mark one pair of closely spaced contours and one pair far apart, with the force component read as the change in the sum per small step, as Green’s method has it; a title page of the 1850 reprint could stand beside it if a public-domain scan is found."
+   }
+  ],
+  "P6-18": [
+   {
+    "role": "cue",
+    "story": "R5-06",
+    "text": "Beside the 0 to 100 V rise across the plate gap, draw the same rise as a staircase of 0.75 V steps, about 133 of them, labelled as Volta’s couples, so voltage reads as an accumulation that a charge climbs step by step."
+   }
+  ],
+  "P6-21": [
+   {
+    "role": "cue",
+    "story": "R5-07",
+    "text": "Open the animation with Kleist’s bottle, labelling the water as the inner plate and the hand as the outer plate, then dissolve the hand into Watson’s outer foil. Keep +Q and −Q in matching colours on the two surfaces as charge is shuttled across."
+   }
+  ],
+  "P6-22": [
+   {
+    "role": "cue",
+    "story": "R5-08",
+    "text": "Add a third branch to the doubled-capacitance figure: the same plates and spacing with a solid insulator in between, so 2 μF becomes 4 μF without moving the plates. Show Faraday’s unequal split beside it."
+   }
+  ],
+  "P7-03": [
+   {
+    "role": "caption",
+    "story": "R5-09",
+    "text": "Title page of Ohm’s Die galvanische Kette, mathematisch bearbeitet (1827), the book in which he gave his whole theory of the circuit. Note the word mathematisch: Ohm wrote for readers who expected physics without mathematics, and many of the older ones stayed unconvinced."
+   }
+  ],
+  "X-15": [
+   {
+    "role": "caption",
+    "story": "R5-09",
+    "text": "Ohm’s 1826 arrangement as the sources describe it: a thermoelectric pile in place of the voltaic one, test wires of different lengths in the circuit, and the needle of a Coulomb torsion balance above a wire. Watch where the wire length x enters X = a/(b + x)."
+   }
+  ],
+  "P7-01": [
+   {
+    "role": "cue",
+    "story": "R5-10",
+    "text": "In the reveal state, add one line to the lamp’s note: I²R = (0.50 A)²(240 Ω) = 60 J/s. The lamp’s heating law then reads beside the energy ledger, with the same 0.50 A on both meters."
+   }
+  ],
+  "P7-02": [
+   {
+    "role": "cue",
+    "story": "R5-10",
+    "text": "Extend the unit strip with a second row for P = I²R using the lesson’s 6 Ω resistor: 2 A gives 24 J/s and 4 A gives 96 J/s, with a faint 48 J/s marker labelled “linear guess” beside the second bar."
+   }
+  ],
+  "P7-04": [
+   {
+    "role": "cue",
+    "story": "R5-11",
+    "text": "Beside the parallel strip, redraw the same 4 Ω and 12 Ω as two rungs of a ladder between two rails, each rung labelled 12 V, so the picture matches Edison’s multiple arc and shows why removing one rung leaves the other at 12 V."
+   }
+  ],
+  "P7-05": [
+   {
+    "role": "cue",
+    "story": "R5-11",
+    "text": "Add a before-and-after pair to the reduced network: with the 3 Ω branch open, label the 2 Ω resistor “feeder: 3 V lost” and the 6 Ω branch 9 V; with it closed, “feeder: 6 V lost” and the 6 Ω branch 6 V."
+   }
+  ],
+  "P7-06": [
+   {
+    "role": "cue",
+    "story": "R5-12",
+    "text": "Add a fourth layout to the redrawn circuit: the four resistors as a diamond with a meter across the middle. Colour the two middle nodes, and show them in one colour at balance, so the lesson’s rule that nodes decide the connections extends to the bridge."
+   }
+  ],
+  "P7-07": [
+   {
+    "role": "cue",
+    "story": "R5-13",
+    "text": "Close the staircase with a short bracket at the last step labelled “back to 0 V: one potential per point”, and mark the first jump “+9 V (emf)”, so the 1845 rule and the 1849 identification both show on one picture."
+   }
+  ],
+  "P7-08": [
+   {
+    "role": "cue",
+    "story": "R5-13",
+    "text": "Under the stacked bar write the loop equation multiplied by I: 9I − 3I − 2I² − 4I² = 0, which at I = 1 A reads 9 W = 3 W + 2 W + 4 W, so the loop rule and the power ledger appear as one statement."
+   }
+  ],
+  "P7-09": [
+   {
+    "role": "cue",
+    "story": "R5-14",
+    "text": "Add a second panel to the junction diagram: the same node drawn as one row of a table, with the unknown V in the diagonal column and the 8 V and 4 V sources on the right-hand side, labelled “one node, one equation: a simulator writes a row like this for every node”."
+   }
+  ],
+  "P7-10": [
+   {
+    "role": "cue",
+    "story": "R5-15",
+    "text": "In the reveal, add a second dashed curve with R and C both doubled (τ = 4 s), so the learner sees the 5.69 V that arrives at 1 s now arrive at 4 s, with the label “twice the cable, four times the delay”."
+   }
+  ],
+  "P7-12": [
+   {
+    "role": "cue",
+    "story": "R5-15",
+    "text": "Add a second strip of voltmeter frames for τ = 4 s. At 1, 2 and 3 s it reads 1.99, 3.54 and 4.75 V, so the same shrinking gaps are stretched four times as far along the time axis."
+   }
+  ],
+  "P7-11": [
+   {
+    "role": "cue",
+    "story": "R5-16",
+    "text": "Give the discharge curve a second time axis in milliseconds for a membrane with τ = 10 ms, so the 37% mark sits at 10 ms and the 14% mark at 20 ms, with the label “same curve, a neuron’s clock”."
+   }
+  ],
+  "P7-17": [
+   {
+    "role": "caption",
+    "story": "R6-01",
+    "text": "Ørsted’s four-page Latin pamphlet of 1820, “Experimenta circa effectum conflictus electrici in acum magneticam”, in the Smithsonian Libraries copy, one of three known in America. Set its arrangement of wire and needle beside the learner’s compass below a north-running wire."
+   }
+  ],
+  "X-02": [
+   {
+    "role": "cue",
+    "story": "R6-01",
+    "text": "Draw the wire’s circle in end view with tangent arrows at the bottom and the top, labelled west and east for the lesson’s north-running current. Mark the reversal between the two positions as Ørsted’s sentence does, and keep the arrows tangent, never along the line from wire to needle."
+   }
+  ],
+  "P7-15": [
+   {
+    "role": "cue",
+    "story": "R6-01",
+    "text": "Title the grid’s above-and-below columns with Ørsted’s pole-below and pole-above pair. Show that reversing the current and moving the compass above the wire each reverse the sideways push, and doing both restores it."
+   }
+  ],
+  "P7-16": [
+   {
+    "role": "caption",
+    "story": "R6-02",
+    "text": "Two of Ampère’s experimental set-ups, engraved on a plate published with his paper of 2 October 1820 in Annales de chimie et de physique, vol. 15. The paper opens with two wires carrying current that attract or repel each other."
+   },
+   {
+    "role": "cue",
+    "story": "R6-02",
+    "text": "Beside the coil panel, note that Ampère coiled wire into helices within weeks of Ørsted’s result and judged that a bar magnet’s field is that of tiny circulating currents, so cutting a magnet always leaves two poles."
+   }
+  ],
+  "P7-14": [
+   {
+    "role": "cue",
+    "story": "R6-02",
+    "text": "In the reveal panel, add a ghost arrow showing the needle’s direction once the 25 μT north arrow is deleted: exactly west, at right angles to the wire, as Ampère found when he cancelled Earth’s field."
+   }
+  ],
+  "P7-18": [
+   {
+    "role": "cue",
+    "story": "R6-03",
+    "text": "Next to the charge-sign toggle, show the whole sum, the electric term qE and the magnetic term q(v × B). Add a readout of F·v for the magnetic term that stays at zero as the charge’s direction changes."
+   },
+   {
+    "role": "cue",
+    "story": "R6-04",
+    "text": "Add a Hall-strip inset: charges moving along a foil with B across it feel q(v × B) toward one edge, and the edge flips when the charge sign flips. It repeats the toggle in a real tabletop setting."
+   }
+  ],
+  "P7-19": [
+   {
+    "role": "cue",
+    "story": "R6-03",
+    "text": "Mark that only v⊥ enters q(v × B), and keep the force arrow perpendicular to v at every tilt, so the figure displays the zero work that Lorentz’s v × H term guarantees."
+   }
+  ],
+  "P7-20": [
+   {
+    "role": "cue",
+    "story": "R6-04",
+    "text": "Label the three perpendicular directions in the triad with Hall’s strip: current along the strip, B through it, and the voltage he measured across its width."
+   }
+  ],
+  "P7-24": [
+   {
+    "role": "caption",
+    "story": "R6-05",
+    "text": "Redrawn from Thomson’s 1897 paper: rays pass slits in two coaxial cylinders into the inner one, which is wired to an electrometer, while a thermo-electric junction of iron and copper strips behind its slit takes the heat. One tube gave Q and W, the pair that fixes m/e."
+   }
+  ],
+  "P7-21": [
+   {
+    "role": "cue",
+    "story": "R6-05",
+    "text": "Label the two radii with Thomson’s comparison: his m/e of about 10⁻⁷ against 10⁻⁴ for the hydrogen ion, a ratio of a thousand. The electron’s 0.057 mm circle is the lesson’s 1836 drawn to scale."
+   }
+  ],
+  "X-16": [
+   {
+    "role": "cue",
+    "story": "R6-05",
+    "text": "Draw neon-20 and neon-22 as two spots on the plate with radii in the ratio 22 : 20 = 1.10 at equal speed and charge, and make the spot heights about 9 : 1 to show the isotopes’ shares behind the 20.2 average."
+   }
+  ],
+  "P7-22": [
+   {
+    "role": "cue",
+    "story": "R6-06",
+    "text": "Add Poincaré’s two results to the helix: the circle’s radius r = mv⊥/(|q|B) shrinks as the field strengthens along the axis, and the drift along B is turned back where the field is strong. Mark the 1958 electrons riding a field line from one hemisphere to the other."
+   }
+  ],
+  "P8-02": [
+   {
+    "role": "cue",
+    "story": "R6-07",
+    "text": "Beside the Φ(θ) curve, add the CIPM definition as a readout: Φ_max = 0.006 Wb falling to zero in 1 s would give 6 mV in one turn. Let the learner drag the time to see how the number scales."
+   }
+  ],
+  "P8-01": [
+   {
+    "role": "cue",
+    "story": "R6-07",
+    "text": "Next to the edge-on panel, note that an observatory earth inductor works by this zero: a coil spun about a diameter gives an alternating current unless its axis lies along Earth’s field, so the axis is adjusted until the current vanishes."
+   },
+   {
+    "role": "cue",
+    "story": "R6-08",
+    "text": "Draw Maxwell’s tubes: a bundle of equal arrows representing the field, with the number cutting the loop counted in each panel. Edge-on, none cut it; face-on, all do; tilted, a fraction cos θ do."
+   }
+  ],
+  "P8-03": [
+   {
+    "role": "cue",
+    "story": "R6-08",
+    "text": "Add Maxwell’s rule to the wrong-angle panel: the crossing rate is the component of the velocity, here the field, normal to the surface. That component uses the angle from the normal, so the 60° reading is right and the 30° reading is wrong."
+   }
+  ],
+  "P8-06": [
+   {
+    "role": "caption",
+    "story": "R6-09",
+    "text": "Faraday’s ring-coil apparatus, made in the basement laboratory of the Royal Institution in August 1831 from bonnet wire, cotton and an iron ring 170 mm across. It now stands in the Faraday Museum. Compare it with the plain helix and bar magnet that follow it in his paper."
+   }
+  ],
+  "P8-05": [
+   {
+    "role": "cue",
+    "story": "R6-09",
+    "text": "Label the three stretches of the emf graph “magnet thrust in”, “magnet left in” and “magnet withdrawn”, using Faraday’s own wording, so the rise, hold and fall read as the bar magnet and helix of his paper. Add a faint dashed trace of the same pulses passed through a needle that keeps swinging, to show kicks adding."
+   }
+  ],
+  "P8-04": [
+   {
+    "role": "cue",
+    "story": "R6-10",
+    "text": "Add a force arrow on the approaching magnet pointing against its motion, labelled as the push your hand works against, and a small heating label on the coil. Then the opposing induced field and the lesson’s energy sentence read as one picture."
+   }
+  ],
+  "X-18": [
+   {
+    "role": "cue",
+    "story": "R6-11",
+    "text": "Add a second schematic beside the grid chain: Stanley’s 1886 chain of 500 V, a 6 to 1 step up to 3,000 V, a string of thirty lamps and a 6 to 1 step down. Mark the line current as one sixth of the sending-end value, so the 10 to 1 grid and the 6 to 1 demonstration share one rule."
+   }
+  ],
+  "P8-09": [
+   {
+    "role": "cue",
+    "story": "R6-11",
+    "text": "Add a third bar for the 6 to 1 case at 6000 V, with its line-heating slice about 14 W, and print Stanley’s reported 2 percent loss at 500 V over 4,000 feet beside the 1000 V bar. Keep the zoomed callout, so the 1/36 and 1/100 factors sit on one axis."
+   }
+  ],
+  "P8-08": [
+   {
+    "role": "cue",
+    "story": "R6-11",
+    "text": "Draw a second core beside the closed rectangle: the ring the Hungarians wound by hand, and Stanley’s stack of E-shaped plates slid in through ready-made coils. Keep the shared flux arrow Φ identical in all three, so the picture says the physics is unchanged and only the winding differs."
+   }
+  ],
+  "P8-07": [
+   {
+    "role": "cue",
+    "story": "R6-12",
+    "text": "Add a small inset of Pixii’s arrangement, a spinning horseshoe magnet under a fixed coil, beside the rotating-coil end view. Add a third trace under the emf curve showing the emf after a commutator flips the leads at each zero crossing: the same shape with every negative half turned upright."
+   }
+  ],
+  "X-04": [
+   {
+    "role": "caption",
+    "story": "R6-13",
+    "text": "Part VI of Maxwell’s A Dynamical Theory of the Electromagnetic Field (1865), headed Electromagnetic Theory of Light. The comparison sits in running text in sections 96 and 97, not in a table: the electromagnetic v first, then three optical values. Look for the remark about seeing the instruments."
+   }
+  ],
+  "P8-12": [
+   {
+    "role": "caption",
+    "story": "R6-13",
+    "text": "A page from Part VI of Maxwell’s 1865 paper. In the paragraph numbered 97 he contrasts a condenser and galvanometer, where light only lets the observer read the dials, with Foucault’s revolving mirror, where electricity and magnetism play no part."
+   }
+  ],
+  "P8-10": [
+   {
+    "role": "cue",
+    "story": "R6-13",
+    "text": "Mark on the plane-wave drawing that in section 95 Maxwell shows the disturbance is transverse to the direction of propagation, and that its direction lies in the plane of the wave. Label the E × B arrow with the lesson’s c, and add Maxwell’s v beside it, so that the reader sees one speed with two names."
+   },
+   {
+    "role": "cue",
+    "story": "R6-14",
+    "text": "Add a small inset of Hertz’s grating of parallel wires placed across the wave’s path, with the wave’s E arrow drawn at a marked angle to the wires, to tie the lesson’s polarisation geometry to a real filter he built in 1888."
+   }
+  ],
+  "X-03": [
+   {
+    "role": "cue",
+    "story": "R6-14",
+    "text": "At the radio end of the ruler, add a marker for Hertz’s 1887–1888 experiments, labelled with how the number was found: wavelength read by moving a detector about a room, frequency calculated from the oscillator, speed from f × λ. Keep it a labelled point, since the sources give no wavelength."
+   }
+  ],
+  "P8-11": [
+   {
+    "role": "cue",
+    "story": "R6-14",
+    "text": "On the c = fλ ladder, draw a short bracket labelled “Hertz, lecture hall, 1887–88” from the radio band to the speed-of-light guide line. The worked 200 MHz and 100 MHz markers then show the same calculation he did with a moving detector."
+   }
+  ],
+  "M1-05": [
+   {
+    "role": "cue",
+    "story": "R7-01",
+    "text": "Add a preset with u = v = t at t = 1 and h = 0.1: the true change is 0.21 (two strips of 0.10 and a corner of 0.01), while the product of the changes is that corner alone. Label that corner “Leibniz’s guess, 11 Nov 1675” and keep it in the colour used for “vanishes faster”."
+   }
+  ],
+  "M1-02": [
+   {
+    "role": "cue",
+    "story": "R7-02",
+    "text": "Under the three nested boxes write the same chain in Leibniz’s form, dK/dt = (dK/du)(du/dt), colouring dK/du as the outer slope and du/dt as the inner, so the middle du is seen to sit between them. A small note “Lagrange: K′ = (outer)′ · u′” can sit beside it."
+   }
+  ],
+  "M1-04": [
+   {
+    "role": "cue",
+    "story": "R7-03",
+    "text": "Add a second scale in horsepower (watts ÷ 746) beside the power ledger: 7,200 W is 9.65 hp, 6,000 W is 8.04 hp and 3,600 W is 4.83 hp. Mark the launch bar as the one the motor must be sized for."
+   }
+  ],
+  "M1-14": [
+   {
+    "role": "cue",
+    "story": "R7-04",
+    "text": "Label the cursor “Newton’s moving line” and add a thin unit-height strip beside the area strip. As the cursor advances by dx, the rectangle gains 1·dx and the shaded area gains f(x)·dx, so the tangent readout for A(x) shows f(x) while the rectangle’s own total shows slope 1."
+   }
+  ],
+  "M1-13": [
+   {
+    "role": "cue",
+    "story": "R7-05",
+    "text": "Draw each strip with its sign written out: “∫ F(t) dt” beside the force strip and “∫ λ(x) dx” beside the rod slice, with a small S under each ∫ and the strip’s width under each d. Keep the variable of the slice in the same colour in the strip and in the symbol."
+   }
+  ],
+  "M1-10": [
+   {
+    "role": "cue",
+    "story": "R7-06",
+    "text": "Add a one-line margin beside the climbing sums: “Endpoint recipe: −2. Limit of sums: no limit.” Keep the two statements in different colours so the page shows which definition detects the failure."
+   }
+  ],
+  "M1-15": [
+   {
+    "role": "cue",
+    "story": "R7-06",
+    "text": "Under the 1/√|x| panel add the split-and-limit step in words: “cut out (−ε, ε), take the limit from both sides”, the treatment the Dictionary of Scientific Biography credits to Cauchy for singular integrands."
+   }
+  ],
+  "M1-18": [
+   {
+    "role": "cue",
+    "story": "R7-07",
+    "text": "Next to the Python term-builder, print the multiplier at each step with the verse’s divisor under it (6 = 2² + 2, 20 = 4² + 4, 42 = 6² + 6) and the running products 6, 120, 5040. The error plot then shows that the term sizes fall by exactly these factors."
+   }
+  ],
+  "M1-21": [
+   {
+    "role": "cue",
+    "story": "R7-08",
+    "text": "Name the quantity behind each curve: θ²/12 is the first omitted term of the Taylor expansion of the height 1 − cos θ relative to its leading term, and θ²/6 the same for the force sin θ. A caption can add that the a = 0 case of the expansion is the one called Maclaurin’s."
+   }
+  ],
+  "M1-22": [
+   {
+    "role": "cue",
+    "story": "R7-09",
+    "text": "Mark the distance from the origin to each singularity on the plane (1 for ±i, 1 for −1) and draw the circle through them, so that the radius of convergence reads as a measured length. Add a note that Cauchy proved the general statement in Turin, 1831–1832."
+   }
+  ],
+  "M1-27": [
+   {
+    "role": "cue",
+    "story": "R7-10",
+    "text": "In the faded series row, add the e series as a second line with Euler’s 1748 value 2.718281828459045235 and the first omitted term, 1/20 factorial ≈ 4 × 10⁻¹⁹, so the figure shows the same stop-and-estimate rule used for sin θ."
+   }
+  ],
+  "M1-31": [
+   {
+    "role": "cue",
+    "story": "R7-10",
+    "text": "Label the spiral with its two factors, e^{(−1/τ + iω)t} = e^{−t/τ} · e^{iωt}: the first sets the radius, the second the angle. Euler’s formula is what lets the second factor be read as a point on the unit circle."
+   }
+  ],
+  "M1-30": [
+   {
+    "role": "cue",
+    "story": "R7-11",
+    "text": "Add a small inset to the τ ladder showing (1 − 1/n)ⁿ for n = 10, 100, 1000 (0.349, 0.366, 0.3677) closing on the marked first rung at 0.368, so the equal-ratio steps are seen to come from finer and finer compounding."
+   },
+   {
+    "role": "cue",
+    "story": "R7-12",
+    "text": "Give the decay curve a carbon-14 preset: half-life 5,600 years on the half-life axis and τ = 8,079 years on the ladder. Mark the 5,000-year Egyptian sample at 0.62 τ, where the curve stands at 0.54."
+   }
+  ],
+  "M2-01": [
+   {
+    "role": "cue",
+    "story": "R7-13",
+    "text": "Note beside the upward bv arrow that for a sphere in slow flow b grows with the radius, not the area, as Stokes found, so shrinking the ball weakens the weight faster than the drag."
+   }
+  ],
+  "M2-04": [
+   {
+    "role": "cue",
+    "story": "R7-13",
+    "text": "Add a second small panel or label showing how each law’s terminal speed responds when the object is made ten times smaller: ÷100 for linear drag, ÷√10 for quadratic. The straight and curved log-gap lines then read as two answers to Stokes’s cloud question."
+   }
+  ],
+  "M2-11": [
+   {
+    "role": "cue",
+    "story": "R7-13",
+    "text": "Tag the two predictions in Panel A with the question Stokes asked of each law: which one reproduces the third reading? Mark 1.5 m/s as the linear-law prediction and 2 m/s as the quadratic-law value."
+   }
+  ],
+  "M2-08": [
+   {
+    "role": "cue",
+    "story": "R7-14",
+    "text": "Label the two marked points on the curve as two tow-tank runs and the tangent as the slope between them: one run is one point on this curve."
+   }
+  ],
+  "M2-06": [
+   {
+    "role": "cue",
+    "story": "R7-14",
+    "text": "Add a small note that each of the three boats corresponds to one towed run, with the dynamometer reading standing for the drag arrow bv."
+   }
+  ],
+  "M2-09": [
+   {
+    "role": "cue",
+    "story": "R7-15",
+    "text": "Show the multiplier e^(s/τ) as a third faint curve under the weighting kernel, with a note that multiplying by it is the step that turns P′ + P/τ into a product derivative."
+   }
+  ],
+  "M2-13": [
+   {
+    "role": "cue",
+    "story": "R7-16",
+    "text": "Draw the contours in this map as closed, uneven and nested rather than as neat ellipses, the way Hutton’s polygons would look, and let the 1 mm probe moves cross two or three of them so that spacing reads directly as steepness."
+   }
+  ],
+  "M2-16": [
+   {
+    "role": "cue",
+    "story": "R7-16",
+    "text": "Mark where the slice y = y₀ crosses each contour on the map and carry those crossings down to the one-variable curve as points: the heights Hutton read from his lines, which now become the samples whose slope is ∂U/∂x."
+   },
+   {
+    "role": "cue",
+    "story": "R7-17",
+    "text": "Print Legendre’s distinction on the slice view: du/dx for the whole change, ∂U/∂x for the change with y held at y₀."
+   }
+  ],
+  "M2-12": [
+   {
+    "role": "cue",
+    "story": "R7-17",
+    "text": "Label the gradient arrow in the direction dial with both historical names: slope (Maxwell, 1873) and the lesson’s ∇U, so the arrow of steepest ascent carries its older name."
+   }
+  ],
+  "M2-17": [
+   {
+    "role": "cue",
+    "story": "R7-18",
+    "text": "Add a one-line note under the three one-variable plots: partial derivatives only look along the two axes, where f is 0, and the diagonal is the direction they never visit."
+   }
+  ],
+  "M2-24": [
+   {
+    "role": "cue",
+    "story": "R7-19",
+    "text": "Caption the tiny rectangle as a canal that comes back to itself: the four side terms are the pressure changes along it, and the leftover (∂Q/∂x − ∂P/∂y) dx dy is the pressure the canal fails to return to."
+   }
+  ],
+  "M2-20": [
+   {
+    "role": "cue",
+    "story": "R7-19",
+    "text": "In the right panel add a thin closed canal circling the missing origin, labelled with the pressure change 2πρ per lap, so the figure shows why the test passes everywhere yet the loop fails to close."
+   }
+  ],
+  "M2-21": [
+   {
+    "role": "cue",
+    "story": "R7-20",
+    "text": "Add a note on the closed route: the area enclosed between the two routes, 2 m², times k = 3 N/m is the 6 J that a planimeter-style trace of the table’s outline would give."
+   }
+  ],
+  "M2-22": [
+   {
+    "role": "cue",
+    "story": "R7-20",
+    "text": "Say in the caption that the same speed independence holds for a planimeter: it reads the same area however fast the tracer is moved."
+   }
+  ],
+  "M2-26": [
+   {
+    "role": "cue",
+    "story": "R7-21",
+    "text": "Add a one-line note to the repaired field: with (ky, kx) every closed lap is worth 0 J, so no static arrangement can behave like the Marquis of Worcester’s wheel, which promised a gain on every turn."
+   }
+  ],
+  "M3-01": [
+   {
+    "role": "cue",
+    "story": "R8-01",
+    "text": "Tag the squeeze readout F·r̂ and the torque arrow τ as the two halves of one quaternion product, with a small note that Hamilton’s scalar half was −r·F. The figure then shows what Gibbs separated, and why the wrench needs two products."
+   }
+  ],
+  "M3-02": [
+   {
+    "role": "cue",
+    "story": "R8-01",
+    "text": "Beside the swap toggle, add a short line that the length of a × b is the parallelogram’s area, one of Gibbs’s “foundations of geometry”, and that b × a flips the arrow just as swapping the quaternion product’s order flips the vector part."
+   }
+  ],
+  "M3-05": [
+   {
+    "role": "cue",
+    "story": "R8-02",
+    "text": "Label the 5 N along u as a scalar, one number on one scale, and the arrow (3, 4, 0) N as the vector part that needs three numbers. Hamilton’s sun example and this picture make the same distinction."
+   }
+  ],
+  "M3-11": [
+   {
+    "role": "cue",
+    "story": "R8-03",
+    "text": "In both panels mark the two particles as free, with straight constant-velocity arrows. Keep the separation arrow (−4, −2, 0) the same colour in both, and add a note to the right panel that the straightness survives the boost although the origin does not."
+   }
+  ],
+  "M3-09": [
+   {
+    "role": "cue",
+    "story": "R8-03",
+    "text": "Add a margin line under the setup sketch: three free particles sent from one point fix a frame, as Lange defined it in 1885. The question “which observer owns this arrow” then asks which frame, not which axes."
+   }
+  ],
+  "M3-10": [
+   {
+    "role": "cue",
+    "story": "R8-04",
+    "text": "Draw the slanted preset’s axes (1, 0) and (1, 1) as Descartes’s oblique pair, with a short note that his coordinates were measured along such lines. The failed rebuild (3, 2) against the true (1, 1) then shows exactly what perpendicularity buys."
+   }
+  ],
+  "M3-18": [
+   {
+    "role": "cue",
+    "story": "R8-05",
+    "text": "Next to the result (2, −3, −1), x first (R_y R_x), print its quaternion (1 + i + j − k)/2, and next to (3, 1, 2), y first (R_x R_y), print (1 + i + j + k)/2, so the sign of k shows what the order did. As the small-angle slider shrinks, let the two products and the two results converge together."
+   }
+  ],
+  "M3-15": [
+   {
+    "role": "cue",
+    "story": "R8-06",
+    "text": "Colour the two r′ω pieces on the marked frames the same, and label their sum 2r′ω = 1.60 m/s² as the sideways push the groove must supply, so the figure reads as Coriolis’s radial-motion term at work."
+   }
+  ],
+  "M3-19": [
+   {
+    "role": "cue",
+    "story": "R8-06",
+    "text": "Label the room panel “straight line, no force” and the camera panel “veers sideways, as if pushed”, in the terms of Coriolis’s argument, keeping the −0.259 m transverse readout as it is."
+   }
+  ],
+  "M3-22": [
+   {
+    "role": "cue",
+    "story": "R8-07",
+    "text": "In the stepper, label each subtracted part “what the earlier directions already hold” and each leftover “the new direction”, and show the leftover lengths √2, √1.5 and 2/√3 as the quantities Gram and Schmidt both divided by."
+   }
+  ],
+  "M3-24": [
+   {
+    "role": "cue",
+    "story": "R8-07",
+    "text": "Label the classical curve “Schmidt’s form (1907)” and the modified curve “Gram’s form (1883), given earlier by Laplace (1816), on Farebrother’s reading”, so the plot and the naming story agree."
+   },
+   {
+    "role": "cue",
+    "story": "R8-08",
+    "text": "If the experiment can be extended, add Householder QR as a third curve near the machine-precision floor, with a note naming Householder as the person who put the 1950s algorithms in order and whose reflections the lesson’s last paragraph recommends."
+   }
+  ],
+  "M4-01": [
+   {
+    "role": "cue",
+    "story": "R8-09",
+    "text": "In the stepper, print beside each row how many unknowns it still contains after every step (three, two, one for the tripod), and the pivot taken at that step. Those counts are what the labels [aa], [bb,1], [cc,2] kept track of in Gauss’s paper."
+   },
+   {
+    "role": "cue",
+    "story": "R8-10",
+    "text": "Add a preset with the corn problem (rows 3 2 1 | 39, 2 3 1 | 34, 1 2 3 | 26) and a transpose toggle that lays the equations out as the board’s columns. The stepper should end on 3 2 1 | 39, 0 5 1 | 24, 0 0 36 | 99, the board’s table read by rows."
+   }
+  ],
+  "M4-08": [
+   {
+    "role": "cue",
+    "story": "R8-11",
+    "text": "Draw the tetrahedron on the origin and the three cable directions inside the cableBox, shaded and labelled one sixth of the box, so the determinant, the box and Lagrange’s tetrahedron read as one volume. Keep the swapped-column numerator box beside it."
+   }
+  ],
+  "M4-16": [
+   {
+    "role": "cue",
+    "story": "R8-12",
+    "text": "On the xᵀAx curve, draw horizontal guide lines at 2 and 4 and print λ² − 6λ + 8 = 0 beside them, so the curve’s extremes and the secular equation’s roots read as the same two numbers."
+   }
+  ],
+  "M4-10": [
+   {
+    "role": "cue",
+    "story": "R8-12",
+    "text": "Add a one-line note to the Jacobi stepper that the method was first published in 1846 as a way to solve the secular equation numerically, and keep the trace (6) bar visible: the rotations never move it, which is why the eigenvalues must still add to 6."
+   }
+  ],
+  "M4-09": [
+   {
+    "role": "cue",
+    "story": "R8-13",
+    "text": "Label the three mode shapes as tones, and beside each eigenvalue (0.5858, 2, 3.4142) print its reciprocal (1.7071, 0.5, 0.2929), the number Hilbert’s 1904 convention would have called the Eigenwert."
+   }
+  ],
+  "M4-20": [
+   {
+    "role": "cue",
+    "story": "R8-14",
+    "text": "On the smallest-axis panel add a faint dashed curve labelled “with flexing antennas” that starts as the same bounded oscillation but creeps upward over many cycles, and keep the largest-axis panel flat. Caption the pair with Explorer 1 so the rigid-body result and its real-world limit sit in one figure."
+   }
+  ],
+  "M4-18": [
+   {
+    "role": "cue",
+    "story": "R8-14",
+    "text": "Draw Explorer 1’s long, narrow body beside the book, with its long axis marked as the smallest moment and the end-over-end windmill axis as the largest, so the book’s three axes and the satellite’s two are the same labels."
+   }
+  ],
+  "M4-23": [
+   {
+    "role": "cue",
+    "story": "R8-15",
+    "text": "Label the three perpendicular principal axes with their moments 2, 8 and 10 kg·m² and add a margin line “Segner, at Göttingen 1735–1755: every solid has three special axes”."
+   }
+  ],
+  "M4-21": [
+   {
+    "role": "cue",
+    "story": "R8-15",
+    "text": "Draw the two bearing forces as a pair of equal and opposite arrows above and below the hub and label the pair “a couple”, with net force 0 and torque (0, −8, 0) N·m."
+   }
+  ],
+  "M5-01": [
+   {
+    "role": "cue",
+    "story": "R9-01",
+    "text": "Beside the wedge, draw Kepler’s triangle with its tip at the centre, base R Δθ and height R, and label its area ½R² Δθ. Show it as the stack of inner wedges r Δθ Δr from r = 0 to R, so the single triangle and the ring-by-ring sum are seen to agree."
+   }
+  ],
+  "M5-02": [
+   {
+    "role": "cue",
+    "story": "R9-02",
+    "text": "Mark the beam centre as the pole and a ray at θ = 0 as the polar axis, and label r as the distance from the pole. The three panels then use the standard names for the two things Bernoulli fixed in 1691."
+   }
+  ],
+  "M5-09": [
+   {
+    "role": "caption",
+    "story": "R9-03",
+    "text": "Faraday’s ring-coil apparatus, made in the basement laboratory of the Royal Institution in August 1831: copper wire insulated with cotton, wound on an iron ring 170 mm across and 32 mm high. Now in the Faraday Museum. Find the two windings, set on opposite sides."
+   }
+  ],
+  "M5-06": [
+   {
+    "role": "cue",
+    "story": "R9-04",
+    "text": "Add a dashed comparison curve, speed falling in a straight line from v₀ at the axis to zero at the wall, beside the parabola, with its ring sum πR²v₀/3 and mean speed v₀/3. Next to the parabola’s v₀/2, the figure shows that the rings can tell two profiles apart even when the centre speed is the same."
+   }
+  ],
+  "M5-10": [
+   {
+    "role": "cue",
+    "story": "R9-05",
+    "text": "Add a small note under the box: sum the net outflow per volume over every box that fills a solid, and you have the statement Ostrogradsky submitted in 1826. Colour the “per volume” quotient the same as the ∭ div F dV on the right of the theorem."
+   },
+   {
+    "role": "cue",
+    "story": "R9-06",
+    "text": "Label the box’s net outflow per volume “div F, positive when more leaves than enters”. Add in small type that Maxwell’s 1870–73 convergence was the same quantity with the sign reversed, so a source reads positive in the figure and negative in his word."
+   }
+  ],
+  "M5-13": [
+   {
+    "role": "cue",
+    "story": "R9-05",
+    "text": "In the strip of small boxes, colour each cancelling shared-face pair grey and the outer faces in one strong colour. Caption the strip with the theorem’s two sides, so the cancellation reads as why a volume sum becomes a surface sum."
+   }
+  ],
+  "M5-16": [
+   {
+    "role": "cue",
+    "story": "R9-07",
+    "text": "Draw the dome and a flat disk over the same rim in one colour, with the interior edges grey, and caption the pair “any surface with this rim”. That is the freedom the 1854 question grants and the lesson uses when it trades an awkward surface for a flat one."
+   }
+  ],
+  "M5-15": [
+   {
+    "role": "cue",
+    "story": "R9-08",
+    "text": "Draw a small paddle wheel at the rectangle’s centre, turning in the xy plane about z, so the figure reads as rotation in a plane and not as a screw advancing along z. That is the sense of (curl F)z that Maxwell’s “twirl” was meant to keep."
+   }
+  ],
+  "M5-22": [
+   {
+    "role": "cue",
+    "story": "R9-09",
+    "text": "Beside the annulus, add a strip headed “Green’s test”: a potential V would make a lap integral V(end) − V(start) = 0. Mark the outer circle’s 2π in a contrasting colour from that zero, so the figure shows the test and its failure."
+   }
+  ],
+  "M5-24": [
+   {
+    "role": "cue",
+    "story": "R9-10",
+    "text": "Relabel the vertical axis “shielded flux Φ” and the horizontal loop “two electron paths”. Under the three candidate surfaces, add one line: A = (Φ/2π)(−y, x, 0)/(x² + y²) has curl 0 off the axis and circulation Φ round the loop."
+   }
+  ],
+  "M6-01": [
+   {
+    "role": "cue",
+    "story": "R9-11",
+    "text": "Beside the calibrated-tank drawing, add a small column listing √h for the three marks (1, 2, 3) against the outlet arrows (2, 4, 6 L/min), so the reader sees the outlet scale as √h rather than h."
+   }
+  ],
+  "M6-02": [
+   {
+    "role": "cue",
+    "story": "R9-11",
+    "text": "In the reveal panel, draw a second tank with Ctesibius’s overflow pipe at 4 cm, labelled constant head, beside the lesson’s tank, whose outlet arrow shortens when water is dipped out."
+   }
+  ],
+  "M6-05": [
+   {
+    "role": "cue",
+    "story": "R9-12",
+    "text": "Add a strip under the tangent figure showing two noisy simulated level records, one with τ = 4 min and one with τ = 8 min, labelled with their lag-1 correlations 0.78 and 0.88 for readings a minute apart."
+   }
+  ],
+  "M6-06": [
+   {
+    "role": "cue",
+    "story": "R9-12",
+    "text": "Under the flat-slope panels, note that a slope of zero means no single τ at all, and so the nearer a record gets to such a point the closer the lag-1 correlation creeps to 1."
+   }
+  ],
+  "M6-10": [
+   {
+    "role": "cue",
+    "story": "R9-13",
+    "text": "Draw a faint second trace with crests 9, 5, 1 mm beside the 4, 2, 1 trace, marked equal drops against equal ratios, so the two kinds of loss can be told apart by eye."
+   },
+   {
+    "role": "cue",
+    "story": "R9-14",
+    "text": "Add a small inset beside the pen-and-drum trace: the same decay read out two ways, a stylus on soot and a coil moving between magnet poles feeding a recorder, to show what changes (the rubbing contact) and what does not (the crest ratios)."
+   }
+  ],
+  "M6-19": [
+   {
+    "role": "caption",
+    "story": "R9-15",
+    "text": "Four Helmholtz resonators made by Max Kohl about 1900, now in the Whipple Museum of the History of Science, Cambridge (HC15). Each vessel pairs a neck, the mass of air, with a cavity that acts as the spring; larger vessels answer lower pitches."
+   }
+  ],
+  "X-20": [
+   {
+    "role": "caption",
+    "story": "R9-15",
+    "text": "Glass Helmholtz resonator of the mid to late nineteenth century, Whipple Museum, Cambridge (Wh.6268). Look for the neck and the cavity behind it: together they fix the single frequency this vessel answers."
+   }
+  ],
+  "M6-18": [
+   {
+    "role": "cue",
+    "story": "R9-16",
+    "text": "Add a thin second peak labelled caesium clock, with its centre marked to about one part in 10¹⁰, beside the half-power-width figure, so the Q = ω₀/(2γ) reading is shown being used as a dial."
+   }
+  ],
+  "M6-27": [
+   {
+    "role": "cue",
+    "story": "R9-18",
+    "text": "Add a second panel that relabels the same film as the radial velocity of a star against time, with the planet’s own trace drawn faint and much larger, to show that the smaller trace belongs to the heavier body."
+   }
+  ],
+  "M7-04": [
+   {
+    "role": "caption",
+    "story": "R10-01",
+    "text": "The first volume of Euler’s Institutionum calculi integralis (St Petersburg, Imperial Academy of Sciences, 1768). Problem 85 stands in §650 of the second part, chapter VII; look for the successive points that the tangent recipe produces, the valores successivi."
+   }
+  ],
+  "M7-02": [
+   {
+    "role": "cue",
+    "story": "R10-01",
+    "text": "Add Problem 86 as a second, dashed walk on the same axes: parabola arcs from (0, 0) to 7.35 m/s at t = 1 s and on to 11.94 m/s at t = 2 s, so the bracket at t = 2 reads +2.31 for the tangents and −0.45 for the parabolas."
+   }
+  ],
+  "M7-01": [
+   {
+    "role": "cue",
+    "story": "R10-02",
+    "text": "Beside the phase line draw a small pencil of rays, one per marked level: slopes +9.8 at v = 0, +4.8 at v = 10, 0 at v = 19.6 and −2.7 at v = 25, each ray labelled with its level as in Runge’s numbered curves and rays."
+   }
+  ],
+  "M7-07": [
+   {
+    "role": "cue",
+    "story": "R10-04",
+    "text": "Draw the unchecked exponential growth curve faintly beside the logistic one, so the two part company as y nears K. Label the ceiling K, and in a margin note give Verhulst’s K for Belgium, 9.4 million."
+   }
+  ],
+  "M7-09": [
+   {
+    "role": "cue",
+    "story": "R10-05",
+    "text": "Mark the halvings of the fading weight band along the age axis, at τ ln 2, 2τ ln 2, 3τ ln 2, with weights ½, ¼, ⅛, so the band shows the same doubling ladder as Newton’s table 12, 24, 48, 96, 192."
+   }
+  ],
+  "M7-10": [
+   {
+    "role": "cue",
+    "story": "R10-06",
+    "text": "Add a faint rectangular band edge at ωτ = 1 behind the amplitude curve, labelled “what the telephone line needed”, so the gap between the smooth 1/√(1 + ω²τ²) fall and a sharp cut-off is visible. Mark ωτ = 10 at about 0.1."
+   }
+  ],
+  "M7-14": [
+   {
+    "role": "cue",
+    "story": "R10-07",
+    "text": "Label the asymptote at t = 2 “a local guarantee only”: y′ = y² is Lipschitz near every point, yet its solution from 0.5 stops existing, so uniqueness and existence for all time are separate questions."
+   }
+  ],
+  "M7-13": [
+   {
+    "role": "cue",
+    "story": "R10-07",
+    "text": "Beside the cone of allowed chord slopes ±L, add a second, narrower picture labelled with the 1844 condition, a bounded derivative ∂f/∂y, and note that it is the stronger demand. For 2√y mark the chord slopes 2, 20, 200 and 2000 climbing out of both."
+   }
+  ],
+  "X-32": [
+   {
+    "role": "caption",
+    "story": "R10-08",
+    "text": "Norton’s dome, drawn from his profile h = (2/3g) r^(3/2) below the apex. A mass at rest at r = 0 may stay or, at any chosen time T, move off along r = (t − T)⁴/144; compare the right half with Torricelli’s tank, whose jet speed is also a square root."
+   }
+  ],
+  "M7-12": [
+   {
+    "role": "cue",
+    "story": "R10-08",
+    "text": "Add a third small panel beside the bucket’s fan of curves: the dome’s fan r = (t − T)⁴/144 leaving 0 at T = 1, 2 and 3, so the many pasts of the empty bucket and the many futures of the resting mass read as the same picture."
+   }
+  ],
+  "M7-16": [
+   {
+    "role": "cue",
+    "story": "R10-09",
+    "text": "Colour k₂ and k₃ alike and k₁ and k₄ alike, and show the two means p and q as marked points on the step, with the final slope drawn a third of the way from p toward q, as in Runge’s arrangement of the same rule."
+   }
+  ],
+  "M7-17": [
+   {
+    "role": "cue",
+    "story": "R10-09",
+    "text": "Label the RK4 line “four slopes per step, order 4: Kutta 1901, set out in Runge’s 1912 book”, so the 32 against 4096 evaluations reads as the payoff of that classification."
+   }
+  ],
+  "M7-18": [
+   {
+    "role": "cue",
+    "story": "R10-10",
+    "text": "Add the factor of backward Euler, 1/(1 + z), to the R(z) plot. It starts at 1 and falls toward 0, never reaching the ±1 lines, so the shaded stable band covers the whole axis. Mark z = 2.5, where Euler gives −1.5 and backward Euler 0.286."
+   }
+  ],
+  "M7-19": [
+   {
+    "role": "cue",
+    "story": "R10-10",
+    "text": "Add a fourth panel with backward Euler on y′ = −50y at h = 0.05: dots at 1, 0.286, 0.082 and 0.023, decaying smoothly above the true curve, next to the exploding forward-Euler panel."
+   }
+  ],
+  "M8-03": [
+   {
+    "role": "cue",
+    "story": "R10-11",
+    "text": "Label the curve p(r) as “Euler’s polynomial, 1739”, and add a line showing that e^(rt) put into the equation leaves p(r)e^(rt). The roots are then literally the places where the exponential is allowed to be a solution."
+   }
+  ],
+  "M8-02": [
+   {
+    "role": "cue",
+    "story": "R10-11",
+    "text": "Add a second panel for the double root −2 that shows x = e^(−2t)u(t) with u″ = 0 drawn as a straight line A + Bt, beside the merging-roots difference quotient. The two readings of the same factor t then sit side by side."
+   }
+  ],
+  "M8-01": [
+   {
+    "role": "cue",
+    "story": "R10-12",
+    "text": "Under the two eigen-direction lines, show the determinant of the columns (1, r₁) and (1, r₂), which is r₂ − r₁. Add a note that it is the lesson’s Wronskian, so the learner sees the determinant shrink as the two lines swing together at a repeated root."
+   }
+  ],
+  "M8-08": [
+   {
+    "role": "cue",
+    "story": "R10-13",
+    "text": "Add a log-scale strip of real Q values under the peak-count readout: golf ball 8–9, concert hall 250–350, quartz crystal about 2 × 10⁶. Place the figure’s four chosen Q values (1, 2, 5, 20) at the bottom so the learner sees where the lesson sits among them."
+   }
+  ],
+  "M8-07": [
+   {
+    "role": "cue",
+    "story": "R10-13",
+    "text": "Mark the torsion pendulum’s Q = 6.703 on the same strip and note that it lies just below a golf ball’s 8 or 9, so a few swings of the pendulum are of the same kind as a few bounces of a ball."
+   }
+  ],
+  "X-22": [
+   {
+    "role": "cue",
+    "story": "R10-14",
+    "text": "Beside the shock-absorber schematic, add a small suspended-coil galvanometer with the suspension wire labelled as the spring term and whatever resists the swing labelled as the damper term. The same labels then read on the door, the shock and the instrument."
+   }
+  ],
+  "M8-13": [
+   {
+    "role": "cue",
+    "story": "R10-15",
+    "text": "Add a one-line margin on the trace of p(iω): the whole differential operator has become a single complex number at each ω, which is what Steinmetz’s multiplication by j made possible for circuits. Keep the real and imaginary labels already planned."
+   }
+  ],
+  "M8-15": [
+   {
+    "role": "cue",
+    "story": "R10-15",
+    "text": "Relabel the three arrows 120° apart as the three phases of a power system, and note that they sum to zero. Steinmetz’s patents included changing two-phase power into three-phase."
+   }
+  ],
+  "M8-10": [
+   {
+    "role": "cue",
+    "story": "R10-16",
+    "text": "Add a small caption under the arrow Ĉ = 3 − 4i: “drawn as an arrow by Wessel (1797) and by Argand (1806)”. Keep it away from the a − ib labels so the sign convention stays the lesson’s own."
+   }
+  ],
+  "M8-14": [
+   {
+    "role": "cue",
+    "story": "R10-16",
+    "text": "Show the quarter-turn panel with an explicit “× i = turn through 90°” arrow between the x and x′ panels, in the form Argand gave it."
+   }
+  ],
+  "M9-03": [
+   {
+    "role": "cue",
+    "story": "R10-17",
+    "text": "Add a second mode in which the start point is not fixed: let the free-motion constants (a, b) drift as the force acts, so the learner sees the point on the phase plane being pushed around. The ellipse and the spiral onto it are then the two halves of the same motion."
+   }
+  ],
+  "M9-04": [
+   {
+    "role": "cue",
+    "story": "R10-18",
+    "text": "Add to the reveal state a note that a cone of this kind is designed to be driven well above its resonance, so the steady one-frequency motion it settles to is the regime Rice and Kellogg chose on purpose."
+   }
+  ],
+  "M9-02": [
+   {
+    "role": "cue",
+    "story": "R10-18",
+    "text": "Shade the region ω > ω₀ on the lag curve, where the lag approaches 180°, and label it with the working range of a cone loudspeaker. Mention that the displacement there falls like 1/ω² while the acceleration stays level."
+   }
+  ],
+  "M9-05": [
+   {
+    "role": "cue",
+    "story": "R10-19",
+    "text": "Add a third trace beside the beating and the linear growth F t/(2ω₀): an oscillation with γ below zero, whose envelope grows like e^(|γ|t) with no drive at all. Label it “self-excited” and note that the frequency ratio, not the growth, is what separates it from resonance."
+   }
+  ],
+  "M9-06": [
+   {
+    "role": "cue",
+    "story": "R10-20",
+    "text": "Add a Lodge preset to the peak-region inset with a Q of about 2 (the spark’s one or two waves) beside a Q of 50. The wide, low peak against the narrow tall one shows why a prolonged ring was needed before tuning could pick one station."
+   }
+  ],
+  "M9-08": [
+   {
+    "role": "cue",
+    "story": "R10-20",
+    "text": "Mark the receiver’s buildup as Lodge’s “cumulative action” on the Q = 20 curve, and show the first few cycles of ringing underneath. A faint spark-train ending after one or two waves, drawn for comparison, shows what the long ring gained."
+   }
+  ],
+  "M9-12": [
+   {
+    "role": "cue",
+    "story": "R10-21",
+    "text": "Label the running-area panel “1/p: integrate once” and the h panel “1/(p² + 2γp + ω₀²) turned back into time”. The learner sees Heaviside’s algebra and the lesson’s picture as one statement."
+   }
+  ],
+  "M9-09": [
+   {
+    "role": "cue",
+    "story": "R10-21",
+    "text": "Add a short caption linking the unit kick to the operator form: the response to a kick is the function of time that goes with the reciprocal of the polynomial in p."
+   }
+  ],
+  "M9-10": [
+   {
+    "role": "cue",
+    "story": "R10-22",
+    "text": "Add a preset with a pulse of width a and height 1/a for the force, and let the learner shrink a. The weighted pile of shifted copies of h tends to a single copy of h, which is what a delta is defined to do under the integral."
+   }
+  ],
+  "M10-01": [
+   {
+    "role": "cue",
+    "story": "R11-01",
+    "text": "Beside the skewed eigen-axes, write the quadratic λ² + 7λ + 10 = 0 once as the matrix’s trace-and-determinant equation and once as the characteristic equation of x₁″ + 7x₁′ + 10x₁ = 0, so that the two routes to −2 and −5 sit in one place."
+   }
+  ],
+  "M10-02": [
+   {
+    "role": "cue",
+    "story": "R11-02",
+    "text": "Mark the peak of x₂ at t = ln(5/2)/3 ≈ 0.31 h and 1.09 K, and add a one-line note that a daughter nuclide fed by a parent decaying at 2 per hour and itself decaying at 5 per hour has the same two exponentials and the same peak time."
+   }
+  ],
+  "M10-08": [
+   {
+    "role": "cue",
+    "story": "R11-03",
+    "text": "Label each pair of neighbouring extrema with their ratio 0.456, and add a note that the logarithm of its inverse, ln(1/0.456) = π/4 ≈ 0.785, is the decrement Fleming describes; the 5 % band stays as it is."
+   }
+  ],
+  "M10-09": [
+   {
+    "role": "cue",
+    "story": "R11-03",
+    "text": "Name the two ends of the path: the near-the-circle start is the ballistic end, and the landing on the real axis at −√5 is the dead-beat edge, where the decrement would grow without limit."
+   }
+  ],
+  "M10-13": [
+   {
+    "role": "cue",
+    "story": "R11-05",
+    "text": "Add a second, much smaller bar series for the terms of e^{−0.625}, drawn on the same log axis, so that the 10¹⁶ hill and the scaled series (whose largest term is 1) can be compared at a glance."
+   }
+  ],
+  "M10-11": [
+   {
+    "role": "cue",
+    "story": "R11-05",
+    "text": "Label the gap between the A-then-B endpoint and the A + B endpoint as e^{A+B} ≠ e^{A}e^{B}, and note that the series relating the two is governed by the commutator AB − BA (the Baker–Campbell–Hausdorff formula)."
+   }
+  ],
+  "M10-10": [
+   {
+    "role": "cue",
+    "story": "R11-06",
+    "text": "In the door-closer inset, label the shear matrix N = A + I with “N² = 0, nilpotent” and tag the te^{−t} term on the curve as coming from tN."
+   }
+  ],
+  "M11-01": [
+   {
+    "role": "cue",
+    "story": "R11-07",
+    "text": "Under the centre panel, add a small note that closed orbits there come as a whole nested family, and draw beside it the single closed curve of Poincaré’s 1882 example, the circle x² + y² = 1, with orbits shown staying on one side of it."
+   }
+  ],
+  "M11-05": [
+   {
+    "role": "cue",
+    "story": "R11-07",
+    "text": "Run the three panels on one shared axis and label the closed orbit at ε = 0 with T = 0, so the picture reads as the knife-edge the lesson warns about, with the two nearby orbits leaving it on either side."
+   }
+  ],
+  "M11-06": [
+   {
+    "role": "cue",
+    "story": "R11-08",
+    "text": "Label the shaded left half-plane with Maxwell’s condition, all real parts negative, and mark the imaginary axis as the place where the governor begins to dance."
+   }
+  ],
+  "M11-10": [
+   {
+    "role": "cue",
+    "story": "R11-09",
+    "text": "Mark Ω² = 16 as the point where the bottom branch hands over to the two new branches ±θ*, and add a one-line note that Lyapunov traced the same kind of handover in rotating liquid, from Maclaurin to Jacobi ellipsoids."
+   }
+  ],
+  "M11-12": [
+   {
+    "role": "cue",
+    "story": "R11-09",
+    "text": "Print V = x² + y² and V′ = −2r⁴ under the true spiral, so the falling radius and the falling V are read together, and mark the linear circle as the place where the Jacobian alone cannot decide."
+   }
+  ],
+  "M11-08": [
+   {
+    "role": "cue",
+    "story": "R11-10",
+    "text": "Beside the matrix J = [[0, 1], [4, 0]], print its determinant D = −4 with the note “Jacobi’s determinant: the sign of D decides the saddle”, so that the matrix and the older object are both on the page."
+   }
+  ],
+  "M11-14": [
+   {
+    "role": "cue",
+    "story": "R11-11",
+    "text": "Add a dashed trial vector φ = (1, 1.5) beside φ₁ in the plain panel. In the stretched panel draw it as a small angle θ from y₁ and print λ(trial) = λ₁cos²θ + λ₂sin²θ, so a shape error of θ costs the frequency only θ²."
+   }
+  ],
+  "M11-15": [
+   {
+    "role": "cue",
+    "story": "R11-11",
+    "text": "Under the three mode traces add a stacked bar of the energy in each mode against time. The bars stay constant, which shows Rayleigh’s point that the energy of the whole motion is the plain sum of the modes’ energies."
+   }
+  ],
+  "M11-16": [
+   {
+    "role": "cue",
+    "story": "R11-12",
+    "text": "Under the symmetric-stretch row add a small energy ladder: the stretch at 1337 cm⁻¹ beside the bend’s second quantum at 2 × 667 = 1334 cm⁻¹, joined by a double arrow marked “same symmetry, mix”. Keep the three mode arrows unchanged."
+   }
+  ],
+  "M12-01": [
+   {
+    "role": "cue",
+    "story": "R11-13",
+    "text": "Add a final state, n → ∞, where the bars of sampled heights give way to a bar chart of the coefficients cₙ = 8/(n³π³) for u = x(1 − x), with two readouts side by side: ∫ u² dx = 0.033333 and Σ cₙ² · ½ climbing toward it."
+   }
+  ],
+  "M12-03": [
+   {
+    "role": "cue",
+    "story": "R11-13",
+    "text": "In the function panel add a running readout of the squared length of the partial sum, Σ cₙ² · ½ over the modes included so far, beside the squared length of the leftover. The two add to ∫ u² dx, as the squared sides of a right triangle add to the hypotenuse."
+   }
+  ],
+  "X-23": [
+   {
+    "role": "caption",
+    "story": "R11-15",
+    "text": "Michelson’s eighty-element harmonic analyser, made by William Gaertner & Co. of Chicago. This example reached the Science Museum in 1904 (object 1904-75). Springs took the place of Kelvin’s stretching cords; look for the eighty elements, one for each sine term."
+   }
+  ],
+  "M12-15": [
+   {
+    "role": "caption",
+    "story": "R11-15",
+    "text": "Gibbs’s two Nature letters, “Fourier’s Series”, printed on 29 December 1898 and 27 April 1899, as reprinted in his Scientific Papers, vol. 2 (1906), pp. 258–260. Read the opening of the second: he calls the first answer a careless error."
+   }
+  ],
+  "M12-13": [
+   {
+    "role": "cue",
+    "story": "R11-15",
+    "text": "In the new second panel, draw the zigzag limit of the graphs, with its vertical stroke from −1.179 to +1.179, behind the (f − S_N)² area. Label the stroke “limit of the graphs” and the single midpoint “graph of the limit”."
+   },
+   {
+    "role": "cue",
+    "story": "R11-16",
+    "text": "Put the two sides of Parseval’s relation on the panel as two bars of equal height: the shaded area of the squared leftover, and the half-sum of the dropped squared amplitudes. Both come to 0.067 at N = 5."
+   }
+  ],
+  "M12-19": [
+   {
+    "role": "cue",
+    "story": "R11-17",
+    "text": "After the N = 8 picture, add a toggle that splits the eight arrows into the four even-j arrows and the four odd-j arrows. Each group forms a square of fourth roots of unity, and the odd group carries a common extra turn e^{−2πik/8}. Show Xₖ as the sum of the two four-point sums."
+   }
+  ],
+  "M12-18": [
+   {
+    "role": "cue",
+    "story": "R11-18",
+    "text": "Label the line at N/2 “Nyquist: 2B samples for bandwidth B” and, for the 8-sample window, mark B = 4 cycles per window next to it."
+   }
+  ],
+  "M12-21": [
+   {
+    "role": "cue",
+    "story": "R11-18",
+    "text": "On the folding ladder mark the 8 Hz line “B” and the 16 Hz sampling rate “2B”, so the zigzag of 19 Hz down to 3 Hz can be read as a statement about 2B."
+   }
+  ],
+  "M13-03": [
+   {
+    "role": "cue",
+    "story": "R11-19",
+    "text": "In the unfolded view, label the left and right halves of the triangle “one formula each” and mark the corner at x = a, so the two half-height pulses visibly inherit the corner from the shape that d’Alembert’s rule excluded."
+   }
+  ],
+  "M13-04": [
+   {
+    "role": "cue",
+    "story": "R11-19",
+    "text": "Under the three partial-sum panels, add a one-line strip showing y = |x| as two formulas and as √(x²), with the zoomed corner area labelled “Euler: mixed function; Cauchy 1844: one formula”."
+   }
+  ],
+  "M13-01": [
+   {
+    "role": "cue",
+    "story": "R11-20",
+    "text": "Draw a small A-shaped rider on each node and each loop of the stacked mode panels, with the loop riders shown tipping off, so that the dots marking nodes read as the places where riders stay seated."
+   }
+  ],
+  "M13-08": [
+   {
+    "role": "cue",
+    "story": "R11-20",
+    "text": "Under each spectrum, add the rule “a harmonic with a node at the pluck point is absent”, with a rider sitting on the node at a = 1/2 for n = 2, 4, 6, to link the crossed-out bars to the physical test."
+   }
+  ],
+  "X-25": [
+   {
+    "role": "caption",
+    "story": "R11-21",
+    "text": "The title page and plates of Fourier’s Théorie analytique de la chaleur (Paris, 1822), the book that grew from the memoir read to the Institute in 1807 and crowned in 1811. Look on the plates for the solids whose temperatures the sine series is asked to follow."
+   }
+  ],
+  "M13-11": [
+   {
+    "role": "cue",
+    "story": "R11-21",
+    "text": "Open the lower mode panel at t = 0 with the sum of b₁, b₃, b₅ building toward the flat 100 °C top while every term is pinned at 0 °C at the ends, and label that picture “the kind of expansion Lagrange and Laplace questioned”."
+   }
+  ],
+  "M13-16": [
+   {
+    "role": "cue",
+    "story": "R11-22",
+    "text": "Add a dashed curve for the Crank–Nicolson factor (1 − 2r sin²)/(1 + 2r sin²) at r = 0.6, staying inside the ±1 band where the explicit curve leaves it."
+   }
+  ],
+  "M13-13": [
+   {
+    "role": "cue",
+    "story": "R11-22",
+    "text": "Offer a second stepper beside the explicit one that solves the tridiagonal system, at the same r = 0.52, so the sawtooth that grows 8 % a step in the explicit run does not appear."
+   }
+  ],
+  "M13-17": [
+   {
+    "role": "cue",
+    "story": "R11-23",
+    "text": "Next to the centre readout, show the arithmetic (100 + 0 + 0 + 0)/4 = 25 °C and label the map “no clock: the equation Laplace used for gravitational potential”, so the human story and the steady-state picture meet on the plate."
+   }
+  ],
+  "M13-19": [
+   {
+    "role": "cue",
+    "story": "R11-24",
+    "text": "Under the circle-mean figure, add the note “harmonic function: Thomson, c. 1850–1867” and a small row showing sin(nπx/a) for n = 1, 3, so the name and the string-like sine factor appear on the same page as the mean-value property."
+   }
+  ],
+  "M14-10": [
+   {
+    "role": "cue",
+    "story": "R11-25",
+    "text": "Label the middle axis of the plate with the wing-nut observation (“flips every few seconds in orbit”), and mark the two tilt directions with the energy changes +(L²/4) sin²θ, −(L²/12) sin²θ so that the launch-error arrows near the middle axis carry both signs."
+   }
+  ],
+  "M14-11": [
+   {
+    "role": "cue",
+    "story": "R11-25",
+    "text": "Add a path that starts near the middle-axis saddle, lingers, swings along the separatrix to the antipodal point and lingers again, labelled as the wing-nut flip; optionally draw Poinsot’s ellipsoid rolling on its plane in a small inset."
+   }
+  ],
+  "M14-25": [
+   {
+    "role": "cue",
+    "story": "R11-26",
+    "text": "Add a small inset of a switch alternating between “antenna” and “reference load” as a square wave, with the product-and-average panel run on it, so the lock-in projection reads as a measuring habit as well as a formula."
+   }
+  ],
+  "X-31": [
+   {
+    "role": "cue",
+    "story": "R11-26",
+    "text": "Label the reference input of the block diagram “switching rhythm (Dicke radiometer: antenna/load)” and keep the two multiplier branches and averagers unchanged."
+   }
+  ]
+ }
+}
