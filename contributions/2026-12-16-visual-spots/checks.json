@@ -1,0 +1,12 @@
+[
+  { "batch": "M11", "lesson": "de-phase-plane", "contains": "only vertically", "verdict": "confirmed defect",
+    "note": "Checked against source on 2026-12-16. math-physics-cases-systems.mjs:112 says friction 'moves a point only vertically in the trace direction', but traceDetPlane draws T on the horizontal axis (math-figures-physics-systems.mjs:141). The word should be 'horizontally'. This is learner-visible text." },
+  { "batch": "P8", "lesson": "physics-magnetic-flux", "contains": "grazing", "verdict": "not a defect",
+    "note": "Checked against source. The labels array names the three paragraph steps of the lesson list (physics-lesson-illustrations.mjs:294), not drawing states, so no third drawing is expected." },
+  { "batch": "P3", "lesson": "physics-supports", "contains": "6 m board", "verdict": "partly right",
+    "note": "Checked against source. The 6 m board with supports at 1 m and 5 m is the lesson's own table case (physics-equilibrium.mjs:218), so the figure is consistent with the table. It differs from the 4 m worked example. A caption naming the table's board would remove the ambiguity." },
+  { "batch": "P2", "lesson": "physics-components", "contains": "level-floor", "verdict": "confirmed gap",
+    "note": "Checked against source. physInclineFbd is titled 'Resolve rope tension and weight on a crate' and pulls a crate along level ground at 0, 30 or 60 degrees. The internal name is misleading, but the learner sees the correct title. The incline-axes paragraphs still have no figure." },
+  { "batch": "M6", "lesson": "mp-dyn-stability", "contains": "2√h", "verdict": "not a defect",
+    "note": "Checked against source. The setup text gives the outflow 2√h, and the lesson works with the net rate (4 − 2√h)/C. These are consistent. The other half of the observation stands: the figure draws no tank or phase line." }
+]

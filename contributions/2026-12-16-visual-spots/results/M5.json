@@ -1,0 +1,808 @@
+{
+ "batch": "M5",
+ "lessons_covered": [
+  "mp-field-rings",
+  "mp-field-gate",
+  "mp-field-source",
+  "mp-field-spin",
+  "mp-field-hole"
+ ],
+ "spots": [
+  {
+   "id": "M5-01",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-rings",
+   "surface": "learn",
+   "section": "mp-field-rings",
+   "anchor": "L3",
+   "anchor_quote": "Cut a ring at radius r into wedges. A wedge of angle Δθ radians spans an arc",
+   "placement": "beside",
+   "title": "One ring cut into wedges: where r Δθ Δr comes from",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "new-concept",
+    "geometry",
+    "notation-decoding"
+   ],
+   "what_it_shows": "A top-view disk with one thin ring at radius r highlighted and a single wedge cut out. A zoomed inset draws the wedge as a nearly rectangular patch with arc length labelled r Δθ, width labelled Δr, and the area r Δθ Δr. A second, inner wedge of the same angle at a smaller radius is drawn at the same zoom to show it is visibly shorter, tying to \"the outer lap wins because the brush travels farther\". Axes x = r cos θ, y = r sin θ are shown lightly.",
+   "interaction": null,
+   "reasoning": "The text states dA = r dr dθ in two sentences, but the learner has to build the curvilinear patch mentally. The existing figure weighs whole bands and never shows a wedge or the angle Δθ, so the step from band to double integral is verbal only.",
+   "existing_overlap": "figure-kit field-rings shows concentric 1 m bands and their area / π. It does not show the wedge cut or the arc r Δθ, and that is what this adds.",
+   "priority": "high",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "A thin ring at radius r is cut into wedges of angle Δθ; one wedge has arc length r Δθ, width Δr and area r Δθ Δr, and a wedge at smaller radius with the same angle is shorter.",
+   "verify": null
+  },
+  {
+   "id": "M5-02",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-rings",
+   "surface": "textbook",
+   "section": "mp-field-rings-model",
+   "anchor": "P3",
+   "anchor_quote": "Try the fraction of area s inside a circle of radius r as the new variable.",
+   "placement": "after",
+   "title": "Three views of one beam: I(r), dP/dr and I against area fraction s",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "multi-representation",
+    "graph-reading",
+    "notation-decoding"
+   ],
+   "what_it_shows": "Three small aligned panels for I(r) = I₀(1 − r²/R²). Panel 1: I against r/R, a falling parabola. Panel 2: dP/dr = 2πr I(r) against r/R, rising from zero to a maximum at r = R/√3 ≈ 0.577R and falling to zero at R, with the area under it shaded as total power. Panel 3: I against s = r²/R², a straight line from I₀ to 0, with area shaded as πR²I₀/2. A vertical cursor at one chosen r/R is linked across the three panels, and the same pixel population is shown as equal-area slices in panel 3.",
+   "interaction": "Optional: drag the cursor in r/R. A readout gives I, dP/dr, s and the cumulative fraction 2s − s².",
+   "reasoning": "The model section changes variable twice (r to dP/dr, then r to s) and uses the phrases \"equal intervals of s contain equal numbers of pixels\" and \"straight line\". Seeing the same beam in three coordinates makes the claims about the peak at 0.577R and the straight-line mean checkable.",
+   "existing_overlap": "The part already has a graph titled \"How circumference competes with brightness\" (likely I and dP/dr). The new element is the s panel and the shared cursor, so extend that graph rather than duplicate it.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "At one cursor radius the same beam shows intensity I, power density dP/dr and area fraction s, with the peak of dP/dr at 0.577R and cumulative power fraction 2s − s².",
+   "verify": "Open math-book-physics.mjs for the existing graph data of mp-field-rings-model to see exactly which curves it has before adding the s panel."
+  },
+  {
+   "id": "M5-03",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-rings",
+   "surface": "textbook",
+   "section": "mp-field-rings-problems",
+   "anchor": "questions",
+   "anchor_quote": "Predict the fraction transmitted and compare with a uniform beam of the same total power and radius.",
+   "placement": "beside",
+   "title": "Aperture at R/2: graded beam versus uniform beam",
+   "visual_kind": "comparison",
+   "purposes": [
+    "predict-then-reveal",
+    "graph-reading",
+    "multi-representation"
+   ],
+   "what_it_shows": "Left: the beam disk with the R/2 aperture ring drawn, graded brightness shading versus uniform shading. Right: cumulative power fraction against aperture radius a/R, curve 2s − s² for the graded beam (s = a²/R²) and the straight line s for the uniform beam, with the point at a = R/2 marked at 7/16 and 1/4. A second marker shows the \"double R at fixed total power\" case at 31/256.",
+   "interaction": "Slider for aperture radius a/R and a toggle for R doubled. Prediction first: learner types the transmitted fraction, then both curves and points appear.",
+   "reasoning": "The problem asks for a prediction and a comparison. A setup drawing with the aperture before the answer, then the two cumulative curves, fixes why the graded beam passes more power than the uniform one.",
+   "existing_overlap": "None in this section.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The graded beam passes 7/16 of its power through an aperture of radius R/2 while a uniform beam passes 1/4; doubling R at fixed total power gives 31/256.",
+   "verify": null
+  },
+  {
+   "id": "M5-04",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-gate",
+   "surface": "learn",
+   "section": "mp-field-gate",
+   "anchor": "L3",
+   "anchor_quote": "In a short time Δt, the water that crosses a flat patch fills a slanted prism.",
+   "placement": "beside",
+   "title": "The slanted prism of water behind a patch",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "new-concept",
+    "geometry",
+    "mechanism"
+   ],
+   "what_it_shows": "A 3D-ish oblique view of a small flat patch of area dS with a unit normal n. A slanted prism extends upstream along v Δt; its slant edge is labelled v Δt, its perpendicular height labelled |v · n| Δt, and the angle θ between v and n is marked. A second small drawing shows v lying in the plane (prism height zero) and one with the normal reversed (the dot product negative). The same numbers as L5 can be used: 60°, 2 m/s, height 1 m/s × Δt.",
+   "interaction": null,
+   "reasoning": "The whole definition of flux rests on this picture and the text only describes it. The existing gate figure shows the gate as a bar in side view with n, but not the prism, so the reason why cos θ appears is not visible.",
+   "existing_overlap": "figure-kit field-gate gives a side-view gate, flow arrows and normal n with a measured total. It has no prism or height, so this complements it and can reuse its colours.",
+   "priority": "high",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "A flat patch with normal n and a slanted prism of water of slant length v Δt whose perpendicular height is |v · n| Δt, becoming zero when the flow runs along the patch.",
+   "verify": null
+  },
+  {
+   "id": "M5-05",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-gate",
+   "surface": "textbook",
+   "section": "mp-field-gate-predict",
+   "anchor": "P1",
+   "anchor_quote": "Imagine a bundle of straight drinking straws filling a pipe. Slice the bundle squarely, then make an oblique cut.",
+   "placement": "beside",
+   "title": "Straws cut squarely and on the slant",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry",
+    "misconception-repair"
+   ],
+   "what_it_shows": "Setup state: a side view of a pipe with about six parallel straws and two cuts, one square and one oblique, with the normals drawn. The learner is asked which cut sees more water before the count. Reveal state: every straw is crossed exactly once by both cuts, with the oblique cut longer (area A/cos θ) but the straw direction hitting it more obliquely, and numbers 0.12 m² section, 0.24 m² oblique cut at 60°, normal speed 1.5 m/s.",
+   "interaction": null,
+   "reasoning": "The section opens with a tension between longer area and smaller normal speed. The sentence \"every straw crosses each complete cut exactly once\" is an invariant that is best seen by counting, and the margin note itself asks the learner to draw this.",
+   "existing_overlap": "The part has no figure; the Learn gate figure is about a patch in a river, not an oblique slice of a pipe.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "Four parallel streamlines cross a short square cut and a longer oblique cut the same number of times, so tilt of 60° gives area 0.24 m² and normal speed 1.5 m/s with the same flow 0.36 m³/s.",
+   "verify": null
+  },
+  {
+   "id": "M5-06",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-gate",
+   "surface": "textbook",
+   "section": "mp-field-gate-model",
+   "anchor": "P3",
+   "anchor_quote": "A nonuniform flow calls for a local version of the same argument. Let the pipe have radius R",
+   "placement": "beside",
+   "title": "Parabolic profile and the rings that add up to half the centre speed",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "graph-reading",
+    "multi-representation",
+    "geometry"
+   ],
+   "what_it_shows": "Left: a pipe cross section divided into rings of area 2πr dr, shaded by v₀(1 − r²/R²). Right: speed against r/R as a parabola, and 2πr v against r/R as a hump, with the area labelled Q = πR²v₀/2 and a horizontal line at the mean speed v₀/2. Optionally a paraboloid sketch showing the volume equals half the enclosing cylinder.",
+   "interaction": "Cursor along r/R with readouts of local speed, ring area and ring flow.",
+   "reasoning": "The integral is stated, but the claim that the mean is half the centre speed is easy to accept without seeing it. The transfer question asks the learner to repeat the calculation.",
+   "existing_overlap": "None in this part. The ring construction mirrors mp-field-rings, which makes it a transfer link.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Ring flow 2πr v₀(1 − r²/R²) integrates to πR²v₀/2, so the mean speed is v₀/2.",
+   "verify": null
+  },
+  {
+   "id": "M5-07",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-gate",
+   "surface": "textbook",
+   "section": "field-gate-transfer",
+   "anchor": "P1",
+   "anchor_quote": "A roof z = sx has tangents (1, 0, s) and (0, 1, 0). Their cross product is (−s, 0, 1).",
+   "placement": "beside",
+   "title": "Tilted roof: rain flux stays fixed while wind flux grows",
+   "visual_kind": "comparison",
+   "purposes": [
+    "geometry",
+    "notation-decoding",
+    "misconception-repair"
+   ],
+   "what_it_shows": "A side view of a roof z = sx over a one-metre footprint for s = 0, 1, 2. The tangent vectors (1, 0, s) and (0, 1, 0), their cross product (−s, 0, 1), the footprint area and roof area √(1 + s²) are marked. Beside it, vertical rain (0, 0, −3) and horizontal wind (3, 0, 0) arrows, with the flux read from the z and x components of the area vector: rain −3, wind 3s.",
+   "interaction": "Slider s from 0 to 2 updating the roof tilt, the area vector and both fluxes (matches the Python table).",
+   "reasoning": "The text and the Python output give numbers (−3 and 3s) but the cancellation \"more roof area exactly offsets the smaller projected speed\" is geometric. The area-vector idea is also the main notation hurdle.",
+   "existing_overlap": "figure-kit field-gate handles a flat gate in a uniform current; here the surface is parametrised and the normal comes from a cross product.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "For roof z = sx the area vector (−s, 0, 1) gives rain flux −3 per square metre of footprint for every s, while wind flux 3s grows with the slope.",
+   "verify": null
+  },
+  {
+   "id": "M5-08",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-gate",
+   "surface": "textbook",
+   "section": "mp-field-gate-problems",
+   "anchor": "P1",
+   "anchor_quote": "Air flows into a room at 0.4 m/s through the lower 1.2 m² of a doorway and out at",
+   "placement": "beside",
+   "title": "Doorway with inflow below and outflow above",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "multi-representation",
+    "misconception-repair",
+    "worked-example-step"
+   ],
+   "what_it_shows": "Side view of a door with an outward normal arrow. The lower 1.2 m² has an inflow arrow 0.4 m/s labelled −0.48 m³/s; the upper 0.8 m² has an outflow arrow 0.6 m/s labelled +0.48 m³/s. Beside it, a signed bar for the net 0 and an absolute total of 0.96 m³/s, with densities 1.3 and 1.2 kg/m³ giving mass flux −0.048 kg/s. A fixed text note shows a door moving outward at 0.1 m/s with net −0.20 m³/s.",
+   "interaction": null,
+   "reasoning": "Three questions depend on keeping the sign of the outward normal, areas and densities straight. A picture keeps the bookkeeping out of working memory and shows why zero net flux does not mean still air.",
+   "existing_overlap": "The Learn gate figure has one gate only; it does not show two opposite flows through the same opening.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Cold air in below at 0.4 m/s through 1.2 m² gives −0.48 m³/s and warm air out above at 0.6 m/s through 0.8 m² gives +0.48 m³/s, so net volume flux is zero though 0.96 m³/s crosses.",
+   "verify": null
+  },
+  {
+   "id": "M5-09",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-gate",
+   "surface": "textbook",
+   "section": "field-gate",
+   "anchor": "margin",
+   "anchor_quote": "On 29 August 1831 Michael Faraday used two coils on an iron ring.",
+   "placement": "beside",
+   "title": "Faraday’s ring-coil apparatus",
+   "visual_kind": "historical image",
+   "purposes": [
+    "historical-biographical",
+    "real-world-anchor"
+   ],
+   "what_it_shows": "An image or line drawing of the iron ring with two windings, labelled primary and secondary, with a small flux arrow through the second coil and a galvanometer. Caption: switching current changes the flux through the second winding, which is when the meter flicks.",
+   "interaction": null,
+   "reasoning": "The margin note describes an apparatus that is easy to picture once seen. It links flux to the electromagnetic induction used in mp-field-spin and the physics course.",
+   "existing_overlap": "No image exists in the part.",
+   "priority": "low",
+   "effort": "L",
+   "build_with": "history strip image",
+   "text_equivalent": "Faraday ring with two windings on an iron ring: the second winding shows a brief signal only while the flux through it changes.",
+   "verify": "Cannot confirm the image source. The note cites the Royal Institution collection page. Look for a public-domain engraving or a redrawn schematic and check the licence. Redrawing it as an original schematic is safer."
+  },
+  {
+   "id": "M5-10",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-source",
+   "surface": "learn",
+   "section": "mp-field-source",
+   "anchor": "L3",
+   "anchor_quote": "Start with a box of width h. The two x faces give a net flux",
+   "placement": "beside",
+   "title": "A small box: the two x faces and the flux difference",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "new-concept",
+    "geometry",
+    "notation-decoding"
+   ],
+   "what_it_shows": "An isometric small box of width h with the left face at x and the right face at x + h. Arrows for Fₓ(x) entering and Fₓ(x + h) leaving are drawn with different lengths. The net flux [Fₓ(x + h) − Fₓ(x)] × face area is labelled, then divided by volume h × face area to give ∂Fₓ/∂x. The y and z face pairs are shown faintly with +∂Fᵧ/∂y and +∂F_z/∂z labels, assembling div F.",
+   "interaction": "Optional: a slider on h makes the box shrink with the ratio staying constant.",
+   "reasoning": "This is the definition of divergence. The sentence is dense and the learner has to hold the box, face area and limit together. The existing figure measures flux through a cylinder wall and never opens a small box.",
+   "existing_overlap": "figure-kit field-source gives a top view of a cylinder with sampled velocity arrows and a flux total. It does not show the differential box, so the divergence step is not drawn.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "A small box of width h with Fₓ larger on the right face than the left has net outward flux h² [Fₓ(x + h) − Fₓ(x)], whose ratio to volume tends to ∂Fₓ/∂x.",
+   "verify": null
+  },
+  {
+   "id": "M5-11",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-source",
+   "surface": "learn",
+   "section": "mp-field-source",
+   "anchor": "R1",
+   "anchor_quote": "A surface integral on an open container can be easier after adding a lid.",
+   "placement": "after",
+   "title": "Open container, lid and subtraction",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "worked-example-step",
+    "misconception-repair"
+   ],
+   "what_it_shows": "An open box with a lid shown separated. A downward field is drawn, the lid face has outward normal up so its flux is negative, and the equation open flux = closed flux − lid flux shows the sign change. Numbers from the transfer section: unit faces, downward speed z.",
+   "interaction": null,
+   "reasoning": "The reading card tells the learner to try a downward field so that subtracting a negative has meaning. The sign flip is easy to lose without a picture.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "The open container flux equals the closed-box flux minus the flux through the added lid, and for a downward field the lid contributes a negative number.",
+   "verify": null
+  },
+  {
+   "id": "M5-12",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-source",
+   "surface": "textbook",
+   "section": "mp-field-source-model",
+   "anchor": "P3",
+   "anchor_quote": "Outside the cloud the enclosed charge is Q. Dividing by the area gives",
+   "placement": "after",
+   "title": "E(r) for a solid cloud and a thin shell, with r²E",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "graph-reading",
+    "multi-representation",
+    "regime-or-breakdown",
+    "misconception-repair"
+   ],
+   "what_it_shows": "Two columns, solid uniform cloud and thin shell of the same Q and R. Top: charge cross sections with concentric Gaussian spheres at r = R/2 and 2R. Middle: E(r) against r/R. For the cloud, a straight line rising to the surface and then the 1/r² tail. For the shell, zero up to R then a jump to the same tail. Bottom: r²E(r) (proportional to enclosed charge), reaching constant Q/(4πε₀) for r ≥ R, with the label \"E changes but its divergence is zero\" outside.",
+   "interaction": "Slider for the Gaussian radius showing enclosed charge fraction (r/R)³, area 4πr² and E.",
+   "reasoning": "The section separates the law from the symmetry, and states that a shell and a cloud look identical outside, that the slope changes versus a jump, and that r²E is flat while E still changes. These are all graph facts that are only said in words.",
+   "existing_overlap": "figure-kit cloudField (part cloud-field) is a predict-and-reveal for interior readings of clouds with ρ ∝ rᵖ. It is not about the cloud/shell contrast or r²E, so this goes in the model section, before it.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "E rises linearly to Qr/(4πε₀R³) inside the uniform cloud, jumps from zero at the shell, and both fall as Q/(4πε₀r²) outside while r²E stays constant.",
+   "verify": null
+  },
+  {
+   "id": "M5-13",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-source",
+   "surface": "textbook",
+   "section": "field-source-transfer",
+   "anchor": "questions",
+   "anchor_quote": "Why does a shared face disappear when two adjacent boxes merge?",
+   "placement": "beside",
+   "title": "Two adjacent boxes and the cancelling shared face",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "mechanism",
+    "geometry",
+    "notation-decoding"
+   ],
+   "what_it_shows": "Two cubes side by side with their outward normals on the shared face drawn in opposite directions with equal field arrows, so the two dot products sum to zero. Then a merged box with the internal face gone. A strip of many small boxes shows only the outer surface left, leading to ∯ F · n dS = ∭ div F dV.",
+   "interaction": "Optional: step button from 1 box to 2 to 8 boxes to a ball, with a boundary face count.",
+   "reasoning": "The cancellation mechanism is the heart of the divergence theorem proof, appears in L4 as one sentence, and the question asks about it directly. It also matches the same argument for Stokes.",
+   "existing_overlap": "None in this section. It shares the tiling idea with the spin lesson.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Two adjacent boxes share one face with opposite outward normals, so the two flux contributions through it add to zero and only the outer surface remains.",
+   "verify": null
+  },
+  {
+   "id": "M5-14",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-source",
+   "surface": "textbook",
+   "section": "mp-field-source-problems",
+   "anchor": "P1",
+   "anchor_quote": "Inside a different spherically symmetric cloud the measured radial field is",
+   "placement": "beside",
+   "title": "From E = ar² to enclosed charge and density",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "graph-reading",
+    "multi-representation"
+   ],
+   "what_it_shows": "Three stacked plots against r/R: E(r) = ar², enclosed charge Q(r) ∝ r⁴ with the 1/16 point at R/2 marked, and density ρ(r) = 4ε₀ar rising linearly, with the average density 3ε₀ar drawn as a lower line to show why dividing by the ball volume misleads.",
+   "interaction": null,
+   "reasoning": "Three questions each use a different transformation of the same profile. A stacked set shows how the measurements relate.",
+   "existing_overlap": "Related to figure-kit cloudField, but that figure compares ρ ∝ rᵖ at fixed surface readings.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "graph data",
+   "text_equivalent": "For E = ar², enclosed charge scales as r⁴ so half the radius holds 1/16, and the local density 4ε₀ar exceeds the average 3ε₀ar.",
+   "verify": null
+  },
+  {
+   "id": "M5-15",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-spin",
+   "surface": "learn",
+   "section": "mp-field-spin",
+   "anchor": "L3",
+   "anchor_quote": "Walk counterclockwise around a small rectangle in the xy plane. Right minus left samples",
+   "placement": "beside",
+   "title": "Small rectangle: four edges and two derivatives",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "new-concept",
+    "geometry",
+    "notation-decoding"
+   ],
+   "what_it_shows": "A tiny rectangle of size Δx by Δy in the xy plane with a counterclockwise arrow on its boundary. Bottom and top edges carry Fₓ arrows with the top one shorter, right and left edges carry Fᵧ arrows with the right one longer. Labels: right − left → ∂Fᵧ/∂x, bottom − top → −∂Fₓ/∂y, and the sum divided by area gives (curl F)z. A small inset cycles x → y → z → x.",
+   "interaction": "Optional: a toggle for F = (−y, x) and F = (y, 0) to show which edge differences cancel.",
+   "reasoning": "The sign pattern in curl is the most common source of error and the text gives it in two sentences. A drawing ties each term to an edge.",
+   "existing_overlap": "figure-kit field-spin measures circulation around a circular rim for a spiral field. It does not show the small rectangle that defines curl.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "On a small counterclockwise rectangle, right minus left of Fᵧ and bottom minus top of Fₓ give (curl F)z = ∂Fᵧ/∂x − ∂Fₓ/∂y after dividing by area.",
+   "verify": null
+  },
+  {
+   "id": "M5-16",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-spin",
+   "surface": "learn",
+   "section": "mp-field-spin",
+   "anchor": "L4",
+   "anchor_quote": "Stokes’ theorem gives ∮ F · dr = ∬ₛ (curl F) · n dS for a continuously",
+   "placement": "beside",
+   "title": "Right-hand rule and interior edges cancelling",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "mechanism",
+    "geometry",
+    "notation-decoding"
+   ],
+   "what_it_shows": "A curved patch S tiled by a grid of small oriented loops, all counterclockwise with respect to n. Interior shared edges are drawn with opposite arrows and are greyed out, the outer rim loop is highlighted. A right hand sketch gives thumb along n and fingers along the rim. A second drawing flips n and reverses the traversal.",
+   "interaction": "Optional: toggle to show the tiles, hide the cancelling edges, or flip n.",
+   "reasoning": "Orientation conventions and the cancellation are the two core ideas in this paragraph and neither is drawn. The checkpoint asks about a clockwise path that needs −z.",
+   "existing_overlap": "None. The existing figure only chooses a clockwise or counterclockwise path for a circle.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Small loops tiling a surface all run counterclockwise about n so shared edges cancel in pairs and only the outer rim, traversed with the right-hand rule, remains.",
+   "verify": null
+  },
+  {
+   "id": "M5-17",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-spin",
+   "surface": "textbook",
+   "section": "mp-field-spin-predict",
+   "anchor": "P1",
+   "anchor_quote": "Picture a long cylindrical coil viewed end on. Its magnetic field points out of the page",
+   "placement": "before",
+   "title": "End-on coil with a loop outside the field",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry"
+   ],
+   "what_it_shows": "Setup: an end-on circle of radius a with dots for B out of the page, increasing at b, and a larger concentric loop where B is zero, with counterclockwise positive marked. Reveal: arrows of induced E circulating clockwise on the loop, and the flux πa²b labelled, together with a sentence on direction by Lenz’s rule.",
+   "interaction": null,
+   "reasoning": "The section asks whether a charge can be pushed where B is zero. A setup with a zero-B loop before the answer commits the learner, then the picture shows the field outside the coil that does not vanish.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "With B out of the page increasing at b inside a coil of radius a, a loop outside where B vanishes still has circulating E of strength set by the flux rate πa²b.",
+   "verify": null
+  },
+  {
+   "id": "M5-18",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-spin",
+   "surface": "textbook",
+   "section": "mp-field-spin-model",
+   "anchor": "P3",
+   "anchor_quote": "Assume cylindrical symmetry with no other electric sources breaking it. Divide by the circumference",
+   "placement": "after",
+   "title": "E(r) inside and outside the coil with the worked comparison",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading",
+    "multi-representation",
+    "worked-example-step"
+   ],
+   "what_it_shows": "A plot of tangential E against r: −br/2 rising in magnitude linearly for r < a and −ba²/(2r) falling for r > a, continuous at a. Marks at r = 0.05 m and 0.20 m with a = 0.10 m and b = 2 T/s (both −0.050 V/m), and the circumference-weighted emf bars 2π r E showing a factor of four. Small end-on drawings of the two loops.",
+   "interaction": "Slider for r with E and emf readouts.",
+   "reasoning": "The worked reasoning states that equal point readings are not equal circulations, which is easy to accept in words but easy to forget. A plot with the two marks and the bars makes it concrete.",
+   "existing_overlap": "None for this section.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "At r = 0.05 m and 0.20 m the tangential field is the same −0.050 V/m, but the larger loop has four times the circumference and so four times the emf.",
+   "verify": null
+  },
+  {
+   "id": "M5-19",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-spin",
+   "surface": "textbook",
+   "section": "field-spin",
+   "anchor": "worked",
+   "anchor_quote": "A unit square has F = (y, 0, 0). Which edge alone accounts for the circulation?",
+   "placement": "beside",
+   "title": "Four edges of the unit square for F = (y, 0, 0)",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "worked-example-step",
+    "geometry"
+   ],
+   "what_it_shows": "A unit square counterclockwise with F = (y, 0, 0) drawn as horizontal arrows growing with height. The bottom edge has F = 0, the vertical sides are perpendicular to F, the top edge goes against the field and contributes −1. Edge contributions are listed beside it, sum −1, and curl z = −1.",
+   "interaction": null,
+   "reasoning": "The worked answer is a sentence about each edge and the learner has to track direction against field. The sign is checked by seeing the arrows against the traversal.",
+   "existing_overlap": "figure-kit field-spin handles circles in a spiral field, not rectangular loops or shear.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "On the counterclockwise unit square with F = (y, 0, 0) only the top edge contributes, −1, because the bottom has F = 0 and the sides are perpendicular, so curl z is −1.",
+   "verify": null
+  },
+  {
+   "id": "M5-20",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-spin",
+   "surface": "textbook",
+   "section": "field-spin-transfer",
+   "anchor": "questions",
+   "anchor_quote": "Is (x, −y, 0) a still field if both divergence and curl vanish?",
+   "placement": "beside",
+   "title": "Field zoo: what divergence and curl can and cannot see",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "misconception-repair",
+    "summary-or-recap",
+    "transfer-bridge"
+   ],
+   "what_it_shows": "Four small panels with a tiny square patch moving with each flow: (ax, ay) pure expansion, (−by, bx) rotation, (y, 0) shear and (x, −y) pure strain. Under each, the square’s deformation, with divergence and curl values shown. The strain panel shows div 0 and curl 0 though the square stretches along x and shrinks along y; the shear panel shows both components of rotation and strain.",
+   "interaction": "Choose a field or drag coefficients; the test square deforms in a reduced-motion-safe stepped way.",
+   "reasoning": "The question exposes a misconception: zero div and zero curl does not mean nothing happens. This also summarises div (source lesson) and curl (this lesson) on one chart and sets up the missing-point lesson.",
+   "existing_overlap": "figure-kit field-source and field-spin only show the spiral field F = (ax − by, bx + ay, 0), with no strain or shear.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The field (x, −y, 0) has zero divergence and zero curl yet stretches a small square along x and compresses it along y.",
+   "verify": null
+  },
+  {
+   "id": "M5-21",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-spin",
+   "surface": "textbook",
+   "section": "mp-field-spin-problems",
+   "anchor": "questions",
+   "anchor_quote": "Slide the rectangle between trials until exactly half the changing disk lies inside.",
+   "placement": "beside",
+   "title": "Rectangle loop sliding across the changing coil region",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry"
+   ],
+   "what_it_shows": "A top view of the changing-B disk of radius a and a fixed rectangle loop. The overlap area is shaded and the emf −B′ × overlap area is displayed. The rectangle starts around the whole disk (−πa²b), slides until half the disk is inside (−πa²b/2), and eventually misses it (0).",
+   "interaction": "Drag the rectangle position; the shaded overlap and emf update. A prediction first.",
+   "reasoning": "The problem asks for a predicted emf for a partly overlapping loop. The overlap picture shows that only the changing region counts and that a boundary point alone says little.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "When half of the changing disk lies inside the rectangle the emf is −πa²b/2, since only the overlapping area contributes.",
+   "verify": null
+  },
+  {
+   "id": "M5-22",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-hole",
+   "surface": "learn",
+   "section": "mp-field-hole",
+   "anchor": "L4",
+   "anchor_quote": "The field is undefined along the axis. Stokes’ theorem cannot use the entire disk.",
+   "placement": "beside",
+   "title": "Annulus with outer ccw and inner cw boundary",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "geometry",
+    "mechanism",
+    "notation-decoding"
+   ],
+   "what_it_shows": "Top view of the vortex with the missing axis marked by a cross. First panel: the full disk spanning surface that fails (axis inside). Second: the annulus with radii 3 and 1, surface normal up, outer boundary arrow ccw labelled (1/3) × 6π = 2π and inner boundary arrow cw labelled −2π, sum 0. Small arrows show the field with speed 1/r.",
+   "interaction": null,
+   "reasoning": "The text describes orientations on two circles, which are hard to hold in words. The existing figure lets the learner pick paths but does not show the disk that fails or why the surface is an annulus.",
+   "existing_overlap": "figure-kit field-hole shows paths and marks the missing centre, with arrows for traversal. It does not draw the surface or the failure of the disk, so this is complementary.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "The annulus between radii 1 and 3 has outer circulation +2π counterclockwise and inner −2π clockwise, summing to zero, while the full disk fails because the axis is excluded.",
+   "verify": null
+  },
+  {
+   "id": "M5-23",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-hole",
+   "surface": "textbook",
+   "section": "mp-field-hole-model",
+   "anchor": "P3",
+   "anchor_quote": "Fix a positive loop radius and squeeze the wire to zero first. Eventually the loop surrounds all the current.",
+   "placement": "beside",
+   "title": "The order of limits in the (a, r) plane",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "regime-or-breakdown",
+    "multi-representation",
+    "interactive-exploration"
+   ],
+   "what_it_shows": "A plane with wire radius a on one axis and loop radius r on the other. The region r > a has circulation μ₀I; the region r < a has μ₀I r²/a². Three coloured paths: shrink the wire first (r fixed, a → 0), shrink the loop first (a fixed, r → 0) and the diagonal r = a/2. Their limits are labelled μ₀I, 0 and μ₀I/4. A small cross-section drawing shows the wire disk and the loop for the selected point.",
+   "interaction": "Drag the point (a, r) or pick a path; readouts show circulation and field B on the loop.",
+   "reasoning": "The section says that two limits of the same pair of zero radii give different answers. It is a concept that is hard to hold without a two-parameter picture.",
+   "existing_overlap": "The part has a graph \"A finite core keeps the field bounded\" for B(r) at fixed a. It does not show how the answer depends on both parameters.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Circulation is μ₀I when the loop is outside the wire and μ₀I r²/a² inside, so shrinking the wire first, the loop first, or both with r = a/2 gives μ₀I, 0 or μ₀I/4.",
+   "verify": null
+  },
+  {
+   "id": "M5-24",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-hole",
+   "surface": "textbook",
+   "section": "mp-field-hole-model",
+   "anchor": "P5",
+   "anchor_quote": "Zero curl on the annulus predicts this cancellation. To claim zero circulation on the outer",
+   "placement": "after",
+   "title": "A loop linked with the excluded axis has no spanning surface",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "geometry",
+    "regime-or-breakdown",
+    "misconception-repair"
+   ],
+   "what_it_shows": "A 3D perspective of the vertical excluded axis, a horizontal circular loop around it, and three candidate surfaces: a flat disk and a dome, both pierced by the axis, and an annulus with a hole that has two boundary circles. A second row has a loop that does not encircle the axis, with a surface that avoids it, so Stokes applies.",
+   "interaction": null,
+   "reasoning": "The last sentence tells the learner to always draw the surface used, but nothing shows what surfaces exist. Seeing every candidate hit the axis makes the linking argument visible.",
+   "existing_overlap": "None. The Learn annulus drawing shows the flat top view only.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "physics-art",
+   "text_equivalent": "Every surface bounded by a loop that links the excluded axis is pierced by the axis, whereas a loop that does not link it bounds a surface that avoids the axis.",
+   "verify": null
+  },
+  {
+   "id": "M5-25",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-hole",
+   "surface": "textbook",
+   "section": "field-hole-transfer",
+   "anchor": "P1",
+   "anchor_quote": "Replace 1/r by r/(r² + ε²) for positive ε. Now F = (−y, x, 0)/(r² + ε²) is smooth,",
+   "placement": "beside",
+   "title": "Smooth core: curl spike and cumulative circulation as ε shrinks",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "graph-reading",
+    "regime-or-breakdown",
+    "interactive-exploration"
+   ],
+   "what_it_shows": "Top panel: curl density 2ε²/(r² + ε²)² against r for ε = 1, 0.5, 0.25, with centre values 2/ε² (2, 8, 32) and the area under each weighted by 2πr. Bottom panel: enclosed circulation / π, 2R²/(R² + ε²), against R, approaching 2 for large R, with R = ε giving half. A strip of velocity arrows shows the profile r/(r² + ε²) peaking at r = ε and falling as 1/r.",
+   "interaction": "Slider for ε; readouts of the centre curl, the half-circulation radius R = ε and the circulation at the loop radius.",
+   "reasoning": "The text states that the curl concentrates near the axis as ε shrinks, while the Python output shows only two numbers. The plot makes the delta-like spike and fixed total visible and warns about meshes much wider than ε.",
+   "existing_overlap": "figure-kit field-hole offers \"solid rotation\" versus \"inverse radius\", not a family of cores. This adds the limiting family between them.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "As ε shrinks the curl at the centre grows as 2/ε² but the circulation 2πR²/(R² + ε²) stays near 2π for loops with R larger than ε, reaching half at R = ε.",
+   "verify": null
+  },
+  {
+   "id": "M5-26",
+   "course": "maths-for-physics",
+   "lesson": "mp-field-hole",
+   "surface": "textbook",
+   "section": "mp-field-hole-problems",
+   "anchor": "P1",
+   "anchor_quote": "Two ideal lines pierce the page. One carries 3 A out of the page and the other 2 A into it.",
+   "placement": "beside",
+   "title": "Two wires and the winding paths",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "geometry",
+    "worked-example-step",
+    "multi-representation"
+   ],
+   "what_it_shows": "A top view with two wire markers, a dot for 3 A out and a cross for 2 A in. Four paths in separate panels: one ccw loop around both (3 − 2 = 1 A), a figure eight (3 + 2 = 5 A, retraced return segment cancels), and a path winding twice around the first and three times around the second (6 − 6 = 0 A) with the winding numbers written next to each wire.",
+   "interaction": null,
+   "reasoning": "The questions all rely on counting oriented windings around each wire. A drawing of paths and the winding numbers avoids sign errors and sets up the potential question.",
+   "existing_overlap": "figure-kit field-hole has one missing point and concentric loops.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "physics-art",
+   "text_equivalent": "Circulation divided by μ₀ equals 3 times the signed turns around the first wire minus 2 times the turns around the second, giving 1, 5 and 0 A for the three paths.",
+   "verify": null
+  }
+ ],
+ "no_spot": [
+  {
+   "lesson": "mp-field-rings",
+   "section": "mp-field-rings-predict",
+   "why": "Setup is a verbal beam spot; the model-section spot covers the pictured relationship and a second picture would pre-empt the prediction."
+  },
+  {
+   "lesson": "mp-field-rings",
+   "section": "field-rings",
+   "why": "The existing Weigh a painted band figure and the Learn wedge spot cover this; do not repeat."
+  },
+  {
+   "lesson": "mp-field-rings",
+   "section": "field-rings-transfer",
+   "why": "Python convergence output and numeric questions are fine as text; one small tabular check is enough."
+  },
+  {
+   "lesson": "mp-field-rings",
+   "section": "Learn R1/R2",
+   "why": "Archimedes bracketing is clear in words; a bracket picture would be decoration for the reading card."
+  },
+  {
+   "lesson": "mp-field-gate",
+   "section": "Learn checkpoint, R1, R2",
+   "why": "Learn R1 roof is covered by textbook transfer spot; R2 Faraday is covered by the margin spot."
+  },
+  {
+   "lesson": "mp-field-source",
+   "section": "mp-field-source-predict",
+   "why": "The shell versus cloud picture is placed in the model section so it does not spoil the prediction here."
+  },
+  {
+   "lesson": "mp-field-source",
+   "section": "field-source",
+   "why": "The existing Measure a leak figure carries the exploration; the Learn box spot covers the missing piece."
+  },
+  {
+   "lesson": "mp-field-source",
+   "section": "cloud-field",
+   "why": "The existing cloudField figure already reveals interior fields for p = 0, 1, 2; an extra graph would duplicate it."
+  },
+  {
+   "lesson": "mp-field-spin",
+   "section": "field-spin",
+   "why": "Already has the Take a loop integral figure plus the worked-square spot."
+  },
+  {
+   "lesson": "mp-field-hole",
+   "section": "mp-field-hole-predict",
+   "why": "Wire thin versus thick is addressed by the existing B(r) graph in the model section."
+  },
+  {
+   "lesson": "mp-field-hole",
+   "section": "field-hole",
+   "why": "The Trace a whirlpool figure and the Learn annulus spot cover this; the Green margin note is background."
+  },
+  {
+   "lesson": "mp-field-source",
+   "section": "Learn R2, mp-field-spin Learn R2, mp-field-hole Learn R2",
+   "why": "History notes (Ostrogradsky, Stokes and Smith’s Prize, Green) are short stories; images would need research with little teaching gain."
+  }
+ ],
+ "existing_visual_observations": [
+  {
+   "lesson": "mp-field-rings",
+   "visual": "figure-kit field-rings",
+   "observation": "It weighs equal-width bands only and its prompt is for area / π, so the density part of the lesson (σ r dr dθ) never appears.",
+   "suggestion": "Add a density selector (σ constant, σ ∝ r) that shades the bands and shows band mass, to bridge toward L4."
+  },
+  {
+   "lesson": "mp-field-gate",
+   "visual": "figure-kit field-gate",
+   "observation": "The preset tilts are 0, 60, 90, 120 and 180 degrees. The prism height is not shown, and the figure describes the tilt in text.",
+   "suggestion": "Draw the slanted prism of Δt behind the gate in the reveal state."
+  },
+  {
+   "lesson": "mp-field-hole",
+   "visual": "figure-kit field-hole",
+   "observation": "The setup text uses \"Centre excluded\" with a cross, but the surface being used is never drawn, so the learner picks paths without seeing the annulus.",
+   "suggestion": "Shade the annulus between the selected rims in the reveal state."
+  },
+  {
+   "lesson": "mp-field-source",
+   "visual": "figure-kit field-source and field-spin",
+   "observation": "Both figures use the same spiral field and the same circle, so div and curl look similar and only the marker at the right edge differs.",
+   "suggestion": "Show the radial component and the tangential component in different colours."
+  }
+ ],
+ "motifs": [
+  {
+   "name": "Small oriented patch with edge or face labels",
+   "lessons": [
+    "mp-field-source",
+    "mp-field-spin",
+    "mp-field-gate"
+   ],
+   "description": "A differential element (box, rectangle, slanted prism) with the field difference across each face or edge labelled and the limit shown. One component could serve divergence, curl and flux definitions."
+  },
+  {
+   "name": "Tiling and cancelling shared boundaries",
+   "lessons": [
+    "mp-field-source",
+    "mp-field-spin"
+   ],
+   "description": "Subdividing a volume or surface into tiles with opposite normals or traversals on shared edges, leaving only the outer boundary. Shared by the divergence theorem and Stokes."
+  },
+  {
+   "name": "Field zoo with a test square",
+   "lessons": [
+    "mp-field-source",
+    "mp-field-spin",
+    "mp-field-hole"
+   ],
+   "description": "Expansion, rotation, shear, strain and vortex fields, each deforming a small square and giving div and curl values."
+  },
+  {
+   "name": "Linked coordinate panels",
+   "lessons": [
+    "mp-field-rings",
+    "mp-field-gate",
+    "mp-field-hole"
+   ],
+   "description": "Several small aligned plots of the same quantity in different coordinates (r, s, dP/dr, cumulative) with a shared cursor."
+  }
+ ]
+}

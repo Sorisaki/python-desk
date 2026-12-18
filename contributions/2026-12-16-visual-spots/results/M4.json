@@ -1,0 +1,696 @@
+{
+ "batch": "M4",
+ "lessons_covered": [
+  "mp-lin-elimination",
+  "mp-lin-symmetric",
+  "mp-lin-principal-axes"
+ ],
+ "spots": [
+  {
+   "id": "M4-01",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-elimination",
+   "surface": "learn",
+   "section": "learn-block",
+   "anchor": "L3",
+   "anchor_quote": "Elimination also reports two numbers for free. The determinant is the product of the pivots",
+   "placement": "beside",
+   "title": "Elimination stepper that reads off det and rank",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "mechanism",
+    "multi-representation",
+    "worked-example-step"
+   ],
+   "what_it_shows": "The augmented matrix of the lesson tripod system (columns d1=(1,0,2), d2=(0,1,2), d3=(-1,-1,2), right side (0,0,12)) as a grid. A Step button performs one row operation at a time: the pivot cell is outlined, the multiplier is printed, cleared entries fade to 0. A tally beside the grid shows the pivots so far, the sign from swaps, their product (det) and the count of nonzero pivots (rank). A preset switches to the coplanar column d3=(1,1,4) so a zero pivot appears, the rank counter stops at 2 and back-substitution fails.",
+   "interaction": "Step forward and back through the row operations; presets: tripod, coplanar, zero first pivot (the swap is shown as two rows exchanging and the sign flips).",
+   "reasoning": "L2 and L3 describe a procedure and then claim that det and rank fall out of it. The learner must hold the grid, the multipliers and the running product in their head. A stepper that shows each pivot multiplied into det and each zero pivot ending the rank count makes the claim visible and sets up the volume reading in L4. It uses the lesson numbers, and the coplanar case is the one the checkpoint asks about.",
+   "existing_overlap": "cableBox shows the geometry (box volume) but not the arithmetic of elimination; this one is the arithmetic and gives the same det and rank numbers. It also serves the textbook section pivot-and-substitute.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "At each step the readout lists the current matrix, the pivot used, the multiplier, the running product of pivots (the determinant so far) and the number of nonzero pivots (the rank so far).",
+   "verify": "Check that figure-kit can host a step-by-step 3 x 4 grid with a keyboard-operable Step button on a 390 px screen."
+  },
+  {
+   "id": "M4-02",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-elimination",
+   "surface": "learn",
+   "section": "learn-block",
+   "anchor": "L2",
+   "anchor_quote": "Partial pivoting first swaps in the remaining row with the largest absolute entry",
+   "placement": "after",
+   "title": "Why a pivot of 1e-20 ruins the answer",
+   "visual_kind": "comparison",
+   "purposes": [
+    "regime-or-breakdown",
+    "misconception-repair"
+   ],
+   "what_it_shows": "Two columns of numbers for the 2 x 2 system with pivot 1e-20 from the lesson experiment. Left: elimination without a swap, showing the multiplier 1e20, the entries swamped (1 - 1e20 stored as -1e20) and the final x = 0. Right: with the swap, multiplier 1e-20 and x = 1.",
+   "interaction": "A selector for the pivot size (1e-2, 1e-8, 1e-16, 1e-20); the error of the unswapped solution grows as the pivot shrinks while the swapped one stays right.",
+   "reasoning": "The text says a tiny pivot turns an answer of 1 into 0 but gives no picture of where the information goes. A side-by-side of the two runs breaks the idea that pivoting is only tidiness.",
+   "existing_overlap": "The Python experiment prints numbers; there is no figure.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "Without a swap the computed x for pivot 1e-20 is 0 instead of 1; with a swap it is 1.",
+   "verify": "Take the exact system from the lesson experiment in math-physics-linear.mjs before drawing numbers."
+  },
+  {
+   "id": "M4-03",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-elimination",
+   "surface": "learn",
+   "section": "learn-block",
+   "anchor": "L3",
+   "anchor_quote": "These are signed solutions. A cable can pull only, so keep just the solutions with every tension nonnegative.",
+   "placement": "after",
+   "title": "Cone of nonnegative tensions inside the span",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "geometry",
+    "misconception-repair"
+   ],
+   "what_it_shows": "The three tripod directions d1, d2, d3 drawn from a joint. A shaded cone marks all loads reachable with c1, c2, c3 >= 0; the full span is the larger region. Two load arrows: one inside the cone (all tensions positive) and one in the span but outside it (algebraic solution with a negative tension, meaning the cable would have to push).",
+   "interaction": null,
+   "reasoning": "The difference between \"a solution exists\" and \"the solution is physically allowed\" is only stated in words, and a cone in 3D is hard to imagine.",
+   "existing_overlap": "cableBox shows the box and the rank, not the sign condition on tensions.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "static diagram",
+   "text_equivalent": "A load inside the cone of the three cable directions gives three nonnegative tensions; a load in the span but outside the cone gives a negative tension, which a cable cannot supply.",
+   "verify": "A 3D cone needs a legible projection; a 2D analogue with two cables may be clearer."
+  },
+  {
+   "id": "M4-04",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-elimination",
+   "surface": "textbook",
+   "section": "mp-lin-elimination-predict",
+   "anchor": "P3",
+   "anchor_quote": "Ignore the weight of the plank. Place scales at x = 0 and x = 3 m and a 120 N load at x = 2 m.",
+   "placement": "after",
+   "title": "Plank on two scales: setup then reveal",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry"
+   ],
+   "what_it_shows": "Setup: a horizontal plank from x = 0 to 3 m on two scale icons, a 120 N weight at x = 2 m, the anticlockwise-positive sign marked and a ruler along the plank. Reveal: arrows at the supports labelled L = 40 N and R = 80 N, the load arrow of 120 N, and a strip with L + R = 120 and 3R = 240.",
+   "interaction": "The learner commits to which scale reads more before the reveal.",
+   "reasoning": "The section asks the learner to imagine the plank; drawing x = 0, 2, 3 and the sign convention makes the moment arms concrete, and the reveal checks the nearer-support-carries-more intuition.",
+   "existing_overlap": "None for this section.",
+   "priority": "high",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "A plank of length 3 m rests on supports at 0 and 3 m with a 120 N load at 2 m; the supports carry L = 40 N and R = 80 N.",
+   "verify": null
+  },
+  {
+   "id": "M4-05",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-elimination",
+   "surface": "textbook",
+   "section": "mp-lin-elimination-model",
+   "anchor": "P3",
+   "anchor_quote": "With supports at a and b the two columns of the coefficient matrix are (1, a) and (1, b) in fixed units.",
+   "placement": "beside",
+   "title": "Plank with movable supports and load",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "interactive-exploration",
+    "regime-or-breakdown",
+    "multi-representation"
+   ],
+   "what_it_shows": "The plank with two adjustable supports a, b and a load W at x. Readouts show L, R, the determinant b - a and R = W(x - a)/(b - a). Reaction arrows change length; when the load passes beyond b the left arrow flips to a negative value, coloured as plank tips. A second panel shows the two rows of the system as two lines in the (L, R) plane that become parallel as b approaches a.",
+   "interaction": "Sliders for a, b and x; presets for the lesson case a = 0, b = 3, x = 2 and for supports close together.",
+   "reasoning": "P3 and P4 make three claims (loss of leverage as a and b approach, error amplification, negative reaction beyond a support), each a spatial or limiting statement. One figure ties them to the determinant b - a and the rows-as-lines picture.",
+   "existing_overlap": "None.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "For supports a and b and weight W at x, R = W(x - a)/(b - a), L = W - R and the determinant is b - a; L is negative when x is beyond b.",
+   "verify": "Check the sign convention against the P1 numbers (L = 40, R = 80 at x = 2)."
+  },
+  {
+   "id": "M4-06",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-elimination",
+   "surface": "textbook",
+   "section": "mp-lin-elimination-model",
+   "anchor": "worked",
+   "anchor_quote": "Add a middle support at 1.5 m carrying an unknown force C. How do the outer readings change?",
+   "placement": "after",
+   "title": "Statically indeterminate: a line of solutions",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading",
+    "multi-representation"
+   ],
+   "what_it_shows": "The segment L = 40 - C/2, R = 80 - C/2 in the (L, R) plane for C from 0 to 80 N, with the nonnegative range highlighted and endpoints (40, 80) and (0, 40) labelled, next to the plank with a middle support arrow of size C.",
+   "interaction": "Slider for C.",
+   "reasoning": "The worked example says one free parameter remains. A picture of the solution family makes that and the range C in [0, 80] visible.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "figure-kit",
+   "text_equivalent": "As C goes from 0 to 80 N the outer readings fall together from (40, 80) to (0, 40).",
+   "verify": "Check the endpoints: L = 40 - C/2 is zero at C = 80, where R = 40."
+  },
+  {
+   "id": "M4-07",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-elimination",
+   "surface": "textbook",
+   "section": "rank-and-statics",
+   "anchor": "P1",
+   "anchor_quote": "Three cables support a load in space. Put their unit pull directions in the columns of A.",
+   "placement": "beside",
+   "title": "Tripod and flat-cable geometry",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "geometry",
+    "real-world-anchor",
+    "misconception-repair"
+   ],
+   "what_it_shows": "Two small 3D drawings of a joint with cables: the tripod with load (10, 0, 100) N and tensions 52.778, 36.111, 36.111 N, and the flat cable set in the xz plane with the requested 20 N y component drawn as an arrow sticking out of that shaded plane.",
+   "interaction": null,
+   "reasoning": "Coplanar columns are described in words; a drawing makes it obvious that no combination of in-plane pulls reaches a y component.",
+   "existing_overlap": "cableBox sits in the next section and shows volume, not the flat load case.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "static diagram",
+   "text_equivalent": "Three cables in the xz plane can produce no y force, so a load with a 20 N y component cannot be balanced.",
+   "verify": "Confirm the flat example numbers in math-physics-cases-linear.mjs."
+  },
+  {
+   "id": "M4-08",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-elimination",
+   "surface": "textbook",
+   "section": "determinant-volume",
+   "anchor": "P2",
+   "anchor_quote": "Cramer’s rule shows how the determinant enters: each unknown is a ratio of two volumes",
+   "placement": "upgrade existing",
+   "title": "Add tension readouts to the cable box",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "multi-representation",
+    "regime-or-breakdown"
+   ],
+   "what_it_shows": "Extend cableBox: show a second box (numerator volume with the load swapped into one column) and a small plot of the largest tension against the lean, blowing up as det approaches 0.",
+   "interaction": "The existing lean slider.",
+   "reasoning": "The text says forces become huge near coplanarity but the figure only shows det.",
+   "existing_overlap": "Upgrade of the existing cableBox.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "As the lean approaches the value where the determinant is 0, the denominator volume shrinks and the tensions grow without bound.",
+   "verify": "Confirm cableTrace already returns tensions."
+  },
+  {
+   "id": "M4-09",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "learn",
+   "section": "learn-block",
+   "anchor": "L1",
+   "anchor_quote": "Three equal masses in a row, joined to each other and to two walls by identical springs",
+   "placement": "beside",
+   "title": "Three-mass chain and its three mode shapes",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "new-concept",
+    "multi-representation",
+    "real-world-anchor"
+   ],
+   "what_it_shows": "Top: three masses between two walls with springs, labelled with K = [[2,-1,0],[-1,2,-1],[0,-1,2]]. Below: three panels, one per eigenvector, showing displacement arrows on the masses (about (1, sqrt2, 1), (1, 0, -1), (1, -sqrt2, 1)) with eigenvalues 0.5858, 2, 3.4142. Mark that the three vectors are mutually perpendicular.",
+   "interaction": "Select a mode to animate the chain at that frequency, with two static snapshots as the reduced-motion fallback.",
+   "reasoning": "L1 and L3 give the matrix and eigenvalues but the learner never sees what an eigenvector of K is physically. Mode shapes give the spectral theorem a physical meaning and motivate a frame where it acts as a plain stretch.",
+   "existing_overlap": "symmetricAxes is 2 x 2 and geometric; this is the 3 x 3 physical example from the lesson.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "The chain has three modes with eigenvalues 0.5858, 2 and 3.4142: all moving in step, centre mass still with ends opposite, and ends moving against the middle.",
+   "verify": "Mode vectors of K are (1, sqrt2, 1), (1, 0, -1), (1, -sqrt2, 1) up to sign; confirm."
+  },
+  {
+   "id": "M4-10",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "learn",
+   "section": "learn-block",
+   "anchor": "L3",
+   "anchor_quote": "Jacobi’s method finds Q using only rotations from the earlier lesson.",
+   "placement": "beside",
+   "title": "Jacobi sweeps zeroing the off-diagonals",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "mechanism",
+    "multi-representation"
+   ],
+   "what_it_shows": "The 3 x 3 matrix K as a heat-map grid. Each step applies one rotation in plane (p, r): the targeted off-diagonal entry goes to 0, others update, and bars show the trace (constant, 6), the total sum of squares (constant) and the off-diagonal sum of squares (falling). The accumulated Q shows as three column arrows turning.",
+   "interaction": "Step through rotations; reset; choose another symmetric matrix.",
+   "reasoning": "L3 states two invariants and a convergence claim; a stepper shows all of them at once.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "After each rotation the trace and total sum of squares stay the same while the off-diagonal sum of squares decreases toward 0.",
+   "verify": null
+  },
+  {
+   "id": "M4-11",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "learn",
+   "section": "learn-block",
+   "anchor": "L4",
+   "anchor_quote": "Symmetry is essential: for [[2, 1], [0, 3]] the eigenvectors (1, 0) and (1, 1) are not perpendicular",
+   "placement": "after",
+   "title": "Symmetric versus non-symmetric eigenvector pairs",
+   "visual_kind": "comparison",
+   "purposes": [
+    "misconception-repair",
+    "geometry"
+   ],
+   "what_it_shows": "Two panels with the unit circle mapped: left [[3,1],[1,3]] with perpendicular eigen-axes (1,1) and (1,-1); right [[2,1],[0,3]] with eigen-axes (1,0) and (1,1) at 45 degrees and the image ellipse whose axes do not line up with the eigenvectors.",
+   "interaction": "A slider for the lower-left entry from 0 to the symmetric value 1 shows the eigen-axes rotating toward perpendicular.",
+   "reasoning": "Learners often assume any diagonalisable matrix has perpendicular eigenvectors; the contrast makes the role of symmetry visible.",
+   "existing_overlap": "symmetricAxes only draws symmetric matrices.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "figure-kit",
+   "text_equivalent": "For [[2,1],[0,3]] the eigenvectors (1,0) and (1,1) meet at 45 degrees, whereas a symmetric matrix always gives 90 degrees.",
+   "verify": null
+  },
+  {
+   "id": "M4-12",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "textbook",
+   "section": "mp-lin-symmetric-predict",
+   "anchor": "P2",
+   "anchor_quote": "Now move them apart by the same amount. The joining spring stretches by twice that amount.",
+   "placement": "after",
+   "title": "Two carts: same-direction and opposite motions",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry"
+   ],
+   "what_it_shows": "Setup: two carts, two wall springs and a coupling spring at rest with positions marked. Reveal: the displacements (1, 1) and (1, -1), with the coupling spring length unchanged in the first and stretched by twice the displacement in the second.",
+   "interaction": "The learner picks which motion feels the coupling before the reveal.",
+   "reasoning": "The text asks for imagined motions; a drawing makes the extension of the middle spring visible, ready for K = [[10,-6],[-6,10]].",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "In the same-direction motion the coupling spring keeps its length; in the opposite motion it stretches by twice the displacement.",
+   "verify": null
+  },
+  {
+   "id": "M4-13",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "textbook",
+   "section": "mp-lin-symmetric-model",
+   "anchor": "P4",
+   "anchor_quote": "Displace the first cart by 6 cm, leave the second at zero and release both from rest.",
+   "placement": "beside",
+   "title": "Splitting (6,0) into two modes over time",
+   "visual_kind": "animation",
+   "purposes": [
+    "mechanism",
+    "multi-representation",
+    "worked-example-step"
+   ],
+   "what_it_shows": "A time scrubber from 0 to pi seconds. Top: two carts moving as x1 = 3cos2t + 3cos4t and x2 = 3cos2t - 3cos4t. Below: the common part (3,3)cos2t and opposite part (3,-3)cos4t as two ghost carts that sum to the real ones. Marker at t = pi/2 where displacements are (0, -6) cm and energy bars read 0.0072 J, 0.0108 J, total 0.018 J.",
+   "interaction": "Time slider with play and step; toggle to show or hide the mode components.",
+   "reasoning": "The section asks the learner to hold superposition, two frequencies and energy sharing in mind. The existing graph shows time series but not the carts or the split.",
+   "existing_overlap": "The part graph \"Two sensors, each recording both modes\" plots the series; this adds the carts and the decomposition.",
+   "priority": "high",
+   "effort": "L",
+   "build_with": "figure-kit",
+   "text_equivalent": "At t = pi/2 s the displacements are (0, -6) cm, both carts are momentarily at rest, and the energy of 0.018 J is shared as 0.0072 J in one wall spring and 0.0108 J in the coupling spring.",
+   "verify": "Needs a stepped fallback for reduced motion; confirm the energy partition against the worked text."
+  },
+  {
+   "id": "M4-14",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "textbook",
+   "section": "why-perpendicular",
+   "anchor": "P3",
+   "anchor_quote": "Without symmetry the conclusion can fail. For [[1, 1], [0, 2]], the directions (1, 0) and (1, 1)",
+   "placement": "after",
+   "title": "Dot product moved across A: symmetric versus shear",
+   "visual_kind": "comparison",
+   "purposes": [
+    "notation-decoding",
+    "misconception-repair"
+   ],
+   "what_it_shows": "Two panels with vectors u, v, Au, Av. Left: symmetric A, where (Au)·v and u·(Av) are two projections of equal length. Right: [[1,1],[0,2]], where the two differ, with eigenvectors (1,0) and (1,1) at 45 degrees.",
+   "interaction": "A toggle between the symmetric and non-symmetric matrix.",
+   "reasoning": "The proof is a one-line identity with no picture; drawing the two quantities as projections makes the symmetry step visible.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "M",
+   "build_with": "static diagram",
+   "text_equivalent": "For a symmetric matrix (Au)·v equals u·(Av); for [[1,1],[0,2]] they differ and the eigenvectors are not perpendicular.",
+   "verify": null
+  },
+  {
+   "id": "M4-15",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "textbook",
+   "section": "rotate-to-diagonal",
+   "anchor": "P1",
+   "anchor_quote": "For a real symmetric matrix A, put an orthonormal basis of eigenvectors in the columns of Q.",
+   "placement": "beside",
+   "title": "Same vector in two frames",
+   "visual_kind": "static diagram",
+   "purposes": [
+    "geometry",
+    "notation-decoding"
+   ],
+   "what_it_shows": "The 2 x 2 example [[3,1],[1,3]]: standard axes and rotated eigenaxes (1,1)/sqrt2, (1,-1)/sqrt2 overlaid, a vector v with coordinates v and c = Qᵀv, and the flow of v′ = Av drawn as two decoupled stretches (rates 2 and 4) in the rotated frame.",
+   "interaction": "Optionally a slider rotating the frame to the eigen-angle, where the off-diagonal entry of QᵀAQ goes to 0.",
+   "reasoning": "The symbols v = Qc and c = Qᵀv are easy to mix up; a picture decodes them.",
+   "existing_overlap": "symmetricAxes shows the ellipse and the direction of Au but not the coordinate change.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "figure-kit",
+   "text_equivalent": "In the frame rotated by 45 degrees the matrix [[3,1],[1,3]] becomes diag(2, 4).",
+   "verify": null
+  },
+  {
+   "id": "M4-16",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "textbook",
+   "section": "quadratic-form",
+   "anchor": "P2",
+   "anchor_quote": "The program scans unit vectors at every degree from 0° to 179°",
+   "placement": "after",
+   "title": "xᵀAx against angle",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading"
+   ],
+   "what_it_shows": "A curve of xᵀAx for [[3,1],[1,3]] over 0 to 180 degrees with the maximum 4 at 45 degrees and minimum 2 at 135 degrees marked and the eigenvector directions on the horizontal axis.",
+   "interaction": null,
+   "reasoning": "The scan is described but the learner only sees printed numbers; the curve shows the extremes at the eigenvector directions.",
+   "existing_overlap": "symmetricAxes draws the ellipse vᵀAv = 1, not value against angle; this complements it as a small adjacent plot.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "graph data",
+   "text_equivalent": "The quadratic form for [[3,1],[1,3]] is 3 + sin(2θ), ranging from 2 at 135 degrees to 4 at 45 degrees.",
+   "verify": "Check: x = (cosθ, sinθ) gives 3 + 2 sinθ cosθ = 3 + sin 2θ."
+  },
+  {
+   "id": "M4-17",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-symmetric",
+   "surface": "textbook",
+   "section": "remove-walls",
+   "anchor": "P2",
+   "anchor_quote": "The common coordinate now obeys q″ = 0. Setting ω to zero in a cosine keeps only a constant.",
+   "placement": "beside",
+   "title": "The ω → 0 limit of sin(ωt)/ω",
+   "visual_kind": "plot",
+   "purposes": [
+    "regime-or-breakdown",
+    "graph-reading"
+   ],
+   "what_it_shows": "Curves of sin(ωt)/ω for ω = 4, 2, 1, 0.5, 0.1 over 0 to 3 s converging to the line y = t, with the matching cosines beneath approaching a constant.",
+   "interaction": "Slider for ω.",
+   "reasoning": "The limit argument is subtle; seeing the family collapse onto a line explains why the zero mode drifts.",
+   "existing_overlap": "None.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "figure-kit",
+   "text_equivalent": "As ω goes to 0 the curve sin(ωt)/ω approaches the line y = t, so an initial velocity becomes steady drift.",
+   "verify": null
+  },
+  {
+   "id": "M4-18",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-principal-axes",
+   "surface": "learn",
+   "section": "learn-block",
+   "anchor": "L1",
+   "anchor_quote": "Imagine a book spinning freely about each of its three principal axes.",
+   "placement": "beside",
+   "title": "Book with three principal axes",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "new-concept",
+    "real-world-anchor",
+    "predict-then-reveal"
+   ],
+   "what_it_shows": "A box-shaped book drawn with its three principal axes labelled shortest, middle and longest with moments I1 < I2 < I3. Setup asks which axis is unstable; reveal marks the middle one with a small wobbling ω trace.",
+   "interaction": "Reveal button.",
+   "reasoning": "L1 poses a physical question without a picture; the axes need naming before later lessons use I1, I2, I3.",
+   "existing_overlap": "inertiaTilt shows only the xy plane.",
+   "priority": "medium",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "A book has three principal axes; spin about the middle one is unstable and about the shortest and longest is stable.",
+   "verify": "Check that the reveal does not need a rigid-body animation without a stepped fallback."
+  },
+  {
+   "id": "M4-19",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-principal-axes",
+   "surface": "learn",
+   "section": "learn-block",
+   "anchor": "L2",
+   "anchor_quote": "For four point masses of 1, 1, 3 and 3 kg at (1, 1, 0), (−1, −1, 0), (0, 0, 1) and (0, 0, −1) m",
+   "placement": "beside",
+   "title": "Four-mass body with ω and oblique L",
+   "visual_kind": "annotated illustration",
+   "purposes": [
+    "geometry",
+    "notation-decoding",
+    "multi-representation"
+   ],
+   "what_it_shows": "A 3D drawing of the four masses at the stated positions with axes x, y, z, and ω = (1, 0, 0) and L = (8, -2, 0) as arrows with the tilt between them. The matrix I = [[8,-2,0],[-2,8,0],[0,0,4]] stands beside it with the -2 entries linked to the xy mass pair and the 4 to the z pair.",
+   "interaction": "Rotate the view; choose ω along x, along (1,1,0) or along z.",
+   "reasoning": "The text says L is oblique to ω but the reader must imagine 3D vectors. The same body appears in the textbook inertia-tensor section, so one figure can serve both.",
+   "existing_overlap": "inertiaTilt is a 2D slice with diagonal particles; this shows the 3D body with the z masses and the matrix mapping.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "For ω = (1,0,0) rad/s this body has L = (8,-2,0) kg m²/s, not parallel to ω; for ω along (1,1,0) or z it is parallel.",
+   "verify": null
+  },
+  {
+   "id": "M4-20",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-principal-axes",
+   "surface": "both",
+   "section": "L4",
+   "anchor": "L4",
+   "anchor_quote": "With no torque the angular momentum is constant in space, and in the frame of the principal axes",
+   "placement": "after",
+   "title": "Three launches: ω₁ against time",
+   "visual_kind": "small multiples",
+   "purposes": [
+    "graph-reading",
+    "regime-or-breakdown",
+    "interactive-exploration"
+   ],
+   "what_it_shows": "Three small plots of the small component ω₁(t) after a small launch error about the smallest, middle and largest axis of a body with I1 < I2 < I3: bounded oscillation, exponential growth, bounded oscillation. The bracket sign and growth rate printed under each.",
+   "interaction": "Slider for the size of the initial error and the moments.",
+   "reasoning": "The lesson sends the learner to a numerical experiment and a sign of a bracket; the three behaviours are best seen side by side. The same figure serves the textbook free-spin section.",
+   "existing_overlap": "free-spin has a table but no curves.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "figure-kit",
+   "text_equivalent": "A small error stays small about the smallest and largest axis and grows exponentially about the middle one.",
+   "verify": "Place on both the Learn block and the textbook free-spin section."
+  },
+  {
+   "id": "M4-21",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-principal-axes",
+   "surface": "textbook",
+   "section": "mp-lin-principal-axes-predict",
+   "anchor": "P2",
+   "anchor_quote": "The forces that bend their paths toward the axis cancel as vectors.",
+   "placement": "after",
+   "title": "Tilted two-bead rotor and bearing couple",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry",
+    "mechanism"
+   ],
+   "what_it_shows": "Setup: a shaft along z with two 1 kg beads at (1,0,1) and (-1,0,-1) m, ω = 2 rad/s. Reveal: velocity (0,2,0) of the first bead, L = (-2,0,2) for each, the centripetal force (-4,0,0) N acting above the hub and its opposite below forming a couple, and the torque (0,-8,0) N m.",
+   "interaction": "The learner predicts whether the shaft runs smoothly before the reveal.",
+   "reasoning": "The section is entirely 3D geometry that is hard to imagine; the reveal gives the numbers the next section uses.",
+   "existing_overlap": "None.",
+   "priority": "high",
+   "effort": "M",
+   "build_with": "two-state illustration",
+   "text_equivalent": "Two equal and opposite centripetal forces at different heights make a couple of 8 N m about y even though the centre of mass is at the hub.",
+   "verify": null
+  },
+  {
+   "id": "M4-22",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-principal-axes",
+   "surface": "textbook",
+   "section": "mp-lin-principal-axes-model",
+   "anchor": "worked",
+   "anchor_quote": "Mirror both beads across the xy plane and add the two mirror images to the rotor.",
+   "placement": "after",
+   "title": "Symmetrised rotor",
+   "visual_kind": "two-state predict/reveal",
+   "purposes": [
+    "predict-then-reveal",
+    "geometry"
+   ],
+   "what_it_shows": "The four-bead rotor before and after the xz products cancel, with diag(4, 8, 4) written in.",
+   "interaction": null,
+   "reasoning": "Shows why mirror symmetry removes the products of inertia.",
+   "existing_overlap": "Reuses the base drawing of the previous spot.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "two-state illustration",
+   "text_equivalent": "Adding the mirror pair cancels the xz product and leaves diag(4, 8, 4) kg m².",
+   "verify": null
+  },
+  {
+   "id": "M4-23",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-principal-axes",
+   "surface": "textbook",
+   "section": "principal-frame",
+   "anchor": "P2",
+   "anchor_quote": "The program takes two 1 kg masses on the x axis and two 2 kg masses along a diagonal",
+   "placement": "upgrade existing",
+   "title": "Show the 33.69° skew case in inertiaTilt",
+   "visual_kind": "interactive figure",
+   "purposes": [
+    "multi-representation"
+   ],
+   "what_it_shows": "Add a marker on the inertiaTilt slider for the skew spin with a tilt reading, and a labelled drawing of the three principal axes with moments 2, 8 and 10.",
+   "interaction": null,
+   "reasoning": "The text reports 0 degrees and 33.69 degrees for a body different from the one in the figure.",
+   "existing_overlap": "inertiaTilt uses a different body with diagonals (1,1) and (1,-1).",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "figure-kit",
+   "text_equivalent": "Spin halfway between the first and third principal axes gives L tilted by 33.69 degrees from ω.",
+   "verify": "Check which body inertiaTilt draws; the text uses masses on the x axis and the yz diagonal."
+  },
+  {
+   "id": "M4-24",
+   "course": "maths-for-physics",
+   "lesson": "mp-lin-principal-axes",
+   "surface": "textbook",
+   "section": "mp-lin-principal-axes-problems",
+   "anchor": "questions",
+   "anchor_quote": "If the moment falls linearly with time during 0.40 s, how many turns occur during the change?",
+   "placement": "after",
+   "title": "Spin rate against time: exact area against chord",
+   "visual_kind": "plot",
+   "purposes": [
+    "graph-reading"
+   ],
+   "what_it_shows": "The curve rate(t) = 1.5/(1 - t/0.8) turns per second from 0 to 0.40 s with the exact area 0.832 turns shaded and the straight chord from 1.5 to 3 giving 0.90 overlaid.",
+   "interaction": null,
+   "reasoning": "Explains why the endpoint average is too high for a convex curve.",
+   "existing_overlap": "None.",
+   "priority": "low",
+   "effort": "S",
+   "build_with": "graph data",
+   "text_equivalent": "The rate curve is convex, so the average of the endpoint rates (0.90 turns) overestimates the true 0.832 turns.",
+   "verify": null
+  }
+ ],
+ "no_spot": [
+  {
+   "lesson": "mp-lin-elimination",
+   "section": "pivot-and-substitute",
+   "why": "Procedure is shown by the Learn L3 stepper spot; a second figure would duplicate it, and the swap rationale is covered by its zero-first-pivot preset."
+  },
+  {
+   "lesson": "mp-lin-elimination",
+   "section": "meter-bias",
+   "why": "The existing meterBias figure already carries the prediction and error reveal."
+  },
+  {
+   "lesson": "mp-lin-elimination",
+   "section": "mp-lin-elimination-problems",
+   "why": "Short numeric problem; the plank spots in the predict and model sections supply the picture."
+  },
+  {
+   "lesson": "mp-lin-elimination",
+   "section": "learn-block L1 and L4",
+   "why": "The lesson-level cableBox figure already shows the tripod directions and the box volume."
+  },
+  {
+   "lesson": "mp-lin-symmetric",
+   "section": "mp-lin-symmetric-problems",
+   "why": "Inference problem with numbers; a picture would repeat the setup."
+  },
+  {
+   "lesson": "mp-lin-principal-axes",
+   "section": "inertia-tensor",
+   "why": "Uses the same four-mass body as the Learn L2 spot; build that figure once and place it in both."
+  },
+  {
+   "lesson": "mp-lin-principal-axes",
+   "section": "free-spin",
+   "why": "Covered by the Learn L4 small multiples, placed on both surfaces."
+  }
+ ],
+ "existing_visual_observations": [
+  {
+   "lesson": "mp-lin-elimination",
+   "visual": "cableBox",
+   "observation": "It is placed on the lesson and on determinant-volume only; rank-and-statics describes the same cables but has no figure.",
+   "suggestion": "Also place it, or the flat-cable drawing, on rank-and-statics."
+  },
+  {
+   "lesson": "mp-lin-symmetric",
+   "visual": "symmetricAxes",
+   "observation": "It is placed on the lesson and on quadratic-form but not on rotate-to-diagonal or why-perpendicular, where eigen-axes first appear.",
+   "suggestion": "Add those sections to its places."
+  },
+  {
+   "lesson": "mp-lin-principal-axes",
+   "visual": "inertiaTilt",
+   "observation": "It draws a 2D slice (diagonal particles) while the Learn text and textbook use 3D bodies with different numbers.",
+   "suggestion": "State the body in the caption or add a 3D companion."
+  }
+ ],
+ "motifs": [
+  {
+   "name": "Spring-mass chain with mode shapes",
+   "lessons": [
+    "mp-lin-symmetric"
+   ],
+   "description": "Masses with springs and eigenvector arrows; reusable in later oscillation lessons."
+  },
+  {
+   "name": "3D rigid body with vector arrows",
+   "lessons": [
+    "mp-lin-principal-axes"
+   ],
+   "description": "A small projected body with axes, ω, L and torque arrows."
+  },
+  {
+   "name": "Plank with supports and loads",
+   "lessons": [
+    "mp-lin-elimination"
+   ],
+   "description": "Statics diagram with reaction arrows."
+  }
+ ]
+}

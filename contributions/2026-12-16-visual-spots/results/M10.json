@@ -1,0 +1,224 @@
+{
+  "batch": "M10",
+  "lessons_covered": ["de-system-eig", "de-complex-eig", "de-matrix-exp"],
+  "spots": [
+    {
+      "id": "M10-01", "course": "maths-for-physics", "lesson": "de-system-eig", "surface": "learn", "section": "L3", "anchor": "L3",
+      "anchor_quote": "The same fact in the language of the last tranche is a change of basis.",
+      "placement": "after", "title": "Skewed eigen-axes: coordinates c from a parallelogram, not dot products",
+      "visual_kind": "static diagram", "purposes": ["geometry", "misconception-repair", "notation-decoding"],
+      "what_it_shows": "The (x1, x2) plane with the plate start x(0) = (10, 0). Two non-perpendicular axes are drawn through the origin along v1 = (1, 1) and v2 = (2, -1), with the angle between them marked (the dot product is 1, not 0). The start is built as a parallelogram from c1 v1 and c2 v2 with c1 = c2 = 10/3. A second panel shows the wrong dot-product projections of x(0) onto the two axes, which land at the wrong points and do not rebuild x(0). Labels give P = [[1, 2], [1, -1]], x = Pc and c = P^-1 x(0).",
+      "interaction": null,
+      "reasoning": "L3 says the coordinates come from a linear system and not from dot products because A is not symmetric. This is a statement about geometry that the learner has to take on trust. Drawing both constructions side by side makes the misconception visible. The existing plateDecouple figure shows the eigenlines and the trajectory, but it never shows how the start splits into components.",
+      "existing_overlap": "plateDecouple readout gives the numbers c1 and c2 and draws the eigenlines, but not the parallelogram decomposition or the failed orthogonal projection.",
+      "priority": "high", "effort": "S", "build_with": "two-state illustration",
+      "text_equivalent": "Starting from (10, 0), adding 10/3 of (1, 1) and 10/3 of (2, -1) rebuilds the start, but projecting onto the two axes with dot products does not, because the axes are not perpendicular.",
+      "verify": null
+    },
+    {
+      "id": "M10-02", "course": "maths-for-physics", "lesson": "de-system-eig", "surface": "learn", "section": "L4", "anchor": "L4",
+      "anchor_quote": "So x₁ = (10/3)(e^{−2t} + 2e^{−5t}) and x₂ = (10/3)(e^{−2t} − e^{−5t}).",
+      "placement": "after", "title": "Plate temperatures against time, split into slow and fast modes",
+      "visual_kind": "plot", "purposes": ["graph-reading", "multi-representation", "predict-then-reveal"],
+      "what_it_shows": "Time axis 0 to 2 h, temperature in K. The curves x1(t) and x2(t) are drawn with x2 rising from 0 to a peak near 1.09 K at t = 0.31 h and then falling. Faint dashed curves show the slow part (10/3)e^{-2t} and the fast parts (20/3)e^{-5t} and -(10/3)e^{-5t}. A marker sits at the peak of x2, and a second marker at t = 1 h shows the fast part at about 5 % of the slow part. Starting form: predict-then-reveal, with the learner sketching or choosing the shape of x2 before the curves appear.",
+      "interaction": "Optional predict step (choose one of three x2 shapes), then reveal. A time cursor moves a readout of x1, x2 and the two mode contributions.",
+      "reasoning": "L1 asks how the large plate warms and then cools and when it is warmest, and L4 answers it in algebra only. The existing figure is a phase-plane picture, so the learner never sees temperature against time. This plot shows why the peak exists: the fast mode subtracts from the slow one early and dies first.",
+      "existing_overlap": "plateDecouple is a phase-plane view with a time slider. It does not plot x1 and x2 against t or mark the 0.31 h peak.",
+      "priority": "high", "effort": "M", "build_with": "figure-kit",
+      "text_equivalent": "x2 rises from 0 to about 1.09 K at 0.31 h and then decays with x1, and after one hour the fast mode is about 5 % of the slow mode.",
+      "verify": "Peak value: 10/3 (e^{-0.62} - e^{-1.55}) is about 1.09 K, which is worth confirming when building."
+    },
+    {
+      "id": "M10-03", "course": "maths-for-physics", "lesson": "de-system-eig", "surface": "textbook", "section": "de-system-eig-predict", "anchor": "P1",
+      "anchor_quote": "Tank A holds 1 m³ and tank B holds 2 m³.",
+      "placement": "before", "title": "Two-tank exchange schematic",
+      "visual_kind": "static diagram", "purposes": ["new-concept", "real-world-anchor"],
+      "what_it_shows": "Tank A (1 m³, 6 kg/m³, shaded dark) and tank B (2 m³, 0 kg/m³, clear) drawn with volumes proportional to area. Two pipes with arrows, each labelled 2 m³/h, run A to B and B to A. Labels c_A and c_B and the rate formulas 2(c_B - c_A) and (c_A - c_B) next to their tanks.",
+      "interaction": null,
+      "reasoning": "The whole section turns on the unequal volumes, which is why the mean concentration is not 3. A drawing fixes the setup (two pipes, constant volumes) before the learner predicts, and shows why the rates 2 and 1 differ.",
+      "existing_overlap": "none",
+      "priority": "medium", "effort": "S", "build_with": "physics-art",
+      "text_equivalent": "Tank A of 1 m³ holds brine at 6 kg/m³ and tank B of 2 m³ holds fresh water, joined by two pipes carrying 2 m³ per hour each way.",
+      "verify": null
+    },
+    {
+      "id": "M10-04", "course": "maths-for-physics", "lesson": "de-system-eig", "surface": "textbook", "section": "de-system-eig-model", "anchor": "P3",
+      "anchor_quote": "A zero eigenvalue is a conservation law. The row vector (1, 2) satisfies (1, 2)A = 0",
+      "placement": "after", "title": "Conservation lines and the two eigendirections in the (c_A, c_B) plane",
+      "visual_kind": "static diagram", "purposes": ["geometry", "multi-representation", "summary-or-recap"],
+      "what_it_shows": "Axes c_A and c_B from 0 to 6 kg/m³. The line c_A = c_B (eigenvector (1, 1), eigenvalue 0) is drawn as a row of rest points. Several parallel lines c_A + 2c_B = const are drawn, and the one through (6, 0) with const = 6 is highlighted and reaches the rest point (2, 2). The dying direction (2, -1) is drawn as an arrow along that line. The trajectory (2 + 4e^{-3t}, 2 - 2e^{-3t}) is drawn on the highlighted line. The row vector (1, 2) is shown as a normal to the lines, with a right-angle mark against (2, -1).",
+      "interaction": null,
+      "reasoning": "P3 states that (1, 2) kills the motion and that (2, -1) is perpendicular to it. This is a row-vector and column-vector duality that is hard to hold in the head. The picture shows the conserved quantity as a family of lines, the motion sliding along one of them, and the rest points as a line. The problems section reuses this picture for its third question.",
+      "existing_overlap": "none (plateDecouple is for the plate system, not this one).",
+      "priority": "high", "effort": "S", "build_with": "graph data",
+      "text_equivalent": "From (6, 0) the state slides along the line c_A + 2c_B = 6 in the direction (2, -1) and stops at (2, 2) on the line of rest points c_A = c_B.",
+      "verify": null
+    },
+    {
+      "id": "M10-05", "course": "maths-for-physics", "lesson": "de-system-eig", "surface": "textbook", "section": "de-system-eig-model", "anchor": "P4",
+      "anchor_quote": "The rate 3 per hour is the sum of the two exchange rates",
+      "placement": "after", "title": "Concentration curves for the two tanks",
+      "visual_kind": "plot", "purposes": ["graph-reading", "multi-representation"],
+      "what_it_shows": "c_A(t) = 2 + 4e^{-3t} falling from 6 and c_B(t) = 2 - 2e^{-3t} rising from 0, converging on the dashed line 2 kg/m³. The gap 6e^{-3t} is shaded, with a marker at 1.54 h where it is 1 % of 6, and a tick at 20 min where the gap has fallen by e.",
+      "interaction": null,
+      "reasoning": "The worked question about the 1 % time is about a decaying gap. A plot makes the 'late value is 2, not 3' result concrete and ties the 20-minute and 1.54 h numbers to the curves. This is a lower priority than M10-04, because the model section already has many pictures to choose from.",
+      "existing_overlap": "none",
+      "priority": "low", "effort": "S", "build_with": "graph data",
+      "text_equivalent": "c_A falls from 6 to 2 and c_B rises from 0 to 2 kg/m³, and the gap shrinks by a factor e every 20 minutes.",
+      "verify": null
+    },
+    {
+      "id": "M10-06", "course": "maths-for-physics", "lesson": "de-complex-eig", "surface": "learn", "section": "L3", "anchor": "L3",
+      "anchor_quote": "There is a route with no complex numbers at all. Let B = A − aI",
+      "placement": "after", "title": "The (p, q) frame: an ellipse in (x, v) that is a circle in (p, q)",
+      "visual_kind": "annotated illustration", "purposes": ["geometry", "mechanism", "notation-decoding"],
+      "what_it_shows": "Left: the (x, v) plane with the basis vectors p = (1, -1) and q = (0, 2) drawn from the origin, and the grid of their combinations. The spiral for A with λ = -1 ± 2i is drawn on this skewed grid. Right: the same spiral in (p, q) coordinates, where it is a round spiral turning through angle 2t inside the envelope e^{-t}. Arrows link a point on the left to its image on the right. A small panel shows B = [[1, 1], [-5, -1]] with B² = -4I, so B/ω acts as a quarter turn.",
+      "interaction": null,
+      "reasoning": "L2 says 'in the (p, q) coordinates the motion is a turn', and L3 says B/ω plays the role of i. Both are geometric statements about a skewed frame that the text does not draw. The existing spiral figure shows the picture in (x, v) only, where the spiral looks lopsided.",
+      "existing_overlap": "oscillatorSpiral shows the lopsided spiral in (x, v) only. It does not show the (p, q) frame or why a turn becomes visible there.",
+      "priority": "medium", "effort": "M", "build_with": "figure-kit",
+      "text_equivalent": "In the basis p = (1, -1), q = (0, 2) the damped oscillator's path is a round spiral that turns by 2t radians and shrinks like e^{-t}.",
+      "verify": "Check that p = Re(1, λ) and q = Im(1, λ) match the signs in L2 before drawing."
+    },
+    {
+      "id": "M10-07", "course": "maths-for-physics", "lesson": "de-complex-eig", "surface": "learn", "section": "L4", "anchor": "L4",
+      "anchor_quote": "The two numbers a and ω have separate meanings.",
+      "placement": "after", "title": "Three regimes of the same oscillator as small multiples",
+      "visual_kind": "small multiples", "purposes": ["regime-or-breakdown", "summary-or-recap", "transfer-bridge"],
+      "what_it_shows": "Four small phase portraits in (x, v) for ω₀² = 5: γ = 0 closed ellipse (centre), γ = 1 inward spiral (a = -1, ω = 2), γ < 0 outward spiral, and γ = 3 with real eigenvalues and no turning. Each is captioned with its trace, its determinant, and its eigenvalues. A thin strip of the trace-determinant plane marks where each sits.",
+      "interaction": null,
+      "reasoning": "L4 runs through four cases in a single paragraph (γ = 0, γ < 0, γ > 0, γ² > ω₀²). A grid lets the learner compare them in one look. The existing oscillatorSpiral figure only covers γ from 0.2 to 2, so the centre, the growing spiral and the real-eigenvalue case are never drawn there.",
+      "existing_overlap": "oscillatorSpiral has a damping slider from 0.2 to 2 and so shows only the damped spirals. The later lesson on the trace-determinant plane (traceDetPlane) covers the full classification, so this is a preview. It should link there and not repeat it.",
+      "priority": "medium", "effort": "S", "build_with": "two-state illustration",
+      "text_equivalent": "With ω₀² = 5, zero damping gives a closed ellipse, positive damping an inward spiral, negative damping an outward spiral, and damping above 2.24 gives no turning.",
+      "verify": null
+    },
+    {
+      "id": "M10-08", "course": "maths-for-physics", "lesson": "de-complex-eig", "surface": "textbook", "section": "de-complex-eig-model", "anchor": "P3",
+      "anchor_quote": "The result does not depend on the start. For any complex pair a ± iω",
+      "placement": "after", "title": "Pointer response u(t) with the envelope and the successive extrema",
+      "visual_kind": "plot", "purposes": ["graph-reading", "worked-example-step", "multi-representation"],
+      "what_it_shows": "u(t) = e^{-t}[cos 4t + (1/4) sin 4t] from t = 0 to 3 s, with the dashed envelope ± e^{-t}. Vertical ticks at t = kπ/4 mark the extrema, labelled 1, -0.456, 0.208, -0.095, 0.043 or the corresponding values. A horizontal band at ± 0.05 shows the 5 % criterion from the worked question. A marker at t = 0.454 s shows the first crossing of the final reading and another at 0.785 s shows the first peak.",
+      "interaction": "Optional slider for the damping c (not part of this section) is better left to the problems section.",
+      "reasoning": "P2 to P4 make several claims about the same curve: slope zero at kπ/4, successive ratio e^{-π/4}, first crossing at 0.454 s, peak at 0.785 s. All of these are about a graph that is never drawn. The worked reasoning counts 'swings above 5 %', which is a graph-reading task by nature. The picture is also the answer to the predict section, so it belongs after the model rather than before.",
+      "existing_overlap": "none (oscillatorSpiral is a phase-plane view and is placed in the next sections).",
+      "priority": "high", "effort": "S", "build_with": "graph data",
+      "text_equivalent": "u starts at 1, first crosses 0 at 0.454 s, reaches its first minimum -0.456 at 0.785 s, and each later extremum is 0.456 times the one before.",
+      "verify": "Check the sign convention: the first extremum value is e^{-π/4} cos π, so the label should read -0.456, as the packet does."
+    },
+    {
+      "id": "M10-09", "course": "maths-for-physics", "lesson": "de-complex-eig", "surface": "textbook", "section": "first-order-form", "anchor": "P3",
+      "anchor_quote": "The program fixes ω₀² = 5 and tries three dampings.",
+      "placement": "after", "title": "Eigenvalues in the complex plane as damping increases",
+      "visual_kind": "interactive figure", "purposes": ["geometry", "interactive-exploration", "regime-or-breakdown"],
+      "what_it_shows": "The complex λ plane with the circle |λ| = ω₀ = √5. As γ grows from 0 the pair -γ ± i√(5 - γ²) moves along the circle from ±i√5 to the real axis at -√5 (about -2.236), then splits into two real points along the axis. Marks for γ = 0.5, 1 and 3 are labelled, with a readout of a and ω.",
+      "interaction": "Slider for γ from 0 to 4 that moves the eigenvalue points, with a readout of the real part, the turning rate and the type.",
+      "reasoning": "P3 says the pair turns real at the critical damping √5 and that the real part is -γ. A root-locus picture is the clearest way to see that γ < ω₀ is the condition, and it prepares the learner for the critical damping case in de-matrix-exp. The existing oscillatorSpiral shows the time path, not where the eigenvalues sit.",
+      "existing_overlap": "oscillatorSpiral is in the next section and shows motion. This one shows the eigenvalues and is complementary.",
+      "priority": "medium", "effort": "M", "build_with": "figure-kit",
+      "text_equivalent": "For ω₀² = 5 the eigenvalues lie on a circle of radius 2.236 until γ reaches 2.236, and then become two real negative numbers.",
+      "verify": null
+    },
+    {
+      "id": "M10-10", "course": "maths-for-physics", "lesson": "de-matrix-exp", "surface": "learn", "section": "L3", "anchor": "L3",
+      "anchor_quote": "The factor t is a shear. The solution is a decay e^{−t} times a linear growth t",
+      "placement": "after", "title": "Critically damped door: time plot against the plain exponential",
+      "visual_kind": "plot", "purposes": ["graph-reading", "mechanism", "misconception-repair"],
+      "what_it_shows": "For A = [[0, 1], [-1, -2]] and a door starting at angle 1 with zero velocity, z1(t) = e^{-t}(1 + t) is plotted against the pure exponential e^{-t} and against the overdamped and underdamped cases. A small inset drawn as a door-closer sketch (door, hinge and damper) sets the scene. The curve e^{-t}(1 + t) never crosses zero, and its slope is zero at t = 0, so the door starts slowly and then closes fastest.",
+      "interaction": null,
+      "reasoning": "L1 introduces a door closer and L3 says the factor t makes the door 'overshoot its simplest exponential before it settles'. That phrase is vague, and 'overshoot' can be misread as 'cross zero'. A plot of the three damping cases next to the actual solution fixes the claim, shows why critical damping is the fastest non-oscillating one, and ties the algebra e^{-t}(I + tN) to behaviour.",
+      "existing_overlap": "expSquare shows the shear on a square for a defective matrix, but not the time response of the door.",
+      "priority": "medium", "effort": "S", "build_with": "graph data",
+      "text_equivalent": "The critically damped door angle e^{-t}(1 + t) falls from 1 without crossing zero, and it stays above e^{-t}.",
+      "verify": "The packet says the door 'overshoots its simplest exponential'. Check whether this means 'lies above'. If so, the plot should show e^{-t}(1 + t) > e^{-t} for t > 0."
+    },
+    {
+      "id": "M10-11", "course": "maths-for-physics", "lesson": "de-matrix-exp", "surface": "learn", "section": "L4", "anchor": "L4",
+      "anchor_quote": "Second, e^{A+B} = e^{A}e^{B} holds only when AB = BA.",
+      "placement": "after", "title": "Non-commuting flows: two paths to different endpoints",
+      "visual_kind": "two-state predict/reveal", "purposes": ["misconception-repair", "geometry", "predict-then-reveal"],
+      "what_it_shows": "Two panels. Setup: the state vector in the plane flowing under A for time t, then under B for time t. Reveal: the order swapped (B then A) ends at a different point, and the flow under A + B ends at a third point. A parallel panel for commuting A = -0.5I and B = 2J shows all three orders ending at the same point. The endpoints are labelled and their coordinates are given in the readout.",
+      "interaction": "Choose commuting or non-commuting pair. Before the reveal, the learner picks whether the two orders agree.",
+      "reasoning": "L4 says that e^{A+B} = e^{A}e^{B} holds only when AB = BA, and refers to rotations about different axes in 3D, which the learner may not remember. A 2D version with two shears or one shear and a scaling shows the order mattering with visible endpoints. The textbook model section later gives the commuting case (drag plus rotation), so this picture should use its non-commuting contrast (drag on x only).",
+      "existing_overlap": "none: expSquare shows a single matrix at a time.",
+      "priority": "high", "effort": "M", "build_with": "figure-kit",
+      "text_equivalent": "With non-commuting matrices, flowing under A then B ends at a different point from B then A, while commuting matrices end at the same point.",
+      "verify": "Choose a non-commuting pair such as diag(-0.5, 0) and J that matches the textbook problems section, and compute endpoints with the Python used in the lesson."
+    },
+    {
+      "id": "M10-12", "course": "maths-for-physics", "lesson": "de-matrix-exp", "surface": "textbook", "section": "de-matrix-exp-model", "anchor": "P2",
+      "anchor_quote": "Since J² = −I, the series of e^{θJ} is cos θ I + sin θ J.",
+      "placement": "after", "title": "Velocity spiral: rotate by 2t, shrink by e^{-0.5t}",
+      "visual_kind": "annotated illustration", "purposes": ["mechanism", "worked-example-step", "multi-representation"],
+      "what_it_shows": "The velocity plane with v(0) = (1, 0). The path v(t) = e^{-0.5t}(cos 2t, -sin 2t) is a clockwise spiral. One full gyration (t = π s) is marked, with the radius 0.208 and the area factor e^{-π} = 0.043 as a shaded unit disc image. The worked point at t = 0.5 s, at (0.421, -0.655), is marked. A side strip splits the motion into a pure rotation and a pure shrink, with the product written as the commuting factorisation.",
+      "interaction": null,
+      "reasoning": "P2 and P3 describe a rotation inside an envelope with a gyration time, a speed factor and an area factor. This is the physical picture for the predict section, and it fits after the model section so as not to spoil the prediction. The worked answer (0.421, -0.655) is a point on the picture. It is the only place in this chapter where a learner can see that the clockwise sign is correct.",
+      "existing_overlap": "expSquare (placed in the next section) has a complex kind, but with different numbers (-0.3 ± i), and has no velocity spiral or gyration mark.",
+      "priority": "medium", "effort": "S", "build_with": "graph data",
+      "text_equivalent": "The velocity spirals clockwise from (1, 0), reaching (0.421, -0.655) at 0.5 s, and after one gyration of π seconds its length is 0.208 of the start.",
+      "verify": null
+    },
+    {
+      "id": "M10-13", "course": "maths-for-physics", "lesson": "de-matrix-exp", "surface": "textbook", "section": "cancellation-in-the-series", "anchor": "P1",
+      "anchor_quote": "For A = −2I the exact answer at t = 20 is e^{−40}",
+      "placement": "after", "title": "Partial sums of the e^{-40} series: terms grow to 10^16 before they cancel",
+      "visual_kind": "plot", "purposes": ["scale-or-magnitude", "regime-or-breakdown", "mechanism"],
+      "what_it_shows": "A log-scale bar plot of the size of the k-th term 40^k/k! for k = 0 to 120, peaking near k = 40 at about 10^16. A horizontal line marks double-precision precision at 10^16 times 10^-16 = order 1 error, and a second line marks the true answer 4 × 10^-18. A second panel shows the same for e^{-2}, with a largest term of 2.",
+      "interaction": null,
+      "reasoning": "The text uses magnitude arguments (10^16 terms, 16 digits, answer 4 × 10^-18) that numbers alone hide. A log plot makes the gap of 34 orders of magnitude between the biggest term and the answer clear, and shows why dividing the time by 64 repairs it.",
+      "existing_overlap": "none",
+      "priority": "low", "effort": "S", "build_with": "graph data",
+      "text_equivalent": "The terms of the series for e^{-40} grow to about 10^16 near k = 40 while the true answer is 4 × 10^-18, so rounding error of order 1 swamps it.",
+      "verify": "Check the term size: 40^40/40! is about 1.3e16 in the packet's wording, confirm before labelling."
+    }
+  ],
+  "no_spot": [
+    { "lesson": "de-system-eig", "section": "L1", "why": "The setup is a coupled pair of plates, and plateDecouple plus the plot in M10-02 cover the story. A plate drawing would only repeat the sentence." },
+    { "lesson": "de-system-eig", "section": "L2", "why": "plateDecouple is placed on the lesson and already makes the eigenline claim concrete, with a predict step." },
+    { "lesson": "de-system-eig", "section": "R1-R2 reading card", "why": "A recap in words that is covered by M10-01 and the existing figure." },
+    { "lesson": "de-system-eig", "section": "ansatz-eigenpair", "why": "A short algebraic check that e^{λt}v solves the system, with a numerical program. A picture would only repeat the derivation." },
+    { "lesson": "de-system-eig", "section": "fast-and-slow", "why": "plateDecouple is placed here and shows the settling onto the slow eigenline. The x2/x1 ratio is in the printed table, and M10-02 covers the time plot in the Learn block." },
+    { "lesson": "de-system-eig", "section": "de-system-eig-problems", "why": "Short problem set. The conservation-line picture in M10-04 is reused for its third question, and nothing more is needed." },
+    { "lesson": "de-complex-eig", "section": "L1", "why": "The spring and the order raising step are text and algebra. oscillatorSpiral is already placed on the lesson." },
+    { "lesson": "de-complex-eig", "section": "L2", "why": "M10-06 covers the complex eigenvector geometry, and a second picture would compete." },
+    { "lesson": "de-complex-eig", "section": "R1-R2 reading card", "why": "A recap of text that M10-07 covers." },
+    { "lesson": "de-complex-eig", "section": "de-complex-eig-predict", "why": "A scale pointer with two numbers is a prediction prompt. A picture before it would not help, and the reveal is M10-08 in the model section." },
+    { "lesson": "de-complex-eig", "section": "spiral-envelope", "why": "oscillatorSpiral is placed here. The ratio argument is a one-line formula and the program prints the numbers." },
+    { "lesson": "de-complex-eig", "section": "de-complex-eig-problems", "why": "Three short variations (c = 10, 0 and -0.5). M10-07 shows these regimes in the Learn block, so a repeat would be redundant." },
+    { "lesson": "de-matrix-exp", "section": "L1", "why": "A door-closer sentence and a matrix. The sketch is part of M10-10, so a separate picture here would compete." },
+    { "lesson": "de-matrix-exp", "section": "L2", "why": "expSquare is placed on the lesson and already makes the det e^{A} = e^{trace} area claim visible." },
+    { "lesson": "de-matrix-exp", "section": "R1-R2 reading card", "why": "A recap, and no new concepts." },
+    { "lesson": "de-matrix-exp", "section": "de-matrix-exp-predict", "why": "A prediction prompt, and the reveal is M10-12. A setup picture would give away the spiral." },
+    { "lesson": "de-matrix-exp", "section": "series-and-flow", "why": "expSquare is placed here and does the job. The rest is a term by term derivation and a numerical check." },
+    { "lesson": "de-matrix-exp", "section": "de-matrix-exp-problems", "why": "Three short numerical questions, and M10-11 and M10-12 cover the pictures." }
+  ],
+  "existing_visual_observations": [
+    {
+      "lesson": "de-system-eig", "visual": "plateDecouple",
+      "observation": "It is placed on the Learn block and on fast-and-slow, with the same figure and the same prompt in both places. It shows the eigenlines and the trajectory but only one start at a time, and it has no time-series view.",
+      "suggestion": "Keep it on the Learn block. On fast-and-slow, consider a variant that adds the ratio x2/x1 against t, so the claim 'the ratio tends to 1 from below' is visible, or give the textbook a different prompt."
+    },
+    {
+      "lesson": "de-complex-eig", "visual": "oscillatorSpiral",
+      "observation": "The damping slider runs from 0.2 to 2 only, so it never reaches the centre (γ = 0), the growing spiral (γ < 0) or the real-eigenvalue case γ > √5 that L4 and the problems section discuss. The textbook placement on spiral-envelope uses the same prompt as the Learn block.",
+      "suggestion": "Extend the range to include -0.5 to 3, or add a second control for the type. For the textbook, add a prompt about the number of visible swings, which is the topic of that section."
+    },
+    {
+      "lesson": "de-matrix-exp", "visual": "expSquare",
+      "observation": "It has a 'Repeated, defective' kind that draws the shear for the door closer case, which matches L3. Its matrices differ from the lesson's numbers (A = [[-0.5, 1], [0, -0.5]] against [[0, 1], [-1, -2]]), and it has no kind for the drag-plus-field matrix of the textbook.",
+      "suggestion": "Add the door matrix and the particle matrix [[-0.5, 2], [-2, -0.5]] as kinds, so the figure uses the lesson's own numbers."
+    }
+  ],
+  "motifs": [
+    {
+      "name": "Skewed-frame decomposition",
+      "lessons": ["de-system-eig", "de-complex-eig", "de-matrix-exp"],
+      "description": "A plane drawn with non-orthogonal basis arrows (eigenvectors, or p and q), showing a vector built as a parallelogram of components and the same path in the skewed and standard coordinates. It is used in M10-01 and M10-06 and would also serve the later lessons on the trace-determinant plane and the normal modes of a chain."
+    },
+    {
+      "name": "Response-curve with envelope and event markers",
+      "lessons": ["de-system-eig", "de-complex-eig", "de-matrix-exp"],
+      "description": "A time plot of one or two state components with dashed mode or envelope curves and vertical markers for named events (peak, first crossing, 5 % time). It is used in M10-02, M10-08 and M10-10."
+    }
+  ]
+}

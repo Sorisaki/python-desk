@@ -1,0 +1,296 @@
+[
+  {
+    "key": "state-plane",
+    "name": "State plane (x, v) and phase portraits",
+    "summary": "One component for trajectories in the (x, v) or (x, v/ω) plane: circles for simple harmonic motion, spirals for damping, separatrices for the pendulum, eigenlines and fixed-point portraits for linear systems.",
+    "rules": "Keep x horizontal and v (or v/ω) vertical everywhere, so undamped motion always runs clockwise. Draw the eigenlines and level sets with the same styles in Physics and in the maths course. Place a marker at the current time when a time trace sits beside the portrait.",
+    "existing": "traceDetPlane draws only the (T, D) plane, with no portrait. A pendulum-trace figure and a spiral-trace figure exist in math-figures-physics-systems.mjs, and the exp-trig Learn figure draws a phase circle.",
+    "motifs": [
+      "Phase plane with energy level",
+      "Phase portrait panel",
+      "Phase-plane circle (x, v/ω) with rotating point",
+      "State-plane (x, v) panel"
+    ],
+    "crosscut": [
+      "Phase plane and trace-determinant classification plane"
+    ]
+  },
+  {
+    "key": "phase-line",
+    "name": "Phase line beside the rate curve",
+    "summary": "A one-dimensional phase line with arrows and filled or open equilibria, aligned under or beside a plot of the rate f(x), with level guides shared across panels.",
+    "rules": "Mark a stable equilibrium with a filled dot and an unstable one with an open dot. Point the arrows along the sign of f. Align the x axis exactly with the rate plot above it.",
+    "existing": "The slope-field figures draw no phase line. dyn-stability draws the rate curve only.",
+    "motifs": [
+      "Aligned rate-curve and phase-line pair",
+      "Phase-line strip",
+      "Level guides across panels"
+    ],
+    "crosscut": [
+      "Slope field and 1D phase line"
+    ]
+  },
+  {
+    "key": "complex-plane",
+    "name": "Complex-plane panel: roots, phasors and the response arrow",
+    "summary": "One panel that places characteristic roots, rotating phasors and the complex response p(iω) or 1/p(iω) as arrows, with an angle readout. A parameter slider such as γ or ω moves the roots or the arrow while a linked time trace updates.",
+    "rules": "Draw the real part horizontally and the imaginary part vertically, and measure angles counterclockwise from the positive real axis. Use the same colour for a root and for its time-trace envelope.",
+    "existing": "deCharRoots, deDampingCases and dePhasorSum each draw part of this, with different conventions.",
+    "motifs": [
+      "Complex root plane",
+      "Complex-plane arrow with angle readout",
+      "Complex-plane root and arrow panel",
+      "Parameter slider with root plane and time trace"
+    ],
+    "crosscut": [
+      "Phasor and complex exponential rotating arrow"
+    ]
+  },
+  {
+    "key": "modes",
+    "name": "Mode-shape strips and plate maps",
+    "summary": "Rows of mode shapes for masses on springs, molecules, chains, strings, rods and plates, each with a frequency or decay label. A heat map shows two-dimensional plates.",
+    "rules": "Use the same mode order and normalisation, and mark nodes in a contrasting colour. A chain of N masses and the string limit should share the horizontal axis.",
+    "existing": "The physics coupled-oscillator figures show bars and time traces. rodCooling and plateRelaxation draw profiles or one line, not shapes.",
+    "motifs": [
+      "Mode-shape row",
+      "Mode-shape diagram",
+      "Spring-mass chain with mode shapes",
+      "Mode-panel strip",
+      "Track with carts and a moving camera",
+      "Plate or rod heat map with labelled boundary"
+    ],
+    "crosscut": [
+      "Normal mode shapes, projection and chain-to-string dispersion"
+    ]
+  },
+  {
+    "key": "frames",
+    "name": "Frames, bases and projections",
+    "summary": "The same arrow drawn in two frames: rotated axes, oblique or mass-weighted axes, a skewed eigenbasis built as a parallelogram, and a projection with its perpendicular leftover.",
+    "rules": "Draw the vector once and change only the axes. Show the components as dashed construction lines parallel to the other axis, not dropped perpendiculars, when the basis is oblique.",
+    "existing": "physModeProjection shows bars, not geometry. The Learn stage for measurement is one-dimensional.",
+    "motifs": [
+      "Oblique versus orthogonal axes",
+      "Mass-weighted plane",
+      "Skewed-frame decomposition",
+      "Projection and leftover",
+      "Same arrow, two coordinate frames",
+      "Rotated-axes panel",
+      "Basis-rotation / quarter-turn vector figure"
+    ],
+    "crosscut": [
+      "Basis change, frame rotation and principal-axis diagonalisation"
+    ]
+  },
+  {
+    "key": "traces",
+    "name": "Aligned time traces with a shared cursor",
+    "summary": "Stacked plots on one time axis, such as x, v and a, or flux and emf, or drive and response, or a signal and its envelope, with one draggable time cursor and event markers.",
+    "rules": "Share the time axis exactly. Read the values at the cursor out in text. Use the same colour for a quantity across every lesson.",
+    "existing": "Several figures plot one trace each. Only physics-graphs pairs two graphs.",
+    "motifs": [
+      "Aligned stacked traces on one time axis",
+      "Aligned x / v / a stack with shared cursor",
+      "Stacked signal-and-derivative time plot",
+      "Time-trace pair with a shared axis",
+      "Response-curve with envelope and event markers",
+      "Annotated ringing trace",
+      "Response curve with scrubber and force bars"
+    ],
+    "crosscut": [
+      "Kinematics linked graph triplet (x(t), v(t), a(t)) and secant-to-tangent limit"
+    ]
+  },
+  {
+    "key": "vectors-3d",
+    "name": "3D vector scene with right-hand insets",
+    "summary": "An oblique 3D view for cross products, torque, angular momentum, B fields around currents and loop normals, with a right-hand-rule inset and dot-and-cross end views.",
+    "rules": "Fix one oblique projection (x right, y into the page at 30°, z up) and one colour per physical quantity. Always pair an out-of-plane vector with a dot-and-cross end view, so the drawing never depends on depth alone.",
+    "existing": "crossArea and the rotation figures are flat 2D.",
+    "motifs": [
+      "Shared oblique 3D vector view",
+      "3D rigid body with vector arrows",
+      "Vector triad with right-hand rule",
+      "Dot-and-cross end view with right-hand grip inset",
+      "Loop-and-normal orientation widget",
+      "Parallelepiped from three vectors"
+    ],
+    "crosscut": [
+      "3D axial geometry: lever arm, cross product, couple and L vs omega"
+    ]
+  },
+  {
+    "key": "fields",
+    "name": "Field map with a probe and an oriented patch",
+    "summary": "A 2D field map with a draggable probe and readout, a direction dial for directional derivatives, a small oriented square or box whose edge and face contributions are labelled, and tiling that shows shared edges cancelling.",
+    "rules": "Use one arrow scaling per figure and state it. Draw the orientation of each patch (normal or circulation sense) and keep the sign conventions of the maths field strand.",
+    "existing": "The field-source and field-spin figures share one spiral field, so divergence and curl look alike. field-hole never draws the surface.",
+    "motifs": [
+      "Field zoo with a test square",
+      "Small oriented patch with edge or face labels",
+      "Tiling and cancelling shared boundaries",
+      "Map of the plane with a draggable point and an attached readout",
+      "Direction dial",
+      "Linked coordinate panels",
+      "Midpoint cancel versus add"
+    ],
+    "crosscut": [
+      "Vector field, oriented surface flux, divergence and curl/circulation"
+    ]
+  },
+  {
+    "key": "ledger",
+    "name": "Signed ledgers and staircases",
+    "summary": "Signed bars with a running total, for work terms, energy accounts, impulse, torque contributions, field components, potential steps around a circuit and moment-of-inertia slices.",
+    "rules": "Draw positive up or right and negative down or left. Show the running total as a separate bar or line. Label each term with the lesson's units.",
+    "existing": "Most of these lessons give the same numbers only as tables.",
+    "motifs": [
+      "Signed-term ledger (bars or table)",
+      "Signed-quantity step chain",
+      "Potential-level staircase beside a schematic",
+      "Contribution bars with running total",
+      "Slice-and-label strip with units",
+      "Force-balance strip with sign of the rate"
+    ],
+    "crosscut": [
+      "Circuit topology, potential staircase and Kirchhoff loop/node audit"
+    ]
+  },
+  {
+    "key": "regime",
+    "name": "Model against exact, with the regime boundary",
+    "summary": "One plot that overlays an approximation and the exact or numerical answer, shades a tolerance band and marks where the model leaves it, often on log axes, or sweeps a parameter (step size, angle, r) to a stability boundary.",
+    "rules": "State the tolerance in the readout. Use the same colours for model and exact in every lesson. Mark the boundary value as a number, not only a picture.",
+    "existing": "mpTaylor plots the curves but its y range hides the small differences. mpDrag stops before the unstable step sizes.",
+    "motifs": [
+      "Model against exact with tolerance band",
+      "Log-axis response plot",
+      "Stability-boundary slider",
+      "Parameter sweep with marker",
+      "Secant-to-tangent slider"
+    ],
+    "crosscut": [
+      "Model-vs-exact regime and approximation-breakdown plot",
+      "Numerical integrator step stability and convergence diagnostic"
+    ]
+  },
+  {
+    "key": "spectrum",
+    "name": "Frequency views: resonance curves, spectra and sampling",
+    "summary": "Amplitude, power and phase-lag curves on one frequency axis, line spectra and frequency-axis small multiples, a log-scale ruler for the electromagnetic spectrum, functions drawn as samples on two curves, and signed-area product plots for inner products.",
+    "rules": "Use one frequency axis convention (ω or f, named on the axis) per lesson, and log amplitude where coefficients fall by powers.",
+    "existing": "squareWavePartial draws the waveform but not its spectrum. dftTone omits the mirror bins and the time view.",
+    "motifs": [
+      "Line spectrum panel",
+      "Frequency-axis small multiples",
+      "Log-scale ruler",
+      "Samples on two curves",
+      "Signed-area product plot"
+    ],
+    "crosscut": [
+      "Resonance response pair (amplitude/power peak and phase lag vs frequency)"
+    ]
+  },
+  {
+    "key": "statics",
+    "name": "Force diagrams, lines of action and supports",
+    "summary": "Free-body diagrams with the agent named on each force and a drawn system boundary, lines of action with perpendicular arms, a draggable moment centre, and planks on supports that link physics statics to linear elimination.",
+    "rules": "Name each force by its agent (for example 'floor on crate'). Draw the system boundary as a loop. Keep the beam from the worked example and the beam from the table separate and labelled.",
+    "existing": "physSystemCut, physInclineFbd (a level floor, despite its name), torque figures and physBridgeSupports.",
+    "motifs": [
+      "Line-of-action and perpendicular-arm overlay",
+      "Draggable pivot / moment-centre control",
+      "Plank with supports and loads",
+      "Top-view stick and ghost-after state",
+      "Free-body diagram with agent labels and system loop"
+    ],
+    "crosscut": [
+      "Free-body diagram and system boundary cut"
+    ]
+  },
+  {
+    "key": "predict-reveal",
+    "name": "Predict-then-reveal pairs",
+    "summary": "Extend the two-state lesson illustration (setup, then reveal) from Physics to the maths textbook, the predict sections and the applied problems. Include graph-sketch handles where the learner commits to a curve shape before the answer is shown.",
+    "rules": "The setup drawing must not contain the answer. Change nothing between states except what the reveal adds. Keep the caption for each state in the text equivalent.",
+    "existing": "physics-lesson-illustrations.mjs covers 13 Physics parts. There is no equivalent in the maths course.",
+    "motifs": [
+      "Predict-a-graph handles",
+      "Setup-then-reveal pair for physical sign conventions",
+      "Two-state predict/reveal with time axis",
+      "Two-state rule comparison (strips)",
+      "Two-scale reveal",
+      "Same-scale comparison rows",
+      "Two-medium crest strip"
+    ],
+    "crosscut": []
+  },
+  {
+    "key": "decision-map",
+    "name": "Choose-the-tool decision maps",
+    "summary": "For the applied 'choose the tool' sections, a map from wording cues to methods that stays hidden until the learner has chosen.",
+    "rules": "Reveal a method only after the learner has chosen. Keep the method names as they are in the lessons.",
+    "existing": "None.",
+    "motifs": [
+      "Wording-to-tool decision map"
+    ],
+    "crosscut": []
+  },
+  {
+    "key": "relaxation",
+    "name": "Exponential relaxation with τ landmarks",
+    "summary": "One curve family for drag, RC charging, cooling, probe lag, mode decay and heat: the approach to a final value, with the initial tangent meeting the asymptote at t = τ, and the 63 % and 37 % levels and the 1τ to 5τ ticks marked.",
+    "rules": "Always draw the initial tangent and its intersection at τ. Label the gap to the final value, not only the value itself. Use the same tick marks at 1τ to 5τ everywhere.",
+    "existing": "mpDrag and the RC figures draw the curve but no τ construction.",
+    "motifs": [],
+    "crosscut": [
+      "Exponential relaxation curve and time-constant landmarks (tau)"
+    ]
+  },
+  {
+    "key": "accumulation",
+    "name": "Signed area, running sums and superposed kicks",
+    "summary": "Riemann strips that build a running total A(x) beside its rate f(x) for the fundamental theorem, impulse as the area under F(t), and convolution drawn as a sum of shifted impulse responses.",
+    "rules": "Shade positive area and negative area in two fixed colours. Show the running total on its own axis directly below the rate.",
+    "existing": "physVelocityArea and the midpoint-impulse lab cover single cases.",
+    "motifs": [],
+    "crosscut": [
+      "Signed area under a rate curve as accumulation (Riemann strips and FTC)",
+      "Impulse response, superposition of kicks and transient + steady-state split"
+    ]
+  },
+  {
+    "key": "landscape",
+    "name": "Potential-energy landscape U(x)",
+    "summary": "U(x) with the total-energy line, turning points, the local parabola at a minimum, and the force F = −dU/dx read from the slope. This links equilibria, small oscillations and the pendulum separatrix.",
+    "rules": "Draw energy upward. Mark the turning points where the energy line meets U. Show the parabolic approximation as a dashed overlay, with its range of validity stated.",
+    "existing": "None as a shared figure.",
+    "motifs": [],
+    "crosscut": [
+      "Potential-energy landscape U(x) and local parabolic well"
+    ]
+  },
+  {
+    "key": "wave-views",
+    "name": "Snapshot y(x) beside sensor y(t)",
+    "summary": "The same wave seen as a snapshot along the string and as a time trace at one marker, with λ read on one plot and T on the other, extended to standing waves and their spectra.",
+    "rules": "Draw a thin linking line from the marker in the snapshot to the trace. Read λ only from the snapshot and T only from the trace.",
+    "existing": "The wave-motion stages show the moving pattern.",
+    "motifs": [],
+    "crosscut": [
+      "Wave dual-view (snapshot y(x) vs sensor y(t)) and spectral decomposition"
+    ]
+  },
+  {
+    "key": "system-geometry",
+    "name": "Linear-system geometry and conditioning",
+    "summary": "Each row of a linear system drawn as a line or plane, showing a unique intersection, rank collapse into parallel or coincident lines, and ill-conditioning as a nearly parallel crossing whose solution shifts a long way when the data are nudged.",
+    "rules": "Draw each row with the same colour as its equation in the text. Show the data perturbation and the resulting shift together.",
+    "existing": "None.",
+    "motifs": [],
+    "crosscut": [
+      "Linear-system geometry, rank collapse and ill-conditioning"
+    ]
+  }
+]

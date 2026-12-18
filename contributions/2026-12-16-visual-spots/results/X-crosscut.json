@@ -1,0 +1,2187 @@
+{
+  "batch": "X-crosscut",
+  "motifs": [
+    {
+      "name": "Phase plane and trace-determinant classification plane",
+      "description": "Two coupled views of a 2D state space: (a) trajectories in the state plane (x, v) or scaled (x, v/omega) with fixed points, eigenvectors/nullclines, spirals, ellipses, saddles and separatrices, and (b) the parameter-space (T, D) trace-determinant plane divided by D = 0, T = 0 and the critical parabola D = T^2 / 4 (plus the equivalent complex eigenvalue s-plane Re(lambda) vs Im(lambda)).",
+      "first_appearance": {
+        "lesson": "physics-energy",
+        "section": "physics-energy",
+        "anchor": "L5"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-repeat-motion",
+          "section": "physics-repeat-motion",
+          "anchor": "L1",
+          "how_used": "Circular orbit in the scaled (x, v/omega) phase plane linked to the rotating phasor and x(t) trace."
+        },
+        {
+          "lesson": "physics-spring-motion",
+          "section": "physics-spring-motion",
+          "anchor": "P1",
+          "how_used": "Phase-plane flow of a linear spring paired with eigenvalues moving left off the imaginary axis as damping increases."
+        },
+        {
+          "lesson": "physics-shm-ode",
+          "section": "physics-shm-ode",
+          "anchor": "P2",
+          "how_used": "Constant-energy circle of radius A = sqrt(x0^2 + (v0/omega0)^2) in the (x, v/omega0) plane."
+        },
+        {
+          "lesson": "physics-pendulum-limits",
+          "section": "physics-pendulum-limits",
+          "anchor": "P2",
+          "how_used": "Nonlinear (theta, theta') phase portrait showing distorted closed librations inside the separatrix and open rotations outside, meeting at the unstable saddle theta = pi."
+        },
+        {
+          "lesson": "mp-calc-exp-trig",
+          "section": "mp-calc-exp-trig-model",
+          "anchor": "P4",
+          "how_used": "Plotting (x, v/omega) as a clockwise circle of radius 5 cm from (3, -4) cm to read amplitude and quarter-period states."
+        },
+        {
+          "lesson": "de-char-eq",
+          "section": "de-char-eq-model",
+          "anchor": "P2",
+          "how_used": "Recasting x'' + bx' + kx = 0 as state vector (x, v) with eigenvectors (1, r) and merging eigenlines at a repeated root."
+        },
+        {
+          "lesson": "de-phase-plane",
+          "section": "trace-det-plane",
+          "anchor": "P2",
+          "how_used": "Master (T, D) classification map: saddle (D < 0), stable/unstable nodes and spirals split by D = T^2/4, and the structurally fragile centre line T = 0, D > 0."
+        },
+        {
+          "lesson": "de-system-eig",
+          "section": "fast-and-slow",
+          "anchor": "P1",
+          "how_used": "2D state plane (x1, x2) with straight eigenlines (1, 1) and (2, -1) showing fast-mode decay onto the slow eigenline."
+        },
+        {
+          "lesson": "de-complex-eig",
+          "section": "spiral-envelope",
+          "anchor": "P1",
+          "how_used": "Inward/outward spiral and closed ellipse in the (x, v) plane governed by lambda = a +/- i*omega."
+        },
+        {
+          "lesson": "de-matrix-exp",
+          "section": "series-and-flow",
+          "anchor": "P2",
+          "how_used": "Phase-space area element mapped by e^(At) with area factor det(e^(At)) = e^(trace(A)*t) and shear from nilpotent N."
+        },
+        {
+          "lesson": "de-linearise",
+          "section": "where-linearisation-fails",
+          "anchor": "P1",
+          "how_used": "Comparing the local Jacobian phase portrait (saddle at top, centre/spiral at bottom) against the true nonlinear pendulum and the borderline nonlinear spiral r' = -r^3."
+        }
+      ],
+      "consistency_rules": "Always put position/angle on the horizontal axis (x or theta, --q-position teal) and velocity on the vertical axis (v or v/omega, --q-velocity amber). Explicitly label whether the vertical axis is unscaled v (ellipses) or scaled v/omega (circles) so aspect ratio never tricks the learner. Because dx/dt = v > 0 in the upper half-plane, harmonic orbits in (x, v) ALWAYS circulate clockwise; mark arrowheads clearly and explicitly contrast this with counterclockwise rotation of e^(i*omega*t) in the complex phasor plane. On the (T, D) plane, put trace T horizontal, determinant D vertical, shade the stable quadrant (T < 0, D > 0) lightly, dash the critical parabola D = T^2/4, and mark borderline loci (T = 0, D = 0) distinctly. Use filled dots for stable fixed points, hollow rings for unstable fixed points, and X/saddle glyphs for saddles. Include accessible text readouts of (T, D), eigenvalues and regime.",
+      "existing_implementation": "Implemented across several disconnected modules: physics-stages-energy.mjs (physics-energy phase panel), physics-stages-oscillations.mjs (physics-repeat-motion (x, v/omega) phase panel and physics-spring-motion phase + eigen panels), and math-figures-physics-systems.mjs (traceDetPlane, oscillatorSpiral in unscaled (x, v), plateDecouple, expSquare, pendulumLinearised). Missing on physics-shm-ode, physics-pendulum-limits (no separatrix portrait), mp-calc-exp-trig (no (x, v/omega) circle), and de-linearise (shows time curves rather than a side-by-side phase portrait).",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "name": "Phasor and complex exponential rotating arrow",
+      "description": "A rotating vector C_hat * e^(i*omega*t) in the complex plane (Re horizontal, Im vertical) linked to its horizontal shadow x(t) = Re[C_hat * e^(i*omega*t)] = A cos(omega*t + phi) or A cos(omega*t - delta), showing amplitude |C_hat|, phase angle, quarter-turn differentiation (multiply by i*omega), vector addition of same-frequency sinusoids, and exponential spiral decay e^((-gamma + i*omega_d)t).",
+      "first_appearance": {
+        "lesson": "physics-repeat-motion",
+        "section": "physics-repeat-motion",
+        "anchor": "L1"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-shm-ode",
+          "section": "physics-shm-ode",
+          "anchor": "P1",
+          "how_used": "Converting (x0, v0/omega0) into polar form A cos(omega0*t + phi) with phi = atan2(-v0/omega0, x0)."
+        },
+        {
+          "lesson": "physics-driven-resonance",
+          "section": "physics-driven-resonance",
+          "anchor": "P1",
+          "how_used": "Solving (omega0^2 - omega^2 + 2i*gamma*omega) C = F0/m to read steady amplitude |C| and phase lag delta = -arg(C)."
+        },
+        {
+          "lesson": "mp-calc-exp-trig",
+          "section": "euler-formula",
+          "anchor": "P1",
+          "how_used": "Unit circle e^(i*theta) = cos(theta) + i*sin(theta) and shrinking spiral when a negative real part is added to the exponent; phase-sign section contrasts cos(omega*t - phi) vs cos(omega*t + phi)."
+        },
+        {
+          "lesson": "mp-dyn-resonance",
+          "section": "mp-dyn-resonance-model",
+          "anchor": "P4",
+          "how_used": "Force-balance right triangle with horizontal leg (k - m*omega^2)A, vertical leg c*omega*A, hypotenuse F0, and lag angle delta = atan2(c*omega, k - m*omega^2)."
+        },
+        {
+          "lesson": "de-complex-exp",
+          "section": "amplitude-and-phase",
+          "anchor": "P1",
+          "how_used": "Phasor C_hat = a - i*b with length sqrt(a^2 + b^2), quadrant-safe atan2 phase, vector addition of two sinusoids, and i*omega quarter-turn differentiation."
+        },
+        {
+          "lesson": "de-forced",
+          "section": "phase-lag-quadrant",
+          "anchor": "P1",
+          "how_used": "Denominator vector p(i*omega) = (omega0^2 - omega^2) + i(2*gamma*omega) swinging smoothly from 0 deg through 90 deg at omega0 to 180 deg, explaining why plain atan jumps quadrant."
+        },
+        {
+          "lesson": "de-fourier-complex",
+          "section": "complex-coefficients",
+          "anchor": "P1",
+          "how_used": "Complex Fourier coefficient c_n = (a_n - i*b_n)/2 as a phasor carrying harmonic amplitude 2|c_n| and phase, plus N-th roots of unity on the unit circle for the DFT."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "de2-lock-in",
+          "anchor": "P2",
+          "how_used": "Orthogonal projections a = 2<x cos(omega*t)> and b = 2<x sin(omega*t)> as the Cartesian legs of the response phasor."
+        }
+      ],
+      "consistency_rules": "Orient the complex plane with Re horizontal (right) and Im vertical (up); e^(+i*omega*t) rotates COUNTERCLOCKWISE, and the physical real signal is always the projection onto the horizontal Re axis. State the phase-sign convention visibly in every figure badge and caption: Physics uses x = A cos(omega*t + phi) (initial angle phi = atan2(-v0/omega, x0)), whereas Maths forced/oscillator lessons often use lag form A cos(omega*t - delta) (so delta > 0 means lagging behind the drive, corresponding to C_hat = a - i*b in Q4/Q3). Whenever differentiation is shown, colour x teal (--q-position), v = i*omega*x amber (--q-velocity, 90 deg ahead), and a = -omega^2*x violet (--q-acceleration, 180 deg ahead). Never omit the atan2 quadrant indicator when the horizontal leg changes sign.",
+      "existing_implementation": "Partially implemented in physics-stages-oscillations.mjs (physics-repeat-motion phasor + trace panel) and math-figures-physics-de2.mjs (dePhasorSum for vector addition). Missing on mp-calc-exp-trig (euler-formula / phase-sign), mp-dyn-resonance (force-triangle phasor), de-forced (p(i*omega) quadrant sweep), and de-fourier-complex (roots of unity).",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "name": "Normal mode shapes, projection and chain-to-string dispersion",
+      "description": "A unified visual grammar for discrete and continuous normal modes: (a) displacement-arrow / lollipop mode-shape diagrams for 2 masses, 3-atom molecules (including the omega = 0 translation mode) and N-bead chains, (b) mode-projection bar charts comparing plain vs mass-weighted inner products and modal energy shares, and (c) the dispersion curve omega_n vs mode index/wavenumber comparing discrete chain sine bend-over against the linear continuum string.",
+      "first_appearance": {
+        "lesson": "physics-two-masses",
+        "section": "physics-two-masses",
+        "anchor": "L2"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-mode-expansion",
+          "section": "physics-mode-expansion",
+          "anchor": "L2",
+          "how_used": "Contrasting failed Euclidean projection against mass-weighted M-orthogonal projection onto modes (1, 1) and (2, -1), plus modal energy split (90% in fast mode)."
+        },
+        {
+          "lesson": "physics-molecule-modes",
+          "section": "physics-molecule-modes",
+          "anchor": "L2",
+          "how_used": "Three linear triatomic (CO2-like) modes: symmetric stretch (1, 0, -1), asymmetric stretch (1, -4, 1), and zero-frequency rigid translation (1, 1, 1)."
+        },
+        {
+          "lesson": "physics-chain-limit",
+          "section": "physics-chain-limit",
+          "anchor": "L2",
+          "how_used": "Sampled sine shapes sin(n*pi*j/(N+1)) and dispersion curve omega_n = 2*sqrt(k/m) sin(n*pi/(2(N+1))) bending below the continuum line toward ceiling 2*sqrt(k/m)."
+        },
+        {
+          "lesson": "physics-wave-travel",
+          "section": "physics-wave-travel",
+          "anchor": "L1",
+          "how_used": "Lagrange N-bead chain stage growing from 2 to 40 beads so normal modes sum into a travelling pulse."
+        },
+        {
+          "lesson": "physics-wave-nodes",
+          "section": "physics-wave-nodes",
+          "anchor": "P2",
+          "how_used": "Fixed-end standing-wave eigenfunctions sin(n*pi*x/L) with permanent nodes and projection coefficients when the string is damped at its midpoint."
+        },
+        {
+          "lesson": "mp-lin-symmetric",
+          "section": "mp-lin-symmetric-predict",
+          "anchor": "P1",
+          "how_used": "Two-cart wall+coupling springs with symmetric (1, 1) and antisymmetric (1, -1) modes, plus removing wall springs to reveal the zero mode."
+        },
+        {
+          "lesson": "mp-dyn-modes",
+          "section": "mass-weight",
+          "anchor": "P1",
+          "how_used": "Free unequal-mass pair (1 kg, 3 kg) with centre-of-mass translation mode (1, 1) and M-orthogonal relative mode (3, -1), plus dissipative flywheel analogue."
+        },
+        {
+          "lesson": "de-generalised-eig",
+          "section": "de-generalised-eig-predict",
+          "anchor": "P1",
+          "how_used": "Two-storey building sway modes (1, sqrt(2)) and (1, -sqrt(2)), three-cart chain, and CO2 molecule from K*phi = lambda*M*phi."
+        },
+        {
+          "lesson": "de-function-inner-product",
+          "section": "project-onto-modes",
+          "anchor": "P1",
+          "how_used": "Continuum limit of mode projection: c_n = (2/L) integral f(x) sin(n*pi*x/L) dx on a plucked triangle."
+        },
+        {
+          "lesson": "de-wave-separation",
+          "section": "pluck-amplitudes",
+          "anchor": "P1",
+          "how_used": "Standing-wave mode shapes sin(n*pi*x/L) with harmonic amplitude spectrum showing zeroed harmonics where a node hits the pluck point."
+        },
+        {
+          "lesson": "de-heat",
+          "section": "decay-rates",
+          "anchor": "P1",
+          "how_used": "The exact same sine mode shapes sin(n*pi*x/L), now decaying at rates proportional to n^2 instead of oscillating."
+        },
+        {
+          "lesson": "de-laplace",
+          "section": "de-laplace-model",
+          "anchor": "P2",
+          "how_used": "The exact same x-modes sin(n*pi*x/a) multiplied by sinh(n*pi*y/a)/sinh(n*pi*b/a) so high modes decay rapidly away from the heated edge."
+        }
+      ],
+      "consistency_rules": "Show equilibrium positions as faint dashed reference ticks/lines, displaced masses/nodes as filled markers whose size/area reflects mass m_i when masses differ, and displacement arrows in --q-position teal (or positive/negative polarity pairing consistent across discrete beads and continuous string profiles). Always mark permanent nodes with hollow ringed dots on the equilibrium baseline, and label zero-frequency translation modes with an explicit 'omega = 0 (rigid shift)' tag. On projection bar charts, pair mode index n on the horizontal axis with signed amplitude c_n (and optionally energy share in --q-energy green). On dispersion plots, draw the continuum string line omega = n*pi*v/L as a dashed reference and the lattice ceiling 2*sqrt(k/m) as a horizontal dotted asymptote.",
+      "existing_implementation": "Strong partial coverage via physTwoMasses, physModeProjection, physMoleculeModes, physChainModes (physics-figures.mjs), physics-stages-oscillations.mjs (physics-wave-travel beads), physics-stages-interference.mjs (physics-wave-nodes), chainModes (math-figures-physics-systems.mjs), dyn-modes (math-figures-dynamics.mjs), and functionProjection / pluckedString / rodCooling (math-figures-physics-fourier.mjs). However, visual styles vary widely between Physics and Maths figures, and mp-lin-symmetric / de-generalised-eig building-sway / mp-applied fou-one-basis-three-equations lack shared mode-shape visuals.",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "name": "Free-body diagram and system boundary cut",
+      "description": "A clean physical scene paired with a dashed system-boundary loop and a detached free-body diagram (FBD) showing only external forces acting on the chosen system, with agent-on-object labels, coordinate axes, and optional component decomposition columns.",
+      "first_appearance": {
+        "lesson": "physics-system",
+        "section": "physics-system",
+        "anchor": "L1"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-components",
+          "section": "physics-components",
+          "anchor": "L3",
+          "how_used": "Crate as a dot with weight, normal, friction and tilted rope tension sorted into horizontal and vertical (or tilted slope) component columns."
+        },
+        {
+          "lesson": "physics-contact",
+          "section": "physics-contact",
+          "anchor": "L2",
+          "how_used": "Box on rough floor showing static friction arrow matching push up to mu_s*N then dropping to mu_k*N, plus falling ball with mg down and drag kv up."
+        },
+        {
+          "lesson": "physics-circular",
+          "section": "physics-circular",
+          "anchor": "L3",
+          "how_used": "Car on level bend and puck on string: FBD contains ONLY inward static friction or tension (explicitly no outward centrifugal force in the inertial frame)."
+        },
+        {
+          "lesson": "physics-work",
+          "section": "physics-work",
+          "anchor": "L3",
+          "how_used": "Pulled sled showing tension projected onto displacement while normal force and weight sit perpendicular (zero work)."
+        },
+        {
+          "lesson": "physics-impulse",
+          "section": "physics-impulse",
+          "anchor": "L6",
+          "how_used": "Fixed-particle-set boundary drawn around two colliding carts (internal pair cancels) and around rocket + ejected exhaust dm."
+        },
+        {
+          "lesson": "physics-supports",
+          "section": "physics-supports",
+          "anchor": "P1",
+          "how_used": "Extended-body FBD of a 4 m beam where force application points matter (L, R upward at ends; 20 N and 40 N weights downward at 2 m and 3 m)."
+        },
+        {
+          "lesson": "physics-couple",
+          "section": "physics-couple",
+          "anchor": "L2",
+          "how_used": "Extended-body FBD of a 1 m stick on ice contrasting translational push, pure couple, and centre push."
+        },
+        {
+          "lesson": "physics-charge-interactions",
+          "section": "physics-charge-interactions",
+          "anchor": "L1",
+          "how_used": "Newton third-law Coulomb force pair on separate beads vs two forces acting on a third test bead between them."
+        },
+        {
+          "lesson": "mp-calc-derivative-rules",
+          "section": "mp-calc-derivative-rules-model",
+          "anchor": "P2",
+          "how_used": "Lift car FBD (cable tension T up, mg down) linking T - mg = ma to cable power P = Tv."
+        },
+        {
+          "lesson": "mp-calc-ftc-substitution",
+          "section": "internal-impulse",
+          "anchor": "P1",
+          "how_used": "System boundary around two carts compressing a spring buffer so the internal buffer force cancels."
+        },
+        {
+          "lesson": "mp-lin-elimination",
+          "section": "mp-lin-elimination-predict",
+          "anchor": "P1",
+          "how_used": "Extended-body FBD of plank on two scales and 3D tripod cable joint (c1*d1 + c2*d2 + c3*d3 = F)."
+        },
+        {
+          "lesson": "mp-lin-orthonormal",
+          "section": "mp-lin-orthonormal",
+          "anchor": "L1",
+          "how_used": "50 N crate on a 30 deg ramp resolving weight onto slope-aligned orthonormal basis vectors e1, e2."
+        }
+      ],
+      "consistency_rules": "Draw the system boundary as a dashed closed loop. Draw force arrows ONLY in --q-force crimson, starting at the body dot (for particle models) or at the exact point of application (for extended/rigid bodies, explicitly distinguishing the two models). Never draw velocity (--q-velocity amber) or acceleration (--q-acceleration violet) arrows attached to the FBD itself; place a separate detached 'a' indicator arrow beside the FBD to prevent the 'motion force' misconception. Label every force with 'kind (agent on object)' or concise subscript (e.g., N_floor, T_rope, W_Earth). Show resolved components as dashed lighter arrows alongside the solid parent vector so learners never double-count the force and its components.",
+      "existing_implementation": "Well implemented in physics-stages-forces.mjs (physics-system, physics-components, physics-contact, physics-circular), physics-figures.mjs (physSystemCut, physInclineFbd, physFriction, physCircular, physBridgeSupports), and physics-art.mjs primitives. Not reused in Maths for Physics chapters (mp-calc-derivative-rules lift, mp-lin-elimination plank, mp-lin-orthonormal ramp, mp-calc-ftc-substitution two-cart buffer), which describe FBDs in prose only.",
+      "build_with": "physics-art",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "name": "Vector field, oriented surface flux, divergence and curl/circulation",
+      "description": "A consistent geometric language for 2D/3D vector fields: arrow/streamline fields paired with (a) an oriented patch and unit normal n showing F dot n dS, (b) a closed Gaussian/divergence boundary with cancelling internal faces, and (c) an oriented closed loop with right-hand normal showing circulation, curl tiles, and punctured-domain annulus excision.",
+      "first_appearance": {
+        "lesson": "physics-electric-field",
+        "section": "physics-electric-field",
+        "anchor": "P1"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-electric-potential",
+          "section": "physics-electric-potential",
+          "anchor": "P2",
+          "how_used": "Overlaying equipotential contours V with perpendicular electric field arrows E = -grad(V) pointing downhill."
+        },
+        {
+          "lesson": "physics-magnetic-sources",
+          "section": "physics-magnetic-sources",
+          "anchor": "P1",
+          "how_used": "Concentric circular B-field loops around a straight current wire (dot/cross notation) and through a current loop."
+        },
+        {
+          "lesson": "physics-magnetic-flux",
+          "section": "physics-magnetic-flux",
+          "anchor": "L1",
+          "how_used": "Flat loop viewed edge-on with chosen unit normal n and angle theta measured from n (not from the plane) for Phi = B*A*cos(theta)."
+        },
+        {
+          "lesson": "physics-faraday-lenz",
+          "section": "physics-faraday-lenz",
+          "anchor": "P2",
+          "how_used": "Outward normal paired by right-hand rule with counterclockwise positive emf sense around the coil rim."
+        },
+        {
+          "lesson": "mp-calc-gradient",
+          "section": "gradient-and-force",
+          "anchor": "P1",
+          "how_used": "Level curves of U(x, y) with grad(U) uphill and conservative force F = -grad(U) downhill, perpendicular to contours."
+        },
+        {
+          "lesson": "mp-calc-line-integral",
+          "section": "when-the-test-fails",
+          "anchor": "P2",
+          "how_used": "Contrasting conservative gradient field, non-zero curl swirl (-y, x), and zero-curl punctured vortex (-y, x)/(x^2 + y^2)."
+        },
+        {
+          "lesson": "mp-field-gate",
+          "section": "mp-field-gate-predict",
+          "anchor": "P1",
+          "how_used": "Parallel streamlines crossing square vs oblique cuts (slanted prism height v dot n dt) showing area increase cancelling cos(theta) projection."
+        },
+        {
+          "lesson": "mp-field-source",
+          "section": "field-source",
+          "anchor": "P2",
+          "how_used": "Spiral+outward field through cylinder wall, adjacent volume boxes with cancelling shared faces, and concentric Gaussian spheres inside/outside a charge cloud."
+        },
+        {
+          "lesson": "mp-field-spin",
+          "section": "mp-field-spin-model",
+          "anchor": "P4",
+          "how_used": "Paddle wheel in spiral flow, tiled interior loops cancelling along shared edges (Stokes), and induced circular E-field outside a changing solenoid."
+        },
+        {
+          "lesson": "mp-field-hole",
+          "section": "mp-field-hole-model",
+          "anchor": "P4",
+          "how_used": "Finite-core wire field rising linearly inside and falling as 1/r outside, plus excised annulus with outer CCW and inner CW boundaries."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "field-mystery",
+          "anchor": "P1",
+          "how_used": "Linear vector field decomposed into divergence (radial), curl (swirl), and traceless symmetric shear invisible to both flux and circulation meters."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "field-induction",
+          "anchor": "P1",
+          "how_used": "Nonuniform axial B(r) = B0(1 - r^2/R^2) vanishing on the wire rim while still threading nonzero flux through the disk."
+        }
+      ],
+      "consistency_rules": "Use consistent into-page (circled X) and out-of-page (circled dot) glyphs across both courses. Colour E-field cobalt (--q-efield), B-field violet (--q-bfield), scalar potential/contours slate/green (--q-potential / --q-voltage), and generic velocity/flow fields neutral ink or teal. Always draw the chosen surface unit normal n explicitly as a labelled perpendicular arrow and measure flux angle theta from n (marking the 90 deg corner to the surface). For closed boundaries, shade the enclosed region faintly, draw outward normals for divergence, and pair upward/outward normal with counterclockwise rim traversal (explicitly showing opposing arrows cancelling on shared interior edges or inner annulus holes).",
+      "existing_implementation": "Implemented piecemeal across physChargeField, physPotentialCap, physFaradayLenz (physics-figures.mjs), physics-stages-em.mjs, physics-lesson-illustrations.mjs, mpGradient, mpPath (math-figures-physics-calculus.mjs), field-gate, field-source, field-spin, field-hole, cloudField (math-figures-fields.mjs & transfer), and hiddenFlow (applied). Missing a shared visual for finite-core vs punctured wire (mp-field-hole-model), solenoid induction outside the coil (mp-field-spin-model), and tiled-cancellation proofs for divergence/Stokes.",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "name": "Slope field and 1D phase line",
+      "description": "Short tangent segments of slope f(t, y) across the (t, y) plane paired with the autonomous collapse onto the 1D rate graph f(y) vs y and vertical/horizontal phase line showing equilibrium dots, flow arrows, basins of attraction, and tangent linearisation slope f'(y*).",
+      "first_appearance": {
+        "lesson": "mp-calc-first-order-ode",
+        "section": "mp-calc-first-order-ode-model",
+        "anchor": "P2"
+      },
+      "recurrences": [
+        {
+          "lesson": "mp-dyn-stability",
+          "section": "mp-dyn-stability-model",
+          "anchor": "P3",
+          "how_used": "Water tank phase line at equilibrium h_e = 4 cm with upward/downward arrows, rate curve f(h) = (4 - 2*sqrt(h))/C vs tangent line, and flat-rate cubic u' = +/-u^3."
+        },
+        {
+          "lesson": "de-slope-field",
+          "section": "field-by-hand",
+          "anchor": "P1",
+          "how_used": "Full (t, v) slope field for dv/dt = g - kv and RC charging, showing identical columns for autonomous laws, Euler tangent walk, and y' = 2 - y^2 phase line."
+        },
+        {
+          "lesson": "de-equilibria",
+          "section": "linearise-at-equilibrium",
+          "anchor": "P1",
+          "how_used": "Double-well rate curve f(x) = x - x^3 + c paired with the x phase line showing two attracting wells separated by a shifting unstable watershed."
+        },
+        {
+          "lesson": "de-uniqueness",
+          "section": "non-unique-solutions",
+          "anchor": "P1",
+          "how_used": "Slope field of y' = 2*sqrt(|y|) showing vertical tangent / infinite vertical slope-gradient at y = 0 where solution branches peel off the equilibrium line."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "de1-quadratic-fall",
+          "anchor": "P1",
+          "how_used": "Rate curve v' = g - c*v^2 giving terminal speed v_t and local relaxation slope -2/tau at equilibrium."
+        }
+      ],
+      "consistency_rules": "When pairing a slope field with a phase line, align the vertical y-axis of the (t, y) slope field with a vertical phase-line strip immediately to its left or right so equilibria sit at identical heights as horizontal dashed asymptotes. When plotting f(y) vs y (as in dyn-stability and dePhaseLine), keep y horizontal with flow arrows directly on the y-axis: right-pointing where f(y) > 0, left-pointing where f(y) < 0, filled circles where f'(y*) < 0 (stable), hollow circles where f'(y*) > 0 (unstable), and half-filled dots for semi-stable (e.g., u' = u^2). Draw the tangent linearisation at y* as a dashed line of slope f'(y*) to visually anchor tau = 1/|f'(y*)|.",
+      "existing_implementation": "Implemented separately in math-figures-physics-de1.mjs (deSlopeField, dePhaseLine, deBranching) and math-figures-dynamics.mjs (dyn-stability). Not yet visually linked side-by-side (phase line beside slope field) and missing on mp-calc-first-order-ode (speed-balance) and de-slope-field (phase-line section).",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "name": "Exponential relaxation curve and time-constant landmarks (tau)",
+      "description": "The universal first-order relaxation curve x(t) = x_eq + (x0 - x_eq) e^(-t/tau) (both rise from 0 and decay from x0, or approach from above and below equilibrium) with standardised vertical landmarks at 1*tau (63.2% / 36.8%), 3*tau (95%), and 5*tau (99.3%), plus the initial tangent line hitting the asymptote at exactly t = tau.",
+      "first_appearance": {
+        "lesson": "physics-contact",
+        "section": "physics-contact",
+        "anchor": "L4"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-capacitor-time",
+          "section": "physics-capacitor-time",
+          "anchor": "L4",
+          "how_used": "RC charging V_C(t) = V(1 - e^(-t/RC)) and discharging V_C(t) = V*e^(-t/RC) with tau = RC = 1 s, 63%/37% marks, and complementary resistor voltage V_R(t)."
+        },
+        {
+          "lesson": "mp-calc-exp-trig",
+          "section": "exp-decay",
+          "anchor": "P3",
+          "how_used": "General decay e^(-t/tau) with 1/e at tau and ~5% at 3*tau, plus half-life conversion tau = t_half / ln(2)."
+        },
+        {
+          "lesson": "mp-calc-first-order-ode",
+          "section": "relaxing-to-equilibrium",
+          "anchor": "P1",
+          "how_used": "Unifying linear drag, RC charging, coasting boat, Newton cooling, and probe chasing a ramp (limiting lag a*tau) under x' = (x_eq - x)/tau."
+        },
+        {
+          "lesson": "de-integrating-factor",
+          "section": "ramp-and-lag",
+          "anchor": "P1",
+          "how_used": "RC circuit / thermometer lag behind a steady ramp approaching gap a*tau as 1 - e^(-t/tau), plus fading memory kernel e^(-(t-s)/tau)."
+        },
+        {
+          "lesson": "de-euler-rk4",
+          "section": "order-of-a-method",
+          "anchor": "P1",
+          "how_used": "Reference decay e^(-t) benchmarked against Euler, midpoint and RK4 steps."
+        },
+        {
+          "lesson": "de-damping",
+          "section": "settling-and-ringing",
+          "anchor": "P1",
+          "how_used": "Exponential envelope +/- e^(-gamma*t) bounding an underdamped oscillation and e^(-2*gamma*t) energy decay."
+        },
+        {
+          "lesson": "de-heat",
+          "section": "decay-rates",
+          "anchor": "P1",
+          "how_used": "Mode-n amplitude decaying as e^(-t/tau_n) with tau_n = tau_1 / n^2."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "calc-rc-charging",
+          "anchor": "P2",
+          "how_used": "RC charging curve contrasted with forward Euler overshoot for h >= RC and oscillation for h > RC."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "dyn-thermal-pair",
+          "anchor": "P2",
+          "how_used": "Two insulated bodies (probe 20 C, sample 60 C) relaxing exponentially to weighted equilibrium 50 C with tau = 5 s."
+        },
+        {
+          "lesson": "mp-dyn-modes",
+          "section": "wheel-pair",
+          "anchor": "P2",
+          "how_used": "Two viscously coupled flywheels relaxing exponentially to common angular velocity Omega."
+        }
+      ],
+      "consistency_rules": "Put time horizontally in units of tau (showing both physical seconds and dimensionless multiples 0, 1*tau, 2*tau, 3*tau, 5*tau on the axis or grid ticks). Draw the equilibrium asymptote x_eq as a horizontal dashed line. Always include the initial-tangent construction line from (0, x0) hitting x_eq at t = tau so learners see geometrically what tau means. Use domain-matched colours from physics-stage.css (--q-voltage green for V_C, --q-current amber for I, --q-velocity amber for drag speed, --q-thermal crimson for temperature) while keeping the residual gap |x_eq - x(t)| visibly bracketed at t = tau (37% left) and t = 3*tau (5% left).",
+      "existing_implementation": "Implemented across physRcDecay (physics-figures.mjs), physics-stages-em.mjs (physics-capacitor-time), mpDrag and probeLag (math-figures-physics-calculus.mjs & transfer), deRcDrive (math-figures-physics-de1.mjs), chargeSteps and thermalPair (math-figures-physics-applied.mjs), and wheelPair (transfer). None currently share the initial-tangent-hits-asymptote-at-tau landmark consistently, and physics-contact linear drag lacks a plot alongside its friction stage.",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "name": "Resonance response pair (amplitude/power peak and phase lag vs frequency)",
+      "description": "Stacked two-panel frequency-response curves sharing a single drive-frequency horizontal axis (omega or omega/omega0): top panel showing steady displacement amplitude A(omega) (and optionally mean power P(omega)) with peak marker, static deflection F0/k, and half-power bandwidth Delta_omega = 2*gamma = omega0/Q; bottom panel showing phase lag delta(omega) sweeping smoothly from 0 deg through 90 deg at omega0 to 180 deg.",
+      "first_appearance": {
+        "lesson": "physics-driven-resonance",
+        "section": "physics-driven-resonance",
+        "anchor": "L2"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-spring-motion",
+          "section": "physics-spring-motion",
+          "anchor": "P3",
+          "how_used": "Qualitative preview of weak damping responding strongly when driven near natural frequency."
+        },
+        {
+          "lesson": "mp-dyn-resonance",
+          "section": "power-peak",
+          "anchor": "P4",
+          "how_used": "Side-by-side distinction of the three frequencies: displacement peak omega_r = sqrt(omega0^2 - 2*gamma^2), free ringing omega_d = sqrt(omega0^2 - gamma^2), and power/velocity peak omega0."
+        },
+        {
+          "lesson": "mp-dyn-resonance",
+          "section": "bandwidth",
+          "anchor": "P1",
+          "how_used": "Half-power edges sqrt(omega0^2 + gamma^2) +/- gamma separated by 2*gamma, linking free-decay time constant directly to spectral bandwidth Q = omega0/(2*gamma)."
+        },
+        {
+          "lesson": "de-forced",
+          "section": "phase-lag-quadrant",
+          "anchor": "P2",
+          "how_used": "Continuous 0 to 180 deg phase lag passing 90 deg at omega0 vs broken atan wraparound."
+        },
+        {
+          "lesson": "de-resonance",
+          "section": "peak-and-width",
+          "anchor": "P1",
+          "how_used": "Family of resonance curves across damping values gamma (high Q tall/narrow vs low Q broad/flat) with 1/sqrt(2) half-power band."
+        },
+        {
+          "lesson": "de-integrating-factor",
+          "section": "de-integrating-factor",
+          "anchor": "L4",
+          "how_used": "First-order RC low-pass magnitude 1/sqrt(1 + omega^2*tau^2) and phase lag arctan(omega*tau) (0 to 90 deg) as the single-pole cousin of resonance."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "dyn-radio",
+          "anchor": "P2",
+          "how_used": "Series RLC circuit comparing current/power resonance at omega0 = 10 rad/s against capacitor-voltage peak at 9.06 rad/s."
+        }
+      ],
+      "consistency_rules": "Always stack Amplitude (and optional Power overlay) directly above Phase lag on an aligned horizontal omega axis with a vertical dashed guide at omega = omega0. Mark the 90 deg (pi/2) crossing at omega0 with a pinned dot in the phase panel, and never wrap phase lag to negative angles. When both displacement and power are shown, distinguish them clearly (solid teal for displacement A(omega), dashed amber/green for power P(omega)) and explicitly annotate omega_r < omega_d < omega0 when gamma > 0. Mark the static response A(0) = F0/k and the half-power bandwidth 2*gamma with a horizontal double-headed span arrow.",
+      "existing_implementation": "Implemented in three separate figures with slightly different parameterisations and panels: physResonanceCurve (physics-figures.mjs, omega0 = 10), dyn-resonance (math-figures-dynamics.mjs, m=1, k=25, c=6 showing displacement vs power), and deResonanceCurves (math-figures-physics-de2.mjs, stacked amplitude + phase with half-power band). Unifying the stacked layout and omega_r / omega_d / omega0 markers across all three (and adding an RLC overlay for mp-applied dyn-radio) will make the transfer unmistakable.",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "name": "Basis change, frame rotation and principal-axis diagonalisation",
+      "description": "A fixed physical vector or quadratic-form ellipse viewed against two coordinate frames: standard (x, y) and rotated orthonormal (x', y') = R(theta)(x, y), showing unchanged vector length |v'| = |v|, orthogonal projections c_i = e_i dot v (failing on a slanted basis), Gram-Schmidt subtraction of shadow projections, and rotation into the symmetric-matrix eigenbasis where Au is parallel to u and A becomes diagonal.",
+      "first_appearance": {
+        "lesson": "physics-measure",
+        "section": "physics-measure",
+        "anchor": "L4"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-components",
+          "section": "physics-components",
+          "anchor": "L5",
+          "how_used": "Tilting orthonormal axes by incline angle theta so weight (0, -mg) projects via R^T(theta) to (-mg sin theta, -mg cos theta) with unchanged magnitude."
+        },
+        {
+          "lesson": "physics-circular",
+          "section": "physics-circular",
+          "anchor": "L4",
+          "how_used": "Time-dependent rotation r(t) = R(omega*t)r0 with R' = omega*J*R producing v perpendicular to r and a = -omega^2*r."
+        },
+        {
+          "lesson": "physics-impulse",
+          "section": "physics-impulse",
+          "anchor": "L4",
+          "how_used": "Rotating mass-weighted velocity space w = (sqrt(m1)*v1, sqrt(m2)*v2) into orthonormal eigenbasis (n_hat, n_hat_perp) so collision becomes diagonal M = diag(1, -e)."
+        },
+        {
+          "lesson": "physics-spin-axes",
+          "section": "physics-spin-axes",
+          "anchor": "L2",
+          "how_used": "Comparing L = I*omega against omega off vs on the orthonormal principal axes of the symmetric inertia tensor I."
+        },
+        {
+          "lesson": "mp-lin-rotation",
+          "section": "rotation-columns",
+          "anchor": "P2",
+          "how_used": "Columns of R as images of e1, e2, e3, determinant +1 vs reflection -1, non-commutativity of 3D rotations (R_y R_x vs R_x R_y), and polar basis (e_r, e_theta) on a rotating deck."
+        },
+        {
+          "lesson": "mp-lin-orthonormal",
+          "section": "coordinates-by-dot-product",
+          "anchor": "P2",
+          "how_used": "Reading c = Q^T v by orthogonal projections in a rotated frame vs failure in a slanted 45 deg frame, contrasted with an affine Galilean boost."
+        },
+        {
+          "lesson": "mp-lin-gram-schmidt",
+          "section": "subtract-and-normalise",
+          "anchor": "P2",
+          "how_used": "Subtracting projection (q1 dot v2)q1 to leave perpendicular residual u2 of length R22, then normalising to q2."
+        },
+        {
+          "lesson": "mp-lin-symmetric",
+          "section": "quadratic-form",
+          "anchor": "P1",
+          "how_used": "Rotating into Q^T A Q = Lambda so Au aligns with u along the principal axes of the quadratic form ellipse v^T A v = const."
+        },
+        {
+          "lesson": "mp-lin-principal-axes",
+          "section": "principal-frame",
+          "anchor": "P1",
+          "how_used": "Inertia tensor principal axes where L = I*omega aligns with omega, eliminating bearing wobble."
+        }
+      ],
+      "consistency_rules": "Always draw the original (lab) axes faintly in muted grey with solid arrows, and the rotated/new orthonormal basis (e1', e2' or q1, q2) in a distinct active accent with explicit right-angle square markers at the origin (omitted on slanted non-orthogonal bases). Keep the physical vector v fixed in space while turning the axes for passive basis changes (c = R^T v), and label explicitly when an active vector rotation (v' = Rv) is shown instead. Always display a live length invariance check |v'| = |v| (or sum c_i^2 = |v|^2). Use counterclockwise positive angle theta from +x toward +y across both courses.",
+      "existing_implementation": "Strong individual figures exist in math-figures-physics-linear.mjs (frameCoords, rotationOrder, gramStep, symmetricAxes, inertiaTilt), physics-figures.mjs (physReferenceFrame, physInclineFbd, physTensorSpin), and physics-stages-energy.mjs (physics-impulse mass-weighted space). However, physics-measure L4 lacks a visual of rotating 2D axes (physReferenceFrame is 1D only), and mp-lin-rotation polar basis / mp-lin-orthonormal Galilean-boost contrast have no visual yet.",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "name": "Signed area under a rate curve as accumulation (Riemann strips and FTC)",
+      "description": "A rate curve f(t) vs t (velocity, force, power, voltage-vs-charge, or radial ring density) with signed shaded strips above (+) and below (-) the zero axis, comparing discrete midpoint/trapezoid/left-step approximations against the exact integral and running antiderivative curve.",
+      "first_appearance": {
+        "lesson": "physics-samples",
+        "section": "physics-samples",
+        "anchor": "L2"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-acceleration",
+          "section": "physics-acceleration",
+          "anchor": "L3",
+          "how_used": "Triangle area under straight v(t) = 15 - 10t giving apex height 11.25 m and symmetric zero net displacement at 3 s."
+        },
+        {
+          "lesson": "physics-work",
+          "section": "physics-work",
+          "anchor": "L4",
+          "how_used": "Shaded area under tangential force F dot T_hat vs path distance s equalling kinetic energy change Delta_K."
+        },
+        {
+          "lesson": "physics-impulse",
+          "section": "physics-impulse",
+          "anchor": "P1",
+          "how_used": "Signed area under force-time pulse F(t) giving impulse J = Delta_p, contrasting short high peak vs padded wide pulse of equal area."
+        },
+        {
+          "lesson": "physics-capacitance",
+          "section": "physics-capacitance",
+          "anchor": "L4",
+          "how_used": "Triangle area under linear V(Q) = Q/C giving stored energy U = (1/2)QV = 180 uJ while the upper complementary triangle shows the 180 uJ dissipated in the resistor."
+        },
+        {
+          "lesson": "physics-faraday-lenz",
+          "section": "physics-faraday-lenz",
+          "anchor": "L5",
+          "how_used": "Negative entry emf pulse (-0.10 V*s) and wider lower positive exit pulse (+0.10 V*s) having equal opposite signed areas summing to zero."
+        },
+        {
+          "lesson": "physics-inertia",
+          "section": "physics-inertia",
+          "anchor": "L2",
+          "how_used": "Slicing a rod into n mass strips (M/n) weighted by x^2 as a Riemann sum converging to I = integral r^2 dm."
+        },
+        {
+          "lesson": "mp-calc-derivative-rules",
+          "section": "power-cycle",
+          "anchor": "P2",
+          "how_used": "Shaded time strips of F(t)*v(t) = 12 cos^2(omega*t) staying nonnegative on both strokes vs zero net signed area for sin(omega*t)cos(omega*t)."
+        },
+        {
+          "lesson": "mp-calc-ftc-substitution",
+          "section": "slices-and-sums",
+          "anchor": "P2",
+          "how_used": "Midpoint Riemann strips under force pulse F0 sin(pi*t/T) converging at 1/n^2 to 2*F0*T/pi, contrasted with divergent 1/x^2 across x = 0."
+        },
+        {
+          "lesson": "mp-field-rings",
+          "section": "mp-field-rings-model",
+          "anchor": "P2",
+          "how_used": "Area under radial density curve dP/dr = 2*pi*r*I(r) peaking at R/sqrt(3) vs straight-line brightness vs area-fraction s = r^2/R^2."
+        },
+        {
+          "lesson": "de-function-inner-product",
+          "section": "sampled-dot-to-integral",
+          "anchor": "P1",
+          "how_used": "Midpoint strips of f(x)*g(x)*Delta_x converging to the function inner product <f, g> = integral f*g dx."
+        },
+        {
+          "lesson": "de-impulse",
+          "section": "step-from-impulse",
+          "anchor": "P1",
+          "how_used": "Running integral of the oscillating impulse response h(t) producing the overshooting step response."
+        }
+      ],
+      "consistency_rules": "Always draw the zero baseline prominently and shade positive signed area and negative signed area with distinct polarity fills (e.g., positive in the quantity's semantic tint, negative in a contrasting hatched/muted crimson fill so colour-blind and dark-mode users immediately see sign cancellation). When showing Riemann/trapezoid strips, mark the sample evaluation point (left corner, midpoint dot, or both ends) explicitly on the curve. Pair the rate graph vertically above the accumulated-total graph whenever the lesson links slope-down and area-up (FTC). Display signed net total and unsigned total separately when sign reversals occur.",
+      "existing_implementation": "Well implemented in physics-stages-motion.mjs (physics-samples), physics-stages-energy.mjs (physics-work, physics-impulse), physics-figures.mjs (physVelocityArea), study-figures.mjs (cart), and math-figures-physics-calculus.mjs (mpRiemann). Missing visual area-strip treatments in physics-capacitance (the half-rectangle split into stored vs dissipated triangles), physics-faraday-lenz (signed V*s areas), physics-inertia (r^2 dm slices), and mp-calc-derivative-rules (power-cycle cos^2 vs sin*cos).",
+      "build_with": "figure-kit",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "name": "Potential-energy landscape U(x) and local parabolic well",
+      "description": "A potential curve U(x) plotted against position x (or angle theta) with a horizontal total-energy line E, vertical bars splitting K = E - U(x) and U(x), turning points where E = U, downhill force arrows F = -dU/dx, and a dashed osculating parabola U(x0) + (1/2)U''(x0)(x - x0)^2 at a stable minimum.",
+      "first_appearance": {
+        "lesson": "physics-energy",
+        "section": "physics-energy",
+        "anchor": "L5"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-shm-ode",
+          "section": "physics-shm-ode",
+          "anchor": "P2",
+          "how_used": "Exact parabolic spring well U = (1/2)k*x^2 with energy line E = (1/2)k*A^2 setting turning points at +/-A."
+        },
+        {
+          "lesson": "physics-pendulum-limits",
+          "section": "physics-pendulum-limits",
+          "anchor": "P2",
+          "how_used": "Cosine well -gL cos(theta) flattening below the small-angle parabola (1/2)gL*theta^2, explaining why large swings have longer periods and how E above the hilltop allows full rotation."
+        },
+        {
+          "lesson": "mp-calc-taylor",
+          "section": "mp-calc-taylor-predict",
+          "anchor": "P1",
+          "how_used": "Upright vs inverted circular bowl height R(1 - cos theta) vs parabola, plus quartic flat-bottom well U = a*x^2 + b*x^4 (single well for a > 0, flat quartic for a = 0, double well for a < 0)."
+        },
+        {
+          "lesson": "mp-calc-gradient",
+          "section": "mp-calc-gradient-predict",
+          "anchor": "P2",
+          "how_used": "2D contour landscape U(x, y) = 2x^2 + xy + y^2 where steepest descent F = -grad(U) does not point straight at the minimum."
+        },
+        {
+          "lesson": "de-equilibria",
+          "section": "de-equilibria",
+          "anchor": "L1",
+          "how_used": "Overdamped bead in double-well potential U(x) = -x^2/2 + x^4/4 where dx/dt = -U'(x) = x - x^3 slides directly into either valley without overshooting."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "calc-orbit-potential",
+          "anchor": "P1",
+          "how_used": "Gravitational well U(r) = -GMm/r compared with its tangent line mgh near r = R_Earth."
+        }
+      ],
+      "consistency_rules": "Plot potential U(x) in --q-potential slate blue, the horizontal total-energy level E in --q-energy green, and the vertical gap K = E - U(x) in --q-kinetic amber. Mark turning points with vertical drop-lines to the x-axis. Draw the harmonic Taylor approximation parabola as a dashed curve tangent at the minimum x0 so the widening gap at large displacement is immediately visible. Show force direction F = -dU/dx in --q-force crimson pointing strictly downhill.",
+      "existing_implementation": "Implemented in physics-stages-energy.mjs (physics-energy landscape + phase panel) and math-figures-physics-calculus.mjs (mpGradient for 2D contours). Missing on physics-pendulum-limits (cosine well vs parabola), mp-calc-taylor (bowl & quartic double well), and de-equilibria (pairing U(x) above f(x) = -U'(x)).",
+      "build_with": "figure-kit",
+      "priority": "medium",
+      "effort": "M"
+    },
+    {
+      "name": "Model-vs-exact regime and approximation-breakdown plot",
+      "description": "A diagnostic chart comparing an idealised/linearised model against the exact physical curve across an increasing control parameter (angle theta0, height h/R, speed v, or damping ratio), with an explicit horizontal tolerance band (e.g., 1% relative error) and vertical breakdown-threshold marker.",
+      "first_appearance": {
+        "lesson": "physics-pendulum-limits",
+        "section": "physics-pendulum-limits",
+        "anchor": "P1"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-spring-motion",
+          "section": "physics-spring-motion",
+          "anchor": "L3",
+          "how_used": "Anharmonic spring simulation showing where Hooke's constant-period model breaks down at large stretch."
+        },
+        {
+          "lesson": "mp-calc-taylor",
+          "section": "regime-and-error",
+          "anchor": "P1",
+          "how_used": "sin(theta) vs linear theta and cubic theta - theta^3/6 with explicit 1% threshold at |theta| <= 0.24 rad, plus radius-of-convergence divergence of ln(1 + x) at x = 1.1."
+        },
+        {
+          "lesson": "mp-calc-first-order-ode",
+          "section": "mp-calc-first-order-ode-model",
+          "anchor": "P4",
+          "how_used": "Linear drag exponential decay vs quadratic drag 6/(1 + t/2) matching at t = 0 and 2 s then separating strongly in the tail."
+        },
+        {
+          "lesson": "de-linearise",
+          "section": "where-linearisation-fails",
+          "anchor": "P1",
+          "how_used": "Linearised vs nonlinear pendulum trajectory parting company at large starting angle, and linear centre vs true algebraic spiral r = r0/sqrt(1 + 2*r0^2*t)."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "calc-pendulum-period",
+          "anchor": "P1",
+          "how_used": "Exact pendulum period T/T0 vs constant 1, quadratic 1 + theta0^2/16, and quartic approximations with 1% cutoffs at 0.40, 1.29 and 1.85 rad."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "calc-orbit-potential",
+          "anchor": "P2",
+          "how_used": "Uniform-gravity mgh vs exact GMm(1/R - 1/(R+h)) crossing the 1% relative-error line at h = 63.7 km."
+        }
+      ],
+      "consistency_rules": "Always draw the exact/reference curve as a solid dark/primary stroke, the leading linear model as a dashed stroke, and any higher-order correction as a dotted stroke. Pair value curves with a signed or absolute percentage-error readout (or compact inset error strip) featuring a horizontal 1% threshold line and a labelled vertical drop-line at the regime boundary. State the denominator of any relative error explicitly ('error relative to exact').",
+      "existing_implementation": "Implemented in mpTaylor (math-figures-physics-calculus.mjs), physPendulumPeriod (physics-figures.mjs), pendulumLinearised (math-figures-physics-systems.mjs), and a static part.graph in mp-calc-first-order-ode-model. Missing on mp-applied calc-pendulum-period (3-order comparison with 1% markers) and calc-orbit-potential.",
+      "build_with": "figure-kit",
+      "priority": "medium",
+      "effort": "S"
+    },
+    {
+      "name": "Wave dual-view (snapshot y(x) vs sensor y(t)) and spectral decomposition",
+      "description": "Linked spatial-temporal and frequency-domain views of waves: (a) snapshot y(x) at fixed t paired with a fixed-marker time trace y(t) at fixed x, (b) superposition sum of two waves/pulses with hidden kinetic energy at flat cancellation, and (c) Fourier partial-sum reconstruction paired with its harmonic spectrum bar chart (including Gibbs 9% overshoot and DFT Nyquist aliasing).",
+      "first_appearance": {
+        "lesson": "physics-wave-travel",
+        "section": "physics-wave-travel",
+        "anchor": "L1"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-wave-superpose",
+          "section": "physics-wave-superpose",
+          "anchor": "L2",
+          "how_used": "Counter-propagating pulses showing pointwise sum y1 + y2 and kinetic-vs-potential energy bars during the flat cancellation instant."
+        },
+        {
+          "lesson": "physics-wave-nodes",
+          "section": "physics-wave-nodes",
+          "anchor": "P1",
+          "how_used": "Standing-wave snapshots across quarter-cycles distinguishing permanent nodes from the all-zero t = T/4 instant."
+        },
+        {
+          "lesson": "physics-wave-sound",
+          "section": "physics-wave-sound",
+          "anchor": "P2",
+          "how_used": "Two-tone beats envelope (|f1 - f2|), spectral lines, and bunched/stretched Doppler wavefronts."
+        },
+        {
+          "lesson": "physics-electromagnetic-waves",
+          "section": "physics-electromagnetic-waves",
+          "anchor": "P1",
+          "how_used": "Transverse E and B waves oscillating in phase, mutually perpendicular and orthogonal to propagation direction c."
+        },
+        {
+          "lesson": "de-fourier-series",
+          "section": "parseval-and-gibbs",
+          "anchor": "P1",
+          "how_used": "Square-wave partial sums S_N with zoomed jump inset showing persistent 9% Gibbs overshoot alongside 1/n vs 1/n^2 harmonic amplitude decay."
+        },
+        {
+          "lesson": "de-fourier-complex",
+          "section": "dft-aliasing",
+          "anchor": "P1",
+          "how_used": "8 sampled points shared identically by 3-cycle and 5-cycle cosines, paired with DFT magnitude bins mirroring across Nyquist N/2 = 4."
+        },
+        {
+          "lesson": "de-wave-separation",
+          "section": "de-wave-separation",
+          "anchor": "L4",
+          "how_used": "Plucked-string standing-wave sum matched against d'Alembert's two counter-propagating reflected half-pulses."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "fou-bandwidth-and-sampling",
+          "anchor": "P1",
+          "how_used": "Bandwidth cutoff at 9th harmonic (1 kHz) and aliasing of 440 Hz onto 160 Hz at 600 samples/s."
+        }
+      ],
+      "consistency_rules": "When pairing a snapshot y(x) with a sensor trace y(t), colour-code the horizontal axis headers explicitly ('Position x (m)' vs 'Time t (s)') and pin a matching highlight marker dot on the string at x_marker whose vertical motion drives the y(t) trace. On superposition diagrams, draw individual component waves as thin dashed/tinted traces and their sum as a bold solid curve. On spectral bar charts, label harmonic index n or frequency f clearly, mark the Nyquist boundary N/2 with a dashed vertical mirror line, and distinguish mirrored bins N - k from physical bins 0..N/2.",
+      "existing_implementation": "Implemented across physics-stages-oscillations.mjs (physics-wave-travel), physics-stages-interference.mjs (superpose, nodes, sound), physics-figures.mjs (physWaveMedium, physSuperposition, physStandingSound, physTransformerEm), part.investigation graphs in physics-wave-travel and physics-wave-nodes, and math-figures-physics-fourier.mjs (squareWavePartial, dftTone, pluckedString). Good coverage overall; main cross-course opportunity is unifying the spectrum-bar grammar between physics-wave-sound, de-fourier-series (adding 1/n vs 1/n^2 smoothness comparison), and de-fourier-complex.",
+      "build_with": "figure-kit",
+      "priority": "medium",
+      "effort": "S"
+    },
+    {
+      "name": "Impulse response, superposition of kicks and transient + steady-state split",
+      "description": "Decomposing a linear system's response into building blocks over time: (a) a single causal impulse response h(t) = 0 for t < 0, (b) shifted/scaled copies q_k * h(t - s_k) adding to form convolution and step-response overshoot, and (c) splitting a forced oscillation into decaying free transient + permanent steady sinusoid.",
+      "first_appearance": {
+        "lesson": "de-integrating-factor",
+        "section": "de-integrating-factor",
+        "anchor": "L2"
+      },
+      "recurrences": [
+        {
+          "lesson": "de-forced",
+          "section": "particular-and-free",
+          "anchor": "P1",
+          "how_used": "Total motion x(t) = x_steady(t) + x_transient(t) showing the free part cancelling x_steady(0) at t = 0 and dying inside e^(-gamma*t)."
+        },
+        {
+          "lesson": "de-resonance",
+          "section": "growth-on-resonance",
+          "anchor": "P1",
+          "how_used": "On-resonance buildup envelope (1 - e^(-gamma*t)) vs undamped linear growth F*t/(2*omega0)."
+        },
+        {
+          "lesson": "de-impulse",
+          "section": "kicks-and-convolution",
+          "anchor": "P1",
+          "how_used": "Two kicks adding constructively (spacing T_d) or destructively (spacing T_d/2), and running integral of h(t) producing step-response overshoot e^(-pi*gamma/omega_d)."
+        },
+        {
+          "lesson": "physics-driven-resonance",
+          "section": "physics-driven-resonance",
+          "anchor": "P1",
+          "how_used": "General solution split into decaying free transient plus steady forced response at driver frequency."
+        },
+        {
+          "lesson": "mp-dyn-resonance",
+          "section": "bandwidth",
+          "anchor": "P3",
+          "how_used": "Waiting 3/gamma for transient decay before reading a frequency scan, and linear t*sin(omega0*t) growth at zero damping."
+        }
+      ],
+      "consistency_rules": "Mark every kick/switch-on instant s_k with a vertical spike arrow on the time axis and keep the response identically flat at zero for t < s_k to reinforce causality visually. When showing transient + steady-state decomposition, plot the steady-state curve as a dashed reference, the decaying transient as a light tinted curve with +/- e^(-gamma*t) envelope, and their total sum as the bold solid curve. For step responses, draw the final equilibrium level F/omega0^2 as a horizontal dashed line and bracket the first peak overshoot above it.",
+      "existing_implementation": "Implemented in math-figures-physics-de2.mjs (deForcedMotion and deKickResponse). Missing a step-response overshoot visual (de-impulse step-from-impulse), a fading-memory convolution weight visual (de-integrating-factor / mp-calc-first-order-ode probe-lag), and an on-resonance buildup curve (de-resonance growth-on-resonance).",
+      "build_with": "figure-kit",
+      "priority": "medium",
+      "effort": "S"
+    },
+    {
+      "name": "3D axial geometry: lever arm, cross product, couple and L vs omega",
+      "description": "Consistent spatial geometry for rotational and magnetic cross products: (a) pivot, position vector r, extended line of action, perpendicular lever arm d_perp, and shaded parallelogram area |a x b|, (b) opposing parallel forces forming a pure couple (stick or current loop), and (c) right-hand axial vectors for tau = r x F, F = q(v x B), and L = I*omega tilted away from omega off principal axes.",
+      "first_appearance": {
+        "lesson": "physics-moments",
+        "section": "physics-moments",
+        "anchor": "L1"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-couple",
+          "section": "physics-couple",
+          "anchor": "L2",
+          "how_used": "Equal opposite forces separated by perpendicular distance creating pure torque with zero net force."
+        },
+        {
+          "lesson": "physics-rotation",
+          "section": "physics-rotation",
+          "anchor": "P2",
+          "how_used": "Axial vector omega with right-hand rule giving tangential velocity v = omega x r and rolling wheel v_centre + omega x r."
+        },
+        {
+          "lesson": "physics-spin-axes",
+          "section": "physics-spin-axes",
+          "anchor": "L2",
+          "how_used": "Oblique angle (14 deg) between angular momentum L = I*omega and spin axis omega, vanishing on principal axes."
+        },
+        {
+          "lesson": "physics-magnetic-force",
+          "section": "physics-magnetic-force",
+          "anchor": "L3",
+          "how_used": "Right-hand cross product F = q(v x B) with perpendicular force doing zero work and sign flip for negative charge."
+        },
+        {
+          "lesson": "physics-magnetic-paths",
+          "section": "physics-magnetic-paths",
+          "anchor": "P2",
+          "how_used": "Opposite magnetic forces ILB on two sides of a current loop forming a motor couple exactly analogous to physics-couple."
+        },
+        {
+          "lesson": "mp-lin-dot-cross",
+          "section": "cross-as-area-and-torque",
+          "anchor": "P1",
+          "how_used": "Parallelogram area |a x b| = |a||b| sin(theta), wrench torque r x F, door hinge projection n dot (r x F), and parallelepiped triple-product volume."
+        },
+        {
+          "lesson": "mp-lin-principal-axes",
+          "section": "mp-lin-principal-axes-predict",
+          "anchor": "P1",
+          "how_used": "Tilted two-bead rotor generating sideways angular momentum and bearing couple tau = omega x L despite static centre-of-mass balance."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "lin-intermediate-axis",
+          "anchor": "P2",
+          "how_used": "Constant-|L| sphere intersecting constant-energy ellipsoid showing saddle instability at the middle principal moment."
+        }
+      ],
+      "consistency_rules": "Use right-handed frames everywhere (+x right, +y up, +z out of page as circled dot; into page as circled X) and CCW = +z torque/rotation consistently. Always draw the extended line of action as a thin dashed line and drop the right-angle foot from the pivot to mark d_perp explicitly. For couples, highlight the separation distance between lines of action and add a curved rotation-sense arrow at the centre. Distinguish axial vectors (omega, L, tau, B) from polar vectors (r, v, F) with clear labels and consistent quantity colours (--q-force crimson, --q-velocity amber, --q-bfield violet, --q-momentum plum for L).",
+      "existing_implementation": "Implemented in physTorqueLever, physRollingWheel, physTensorSpin, physMagForcePath (physics-figures.mjs), physics-stages-em.mjs (physics-magnetic-paths), crossArea, cableBox, inertiaTilt (math-figures-physics-linear.mjs), and spinEnergy (math-figures-physics-applied.mjs). Missing a motor-loop couple visual in physics-magnetic-paths, a tilted two-bead rotor dynamic-unbalance diagram in mp-lin-principal-axes-predict, and a door-hinge projection diagram in mp-lin-dot-cross-model.",
+      "build_with": "figure-kit",
+      "priority": "medium",
+      "effort": "M"
+    },
+    {
+      "name": "Numerical integrator step stability and convergence diagnostic",
+      "description": "Visualising numerical error and stability limits side by side: (a) step-by-step polygonal walk vs exact curve showing overshoot (h > tau), alternating sign oscillation (tau < h < 2*tau), and explosive blow-up (h > 2*tau), (b) log-log or error-ratio ladder showing order p (halving h divides error by 2, 4, or 16 for Euler, midpoint, RK4), and (c) PDE grid-stability checkerboard growth when r = alpha*dt/dx^2 > 1/2.",
+      "first_appearance": {
+        "lesson": "mp-calc-first-order-ode",
+        "section": "check-a-solution",
+        "anchor": "P2"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-circular",
+          "section": "physics-circular",
+          "anchor": "L6",
+          "how_used": "Simulation comparing forward Euler (spiralling outward, gaining spurious energy) against better orbit integrators."
+        },
+        {
+          "lesson": "physics-pendulum-limits",
+          "section": "physics-pendulum-limits",
+          "anchor": "P3",
+          "how_used": "Halving time step and monitoring energy drift to verify numerical pendulum period."
+        },
+        {
+          "lesson": "de-slope-field",
+          "section": "field-by-hand",
+          "anchor": "P2",
+          "how_used": "Euler tangent steps overshooting a concave-down charging/drag curve and bouncing when step equals 2*tau."
+        },
+        {
+          "lesson": "de-euler-rk4",
+          "section": "order-of-a-method",
+          "anchor": "P1",
+          "how_used": "Comparing Euler (h), midpoint (h^2), and RK4 (h^4) errors and amplification factor |R(z)| crossing 1 at z = 2 (Euler/midpoint) and z = 2.79 (RK4)."
+        },
+        {
+          "lesson": "de-heat",
+          "section": "explicit-step-stability",
+          "anchor": "P1",
+          "how_used": "Explicit FTCS amplification factor 1 - 4r sin^2(k*pi/(2N)) breaching -1 at r > 1/2 so the shortest sawtooth mode flips sign and explodes."
+        },
+        {
+          "lesson": "de-laplace",
+          "section": "relaxation",
+          "anchor": "P1",
+          "how_used": "Jacobi 4-neighbour averaging sweeps converging at rate ~ N^2 on an N x N heated plate."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "calc-rc-charging",
+          "anchor": "P1",
+          "how_used": "Diagnosing spurious capacitor voltage overshoot above 9 V as a numerical Euler step artefact (h >= RC) rather than a circuit fault."
+        },
+        {
+          "lesson": "mp-dyn-stability",
+          "section": "mp-dyn-stability-problems",
+          "anchor": "questions",
+          "how_used": "Distinguishing a 300 s Euler alternating-sign artefact from a physically cycling heater."
+        }
+      ],
+      "consistency_rules": "Always plot the exact analytical curve as a smooth thin solid reference and numerical iterates as connected discrete markers so step granularity is visible. Highlight the stability boundary (lambda*h = 2 or r = 0.5) as a bold warning threshold line with a clear 'stable |R| < 1' vs 'unstable |R| > 1' zone split. In convergence diagnostics, label both step count N and slope-evaluation cost so learners distinguish order from computational work.",
+      "existing_implementation": "Implemented in mpDrag (calculus), deSlopeField and deStepMethods (de1), chargeSteps (applied), plateRelaxation (fourier), and orbit simulation in physics-sims.mjs. Missing an amplification-factor |R(z)| curve in de-euler-rk4 stability-limit and a sawtooth-mode blow-up visual in de-heat explicit-step-stability.",
+      "build_with": "figure-kit",
+      "priority": "medium",
+      "effort": "S"
+    },
+    {
+      "name": "Kinematics linked graph triplet (x(t), v(t), a(t)) and secant-to-tangent limit",
+      "description": "Vertically aligned time-series graphs of position x(t), velocity v(t) = x'(t), and acceleration a(t) = v'(t) sharing one time cursor, paired with a secant-chord shrinking to a tangent line to separate height from slope and distinguish corners/reversals.",
+      "first_appearance": {
+        "lesson": "physics-graphs",
+        "section": "physics-graphs",
+        "anchor": "L4"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-acceleration",
+          "section": "physics-acceleration",
+          "anchor": "L2",
+          "how_used": "Vertical throw: parabolic y(t), straight-line v(t) crossing zero at apex t = 1.5 s, and flat nonzero a(t) = -10 m/s^2 throughout."
+        },
+        {
+          "lesson": "physics-samples",
+          "section": "physics-samples",
+          "anchor": "L5",
+          "how_used": "Integrating a(t) -> v(t) -> x(t) as the exact inverse of the derivative chain in physics-graphs."
+        },
+        {
+          "lesson": "physics-faraday-lenz",
+          "section": "physics-faraday-lenz",
+          "anchor": "P3",
+          "how_used": "Piecewise-linear flux Phi(t) paired vertically with its negative derivative emf(t) = -N dPhi/dt (flat plateau gives zero emf)."
+        },
+        {
+          "lesson": "physics-generator-transformer",
+          "section": "physics-generator-transformer",
+          "anchor": "P1",
+          "how_used": "Sinusoidal generator flux Phi(t) aligned above emf(t) = -dPhi/dt showing zero emf at flux peaks and peak emf at flux zero crossings."
+        },
+        {
+          "lesson": "mp-calc-derivative-rules",
+          "section": "chain-rule-in-physics",
+          "anchor": "P1",
+          "how_used": "Kinetic energy K(t) = (1/2)m*v(t)^2 with central-difference secant chord converging to tangent slope dK/dt = F*v."
+        },
+        {
+          "lesson": "mp-calc-derivative-rules",
+          "section": "rules-from-slopes",
+          "anchor": "P2",
+          "how_used": "Corner trap x(t) = |t| where centred difference reads 0 while one-sided secants read -1 and +1."
+        }
+      ],
+      "consistency_rules": "Stack panels vertically on a strictly shared horizontal time axis with a synchronised vertical hairline cursor. Use --q-position teal for x(t), --q-velocity amber for v(t), and --q-acceleration violet for a(t) (or --q-bfield violet for Phi(t) above --q-voltage green for emf(t)). Draw secant chords as solid thin lines connecting two hollow sample dots and the exact tangent as a dashed line through the centre dot so learners read height and slope as distinct features.",
+      "existing_implementation": "Implemented in physics-stages-motion.mjs (physics-graphs, physics-acceleration, physics-samples), physics-stages-em.mjs (physics-faraday-lenz), physSlopeSpeed, physProjectile (physics-figures.mjs), and mpDerivative (math-figures-physics-calculus.mjs). Missing on physics-generator-transformer (sinusoidal flux vs emf peak/zero alignment) and mp-calc-derivative-rules rules-from-slopes (|t| corner trap).",
+      "build_with": "figure-kit",
+      "priority": "medium",
+      "effort": "S"
+    },
+    {
+      "name": "Circuit topology, potential staircase and Kirchhoff loop/node audit",
+      "description": "A clean schematic of voltage sources, resistors, switches and capacitors paired with (a) node-colour/height potential levels around a loop showing signed rises/drops summing to zero (KVL), and (b) split current arrows at junctions checking current-in = current-out (KCL).",
+      "first_appearance": {
+        "lesson": "physics-current-voltage",
+        "section": "physics-current-voltage",
+        "anchor": "L1"
+      },
+      "recurrences": [
+        {
+          "lesson": "physics-resistor-network",
+          "section": "physics-resistor-network",
+          "anchor": "L2",
+          "how_used": "Side-by-side series vs parallel 4 ohm and 12 ohm networks on a 12 V supply, plus switched parallel branch changing upstream node voltage."
+        },
+        {
+          "lesson": "physics-kirchhoff",
+          "section": "physics-kirchhoff",
+          "anchor": "L4",
+          "how_used": "Loop potential staircase stepping 0 -> 9 -> 6 -> 4 -> 0 V with opposing 9 V and 3 V batteries, plus 3-branch junction solving for V = 5 V."
+        },
+        {
+          "lesson": "physics-capacitor-time",
+          "section": "physics-capacitor-time",
+          "anchor": "L3",
+          "how_used": "RC loop budget 9 V = V_R(t) + V_C(t) showing how the voltage share shifts from resistor to capacitor over time."
+        },
+        {
+          "lesson": "physics-generator-transformer",
+          "section": "physics-generator-transformer",
+          "anchor": "L2",
+          "how_used": "Transmission line power budget comparing 1000 V (10 A, 500 W loss) vs 10 000 V (1 A, 5 W loss) across a 5 ohm line."
+        },
+        {
+          "lesson": "mp-applied",
+          "section": "de2-rlc-ringdown",
+          "anchor": "P1",
+          "how_used": "Series RLC loop equation L*q'' + R*q' + q/C = V(t) mapped side-by-side onto the mechanical mass-spring-damper."
+        }
+      ],
+      "consistency_rules": "Draw ideal wires as crisp uniform-potential segments tinted or annotated by node voltage (--q-voltage green scale), conventional current arrows beside wires in --q-current amber (never fading across a resistor, directly countering the current-used-up misconception), and battery polarity explicitly with long '+' and short '-' plates. On KVL loops, mark the chosen walk direction as a dashed inner loop arrow separate from the assumed current arrows so learners see why negative current values reverse direction without altering physics.",
+      "existing_implementation": "Implemented across physics-lesson-illustrations.mjs (all four circuits parts), physCircuitSwitch and physRcDecay (physics-figures.mjs), physics-stages-em.mjs (physics-capacitor-time), and part.investigation in physics-resistor-network. Missing a dedicated loop potential-staircase visual in physics-kirchhoff and a mechanical-RLC side-by-side analogy schematic in mp-applied (dyn-radio / de2-rlc-ringdown).",
+      "build_with": "two-state illustration",
+      "priority": "low",
+      "effort": "S"
+    },
+    {
+      "name": "Linear-system geometry, rank collapse and ill-conditioning",
+      "description": "Geometric interpretation of Ax = b: column vectors spanning a 2D parallelogram or 3D parallelepiped of volume |det A| collapsing into a flat plane/line when rank drops, paired with nearly parallel measurement lines/beams whose intersection swings wildly under tiny sensor bias (ill-conditioning).",
+      "first_appearance": {
+        "lesson": "mp-lin-elimination",
+        "section": "determinant-volume",
+        "anchor": "P1"
+      },
+      "recurrences": [
+        {
+          "lesson": "mp-lin-dot-cross",
+          "section": "triple-product-volume",
+          "anchor": "P1",
+          "how_used": "Parallelepiped volume |a dot (b x c)| vanishing when three vectors become coplanar."
+        },
+        {
+          "lesson": "mp-lin-gram-schmidt",
+          "section": "qr-and-volume",
+          "anchor": "P1",
+          "how_used": "Factoring the same box volume sequentially as base x height x next height = R11 * R22 * R33, where tiny R22 exposes near-dependence."
+        },
+        {
+          "lesson": "mp-lin-elimination",
+          "section": "meter-bias",
+          "anchor": "P2",
+          "how_used": "Two nearly parallel radar beams (c, +/-s) magnifying +/-10 cm/s sensor bias into a 100 cm/s northward error."
+        },
+        {
+          "lesson": "physics-supports",
+          "section": "physics-supports",
+          "anchor": "P2",
+          "how_used": "Two-support equilibrium rows (L + R = W, aL + bR = xW) whose determinant b - a shrinks as supports move closer together."
+        }
+      ],
+      "consistency_rules": "Show column vectors as distinct solid arrows from the origin with translucent shaded span parallelogram/box and a live signed-volume readout det(A). For row-intersection / conditioning views, draw uncertainty bands (+/- delta) around each constraint line so the elongated diamond of possible solutions makes ill-conditioning geometrically self-evident without relying on determinant magnitude alone.",
+      "existing_implementation": "Implemented in cableBox (math-figures-physics-linear.mjs) and meterBias (math-figures-physics-transfer.mjs). Linking meterBias's error-diamond geometry with cableBox's collapsing volume box (and adding a small cross-reference visual in mp-lin-gram-schmidt qr-and-volume) completes the geometric story.",
+      "build_with": "figure-kit",
+      "priority": "low",
+      "effort": "S"
+    }
+  ],
+  "spots": [
+    {
+      "id": "X-01",
+      "course": "physics",
+      "lesson": "physics-charge-interactions",
+      "surface": "textbook",
+      "section": "physics-charge-interactions",
+      "anchor": "margin",
+      "anchor_quote": "In his first 1785 memoir, Coulomb used the twist of a calibrated suspension to compare",
+      "placement": "beside",
+      "title": "Coulomb's 1785 torsion balance plate",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "mechanism", "real-world-anchor"],
+      "what_it_shows": "Historical engraving from Coulomb's 1785 Premier memoire showing the glass cylinder, calibrated torsion head at top, suspended horizontal insulating needle with pith ball, fixed charged sphere, and graduated degree scale around the glass wall, with clean callouts naming the twist angle (torque) and sphere separation r.",
+      "interaction": null,
+      "reasoning": "This part has no history strip, and learners often wonder how anyone could measure micro-newton electrostatic forces in 1785. Seeing the torsion wire turns the abstract inverse-square law into a concrete mechanical measurement linking back to the torque unit.",
+      "existing_overlap": "none (existing physChargeField and two-state illustration show abstract point beads and force arrows, not measurement apparatus)",
+      "priority": "high",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Engraving of Coulomb's 1785 torsion balance showing a suspended horizontal bar inside a graduated glass cylinder whose twist angle measures the electrostatic repulsion between two charged spheres.",
+      "verify": "Confirm exact plate and page from Coulomb's Premier memoire sur l'electricite et le magnetisme (1785) via the Academie des sciences PDF already cited in the margin, check public-domain status (1785 publication; verify no modern scan restriction before bundling offline)."
+    },
+    {
+      "id": "X-02",
+      "course": "physics",
+      "lesson": "physics-magnetic-sources",
+      "surface": "both",
+      "section": "physics-magnetic-sources",
+      "anchor": "margin",
+      "anchor_quote": "Ørsted’s 1820 pamphlet describes how a wire in a completed circuit deflected a nearby magnetic",
+      "placement": "after",
+      "title": "Ørsted's 1820 compass-under-wire experiment",
+      "visual_kind": "annotated illustration",
+      "purposes": ["historical-biographical", "geometry", "misconception-repair"],
+      "what_it_shows": "Top-view and end-on historical/apparatus diagram paired with a 19th-century engraving or clean annotated schematic of Ørsted's wire running north-south directly above a magnetic compass needle, showing the needle swinging sideways (westward below the wire for northward current) rather than pointing toward the wire.",
+      "interaction": null,
+      "reasoning": "This part has no history strip, and its Learn prediction L2 directly recreates Ørsted's setup (10 A north wire above a compass in Earth's 25 uT north field). Showing the historical arrangement directly anchors why magnetic fields circulate around currents rather than pulling radially.",
+      "existing_overlap": "none (existing physMagForcePath focuses on q(v x B) particle paths rather than Ørsted's compass deflection)",
+      "priority": "high",
+      "effort": "M",
+      "build_with": "history strip image",
+      "text_equivalent": "Illustration of Ørsted's 1820 setup with a straight current-carrying wire aligned north-south above a compass needle, causing the needle to deflect sideways perpendicular to the wire.",
+      "verify": "Verify whether Ørsted's original 1820 Latin pamphlet (Smithsonian Libraries link in margin) contains an illustration; if text-only, source a verified public-domain 19th-century physics textbook engraving of Ørsted's compass setup or draw an original annotated apparatus SVG, and confirm public-domain licence."
+    },
+    {
+      "id": "X-03",
+      "course": "physics",
+      "lesson": "physics-electromagnetic-waves",
+      "surface": "both",
+      "section": "physics-electromagnetic-waves",
+      "anchor": "L1",
+      "anchor_quote": "A microwave and visible light can cross the same distance in vacuum in the same",
+      "placement": "after",
+      "title": "Electromagnetic spectrum scale with microwave vs green-light zoom",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["scale-or-magnitude", "real-world-anchor", "new-concept"],
+      "what_it_shows": "Logarithmic wavelength and frequency ruler spanning radio, microwave, infrared, visible, UV, X-ray and gamma bands, all sharing vacuum speed c = 3.00 x 10^8 m/s, with two concrete callout badges tied to the lesson's exact numbers: 2.45 GHz microwave (lambda = 12.2 cm, comparable to a coffee mug) vs 550 nm green light (5.45 x 10^14 Hz, 220,000 cycles per microwave cycle, comparable to a bacterium).",
+      "interaction": null,
+      "reasoning": "Lesson L4 explicitly notes 'The two drawings use different distance scales' and asks learners to feel a factor of 220,000 in wavelength. Without a logarithmic scale-anchor chart, orders of magnitude across the EM spectrum stay abstract numbers.",
+      "existing_overlap": "physTransformerEm covers a radio-frequency slider at fixed c but does not show the full EM spectrum with physical scale comparisons.",
+      "priority": "high",
+      "effort": "M",
+      "build_with": "new component",
+      "text_equivalent": "Logarithmic electromagnetic spectrum chart from radio waves to gamma rays at speed c = 3.00 x 10^8 m/s, contrasting a 2.45 GHz microwave of wavelength 12.2 cm against 550 nm green light at 5.45 x 10^14 Hz.",
+      "verify": "Verify everyday object size analogies (e.g., ~10 cm mug vs ~500 nm bacterium) for accuracy; build as pure offline SVG so no third-party photo licence is needed."
+    },
+    {
+      "id": "X-04",
+      "course": "physics",
+      "lesson": "physics-electromagnetic-waves",
+      "surface": "textbook",
+      "section": "physics-electromagnetic-waves",
+      "anchor": "margin",
+      "anchor_quote": "In Part VI of Maxwell’s 1865 paper, the wave speed calculated from electromagnetic quantities is",
+      "placement": "beside",
+      "title": "Maxwell's 1865 speed-of-light comparison table facsimile",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "real-world-anchor"],
+      "what_it_shows": "Cropped facsimile excerpt from Part VI of Maxwell's 1865 'A Dynamical Theory of the Electromagnetic Field' showing his calculated electromagnetic wave velocity beside Fizeau's and Foucault's optical speed-of-light measurements.",
+      "interaction": null,
+      "reasoning": "This part has no history strip, yet Maxwell's numerical convergence of lab electrical constants with astronomical/optical speed of light is the climax of the entire E&M sequence. Seeing the printed historical comparison table makes that unification unforgettable.",
+      "existing_overlap": "none",
+      "priority": "medium",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Facsimile excerpt from Part VI of Maxwell's 1865 paper comparing the velocity computed from electromagnetic constants with experimental measurements of the speed of light.",
+      "verify": "Locate the exact page in Part VI of Maxwell's 1865 Philosophical Transactions paper (Smithsonian Libraries link already cited in margin; verify exact values printed on the page without quoting from memory, and confirm public-domain scan licence)."
+    },
+    {
+      "id": "X-05",
+      "course": "physics",
+      "lesson": "physics-rotation",
+      "surface": "both",
+      "section": "physics-rotation",
+      "anchor": "L1",
+      "anchor_quote": "A wheel of radius 0.30 m rolls along a road with its centre moving at",
+      "placement": "after",
+      "title": "Rolling bicycle wheel motion-blur comparison (top 2v, contact patch 0)",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "misconception-repair", "new-concept"],
+      "what_it_shows": "Real-world short-exposure photograph (or paired strobe schematic) of a rolling spoked bicycle wheel on a road: spokes at the bottom contact patch appear crisp and sharp (v = 0 m/s), spokes at the axle show moderate blur (v = 6 m/s), and spokes at the top rim are heavily blurred (2v = 12 m/s), annotated with the lesson's R = 0.30 m and omega = 20 rad/s values.",
+      "interaction": null,
+      "reasoning": "Learners strongly resist believing the bottom of a moving wheel is momentarily at rest. A real-world spoked-wheel motion-blur photograph provides undeniable visual proof before the vector addition v_centre + omega x r is formalised.",
+      "existing_overlap": "physRollingWheel shows schematic velocity arrows on a wheel; a real-world motion-blur photo provides independent physical evidence that the contact patch truly stands still.",
+      "priority": "high",
+      "effort": "L",
+      "build_with": "new component",
+      "text_equivalent": "Photograph of a rolling spoked wheel showing sharp, unblurred spokes near the road contact point (0 m/s) and heavily motion-blurred spokes at the top of the rim (twice the centre speed).",
+      "verify": "Source a genuinely clear public-domain or CC0/CC-BY photograph of a rolling spoked wheel showing bottom-sharp/top-blurred spokes (e.g., Wikimedia Commons physics demonstration archive) and verify attribution/licence for offline bundling."
+    },
+    {
+      "id": "X-06",
+      "course": "physics",
+      "lesson": "physics-spin-axes",
+      "surface": "both",
+      "section": "physics-spin-axes",
+      "anchor": "P2",
+      "anchor_quote": "In the basis of principal axes the tensor is diagonal, so L = (I₁ω₁, I₂ω₂,",
+      "placement": "after",
+      "title": "Car-wheel dynamic balancing and tennis-racket middle-axis flip",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "mechanism", "new-concept"],
+      "what_it_shows": "Two side-by-side real-world panels directly matching P2 and P3: (left) a car wheel rim with small lead/zinc clip-on weights on opposite faces illustrating how correcting off-diagonal inertia products aligns the spin axis with a principal axis; (right) a three-axis labelled tennis racket (smallest I1 along handle, middle I2 across face plane, largest I3 perpendicular to face) showing the half-twist flip when tossed about the middle axis.",
+      "interaction": null,
+      "reasoning": "Inertia tensors can feel purely algebraic. Grounding off-diagonal products of inertia in car-wheel wobble and the middle-axis instability in a tennis racket tossed in the hand makes symmetric eigenvectors immediately physical.",
+      "existing_overlap": "physTensorSpin plots abstract 2D arrows for L and omega; it does not show real-world dynamic wheel balance or the 3D tennis-racket flip.",
+      "priority": "medium",
+      "effort": "M",
+      "build_with": "new component",
+      "text_equivalent": "Two-panel real-world diagram showing clip-on wheel balancing weights correcting off-diagonal inertia products on a car rim, and a tennis racket labelled with its three principal axes showing why spin about the intermediate axis flips.",
+      "verify": "Confirm whether clean original annotated SVG illustrations suffice offline (avoiding photo licensing) or if public-domain NASA/ISS wingnut T-handle (Dzhanibekov effect) frames are worth citing separately; do not mention Dzhanibekov unless verified."
+    },
+    {
+      "id": "X-07",
+      "course": "physics",
+      "lesson": "physics-spin-axes",
+      "surface": "textbook",
+      "section": "physics-spin-axes",
+      "anchor": "margin",
+      "anchor_quote": "Leonhard Euler published the equations for the rotation of a free rigid body in his",
+      "placement": "beside",
+      "title": "Euler's 1765 Theoria motus corporum solidorum plate",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical"],
+      "what_it_shows": "Facsimile page or geometric plate from Leonhard Euler's 1765 treatise Theoria motus corporum solidorum seu rigidorum (E289) illustrating a rigid body's principal axes of inertia.",
+      "interaction": null,
+      "reasoning": "This part has no history strip, and the margin cites Euler's 1765 treatise directly. Showing an original plate connects modern matrix diagonalisation to Euler's geometric discovery of principal axes.",
+      "existing_overlap": "none",
+      "priority": "low",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Historical plate from Leonhard Euler's 1765 treatise on rigid body motion showing body-fixed axes of a rotating solid.",
+      "verify": "Inspect Euler Archive E289 (already cited in margin) for a clean public-domain plate showing principal axes or free-body rotation; confirm exact plate number and public-domain scan terms."
+    },
+    {
+      "id": "X-08",
+      "course": "physics",
+      "lesson": "physics-two-masses",
+      "surface": "both",
+      "section": "physics-two-masses",
+      "anchor": "margin",
+      "anchor_quote": "In 1665 Christiaan Huygens noticed that two pendulum clocks hung from one beam ended up",
+      "placement": "after",
+      "title": "Huygens's 1665 sketch of two coupled pendulum clocks on one beam",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "real-world-anchor", "transfer-bridge"],
+      "what_it_shows": "Facsimile of Christiaan Huygens's 1665 drawing showing two pendulum clocks suspended side-by-side from a wooden beam resting across two chairs, annotated to highlight the weak beam coupling and the anti-phase normal mode (also cross-referenced in mp-dyn-modes).",
+      "interaction": null,
+      "reasoning": "Both physics-two-masses and mp-dyn-modes cite Huygens's 1665 coupled clocks in their margins, and neither has a history strip. Huygens's original chair-and-beam sketch is extraordinarily clear and immediately explains weak coupling in everyday objects.",
+      "existing_overlap": "none (physTwoMasses shows blocks and springs on a track)",
+      "priority": "high",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Christiaan Huygens's 1665 drawing of two pendulum clocks hanging from a single beam balanced across two chairs, showing how tiny beam motion couples the two oscillators into anti-phase swings.",
+      "verify": "Locate the authentic 1665 letter sketch of Huygens's coupled clocks (Oeuvres completes / Royal Society / Bennett et al. 2002 cited in mp-dyn-modes) and confirm public-domain reproduction status for offline bundling."
+    },
+    {
+      "id": "X-09",
+      "course": "physics",
+      "lesson": "physics-molecule-modes",
+      "surface": "both",
+      "section": "physics-molecule-modes",
+      "anchor": "margin",
+      "anchor_quote": "Infrared spectra of small molecules are read as lists of their normal-mode frequencies. Carbon dioxide",
+      "placement": "after",
+      "title": "CO2 infrared absorption spectrum paired with its stretching and bending modes",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "multi-representation", "transfer-bridge"],
+      "what_it_shows": "Real-world infrared transmittance spectrum of gaseous CO2 plotted against wavenumber, with callout annotations linking the strong absorption bands (asymmetric stretch near ~2349 cm^-1 and bend) to the molecule's dipole-changing vibrations while marking the IR-inactive symmetric stretch (zero dipole change) from physics-molecule-modes and de-generalised-eig.",
+      "interaction": null,
+      "reasoning": "Both physics-molecule-modes (P3, margin) and de-generalised-eig (L4) tie the 3-mass matrix eigenproblem directly to CO2 infrared spectroscopy and greenhouse heat trapping. Pairing the real spectrum with the mode shapes closes the loop from linear algebra to experimental physics.",
+      "existing_overlap": "physMoleculeModes shows the three toy 1D mass-spring modes (2 kg, 1 kg, 2 kg) but does not show an actual IR spectrum or dipole-selection contrast.",
+      "priority": "high",
+      "effort": "M",
+      "build_with": "new component",
+      "text_equivalent": "Infrared transmittance spectrum of carbon dioxide highlighting strong absorption bands for the dipole-changing asymmetric stretch and bend modes, and noting that the symmetric stretch is infrared-inactive.",
+      "verify": "Verify exact CO2 gas-phase IR band wavenumbers against NIST Chemistry WebBook (a public-domain US government source; note de-generalised-eig L4 explicitly flags 'to verify against a spectroscopy source' for the ~1340 cm^-1 Fermi-doublet symmetric stretch and ~2349 cm^-1 asymmetric stretch)."
+    },
+    {
+      "id": "X-10",
+      "course": "physics",
+      "lesson": "physics-chain-limit",
+      "surface": "textbook",
+      "section": "physics-chain-limit",
+      "anchor": "margin",
+      "anchor_quote": "In 1912 Max Born and Theodore von Kármán treated a crystal as a long chain",
+      "placement": "beside",
+      "title": "Crystal atomic chain and phonon cutoff frequency schematic",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["historical-biographical", "real-world-anchor", "regime-or-breakdown"],
+      "what_it_shows": "Real-world schematic linking a 1D row of crystal atoms spaced by lattice constant 'a' to the dispersion ceiling omega_max = 2*sqrt(k/m): showing a long-wavelength sound wave spanning many atoms (behaving like a continuous string) contrasted with the shortest wavelength lambda = 2a where adjacent atoms bounce strictly in opposition.",
+      "interaction": null,
+      "reasoning": "This part has no history strip, and P2-P3 explicitly connect the discrete bead chain to crystal sound waves, Debye cutoff, and LC transmission lines. Seeing lambda = 2a adjacent-atom opposition makes the physical reason for the frequency ceiling crystal clear.",
+      "existing_overlap": "physChainModes plots the numerical frequencies of 5/20/50 masses but does not show the crystal lattice spacing 'a' vs long-wave/short-wave atomic motion.",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Schematic of a 1D crystal lattice comparing a long-wavelength acoustic wave spanning many atoms with the highest-frequency mode (wavelength 2a) where every neighbouring pair of atoms moves in opposite directions.",
+      "verify": "Verify exact citation details of Born and von Karman (1912) Physikalische Zeitschrift if quoting a figure or date beyond the margin text."
+    },
+    {
+      "id": "X-11",
+      "course": "physics",
+      "lesson": "physics-moments",
+      "surface": "textbook",
+      "section": "physics-moments",
+      "anchor": "margin",
+      "anchor_quote": "In Book I, propositions 6–7 of On the Equilibrium of Planes relate balancing magnitudes",
+      "placement": "beside",
+      "title": "Archimedes's balance-of-planes geometric proof diagram",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "geometry"],
+      "what_it_shows": "Clean redrawing (or public-domain Heath 1897 edition diagram) of Archimedes's On the Equilibrium of Planes Book I Proposition 6: splitting two commensurable weights into equal unit weights spread uniformly along a beam so their combined centre coincides with the fulcrum.",
+      "interaction": null,
+      "reasoning": "The torque unit has no history strips at all. Archimedes's subdivision diagram shows why weight x distance balances from pure symmetry before cross-product algebra is introduced.",
+      "existing_overlap": "none (physTorqueLever focuses on tilted wrench force and couples)",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "history strip image",
+      "text_equivalent": "Geometric balance diagram from Archimedes's On the Equilibrium of Planes showing unequal loads balanced at inverse distances from a fulcrum by subdividing both into equal unit weights.",
+      "verify": "Check Thomas Heath's 1897 edition of The Works of Archimedes (public domain) for the exact Book I Proposition 6 diagram and confirm public-domain scan licence."
+    },
+    {
+      "id": "X-12",
+      "course": "physics",
+      "lesson": "physics-supports",
+      "surface": "both",
+      "section": "physics-supports",
+      "anchor": "L1",
+      "anchor_quote": "A 4 m beam lies horizontally on two vertical supports, one at each end. Its",
+      "placement": "before",
+      "title": "Real-world bridge deck on two pier bearings with moving truck load",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "mechanism"],
+      "what_it_shows": "Annotated photograph or clean engineering elevation of a simply supported footbridge/girder resting on two pier bearings, with callout arrows showing upward normal reactions L and R, deck self-weight at midspan, and a moving vehicle/load shifting load share toward the nearer pier.",
+      "interaction": null,
+      "reasoning": "Bridges and overhanging beams are the archetypal real-world reason support reactions cannot pull downward. Anchoring the 4 m beam lesson in a real girder bearing makes the no-tension lift-off constraint intuitive.",
+      "existing_overlap": "physBridgeSupports is a schematic interactive board on two pins; a real-world girder/pier-bearing anchor connects the abstraction to civil engineering structures.",
+      "priority": "low",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Annotated engineering schematic of a simply supported bridge girder on two pier bearings showing how a moving load shifts upward reaction forces between the left and right supports.",
+      "verify": "If using a photograph rather than an original SVG elevation, verify CC0/public-domain source and attribution for offline bundling."
+    },
+    {
+      "id": "X-13",
+      "course": "physics",
+      "lesson": "physics-energy",
+      "surface": "textbook",
+      "section": "physics-energy",
+      "anchor": "margin",
+      "anchor_quote": "Joule’s 1850 account used falling weights to drive paddles and measured the resulting rise",
+      "placement": "beside",
+      "title": "Joule's 1850 falling-weight paddle-wheel calorimeter plate",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "real-world-anchor", "mechanism"],
+      "what_it_shows": "Original 1850 Philosophical Transactions plate of James Prescott Joule's brass paddle-wheel calorimeter driven by two descending lead weights over pulleys, annotated to connect gravitational mgh drop directly to internal thermal energy rise Delta_T.",
+      "interaction": null,
+      "reasoning": "While physics-energy already has a du Châtelet strip for kinetic energy v^2, the textbook margin introduces Joule's 1850 paddle wheel to explain where 'missing' mechanical energy goes under drag/friction. Seeing the weights turning the water paddles makes the thermal energy bucket concrete.",
+      "existing_overlap": "none (existing physEnergyBar shows abstract bar heights for K, U and thermal energy)",
+      "priority": "medium",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Historical plate from Joule's 1850 paper showing falling weights over pulleys turning a brass paddle wheel inside an insulated water vessel to convert mechanical work into measured heat.",
+      "verify": "Check the exact plate in Joule's 1850 Philosophical Transactions paper (Princeton Joseph Henry link already cited in margin) and confirm public-domain reproduction status."
+    },
+    {
+      "id": "X-14",
+      "course": "physics",
+      "lesson": "physics-driven-resonance",
+      "surface": "both",
+      "section": "physics-driven-resonance",
+      "anchor": "L3",
+      "anchor_quote": "This is resonance, and the damping decides how tall and narrow the peak is. With",
+      "placement": "after",
+      "title": "Real-world high-Q vs damped resonance: wine glass and bridge tuned mass damper",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "scale-or-magnitude", "regime-or-breakdown"],
+      "what_it_shows": "Two-panel real-world comparison directly tied to L3: (left) a crystal wine glass vibrating in its quadrupole rim mode under a pure acoustic tone (very high Q, narrow tall peak) and (right) a skyscraper/pedestrian-bridge tuned mass damper or hydraulic bridge damper (deliberately adding damping c to flatten the peak).",
+      "interaction": null,
+      "reasoning": "Lesson L3 explicitly names both a wine glass shattered by a pure tone and a bridge that must be damped, and physics-oscillators has no history strips. Showing both extremes anchors why engineers sometimes maximise Q (radio tuners, musical instruments) and sometimes crush Q (bridges, suspensions).",
+      "existing_overlap": "physResonanceCurve shows abstract amplitude vs drive frequency plots without real-world physical structures.",
+      "priority": "medium",
+      "effort": "L",
+      "build_with": "new component",
+      "text_equivalent": "Comparison of a lightly damped vibrating wine glass (sharp high-Q resonance) and a damped bridge/building structure where added dampers reduce peak vibration amplitude.",
+      "verify": "If using real photographs (e.g., strobe wine-glass vibration or Millennium Bridge / Taipei 101 damper), verify public-domain or CC-BY-SA compatibility and attribution; otherwise render as crisp original annotated schematics offline."
+    },
+    {
+      "id": "X-15",
+      "course": "physics",
+      "lesson": "physics-current-voltage",
+      "surface": "textbook",
+      "section": "physics-current-voltage",
+      "anchor": "margin",
+      "anchor_quote": "Ohm’s 1827 Die galvanische Kette organized circuit quantities mathematically. The proportional relation for an",
+      "placement": "beside",
+      "title": "Ohm's thermocouple-and-torsion-galvanometer circuit bench",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "real-world-anchor"],
+      "what_it_shows": "Historical diagram or facsimile from Georg Simon Ohm's 1826/1827 work (Die galvanische Kette or his thermocouple wire-length experiment) showing a steady bismuth-copper thermocouple source (avoiding polarising battery drift), test wires of different lengths, and magnetic torsion needle.",
+      "interaction": null,
+      "reasoning": "This part has no history strip, and students often assume V = IR was measured with modern batteries and digital multimeters. Seeing Ohm's steady-temperature thermocouple source explains why maintaining constant V was itself a crucial experimental breakthrough.",
+      "existing_overlap": "none",
+      "priority": "low",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Historical apparatus diagram illustrating Georg Simon Ohm's steady thermocouple circuit and magnetic torsion needle used to measure current across wires of different lengths.",
+      "verify": "Check the Smithsonian Libraries copy of Ohm's Die galvanische Kette (1827, already cited in margin) and Ohm's 1826 Schweigger's Journal apparatus plate; confirm which publication contains the apparatus figure and verify public-domain status."
+    },
+    {
+      "id": "X-16",
+      "course": "physics",
+      "lesson": "physics-magnetic-paths",
+      "surface": "both",
+      "section": "physics-magnetic-paths",
+      "anchor": "L5",
+      "anchor_quote": "The proton is about 1836 times as massive as the electron. Divide its radius by",
+      "placement": "after",
+      "title": "Mass spectrometer ion-separation chamber schematic",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "mechanism", "scale-or-magnitude"],
+      "what_it_shows": "Clean real-world cutaway schematic of a magnetic-sector mass spectrometer: ion source and velocity selector feeding equal-speed, equal-charge ions into a uniform B-field chamber (into the page), where lighter ions curve onto a tighter semicircular radius r = mv/(|q|B) and heavier isotopes land farther along the detector plate.",
+      "interaction": null,
+      "reasoning": "L5 explicitly introduces the mass spectrometer and links to the fieldwork study 'Two marks on a mass spectrum'. Showing the semicircle detector geometry bridges the textbook's r = mv/(|q|B) formula directly to real analytical instrumentation.",
+      "existing_overlap": "physics-stages-em.mjs ('One speed, three paths') shows J. J. Thomson's collector; a mass-spectrometer isotope-separation schematic highlights the mass-scaling application specifically named in L5.",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Schematic of a magnetic-sector mass spectrometer showing ions of equal charge and speed entering a uniform magnetic field and separating onto different semicircular radii proportional to their mass.",
+      "verify": "Check alignment with the fieldwork study 'Two marks on a mass spectrum' in physics-fieldwork.mjs so ion charge sign and field direction match."
+    },
+    {
+      "id": "X-17",
+      "course": "physics",
+      "lesson": "physics-magnetic-paths",
+      "surface": "textbook",
+      "section": "physics-magnetic-paths",
+      "anchor": "P2",
+      "anchor_quote": "A straight wire segment of length L in uniform B feels a force of magnitude",
+      "placement": "after",
+      "title": "DC motor armature loop as a magnetic force couple",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "transfer-bridge", "geometry"],
+      "what_it_shows": "3D schematic of a rectangular current-carrying coil sitting between North and South magnet poles: opposite sides carry opposite currents and experience equal-and-opposite ILB forces (up on one side, down on the other) producing a net zero force and a pure turning couple, explicitly cross-referenced to physics-couple.",
+      "interaction": null,
+      "reasoning": "P2 and the Lesson note key explicitly explain DC motor torque by calling back to the couple in the torque chapter, yet none of the existing visuals in physics-magnetic-paths draw a current loop or motor coil.",
+      "existing_overlap": "none (physMagForcePath and the stage show free point charges, not a current-carrying wire loop)",
+      "priority": "high",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Schematic of a rectangular current loop between north and south magnetic poles showing opposite magnetic forces ILB on the two long sides forming a pure torque couple with zero net force.",
+      "verify": "Confirm right-hand rule signs match P2 (conventional current direction, B from N to S, torque zero when loop normal is parallel to B)."
+    },
+    {
+      "id": "X-18",
+      "course": "physics",
+      "lesson": "physics-generator-transformer",
+      "surface": "both",
+      "section": "physics-generator-transformer",
+      "anchor": "L1",
+      "anchor_quote": "A rotating generator changes the flux through its coils, turning mechanical work into electrical energy.",
+      "placement": "after",
+      "title": "Power grid step-up/step-down laminated transformer and line-loss budget",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "mechanism", "multi-representation"],
+      "what_it_shows": "End-to-end schematic linking a rotating generator coil -> laminated iron-core step-up transformer (1000 V -> 10 000 V, 1:10 turns ratio) -> 5 ohm transmission line -> step-down transformer -> load, with side-by-side power-loss badges showing 500 W lost at 10 A vs 5 W lost at 1 A for the same 10 kW delivered.",
+      "interaction": null,
+      "reasoning": "This part has no history strip, and its central insight is why power grids step voltage up tenfold to cut I^2*R heating hundredfold. Showing the physical laminated iron core sharing core flux links Faraday's ring directly to modern power transmission.",
+      "existing_overlap": "physTransformerEm checks AC/DC ratios and EM wave speed in one combined widget; it does not visually depict the laminated core or the 10 kW transmission-line loss comparison from L2-L4.",
+      "priority": "medium",
+      "effort": "M",
+      "build_with": "two-state illustration",
+      "text_equivalent": "Schematic of a power transmission chain showing a laminated iron-core transformer stepping 10 kW from 1000 V (10 A, 500 W line loss) up to 10 000 V (1 A, 5 W line loss) across a 5 ohm wire.",
+      "verify": "Check consistency with physics-lesson-illustrations.mjs for physics-generator-transformer so the two-state setup/reveal complements rather than duplicates existing artwork."
+    },
+    {
+      "id": "X-19",
+      "course": "maths-for-physics",
+      "lesson": "mp-dyn-damping",
+      "surface": "textbook",
+      "section": "mp-dyn-damping-predict",
+      "anchor": "margin",
+      "anchor_quote": "The Wiechert seismographs used air damping to restrain their own oscillations. A photograph of",
+      "placement": "beside",
+      "title": "1905 Göttingen Wiechert air-damped seismograph room with suspended walkway",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "real-world-anchor", "mechanism"],
+      "what_it_shows": "Archival ~1905 photograph of the Göttingen seismograph room showing the massive Wiechert inverted-pendulum air-damped seismograph beneath the suspended observer walkway (literally described in the margin and Reading card R2), with brief labels separating isolation (walkway removes floor footsteps) from air damping (restrains free ringing).",
+      "interaction": null,
+      "reasoning": "The lesson text ALREADY describes 'A photograph of the seismograph room from around 1905' in both the margin and Reading card R2, without actually showing it! Including the real historical photo (or verified archive scan) turns a tantalising verbal reference into an immediate real-world anchor for free-decay calibration.",
+      "existing_overlap": "none (dyn-damping shows a mathematical curve x(t) for critical damping)",
+      "priority": "high",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Archival photograph of the Göttingen Wiechert seismograph room showing the air-damped seismograph mounted on an isolated pier beneath a suspended wooden walkway.",
+      "verify": "Check Steffen et al. (2014) History of Geo- and Space Sciences fig. 6 (URL already cited in margin; HGSS is CC-BY open access, but verify the underlying ~1905 archival photo's specific copyright/public-domain status before bundling offline)."
+    },
+    {
+      "id": "X-20",
+      "course": "maths-for-physics",
+      "lesson": "mp-dyn-resonance",
+      "surface": "textbook",
+      "section": "mp-dyn-resonance-predict",
+      "anchor": "margin",
+      "anchor_quote": "Hermann von Helmholtz could listen for one component of a complex sound by holding the",
+      "placement": "beside",
+      "title": "Helmholtz brass acoustic resonators (Whipple Museum / historical set)",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "real-world-anchor"],
+      "what_it_shows": "Photograph or 19th-century engraving of a graduated set of hollow spherical brass Helmholtz resonators with narrow ear-nipple openings, annotated to show how each cavity size selects a single narrow frequency band from a complex sound.",
+      "interaction": null,
+      "reasoning": "Both the margin and Reading card R2 use Helmholtz resonators to anchor resonance as a frequency-selecting measurement tool. Seeing the graduated hollow brass spheres makes high-Q acoustic selectivity tangible.",
+      "existing_overlap": "none",
+      "priority": "medium",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Historical illustration of graduated spherical brass Helmholtz resonators whose cavity volumes tune each sphere to amplify one narrow acoustic frequency.",
+      "verify": "Check licence of Whipple Museum photographs (cited in margin; museum photos may be restricted) vs public-domain 19th-century engravings from Helmholtz's Die Lehre von den Tonempfindungen (1863) or Wikimedia Commons CC0/PD photos."
+    },
+    {
+      "id": "X-21",
+      "course": "maths-for-physics",
+      "lesson": "mp-dyn-stability",
+      "surface": "textbook",
+      "section": "mp-dyn-stability-predict",
+      "anchor": "margin",
+      "anchor_quote": "In 1868 James Clerk Maxwell described a disconcerting possibility for a machine fitted with a",
+      "placement": "beside",
+      "title": "Watt centrifugal flyball governor (Maxwell 1868 'On Governors')",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "real-world-anchor", "mechanism"],
+      "what_it_shows": "19th-century mechanical engraving of a centrifugal flyball steam-engine speed governor showing rotating weights lifting a linkage to throttle steam admission, linked to Maxwell's 1868 stability question (also cited in de-damping margin): why a higher-order governor with inertia/delay can overshoot and oscillate while a 1D memoryless tank cannot.",
+      "interaction": null,
+      "reasoning": "Both mp-dyn-stability and de-damping cite Maxwell's 1868 'On Governors' in their margins. Showing the physical flyball linkage makes the contrast between 1D monotonic stability (the tank) and higher-order oscillatory instability (the governor) concrete.",
+      "existing_overlap": "none",
+      "priority": "medium",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Engraving of a centrifugal flyball governor whose spinning weighted arms adjust a steam valve linkage, illustrating the feedback mechanism Maxwell analysed for stability in 1868.",
+      "verify": "Source a verified public-domain 19th-century engraving of a Watt centrifugal governor (e.g., from an 1800s engineering encyclopaedia or Wikimedia Commons PD scan) and confirm licence for offline bundling."
+    },
+    {
+      "id": "X-22",
+      "course": "maths-for-physics",
+      "lesson": "de-damping",
+      "surface": "both",
+      "section": "de-damping",
+      "anchor": "L1",
+      "anchor_quote": "A door closer, a car shock absorber and a galvanometer needle are all a mass",
+      "placement": "after",
+      "title": "Cutaway schematic of an automotive shock absorber / hydraulic door closer",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "mechanism", "multi-representation"],
+      "what_it_shows": "Clean cutaway schematic of a coil-over shock absorber (spring k surrounding a hydraulic piston forcing oil through an orifice valve c), mapped directly onto the terms of x'' + 2*gamma*x' + omega0^2*x = 0, with three small side-by-side road-bump return icons (worn damper = underdamped bounce, tuned = critical/near-critical, seized/thick oil = overdamped creep).",
+      "interaction": null,
+      "reasoning": "L1 opens with a door closer and car shock absorber, and de-matrix-exp L1 returns to the critically damped door closer. A crisp cutaway shows physically why the damper resists velocity (-c*x') while the spring resists displacement (-k*x).",
+      "existing_overlap": "deDampingCases plots mathematical x(t) curves but does not show the physical spring-and-oil-piston mechanism.",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Cutaway schematic of a coil-over hydraulic shock absorber showing the coil spring (stiffness k) and oil-filled piston orifice (velocity damping c), mapped to underdamped, critical and overdamped responses.",
+      "verify": "Build as original clean offline SVG cutaway; no external photo licence needed."
+    },
+    {
+      "id": "X-23",
+      "course": "maths-for-physics",
+      "lesson": "de-fourier-series",
+      "surface": "textbook",
+      "section": "de-fourier-series-predict",
+      "anchor": "margin",
+      "anchor_quote": "Henry Wilbraham noticed in 1848 that partial sums of a square wave overshoot the jump.",
+      "placement": "beside",
+      "title": "Michelson & Stratton 1898 mechanical harmonic analyser and Gibbs spike trace",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical", "real-world-anchor", "regime-or-breakdown"],
+      "what_it_shows": "Historical 1898 photograph or drawing of Albert Michelson and Samuel Stratton's 80-spring mechanical harmonic analyser alongside its ink-drawn 80-term square-wave trace displaying the mysterious corner ears that prompted J. Willard Gibbs's 1898-1899 Nature letters.",
+      "interaction": null,
+      "reasoning": "The margin explicitly tells the story of Michelson's mechanical harmonic analyser sparking Gibbs's letters. Seeing an 80-spring brass machine actually draw the 9% Gibbs overshoot proves the spike is mathematical reality, not a computer floating-point bug.",
+      "existing_overlap": "squareWavePartial shows a clean interactive SVG partial sum; the historical machine + ink trace anchors its discovery.",
+      "priority": "high",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Historical photograph of Michelson and Stratton's 1898 mechanical harmonic analyser and its ink trace of an 80-harmonic square wave exhibiting sharp overshoot ears at each step.",
+      "verify": "Verify public-domain status of Michelson & Stratton (1898) American Journal of Science / Philosophical Magazine plates (published 1898, pre-1929 US PD; verify scan source and exact harmonic count shown in the chosen plate before captioning)."
+    },
+    {
+      "id": "X-24",
+      "course": "maths-for-physics",
+      "lesson": "de-fourier-complex",
+      "surface": "both",
+      "section": "de-fourier-complex",
+      "anchor": "L4",
+      "anchor_quote": "Two things can go wrong. First, at the sample times the exponentials e^{2πi f j/N}",
+      "placement": "after",
+      "title": "Strobe / wagon-wheel aliasing sequence (backward-turning wheel)",
+      "visual_kind": "small multiples",
+      "purposes": ["real-world-anchor", "mechanism", "misconception-repair"],
+      "what_it_shows": "Four-frame sequence of a single-marked spoked wheel sampled at 8 frames per second: rotating forward at 5/8 turn per frame lands at identical spoke angles to rotating backward at 3/8 turn per frame, visually mirroring the lesson's 5-cycle vs 3-cycle cosine alias.",
+      "interaction": null,
+      "reasoning": "L4 explicitly invokes 'why wagon wheels seem to turn backwards on film' to explain aliasing above N/2. A 4-frame wheel-spoke strip makes the 5/8 forward = 3/8 backward equivalence immediately intuitive even before complex roots of unity.",
+      "existing_overlap": "dftTone shows a sampled waveform and DFT bins; the rotating-spoke sequence translates Nyquist aliasing into direct spatial motion.",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Four-frame sequence of a rotating marked wheel showing that advancing 5/8 of a turn forward per frame produces the exact same photographed positions as turning 3/8 of a turn backward.",
+      "verify": "Build as pure offline SVG small multiples matching the lesson's exact N = 8, k = 3 and k = 5 numbers."
+    },
+    {
+      "id": "X-25",
+      "course": "maths-for-physics",
+      "lesson": "de-heat",
+      "surface": "textbook",
+      "section": "de-heat-predict",
+      "anchor": "margin",
+      "anchor_quote": "In 1807 Joseph Fourier presented a memoir on heat conduction that expanded arbitrary temperature profiles",
+      "placement": "beside",
+      "title": "Fourier's 1822 Théorie analytique de la chaleur heated-ring/plate plate",
+      "visual_kind": "historical image",
+      "purposes": ["historical-biographical"],
+      "what_it_shows": "Facsimile title page or geometric heat-flow figure (plate) from Joseph Fourier's 1822 Théorie analytique de la chaleur showing the thin heated ring/bar setup that launched Fourier analysis.",
+      "interaction": null,
+      "reasoning": "Both de-heat L1 and its margin anchor Fourier series in Fourier's 1807 memoir and 1822 treatise. A public-domain plate from the 1822 treatise gives the entire Fourier & PDE strand its historical anchor.",
+      "existing_overlap": "none",
+      "priority": "medium",
+      "effort": "L",
+      "build_with": "history strip image",
+      "text_equivalent": "Historical plate from Joseph Fourier's 1822 Théorie analytique de la chaleur illustrating heat conduction in a solid bar and ring.",
+      "verify": "Locate a clean public-domain scan of Fourier's 1822 Théorie analytique de la chaleur (e.g., BnF Gallica / Internet Archive) and confirm exact plate caption and public-domain terms."
+    },
+    {
+      "id": "X-26",
+      "course": "maths-for-physics",
+      "lesson": "mp-lin-gram-schmidt",
+      "surface": "textbook",
+      "section": "mp-lin-gram-schmidt-predict",
+      "anchor": "P1",
+      "anchor_quote": "To level a camera, first find up. A plumb line gives a good vertical once",
+      "placement": "after",
+      "title": "Camera levelling with plumb line (gravity) and dipping magnetic compass",
+      "visual_kind": "annotated illustration",
+      "purposes": ["real-world-anchor", "geometry", "mechanism"],
+      "what_it_shows": "3D schematic of a tripod/camera housing with two sensor arrows: reliable vertical plumb-line vector u = (0, 3, 4) and dipping magnetometer arrow b = (2, 3, 4) angled into the ground, plus a vertical light ray casting b's horizontal floor shadow b - (b dot u)u = (2, 0, 0) to define true level north n and east e = n x u.",
+      "interaction": null,
+      "reasoning": "The entire predict/model arc of mp-lin-gram-schmidt builds Gram-Schmidt from an IMU/camera-levelling problem (accelerometer vertical + dipping magnetometer), which has zero visuals in the textbook section. Drawing the overhead light-shadow makes 'keep the trusted axis first' physically unforgettable.",
+      "existing_overlap": "gramStep in subtract-and-normalise is an abstract 2D (v1, v2) plane widget; it does not depict the 3D camera, plumb line, or magnetic dip angle.",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "3D diagram of a camera with a vertical plumb-line vector and a dipping compass vector whose horizontal shadow on the level plane defines magnetic north after subtracting its vertical component.",
+      "verify": "Check that all vector coordinates match mp-lin-gram-schmidt-predict P3 and model P1-P2 exactly: up = (0, 3, 4), b = (2, 3, 4), remainder = (2, 0, 0), e = (0, -4/5, 3/5)."
+    },
+    {
+      "id": "X-27",
+      "course": "maths-for-physics",
+      "lesson": "mp-applied",
+      "surface": "textbook",
+      "section": "de2-rlc-ringdown",
+      "anchor": "P1",
+      "anchor_quote": "A series RLC circuit obeys L q″ + R q′ + q/C = V(t), which is",
+      "placement": "after",
+      "title": "Side-by-side mechanical spring-damper and series RLC circuit analogy",
+      "visual_kind": "comparison",
+      "purposes": ["transfer-bridge", "multi-representation", "real-world-anchor"],
+      "what_it_shows": "Paired schematic placing a horizontal mass-spring-damper (m, c, k, x, v, F) directly beside a series RLC loop (L, R, 1/C, q, I, V) with colour-coded one-to-one mapping rails and a simulated oscilloscope ringdown trace showing how two peak heights and one period recover R and C.",
+      "interaction": null,
+      "reasoning": "Both physics-damped-motion P3 and mp-applied (dyn-radio & de2-rlc-ringdown) emphasise that RLC circuits obey the exact same differential equation as the damped mechanical spring, yet no visual currently places the two physical systems side by side.",
+      "existing_overlap": "none",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Side-by-side analogy diagram mapping a mass-spring-damper (m, c, k, x, v, F) to a series RLC circuit (L, R, 1/C, q, I, V) paired with a decaying oscilloscope trace.",
+      "verify": "Verify consistent symbols with both physics-damped-motion (c for damping) and de-damping / de2-rlc-ringdown (b or R, 2*gamma = R/L, omega0^2 = 1/(LC))."
+    },
+    {
+      "id": "X-28",
+      "course": "maths-for-physics",
+      "lesson": "mp-applied",
+      "surface": "textbook",
+      "section": "lin-choose-the-tool",
+      "anchor": "P1",
+      "anchor_quote": "A rope pulls a door. To predict work you need the displacement of the handle.",
+      "placement": "after",
+      "title": "Linear-algebra tool-selector visual decision map",
+      "visual_kind": "concept map",
+      "purposes": ["summary-or-recap", "transfer-bridge"],
+      "what_it_shows": "Compact branching decision map starting from 'What physical output do you need?' -> Scalar component/work (dot product a dot b) | Perpendicular axis/torque (cross product r x F) | Coordinates in a tilted frame (orthonormal Q^T v, Gram-Schmidt) | Unknown tensions/reactions (elimination & rank) | Uncoupled wobble-free axes (symmetric eigenproblem Q*Lambda*Q^T), each node carrying a tiny iconic glyph.",
+      "interaction": null,
+      "reasoning": "Section lin-choose-the-tool explicitly asks learners to choose the right linear-algebra tool from physical wording before computing. A scannable visual decision map turns a dense prose list into a reusable reference card.",
+      "existing_overlap": "none (currently prose + check only)",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Decision flowchart mapping five physical questions (work/component, torque/axis, tilted coordinates, force balance, wobble-free spin axes) to dot product, cross product, orthonormal projection, linear elimination, and symmetric diagonalisation.",
+      "verify": "Ensure every branch links cleanly to its corresponding mp-lin-* lesson id."
+    },
+    {
+      "id": "X-29",
+      "course": "maths-for-physics",
+      "lesson": "mp-applied",
+      "surface": "textbook",
+      "section": "de1-choose-the-tool",
+      "anchor": "P1",
+      "anchor_quote": "A first-order problem is solved in four steps. Decide the form of the rate law,",
+      "placement": "after",
+      "title": "First-order and second-order ODE tool-selector maps",
+      "visual_kind": "concept map",
+      "purposes": ["summary-or-recap", "transfer-bridge"],
+      "what_it_shows": "Compact flowchart for de1-choose-the-tool (and companion card for de2-choose-the-form): branching from 'Only long-time fate?' (equilibria & phase line f(y) = 0) -> 'Autonomous/separable?' (separate & integrate) -> 'Linear driven y' + p(t)y = q(t)?' (integrating factor / fading memory) -> 'Nonlinear or no closed form?' (RK4 + step-halving & Lipschitz check); paired on de2-choose-the-form with free ring (characteristic roots & Q) vs sinusoidal drive (phasor F/p(i*omega)) vs arbitrary kick/force (impulse response convolution).",
+      "interaction": null,
+      "reasoning": "Both de1-choose-the-tool and de2-choose-the-form exist specifically to train tool selection before algebra. Visual decision maps make the structural branching immediately memorable and reinforce the check-against-a-limit final step.",
+      "existing_overlap": "none (currently table/prose + check only)",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Decision flowchart routing first-order ODE questions to equilibrium analysis, separation of variables, integrating factor, or RK4 stepping with convergence checks.",
+      "verify": "Confirm the companion card for de2-choose-the-form aligns with its existing table wording."
+    },
+    {
+      "id": "X-30",
+      "course": "maths-for-physics",
+      "lesson": "mp-applied",
+      "surface": "textbook",
+      "section": "fou-one-basis-three-equations",
+      "anchor": "P1",
+      "anchor_quote": "A string, a rod and a plate all use the sine modes sin(nπx/L), because all",
+      "placement": "after",
+      "title": "Triptych: one sine basis sin(n*pi*x/L), three equations (Wave, Heat, Laplace)",
+      "visual_kind": "small multiples",
+      "purposes": ["summary-or-recap", "transfer-bridge", "multi-representation"],
+      "what_it_shows": "Three side-by-side panels sharing the exact same spatial sine basis sin(n*pi*x/L) across the top: (1) Wave equation u_tt = c^2 u_xx with modes oscillating forever as cos(n*pi*c*t/L), (2) Heat equation u_t = alpha u_xx with high modes crushed rapidly as e^(-n^2*t/tau_1), and (3) Laplace equation u_xx + u_yy = 0 with high modes decaying spatially away from the heated edge as sinh(n*pi*y/a)/sinh(n*pi*b/a).",
+      "interaction": null,
+      "reasoning": "This section is the capstone synthesis of the entire Fourier & PDE strand. Seeing the exact same spatial eigenfunctions evolve under three different 'clocks' side-by-side delivers the strand's core structural insight at a single glance.",
+      "existing_overlap": "pluckedString, rodCooling and plateRelaxation live in three separate chapters; none places all three evolutions side by side on the same mode basis.",
+      "priority": "high",
+      "effort": "M",
+      "build_with": "new component",
+      "text_equivalent": "Three-panel comparison showing the same sine modes sin(n*pi*x/L) oscillating endlessly in the wave equation, decaying at rate n^2 in time in the heat equation, and decaying spatially from a heated boundary in Laplace's equation.",
+      "verify": "Keep mode colours/notation consistent with pluckedString, rodCooling, and plateRelaxation in math-figures-physics-fourier.mjs."
+    },
+    {
+      "id": "X-31",
+      "course": "maths-for-physics",
+      "lesson": "mp-applied",
+      "surface": "textbook",
+      "section": "de2-lock-in",
+      "anchor": "P1",
+      "anchor_quote": "Over a whole number of periods, cos ωt and sin ωt are orthogonal: the average of",
+      "placement": "after",
+      "title": "Lock-in amplifier signal-in-noise extraction block diagram",
+      "visual_kind": "real-world photo or schematic",
+      "purposes": ["real-world-anchor", "mechanism", "transfer-bridge"],
+      "what_it_shows": "Compact signal-flow diagram showing a noisy experimental waveform x(t) splitting into two multiplier branches (x cos(omega*t) and x sin(omega*t)), each passing through a whole-period averager (low-pass filter) to output clean DC quadrature readings (a, b) that reconstruct amplitude sqrt(a^2 + b^2) and lag atan2(b, a) while rejecting other frequencies.",
+      "interaction": null,
+      "reasoning": "de2-lock-in bridges trigonometric orthogonality directly to a real laboratory instrument (lock-in amplifier) and foreshadows Fourier projection. A clean block diagram makes 'multiply by reference and average' visually transparent.",
+      "existing_overlap": "none",
+      "priority": "medium",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Block diagram of a lock-in amplifier multiplying a noisy input signal by cos(omega*t) and sin(omega*t) and averaging over whole periods to extract clean amplitude and phase coordinates.",
+      "verify": "Ensure signs match de2-lock-in P2 and check: a = 2<x cos(omega*t)>, b = 2<x sin(omega*t)>, lag delta = atan2(b, a)."
+    },
+    {
+      "id": "X-32",
+      "course": "maths-for-physics",
+      "lesson": "de-uniqueness",
+      "surface": "textbook",
+      "section": "de-uniqueness-predict",
+      "anchor": "margin",
+      "anchor_quote": "In 1643 Evangelista Torricelli showed that water leaves a small hole with the speed a",
+      "placement": "beside",
+      "title": "Torricelli's 1643 efflux tank and Norton's dome profile",
+      "visual_kind": "annotated illustration",
+      "purposes": ["historical-biographical", "real-world-anchor", "new-concept"],
+      "what_it_shows": "Two paired physical schematics: (left) Torricelli's draining water cylinder showing jet speed sqrt(2gh) matching free fall from surface height h (and vanishing derivative-bound at h -> 0), and (right) the smooth-looking non-Lipschitz hilltop profile of Norton's dome (named in de-uniqueness-model P2) where a particle can spontaneously start sliding after an arbitrary wait.",
+      "interaction": null,
+      "reasoning": "Non-uniqueness in ODEs often feels like pure mathematical pathology. Pairing Torricelli's draining tank (concrete physical origin of sqrt(h)) with Norton's dome makes clear why failure of the Lipschitz condition is a real modelling diagnostic.",
+      "existing_overlap": "deBranching plots abstract h(t) branching curves; it does not show the physical draining tank or Norton's dome profile.",
+      "priority": "low",
+      "effort": "S",
+      "build_with": "new component",
+      "text_equivalent": "Paired schematics of Torricelli's draining water tank (outflow speed proportional to sqrt(h)) and Norton's dome profile illustrating physical models where Lipschitz uniqueness fails at rest.",
+      "verify": "If incorporating a 17th-century engraving from Torricelli's Opera Geometrica (1644) instead of an original SVG, verify exact edition and public-domain scan licence."
+    }
+  ],
+  "history_strip_images": [
+    {
+      "part": "physics-components",
+      "strip_title": "A wreath of spheres that refuses to turn",
+      "image_idea": "Original woodcut of Simon Stevin's Clootcrans (14 spheres looped over a 2:1 asymmetric triangular prism, with motto 'Wonder en is gheen wonder') from De Beghinselen der Weeghconst (Leiden, 1586).",
+      "reasoning": "The diagram IS the proof: learners can immediately count 4 spheres on the long slope balancing 2 on the short slope and mentally snip off the symmetric hanging loop below. No modern redraw beats seeing Stevin's 1586 woodcut.",
+      "priority": "high",
+      "verify": "Verify exact folio and resolution in the ECHO facsimile of De Beghinselen der Weeghconst (1586, URL already in physics-history.mjs) and confirm public-domain reproduction/bundling permission."
+    },
+    {
+      "part": "physics-graphs",
+      "strip_title": "Let the motion draw its own curve",
+      "image_idea": "Original engraving or smoked-drum kymograph trace from Étienne-Jules Marey's La méthode graphique dans les sciences expérimentales (1878) showing a stylus inscribing a continuous motion curve on a revolving cylinder.",
+      "reasoning": "Directly bridges the physical world and the abstract x(t) curve: seeing a moving lever literally scratch its own position-time graph onto smoked paper repairs the 'graph as picture of the track' misconception.",
+      "priority": "high",
+      "verify": "Select a crisp plate from the Wellcome Collection digitised copy of Marey's La méthode graphique (already cited in physics-history.mjs) and confirm its CC0/Public Domain Mark licence for offline bundling."
+    },
+    {
+      "part": "physics-faraday-lenz",
+      "strip_title": "Watch the needle when the circuit opens",
+      "image_idea": "Photograph (or 1831 engraving) of Michael Faraday's original iron ring wound with two separate insulated coils (Royal Institution collection).",
+      "reasoning": "Seeing two completely separate wire windings wrapped on opposite halves of one soft-iron ring immediately clarifies why a steady current in coil A causes no current in coil B—only a changing shared core flux links them.",
+      "priority": "high",
+      "verify": "Check licensing on the Royal Institution collection photo (cited in physics-history.mjs; may be copyrighted) vs a public-domain 19th-century woodcut from Faraday's Experimental Researches in Electricity (1831/1839, Gutenberg/Internet Archive) before bundling."
+    },
+    {
+      "part": "physics-samples",
+      "strip_title": "A triangle that proved a theorem about motion",
+      "image_idea": "Facsimile (or clean annotated medieval-manuscript crop) of Nicole Oresme's right-triangle vs equal-area mid-height rectangle diagram from Tractatus de configurationibus qualitatum et motuum.",
+      "reasoning": "Visually unifies 14th-century geometry with modern trapezoid/triangle integration under a velocity-time graph, making the mean-speed rule instantly legible.",
+      "priority": "high",
+      "verify": "Locate a public-domain digitised medieval manuscript folio of Oresme's Tractatus (e.g., BnF Gallica) showing the Merton-rule triangle-and-rectangle figure, verify exact shelfmark/date, and respect the strip's contested note (do not label Oresme's axes 'velocity' and 'time' as if his own words)."
+    },
+    {
+      "part": "physics-acceleration",
+      "strip_title": "Slow gravity down without changing its character",
+      "image_idea": "Photograph of a historical grooved inclined plane with distance markers/bells (e.g., Museo Galileo 18th-century apparatus) or an annotated diagram of Galileo's 12-cubit grooved board and water-clock balance.",
+      "reasoning": "Makes concrete how 17th-century experimenters dilated free fall in time without stopwatches and weighed water jets to test s proportional to t^2.",
+      "priority": "high",
+      "verify": "Verify museum photo licence and explicitly caption any surviving museum plane as an 18th-century reconstruction rather than Galileo's own 1638 board, keeping accuracy aligned with the strip's contested note."
+    },
+    {
+      "part": "physics-magnetic-paths",
+      "strip_title": "Steer the rays past the collector",
+      "image_idea": "Original 1897 schematic of J. J. Thomson's cathode-ray deflection tube with the offset coaxial Faraday-cylinder collector from Philosophical Magazine 44 (1897).",
+      "reasoning": "Directly mirrors the interactive stage ('One speed, three paths'): seeing the offset collector explains why steering the beam deliberately with a magnet proved negative charge travels with the rays.",
+      "priority": "high",
+      "verify": "Extract/verify the exact figure number from Thomson's 1897 Philosophical Magazine paper (published 1897, public domain in US/UK; confirm clean scan source for offline bundling)."
+    },
+    {
+      "part": "physics-capacitor-time",
+      "strip_title": "Two bottles share a charge",
+      "image_idea": "18th-century engraving of a Leyden jar and battery of jars (or Smithsonian museum photograph of Franklin-era glass jars with foil coatings and brass electrode rod).",
+      "reasoning": "Grounds the abstract parallel-plate capacitor symbol in its literal historical origin: two conducting foils separated by glass holding opposite charges.",
+      "priority": "high",
+      "verify": "Check Smithsonian National Museum of American History Open Access (CC0) status for Franklin's Leyden jar photos (cited in physics-history.mjs) or use a verified public-domain 18th-century engraving (e.g., Nollet/Franklin)."
+    },
+    {
+      "part": "physics-wave-superpose",
+      "strip_title": "Waves that unite their motions",
+      "image_idea": "Thomas Young's iconic overlapping circular wavefront interference diagram (1807 Course of Lectures on Natural Philosophy, Plate XX, showing bright reinforcement paths and dark nodal lines from two coherent sources).",
+      "reasoning": "Directly visualises Young's 'combination of motions' where cancellation—not collision—identifies wave behaviour.",
+      "priority": "medium",
+      "verify": "Confirm exact plate number and edition (Young's 1802 Bakerian Lecture vs 1807 Lectures plate) so the caption does not misattribute the 1807 ripple plate to the 1801/1802 lecture; verify public-domain scan."
+    },
+    {
+      "part": "physics-energy",
+      "strip_title": "Does a moving body carry v or v²?",
+      "image_idea": "18th-century copperplate engraving of Willem 's Gravesande's falling-brass-balls-into-clay apparatus (from Physices Elementa Mathematica or Institutions de physique).",
+      "reasoning": "Visually clarifies the clay-imprint depth experiment that du Châtelet cited in the vis viva debate (drop from 4h -> 2x speed -> 4x clay cavity depth).",
+      "priority": "medium",
+      "verify": "Check the ECHO digitised copy of du Châtelet's Institutions de physique (1740, cited in physics-history.mjs) and 's Gravesande's plates to verify which edition carries the apparatus engraving and confirm public-domain status; keep credit clear per the contested note."
+    },
+    {
+      "part": "physics-spring-motion",
+      "strip_title": "A law hidden in an anagram",
+      "image_idea": "Facsimile plate from Robert Hooke's Lectures de potentia restitutiva (London, 1678) showing his hanging coiled-spring / wire-stretching weight pan alongside the printed anagram decryption 'ceiiinosssttuv -> Ut tensio sic vis'.",
+      "reasoning": "Pairs the famous anagram story with Hooke's actual load-versus-extension apparatus, anchoring linear restoring force in experimental craft.",
+      "priority": "medium",
+      "verify": "Locate the exact plate and anagram page in the Internet Archive copy of Hooke (1678) already cited in physics-history.mjs and verify public-domain scan status."
+    },
+    {
+      "part": "physics-wave-nodes",
+      "strip_title": "Paper riders on a trembling string",
+      "image_idea": "Historical engraving of a monochord / vibrating string with nodes (e.g., Sauveur 1701 Mémoires de l'Académie Royale des Sciences) or a crisp annotated historical-style drawing of V-shaped paper riders sitting still at nodes while others are thrown off antinodes.",
+      "reasoning": "Paper riders are an unusually vivid physical demonstration of stationary nodes; showing them perched on the nodal points immediately resolves the misconception that the whole string moves uniformly.",
+      "priority": "medium",
+      "verify": "Check Sauveur's 1701 Académie memoir (BnF Gallica) and Wallis's 1677 Philosophical Transactions letter (cited in physics-history.mjs) for original plates; verify public-domain licence."
+    },
+    {
+      "part": "physics-contact",
+      "strip_title": "Friction ignores how much surface touches",
+      "image_idea": "Engraved apparatus plate from Charles-Augustin Coulomb's Théorie des machines simples (1821 edition) showing his weighted wooden friction sled pulled over a plank by hanging weights over a pulley.",
+      "reasoning": "Shows how Coulomb systematically separated static breakaway friction from sliding kinetic friction under controlled normal loads.",
+      "priority": "medium",
+      "verify": "Inspect the HathiTrust 1821 edition of Coulomb's Théorie des machines simples (already cited in physics-history.mjs) for the sled plate and verify public-domain/HathiTrust download rights."
+    },
+    {
+      "part": "physics-circular",
+      "strip_title": "Is the pull outward or inward?",
+      "image_idea": "Original diagram from Christiaan Huygens's De vi centrifuga (published 1703) showing a whirled body's tangential release path departing a rotating wheel, paired or contrasted with an inward-deflection orbital sketch.",
+      "reasoning": "Directly connects the strip's story to the stage's 'cut the string' action, showing visually why the body flies straight along the tangent rather than radially outward.",
+      "priority": "medium",
+      "verify": "Check the DBNL edition of Huygens's Oeuvres complètes tome XVI (already cited in physics-history.mjs) for the De vi centrifuga diagrams and confirm public-domain reproduction status."
+    },
+    {
+      "part": "physics-impulse",
+      "strip_title": "Hard bodies, springy bodies, and what survives a collision",
+      "image_idea": "Original woodcut from Newton's Principia (1687, Scholium to the Axioms/Laws of Motion) showing two suspended pendulum bobs colliding along circular arcs, used to test Wren's elastic and Wallis's inelastic collision laws.",
+      "reasoning": "Shows how 17th-century physicists controlled exact impact velocities (via pendulum release height) long before air tracks and photogates.",
+      "priority": "medium",
+      "verify": "Locate the colliding-pendulum woodcut in the Library of Congress 1687 Principia scan (already cited in physics-history.mjs) and verify public-domain status."
+    },
+    {
+      "part": "physics-wave-sound",
+      "strip_title": "Trumpeters on a train",
+      "image_idea": "Mid-19th-century historical engraving of an early open-car steam train (Dutch railway era) or facsimile page/diagram from Christian Doppler's 1842 Prague paper.",
+      "reasoning": "Anchors Buys Ballot's colourful 1845 Utrecht-Maarssen acoustic test in real railway-era history, though the interactive stage already carries the wave-crest geometry.",
+      "priority": "medium",
+      "verify": "Check the Zobodat scan of Doppler's 1842 paper (already cited in physics-history.mjs) for any figures, or source a verified public-domain ~1840s railway engraving (avoid inventing a depiction of Buys Ballot's exact train unless verified)."
+    },
+    {
+      "part": "physics-measure",
+      "strip_title": "Below decks, nothing tells you the ship is moving",
+      "image_idea": "Frontispiece of Galileo's Dialogo (Florence, 1632) depicting Salviati, Sagredo and Simplicio, or a small period woodcut of a 17th-century sailing ship.",
+      "reasoning": "Adds historical atmosphere and faces to Salviati's famous cabin thought experiment, though the stage already teaches frame invariance.",
+      "priority": "low",
+      "verify": "Locate a public-domain scan of the 1632 Dialogo frontispiece (e.g., Library of Congress / Wikimedia Commons) and confirm licence."
+    },
+    {
+      "part": "physics-system",
+      "strip_title": "The finger is also pressed by the stone",
+      "image_idea": "Cropped facsimile of the 'Axiomata, sive Leges Motus' Lex III page from the 1687 first edition of Newton's Principia.",
+      "reasoning": "Connects the exact Latin/English quote in the strip to the original printed page; modest teaching gain compared with apparatus diagrams.",
+      "priority": "low",
+      "verify": "Crop from the Library of Congress digitised 1687 Principia already cited in physics-history.mjs and verify public-domain status."
+    },
+    {
+      "part": "physics-repeat-motion",
+      "strip_title": "Can a swinging weight keep time?",
+      "image_idea": "Galileo's late pendulum-clock escapement drawing (drawn by Vincenzo Viviani / Galileo's son Vincenzio) or a clean diagram comparing large vs small pendulum arcs.",
+      "reasoning": "Grounds the isochronism puzzle in real horology; lower priority because the strip's contested note warns about the Pisa lamp legend and the lesson focuses on ideal SHM.",
+      "priority": "low",
+      "verify": "Check Museo Galileo / public-domain archive for the 1641/1649 Galileo-Viviani pendulum escapement drawing and confirm date, authorship and public-domain licence (do not confuse with Huygens's 1673 clock plate)."
+    },
+    {
+      "part": "physics-wave-travel",
+      "strip_title": "A string made of beads",
+      "image_idea": "Facsimile diagram from Lagrange's 1759 memoir (or 1867 Oeuvres reprint) showing the vibrating string modelled as a row of discrete beads.",
+      "reasoning": "Provides primary-source grounding for the 'string of beads' limit already animated on the interactive stage.",
+      "priority": "low",
+      "verify": "Check BnF Gallica scan of Oeuvres de Lagrange vol. 1 (1867, record cited in physics-history.mjs) to confirm whether a bead-string diagram appears in the memoir and verify public-domain status."
+    },
+    {
+      "part": "physics-work",
+      "strip_title": "An engineer gives work its name",
+      "image_idea": "Title page or waterwheel/industrial-machine plate from Coriolis's Du calcul de l'effet des machines (Paris, 1829).",
+      "reasoning": "Connects the word 'work' (travail) and the 1/2 factor in kinetic energy to 19th-century mechanical engineering.",
+      "priority": "low",
+      "verify": "Check BnF Gallica / Czech National Library of Technology (cited in physics-history.mjs) for a clean public-domain plate from the 1829 edition."
+    },
+    {
+      "part": "physics-electric-potential",
+      "strip_title": "A single number at each point",
+      "image_idea": "Public-domain photograph or historic engraving of Green's Windmill in Sneinton, Nottingham, or title page of Green's 1828 Essay.",
+      "reasoning": "Memorable biographical anchor for the self-taught miller whose 51-subscriber pamphlet introduced the potential function.",
+      "priority": "low",
+      "verify": "Verify CC0/CC-BY or public-domain licence for any photograph of Green's Windmill or title-page scan of the 1828 Essay before bundling offline."
+    }
+  ],
+  "course_level": [
+    {
+      "course": "both",
+      "unit_or_strand": "Cross-course Physics <-> Mathematics for physics bridge map",
+      "title": "Where the maths meets the physics (bidirectional bridge map)",
+      "what_it_shows": "A clean two-column connected subway/chord map aligning the 13 Physics units on the left with the 8 Mathematics for physics strands on the right, drawing labelled bridge lines that mirror mechanics-bridges.mjs and physics-math-paths.mjs (e.g., Motion/Forces <-> Calculus & Rotation/Dot-Cross; Conservation <-> Gradient & Line Integral; Rigid Bodies <-> Symmetric Matrices & Principal Axes; Oscillators & Coupled Modes <-> 2nd-Order DEs, Complex Exp & Systems; Waves <-> Fourier Series & Wave PDE; E&M Fields & Induction <-> Vector Fields Flux/Divergence/Stokes; Circuits <-> 1st-Order ODEs & RLC 2nd-Order).",
+      "reasoning": "Independent learners frequently ask either 'why am I learning this maths tool?' or 'which maths chapter unlocks this physics step?'. Making the existing textual bridge links visible as a single navigable map turns two courses into one coherent curriculum.",
+      "priority": "high",
+      "effort": "M"
+    },
+    {
+      "course": "physics",
+      "unit_or_strand": "Course overview (13 units)",
+      "title": "Four pillars of the Physics course",
+      "what_it_shows": "A compact 4-track progression diagram grouping all 13 units into (1) Kinematics & Forces (motion, forces), (2) Conservation & Extended Bodies (conservation, equilibrium, rigid bodies), (3) Vibrations & Waves (oscillators, coupled oscillators, wave motion, wave interference), and (4) Electromagnetism (electric fields, circuits, magnetic fields, induction & EM waves), with small cross-links marking reused laws (e.g., couple -> motor loop, linear drag -> RC decay, coupled modes -> standing waves).",
+      "reasoning": "Gives learners a bird's-eye mental map of how 49 parts fit together and prevents the later units (oscillators, coupled modes, induction) from feeling disconnected from mechanics.",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "course": "maths-for-physics",
+      "unit_or_strand": "Course overview (8 strands + Applied supplement)",
+      "title": "Mathematics for physics: 8-strand dependency and route map",
+      "what_it_shows": "A directed dependency map showing Calculus and Linear Algebra as the twin foundations feeding into three parallel upper routes: (a) Vector Fields (rings, gate, source, spin, hole), (b) Dynamics case-studies (damping, resonance, modes, stability), and (c) Systematic Differential Equations (DE1 -> DE2 -> Systems -> Fourier & PDEs), all converging into the Applied Problems supplement.",
+      "reasoning": "With 46 lessons across 8 strands (including some thematic overlap between Dynamics and DE1/DE2/Systems), learners need to see how the strands build on one another and where they can branch depending on their physics unit.",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "course": "physics",
+      "unit_or_strand": "physics-conservation (Work, energy, momentum, and impulse)",
+      "title": "Model chooser: Forces vs Work-Energy vs Impulse-Momentum",
+      "what_it_shows": "A three-lane decision opener directly reflecting the unit intro ('Choose a model based on the information you have'): Force-vs-time / collision -> Impulse-Momentum (J = integral F dt = Delta p); Force-vs-distance / path -> Work-Energy (W = integral F dot dr = Delta K); Endpoints only in a conservative well -> Conservation of Mechanical Energy (Delta K + Delta U = 0), with explicit failure flags (external impulse, friction/drag).",
+      "reasoning": "The unit's core skill is choosing which conservation law applies before writing equations. An opener decision map anchors all three parts (physics-work, physics-energy, physics-impulse) in one comparison.",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "course": "physics",
+      "unit_or_strand": "physics-oscillators -> physics-coupled-oscillators -> physics-wave-motion -> physics-wave-interference",
+      "title": "From one spring to a vibrating string (4-step scaling ladder)",
+      "what_it_shows": "Four aligned visual tiles showing the exact conceptual escalation across four units: (1) Single spring x'' = -omega0^2 x -> (2) 2-3 coupled masses & CO2 molecule K*phi = omega^2 M*phi -> (3) N-bead chain approaching dispersion ceiling 2*sqrt(k/m) -> (4) Continuous string supporting travelling waves, superposition, and standing-wave harmonics.",
+      "reasoning": "Unifies four separate Physics units (14 parts total) as one continuous physical story, making clear why normal-mode linear algebra is the bridge between springs and waves.",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "course": "physics",
+      "unit_or_strand": "physics-electric-fields -> physics-circuits -> physics-magnetic-fields -> physics-induction",
+      "title": "The electromagnetism ladder: static charge to light",
+      "what_it_shows": "A 4-stage visual progression across the E&M units: Static charge (E, V, C) -> Moving steady charge in loops (I, R, Kirchhoff, RC) -> Moving charge & currents in magnetic fields (B, q v x B, motor couple) -> Changing flux & coupled fields (Faraday -N dPhi/dt, transformer, self-sustaining E perp B EM wave at c).",
+      "reasoning": "Helps learners keep track of what changes at each unit boundary (stationary -> steady current -> magnetic force -> time-varying flux) so E, V, I, B and Phi stop blurring together.",
+      "priority": "medium",
+      "effort": "S"
+    },
+    {
+      "course": "maths-for-physics",
+      "unit_or_strand": "Fields strand (mp-field-rings, mp-field-gate, mp-field-source, mp-field-spin, mp-field-hole)",
+      "title": "Geometry of the vector-calculus theorems",
+      "what_it_shows": "A visual table/map pairing each geometric domain with its integral theorem across the strand: 1D path (FTC for line integrals, mp-calc-line-integral) -> 2D polar rings (dA = r dr dtheta) -> Open oriented surface (flux F dot n dS) -> Closed volume & boundary (Divergence theorem, Gauss) -> Surface & rim loop (Stokes' theorem, Faraday/Ampere) -> Punctured annulus (why a missing wire axis breaks simple-connectedness).",
+      "reasoning": "Learners easily mix up flux vs circulation and divergence vs curl. Seeing the four geometric objects (curve, patch, closed volume, rimmed surface with/without hole) side-by-side at the start of the Fields strand anchors every theorem's domain and boundary.",
+      "priority": "high",
+      "effort": "S"
+    },
+    {
+      "course": "maths-for-physics",
+      "unit_or_strand": "ODE & Systems strands (de1, de2, systems)",
+      "title": "Three views of differential equations: 1D line, 2nd-order scalar, 2D state plane",
+      "what_it_shows": "A progression diagram showing how a learner moves from 1st-order slope fields & phase lines (DE1) -> 2nd-order characteristic roots, complex phasors, resonance & impulse response (DE2) -> 2x2 state matrices z' = Az, trace-determinant classification, matrix exponential e^(At), and local Jacobian linearisation (Systems), highlighting that x'' + 2*gamma*x' + omega0^2*x = 0 sits at the centre of all three.",
+      "reasoning": "Connects 16 separate ODE lessons so learners realise that Systems is not a brand-new subject—it is the matrix/geometric unification of DE1 and DE2.",
+      "priority": "medium",
+      "effort": "S"
+    },
+    {
+      "course": "maths-for-physics",
+      "unit_or_strand": "Fourier & PDEs strand (de-function-inner-product through de-laplace)",
+      "title": "From arrow coordinates to PDE eigenfunctions",
+      "what_it_shows": "A visual bridge showing the direct parallel from finite 3D orthonormal vectors (c_i = e_i dot v in mp-lin-orthonormal) -> integral inner product (<f, phi_n>/<phi_n, phi_n> in de-function-inner-product) -> periodic Fourier series & sampled DFT -> separating Wave, Heat, and Laplace PDEs onto the exact same sine eigenbasis.",
+      "reasoning": "Reinforces the strand's unifying premise ('treat functions as vectors') right at the opener so Fourier integrals and PDE separation feel like a natural extension of Linear Algebra.",
+      "priority": "medium",
+      "effort": "S"
+    }
+  ],
+  "notes": "Key cross-cutting architectural findings for the owner and later builders: (1) COLOUR VOCABULARY GAP: physics-stage.css already establishes an accessible, light-dark()-aware semantic palette for 16 physical quantities (--q-position/--q-displacement teal, --q-velocity/--q-kinetic/--q-current amber, --q-acceleration/--q-bfield violet, --q-force/--q-thermal/--q-charge crimson, --q-momentum plum, --q-potential slate blue, --q-energy/--q-voltage green, --q-efield cobalt), whereas figure-kit.mjs and math-figures-physics-*.mjs use generic structural classes (study-curve, study-first, study-second, study-new). Adopting optional semantic quantity roles in figure-kit.mjs will make cross-course motifs immediately recognisable. (2) SIGN AND AXIS CONVENTIONS TO STANDARDISE VISIBLY: (a) Phase convention differs between Physics (x = A cos(omega*t + phi)) and Maths forced/oscillator chapters (x = A cos(omega*t - delta) lag form, and Re[C_hat e^(i*omega*t)] with C_hat = a - i*b); every phasor/oscillator figure should badge its phase sign explicitly. (b) Phase-plane vertical axis varies between scaled v/omega (circular orbits in physics-stages-oscillations.mjs and mp-calc-exp-trig-model) and unscaled v (ellipses in oscillatorSpiral); label the vertical axis and CW orbit sense explicitly to contrast with CCW rotation of e^(i*omega*t) in the complex plane. (3) HISTORY STRIPS & OFFLINE LICENSING: All 21 existing strips in physics-history.mjs already cite high-quality primary facsimiles (ECHO, Wellcome, Library of Congress, HathiTrust, Internet Archive, Royal Society, DBNL, Zobodat), making at least 7 high-priority primary-diagram/apparatus images straightforward to source once public-domain scan terms are verified for offline bundling. In Mathematics for physics, there are no history strips at all, yet 12+ textbook margins already carry rich historical/real-world anchors (notably Wiechert's 1905 seismograph room photo explicitly described in mp-dyn-damping, Huygens's 1665 clocks, Maxwell's 1868 governor, Helmholtz's resonators, Michelson's 1898 harmonic analyser, and Fourier's 1822 treatise). (4) SCOPE CHECK: Every lesson id, section id, anchor tag, anchor_quote, existing figure key, and history strip title in this file was verified directly against the 60 packets and outputs/python-tutor/public/*.mjs source modules; no facts, dates, quotations, or image licences were invented."
+}
