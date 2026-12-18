@@ -641,6 +641,8 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const intro = ['expressions-values', 'cpp-values-input'].includes(block.id)
     const topics = mathematics ? mathUI.topics(chapter.id) : []
     const titles = new Map(topics.flatMap(group => group.chapters.map(c => [c.id, c.topic])))
+    const openingFigures = lessonFigures(block.id, figure => figure.afterProse)
+    const laterFigures = lessonFigures(block.id, figure => !figure.afterProse)
     const physicsStage = !extension && physicsUI?.stage ? physicsUI.stage(chapter, block) : ''
     main.innerHTML = heading(chapter.title, mathematics || physicsUI ? '' : 'Chapter ' + (unit.members.indexOf(chapter.id) + 1) + ' of ' + unit.members.length,
       studyPlace(trail([unitLink(unit), unit.title]), lessonPlace({ course, chapter, block, storage: localStorage }), escape)) + `
@@ -673,6 +675,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${diagnosisPanel(block.id)}
           ${mathematics ? mechanicsLinks(block.id) : ''}
           ${lessonProse(block.prose, physicsUI?.illustration?.(block.id), prose)}
+          ${openingFigures}
           ${noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
           ${teaching?.predict && block.example.code ? `<div class="predict-commit">
@@ -686,7 +689,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             ${example ? output(example, 'Example output', 'example') : ''}
             ${teaching?.predict ? `<div id="learn-predict-compare">${predictCompareMarkup(predictionNote, example)}</div>` : ''}
             ${exampleSandbox(block)}` : block.example.text ? `<p>${prose(block.example.text)}</p>` : ''}
-          ${physicsStage && lessonFigures(block.id) ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + lessonFigures(block.id) + '</details>' : lessonFigures(block.id)}
+          ${physicsStage && laterFigures ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + laterFigures + '</details>' : laterFigures}
           ${trace ? renderTrace(trace, block) : ''}
           ${teaching?.walkthrough ? renderTrace(teaching.walkthrough, block) : ''}
           ${language === 'Python' && block.id === searchInvestigation.lesson ? searchLab(block) : ''}

@@ -162,7 +162,9 @@ export function createPhysicsUI({ main, escape, heading, breadcrumbs, findPracti
     const origin = [surface, id, part.id].join(':') + (context && physicsSourceReturn(context, id, part.id) ? '!' + context : '')
     const physicalSetup = visuals.concept(part) ?? ((part.diagram ? diagram(part.diagram) : '') + (part.schematic ? schematic(part.schematic) : ''))
     const refreshers = Object.entries(physicsBridges).filter(([key, entry]) => !physicsMathBridges[key] && entry.chapter === id && entry.part === part.id)
-    const figures = partFigures(part.id)
+    // The book reader already places part figures. Learn can also borrow a book
+    // figure (e.g. cart) unless that figure already has its own lesson placement.
+    const figures = surface === 'lesson' ? partFigures(part.id, f => f.places.lesson?.length && !f.places.lesson.includes(part.id)) : ''
     const staged = surface === 'lesson' && physicsStages[part.id] && figures
     return (surface === 'book' ? mathsFor(part.id, surface, origin) : '') + physicalSetup + (staged ? '<details class="study-disclosure physics-explore"><summary>Explore further with another figure</summary>' + figures + '</details>' : figures) + (part.experiment ? balanceModel(part.experiment) : '') +
       (part.investigation && !part.graph ? investigation(part) : '') +

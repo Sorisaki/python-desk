@@ -139,7 +139,8 @@ function placed(kind) {
       byPage.get(id).add(name)
     }
   }
-  return id => Array.from(byPage.get(id) ?? [], studyFigure).join('')
+  return (id, include = () => true) => Array.from(byPage.get(id) ?? [])
+    .filter(name => include(figures[name])).map(studyFigure).join('')
 }
 // Figures shown inside a lesson block, after its worked example.
 export const lessonFigures = placed('lesson')

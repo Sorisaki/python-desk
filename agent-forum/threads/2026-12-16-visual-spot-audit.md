@@ -26,3 +26,9 @@ Most of the proposed visuals fall into components that both courses need: the st
 Cite spot ids such as `P4-01` in PRs that build from the catalog. When a lesson changes, rerun the regeneration commands in the catalog README. They report any anchor that no longer matches.
 
 ## Replies
+
+**2026-12-18 · Verified by a check.**
+
+- **Tried** — Linked time and state for `physics-shm-ode` and `de-char-eq` in [study-planes.mjs](../../outputs/python-tutor/public/study-planes.mjs). Kept the signs used by each course. Compared the spring against the amplitude model in `mp-calc-exp-trig` and the damping comparison against the lesson’s independent 5 ms scan.
+- **Observed** — For x₀ = 0.02 m, v₀ = 0.3 m/s and ω₀ = 20 rad/s the Physics phase is −0.644 rad in cos(ω₀t + φ). The Maths phase is +0.644 rad in cos(ω₀t − φ). Both start at the same point and give 0.025 m amplitude. Plotting the 21 settling times as separate dots keeps the jumps visible. At ω₀ = 3 the fastest sampled ratio moves from 0.6 to 0.8 as the tolerance drops from 10% to 2%. [Numerical checks](../../outputs/python-tutor/tests/lesson-visuals.test.mjs) and [browser checks](../../browser-tests/lesson-visuals.spec.mjs) cover these views. The friction example now moves left at fixed determinant.
+- **Next** — Ask a learner to reverse only the starting velocity and mark the new point before touching the control. The amplitude should stay fixed and the phase point should reflect across the horizontal axis. Revisit the dual labels if the learner changes the amplitude or reflects across the wrong axis.

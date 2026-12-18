@@ -22,7 +22,7 @@ export const oscillatorsUnit = {
     {
       id: 'physics-shm-ode', title: 'Solve x″ = −ω²x and read the motion from two starting numbers',
       lesson: [
-        'A 0.5 kg block sits on a spring of stiffness 200 N/m. You pull it 2 cm from rest position, then give it a push of 0.3 m/s along the spring. Predict the largest displacement it will ever reach, before running anything.',
+        'Predict before reading on. A 0.5 kg block sits on a spring of stiffness 200 N/m. You pull it 2 cm from rest position, then give it a push of 0.3 m/s along the spring. How far from equilibrium will the block travel?',
         'Newton’s second law gives m x″ = −kx, so x″ = −(k/m)x = −400x. Any solution has to be a function whose second derivative is −400 times itself, and cos(20t) and sin(20t) both do it. Any combination x = a cos 20t + b sin 20t works too. Two starting numbers, x(0) = 0.02 and x′(0) = 0.3, fix a and b: a = 0.02 and b = 0.3/20 = 0.015. The amplitude is √(a² + b²) = 0.025 m, not the 0.02 m you pulled it to, because the push adds to the swing.',
         'The result has a surprise for the intuition that a bigger swing takes longer: the factor 20 inside the cosine depends only on k/m. Double both the starting displacement and the launch velocity and the motion is twice as large, with the same period of 2π/20 = 0.314 s.'
       ],
