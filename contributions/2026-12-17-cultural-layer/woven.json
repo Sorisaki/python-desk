@@ -4728,14 +4728,14 @@
    {
     "role": "cue",
     "story": "R11-22",
-    "text": "Add a dashed curve for the Crank–Nicolson factor (1 − 2r sin²)/(1 + 2r sin²) at r = 0.6, staying inside the ±1 band where the explicit curve leaves it."
+    "text": "Add two dashed curves for the Crank–Nicolson factor (1 − 2r sin²)/(1 + 2r sin²). At r = 0.6 it ends near −0.09 while the explicit curve leaves the ±1 band. At r = 10 it falls to about −0.90 at k = 19: still inside the band, so stable, but negative, so that wave flips sign at every step."
    }
   ],
   "M13-13": [
    {
     "role": "cue",
     "story": "R11-22",
-    "text": "Offer a second stepper beside the explicit one that solves the tridiagonal system, at the same r = 0.52, so the sawtooth that grows 8 % a step in the explicit run does not appear."
+    "text": "Offer a second stepper beside the explicit one that solves the tridiagonal system. At r = 0.52 with 20 cells the explicit run multiplies the shortest wave by about −1.07 a step and the sawtooth grows; the second run multiplies it by about −0.02, and it is gone at once. Then let the reader raise only the second stepper to r = 10. The cell beside each end swings from 100 °C to about −28, 44 and −15 °C, and the swings fade. Label the three behaviours “growing”, “gone at once” and “flipping but fading”, so stable is not read as smooth."
    }
   ],
   "M13-17": [

@@ -24097,17 +24097,17 @@
    "title": "A fire problem in wartime Manchester",
    "body": [
     "One cure for this lesson’s sawtooth began with a wartime question about burning. It came down to a heat equation, made very non-linear by a term that depended on the temperature itself. Douglas Hartree was asked to look into it, and he suggested John Crank and Phyllis Nicolson (née Lockett), who had worked in his Manchester group. When that group’s differential analyser could not do a job and everyone went back to desk calculators, she was remembered as the fastest.",
-    "A simple explicit method existed, but it gave an oscillating error: the sawtooth flips of this lesson’s r > 1/2. Their paper of 1947 solved a tridiagonal system at each time level instead. That costs more arithmetic per step, but the oscillations vanish and much bigger steps become possible. In today’s notation the factor 1 − 4r sin²(kπ/2N) becomes (1 − 2r sin²(kπ/2N)) / (1 + 2r sin²(kπ/2N)), which stays smaller than 1 in size for every r."
+    "A simple explicit method existed, but it gave an oscillating error: the sawtooth of this lesson’s r > 1/2. Their paper of 1947 solved a tridiagonal system at each time level instead. That costs more arithmetic per step, and it allows much bigger steps. In today’s notation the factor 1 − 4r sin²(kπ/2N) becomes (1 − 2r sin²(kπ/2N)) / (1 + 2r sin²(kπ/2N)), which stays smaller than 1 in size for every r, so no error can grow. It can still change sign. With 20 cells and r = 10 the shortest wave is multiplied by about −0.90 a step, and its sawtooth takes 23 steps to shrink to a tenth."
    ],
    "captions": [],
    "visual_cues": [
     {
      "spot": "M13-16",
-     "cue": "Add a dashed curve for the Crank–Nicolson factor (1 − 2r sin²)/(1 + 2r sin²) at r = 0.6, staying inside the ±1 band where the explicit curve leaves it."
+     "cue": "Add two dashed curves for the Crank–Nicolson factor (1 − 2r sin²)/(1 + 2r sin²). At r = 0.6 it ends near −0.09 while the explicit curve leaves the ±1 band. At r = 10 it falls to about −0.90 at k = 19: still inside the band, so stable, but negative, so that wave flips sign at every step."
     },
     {
      "spot": "M13-13",
-     "cue": "Offer a second stepper beside the explicit one that solves the tridiagonal system, at the same r = 0.52, so the sawtooth that grows 8 % a step in the explicit run does not appear."
+     "cue": "Offer a second stepper beside the explicit one that solves the tridiagonal system. At r = 0.52 with 20 cells the explicit run multiplies the shortest wave by about −1.07 a step and the sawtooth grows; the second run multiplies it by about −0.02, and it is gone at once. Then let the reader raise only the second stepper to r = 10. The cell beside each end swings from 100 °C to about −28, 44 and −15 °C, and the swings fade. Label the three behaviours “growing”, “gone at once” and “flipping but fading”, so stable is not read as smooth."
     }
    ],
    "new_visuals": [],
@@ -24148,7 +24148,7 @@
      "find": "A computationally simple, explicit method had been suggested by others …"
     },
     {
-     "claim": "More computation per step, oscillations removed, much bigger time steps",
+     "claim": "More computation per step and much bigger time steps. The page also says the oscillations were removed; they can no longer grow, but at large r the scheme still lets short waves alternate in sign while they decay, and the story says so",
      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Nicolson/",
      "find": "As a result, more computations were needed at each step, …"
     },

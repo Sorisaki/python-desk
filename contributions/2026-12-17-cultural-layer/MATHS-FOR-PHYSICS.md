@@ -2278,7 +2278,7 @@ Sources: [MacTutor: Joseph Fourier](https://mathshistory.st-andrews.ac.uk/Biogra
   - Drawing cue from R11-21: Open the lower mode panel at t = 0 with the sum of b₁, b₃, b₅ building toward the flat 100 °C top while every term is pinned at 0 °C at the ends, and label that picture “the kind of expansion Lagrange and Laplace questioned”.
 
 ▣ **M13-13** Explicit scheme stable at r = 0.4, blowing up at r = 0.52 (interactive figure, high priority)
-  - Drawing cue from R11-22: Offer a second stepper beside the explicit one that solves the tridiagonal system, at the same r = 0.52, so the sawtooth that grows 8 % a step in the explicit run does not appear.
+  - Drawing cue from R11-22: Offer a second stepper beside the explicit one that solves the tridiagonal system. At r = 0.52 with 20 cells the explicit run multiplies the shortest wave by about −1.07 a step and the sawtooth grows; the second run multiplies it by about −0.02, and it is gone at once. Then let the reader raise only the second stepper to r = 10. The cell beside each end swings from 100 °C to about −28, 44 and −15 °C, and the swings fade. Label the three behaviours “growing”, “gone at once” and “flipping but fading”, so stable is not read as smooth.
 
 ▣ **M13-14** Profile snapshots: steep sides, hump, flat (two-state predict/reveal, low priority)
 
@@ -2293,12 +2293,12 @@ Sources: [MacTutor: Joseph Fourier](https://mathshistory.st-andrews.ac.uk/Biogra
 
 One cure for this lesson’s sawtooth began with a wartime question about burning. It came down to a heat equation, made very non-linear by a term that depended on the temperature itself. Douglas Hartree was asked to look into it, and he suggested John Crank and Phyllis Nicolson (née Lockett), who had worked in his Manchester group. When that group’s differential analyser could not do a job and everyone went back to desk calculators, she was remembered as the fastest.
 
-A simple explicit method existed, but it gave an oscillating error: the sawtooth flips of this lesson’s r &gt; 1/2. Their paper of 1947 solved a tridiagonal system at each time level instead. That costs more arithmetic per step, but the oscillations vanish and much bigger steps become possible. In today’s notation the factor 1 − 4r sin²(kπ/2N) becomes (1 − 2r sin²(kπ/2N)) / (1 + 2r sin²(kπ/2N)), which stays smaller than 1 in size for every r.
+A simple explicit method existed, but it gave an oscillating error: the sawtooth of this lesson’s r &gt; 1/2. Their paper of 1947 solved a tridiagonal system at each time level instead. That costs more arithmetic per step, and it allows much bigger steps. In today’s notation the factor 1 − 4r sin²(kπ/2N) becomes (1 − 2r sin²(kπ/2N)) / (1 + 2r sin²(kπ/2N)), which stays smaller than 1 in size for every r, so no error can grow. It can still change sign. With 20 cells and r = 10 the shortest wave is multiplied by about −0.90 a step, and its sawtooth takes 23 steps to shrink to a tenth.
 
 Sources: [MacTutor: Phyllis Nicolson](https://mathshistory.st-andrews.ac.uk/Biographies/Nicolson/)
 
 ▣ **M13-16** Amplification factor against k (plot, low priority)
-  - Drawing cue from R11-22: Add a dashed curve for the Crank–Nicolson factor (1 − 2r sin²)/(1 + 2r sin²) at r = 0.6, staying inside the ±1 band where the explicit curve leaves it.
+  - Drawing cue from R11-22: Add two dashed curves for the Crank–Nicolson factor (1 − 2r sin²)/(1 + 2r sin²). At r = 0.6 it ends near −0.09 while the explicit curve leaves the ±1 band. At r = 10 it falls to about −0.90 at k = 19: still inside the band, so stable, but negative, so that wave flips sign at every step.
 
 ### Solve Laplace’s equation on a rectangle
 
