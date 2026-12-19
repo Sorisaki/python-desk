@@ -4,7 +4,7 @@ import { contentKey } from './course.mjs'
 import { courseArt } from './course-art.mjs'
 
 export const studies = [
-  { id: 'pulls', title: 'Balance the pulls', cover: 'physics-forces-unit', subjects: 'Physics · Linear Algebra · Python',
+  { id: 'pulls', title: 'Balance the pulls', cover: 'field-pulls', subjects: 'Physics · Linear Algebra · Python',
     question: 'Can two pulls cancel even when each rope is taut?', range: [-5, 1], start: -1, options: [-2, 2],
     slider: 'Horizontal pull of rope B (N)', choice: 'Vertical pull of rope B', choices: ['Down · −2 N', 'Up · +2 N'],
     prompt: 'A puck rests on a frictionless table. Look straight down. Rope A pulls 3 N right and 2 N up the page. Adjust rope B. Predict which setting lets the puck stay at rest.',
@@ -13,7 +13,7 @@ export const studies = [
       ['Linear Algebra', '/math', 'math-linear', 'math-vector-arithmetic', 'Add matching vector components'],
       ['Python', '/', 'lists', 'lists-index', 'Read the two positions in a pair']
     ] },
-  { id: 'gates', title: 'Read a timing gate', cover: 'physics-motion-unit', subjects: 'Physics · Numerical Calculus · Python · C++',
+  { id: 'gates', title: 'Read a timing gate', cover: 'field-gates', subjects: 'Physics · Numerical Calculus · Python · C++',
     question: 'How can a cart finish at a positive position with a negative velocity?', range: [-4, 6], start: 1, options: [2, 4],
     slider: 'Finish position (m)', choice: 'Time between readings', choices: ['2 seconds', '4 seconds'],
     prompt: 'A cart starts at +2 m. Right is positive. Move the finish marker, then compare the two position readings. Predict the sign of the average velocity before opening the calculation.',

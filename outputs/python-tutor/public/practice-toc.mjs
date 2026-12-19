@@ -2,7 +2,7 @@
 // Never records practice events, grades, or drafts while browsing.
 import { taskKey } from './bank.mjs'
 import { lessonLink } from './course.mjs'
-import { artSrc, courseArt } from './course-art.mjs'
+import { artImage, courseArt, taskArt } from './course-art.mjs'
 import { isFresh, isUnfinishedDraft, itemExposure, keyOfEvent } from './model.mjs'
 import { catalogue } from './physics-fieldwork.mjs'
 
@@ -262,7 +262,7 @@ function buildProgrammingSections({ subject, track, evaluate }) {
         id: chapter.id,
         title: chapter.title,
         subtitle: summary.delayed ? `${summary.total} exercises · ${summary.delayed} scheduled` : `${summary.total} exercises`,
-        artId: chapter.id,
+        artId: 'practice-' + chapter.id,
         lessonHref: lessonLink(chapter),
         groups,
         ...summary
@@ -279,7 +279,7 @@ function buildProgrammingSections({ subject, track, evaluate }) {
           id: chapter.id,
           title: chapter.title,
           lessonHref: lessonLink(chapter),
-          artId: unit.id,
+          artId: chapter.id,
           items
         }
       }).filter(Boolean)
@@ -289,7 +289,7 @@ function buildProgrammingSections({ subject, track, evaluate }) {
         id: unit.id,
         title: unit.title,
         subtitle,
-        artId: unit.id,
+        artId: 'practice-' + unit.id,
         lessonHref: '#learn/' + unit.id + '@' + unit.version,
         groups,
         ...summarizeSection(groups)
@@ -301,20 +301,19 @@ function buildProgrammingSections({ subject, track, evaluate }) {
     const capTasks = (grouped.get(capstone.skill.id) ?? []).slice().sort(compareTasks)
     if (capTasks.length) {
       const items = capTasks.map(t => evaluate(t, { groupTitle: capstone.skill.title }))
-      const capArt = subject === 'c' ? 'c-capstone-crc' : 'python-capstone'
       const lessonHref = subject === 'c' ? '#capstone/crc32' : ''
       const groups = [{
         id: capstone.skill.id,
         title: capstone.skill.title,
         lessonHref,
-        artId: capArt,
+        artId: capstone.skill.id,
         items
       }]
       sections.push({
         id: capstone.skill.id,
         title: 'Capstone · ' + capstone.skill.title,
         subtitle: capstone.description || 'Optional cumulative engineering project.',
-        artId: capArt,
+        artId: 'practice-' + capstone.skill.id,
         lessonHref,
         groups,
         ...summarizeSection(groups)
@@ -335,7 +334,7 @@ function buildProgrammingSections({ subject, track, evaluate }) {
       id: capId,
       title: capTitle,
       subtitle: skill?.summary || 'Optional cumulative capstone project.',
-      artId: capId,
+      artId: 'practice-' + capId,
       lessonHref,
       groups,
       ...summarizeSection(groups)
@@ -348,12 +347,12 @@ function buildProgrammingSections({ subject, track, evaluate }) {
   for (const skill of leftover) {
     const tasks = grouped.get(skill.id).slice().sort(compareTasks)
     const items = tasks.map(t => evaluate(t, { groupTitle: skill.title }))
-    const groups = [{ id: skill.id, title: skill.title, lessonHref: '', artId: 'fundamentals', items }]
+    const groups = [{ id: skill.id, title: skill.title, lessonHref: '', artId: skill.id, items }]
     sections.push({
       id: skill.id,
       title: skill.title,
       subtitle: skill.summary || '',
-      artId: 'fundamentals',
+      artId: skill.id,
       lessonHref: '',
       groups,
       ...summarizeSection(groups)
@@ -416,7 +415,7 @@ function buildMathSections({ track, mathStrand, mathBooks, evaluate }) {
             id: 'mp-readiness-application',
             title: 'Readiness checks & fresh application',
             lessonHref: '/math#applications',
-            artId: 'math-applications',
+            artId: pillar.id,
             items: end.map(t => evaluate(t, { groupTitle: 'Readiness checks & fresh application' }))
           })
         }
@@ -449,14 +448,14 @@ function buildMathSections({ track, mathStrand, mathBooks, evaluate }) {
       id: mathStrand.id + '-labs',
       title: 'Guided labs & Python readiness',
       lessonHref: '/math#learn/math-unit-' + mathStrand.id + '@1',
-      artId: 'math-labs',
+      artId: mathStrand.id + '-labs',
       items: labTasks.map(t => evaluate(t, { groupTitle: 'Guided labs & readiness' }))
     }]
     sections.push({
       id: mathStrand.id + '-labs',
       title: 'Guided labs & readiness',
       subtitle: 'Interactive coding labs and Python preparation checks.',
-      artId: 'math-labs',
+      artId: mathStrand.id + '-labs',
       lessonHref: '/math#learn/math-unit-' + mathStrand.id + '@1',
       groups,
       ...summarizeSection(groups)
@@ -475,14 +474,14 @@ function buildMathSections({ track, mathStrand, mathBooks, evaluate }) {
       id: ch?.id ?? 'ex-' + idx,
       title: label,
       lessonHref: ch ? '/math#math-reading/' + mathStrand.id + '/' + ch.id : '',
-      artId: mathStrand.id,
+      artId: mathStrand.id + '-exercises',
       items: list.map(t => evaluate(t, { groupTitle: label }))
     }))
     sections.push({
       id: mathStrand.id + '-exercises',
       title: 'Textbook exercises',
       subtitle: exerciseTasks.length + ' independent practice problems linked to chapters.',
-      artId: mathStrand.id,
+      artId: mathStrand.id + '-exercises',
       lessonHref: '/math#math-book/' + mathStrand.id,
       groups,
       ...summarizeSection(groups)
@@ -494,14 +493,14 @@ function buildMathSections({ track, mathStrand, mathBooks, evaluate }) {
       id: mathStrand.id + '-applications',
       title: 'Fresh application & capstones',
       lessonHref: '/math#applications',
-      artId: 'math-applications',
+      artId: mathStrand.id + '-applications',
       items: appTasks.map(t => evaluate(t, { groupTitle: 'Fresh application & capstones' }))
     }]
     sections.push({
       id: mathStrand.id + '-applications',
       title: 'Fresh application & capstones',
       subtitle: 'Unlocked once Maths and Python readiness checks pass.',
-      artId: 'math-applications',
+      artId: mathStrand.id + '-applications',
       lessonHref: '/math#applications',
       groups,
       ...summarizeSection(groups)
@@ -597,7 +596,7 @@ export function buildPracticeModel({
       description: 'You have an unfinished draft waiting here.',
       href: '#practice/' + key,
       cta: 'Resume activity',
-      artId: sec?.artId ?? 'fundamentals',
+      artId: taskArt(track.course, resumeTask) ?? sec?.artId,
       secondaryHref: subject === 'physics' ? '#practice/generator' : '',
       secondaryLabel: subject === 'physics' ? 'Problem generator' : '',
       sectionId: sec?.id
@@ -611,7 +610,7 @@ export function buildPracticeModel({
       description: 'Work through structured chapter sets by difficulty rung, or mix topics in the problem generator.',
       href: firstCore ? firstCore.href : '#practice/generator',
       cta: firstCore ? 'Start problem' : 'Open problem generator',
-      artId: sec?.artId ?? 'physics-mechanics',
+      artId: firstCore?.task.skill ?? 'physics-fieldwork',
       secondaryHref: firstCore ? '' : '#practice/generator',
       secondaryLabel: firstCore ? '' : 'Open problem generator',
       sectionId: sec?.id
@@ -629,7 +628,7 @@ export function buildPracticeModel({
         : 'Start with a guided lab or explore chapter exercises below.',
       href: '#practice/' + key,
       cta: readiness.ready ? 'Open application' : 'Start guided lab',
-      artId: mathStrand.id,
+      artId: mathStrand.skill,
       secondaryHref: '#applications',
       secondaryLabel: readiness.ready ? 'All math applications' : 'See what unlocks application',
       sectionId: sec?.id
@@ -645,13 +644,9 @@ export function buildPracticeModel({
       description: rec?.reason ?? 'Follow the guided and independent checks matched to your lessons.',
       href: key ? '#practice/' + key : '#learn',
       cta: rec?.due ? 'Start due review' : 'Start activity',
-      artId: sec?.artId ?? 'fundamentals',
+      artId: taskArt(track.course, target) ?? sec?.artId,
       sectionId: sec?.id
     }
-  }
-
-  if (hero.artId && sections[0]?.artId && artSrc(hero.artId) === artSrc(sections[0].artId) && artSrc(sections[0].artId) !== '/study-desk.webp') {
-    hero.artId = 'study-desk'
   }
 
   const totalPassed = sections.reduce((sum, s) => sum + s.passed, 0)
@@ -805,7 +800,7 @@ export function renderPracticeTOC(model, { selectedId, escape = String } = {}) {
   ].filter(Boolean).join('')
 
   const heroSection = `<section class="toc-hero" aria-labelledby="practice-hero-title">
-    <img class="toc-hero-img" src="${escape(artSrc(hero.artId))}" alt="" width="640" height="360" loading="eager" decoding="async">
+    ${artImage(hero.artId, 'toc-hero-img')}
     <div class="toc-hero-copy">
       <p class="toc-hero-eyebrow">${escape(hero.eyebrow)}</p>
       <h2 id="practice-hero-title">${escape(hero.title)}</h2>

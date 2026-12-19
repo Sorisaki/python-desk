@@ -3,7 +3,7 @@ import { projectsForUnit, projectReturn, projectURL } from './python-projects.mj
 import { comparisons, projects } from './python-course-book.mjs'
 import { studies, studyShelf, studyReturn } from './field-studies.mjs'
 import { capstoneShelf } from './capstones.mjs'
-import { artSrc, courseArt } from './course-art.mjs'
+import { artImage, courseArt } from './course-art.mjs'
 import { physicsTopics } from './physics-course.mjs'
 import { lessonFigures } from './study-figures.mjs'
 import { lessonProse, noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
@@ -228,17 +228,17 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const saved = preferred ?? findChapter(progress.last)
     if (saved) {
       const blockId = progress.chapters[contentKey(saved)]
-      if (!blockId && preferred) return { url: lessonLink(preferred), title: preferred.title, label: 'Start lesson' }
+      if (!blockId && preferred) return { chapterId: preferred.id, url: lessonLink(preferred), title: preferred.title, label: 'Start lesson' }
       const index = saved.blocks.findIndex(item => item.id === blockId)
       const optional = optionalBlocks(saved).find(block => block.id === blockId)
       const currentBlock = optional ?? saved.blocks[Math.max(0, index)]
       const finished = saved.blocks.every(block => store.checkpointActivity(block.checkpoint).length > 0) &&
         (!saved.quiz || store.quizResults(saved.quiz).some(result => result.version === saved.quiz.version)) &&
         (!optional || store.checkpointActivity(currentBlock.checkpoint).length > 0)
-      return { url: lessonLink(saved, currentBlock), title: saved.title, label: finished ? 'Revisit lesson' : 'Resume lesson',
+      return { chapterId: saved.id, url: lessonLink(saved, currentBlock), title: saved.title, label: finished ? 'Revisit lesson' : 'Resume lesson',
         position: optional ? (optional === saved.study ? 'Debugging study' : 'Optional extension') : `Block ${Math.max(index, 0) + 1} of ${saved.blocks.length}` }
     }
-    return { url: lessonLink(chapters[0]), title: chapters[0].title, label: 'Start lesson' }
+    return { chapterId: chapters[0].id, url: lessonLink(chapters[0]), title: chapters[0].title, label: 'Start lesson' }
   }
 
   function resumeQuiz() {
@@ -260,7 +260,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const chapter = findChapter(unit.members.at(-1))
     const firstTask = bank.find(task => task.id === chapter.guided)
     return `<section class="card unit-project" aria-labelledby="unit-project-title">
-      ${courseArt(unit.id)}<div><span class="kicker">Independent project</span>
+      ${courseArt('project-' + unit.id)}<div><span class="kicker">Independent project</span>
       <h2 id="unit-project-title" tabindex="-1">${escape(title)}</h2>
       <p>Start with ${escape(input.replace(/^given /, ''))}. Build a program to ${escape(goal)}</p>
       <dl><dt>First steps</dt><dd>${escape(steps)}</dd><dt>Test it</dt><dd>${escape(test)}</dd></dl>
@@ -332,25 +332,15 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     }
 
     if (!selected) {
-      const currentChapter = findChapter(saved.url.split('/')[1]) ?? chapters[0]
+      const currentChapter = findChapter(saved.chapterId) ?? chapters[0]
       const currentUnit = unitFor(currentChapter) ?? units[0]
       const courseStats = units.reduce((acc, unit) => {
         const s = unitStats(unit)
         return { total: acc.total + s.total, tried: acc.tried + s.tried, verified: acc.verified + s.verified }
       }, { total: 0, tried: 0, verified: 0 })
       const headingSub = `${units.length} ${units.length === 1 ? 'unit' : 'units'} · ${chapters.length} ${chapters.length === 1 ? 'chapter' : 'chapters'} · ${courseStats.tried}/${courseStats.total} checkpoints tried`
-      const firstCardArtId = language === 'Physics'
-        ? (units.find(u => u.members.includes(physicsTopics[0]?.units[0]?.id))?.id ?? units[0]?.id)
-        : language === 'C'
-          ? findChapter(units[0].members[0])?.id
-          : units[0]?.id
-      let unitArtId = language === 'C' ? currentChapter.id : currentUnit.id
-      if (firstCardArtId && artSrc(unitArtId) === artSrc(firstCardArtId) && artSrc(firstCardArtId) !== '/study-desk.webp') {
-        unitArtId = 'study-desk'
-      }
-
       const heroMarkup = `<section class="toc-hero" aria-labelledby="learn-hero-title">
-        <img class="toc-hero-img" src="${escape(artSrc(unitArtId))}" alt="" width="640" height="360" loading="eager" decoding="async">
+        ${artImage(language === 'C' ? 'learn-' + currentChapter.id : currentChapter.id, 'toc-hero-img')}
         <div class="toc-hero-copy">
           <p class="toc-hero-eyebrow">${saved.position ? 'Continue learning' : 'Start here'} · ${escape(currentUnit.title)}</p>
           <h2 id="learn-hero-title">${escape(saved.title)}</h2>
@@ -475,7 +465,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const heroHeadline = nextBlock ? `Next: ${nextBlock.objective}` : (stats.total ? `All ${stats.total} checkpoints tried` : unit.title)
 
     const unitHero = `<section class="toc-hero toc-hero-compact" aria-labelledby="unit-hero-title">
-      <img class="toc-hero-img" src="${escape(artSrc(unit.id))}" alt="" width="640" height="360" loading="eager" decoding="async">
+      ${artImage(unit.id, 'toc-hero-img')}
       <div class="toc-hero-copy">
         <p class="toc-hero-eyebrow">${escape(eyebrowParts)}</p>
         <h2 id="unit-hero-title">${escape(heroHeadline)}</h2>
@@ -528,11 +518,14 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           result ? `Quiz result · ${result.score}/${result.total}` : 'Chapter quiz', 'button') : ''
         return `<section class="card learn-unit toc-chapter-card" aria-label="${escape(chapter.title)}">
           <div class="toc-chapter-head">
-            <div>
-              <span class="toc-card-kicker">Chapter ${String(idx + 1).padStart(2, '0')}</span>
-              <h3>${anchor(lessonLink(chapter), chapter.title)}</h3>
-              <p class="small muted">${visited ? `${cStats.tried} of ${cStats.total} checkpoints tried` : `${cStats.total} lesson blocks`}${chapter.extension ? ' · Extension available' : ''}</p>
-            </div>
+            <a class="toc-chapter-link" href="${escape(lessonLink(chapter))}" aria-labelledby="chapter-title-${idx}">
+              ${courseArt(chapter.id)}
+              <div>
+                <span class="toc-card-kicker">Chapter ${String(idx + 1).padStart(2, '0')}</span>
+                <h3 id="chapter-title-${idx}">${escape(chapter.title)}</h3>
+                <p class="small muted">${visited ? `${cStats.tried} of ${cStats.total} checkpoints tried` : `${cStats.total} lesson blocks`}${chapter.extension ? ' · Extension available' : ''}</p>
+              </div>
+            </a>
             <div class="actions">${quizBtn}</div>
           </div>
           <ol class="toc-block-list">${chapter.blocks.map((block, bIdx) => {
@@ -553,10 +546,12 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
         <div><strong>Unit quiz · ${escape(unit.quiz.title)}</strong><p class="small muted">Check your mastery across every chapter in this unit.</p></div>
         ${anchor(quizLink(unit.quiz), store.quizDraft(unit.quiz) ? 'Resume unit quiz' : 'Unit quiz', 'button primary')}
       </div>` : ''
-      const capPanel = unit.id === capstone?.afterUnit ? `<aside class="card lesson-checkpoint" aria-label="Optional capstone">
-        <span class="kicker">Optional capstone</span><h3>${escape(capstone.skill.title)}</h3>
-        <p>${escape(capstone.description)}</p>
-        <div class="actions spaced">${anchor('#practice/' + taskKey(capstone.bank[0]), 'Open capstone', 'button')}</div>
+      const capPanel = unit.id === capstone?.afterUnit ? `<aside class="card unit-project" aria-label="Optional capstone">
+        ${courseArt(capstone.skill.id)}<div>
+          <span class="kicker">Optional capstone</span><h3>${escape(capstone.skill.title)}</h3>
+          <p>${escape(capstone.description)}</p>
+          <div class="actions spaced">${anchor('#practice/' + taskKey(capstone.bank[0]), 'Open capstone', 'button')}</div>
+        </div>
       </aside>` : ''
       unitBody = `<div class="learn-units toc-chapter-grid">${chapterCards}</div>${unitQuiz}${capPanel}`
     }

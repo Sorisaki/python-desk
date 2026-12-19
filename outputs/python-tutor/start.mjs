@@ -23,10 +23,7 @@ const type = {
 }
 const appFiles = new Map([
   ...['/', '/cpp', '/c', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
-  ...['course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js', 'toc.css',
-    'art/art-code-foundations.webp', 'art/art-code-architecture.webp', 'art/art-code-records.webp', 'art/art-code-workshop.webp',
-    'art/art-code-combine.webp', 'art/art-code-algorithms.webp', 'art/art-code-graphs.webp', 'art/art-code-streams.webp',
-    'art/art-math-linear.webp', 'art/art-math-calculus.webp', 'art/art-math-dynamics.webp', 'art/art-physics-forces.webp']
+  ...['course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js', 'toc.css']
     .map(name => ['/' + name, 'public/' + name]),
   ...[
     'app', 'bank', 'bridges', 'c-course', 'c-figures', 'capstone-circuit', 'capstone-crc', 'capstones',
@@ -84,12 +81,22 @@ const runtimeFiles = new Map([
 const appPolicy = runner => `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src ${runner}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
 const runnerPolicy = app => `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${app}`
 
+function missingFile(file) {
+  return Error('This copy is missing ' + file + '. Extract the full Python Desk ZIP before starting.')
+}
+
 async function appBuild() {
+  // Share the browser's allowlist. Keep --stop available even in a partial installation.
+  const { ART_FILES } = await import('./public/course-art.mjs').catch(error => {
+    if (error.code === 'ERR_MODULE_NOT_FOUND') throw missingFile('public/course-art.mjs')
+    throw error
+  })
+  for (const url of ART_FILES) appFiles.set(url, 'public' + url)
   const files = ['start.mjs', ...new Set(appFiles.values())].sort()
   const digest = createHash('sha256')
   for (const file of files) {
     const contents = await readFile(path.join(here, file)).catch(error => {
-      if (error.code === 'ENOENT') throw Error('This copy is missing ' + file + '. Extract the full Python Desk ZIP before starting.')
+      if (error.code === 'ENOENT') throw missingFile(file)
       throw error
     })
     digest.update(file + '\0' + contents.length + '\0').update(contents)
