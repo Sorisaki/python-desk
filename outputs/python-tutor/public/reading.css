@@ -406,24 +406,25 @@ main:has(.methods-index, .methods-reading) .book-navigation { margin: 1.5rem 0 0
   :is(.methods-reading, .methods-lesson) .study-controls select { padding-inline: .35rem; }
   :is(.methods-reading, .methods-lesson) .study-figure svg .study-tick { font-size: 13px; }
 }
+/* Keep shared controls above linked plots so both can use the reading column. */
 @container (min-width: 43rem) {
-  :is(.methods-reading, .methods-lesson) .study-figure {
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.linked-plots)) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
-  :is(.methods-reading, .methods-lesson) .study-figure > .study-inputs { grid-column: 1; }
-  :is(.methods-reading, .methods-lesson) .study-figure > [data-study-plot] { grid-column: 2; }
-  :is(.methods-reading, .methods-lesson) .study-controls { grid-template-columns: minmax(0, 1fr); }
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.linked-plots)) > .study-inputs { grid-column: 1; }
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.linked-plots)) > [data-study-plot] { grid-column: 2; }
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.linked-plots)) .study-controls { grid-template-columns: minmax(0, 1fr); }
   /* Keep the key beside the plot when the controls fit in one or two rows. */
-  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.study-predict, .study-controls > :nth-child(3))) {
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.linked-plots, .study-predict, .study-controls > :nth-child(3))) {
     grid-template-rows: auto auto 1fr 1fr;
   }
-  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.study-predict, .study-controls > :nth-child(3))) > .study-inputs {
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.linked-plots, .study-predict, .study-controls > :nth-child(3))) > .study-inputs {
     align-self: end;
   }
-  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.study-predict, .study-controls > :nth-child(3))) > [data-study-plot] {
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.linked-plots, .study-predict, .study-controls > :nth-child(3))) > [data-study-plot] {
     grid-row: 3 / 5;
   }
-  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.study-predict, .study-controls > :nth-child(3))) > .small {
+  :is(.methods-reading, .methods-lesson) .study-figure:not(:has(.linked-plots, .study-predict, .study-controls > :nth-child(3))) > .small {
     grid-area: 4 / 1;
   }
   :is(.methods-reading, .methods-lesson) .rotation-matrices { grid-template-columns: repeat(2, minmax(0, 1fr)); }

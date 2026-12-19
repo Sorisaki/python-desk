@@ -11,6 +11,9 @@
 //   predict: { fields: [{ key, name, min, max }], button }             number inputs and a reveal button.
 //         or { kind: 'choice', prompt?, options: string[], button }    radio choices and a reveal button (prediction is option index or null).
 //            Changing any control, preset, or prediction hides the answer again; draw receives state.revealed.
+//   predict.explore: true opens controls after a fixed starting prediction. Changing the
+//     guess restores the starting setup. Subsequent experiments keep the answer visible.
+//   afterProse: true puts the figure directly after the lesson's opening explanation.
 //   presets: [{ label, values }]                                       quick-apply preset buttons (.study-presets).
 //   change(key, values) -> values                                      lets a control (e.g. a preset) set others.
 //   places: { lesson: [blockId...], parts: [textbookPartId...] }      where the figure appears.
@@ -68,8 +71,13 @@ export function figureMarkup(id, f, format = escapeText) {
   const presets = f.presets?.length ? '<div class="study-presets" role="group" aria-label="Presets">' +
     f.presets.map((p, i) => '<button type="button" data-preset="' + i + '">' + escapeText(p.label) + '</button>').join('') +
     '</div>' : ''
+  const controls = presets + '<div class="study-controls">' + f.controls.map(control).join('') + '</div>'
+  const prediction = predictMarkup(id, f.predict, format)
+  const inputs = f.predict?.explore
+    ? prediction + '<div data-explore hidden>' + controls + '</div>'
+    : controls + prediction
   return '<section class="study-figure" data-study-figure="' + escapeText(id) + '" aria-label="' + escapeText(f.title) + '"><h3>' + escapeText(f.title) + '</h3><p>' + format(f.prompt) +
-    '</p><div class="study-inputs">' + presets + '<div class="study-controls">' + f.controls.map(control).join('') + '</div>' + predictMarkup(id, f.predict, format) +
+    '</p><div class="study-inputs">' + inputs +
     '</div><div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div><p class="small muted">' + format(f.key) + '</p></section>'
 }
 
@@ -79,6 +87,7 @@ export function bindFigure(panel, f) {
   const choices = [...panel.querySelectorAll('[data-predict-choice]')]
   const presetButtons = [...panel.querySelectorAll('[data-preset]')]
   let revealed = false
+  const explore = f.predict?.explore && panel.querySelector('[data-explore]')
   const read = () => Object.fromEntries(inputs.map(input => [input.dataset.key, Number(input.value)]))
   const predictionValue = () => {
     if (f.predict?.kind === 'choice') {
@@ -88,20 +97,32 @@ export function bindFigure(panel, f) {
     return guesses.map(g => g.value === '' ? null : Number(g.value))
   }
   const draw = () => {
+    if (explore) {
+      explore.hidden = !revealed
+      if (!revealed) {
+        const start = initialValues(f)
+        for (const input of inputs) input.value = String(start[input.dataset.key])
+      }
+    }
     const values = read()
     const prediction = predictionValue()
     const { plot, result, detail } = f.draw({ ...values, values, revealed, prediction })
     for (const shown of panel.querySelectorAll('[data-value]')) shown.textContent = number(values[shown.dataset.value])
     panel.querySelector('[data-study-plot]').innerHTML = plot
     panel.querySelector('.study-readout').textContent = result
-    panel.querySelector('[data-study-detail]').innerHTML = detail ?? ''
+    const notes = panel.querySelector('[data-study-detail]')
+    // Keep the companion explanation open while its linked readings change.
+    const open = notes.querySelector?.('details')?.open
+    notes.innerHTML = detail ?? ''
+    const updated = notes.querySelector?.('details')
+    if (open && updated) updated.open = true
   }
   for (const input of inputs) input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => {
     if (f.change) {
       const next = f.change(input.dataset.key, read())
       for (const other of inputs) if (other !== input && Object.hasOwn(next, other.dataset.key) && String(next[other.dataset.key]) !== other.value) other.value = String(next[other.dataset.key])
     }
-    revealed = false
+    if (!explore) revealed = false
     draw()
   })
   for (const guess of guesses) guess.addEventListener('input', () => { revealed = false; draw() })
@@ -121,7 +142,7 @@ export function bindFigure(panel, f) {
         for (const other of inputs) if (Object.hasOwn(next, other.dataset.key) && String(next[other.dataset.key]) !== other.value) other.value = String(next[other.dataset.key])
       }
     }
-    revealed = false
+    if (!explore) revealed = false
     draw()
   })
   const reveal = panel.querySelector('[data-reveal]')

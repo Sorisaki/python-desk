@@ -6,6 +6,7 @@
 // - quotations are short and come from the opened page, never from memory;
 // - a story that historians dispute carries `contested`;
 // - a strip never repeats a sentence of the part's textbook `margin` (tests/physics-history.test.mjs).
+import { oerstedApparatus } from './physics-compass.mjs'
 import { esc, richText } from './physics-stage.mjs'
 
 export const physicsHistory = {
@@ -302,6 +303,22 @@ export const physicsHistory = {
     primary: ['Franklin · Letter to Peter Collinson, 29 April 1749, Founders Online', 'https://founders.archives.gov/documents/Franklin/01-03-02-0148'],
     secondary: [['Smithsonian National Museum of American History · The Electrical Years, Part 2, The Electric Dr. Franklin', 'https://americanhistory.si.edu/explore/exhibitions/electric-dr-franklin/online/electrical-years-2']]
   },
+  'physics-magnetic-sources': {
+    year: 1820, when: '1820', who: 'Hans Christian Ørsted', illustration: oerstedApparatus,
+    title: 'The needle that moved too little to see',
+    puzzle: 'Did the wire pull the needle toward itself? Moving the compass from one side of the wire to the other could settle the question.',
+    story: [
+      'One account of a demonstration in Copenhagen has Ørsted closing a circuit and spotting a twitch of the compass so slight that the audience missed it.',
+      'That summer he tried again with a pile of twenty copper rectangles. Neither glass nor wood between wire and needle stopped the effect. Reversing the current reversed the deflection.',
+      'In a four-page Latin pamphlet circulated on 21 July, Ørsted singled out a geometric clue. The needle swung sideways, and exchanging the positions of wire and needle reversed the swing. The tangents on opposite sides of a circle point in opposite directions.',
+      'Ørsted pictured two kinds of electricity running in spirals. That explanation fell away. The circular pattern of the magnetic field survived.'
+    ],
+    contested: 'Accounts differ on whether Ørsted set out to test the connection in that lecture. The familiar engraving by Louis Figuier appeared in 1867, nearly half a century later.',
+    bench: 'Keep the current fixed. Sketch the tangent at the bottom of a circle and again at the top.',
+    primary: ['Ørsted · Experiments on the Effect of a Current of Electricity on the Magnetic Needle (1820), English translation · Princeton', 'https://commons.princeton.edu/josephhenry/oersteds-theory/'],
+    secondary: [['APS News · Oersted and Electromagnetism', 'https://www.aps.org/apsnews/2008/07/1820-oersted-electromagnetism'],
+      ['Linda Hall Library · Hans Christian Oersted', 'https://www.lindahall.org/about/news/scientist-of-the-day/hans-christian-oersted/']]
+  },
   'physics-magnetic-paths': {
     year: 1897, when: '1897', who: 'J. J. Thomson',
     title: 'Steer the rays past the collector',
@@ -359,6 +376,7 @@ export function historyMarkup(partId) {
     <p>${richText(entry.story[0])}</p>
     <details class="story-more"><summary>The rest of the story and its sources</summary>
     ${entry.story.slice(1).map(sentence => `<p>${richText(sentence)}</p>`).join('')}
+    ${entry.illustration?.() ?? ''}
     ${entry.contested ? `<p class="story-contested"><strong>Contested.</strong> ${esc(entry.contested)}</p>` : ''}
     <ul class="story-sources">
       <li><span class="story-source-kind">Primary source</span> ${cite(entry.primary)}</li>

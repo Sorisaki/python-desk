@@ -2,7 +2,7 @@ import { choice } from './studio-defs.mjs'
 import { numericProblem, openStaxPhysics, mitElectromagnetism } from './physics-study.mjs'
 
 const id = 'physics-magnetic-fields'
-const sources = 'physics-magnetic-sources', force = 'physics-magnetic-force', paths = 'physics-magnetic-paths'
+const force = 'physics-magnetic-force', paths = 'physics-magnetic-paths'
 export const magneticTask = numericProblem('physics-check-bending-charge', id, paths, 'Predict which way a charged bead bends', [40, 8, -1], {
   prompt: 'A bead of mass 2 × 10⁻⁹ kg and charge −2 μC enters a uniform 0.50 T magnetic field. Initially it moves right at 40 m/s and the field points into the page. Ignore gravity, air resistance, and electric forces. Define right and up as positive. Enter [force magnitude in μN, radius in cm, initial bend code] as whole numbers. Use +1 for up or −1 for down. 1 μN = 10⁻⁶ N and 1 m = 100 cm.',
   reflection: 'Optional explanation. Why can the bead speed stay constant even as its velocity changes?',
@@ -17,7 +17,7 @@ export const magneticFieldsUnit = {
   practice: magneticTask.id,
   parts: [
     {
-      id: sources, title: 'Read a magnetic field around a current',
+      id: 'physics-magnetic-sources', title: 'Read a magnetic field around a current',
       lesson: [
         'A compass needle points along the horizontal part of the total magnetic field. A current in a nearby wire adds a second field to Earth’s. To predict the needle, first find the direction around the wire, then add the arrows.',
         'Predict before reading on. A long straight wire runs north above a compass. The current is 10 A toward north. Earth’s horizontal field points north at 25 μT. The compass sits 2 cm directly below the wire. Does its north tip swing east or west? Does it turn a full 90°?',
@@ -185,7 +185,7 @@ export const magneticFieldsUnit = {
     }
   ],
   quiz: [
-    { ...choice('physics-q-wire-field', sources, 'Viewed from above, a wire carries current into the page. Which way does its field circle?', ['Clockwise', 'Counterclockwise', 'Along the wire'], 0, 'The thumb points away from you and the fingers curl clockwise.'),
+    { ...choice('physics-q-wire-field', 'physics-magnetic-sources', 'Viewed from above, a wire carries current into the page. Which way does its field circle?', ['Clockwise', 'Counterclockwise', 'Along the wire'], 0, 'The thumb points away from you and the fingers curl clockwise.'),
       mistakes: { 1: 'Counterclockwise corresponds to current coming OUT of the page toward your eye; pointing your right thumb away (into the page) curls fingers clockwise.', 2: 'Around a long straight wire, magnetic field lines form closed circles around the wire, not lines along it.' } },
     { ...choice('physics-q-magnetic-work', force, 'Only a magnetic force acts on a moving charge. What can change?', ['Its direction of motion', 'Its speed only', 'Its kinetic energy only'], 0, 'The force is perpendicular to motion and does no work on the charge.'),
       mistakes: { 1: 'Because magnetic force is perpendicular to velocity, it does zero work and cannot change speed.', 2: 'Zero work means kinetic energy stays strictly constant while momentum direction turns.' } },

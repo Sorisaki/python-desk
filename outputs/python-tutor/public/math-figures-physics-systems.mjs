@@ -2,6 +2,7 @@
 // exported function so the tests can check it against an independent calculation; each draw turns the model into SVG
 // and a text equivalent that carries every number the picture shows.
 import { number, pair, line, label, svg, arrow, path, dot } from './figure-kit.mjs'
+import { plates, statePlane } from './study-planes.mjs'
 import { sys } from './math-physics-systems-a.mjs'
 
 const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
@@ -130,21 +131,73 @@ export function classifyTD(trace, det) {
   const stable = trace < 0, kind = disc > 0 ? 'node' : disc < 0 ? 'spiral' : 'degenerate node'
   return { kind: (stable ? 'stable ' : 'unstable ') + kind, fate: stable ? 'stable' : 'unstable', eigen: disc >= 0 ? [(trace - Math.sqrt(disc)) / 2, (trace + Math.sqrt(disc)) / 2] : [trace / 2, Math.sqrt(-disc) / 2], real: disc >= 0 }
 }
-const tdBounds = [-4, 4, -2, 5]
-function traceDetFigure(s) {
-  const f = frame(tdBounds, 260, 220), c = classifyTD(s.trace, s.det), at = f.to([s.trace, s.det])
-  const parabola = range(-4, 4, 0.25).map(T => [T, T * T / 4]).filter(([, D]) => D <= 5)
-  const plot = svg(260, 220, 'The trace–determinant plane with the parabola T² = 4D and the chosen point (' + num(s.trace) + ', ' + num(s.det) + ') marked: ' + c.kind,
-    f.body + path(parabola.map(f.to), 'study-tangent') + dot(at[0], at[1], 'study-dot', 6) +
-    label(...f.to([0, -1.2]), 'saddle', 'middle') + label(...f.to([-2.1, 4.4]), 'stable spiral', 'middle') + label(...f.to([2.3, 4.4]), 'unstable spiral', 'middle') +
-    label(...f.to([-3.1, 0.6]), 'node', 'middle') + label(...f.to([3.1, 0.6]), 'node', 'middle') +
-    label(f.to([4, 0])[0], f.to([0, 0])[1] + 14, 'T', 'end') + label(f.to([0, 5])[0] - 6, f.to([0, 5])[1] + 10, 'D', 'end'))
-  const eig = c.real ? 'The eigenvalues are ' + c.eigen.map(num).join(' and ') : c.kind === 'centre' ? 'The eigenvalues are ±' + num(c.eigen[1]) + 'i' : 'The eigenvalues are ' + num(c.eigen[0]) + ' ± ' + num(c.eigen[1]) + 'i'
-  return {
-    plot,
-    result: 'Trace T = ' + num(s.trace) + ' and determinant D = ' + num(s.det) + ' give T² − 4D = ' + num(s.trace * s.trace - 4 * s.det) + '. The fixed point is a ' + c.kind + ' (' + c.fate + '). ' + eig + '.',
-    detail: '<p class="small">The dashed curve is D = T²/4. Below the horizontal axis D is negative. Stable needs the point in the upper left quadrant, T < 0 and D > 0.</p>'
+// Exact solution of x′ = v, v′ = T v − D x. Removing exp(Tt/2)
+// leaves a pure oscillator, a straight line or two real exponentials.
+export function planeState(T, D, x, v, t) {
+  const a = T / 2, q = a * a - D, h = Math.sqrt(Math.abs(q))
+  const c = q < 0 ? Math.cos(h * t) : Math.cosh(h * t)
+  const s = q === 0 ? t : (q < 0 ? Math.sin(h * t) : Math.sinh(h * t)) / h
+  const e = Math.exp(a * t)
+  return [e * (c * x + s * (v - a * x)), e * (c * v + s * (a * v - D * x))]
+}
+
+function portrait(T, D, c) {
+  const { axes, to } = statePlane(1, 2, 'v (m/s)')
+  let body = axes + label(152, 35, '2', 'start')
+  if (c.real) for (const r of new Set(c.eigen)) {
+    const x = r ? Math.min(1, 2 / Math.abs(r)) : 1
+    body += line(...to(-x, -r * x), ...to(x, r * x), 'mode-guide')
   }
+  // Start near each axis. For sources, trace backwards from the boundary
+  // to obtain a longer visible path. Arrows always point forward in time.
+  const direction = T > 0 ? -1 : 1
+  const dt = direction * 0.05 / Math.max(1, Math.abs(T) / 2)
+  const starts = D === 0 ? [[-0.6, 1], [0.6, -1], [-0.4, -1], [0.4, 1]]
+    : T === 0 && D > 0 ? [[0.85, 0], [0.56, 0], [0.27, 0]]
+    : [[0.88, 0], [-0.88, 0], [0, 1.1], [0, -1.1]]
+  for (const [x, v] of starts) {
+    const points = []
+    for (let i = 0; i <= 200; i++) {
+      const t = dt * i
+      if (T === 0 && D > 0 && t > 2 * Math.PI / Math.sqrt(D) + 0.05) break
+      const [u, w] = planeState(T, D, x, v, t)
+      if (Math.abs(u) > 1 || Math.abs(w) > 2) break
+      points.push(to(u, w))
+    }
+    const j = Math.min(8, points.length - 1)
+    if (j < 1) continue
+    const [u, w] = planeState(T, D, x, v, dt * j)
+    const length = Math.hypot(2 * w, T * w - D * u)
+    if (!length) continue
+    // Draw a short tangent at a sampled point, never a chord across an orbit.
+    const [px, py] = points[j]
+    body += path(points, 'study-curve') +
+      arrow([px - 24 * w / length, py + 12 * (T * w - D * u) / length], [px, py], 'study-first')
+  }
+  const behaviour = D < 0 ? 'In on one line, out on the other' : D === 0 ? 'Rest along the horizontal axis'
+    : T === 0 ? 'Closed orbits' : (c.real ? 'No ringing' : 'Spiral') + (T < 0 ? ' · inward' : ' · outward')
+  return svg(280, 296, 'Position and velocity. ' + behaviour, body + label(140, 286, behaviour))
+}
+
+function traceDetFigure({ trace: T, det: D }) {
+  const c = classifyTD(T, D)
+  const to = (t, d) => [165 + 21 * t, 148 - 20 * d]
+  const body = label(140, 18, 'Determinant D', 'middle', 'plate-title') +
+    '<rect class="plate-tint" x="39" y="48" width="126" height="100"/>' +
+    line(39, 148, 249, 148, 'study-axis') + line(165, 48, 165, 228, 'study-axis') +
+    [-6, -4, -2, 0, 2, 4].map(t => label(to(t, 0)[0], 250, num(t))).join('') +
+    [-4, -2, 0, 2, 4].map(d => label(27, to(0, d)[1] + 4, num(d), 'end')).join('') +
+    path(range(-4.4, 4, 0.1).map(r => to(r, r * r / 4)), 'study-tangent') +
+    arrow(to(4, D), to(-6, D), 'study-second') + dot(...to(T, D), 'plate-marker', 6) +
+    label(140, 272, 'Trace T') + label(140, 292, '← increasing friction')
+  const plot = plates(svg(280, 300, 'Trace ' + num(T) + ', determinant ' + num(D) + '. Increasing friction moves the point left at constant height.', body),
+    portrait(T, D, c))
+  const eigen = c.real ? c.eigen.map(num).join(' and ') : num(c.eigen[0]) + ' ± ' + num(c.eigen[1]) + 'i'
+  const explanation = D < 0 ? 'One rate stays positive for every friction. A thicker syrup cannot stabilise the hilltop.'
+    : D === 0 ? 'With no restoring force every point at rest is an equilibrium.'
+    : 'At fixed stiffness the transition from ringing to critical damping is at c = 2√D = ' + num(2 * Math.sqrt(D)) + '.'
+  return { plot, result: `T = ${num(T)}, D = ${num(D)} and T² − 4D = ${num(T * T - 4 * D)}. The eigenvalues are ${eigen}. The portrait shows ${c.kind.startsWith('unstable') ? 'an' : 'a'} ${c.kind}.`,
+    detail: '<p>For the bead, T = −c and D = k. ' + explanation + ' The portrait uses x′ = v and v′ = T v − D x. Dotted lines show real eigendirections.</p>' }
 }
 
 // ---------- 5. The pendulum: full motion against the linearised motion -----------------------------------------------
@@ -262,8 +315,10 @@ export const systemsFigures = {
     draw: expFigure, key: 'The solid arrow is e^(At) times the first basis vector, the dashed arrow is e^(At) times the second, and the shaded shape is the image of the unit square.',
     places: { lesson: [sys.expm], parts: ['series-and-flow'] } },
   traceDetPlane: { title: 'The trace–determinant plane', prompt: 'Move the point and read the verdict. Before moving a slider, predict the region where solutions die away in an oscillation.',
-    controls: [slider('trace', 'Trace T', -4, 4, -1, 0.5), slider('det', 'Determinant D', -2, 5, 2, 0.5)],
-    draw: traceDetFigure, key: 'The dashed curve is D = T²/4. Points above it have complex eigenvalues, points below it have real ones, and negative D is a saddle.',
+    presets: [{ label: 'Valley · no friction', values: { trace: 0, det: 4 } },
+      { label: 'Valley · critical', values: { trace: -4, det: 4 } }, { label: 'Hilltop · syrup', values: { trace: -5, det: -4 } }],
+    controls: [slider('trace', 'Trace T', -6, 4, -1, 0.5), slider('det', 'Determinant D', -4, 5, 2, 0.5)],
+    draw: traceDetFigure, key: 'The shaded quadrant gives decay. Above the dashed parabola D = T²/4 the roots are complex. Below it they are real. Follow the arrows in the portrait to read the motion.',
     places: { lesson: [sys.plane], parts: ['trace-det-plane'] } },
   pendulumLinearised: { title: 'The pendulum and its linearisation', prompt: 'Raise the starting angle. Before moving the slider, predict when the two curves part company.',
     controls: [slider('theta0', 'Starting angle, radians', 0.2, 3, 0.4, 0.2), slider('t', 'Time, seconds', 0, 6, 3, 0.5), choice('damping', 'Damping', ['None', '0.3 per second'], 0)],

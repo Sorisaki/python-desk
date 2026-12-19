@@ -163,7 +163,7 @@ const drawings = {
     labels: ['Look along the wire', 'Add the fields', 'Reverse one thing'],
     equation: 'tan θ = 100/25 = 4',
     captions: ['Left, look north at a wire carrying current away from you. The compass is below it. Right, look down at the table.',
-      'Below the wire the tangent points west. From above, the sum of 100 μT west and 25 μT north points just north of west.'],
+      'Below the wire the tangent points west. The needle turns 76° west of north. Without Earth’s field it would lie along the horizontal field arrow, due west.'],
     draw(show) {
       let body = label(94, 22, 'Looking north', 'neutral') + label(282, 22, 'From above', 'neutral') + guide(184, 16, 184, 174) +
         dot(94, 91, 'st-guide', 47) + dot(94, 91, 'st-open q-current', 13) + label(94, 96, '×', 'current') +
@@ -172,7 +172,8 @@ const drawings = {
         guide(327, 55, 327, 158) + guide(207, 120, 351, 120) + label(201, 125, 'W') + label(359, 125, 'E')
       if (show) body += arrow(88, 138, 38, 138, 'bfield') + arrow(327, 120, 219, 120, 'bfield') +
         arrow(219, 120, 219, 93, 'position', { head: 6 }) + arrow(327, 120, 219, 93, 'neutral') +
-        label(270, 146, '100 μT', 'bfield') + label(222, 77, '25 μT', 'position') + label(288, 87, 'Needle', 'neutral')
+        label(270, 146, '100 μT', 'bfield') + label(222, 77, '25 μT', 'position') + label(285, 79, 'Needle', 'neutral') +
+        arc(327, 120, 32, 90, 166) + label(297, 99, '76°', 'neutral')
       else body += arrow(327, 120, 327, 93, 'position') + label(277, 87, 'Earth', 'position')
       return body
     }
