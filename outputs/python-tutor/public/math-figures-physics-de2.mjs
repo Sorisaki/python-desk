@@ -173,10 +173,10 @@ export function resonanceCurve(gi, w) {
   return { gamma, w0, w, wr, peak, wd: Math.sqrt(w0 * w0 - gamma * gamma), Q: w0 / (2 * gamma), low, high, bandwidth: high - low, amplitude: resonanceAmplitude(w, gamma), lag: resonanceLag(w, gamma) }
 }
 function resonanceFigure(s) {
-  const m = resonanceCurve(s.gamma, s.w), top = niceAxis(0, m.peak * 1.05).hi
+  const m = resonanceCurve(s.gamma, s.w), yAxis = niceAxis(0, m.peak * 1.05), top = yAxis.hi
   const a = box(340, 150, [0, 4], [0, top], { l: 46, r: 12, t: 12, b: 22 }), p = box(340, 130, [0, 4], [0, 180], { l: 46, r: 12, t: 8, b: 28 })
   const curveA = curve(a, w => resonanceAmplitude(w, m.gamma), 0, 4, 'study-curve', 400)
-  let body = frame(a, [0, 1, 2, 3, 4], niceAxis(0, top).ticks, '', 'amplitude') + line(a.tx(m.low), a.ty(m.peak / Math.SQRT2), a.tx(m.high), a.ty(m.peak / Math.SQRT2), 'study-rule') + line(a.tx(2), a.ty(0), a.tx(2), a.ty(top), 'study-grid') + curveA + dot(a.tx(m.wr), a.ty(m.peak), 'study-dot', 3.5) + dot(a.tx(m.w), a.ty(m.amplitude), 'study-new', 4.5)
+  let body = frame(a, [0, 1, 2, 3, 4], yAxis.ticks, '', 'amplitude') + line(a.tx(m.low), a.ty(m.peak / Math.SQRT2), a.tx(m.high), a.ty(m.peak / Math.SQRT2), 'study-rule') + line(a.tx(2), a.ty(0), a.tx(2), a.ty(top), 'study-grid') + curveA + dot(a.tx(m.wr), a.ty(m.peak), 'study-dot', 3.5) + dot(a.tx(m.w), a.ty(m.amplitude), 'study-new', 4.5)
   body += '<g transform="translate(0,150)">' + frame(p, [0, 1, 2, 3, 4], [0, 90, 180], 'ω (rad/s)', 'lag (°)') + line(p.tx(2), p.ty(0), p.tx(2), p.ty(180), 'study-grid') + curve(p, w => resonanceLag(w, m.gamma) * 180 / Math.PI, 0, 4, 'study-curve', 400) + dot(p.tx(m.w), p.ty(m.lag * 180 / Math.PI), 'study-new', 4.5) + '</g>'
   return { plot: svg(340, 280, 'Steady amplitude and phase lag against drive frequency for ω₀ = 2 and damping ' + number(m.gamma) + ', with the current drive frequency marked', body),
     result: 'With γ = ' + number(m.gamma) + ' s⁻¹ the quality factor is Q = ' + number(round(m.Q, 2)) + '. The amplitude peaks at ω_r = ' + number(round(m.wr, 4)) + ' rad/s, a little below ω₀ = 2 and the ringing frequency ' + number(round(m.wd, 4)) + ', with height ' + number(round(m.peak, 4)) + '. The half-power band runs from ' + number(round(m.low, 3)) + ' to ' + number(round(m.high, 3)) + ' rad/s, a width of ' + number(round(m.bandwidth, 3)) + ' against 2γ = ' + number(round(2 * m.gamma, 3)) + '. ' +

@@ -600,17 +600,21 @@ export function courseSkyPage({ view, stars, courses, courseSummaries = new Map(
       }).join('') + '</ol>' +
       '<p class="csky-next-growth">' + escape(nextGrowth) + '</p></div>'
 
-    // Branch progress meter for the selected star's unit (or chapter in 1-unit courses)
-    const unitStars = stars.filter(s => s.unit.id === selected.unit.id)
-    const unitLit = unitStars.filter(s => lit(s.level)).length
-    const unitPct = unitStars.length ? round(unitLit / unitStars.length * 100) : 0
-    const branchDone = unitStars.length > 0 && unitLit === unitStars.length
+    // Branch progress meter for the selected star's tree segment
+    const segments = treeSegments(stars)
+    const segIndex = segments.findIndex(seg => seg.stars.some(s => s.id === selected.id))
+    const segment = segIndex >= 0 ? segments[segIndex] : null
+    const branchStars = segment?.stars ?? stars.filter(s => s.unit.id === selected.unit.id)
+    const branchTitle = segment?.title || (segments.length > 1 ? selected.unit.title + ' · Branch ' + (segIndex + 1) : selected.unit.title)
+    const branchLit = branchStars.filter(s => lit(s.level)).length
+    const branchPct = branchStars.length ? round(branchLit / branchStars.length * 100) : 0
+    const branchDone = branchStars.length > 0 && branchLit === branchStars.length
     const branchMeter = '<div class="csky-branch-meter">' +
-      '<div class="csky-branch-meta"><span>' + escape(selected.unit.title) + '</span>' +
-      '<strong>' + (branchDone ? '✦ Branch in full bloom' : unitLit + ' of ' + unitStars.length + ' lit') + '</strong></div>' +
+      '<div class="csky-branch-meta"><span>' + escape(branchTitle) + '</span>' +
+      '<strong>' + (branchDone ? '✦ Branch in full bloom' : branchLit + ' of ' + branchStars.length + ' lit') + '</strong></div>' +
       '<svg class="csky-meter-svg" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">' +
       '<rect class="csky-meter-track" x="0" y="0" width="100" height="4" rx="2"/>' +
-      (unitPct > 0 ? '<rect class="csky-meter-fill" x="0" y="0" width="' + unitPct + '" height="4" rx="2"' + (branchDone ? ' data-full' : '') + '/>' : '') +
+      (branchPct > 0 ? '<rect class="csky-meter-fill" x="0" y="0" width="' + branchPct + '" height="4" rx="2"' + (branchDone ? ' data-full' : '') + '/>' : '') +
       '</svg></div>'
 
     inspector = '<aside class="atlas-inspector csky-inspector" aria-labelledby="csky-selected"><p class="atlas-kicker">' + escape(selected.unit.title + ' · ' + selected.chapter.title) + '</p>' +

@@ -141,3 +141,25 @@ test('inspector renders accurate stage markers and branch meter across all star 
   }
 })
 
+test('single-unit course branch meter follows the selected tree segment rather than the whole unit', () => {
+  const cCourse = courses.find(course => course.id === 'c')
+  const view = readCourseView(cCourse, memory())
+  const baseStars = courseStars(view.evidence)
+  const ch1 = baseStars.filter(s => s.chapter.id === 'c-values-arrays')
+  const ch2 = baseStars.filter(s => s.chapter.id === 'c-pointers-memory')
+  assert.equal(ch1.length, 4)
+  assert.equal(ch2.length, 4)
+  const stars = baseStars.map(s => s.chapter.id === 'c-values-arrays' ? { ...s, level: 'verified', glow: 1 } : s)
+
+  const ch1Html = courseSkyPage({ view, stars, courses, selectedId: ch1[0].id, practiceHref: () => '', escape })
+  const ch1Meter = ch1Html.match(/<div class="csky-branch-meter">[\s\S]*?<\/svg><\/div>/)?.[0] ?? ''
+  assert.match(ch1Meter, /Values, sizes and arrays/)
+  assert.match(ch1Meter, /Branch in full bloom/)
+  assert.doesNotMatch(ch1Meter, /4 of 12 lit/)
+
+  const ch2Html = courseSkyPage({ view, stars, courses, selectedId: ch2[0].id, practiceHref: () => '', escape })
+  const ch2Meter = ch2Html.match(/<div class="csky-branch-meter">[\s\S]*?<\/svg><\/div>/)?.[0] ?? ''
+  assert.match(ch2Meter, /Pointers, addresses and lifetime/)
+  assert.match(ch2Meter, /0 of 4 lit/)
+})
+

@@ -18,6 +18,28 @@ import { physicsApplicationLinks, physicsReturn } from './physics-routes.mjs'
 import { cppMotionComparison } from './physics-model-notes.mjs'
 import { lessonPlace, studyPlace } from './roadmap-locate.mjs'
 
+export function unitCompletion(course, unit, checkpoints, results) {
+  const triedSet = new Set(checkpoints.filter(entry => entry.action === 'response' && entry.grade).map(entry => entry.item))
+  const verifiedSet = new Set(checkpoints.filter(entry => entry.action === 'response' && entry.grade?.ok === true && !entry.grade.selfReview).map(entry => entry.item))
+  const submitted = new Set(results.filter(result => result.kind === 'first' || result.kind === 'practice')
+    .map(result => contentKey({ id: result.quiz, version: result.version })))
+  const chapters = unit.members.map(course.findChapter).filter(Boolean)
+  let total = 0, tried = 0, verified = 0
+  for (const chapter of chapters) {
+    for (const block of chapter.blocks) {
+      total++
+      const key = contentKey(block.checkpoint)
+      if (triedSet.has(key)) tried++
+      if (verifiedSet.has(key)) verified++
+    }
+  }
+  const chapterQuizzesPending = chapters.some(chapter => chapter.quiz && !submitted.has(contentKey(chapter.quiz)))
+  const unitQuizPending = Boolean(unit.quiz && !submitted.has(contentKey(unit.quiz)))
+  const quizPending = chapterQuizzesPending || unitQuizPending
+  const complete = total > 0 && chapters.length === unit.members.length && tried === total && !quizPending
+  return { total, tried, verified, complete, quizPending }
+}
+
 export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy, rerender, escape, prose = escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics, draftForBlock, currentMathChapter, diagnosisPanel = () => '' }) {
   const { chapters, units, findChapter, findQuiz, objectiveFor, unitFor } = course
   const store = createLearnStore(localStorage, prefix)
@@ -290,6 +312,8 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const bookLinks = language === 'Python' ? anchor('#textbook', 'Search the book') :
       physicsUI?.learnLinks(selected) ?? (mathematics ? mathUI.bookEntry(selected?.members[0] ?? currentMathChapter()) : '')
     const responses = store.checkpoints()
+    const results = store.results()
+    const hasQuizSubmission = form => Boolean(form && results.some(row => row.quiz === form.id && row.version === form.version && (row.kind === 'first' || row.kind === 'practice')))
     const triedSet = new Set(responses.filter(entry => entry.action === 'response' && entry.grade).map(entry => entry.item))
     const verifiedSet = new Set(responses.filter(entry => entry.action === 'response' && entry.grade?.ok === true && !entry.grade.selfReview).map(entry => entry.item))
     const blockState = block => {
@@ -305,10 +329,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       }
       return { total: chapter.blocks.length, tried, verified }
     }
-    const unitStats = unit => unit.members.map(findChapter).filter(Boolean).reduce((acc, chapter) => {
-      const s = chapterStats(chapter)
-      return { total: acc.total + s.total, tried: acc.tried + s.tried, verified: acc.verified + s.verified }
-    }, { total: 0, tried: 0, verified: 0 })
+    const unitStats = unit => unitCompletion(course, unit, responses, results)
 
     const coverCard = ({ href, artId, index, labelPrefix = 'Unit', title, description, stats, badge = '' }) => {
       const max = Math.max(1, stats.total)
@@ -365,7 +386,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             const unit = units.find(u => u.members.includes(pUnit.id))
             if (!unit) return ''
             const stats = unitStats(unit)
-            const badge = stats.total && stats.tried === stats.total ? 'Complete' : stats.tried ? 'In progress' : ''
+            const badge = stats.complete ? 'Complete' : stats.total && stats.tried === stats.total ? 'Quiz left' : stats.tried ? 'In progress' : ''
             return coverCard({
               href: unitLink(unit),
               artId: unit.id,
@@ -389,10 +410,12 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
         galleryMarkup = domainButtons + domainSections
       } else if (units.length === 1 && !mathematics) {
         const [onlyUnit] = units
-        const cards = onlyUnit.members.map(findChapter).filter(Boolean).map((chapter, index) => {
+        const members = onlyUnit.members.map(findChapter).filter(Boolean)
+        const cards = members.map((chapter, index) => {
           const stats = chapterStats(chapter)
-          const quizResult = chapter.quiz && store.quizResults(chapter.quiz).find(row => row.kind === 'first')
-          const badge = stats.total && stats.tried === stats.total && (!chapter.quiz || quizResult) ? 'Complete' : stats.tried ? 'In progress' : ''
+          const last = index === members.length - 1
+          const complete = stats.total > 0 && stats.tried === stats.total && (!chapter.quiz || hasQuizSubmission(chapter.quiz)) && (!last || !onlyUnit.quiz || hasQuizSubmission(onlyUnit.quiz))
+          const badge = complete ? 'Complete' : stats.total && stats.tried === stats.total ? 'Quiz left' : stats.tried ? 'In progress' : ''
           return coverCard({
             href: lessonLink(chapter),
             artId: chapter.id,
@@ -410,7 +433,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           const members = unit.members.map(findChapter).filter(Boolean)
           const description = members.length === 1 ? members[0].blocks.map(b => b.objective).slice(0, 2).join(' · ') : members.map(chapter => chapter.title).join(' · ')
           const stats = unitStats(unit)
-          const badge = stats.total && stats.tried === stats.total ? 'Complete' : unit === currentUnit && stats.tried ? 'Current' : ''
+          const badge = stats.complete ? 'Complete' : stats.total && stats.tried === stats.total ? 'Quiz left' : unit === currentUnit && stats.tried ? 'Current' : stats.tried ? 'In progress' : ''
           return coverCard({
             href: unitLink(unit),
             artId: unit.id,
@@ -447,8 +470,16 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       const pending = ch.blocks.find(b => blockState(b) === 'open')
       if (pending) { nextBlock = pending; firstPending = lessonLink(ch, pending); break }
     }
-    const primaryHref = firstPending ?? (unitChapters[0] ? lessonLink(unitChapters[0]) : '#learn')
-    const primaryLabel = stats.tried && stats.tried < stats.total ? 'Continue unit' : stats.tried === stats.total && stats.total ? 'Review unit' : 'Start unit'
+    const pendingQuiz = !nextBlock
+      ? (unitChapters.find(ch => ch.quiz && !hasQuizSubmission(ch.quiz))?.quiz ??
+        (unit.quiz && !hasQuizSubmission(unit.quiz) ? unit.quiz : null))
+      : null
+    const primaryHref = firstPending ?? (pendingQuiz ? quizLink(pendingQuiz) : (unitChapters[0] ? lessonLink(unitChapters[0]) : '#learn'))
+    const primaryLabel = firstPending
+      ? (stats.tried ? 'Continue unit' : 'Start unit')
+      : pendingQuiz
+        ? (store.quizDraft(pendingQuiz) ? 'Resume quiz' : pendingQuiz === unit.quiz ? 'Take unit quiz' : 'Take chapter quiz')
+        : stats.total ? 'Review unit' : 'Start unit'
     const practiceTarget = mathematics
       ? '#practice/section/strand:' + unit.id.replace(/^math-unit-/, '')
       : language === 'Physics'
@@ -462,7 +493,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       directory ? `${stats.total} topics` : `${unitChapters.length} ${unitChapters.length === 1 ? 'chapter' : 'chapters'}`,
       `${stats.tried}/${stats.total} checkpoints tried`
     ].join(' · ')
-    const heroHeadline = nextBlock ? `Next: ${nextBlock.objective}` : (stats.total ? `All ${stats.total} checkpoints tried` : unit.title)
+    const heroHeadline = nextBlock
+      ? `Next: ${nextBlock.objective}`
+      : pendingQuiz
+        ? `Next: ${pendingQuiz.title}`
+        : (stats.total ? `All ${stats.total} checkpoints tried` : unit.title)
 
     const unitHero = `<section class="toc-hero toc-hero-compact" aria-labelledby="unit-hero-title">
       ${artImage(unit.id, 'toc-hero-img')}
@@ -688,7 +723,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${trace ? renderTrace(trace, block) : ''}
           ${teaching?.walkthrough ? renderTrace(teaching.walkthrough, block) : ''}
           ${language === 'Python' && block.id === searchInvestigation.lesson ? searchLab(block) : ''}
-          ${teaching?.rows ? `<details class="study-disclosure"${mathematics ? ' data-math-table' : ''}${teaching.caption || openMathTables.has(block.id) ? ' open' : ''}><summary>${trace ? 'Read the full trace' : 'Trace what changes'}</summary><div class="table-scroll" role="region" aria-label="Example trace" tabindex="0"><table>
+          ${teaching?.rows ? `<details class="study-disclosure" data-math-table${teaching.caption || openMathTables.has(block.id) ? ' open' : ''}><summary>${trace ? 'Read the full trace' : 'Trace what changes'}</summary><div class="table-scroll" role="region" aria-label="Example trace" tabindex="0"><table>
             ${teaching.caption ? `<caption>${escape(teaching.caption)}</caption>` : ''}
             <thead><tr>${teaching.columns.map(label => `<th scope="col">${prose(label)}</th>`).join('')}</tr></thead>
             <tbody>${teaching.rows.map(row => `<tr>${row.map((value, i) => i === 0 ?
