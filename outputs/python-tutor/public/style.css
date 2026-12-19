@@ -118,6 +118,43 @@
 .study-dot, .study-new { fill: var(--series); }
 .study-carried, .study-area { fill: var(--accent-soft); stroke: var(--series); }
 .study-readout { font-weight: 600; }
+/* Linked plates keep the same reading order when they wrap to a single column. */
+.linked-plots { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; align-items: center; }
+.study-figure .linked-plots svg { max-width: 22rem; }
+.study-figure .linked-plots svg text { font-size: 13px; }
+.study-figure .linked-plots svg .plate-title { font-weight: 650; font-size: 14px; }
+.study-figure .linked-plots svg .plate-value { fill: var(--series-model); font-weight: 650; }
+.mode-guide { fill: none; stroke: var(--series-alt); stroke-width: 2; stroke-dasharray: 2 3; }
+.root-ring { fill: none; stroke: var(--series-model); stroke-width: 3; }
+.spring-slope { stroke: var(--bronze); stroke-width: 2.5; }
+.plate-primary { fill: var(--series-model); }
+.plate-comparison { fill: var(--axis); }
+.plate-alternate { fill: var(--series-alt); }
+.plate-marker { fill: var(--series); stroke: var(--surface); stroke-width: 1.5; }
+.plate-ghost { fill: var(--surface); stroke: var(--series-alt); stroke-width: 2; }
+.plate-tint { fill: color-mix(in srgb, var(--series-model) 13%, transparent); }
+.linked-plots figure { margin: 0; min-width: 0; }
+.linked-plots figcaption { font-size: .95rem; text-align: center; }
+.field-patterns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: start; }
+.story-apparatus { margin: 1rem auto; max-width: 26rem; }
+.story-apparatus svg { width: 100%; height: auto; fill: var(--ink); font: 14px system-ui, sans-serif; }
+.story-apparatus figcaption { font-size: .94rem; }
+.study-figure:has([data-explore]) .study-predict-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.phase-orbit, .field-loop, .bearing-arc { fill: none; stroke: var(--series-model); stroke-width: 1.7; }
+.field-core { fill: var(--series-model); }
+.wire-section, .compass-rim { fill: var(--surface); stroke: var(--bronze); stroke-width: 2; }
+.wire-core, :is(.study-figure, .story-apparatus) .study-head.wire-current { fill: var(--bronze); }
+.wire-cross, .wire-loop, .study-arrow.wire-current { fill: none; stroke: var(--bronze); stroke-width: 2; }
+.wire-loop { stroke-width: 4; }
+.needle-tip { fill: var(--series); }
+.needle-tail { fill: var(--surface-alt); stroke: var(--control); }
+.needle-facet { fill: var(--ink); opacity: .2; }
+.needle-pin { fill: var(--bronze); stroke: var(--surface); }
+.study-figure .wire-cases { margin: 1rem auto; width: 100%; max-width: 34rem; min-width: 0; font-size: .9rem; }
+.study-figure .wire-cases :is(th, td) { text-align: center; padding: .4rem; white-space: normal; }
+.wire-cases caption { font-weight: 650; margin-bottom: .5rem; }
+.study-figure .wire-cases svg { width: 2.8rem; }
+.wire-cases [aria-current] { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: -2px; font-weight: bold; }
 /* Shared figure kit (figure-kit.mjs, math-figures.mjs). Series also differ by dash pattern. */
 .study-group { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; padding: .45rem .75rem .65rem; border: 1px solid var(--line); border-radius: .4rem; min-width: 0; max-width: 100%; }
 .study-group legend { padding-inline: .3rem; font-weight: 650; color: var(--muted); }

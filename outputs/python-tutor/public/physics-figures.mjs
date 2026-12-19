@@ -3,6 +3,11 @@
 // Strict CSP: zero inline style="..." or on*= attributes; zero external URLs.
 import { arrow, dot, escapeText, label, line, number, path, svg } from './figure-kit.mjs'
 
+import { springFigure } from './physics-spring.mjs'
+export { springAmplitudes, springModel } from './physics-spring.mjs'
+import { lastEntry, plates, rootPanel, settlingPlot } from './study-planes.mjs'
+import { compassFigures } from './physics-compass.mjs'
+
 const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
 const choice = (key, name, options, value = 0) => ({ type: 'select', key, name, options, value })
 const rect = (x, y, w, h, cls, extra = '') =>
@@ -997,7 +1002,7 @@ function drawRcDecay(s) {
   return { plot: svg(340, 174, `RC ${m.mode === 0 ? 'charging' : 'discharging'} curve`, body), result, detail: '<p class="small">Capacitor voltage cannot jump instantaneously at switching (V_C stays continuous at t = 0).</p>' }
 }
 
-// ---------- 22. physMagForcePath (physics-magnetic-sources, -force, -paths) -----------------
+// ---------- 22. physMagForcePath (physics-magnetic-force, -paths) -----------------
 export const magAngles = [0, 30, 90]
 export const magFields = [0.25, 0.5]
 export const magSpeeds = [20, 40]
@@ -1185,11 +1190,6 @@ function drawTensorSpin(s) {
 }
 
 // ---------- Oscillators (physics-shm-ode, -damped-motion, -driven-resonance, -pendulum-limits) -----------
-export const springAmplitudes = [0.01, 0.02, 0.04]
-export function springModel(ampIdx) {
-  const m = 0.5, k = 200, A = springAmplitudes[ampIdx], w = Math.sqrt(k / m)
-  return { A, w, T: 2 * Math.PI / w, vmax: A * w, energy: 0.5 * k * A * A }
-}
 export const damperValues = [4, 10, 20, 50]
 export function damperModel(idx) {
   const m = 2, k = 50, c = damperValues[idx], w0 = Math.sqrt(k / m), gamma = c / (2 * m)
@@ -1201,20 +1201,7 @@ export function damperModel(idx) {
     const q = Math.sqrt(disc), r1 = -gamma + q, r2 = -gamma - q
     return (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1)
   }
-  // Release from rest. The underdamped extrema are half a period apart,
-  // with magnitudes exp(−γt). Bracket the final entry, even after overshoots.
-  let outside = 0, inside = 6
-  if (disc < 0) {
-    const halfPeriod = Math.PI / Math.sqrt(-disc)
-    outside = Math.floor(Math.log(100) / (gamma * halfPeriod)) * halfPeriod
-    inside = outside + halfPeriod
-  }
-  for (let i = 0; i < 40; ++i) {
-    const t = (outside + inside) / 2
-    if (Math.abs(x(t)) > 0.01) outside = t
-    else inside = t
-  }
-  return { c, gamma, w0, Q: w0 / (2 * gamma), regime, settle: inside, x }
+  return { c, gamma, w0, Q: w0 / (2 * gamma), regime, settle: lastEntry(x, gamma, w0, 0.01), x }
 }
 export const driveFrequencies = [5, 9.9, 10, 15]
 export function driveModel(idx) {
@@ -1229,23 +1216,34 @@ export function pendulumModel(idx) {
   return { deg, T, ratio: T / T0, series: 1 + (deg * Math.PI / 180) ** 2 / 16 }
 }
 
-function drawSpring(s) {
-  const m = springModel(s.amp), pts = []
-  for (let i = 0; i <= 80; i++) { const t = i / 80; pts.push([30 + t * 290, 70 - 60 * (m.A / 0.04) * Math.cos(2 * Math.PI * t)]) }
-  const body = line(30, 70, 320, 70, 'study-axis') + path(pts, 'study-curve') + label(320, 128, 'one period', 'end', 'study-tick') + label(30, 14, `amplitude ${number(m.A * 100)} cm`, 'start', 'study-tick')
-  const result = `Amplitude ${number(m.A * 100)} cm on the 0.5 kg, 200 N/m spring: period ${number(m.T)} s, maximum speed ${number(m.vmax)} m/s, energy ${number(m.energy * 1000)} mJ.`
-  return { plot: svg(350, 140, 'One cycle of a spring oscillation: ' + result, body), result, detail: '<p class="small">The period is 2π√(m/k) at every amplitude. The speed and the energy grow with the amplitude, the period does not.</p>' }
-}
-
 function drawDamper(s) {
-  const m = damperModel(s.c), pts = []
-  for (let i = 0; i <= 120; i++) { const t = i / 120 * 6; pts.push([30 + t * 48, 70 - 55 * m.x(t)]) }
-  const end = 30 + m.settle * 48
-  const body = line(30, 70, 318, 70, 'study-axis') + path(pts, 'study-curve') +
-    line(end, 76, end, 108, 'study-axis') + dot(end, 70 - 55 * m.x(m.settle), 'study-dot', 4) +
-    label(end, 124, m.settle.toFixed(2) + ' s', 'middle', 'study-tick') + label(320, 124, '6 s', 'end', 'study-tick') + label(30, 14, `${m.regime}, Q = ${number(m.Q)}`, 'start', 'study-tick')
-  const result = `Damping c = ${m.c} kg/s on a 2 kg, 50 N/m system is ${m.regime} (Q = ${number(m.Q)}). The dot marks its final entry into the 1 cm band at ${m.settle.toFixed(2)} s.`
-  return { plot: svg(350, 140, 'Displacement against time for a damped spring: ' + result, body), result, detail: '<p class="small">Of these four releases, c = 20 kg/s settles first. Weaker damping rings. Stronger damping creeps.</p>' }
+  if (!s.revealed) {
+    const coils = Array.from({ length: 19 }, (_, i) => [65 + 6 * i, 49 + (i % 2 ? 7 : -7)])
+    const body = line(32, 31, 32, 122, 'study-curve') + line(32, 122, 296, 122, 'study-axis') +
+      path([[32, 49], [55, 49], ...coils, [193, 49], [222, 49]], 'study-curve') +
+      label(120, 23, 'Spring · 50 N/m') +
+      '<rect x="74" y="80" width="96" height="26" class="study-carried"/>' +
+      line(32, 93, 74, 93, 'study-curve') + line(124, 81, 124, 105, 'study-curve') +
+      line(124, 93, 222, 93, 'study-curve') + label(120, 146, 'Oil damper · c') +
+      '<rect x="222" y="31" width="66" height="90" rx="4" class="study-carried"/>' +
+      label(255, 80, '2 kg') + label(255, 146, 'x = 1 m')
+    return { plot: svg(320, 164, 'Spring and oil piston act in parallel on the 2 kg block released at 1 m.', body),
+      result: 'The drawing turns the hanging spring sideways. Measured from equilibrium, the restoring force at release is 50 N. The piston exerts zero force until the block moves.' }
+  }
+  const m = damperModel(s.c), roots = rootPanel(m.gamma, m.w0)
+  const all = damperValues.map((_, i) => damperModel(i))
+  const bars = all.map((d, i) => {
+    const y = 30 + i * 24
+    return label(30, y + 4, (s.c === i ? '▸ ' : '') + d.c, 'end') +
+      rect(40, y - 5, 36 * d.settle, 10, s.c === i ? 'plate-primary' : 'plate-comparison') +
+      label(274, y + 4, d.settle.toFixed(2) + ' s', 'end', s.c === i ? 'plate-value' : '')
+  }).join('')
+  const times = all.map(d => d.c + ' kg/s in ' + d.settle.toFixed(2) + ' s').join(', ')
+  const comparison = svg(280, 119, times, label(140, 14, 'Damping (kg/s) and settling time') + bars)
+  const feedback = ['At 4 kg/s a quick first crossing still leaves a large swing.', 'The 10 kg/s damper overshoots the band.', 'Yes. At 20 kg/s the double root wins among these four.', 'At 50 kg/s the strongest damper leaves a very slow return.'][s.prediction]
+  return { plot: plates(settlingPlot(m, 6, 0.01), roots.plot) + comparison,
+    result: `At c = ${m.c} kg/s the motion is ${m.regime} (Q = ${number(m.Q)}). It stays within 1 cm after ${m.settle.toFixed(2)} s. ${roots.text}`,
+    detail: '<p>' + feedback + ' Compare 4 and 50 kg/s. One rings and one creeps, yet they finish within 0.14 s of each other.</p>' }
 }
 
 function drawDrive(s) {
@@ -1348,6 +1346,7 @@ function drawChain(s) {
 }
 
 export const physicsFigures = {
+  ...compassFigures,
   physReferenceFrame: {
     title: 'Compare position, displacement, and distance across frames',
     prompt: 'Shift the zero mark or flip which direction is positive. Predict which quantities stay identical and which reverse sign.',
@@ -1659,7 +1658,7 @@ export const physicsFigures = {
     controls: [choice('charge', 'Particle charge', ['+2 μC', '−2 μC'], 1), choice('angle', 'Angle between v and B', magAngles.map(a => `${a}°`), 2), choice('b', 'Field B', magFields.map(b => `${number(b)} T`), 1), choice('speed', 'Speed v', magSpeeds.map(v => `${v} m/s`), 1)],
     draw: drawMagForcePath,
     key: 'Green arrow is velocity; orange arrow is magnetic force F ⊥ v (zero work, constant speed).',
-    places: { lesson: ['physics-magnetic-sources', 'physics-magnetic-force', 'physics-magnetic-paths'] }
+    places: { lesson: ['physics-magnetic-force', 'physics-magnetic-paths'] }
   },
   physFaradayLenz: {
     title: 'Measure flux through the normal and Lenz opposing change',
@@ -1726,23 +1725,15 @@ export const physicsFigures = {
     key: 'L = Iω is parallel to ω only along an eigenvector of I, a principal axis.',
     places: { lesson: ['physics-spin-axes'] }
   },
-  physSpringPeriod: {
-    title: 'Change the amplitude and watch what does not change',
-    prompt: 'A 0.5 kg block on a 200 N/m spring is released from 1, 2 or 4 cm. Compare the period, the maximum speed and the energy.',
-    presets: [{ label: '1 cm', values: { amp: 0 } }, { label: '4 cm', values: { amp: 2 } }],
-    controls: [choice('amp', 'Amplitude', springAmplitudes.map(a => `${number(a * 100)} cm`))],
-    draw: drawSpring,
-    key: 'The period depends on m and k only. Speed and energy grow with the amplitude.',
-    places: { lesson: ['physics-shm-ode'] }
-  },
+  physSpringPeriod: springFigure,
   physDampingRegimes: {
     title: 'Compare four dampers on the same spring',
     prompt: 'A 2 kg mass on a 50 N/m spring is displaced by 1 m and let go with damping c = 4, 10, 20 or 50 kg/s. Find the damper that settles fastest.',
-    presets: [{ label: 'Underdamped (4)', values: { c: 0 } }, { label: 'Critical (20)', values: { c: 2 } }, { label: 'Overdamped (50)', values: { c: 3 } }],
+    predict: { kind: 'choice', explore: true, prompt: 'Which stays within 1 cm first?', options: damperValues.map(c => c + ' kg/s'), button: 'Compare returns' },
     controls: [choice('c', 'Damping c', damperValues.map(c => `${c} kg/s`))],
-    draw: drawDamper,
-    key: 'Critical damping, c = 2√(mk), settles fastest. More damping than that makes the return slower.',
-    places: { lesson: ['physics-damped-motion'] }
+    draw: drawDamper, afterProse: true,
+    key: 'The dot marks the last entry into the band. Each root is divided by ω₀ = 5 rad/s on the plot. A dot inside a ring marks a double root.',
+    places: { lesson: ['physics-damped-motion'], parts: ['physics-damped-motion'] }
   },
   physResonanceCurve: {
     title: 'Slide the drive frequency across the resonance peak',

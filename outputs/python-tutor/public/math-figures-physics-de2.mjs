@@ -2,6 +2,7 @@
 // Each model is a pure exported function so the tests can check it against an independent calculation; each draw turns the
 // model into SVG and a text equivalent. The plotting helpers come from the D1 figures file.
 import { number, path, line, label, dot, svg, arrow } from './figure-kit.mjs'
+import { lastEntry, modalPlane, plates, rootPanel, settlingPlot } from './study-planes.mjs'
 import { round, box, frame, curve } from './math-figures-physics-de1.mjs'
 
 const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
@@ -25,46 +26,97 @@ export function charTrace(i1, i2, v0) {
   const r1 = rateOptions[i1], r2 = rateOptions[i2], repeated = i1 === i2
   const A = repeated ? 1 : (r2 - v0) / (r2 - r1), B = repeated ? v0 - r1 : (v0 - r1) / (r2 - r1)
   const first = t => A * Math.exp(r1 * t), second = repeated ? t => B * t * Math.exp(r1 * t) : t => B * Math.exp(r2 * t)
-  return { r1, r2, repeated, b: -(r1 + r2), k: r1 * r2, A, B, determinant: repeated ? 0 : r2 - r1, v0, first, second, x: t => first(t) + second(t) }
+  const v = repeated ? t => (B + r1 * (1 + B * t)) * Math.exp(r1 * t)
+    : t => r1 * first(t) + r2 * second(t)
+  return { r1, r2, repeated, v, b: -(r1 + r2), k: r1 * r2, A, B, determinant: repeated ? 0 : r2 - r1, v0, first, second, x: t => first(t) + second(t) }
 }
 function charFigure(s) {
   const m = charTrace(s.r1, s.r2, s.v0), T = 8
   const ys = sample(m.x, 0, T, 160).concat(sample(m.first, 0, T, 160), sample(m.second, 0, T, 160))
-  const axis = rangeOf(ys, [0, 1]), b = box(340, 230, [0, T], [axis.lo, axis.hi])
-  const body = frame(b, [0, 2, 4, 6, 8], axis.ticks, 't (s)', 'x (m)') + curve(b, m.first, 0, T, 'study-rule', 160) + curve(b, m.second, 0, T, 'study-tangent', 160) + curve(b, m.x, 0, T, 'study-curve', 160) + dot(b.tx(0), b.ty(1), 'study-new')
-  const forms = m.repeated ? 'x = (' + number(round(m.A, 3)) + ' + ' + number(round(m.B, 3)) + ' t) e^(' + number(m.r1) + ' t)' : 'x = ' + number(round(m.A, 3)) + ' e^(' + number(m.r1) + ' t) + ' + number(round(m.B, 3)) + ' e^(' + number(m.r2) + ' t)'
-  return { plot: svg(340, 230, 'The motion x(t) (solid) from x = 1 with speed ' + number(m.v0) + ' m/s, built from two parts (dashed and dotted) for the rates ' + number(m.r1) + ' and ' + number(m.r2), body),
-    result: 'The rates ' + number(m.r1) + ' and ' + number(m.r2) + ' per second are the roots of r² + ' + number(m.b) + 'r + ' + number(m.k) + ' = 0, so the equation is x″ + ' + number(m.b) + 'x′ + ' + number(m.k) + 'x = 0. ' +
-      (m.repeated ? 'The root is repeated, so the second building block is t e^(rt): with x(0) = 1 and x′(0) = ' + number(m.v0) + ' the motion is ' + forms + '. The determinant of the starting system is 0 for two copies of e^(rt), and the factor t repairs it.'
-        : 'With x(0) = 1 and x′(0) = ' + number(m.v0) + ' the motion is ' + forms + '. The determinant r₂ − r₁ = ' + number(m.determinant) + ' of the starting system is not zero, so one set of coordinates A, B fits the start.') +
-      ' At t = 2 s the position is ' + number(round(m.x(2), 4)) + ' m.',
-    detail: '<p class="small">Solid: the whole motion. Dashed and dotted: its two building blocks A·e^(r₁t) and B·e^(r₂t), or A·e^(rt) and B·t·e^(rt) when the two rates are equal. The dot marks the start x = 1. A positive v₀ is a push away from the centre, and a negative one a push toward it, which can send the motion through zero once.</p>' }
+  const axis = rangeOf(ys, [0, 1]), b = box(320, 242, [0, T], [axis.lo, axis.hi], { l: 40, r: 16, t: 32, b: 36 })
+  const t = s.time ?? 0
+  const body = frame(b, [0, 2, 4, 6, 8], axis.ticks, 't (s)', 'x (m)') +
+    curve(b, m.first, 0, T, 'study-tangent', 160) + curve(b, m.second, 0, T, 'mode-guide', 160) +
+    curve(b, m.x, 0, T, 'study-curve', 160) +
+    line(b.tx(t), b.ty(axis.lo), b.tx(t), b.ty(axis.hi), 'study-leg') +
+    dot(b.tx(t), b.ty(m.x(t)), 'plate-marker', 5)
+  const plane = modalPlane(m, t)
+  const signedB = (m.B < 0 ? ' − ' : ' + ') + number(Math.abs(m.B))
+  const forms = m.repeated ? 'x = (' + number(m.A) + signedB + ' t) e^(' + number(m.r1) + ' t)' : 'x = ' + number(round(m.A, 3)) + ' e^(' + number(m.r1) + ' t)' + signedB + ' e^(' + number(m.r2) + ' t)'
+  const start = 'With x(0) = 1 m and v(0) = ' + number(s.v0) + ' m/s, ' + forms + '.'
+  const result = `At ${number(t)} s the cart is at ${round(m.x(t), 4)} m with velocity ${round(m.v(t), 4)} m/s. ${start}`
+  const graph = svg(b.w, b.h, 'The two terms of the motion and their sum from 0 to 8 seconds. ' + result, body)
+  const detail = `<p>The roots ${number(m.r1)} and ${number(m.r2)} per second give x″ + ${number(m.b)}x′ + ${number(m.k)}x = 0. ${plane.text}</p>
+    <details class="study-disclosure"><summary>Why does the determinant vanish?</summary>
+    <p>At release the two exponentials give columns (1, r₁) and (1, r₂). Their determinant W(0) = r₂ − r₁ is ${number(m.determinant)}. Choose equal rates and the two arrows lie along a single line. Replace one exponential by t times itself and the second column becomes (0, 1), giving the new pair W(0) = 1.</p>
+    <p>In 1882 Thomas Muir named these determinants Wronskians after Józef Hoëné Wroński, who used them in his work on series.</p>
+    <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Wronski/">MacTutor · Józef Hoëné Wroński</a></details>`
+  return { plot: plates(graph, plane.plot), result, detail }
 }
 
 // ---------- Over-, critical and underdamped motion from rest at x = 1 -------------------------------------------------
-export const zetaOptions = [0.1, 0.3, 0.7, 1, 1.5, 3]
+// Keep existing model indices stable. The selector orders the added lesson cases by ratio.
+export const zetaOptions = [0.1, 0.3, 0.7, 1, 1.5, 3, 0.2, 0.5, 0.8, 0.6]
+const ratios = [...zetaOptions].sort((a, b) => a - b)
 export function dampingTrace(zi, w0) {
-  const zeta = zetaOptions[zi], gamma = zeta * w0, d = gamma * gamma - w0 * w0
+  return dampedMotion(zetaOptions[zi], w0, 0.02)
+}
+function dampedMotion(zeta, w0, tol) {
+  const gamma = zeta * w0, d = gamma * gamma - w0 * w0
   const kind = Math.abs(d) < 1e-12 ? 'critical' : d > 0 ? 'over' : 'under'
   let x, wd = null
   if (kind === 'under') { wd = Math.sqrt(-d); x = t => Math.exp(-gamma * t) * (Math.cos(wd * t) + gamma / wd * Math.sin(wd * t)) }
   else if (kind === 'over') { const s = Math.sqrt(d), r1 = -gamma + s, r2 = -gamma - s; x = t => (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1) }
   else x = t => Math.exp(-gamma * t) * (1 + gamma * t)
-  let settle = 0
-  for (let i = 0; i <= 12000; i++) { const t = i * 0.01; if (Math.abs(x(t)) > 0.02) settle = t }
-  return { zeta, w0, gamma, kind, wd, Q: w0 / (2 * gamma), settle, x, envelope: t => Math.exp(-gamma * t), logDecrement: wd === null ? null : gamma * 2 * Math.PI / wd }
+  const settle = lastEntry(x, gamma, w0, tol)
+  return { zeta, w0, gamma, kind, wd, Q: w0 / (2 * gamma), settle, x,
+    envelope: wd ? t => w0 / wd * Math.exp(-gamma * t) : null,
+    logDecrement: wd === null ? null : gamma * 2 * Math.PI / wd }
 }
+// Match the 21 ratios in the lesson's best-damping experiment. Each time
+// is the last boundary crossing, not the previous sample on the 5 ms grid.
+export function compareDampers(w0, tol) {
+  const cases = Array.from({ length: 21 }, (_, i) => dampedMotion((10 + i) / 30, w0, tol))
+  const best = cases.reduce((a, b) => a.settle < b.settle ? a : b)
+  return { cases, best, critical: cases.at(-1) }
+}
+
+function settlingComparison(m, tol) {
+  const { cases, best, critical } = compareDampers(m.w0, tol)
+  const top = Math.ceil(Math.max(...cases.map(d => d.settle)))
+  const X = z => 33 + 360 * (z - 1 / 3), Y = t => 137 - 100 * t / top
+  const ticks = [0, top / 2, top].map(t =>
+    label(25, Y(t) + 4, number(t), 'end') + line(33, Y(t), 273, Y(t), 'study-grid')).join('')
+  const axis = [1 / 3, 0.5, 2 / 3, 5 / 6, 1].map(z =>
+    line(X(z), 137, X(z), 142, 'study-axis') + label(X(z), 157, number(z))).join('')
+  const marks = cases.map(d => {
+    const x = X(d.zeta), y = Y(d.settle)
+    return (d === best ? dot(x, y, 'root-ring', 7) : '') +
+      (d.zeta === m.zeta ? dot(x, y, 'plate-ghost', 4) : dot(x, y, 'study-dot', 3))
+  }).join('')
+  const summary = 'Among 21 ratios the fastest is ' + round(best.zeta, 3) + ' (γ = ' + round(best.gamma, 3) +
+    ' s⁻¹). It settles in ' + best.settle.toFixed(3) + ' s. Critical damping takes ' + critical.settle.toFixed(3) + ' s.'
+  const picture = svg(300, 190, summary, label(150, 18, 'Settling time (s) · 21 dampers', 'middle', 'plate-title') +
+    ticks + axis + line(33, 37, 33, 137, 'study-axis') + line(33, 137, 273, 137, 'study-axis') +
+    line(273, 37, 273, 137, 'study-tangent') + marks + label(150, 180, 'Damping ratio γ / ω₀'))
+  const rows = cases.map(d => '<tr><td>' + round(d.zeta, 3) + '</td><td>' + round(d.gamma, 3) +
+    '</td><td>' + d.settle.toFixed(3) + '</td></tr>').join('')
+  return { picture, summary, table: '<details class="study-disclosure"><summary>Read the 21 times</summary>' +
+    '<table><caption>Release from rest, ±' + tol * 100 + '% band</caption><thead><tr><th>γ / ω₀</th><th>γ (s⁻¹)</th><th>Time (s)</th></tr></thead><tbody>' +
+    rows + '</tbody></table></details>' }
+}
+
+const bands = [10, 5, 2, 1, 0.5, 0.1, 0.001]
 function dampingFigure(s) {
-  const m = dampingTrace(s.zeta, s.w0), T = Math.min(120, Math.max(4, 2 * Math.ceil(0.8 * m.settle + 1))), b = box(340, 230, [0, T], [-1, 1])
-  const marks = Array.from({ length: 5 }, (_, i) => round(T * i / 4, 2))
-  const body = frame(b, marks, [-1, -0.5, 0, 0.5, 1], 't (s)', 'x / x₀') + line(b.tx(0), b.ty(0.02), b.tx(T), b.ty(0.02), 'study-grid') + line(b.tx(0), b.ty(-0.02), b.tx(T), b.ty(-0.02), 'study-grid') +
-    (m.kind === 'under' ? curve(b, m.envelope, 0, T, 'study-tangent', 200) + curve(b, t => -m.envelope(t), 0, T, 'study-tangent', 200) : '') + curve(b, m.x, 0, T, 'study-curve', 300) + line(b.tx(m.settle), b.ty(-0.2), b.tx(m.settle), b.ty(0.2), 'study-new')
-  return { plot: svg(340, 230, 'Position against time for a ' + m.kind + 'damped oscillator with ω₀ = ' + number(m.w0) + ' and damping ratio ' + number(m.zeta) + ', released from rest at x = 1', body),
-    result: 'With ω₀ = ' + number(m.w0) + ' s⁻¹ and γ = ' + number(round(m.gamma, 3)) + ' s⁻¹ (ratio γ/ω₀ = ' + number(m.zeta) + ') the motion is ' + m.kind + 'damped, and ' +
-      (m.kind === 'under' ? 'it rings at ω_d = ' + number(round(m.wd, 3)) + ' rad/s inside the envelope e^(−γt), with Q = ' + number(round(m.Q, 2)) + ' and a log decrement of ' + number(round(m.logDecrement, 3)) + ' between successive peaks. '
-        : m.kind === 'critical' ? 'it is the double root x = (1 + γt)e^(−γt), which never crosses zero. ' : 'it is a sum of two decaying exponentials and never crosses zero. ') +
-      'The motion stays within 2% of rest after ' + number(round(m.settle, 2)) + ' s.',
-    detail: '<p class="small">Solid: x(t) from x(0) = 1 at rest. Dotted lines: ±2%, the band that defines the settling time (marked by the short vertical bar). Dashed: the envelope ±e^(−γt) when the motion rings. A damping ratio slightly below 1 settles sooner than exactly critical, at the price of a small overshoot.</p>' }
+  const percent = bands[s.band ?? 2], tol = percent / 100
+  const m = dampedMotion(ratios[s.zeta], s.w0, tol)
+  const roots = rootPanel(m.gamma, m.w0), comparison = settlingComparison(m, tol)
+  const description = m.wd ? 'It rings at ' + number(m.wd) + ' rad/s. The log decrement is ' + number(m.logDecrement) + '.'
+    : m.kind === 'critical' ? 'The repeated root gives x = (1 + γt)e^(−γt).' : 'The slower exponential controls the tail.'
+  return { plot: plates(settlingPlot(m, Math.ceil(m.settle * 1.35), tol), roots.plot) + comparison.picture,
+    result: `At ω₀ = ${number(m.w0)} rad/s and γ = ${number(m.gamma)} s⁻¹ the motion is ${m.kind === 'critical' ? 'critically ' : m.kind}damped. Q = ${round(m.Q, 3)}. ${description} It stays within ${percent}% of rest after ${m.settle.toFixed(3)} s. ${comparison.summary}`,
+    detail: '<p>' + roots.text + ' On the complex plane both coordinates are divided by ω₀. A dot inside a ring marks a double root.</p>' +
+      '<p>On the time comparison the large ring marks the fastest sample. The dashed line marks critical damping. A hollow point marks your ratio if it falls on the grid. The time jumps when another swing escapes the band.</p>' + comparison.table }
 }
 
 // ---------- Add two sinusoids of one frequency as two arrows ----------------------------------------------------------
@@ -156,13 +208,24 @@ function impulseFigure(s) {
 
 const RATE_NAMES = rateOptions.map(r => number(r) + ' s⁻¹')
 export const de2Figures = {
+  deTrialRate: { title: 'Which exponential makes all three terms cancel?',
+    prompt: 'Try −3 and −2 for the cart in oil. Predict the sign of the sum before moving the marker.',
+    controls: [choice('family', 'Polynomial p(r)', ['r² + 3r + 2', 'r² + 4r + 4', 'r² + 2r + 2']), slider('rate', 'Trial rate r (s⁻¹)', -3, 0, -3, 0.25)],
+    draw: trialFigure, key: 'Read the height of the dot as the signed sum. Negative terms extend left and positive terms right.',
+    places: { lesson: [], parts: ['de-char-eq-model'] } },
+  deMergingModes: { title: 'Where does the second solution go?',
+    prompt: 'Bring the roots −2 ± ε together. Predict which grows faster, the individual terms or the motion they produce.',
+    controls: [choice('gap', 'Half gap ε', ['0.5', '0.05', '0.005']), slider('time', 'Time (s)', 0, 3, 1, 0.1)],
+    draw: mergingFigure, key: 'The scale for the two terms grows with their coefficients. The sum stays on a fixed scale. Its dashed reference is (1 + 2t)e⁻²ᵗ.',
+    places: { lesson: [], parts: ['repeated-roots'] } },
   deCharRoots: { title: 'Two exponentials, or one and its t-multiple, from the roots', prompt: 'Pick two rates and a starting speed. Before choosing equal rates, predict what the second building block must be and which determinant becomes zero.',
-    controls: [choice('r1', 'First root r₁', RATE_NAMES, 1), choice('r2', 'Second root r₂', RATE_NAMES, 2), slider('v0', 'Starting speed x′(0), m/s', -3, 3, 0, 0.5)],
-    draw: charFigure, key: 'Solid: the motion from x = 1. Dashed and dotted: the two building blocks. Equal roots replace the second exponential by t times the first.',
+    controls: [choice('r1', 'First root r₁', RATE_NAMES, 1), choice('r2', 'Second root r₂', RATE_NAMES, 2), slider('v0', 'Starting velocity (m/s)', -3, 3, 0, 0.5), slider('time', 'Time (s)', 0, 4, 0)],
+    draw: charFigure, key: 'Both dots mark the same instant. The dashed and dotted curves add to the solid motion. Match each exponential to its line of slope r in the state plane.',
     places: { lesson: ['de-char-eq'], parts: ['two-roots-and-a-start'] } },
-  deDampingCases: { title: 'Over-, critical and underdamped motion', prompt: 'Change the damping ratio. Before moving it, predict which setting settles into the ±2% band fastest, and which never crosses zero.',
-    controls: [choice('zeta', 'Damping ratio γ/ω₀', zetaOptions.map(String), 2), slider('w0', 'Natural frequency ω₀, rad/s', 1, 4, 3, 0.5)],
-    draw: dampingFigure, key: 'The solid curve is x(t) from rest at x = 1. The dotted band is ±2%. The dashed envelope appears when the motion rings.',
+  deDampingCases: { title: 'Over-, critical and underdamped motion', prompt: 'Release the mass from rest. Which ratio settles fastest in the ±2% band? Predict where the fastest point will move if you narrow the band.',
+    controls: [choice('zeta', 'Damping ratio γ/ω₀', ratios.map(String), ratios.indexOf(0.8)), slider('w0', 'Natural frequency ω₀, rad/s', 1, 5, 3, 0.5),
+      choice('band', 'Settling band', bands.map(b => '±' + b + '%'), 2)],
+    draw: dampingFigure, key: 'The dot marks final entry even when the band is thinner than a pixel. Dashed curves bound the oscillations. The lesson’s programs report the last sample outside, up to one time step earlier.',
     places: { lesson: ['de-damping'], parts: ['settling-and-ringing'] } },
   dePhasorSum: { title: 'Add two sinusoids by adding two arrows', prompt: 'Change the angle between the arrows. Before moving it, predict the angle at which the sum is largest, and the angle at which it equals the quadrature value.',
     controls: [slider('A1', 'First amplitude', 1, 3, 3, 1), slider('A2', 'Second amplitude', 0, 3, 2, 1), slider('dphi', 'Angle between them, rad', 0, 3.2, 1.2, 0.4), slider('wt', 'Time ωt, rad', 0, 6, 0.5, 0.5)],
@@ -180,4 +243,63 @@ export const de2Figures = {
     controls: [choice('gamma', 'Damping γ, s⁻¹', impulseGammas.map(String), 1), slider('s2', 'Second kick time, s', 1.5, 8, 3, 0.5), slider('q2', 'Second kick strength', -2, 2, -0.5, 0.5)],
     draw: impulseFigure, key: 'Dashed and dotted: the response to each kick alone. Solid: their sum, which is also the convolution of the force with the impulse response.',
     places: { lesson: ['de-impulse'], parts: ['kicks-and-convolution'] } }
+}
+
+// Euler's substitution and the limit of two nearly coincident modes (R10-11).
+const polynomials = [[3, 2], [4, 4], [2, 2]]
+function trialFigure({ family, rate }) {
+  const [b, k] = polynomials[family]
+  const p = r => r ** 2 + b * r + k
+  const f = box(288, 220, [-3.5, 0.5], [-1, 8], { l: 31, r: 15, t: 37, b: 33 })
+  const graph = label(144, 17, 'Euler’s polynomial · 1739', 'middle', 'plate-title') +
+    frame(f, [-3, -2, -1, 0], [0, 2, 4, 6, 8], 'r', '') +
+    line(f.tx(-3.5), f.ty(0), f.tx(0.5), f.ty(0), 'study-axis') +
+    curve(f, p, -3.5, 0.5, 'study-curve') +
+    line(f.tx(rate), f.ty(0), f.tx(rate), f.ty(p(rate)), 'study-tangent') +
+    dot(f.tx(rate), f.ty(p(rate)), 'plate-marker', 5)
+  // A quarter-step trial can give sixteenths. Keep every digit in the sum.
+  const exact = n => String(n).replace('-', '−')
+  const terms = [rate ** 2, b * rate, k, p(rate)]
+  const names = ['r²', b + 'r', String(k), 'p(r)']
+  const bars = label(144, 17, 'Terms at t = 0', 'middle', 'plate-title') + line(154, 32, 154, 190, 'study-axis') +
+    terms.map((n, i) => {
+      const y = 52 + i * 39
+      return label(38, y + 4, names[i], 'end') +
+        `<rect x="${154 + Math.min(n, 0) * 8}" y="${y - 6}" width="${8 * Math.abs(n)}" height="12" class="${i === 3 ? 'study-dot' : n < 0 ? 'plate-alternate' : 'plate-primary'}"/>` +
+        label(278, y + 4, exact(n), 'end')
+    }).join('')
+  const result = `At r = ${number(rate)}, the terms ${terms.slice(0, 3).map(exact).join(', ')} sum to ${exact(p(rate))}. ` +
+    (p(rate) === 0 ? 'They cancel at every time. This exponential is a solution.' : 'The exponential never vanishes, so this trial fails.')
+  return { plot: plates(svg(288, 220, 'p(r) = r² + ' + b + 'r + ' + k + ' with the trial rate marked.', graph),
+    svg(288, 220, result, bars)), result,
+    detail: '<p>Substitute e<sup>rt</sup> into the equation. The residual is p(r)e<sup>rt</sup>. ' +
+      ['The curve crosses zero twice.', 'The curve just touches zero. The root is repeated.', 'The curve stays above zero. Neither root is real.'][family] +
+      '</p><details class="study-disclosure"><summary>Euler’s letter to Basel</summary><p>In 1739 Euler wrote to his former teacher Johann Bernoulli about turning a differential equation into a polynomial. Each differentiation of an exponential contributes one more factor of the rate. A double root forced him to ask where a second solution could come from.</p><a href="https://mathshistory.st-andrews.ac.uk/Miscellaneous/messages/09-15/">MacTutor · 15 September 1739</a></details>' }
+}
+
+export function mergingModes(epsilon) {
+  const A = 0.5 + 1 / epsilon, B = 1 - A
+  const first = t => A * Math.exp((-2 + epsilon) * t)
+  const second = t => B * Math.exp((-2 - epsilon) * t)
+  return { A, B, first, second, sum: t => first(t) + second(t), limit: t => (1 + 2 * t) * Math.exp(-2 * t) }
+}
+
+function mergingFigure({ gap, time }) {
+  const epsilon = [0.5, 0.05, 0.005][gap], m = mergingModes(epsilon)
+  const panel = (title, bounds, ticks, curves) => {
+    const f = box(285, 194, [0, 3], bounds, { l: 45, r: 16, t: 40, b: 36 })
+    return svg(285, 194, title, label(142, 18, title, 'middle', 'plate-title') +
+      frame(f, [0, 1, 2, 3], ticks, 't (s)', '') +
+      line(f.tx(time), 40, f.tx(time), 158, 'study-leg') +
+      curves.map(([fn, cls]) => curve(f, fn, 0, 3, cls) + dot(f.tx(time), f.ty(fn(time)), 'plate-marker', 4)).join(''))
+  }
+  const scale = Math.ceil(m.A)
+  const terms = panel('Opposing terms (m)', [-scale, scale], [-scale, 0, scale], [[m.first, 'study-tangent'], [m.second, 'mode-guide']])
+  const sum = panel('Sum and limit (m)', [0, 1], [0, 0.5, 1], [[m.sum, 'study-curve'], [m.limit, 'study-tangent']])
+  const result = `At ε = ${epsilon}, A = ${m.A} and B = ${number(m.B)}. At ${number(time)} s the terms ${m.first(time).toFixed(6)} m and ${m.second(time).toFixed(6)} m add to ${m.sum(time).toFixed(6)} m. The double root gives ${m.limit(time).toFixed(6)} m.`
+  const straight = panel('After removing the decay', [0, 7], [0, 1, 3, 5, 7], [[t => 1 + 2 * t, 'study-curve']])
+  return { plot: plates(terms, sum), result,
+    detail: '<details class="study-disclosure"><summary>Why does a straight line survive?</summary>' +
+      '<p>At the double root put x = e<sup>−2t</sup>u. The terms in u and u′ cancel, leaving u″ = 0. With x(0) = 1 and x′(0) = 0 the straight line is u = 1 + 2t. At the cursor u = ' + number(1 + 2 * time) + '.</p>' +
+      straight + '<a href="https://scholarlycommons.pacific.edu/euler-works/62/">Euler Archive · E62</a></details>' }
 }

@@ -109,7 +109,7 @@ export const systemsCases = {
       'The eigenvalues satisfy λ² + cλ + k = 0, so their sum is −c and their product is k. A negative product forces one root positive and one negative, whatever c is. That is a saddle.',
       'Here λ = (−5 ± √41)/2 = 0.70 and −5.70. The positive root grows like e^{0.7t}: a bead on a frictionless hill has growth rate √4 = 2, and the syrup only slows the fall to 0.7. The fall still happens, only later.',
       'For a valley, k > 0, the sum −c < 0 and the product k > 0 make both real parts negative: friction then decides only the style. When c² > 4k the roots are real and the return is a creep. When c² < 4k they are complex and the bead rings. The border c = 2√k is critical damping.',
-      'Friction never moves the determinant, so it can never move a point across the line D = 0, where stability is lost. It moves a point only vertically in the trace direction, through the parabola, and across T = 0 when friction changes sign.'],
+      'Friction never moves the determinant, so it can never move a point across the line D = 0, where stability is lost. As friction c increases, T = −c moves left along a horizontal line at D = k. For a valley that line crosses the parabola. For a hilltop the whole line stays below it.'],
     worked: ['For x″ + cx′ + 4x = 0, for which c is the rest point a node rather than a spiral?', 'The discriminant c² − 16 must be positive, so c > 4. At c = 4 the damping is critical, a repeated root λ = −2.'],
     problem: 'Problems · Map the plane',
     setting: ['Treat a, c and k as adjustable. Classify before computing eigenvalues.'],

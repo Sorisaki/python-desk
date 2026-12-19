@@ -48,8 +48,8 @@ const appFiles = new Map([
     'misconceptions-math', 'misconceptions-physics', 'misconceptions-python', 'misconceptions', 'model',
     'mechanics-bridges', 'mechanics-labs',
     'physics-art', 'physics-circuits', 'physics-conservation', 'physics-course', 'physics-diagnostic-ui',
-    'physics-electric-fields', 'physics-equilibrium', 'physics-fieldwork', 'physics-fieldwork-ui', 'physics-figures', 'physics-forces', 'physics-history',
-    'physics-induction', 'physics-lesson-illustrations', 'physics-magnetic-fields', 'physics-math-labs',
+    'physics-compass', 'physics-electric-fields', 'physics-equilibrium', 'physics-fieldwork', 'physics-fieldwork-ui', 'physics-figures', 'physics-forces', 'physics-history',
+    'physics-induction', 'physics-lesson-illustrations', 'physics-spring', 'physics-magnetic-fields', 'physics-math-labs',
     'physics-math-paths', 'physics-math-practice', 'physics-mechanics-hard', 'physics-model-notes',
     'physics-motion', 'physics-oscillators', 'physics-coupled-oscillators', 'physics-problems-em', 'physics-problems-mechanics',
     'physics-problems-sims', 'physics-problems-waves', 'physics-problems', 'physics-quiz-extra',
@@ -66,7 +66,7 @@ const appFiles = new Map([
     'python-textbook-records', 'python-textbook-streams', 'python-textbook', 'review-model', 'review-session',
     'review-ui', 'roadmap-atlas', 'roadmap-course-sky', 'roadmap-graph', 'roadmap-locate', 'roadmap-sky',
     'roadmap-solar', 'roadmap-stars', 'roadmap-tree-art', 'roadmap', 'runner-client', 'studio-defs',
-    'study-figures', 'tracks'
+    'study-figures', 'study-planes', 'tracks'
   ].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs'])
 ])
 const runtimeFiles = new Map([
