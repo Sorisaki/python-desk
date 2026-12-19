@@ -145,15 +145,14 @@
   background: linear-gradient(113deg, #102f50, #0a223c 41%, #041b33 62%);
   box-shadow: 0 6px 15px #081e3312, inset 0 0 0 1px #d6a26670;
 }
-.next-activity::before {
-  content: ''; position: absolute; z-index: -1; right: 0;
-  aspect-ratio: 2; width: min(55%, 2 * var(--banner-height));
-  background: url('/study-desk.webp') center / cover no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 25%), linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent);
+.next-activity .activity-art {
+  position: absolute; z-index: -1; right: 0;
+  width: min(49%, 2 * var(--banner-height)); height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 16%), linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent);
   mask-composite: intersect;
 }
 .activity-copy {
-  width: 58%;
+  width: 54%;
   padding: clamp(1.8rem, 3.5vw, 3rem) 0 clamp(1.8rem, 3.5vw, 3rem) clamp(1.6rem, 4vw, 3.25rem);
 }
 .activity-meta {
@@ -276,10 +275,10 @@
   .dashboard-head { margin-bottom: 1.1rem; }
   .dashboard-head > span { font-size: .84rem; gap: .4rem; }
   .dashboard-head svg { width: 1rem; }
-  .activity-copy { width: 60%; padding: 1.6rem 0 1.6rem 1.5rem; }
+  .activity-copy { width: 52%; padding: 1.6rem 0 1.6rem 1.5rem; }
   .activity-meta { letter-spacing: .09em; font-size: .72rem; gap: .4rem; }
   .activity-meta::before { width: 1.4rem; }
-  .next-activity::before { width: 60%; mask-image: linear-gradient(90deg, transparent 8%, #000 53%), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); }
+  .next-activity .activity-art { width: 48%; mask-image: linear-gradient(90deg, transparent, #000 19%), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); }
   .next-activity h2 + p { font-size: .94rem; }
   .next-activity h2 { font-size: clamp(1.8rem, 4.6vw, 2rem); }
   .next-activity .button.primary { font-size: .9rem; min-height: 2.75rem; gap: .7rem; padding-inline: 1rem; margin-top: 1.25rem; }
@@ -288,16 +287,14 @@
   .dashboard-head .long-date { display: none; }
   .dashboard-head .short-date { display: inline; }
   .next-activity { border-radius: .85rem; }
-  .next-activity::before {
-    width: min(90%, 22rem); right: -7%; bottom: 0; top: auto;
-    height: auto; aspect-ratio: 2;
-    mask-image: linear-gradient(90deg, transparent 28%, #000 58%), linear-gradient(180deg, transparent, #000 12%);
-    mask-composite: intersect;
+  .next-activity .activity-art {
+    width: min(100%, 23rem); right: 50%; bottom: 0; transform: translateX(50%);
+    mask-image: linear-gradient(180deg, transparent, #000 13%, #000 92%, transparent);
   }
-  .activity-copy { width: 100%; padding: 1.5rem 1.25rem 5.5rem; }
+  .activity-copy { width: 100%; padding: 1.5rem 1.25rem min(48vw, 12rem); }
   .next-activity h2 { font-size: clamp(1.85rem, 7.5vw, 2.3rem); margin-block: .6rem; }
   .next-activity h2 + p { max-width: 34ch; }
-  .next-activity .button.primary { max-width: 60%; }
+  .next-activity .button.primary { max-width: 100%; }
   .quick-access h2, .saved-work h2 { margin-bottom: .8rem; }
   .shortcut { border-radius: .7rem; padding: .95rem; }
   .shortcut strong { font-size: 1.18rem; }
@@ -329,11 +326,11 @@
 @media (forced-colors: active) {
   .main-nav a[aria-current], .course-menu a[aria-current] { border: 2px solid Highlight; }
   .next-activity { border: 1px solid CanvasText; }
-  .next-activity::before { display: none; }
+  .next-activity .activity-art { display: none; }
   .next-activity .button.primary { border-color: LinkText; }
   .shortcut { border-color: CanvasText; }
 }
 @media print {
-  .masthead, .desk-footer, .next-activity::before { display: none; }
+  .masthead, .desk-footer, .next-activity .activity-art { display: none; }
   .next-activity, .next-activity h2 + p, .activity-meta { color: black; background: none; }
 }

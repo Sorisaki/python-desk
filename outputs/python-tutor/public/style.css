@@ -651,16 +651,7 @@ dialog fieldset label { display: block; margin-top: .32rem; }
   --book-shadow: light-dark(#4e3a2312, #05090d59);
 }
 .page-head { padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
-.course-art {
-  --cover-bg: light-dark(#f0e5d7,#372d27);
-  --cover-ink: var(--bronze);
-  position: relative; display:grid; place-items:center; isolation:isolate; overflow:hidden;
-  color: var(--cover-ink); background-color: var(--cover-bg);
-}
-.unit-cover:nth-child(4n+2) .course-art, .unit-cover:nth-child(4n+3) .course-art { --cover-bg:light-dark(#e2ebf2, #203852); --cover-ink:var(--link); }
-.course-art svg { display:block; width:88%; max-width:16rem; }
-.course-art svg path { fill:none; }
-.course-art svg g { fill:var(--cover-bg); stroke:currentColor; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
+.course-art { display:block; overflow:hidden; background:#041b33; }
 .learn-feature {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem 1.5rem;
   padding: 1.1rem var(--pad); border: 1px solid var(--line); border-inline-start: .24rem solid var(--bronze);

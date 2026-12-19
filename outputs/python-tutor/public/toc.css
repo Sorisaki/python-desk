@@ -10,36 +10,50 @@
   object-position: center;
 }
 
+.field-shelf a {
+  grid-template-columns: clamp(5rem, 10vw, 8rem) minmax(0, 1fr) auto;
+  padding: .5rem .75rem .5rem .5rem;
+}
+
 .field-shelf .course-art {
-  width: 4.4rem;
-  height: 100%;
-  min-height: 4.3rem;
-  border-radius: .6rem 0 0 .6rem;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 2;
+  border-radius: .4rem;
 }
 
 .unit-heading .course-art {
   flex: 0 0 4.8rem;
   width: 4.8rem;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2;
   border-radius: .42rem;
 }
 
 .unit-intro .course-art {
   width: 6.4rem;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2;
   border-radius: .5rem;
 }
 
 .unit-project {
-  grid-template-columns: clamp(10.5rem, 23vw, 15.5rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  background: var(--surface);
 }
 
 .unit-project .course-art {
   width: 100%;
   height: 100%;
   min-height: 10rem;
+  display: grid;
+  align-items: center;
+}
+
+.unit-project .course-art img {
+  height: auto;
+  mask-image: linear-gradient(transparent, #000 8% 92%, transparent);
 }
 
 /* Page header and section headings */
@@ -117,21 +131,18 @@
 }
 
 .toc-hero-img {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  width: min(54%, 31rem);
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  mask-image: linear-gradient(90deg, transparent, #000 28%), linear-gradient(180deg, transparent, #000 7%, #000 92%, transparent);
+  order: 1;
+  flex: none;
+  margin-inline-start: auto;
+  width: min(47%, 32rem);
+  height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(180deg, transparent, #000 7%, #000 92%, transparent);
   mask-composite: intersect;
 }
 
 .toc-hero-copy {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 40rem);
+  min-width: 0;
+  width: 53%;
   padding: clamp(1.25rem, 2.8vw, 2.15rem) clamp(1.2rem, 3vw, 2.35rem);
 }
 
@@ -277,7 +288,7 @@
 .toc-generator .course-art {
   width: 7.4rem;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2;
   border-radius: .55rem;
 }
 
@@ -357,14 +368,10 @@
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2;
   overflow: hidden;
   background: #0c2036;
   border-bottom: 1px solid var(--line);
-}
-
-.toc-deck .toc-card-art {
-  aspect-ratio: 21 / 10;
 }
 
 .toc-card-art .course-art,
@@ -744,7 +751,7 @@
   flex: 0 0 4.8rem;
   width: 4.8rem;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2;
   border-radius: .45rem;
 }
 
@@ -947,6 +954,31 @@
   border-bottom: 1px solid var(--line);
 }
 
+.toc-chapter-link {
+  display: flex;
+  flex: 1 1 24rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .65rem 1rem;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.toc-chapter-link h3 {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.toc-chapter-head .course-art {
+  width: clamp(7rem, 14vw, 11rem);
+  aspect-ratio: 2;
+  border-radius: .45rem;
+}
+
+.toc-chapter-head .course-art + div {
+  flex: 1 1 11rem;
+}
+
 .toc-chapter-head h3 {
   margin: .12rem 0 .2rem;
   font: 620 1.25rem/1.22 var(--heading);
@@ -1028,7 +1060,7 @@ main:has(.methods-index) > :is(.toc-hero, .toc-unit-actions, .toc-section-head, 
 
 .directory-group-art {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2;
   width: 100%;
   overflow: hidden;
   background: #0c2036;
@@ -1065,17 +1097,16 @@ main:has(.methods-index) > :is(.toc-hero, .toc-unit-actions, .toc-section-head, 
   }
 
   .toc-hero-img {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    max-height: 11rem;
-    mask-image: linear-gradient(180deg, #000 58%, transparent);
+    order: 0;
+    margin-inline: auto;
+    width: min(100%, 26rem);
+    align-self: center;
+    mask-image: linear-gradient(180deg, #000 85%, transparent);
     mask-composite: add;
   }
 
   .toc-hero-copy {
+    width: 100%;
     padding: .5rem 1.15rem 1.35rem;
   }
 
@@ -1092,35 +1123,8 @@ main:has(.methods-index) > :is(.toc-hero, .toc-unit-actions, .toc-section-head, 
     display: none;
   }
 
-  .toc-deck .toc-card {
-    display: grid;
-    grid-template-columns: 5.75rem minmax(0, 1fr);
-    align-items: stretch;
-  }
-
-  .toc-deck .toc-card-art {
-    height: 100%;
-    min-height: 4.5rem;
-    aspect-ratio: auto;
-    border-bottom: 0;
-    border-inline-end: 1px solid var(--line);
-  }
-
-  .toc-deck .toc-card-pill {
-    top: auto;
-    bottom: .35rem;
-    left: .35rem;
-    right: auto;
-    font-size: .66rem;
-    padding: .1rem .4rem;
-  }
-
-  .toc-deck .toc-card-body {
-    padding: .62rem .78rem;
-  }
-
-  .toc-deck .toc-card-sub {
-    -webkit-line-clamp: 1;
+  .toc-chapter-head .course-art {
+    width: min(100%, 20rem);
   }
 
   .unit-project {
@@ -1130,7 +1134,7 @@ main:has(.methods-index) > :is(.toc-hero, .toc-unit-actions, .toc-section-head, 
   .unit-project .course-art {
     height: auto;
     min-height: 0;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2;
     border-radius: var(--radius) var(--radius) 0 0;
   }
 }

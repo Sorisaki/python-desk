@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { readFile, readdir } from 'node:fs/promises'
 import { labels, taskKey } from '../public/bank.mjs'
 import { recordGrade, schedule, recommend, DAY, DEFAULTS } from '../public/model.mjs'
 import { tracks } from '../public/tracks.mjs'
@@ -8,51 +9,59 @@ import { strands, mathBooks } from '../public/math-model.mjs'
 import { physicsTopics } from '../public/physics-course.mjs'
 import { rungs } from '../public/physics-problems-mechanics.mjs'
 import { wanted } from '../tools/desk-update.mjs'
-import { ART_FILES, artKey, artSrc, courseArt } from '../public/course-art.mjs'
+import { ART_FILES, artKey, artSrc, courseArt, taskArt } from '../public/course-art.mjs'
 import { buildPracticeModel, renderPracticeTOC } from '../public/practice-toc.mjs'
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[ch])
 
-function allowedArtworkPath(src) {
-  return src === '/study-desk.webp' || ART_FILES.includes(src)
+function expectCover(id) {
+  const src = artSrc(id)
+  assert.ok(ART_FILES.includes(src), id + ' has its own local illustration')
+  return src
 }
 
-test('course-art serves 12 valid local WebP illustrations and maps every course unit', async () => {
-  assert.equal(ART_FILES.length, 12)
+test('illustrations are distinct full-resolution WebPs and cover every course unit and chapter', async () => {
   assert.ok(wanted('public/toc.css'))
   assert.ok(wanted('public/practice-toc.mjs'))
-
-  for (const file of ART_FILES) {
-    assert.ok(wanted('public' + file), `${file} is included in installed desk copies`)
+  const files = await readdir(new URL('../public/art/', import.meta.url))
+  assert.deepEqual([...ART_FILES].sort(), files.map(name => '/art/' + name).sort())
+  const hashes = new Set()
+  for (const file of [...ART_FILES, '/study-desk.webp']) {
+    assert.ok(wanted('public' + file), file + ' is included in installed desk copies')
     const bytes = await readFile(new URL('../public' + file, import.meta.url))
-    assert.equal(bytes.subarray(0, 4).toString('ascii'), 'RIFF', `${file} RIFF header`)
-    assert.equal(bytes.subarray(8, 12).toString('ascii'), 'WEBP', `${file} WEBP header`)
-    assert.ok(bytes.length > 1000, `${file} non-empty`)
+    assert.equal(bytes.subarray(0, 4).toString('ascii'), 'RIFF', file)
+    assert.equal(bytes.subarray(8, 16).toString('ascii'), 'WEBPVP8 ', file)
+    assert.ok(bytes.length > 1000, file + ' non-empty')
+    assert.equal(bytes.readUInt16LE(26) & 0x3fff, 1774, file)
+    assert.equal(bytes.readUInt16LE(28) & 0x3fff, 887, file)
+    const digest = createHash('sha256').update(bytes).digest('hex')
+    assert.ok(!hashes.has(digest), file + ' has unique image data')
+    hashes.add(digest)
   }
 
-  for (const subject of ['python', 'cpp', 'c', 'math', 'physics']) {
-    for (const unit of tracks[subject].course.units) {
-      assert.ok(allowedArtworkPath(artSrc(unit.id)), `unit ${unit.id} has local studio art`)
-      const markup = courseArt(unit.id)
-      assert.match(markup, /<img src="\/(?:study-desk\.webp|art\/art-[\w-]+\.webp)" alt="" width="640" height="360"/)
+  const destinations = []
+  for (const { course } of Object.values(tracks)) {
+    for (const { id } of [...course.units, ...course.chapters]) {
+      destinations.push(id)
+      const markup = courseArt(id)
+      assert.match(markup, /<img src="\/art\/[\w-]+\.webp" alt="" width="1774" height="887" loading="lazy"/)
       assert.doesNotMatch(markup, /\sstyle=/i)
     }
   }
-  for (const chapter of tracks.c.course.chapters) {
-    assert.ok(allowedArtworkPath(artSrc(chapter.id)), `C chapter ${chapter.id}`)
-  }
-  for (const strand of strands) {
-    assert.ok(allowedArtworkPath(artSrc(strand.id)), `Maths strand ${strand.id}`)
-  }
+  for (const { id } of tracks.python.course.units) destinations.push('project-' + id)
+  for (const { id } of tracks.c.course.chapters) destinations.push('learn-' + id)
+  for (const { title } of mathBooks['physics-maths'].groups) destinations.push(title)
+  destinations.push('field-pulls', 'field-gates', 'capstone-crc32', 'capstone-circuit')
+  assert.equal(new Set(destinations.map(expectCover)).size, destinations.length)
+  for (const strand of strands) assert.equal(expectCover(strand.id), artSrc('math-unit-' + strand.id))
   for (const topic of physicsTopics) {
-    for (const u of topic.units) {
-      assert.ok(allowedArtworkPath(artSrc(u.id + '-unit')), `Physics unit ${u.id}`)
-    }
+    for (const unit of topic.units) expectCover(unit.id + '-unit')
   }
-  assert.equal(artKey('python-capstone'), 'study-desk')
-  assert.equal(artSrc('python-capstone'), '/study-desk.webp')
+  assert.equal(artKey('python-capstone'), 'python-event-registration')
+  assert.equal(expectCover('python-capstone'), artSrc('python-event-registration'))
+  assert.equal(artSrc('../unknown'), '/study-desk.webp')
 })
 
 test('buildPracticeModel covers every task across all 9 courses without drops, duplicates, or mutations', () => {
@@ -104,11 +113,17 @@ test('buildPracticeModel covers every task across all 9 courses without drops, d
     assert.equal(events.length, 0, 'model builder does not record events')
     assert.equal(drafts.size, 0, 'model builder does not create drafts')
 
+    for (const task of expectedTasks) expectCover(taskArt(track.course, task))
+    expectCover(model.hero.artId)
     for (const sec of model.sections) {
-      assert.ok(allowedArtworkPath(artSrc(sec.artId)), `${subject} section ${sec.id} art`)
+      expectCover(sec.artId)
+      for (const group of sec.groups) expectCover(group.artId)
     }
 
     const html = renderPracticeTOC(model, { escape: escapeHtml })
+    const sources = [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map(m => m[1])
+    assert.ok(sources.length >= model.sections.length + 1)
+    assert.equal(new Set(sources).size, sources.length, subject + ' has distinct hero and section images')
     assert.doesNotMatch(html, /\sstyle=/i, `${subject} Practice TOC obeys strict style-src 'self' CSP`)
     assert.match(html, /class="toc-hero"/, `${subject} renders studio hero`)
     assert.match(html, /class="toc-deck"/, `${subject} renders visual section cards`)

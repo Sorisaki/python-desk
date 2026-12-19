@@ -1,128 +1,88 @@
-// Studio editorial illustrations matching the midnight-navy and burnished-brass aesthetic of study-desk.webp.
-// Every artwork is served locally with no inline styles or external requests.
-
-export const ART_FILES = [
-  '/art/art-code-foundations.webp',
-  '/art/art-code-architecture.webp',
-  '/art/art-code-records.webp',
-  '/art/art-code-workshop.webp',
-  '/art/art-code-combine.webp',
-  '/art/art-code-algorithms.webp',
-  '/art/art-code-graphs.webp',
-  '/art/art-code-streams.webp',
-  '/art/art-math-linear.webp',
-  '/art/art-math-calculus.webp',
-  '/art/art-math-dynamics.webp',
-  '/art/art-physics-forces.webp'
+// Destination IDs double as asset names. Only these files can be served, even
+// when a recommendation comes from an old saved lesson or an unknown skill.
+const pythonUnits = [
+  'fundamentals', 'programs', 'python-bridge-unit', 'python-practical-unit',
+  'python-combine-unit', 'python-algorithms-unit', 'python-structures-unit', 'python-streams-unit'
 ]
+const cppUnits = ['cpp-fundamentals', 'cpp-programs', 'cpp-bridge-unit', 'cpp-practical-unit']
+const cChapters = ['c-values-arrays', 'c-pointers-memory', 'c-strings-records']
+const physicsChapters = [
+  'physics-motion', 'physics-forces', 'physics-conservation', 'physics-equilibrium',
+  'physics-rigid-bodies', 'physics-wave-motion', 'physics-oscillators', 'physics-coupled-oscillators',
+  'physics-wave-interference', 'physics-electric-fields', 'physics-circuits',
+  'physics-magnetic-fields', 'physics-induction'
+]
+const practiceStrands = ['linear', 'calculus', 'discrete', 'number-theory']
+const strands = [...practiceStrands, 'physics-maths']
 
-const keys = {
-  // Python (8 units + capstone)
-  fundamentals: 'code-foundations',
-  programs: 'code-architecture',
-  'python-bridge-unit': 'code-records',
-  'python-practical-unit': 'code-workshop',
-  'python-combine-unit': 'code-combine',
-  'python-algorithms-unit': 'code-algorithms',
-  'python-structures-unit': 'code-graphs',
-  'python-streams-unit': 'code-streams',
-  'python-capstone': 'study-desk',
-  'python-event-registration': 'study-desk',
+// The book directory identifies topic groups by title. Keep that vocabulary
+// here so headings never become file paths.
+const topics = new Map([
+  ['Rates, totals and approximations', 'rates-totals'],
+  ['Differential equations', 'differential-equations'],
+  ['Energy and work', 'energy-work'],
+  ['Vectors and reference frames', 'vectors-frames'],
+  ['Constraints and eigenvectors', 'constraints-eigenvectors'],
+  ['Integration and flux', 'integration-flux'],
+  ['Circulation and curl', 'circulation-curl'],
+  ['Dynamics and response', 'dynamics-response'],
+  ['First-order equations', 'first-order'],
+  ['Second-order equations', 'second-order'],
+  ['Systems and the phase plane', 'phase-plane'],
+  ['Fourier modes and partial differential equations', 'fourier-modes'],
+  ['Mixed problems', 'mixed-problems']
+])
 
-  // C++ (4 units)
-  'cpp-fundamentals': 'code-workshop',
-  'cpp-programs': 'code-architecture',
-  'cpp-bridge-unit': 'code-records',
-  'cpp-practical-unit': 'code-algorithms',
+const covers = new Set([
+  ...pythonUnits, ...cppUnits, 'c-unit-foundations', ...cChapters,
+  ...cChapters.map(id => 'learn-' + id),
+  'expressions', 'conditionals', 'loops', 'functions', 'lists', 'debugging', 'python-text',
+  'python-transform-records', 'python-testable-functions', 'python-repeated-pairs',
+  'python-combine-totals', 'python-search', 'python-insertion-sort', 'python-stack-queue',
+  'python-graph-hops', 'python-stream-cursor', 'python-stream-processing',
+  'cpp-values', 'cpp-branches', 'cpp-loops', 'cpp-functions', 'cpp-vectors', 'cpp-debug',
+  'cpp-records', 'cpp-record-tallies', 'cpp-parameter-modes', 'cpp-vector-algorithms',
+  'python-event-registration', 'c-capstone-crc',
+  ...pythonUnits.map(id => 'project-' + id),
+  ...[...pythonUnits, ...cppUnits, ...cChapters, 'python-event-registration', 'c-capstone-crc']
+    .map(id => 'practice-' + id),
+  ...strands.map(id => 'math-unit-' + id),
+  'math-linear', 'math-calculus', 'math-discrete', 'math-number-theory', 'math-physics',
+  ...practiceStrands.flatMap(id => ['-labs', '-exercises', '-applications'].map(suffix => id + suffix)),
+  'mp-pillar-calculus', 'mp-pillar-linear', 'mp-pillar-fields', 'mp-pillar-dynamics',
+  ...topics.values(),
+  ...physicsChapters, ...physicsChapters.map(id => id + '-unit'),
+  'physics-mechanics', 'physics-waves', 'physics-em', 'physics-fieldwork',
+  'field-pulls', 'field-gates', 'capstone-crc32', 'capstone-circuit'
+])
 
-  // C (1 unit, 3 chapters + CRC capstone)
-  'c-unit-foundations': 'code-architecture',
-  'c-values-arrays': 'code-architecture',
-  'c-pointers-memory': 'code-graphs',
-  'c-strings-records': 'code-records',
-  'c-capstone-crc': 'code-workshop',
-  'capstone-crc32': 'code-workshop',
-
-  // Maths strands and units
-  linear: 'math-linear',
-  'math-unit-linear': 'math-linear',
-  calculus: 'math-calculus',
-  'math-unit-calculus': 'math-calculus',
-  discrete: 'code-graphs',
-  'math-unit-discrete': 'code-graphs',
-  'number-theory': 'code-records',
-  'math-unit-number-theory': 'code-records',
-  'physics-maths': 'math-dynamics',
-  'math-unit-physics-maths': 'math-dynamics',
-
-  // Maths for physics pillars and topic groups (varied studio art matched to subject matter)
-  'mp-pillar-calculus': 'math-calculus',
-  'mp-pillar-linear': 'math-linear',
-  'mp-pillar-fields': 'code-graphs',
-  'mp-pillar-dynamics': 'math-dynamics',
-  'Rates, totals and approximations': 'math-calculus',
-  'Energy and work': 'physics-forces',
-  'Integration and flux': 'code-streams',
-  'Vectors and reference frames': 'math-linear',
-  'Constraints and eigenvectors': 'code-workshop',
-  'Circulation and curl': 'code-graphs',
-  'Differential equations': 'code-architecture',
-  'Dynamics and response': 'study-desk',
-  'First-order equations': 'code-foundations',
-  'Second-order equations': 'code-combine',
-  'Systems and the phase plane': 'math-dynamics',
-  'Fourier modes and partial differential equations': 'code-algorithms',
-  'Mixed problems': 'code-records',
-
-  // Maths Practice card accents
-  'math-labs': 'code-workshop',
-  'math-applications': 'study-desk',
-
-  // Physics domains, 12 units, fieldwork & circuit capstone
-  'physics-mechanics': 'physics-forces',
-  'physics-waves': 'math-dynamics',
-  'physics-em': 'study-desk',
-  'physics-fieldwork': 'code-records',
-  'physics-motion-unit': 'math-calculus',
-  'physics-motion': 'math-calculus',
-  'physics-forces-unit': 'physics-forces',
-  'physics-forces': 'physics-forces',
-  'physics-conservation-unit': 'code-combine',
-  'physics-conservation': 'code-combine',
-  'physics-equilibrium-unit': 'code-architecture',
-  'physics-equilibrium': 'code-architecture',
-  'physics-rigid-bodies-unit': 'math-linear',
-  'physics-rigid-bodies': 'math-linear',
-  'physics-wave-motion-unit': 'code-streams',
-  'physics-wave-motion': 'code-streams',
-  'physics-oscillators-unit': 'math-dynamics',
-  'physics-oscillators': 'math-dynamics',
-  'physics-coupled-oscillators-unit': 'math-linear',
-  'physics-coupled-oscillators': 'math-linear',
-  'physics-wave-interference-unit': 'code-algorithms',
-  'physics-wave-interference': 'code-algorithms',
-  'physics-electric-fields-unit': 'code-graphs',
-  'physics-electric-fields': 'code-graphs',
-  'physics-circuits-unit': 'code-workshop',
-  'physics-circuits': 'code-workshop',
-  'capstone-circuit': 'code-workshop',
-  'physics-magnetic-fields-unit': 'code-foundations',
-  'physics-magnetic-fields': 'code-foundations',
-  'physics-induction-unit': 'study-desk',
-  'physics-induction': 'study-desk'
-}
+const pathFor = key => '/art/' + key + '.webp'
+export const ART_FILES = [...covers].map(pathFor)
 
 export function artKey(id) {
-  return keys[id] ?? 'code-foundations'
+  if (id === 'python-capstone') return 'python-event-registration'
+  if (strands.includes(id)) return 'math-unit-' + id
+  const key = topics.get(id) ?? id
+  return covers.has(key) ? key : 'study-desk'
 }
 
 export function artSrc(id) {
   const key = artKey(id)
-  return key === 'study-desk' ? '/study-desk.webp' : '/art/art-' + key + '.webp'
+  return key === 'study-desk' ? '/study-desk.webp' : pathFor(key)
 }
 
-export function courseArt(unitId, { eager = false, className = '' } = {}) {
-  const key = artKey(unitId)
-  const cls = className ? ' ' + className : ''
-  return `<span class="course-art art-${key}${cls}" aria-hidden="true"><img src="${artSrc(unitId)}" alt="" width="640" height="360" loading="${eager ? 'eager' : 'lazy'}" decoding="async"></span>`
+// A task's chapter is more specific than its Practice section. The list-state
+// exercises, for example, use a separate skill but share the Lists objectives.
+export function taskArt(course, task) {
+  if (!task) return
+  return covers.has(task.skill) ? task.skill : course.objectiveFor(task.objective)?.chapter.id ?? task.skill
+}
+
+export function artImage(id, className = '', eager = true) {
+  const cls = className ? ' class="' + className + '"' : ''
+  return `<img${cls} src="${artSrc(id)}" alt="" width="1774" height="887" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`
+}
+
+export function courseArt(id, { eager = false } = {}) {
+  return `<span class="course-art" aria-hidden="true">${artImage(id, '', eager)}</span>`
 }

@@ -1,3 +1,4 @@
+import { taskArt } from './course-art.mjs'
 import { programText } from './lesson-notes.mjs'
 import { studyText } from './math-typeset.mjs'
 import { createProjectUI } from './project-ui.mjs'
@@ -299,7 +300,7 @@ function todayPlan(events, now, config) {
   }
   const intended = next.task?.kind === 'worked' ? course.findChapter(next.task.skill) : null
   const lesson = intended && intended.title !== savedLesson.title ?
-    { title: intended.title, label: 'Start lesson', url: lessonLink(intended) } : savedLesson
+    { chapterId: intended.id, title: intended.title, label: 'Start lesson', url: lessonLink(intended) } : savedLesson
   const teach = !next.due && (!next.task || next.task.kind === 'worked')
   return { next, resume, savedLesson, lesson, teach,
     url: teach ? lesson.url : '#practice/' + taskKey(next.task), title: teach ? lesson.title : next.task.title,
@@ -330,6 +331,7 @@ function renderDashboard(current) {
   }
   const description = teach ? lessonDescriptions[lesson.label] ?? 'Start with a worked example and a short checkpoint.' : next.reason
   main.innerHTML = dashboard({
+    artId: teach ? lesson.chapterId : taskArt(course, next.task),
     current, subject, now, escape, title, description, url, label, returnLinks, startingCheck, due,
     position: teach && lesson.position, activity: teach ? 'Lesson' : activity(next.task),
     spacedDue: spaced.due, upcoming, dateTime, units: course.units.length, chapters: course.chapters.length

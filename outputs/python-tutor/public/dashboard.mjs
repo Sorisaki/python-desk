@@ -1,3 +1,5 @@
+import { artImage } from './course-art.mjs'
+
 // Decorative line drawings. Every destination has a visible text label.
 const marks = {
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M7 3v4m10-4v4M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1"/>',
@@ -25,7 +27,7 @@ const compactDate = new Intl.DateTimeFormat(undefined, { weekday: 'short', month
 const calendar = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 
 export function dashboard({
-  current, subject, now, escape, title, description, url, label, returnLinks, startingCheck, due,
+  current, subject, now, escape, artId, title, description, url, label, returnLinks, startingCheck, due,
   position, activity, spacedDue, upcoming, dateTime, units, chapters
 }) {
   const python = subject === 'python'
@@ -40,6 +42,7 @@ export function dashboard({
     <span>${icon('calendar')}<span class="long-date">${escape(calendar.format(now))}</span><span class="short-date">${escape(compactDate.format(now))}</span></span>
   </header>
   <section class="next-activity" aria-labelledby="next-activity">
+    ${artImage(artId, 'activity-art')}
     <div class="activity-copy">
       <p class="activity-meta"><span>${escape(current.title)} · ${position ? escape(position) : 'Next ' + escape(activity)}</span></p>
       <h2 id="next-activity">${escape(title)}</h2>

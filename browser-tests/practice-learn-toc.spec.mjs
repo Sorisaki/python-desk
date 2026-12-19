@@ -4,9 +4,16 @@ async function expectAllImagesLoaded(page) {
   const images = page.locator('main img:visible')
   const count = await images.count()
   expect(count).toBeGreaterThan(0)
+  const sources = await images.evaluateAll(nodes => nodes.map(img => img.getAttribute('src')))
+  expect(new Set(sources).size).toBe(count)
+  const hero = page.locator('.toc-hero-img')
+  if (await hero.isVisible()) {
+    expect(await hero.evaluate(img => img.clientHeight <= img.parentElement.clientHeight)).toBe(true)
+  }
   for (let i = 0; i < count; i++) {
+    expect(sources[i]).toMatch(/^\/art\/[\w-]+\.webp$/)
     await images.nth(i).scrollIntoViewIfNeeded()
-    await expect.poll(async () => images.nth(i).evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true)
+    await expect.poll(async () => images.nth(i).evaluate(img => img.complete && img.naturalWidth === 1774 && img.naturalHeight === 887)).toBe(true)
   }
 }
 
@@ -37,8 +44,8 @@ test('Python Practice TOC is read-only, searchable, filterable, and loads all st
   expect(await horizontalOverflow(page)).toBe(0)
 })
 
-test('C++, C, Linear Algebra, and Maths for physics Practice and Learn TOCs navigate cleanly without overflow', async ({ page }) => {
-  for (const [width, scheme] of [[390, 'dark'], [1280, 'light']]) {
+for (const [width, scheme] of [[390, 'dark'], [1280, 'light']]) {
+  test(`Practice and Learn covers load without overflow at ${width}px in ${scheme} mode`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.emulateMedia({ colorScheme: scheme })
     for (const route of ['/#learn', '/cpp#practice', '/c#practice', '/math#practice/section/strand:linear', '/math#practice/section/strand:physics-maths', '/physics#learn']) {
@@ -47,8 +54,8 @@ test('C++, C, Linear Algebra, and Maths for physics Practice and Learn TOCs navi
       await expectAllImagesLoaded(page)
       expect(await horizontalOverflow(page), `overflow on ${route} at ${width}px`).toBe(0)
     }
-  }
-})
+  })
+}
 
 test('Physics Learn TOC filters domains cleanly and links units directly to their Practice domain', async ({ page }) => {
   await page.goto('/physics#practice')
@@ -83,4 +90,18 @@ test('Maths strand switcher switches Practice strands without recording events o
   await expect(page.locator('.toc-strand-bar a[aria-current="true"]')).toContainText('Mathematics for physics')
   await expect(page.locator('.toc-deck .toc-card')).toHaveCount(4)
   expect(await page.evaluate(() => localStorage.getItem('python-desk.math.v1.events'))).toBeNull()
+})
+
+test('the dashboard and course book follow the last Physics chapter while the unit keeps its own cover', async ({ page }) => {
+  await page.goto('/physics#learn/physics-wave-motion-unit@1')
+  await expect(page.locator('.toc-hero-img')).toHaveAttribute('src', '/art/physics-wave-motion-unit.webp')
+  await expect(page.locator('.toc-chapter-head img')).toHaveAttribute('src', '/art/physics-wave-motion.webp')
+  await expectAllImagesLoaded(page)
+  await page.locator('.toc-chapter-link img').click()
+  await expect(page).toHaveURL(/#learn\/physics-wave-motion@1/)
+  await page.locator('[data-nav="today"]').click()
+  await expect(page.locator('.activity-art')).toHaveAttribute('src', '/art/physics-wave-motion.webp')
+  await page.goto('/physics#learn')
+  await expect(page.locator('.toc-hero-img')).toHaveAttribute('src', '/art/physics-wave-motion.webp')
+  await expectAllImagesLoaded(page)
 })
