@@ -4,6 +4,7 @@
 import { arrow, dot, escapeText, label, line, number, path, svg } from './figure-kit.mjs'
 
 import { springFigure } from './physics-spring.mjs'
+import { weightFigure } from './physics-weight.mjs'
 export { springAmplitudes, springModel } from './physics-spring.mjs'
 import { lastEntry, plates, rootPanel, settlingPlot } from './study-planes.mjs'
 import { compassFigures } from './physics-compass.mjs'
@@ -1419,6 +1420,7 @@ export const physicsFigures = {
     key: 'Only arrows crossing the dashed system boundary enter ΣF_external = m_system a.',
     places: { lesson: ['physics-system'] }
   },
+  physWeightAxes: weightFigure,
   physInclineFbd: {
     title: 'Resolve rope tension and weight on a crate',
     prompt: 'Tilt the rope or raise the pull on a sliding 4 kg crate. Watch normal force, friction, and the lift-off limit.',

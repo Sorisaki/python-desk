@@ -381,6 +381,7 @@ main:has(.methods-index, .methods-reading) .book-navigation { margin: 1.5rem 0 0
   padding: .45rem;
 }
 :is(.methods-reading, .methods-lesson) .study-figure svg { max-width: 34rem; }
+:is(.methods-reading, .methods-lesson) [data-study-figure="dyn-stability"] svg { max-width: 23rem; }
 :is(.methods-reading, .methods-lesson) .study-figure svg text { font-size: 13px; font-weight: 500; }
 :is(.methods-reading, .methods-lesson) .study-figure svg .study-tick { font-size: 12px; }
 :is(.methods-reading, .methods-lesson) .study-figure .study-pair figure { border: 0; padding: 0; }

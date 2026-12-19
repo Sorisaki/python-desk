@@ -118,6 +118,22 @@
 .study-dot, .study-new { fill: var(--series); }
 .study-carried, .study-area { fill: var(--accent-soft); stroke: var(--series); }
 .study-readout { font-weight: 600; }
+.study-follow-up { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin-block: .8rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.study-follow-up span:not(:empty) { flex: 1 1 15rem; }
+.study-follow-up span:empty { display: none; }
+.study-follow-up button { min-height: 2.75rem; color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
+.study-follow-up button:hover { background: var(--selected); }
+.study-figure .tank-water { fill: color-mix(in srgb, var(--series) 24%, transparent); }
+.order-grid { fill: none; stroke: var(--grid); opacity: .4; stroke-width: .7; }
+.order-square { fill: var(--surface); stroke: var(--series-model); stroke-width: 2; }
+.order-ring { fill: none; stroke: var(--series-alt); stroke-width: 1.8; stroke-dasharray: 3 2; }
+.ramp-edge { stroke: var(--axis); stroke-width: 2; fill: none; }
+.ramp-crate { stroke: var(--bronze); fill: color-mix(in srgb, var(--bronze) 12%, var(--surface)); }
+.study-figure[data-study-figure="physWeightAxes"] svg { max-width: 21rem; }
+.study-figure[data-study-figure="physWeightAxes"] .study-choice { align-items: center; }
+.study-figure[data-study-figure="physWeightAxes"] .study-choice input { margin: 0; }
+.weight-bar { fill: none; stroke-width: 5; }
+.weight-mark { stroke-width: 2; }
 /* Linked plates keep the same reading order when they wrap to a single column. */
 .linked-plots { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; align-items: center; }
 .study-figure .linked-plots svg { max-width: 22rem; }

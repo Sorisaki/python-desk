@@ -1,4 +1,4 @@
-import { dot, label, line, number, path, svg } from './figure-kit.mjs'
+import { arrow, dot, label, line, number, path, svg } from './figure-kit.mjs'
 
 // Show only the axes and the chosen apparatus setting until the prediction.
 // A second, dashed trace always has a different line style as well as colour.
@@ -30,20 +30,82 @@ function sweep(slug, title, name, settings, prompt, options, key, measure) {
   }
 }
 
+// Measure a signed balance before translating it into a change in depth.
+const depths = [1, 4, 9]
+const outcomes = ['It rises', 'It stays fixed', 'It falls']
+export function tankReading(h) {
+  const inlet = 4, outlet = 2 * Math.sqrt(h), capacity = 2
+  const rate = (inlet - outlet) / capacity
+  return { h, inlet, outlet, capacity, rate, outcome: 1 - Math.sign(rate) }
+}
+
+function tankPlot(m, revealed, before) {
+  const height = h => 115 - 9 * h
+  const level = height(m.h)
+  let tank = '<rect x="17" y="' + level + '" width="79" height="' + (115 - level) + '" class="tank-water"/>' +
+    path([[16, 17], [16, 116], [97, 116], [97, 17]], 'study-axis') +
+    line(17, level, 96, level, 'study-rule') +
+    depths.map(h => line(9, height(h), 16, height(h), 'study-axis')).join('') +
+    label(56, 135, m.h + ' cm') +
+    label(124, 27, 'In   ' + m.inlet + ' L/min', 'start') +
+    arrow([124, 42], [124 + m.inlet * 21, 42], 'study-first') +
+    label(124, 80, 'Out   ' + (revealed ? m.outlet : '?') + ' L/min', 'start') +
+    (revealed ? arrow([124, 95], [124 + m.outlet * 21, 95], 'study-second') : line(124, 95, 250, 95, 'study-grid'))
+  if (before) tank += line(16, height(before.h), 97, height(before.h), 'mode-guide')
+  if (revealed) {
+    const x = h => 30 + 23 * h
+    const y = rate => 218 - 22 * rate
+    const curve = Array.from({ length: 101 }, (_, i) => [x(i/10), y(tankReading(i/10).rate)])
+    tank += label(15, 156, 'Rate (cm/min)', 'start') + line(30, 170, 30, 248, 'study-axis') +
+      line(30, 218, 263, 218, 'study-axis') +
+      [-1, 0, 1, 2].map(r => label(23, y(r)+4, number(r), 'end')).join('') +
+      depths.map(h => label(x(h), 262, h)).join('') + label(145, 282, 'Depth (cm)') +
+      path(curve, 'study-curve') + line(x(m.h), y(m.rate), x(m.h), 248, 'study-now') + dot(x(m.h), y(m.rate), 'study-dot', 5)
+    if (before) tank += dot(x(before.h), y(before.rate), 'plate-ghost', 5)
+  }
+  const description = 'Water at ' + m.h + ' cm.' + (revealed ? ' The outlet grows with depth. The rate crosses zero at 4 cm.' : '')
+  return svg(280, revealed ? 291 : 146, description, tank)
+}
+
+const tank = {
+  title: 'Will the water rise or fall?',
+  prompt: 'Each extra centimetre holds 2 L. The tap delivers 4 L/min. At depth h in centimetres the drain takes 2√h L/min.',
+  controls: [{ type: 'select', key: 'setting', name: 'Starting depth', options: depths.map(h => h + ' cm') }],
+  places: { lesson: ['mp-dyn-stability'], parts: ['mp-dyn-stability-lab'] },
+  predict: { kind: 'choice', options: outcomes, button: 'Reveal the trace' },
+  key: 'Arrow lengths show flow. The graph measures rate against depth. Each point represents a different starting level.',
+  followUp({ setting, prediction }) {
+    const current = tankReading(depths[setting])
+    const missed = prediction !== current.outcome
+    const target = missed ? depths.findIndex(h => tankReading(h).outcome === prediction) : current.rate ? 1 : 0
+    return {
+      question: missed ? 'At which mark would your prediction hold?' :
+        current.rate ? 'Can the water stop rising or falling while both flows continue?' :
+          'Scoop out 6 L. Which flow responds to the change?',
+      label: missed ? 'Find that depth' : 'Test at ' + depths[target] + ' cm', values: { setting: target },
+      reflect: missed ? 'At 6 cm, which flow is larger? Use the curve to check your reasoning.' :
+        'If the tank held 4 L per centimetre, would the balance depth change? What about the rate at 1 cm?'
+    }
+  },
+  draw({ setting, prediction, revealed, reference }) {
+    const m = tankReading(depths[setting])
+    const before = reference && tankReading(depths[reference.setting])
+    let result = 'At ' + m.h + ' cm, compare the two flows before dividing by the tank capacity.'
+    if (revealed) {
+      const verdict = prediction === m.outcome ? 'Correct. ' :
+        ['A rise needs more water entering than leaving. ', 'A steady level needs equal flows. ', 'A fall needs more water leaving than entering. '][prediction]
+      const comparison = before ? 'At ' + before.h + ' cm (ring), the rate was ' + number(before.rate) + ' cm/min. ' +
+        (prediction === m.outcome ? 'Your prediction works here. ' : 'Only the outlet flow changes. ') : verdict
+      result = comparison + 'At ' + m.h + ' cm, ' + m.inlet + ' L/min in and ' + m.outlet + ' L/min out give (' +
+        m.inlet + ' − ' + m.outlet + ') ÷ ' + m.capacity + ' = ' + number(m.rate) + ' cm/min. ' + outcomes[m.outcome] + '.'
+      if (!before) result += ' Below 4 cm the rate is positive. Above it the rate is negative. Both point toward balance.'
+    }
+    return { plot: tankPlot(m, revealed, before), result }
+  }
+}
+
 export const dynamicsFigures = {
-  'dyn-stability': sweep('stability', 'Read a rate curve', 'Starting depth', ['1 cm', '4 cm', '9 cm'],
-    'What will happen to the level just after this reading?', ['It rises', 'It stays fixed', 'It falls'],
-    'The dot marks the starting rate. The horizontal axis shows depth, so this curve is not a movie of the motion.',
-    setting => {
-      const h = [1, 4, 9][setting]
-      const rate = x => 2 - Math.sqrt(x)
-      return {
-        horizontal: 'Depth (cm)', vertical: 'Rate (cm/min)', end: 10, low: -1.5, high: 2,
-        curves: [rate], markers: [[h, rate(h)]], correct: setting,
-        setup: 'The tank holds 2 L/cm. At ' + h + ' cm compare the inlet of 4 L/min with an outlet of 2√h L/min.',
-        why: 'The rate is ' + number(rate(h)) + ' cm/min. It falls with depth, passing through zero at 4 cm. Levels on either side move toward that mark.'
-      }
-    }),
+  'dyn-stability': tank,
   'dyn-damping': sweep('damping', 'Look for a crossing', 'Launch velocity', ['−9 mm/s', '−6 mm/s', '0 mm/s', '−12 mm/s'],
     'Will the pen cross zero after launch?', ['Once', 'Never', 'Repeatedly'],
     'The curve follows the pen. A dot marks any finite crossing.',
