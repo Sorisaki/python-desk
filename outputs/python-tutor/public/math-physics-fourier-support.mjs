@@ -74,7 +74,7 @@ export const fourierNotes = {
     contrast: {
       bad: 'u = [[0.0] * (n + 1)] * (n + 1)   # one row object repeated n + 1 times',
       fixed: 'u = [[0.0] * (n + 1) for _ in range(n + 1)]   # a separate row each time',
-      why: 'The star copies the reference, not the row. Setting u[3][4] then changes every row at once, and the relaxation sees a plate with identical stripes.'
+      why: 'The * repeats the same list object in every slot instead of making separate rows. Setting u[3][4] then changes every row at once, and the relaxation sees a plate with identical stripes.'
     },
     sources: [oc18, boas, '`fncbook-py` (finite differences for boundary-value problems; reference, section to check locally)']
   }

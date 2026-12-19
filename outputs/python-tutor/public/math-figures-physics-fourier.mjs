@@ -65,9 +65,9 @@ export function squareModel(N) {
 function squareFigure(s) {
   const m = squareModel(s.N), near = s.view === 1, hi = Math.max(0.9, 4 / (s.N + 1) + 0.1)
   const b = near ? box(320, 210, [-0.1, hi], [-0.4, 1.4]) : box(320, 210, [-Math.PI, Math.PI], [-1.5, 1.5])
-  const target = near ? line(b.tx(-0.1), b.ty(-1), b.tx(0), b.ty(-1), 'study-grid') + line(b.tx(0), b.ty(-1), b.tx(0), b.ty(1), 'study-grid') + line(b.tx(0), b.ty(1), b.tx(hi), b.ty(1), 'study-grid')
+  const target = near ? line(b.tx(0), b.ty(b.y0), b.tx(0), b.ty(1), 'study-grid') + line(b.tx(0), b.ty(1), b.tx(hi), b.ty(1), 'study-grid')
     : line(b.tx(-Math.PI), b.ty(-1), b.tx(0), b.ty(-1), 'study-grid') + line(b.tx(0), b.ty(-1), b.tx(0), b.ty(1), 'study-grid') + line(b.tx(0), b.ty(1), b.tx(Math.PI), b.ty(1), 'study-grid')
-  const body = frame(b, near ? [0, round(hi / 2, 1), round(hi, 1)] : [-3, 0, 3], [-1, 0, 1], 'x', 'f') + target + curve(b, x => squarePartial(x, s.N), b.x0, b.x1, 'study-curve', 400)
+  const body = frame(b, near ? [0, round(hi / 2, 1), round(hi, 1)] : [-3, 0, 3], near ? [0, 0.5, 1] : [-1, 0, 1], 'x', 'f') + target + curve(b, x => squarePartial(x, s.N), b.x0, b.x1, 'study-curve', 400)
   return {
     plot: svg(320, 210, 'The sum of the first ' + s.N + ' terms of the square wave series, ' + (near ? 'near the jump' : 'over one period'), body),
     result: 'With terms up to harmonic ' + s.N + ' the highest value of the partial sum is ' + num(round(m.peak)) + ', an overshoot of ' + num(round(m.overshoot)) + ' above the wave height 1, which is ' + num(round(m.overshoot / 2 * 100, 1)) + ' % of the jump of 2. ' +

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { labels, taskKey } from '../public/bank.mjs'
+import { contentKey } from '../public/course.mjs'
+import { unitCompletion } from '../public/learn.mjs'
 import { recordGrade, schedule, recommend, DAY, DEFAULTS } from '../public/model.mjs'
 import { tracks } from '../public/tracks.mjs'
 import { strands, mathBooks } from '../public/math-model.mjs'
@@ -292,4 +294,64 @@ test('renderPracticeTOC escapes hostile strings completely', () => {
   const html = renderPracticeTOC(model, { escape: escapeHtml })
   assert.doesNotMatch(html, /<script>/)
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/)
+})
+
+test('unitCompletion requires current quiz submissions before marking a unit complete', () => {
+  const pyCourse = tracks.python.course
+  const fundamentals = pyCourse.units.find(u => u.id === 'fundamentals')
+  const fundChapters = fundamentals.members.map(pyCourse.findChapter).filter(Boolean)
+  const triedEvents = fundChapters.flatMap(ch => ch.blocks.map(block => ({
+    item: contentKey(block.checkpoint), action: 'response', grade: { ok: true }
+  })))
+  const noQuizzes = unitCompletion(pyCourse, fundamentals, triedEvents, [])
+  assert.equal(noQuizzes.tried, noQuizzes.total)
+  assert.equal(noQuizzes.complete, false)
+  assert.equal(noQuizzes.quizPending, true)
+
+  const chapterOnly = fundChapters.filter(ch => ch.quiz).map(ch => ({
+    quiz: ch.quiz.id, version: ch.quiz.version, kind: 'first'
+  }))
+  const missingUnitQuiz = unitCompletion(pyCourse, fundamentals, triedEvents, chapterOnly)
+  assert.equal(missingUnitQuiz.complete, false)
+  assert.equal(missingUnitQuiz.quizPending, true)
+
+  const wrongVersion = [...chapterOnly, { quiz: fundamentals.quiz.id, version: fundamentals.quiz.version + 99, kind: 'first' }]
+  assert.equal(unitCompletion(pyCourse, fundamentals, triedEvents, wrongVersion).complete, false)
+
+  const allSubmitted = [...chapterOnly, { quiz: fundamentals.quiz.id, version: fundamentals.quiz.version, kind: 'practice' }]
+  const done = unitCompletion(pyCourse, fundamentals, triedEvents, allSubmitted)
+  assert.equal(done.complete, true)
+  assert.equal(done.quizPending, false)
+
+  const physCourse = tracks.physics.course
+  const motionUnit = physCourse.units.find(u => u.id === 'physics-motion-unit')
+  const motionChapters = motionUnit.members.map(physCourse.findChapter).filter(Boolean)
+  const physTried = motionChapters.flatMap(ch => ch.blocks.map(block => ({
+    item: contentKey(block.checkpoint), action: 'response', grade: { ok: true }
+  })))
+  assert.equal(unitCompletion(physCourse, motionUnit, physTried, []).complete, false)
+  assert.equal(unitCompletion(physCourse, motionUnit, physTried, []).quizPending, true)
+  const physQuizzes = [
+    ...motionChapters.filter(ch => ch.quiz).map(ch => ({ quiz: ch.quiz.id, version: ch.quiz.version, kind: 'first' })),
+    ...(motionUnit.quiz ? [{ quiz: motionUnit.quiz.id, version: motionUnit.quiz.version, kind: 'first' }] : [])
+  ]
+  assert.equal(unitCompletion(physCourse, motionUnit, physTried, physQuizzes).complete, true)
+})
+
+test('renderPracticeTOC pluralizes multiple drafts and learn.mjs preserves trace tables across courses', async () => {
+  const model = buildPracticeModel({
+    subject: 'c',
+    track: tracks.c,
+    events: [],
+    drafts: new Map(tracks.c.bank.slice(0, 2).map(task => [taskKey(task), { code: task.starter + '\n/* edit */', editedAt: Date.now() }])),
+    now: Date.UTC(2026, 6, 1),
+    labels
+  })
+  const html = renderPracticeTOC(model, { escape: escapeHtml })
+  assert.match(html, />2 drafts</)
+  assert.doesNotMatch(html, />2 draft</)
+
+  const learnSource = await readFile(new URL('../public/learn.mjs', import.meta.url), 'utf8')
+  assert.match(learnSource, /<details class="study-disclosure" data-math-table/)
+  assert.doesNotMatch(learnSource, /\$\{mathematics \? ' data-math-table' : ''\}/)
 })

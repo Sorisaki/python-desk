@@ -34,7 +34,7 @@ const dragPredict = written('sim-drag-predict', 'motion', 'acceleration', 'two',
     'Quadratic drag gives dv/dt = −g(1 + v|v|/v_t²). Separating variables and integrating gives the tanh form. The ground speed needs the position, or the shortcut below.',
     'Speed at 2 s: 30 tanh(9.81 × 2 / 30). Within 5%: tanh(s) = 0.95 so s = atanh(0.95) ≈ 1.83 and t = s v_t / g. For the ground, v² = v_t²(1 − e^(−2gh/v_t²)).',
     'No drag would give 19.6 m/s after 2 s and 54.2 m/s at the ground. Drag must make both smaller, and the speed must stay below 30.'),
-  explanation: '30 tanh(0.654) = 17.2 m/s, so 17. tanh(s) = 0.95 at s = 1.83, so t = 1.83 × 30/9.81 = 5.6 s, so 6. From 150 m, v² = 900(1 − e^(−0.327)) gives 29.4 m/s, so 29. The simulation steps the same ODE with RK4 and its closed-form curve lies on top of the simulated one. A drop with no drag lands at 54 m/s, so ignoring drag nearly doubles the predicted speed.'
+  explanation: '30 tanh(0.654) = 17.2 m/s, so 17. tanh(s) = 0.95 at s = 1.83, so t = 1.83 × 30/9.81 = 5.6 s, so 6. From 150 m, v² = 900(1 − e^(−3.27)) gives 29.4 m/s, so 29. The simulation steps the same ODE with RK4 and its closed-form curve lies on top of the simulated one. A drop with no drag lands at 54 m/s, so ignoring drag nearly doubles the predicted speed.'
 })
 
 const dragFraction = coded('sim-drag-fraction', 'motion', 'acceleration', 'standard', 'Time to reach a fraction of terminal speed under linear drag',

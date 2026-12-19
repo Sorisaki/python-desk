@@ -833,7 +833,7 @@ export function renderPracticeTOC(model, { selectedId, escape = String } = {}) {
   const deck = `<nav class="toc-deck" aria-label="Practice sections">
     ${sections.map((sec, idx) => {
       const current = sec.id === activeId
-      const badge = sec.due ? `${sec.due} due` : sec.drafts ? `${sec.drafts} draft` : sec.total && sec.passed === sec.total ? 'Complete' : ''
+      const badge = sec.due ? `${sec.due} due` : sec.drafts ? `${sec.drafts} ${sec.drafts === 1 ? 'draft' : 'drafts'}` : sec.total && sec.passed === sec.total ? 'Complete' : ''
       const max = Math.max(1, sec.total)
       return `<a class="toc-card" href="#practice/section/${escape(sec.id)}"${current ? ' aria-current="true"' : ''}>
         <span class="toc-card-art">

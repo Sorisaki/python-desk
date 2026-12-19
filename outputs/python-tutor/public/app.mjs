@@ -290,7 +290,7 @@ function todayPlan(events, now, config) {
     url: '#practice/' + taskKey(resume), title: resume.title, label: 'Resume application draft'
   }
   if (physics && resume && !next.due) return {
-    next: { ...next, task: resume, reason: 'Your mechanics draft is saved here.' },
+    next: { ...next, task: resume, reason: 'Your Physics draft is saved here.' },
     resume, savedLesson, lesson: savedLesson, teach: false,
     url: '#practice/' + taskKey(resume), title: resume.title, label: 'Resume activity'
   }
