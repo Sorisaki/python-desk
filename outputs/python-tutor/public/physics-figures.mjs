@@ -139,19 +139,21 @@ function drawProjectile(s) {
   const m = projectileModel(s.vy0, s.vx0, s.tIdx)
   const revealed = Boolean(s.revealed)
   const xScale = m.maxR > 0 ? 115 / m.maxR : 1
-  const yScale = 110 / m.maxH
+  const yScale = 98 / m.maxH
   const px = x => (m.maxR > 0 ? 28 + x * xScale : 90)
-  const py = y => 148 - y * yScale
+  const py = y => 136 - y * yScale
   const arc = Array.from({ length: 21 }, (_, i) => {
     const ti = (i / 20) * m.totalT
     return [px(m.vx0 * ti), py(m.vy0 * ti - 0.5 * m.g * ti * ti)]
   })
-  let left = line(18, 148, 162, 148, 'study-axis') + path(arc, 'study-curve') + dot(px(m.x), py(m.y), 'study-dot', 5)
+  let left = line(18, 136, 162, 136, 'study-axis') + path(arc, 'study-curve') + dot(px(m.x), py(m.y), 'study-dot', 5)
   left += label(18, 16, 'Trajectory (y vs x)', 'start', 'study-tick')
   left += arrow([px(m.x), py(m.y)], [px(m.x) + m.vx * 3, py(m.y) - m.vy * 1.4], 'study-first')
   if (revealed) {
-    left += arrow([px(m.x), py(m.y)], [px(m.x), py(m.y) + 26], 'study-vector')
-    left += label(px(m.x) + 8, py(m.y) + 24, 'a = −10', 'start', 'study-tick')
+    left += arrow([px(m.x), py(m.y)], [px(m.x), py(m.y) + 24], 'study-vector')
+    const axAnchor = px(m.x) > 110 ? 'end' : 'start'
+    const axLabelX = px(m.x) > 110 ? px(m.x) - 8 : px(m.x) + 8
+    left += label(axLabelX, py(m.y) + 22, 'a = −10', axAnchor, 'study-tick')
   }
   // Right panel: v_y(t)
   const tx = t => 32 + (t / m.totalT) * 124
@@ -469,25 +471,26 @@ export function energyBarModel(trackIdx, hIdx, dragIdx, refIdx) {
 function drawEnergyBar(s) {
   const m = energyBarModel(s.track, s.h0, s.drag, s.ref)
   const revealed = Boolean(s.revealed)
-  let body = line(22, 134, 152, 134, 'study-axis') + label(22, 16, m.track, 'start', 'study-tick')
-  const topY = 134 - m.h0 * 16
+  let body = line(22, 156, 152, 156, 'study-axis') + label(22, 16, m.track, 'start', 'study-tick')
+  const topY = 156 - m.h0 * 16
   const curve = s.track === 0
-    ? [[30, topY], [54, 118], [86, 134], [140, 134]]
-    : [[30, topY], [78, topY + (134 - topY) * 0.45], [122, 128], [140, 134]]
-  body += path(curve, 'study-curve') + dot(30, topY, 'study-open study-probe', 4) + dot(134, 134, 'study-dot', 4)
+    ? [[30, topY], [54, 140], [86, 156], [140, 156]]
+    : [[30, topY], [78, topY + (156 - topY) * 0.45], [122, 150], [140, 156]]
+  body += path(curve, 'study-curve') + dot(30, topY, 'study-open study-probe', 4) + dot(134, 156, 'study-dot', 4)
   // Energy bars on right half
-  const zeroY = 114, scale = 0.7
+  const zeroY = 104, scale = 0.62
   body += line(176, zeroY, 344, zeroY, 'study-axis') + label(174, zeroY + 4, '0 J', 'end', 'study-tick')
   const bar = (x, val, cls, lbl) => {
     const h = Math.abs(val) * scale
     const y = val >= 0 ? zeroY - h : zeroY
-    return rect(x, y, 28, Math.max(h, 1.5), cls) + label(x + 14, 156, lbl, 'middle', 'study-tick') + label(x + 14, val >= 0 ? y - 5 : y + h + 12, number(val), 'middle', 'study-tick')
+    const valY = val >= 0 ? y - 5 : y + h + 11
+    return rect(x, y, 28, Math.max(h, 1.5), cls) + label(x + 14, 204, lbl, 'middle', 'study-tick') + label(x + 14, valY, number(val), 'middle', 'study-tick')
   }
   body += bar(190, m.uTop, 'study-first', 'U_top')
   if (revealed) {
     body += bar(232, m.uBot, 'study-second', 'U_bot') + bar(272, m.kBot, 'study-below', 'K_bot') + bar(312, m.thermal, 'study-above', 'E_th')
   } else {
-    body += label(276, 76, 'Bottom energies hidden until reveal', 'middle', 'study-tick')
+    body += label(286, 74, 'Hidden until reveal', 'middle', 'study-tick')
   }
   const result = !revealed
     ? `${m.track}, height drop ${number(m.h0)} m, 2 kg sled, thermal transfer ${number(m.thermal)} J (${m.refIdx ? 'zero height at top' : 'zero height at bottom'}). Predict bottom speed, then reveal.`
@@ -496,7 +499,7 @@ function drawEnergyBar(s) {
   const checkNote = revealed && Number.isInteger(s.prediction)
     ? (s.prediction === ans ? ' Your prediction matches.' : ' Without dissipation, path steepness changes travel time, not final speed.')
     : ''
-  return { plot: svg(360, 170, `Energy bar chart for ${m.track} dropping ${number(m.h0)} m`, body), result, detail: `<p class="small">Shifting reference height shifts U_top and U_bot equally while ΔU_g and K_bot stay invariant.${escapeText(checkNote)}</p>` }
+  return { plot: svg(360, 212, `Energy bar chart for ${m.track} dropping ${number(m.h0)} m`, body), result, detail: `<p class="small">Shifting reference height shifts U_top and U_bot equally while ΔU_g and K_bot stay invariant.${escapeText(checkNote)}</p>` }
 }
 
 // ---------- 11. physCollision (physics-impulse) ------------------------------------------------
@@ -1519,7 +1522,7 @@ export const physicsFigures = {
   },
   physBridgeSupports: {
     title: 'Solve two support reactions and test lift-off limits',
-    prompt: 'Slide the added load along a 6 m board resting on two uncoupled supports at 1 m and 5 m. Spot when a support loses contact.',
+    prompt: 'Using the table’s 6 m board on resting supports at 1 m and 5 m (separate from the 4 m worked example above), slide the added load and spot when a support loses contact.',
     presets: [
       { label: 'Balanced inside (40 N @ 4 m)', values: { load: 1, loadX: 4 } },
       { label: 'Over left support (40 N @ 1 m)', values: { load: 1, loadX: 1 } },

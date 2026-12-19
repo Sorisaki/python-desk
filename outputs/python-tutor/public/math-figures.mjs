@@ -1573,13 +1573,13 @@ function baseGridFigure(s) {
   const n = [91, 97, 341, 561][s.n], verdicts = baseVerdicts(n), cols = 10, cell = 30
   let body = ''
   verdicts.forEach(({ a, fermat, mr }, i) => {
-    const x = 30 + (i % cols) * 32, y = 30 + Math.floor(i / cols) * 36
+    const x = 12 + (i % cols) * 32, y = 30 + Math.floor(i / cols) * 36
     body += '<rect class="' + (mr ? 'study-probe' : fermat ? 'study-above' : 'study-open') + '" x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell + '" rx="3"/>'
     body += label(x + cell / 2, y + cell / 2 + 4, a, 'middle', mr || fermat ? '' : 'study-tick')
   })
   const rows = Math.ceil(verdicts.length / cols), h = 30 + rows * 36 + 40
-  body += label(30, h - 26, 'Outlined: passes both tests. Shaded: passes Fermat, caught by Miller–Rabin.', 'start', 'study-tick')
-  body += label(30, h - 10, 'Open: Fermat catches it.', 'start', 'study-tick')
+  body += label(12, h - 26, 'Outlined: passes both tests. Shaded: passes Fermat, caught by Miller–Rabin.', 'start', 'study-tick')
+  body += label(12, h - 10, 'Open: Fermat catches it.', 'start', 'study-tick')
   const f = verdicts.filter(v => v.fermat).length, g = verdicts.filter(v => v.mr).length, truth = (() => { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true })()
   return {
     plot: svg(340, h, 'Bases from 2 to ' + Math.min(40, n - 2) + ' for n = ' + n + ', each marked by whether it passes the Fermat and Miller–Rabin tests', body),

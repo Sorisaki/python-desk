@@ -869,4 +869,32 @@ test('physVelocityArea splits shading at velocity zero crossings so shaded geome
   assert.ok(Math.abs(shadedMeters - 28 / 3) < 0.02, `expected shaded area ~9.33 m, got ${shadedMeters}`)
 })
 
+test('physEnergyBar, physProjectile, baseGrid, deResonanceCurves and squareWavePartial stay inside their SVG viewBoxes', () => {
+  const checked = ['physEnergyBar', 'physProjectile', 'baseGrid', 'deResonanceCurves', 'squareWavePartial']
+  for (const id of checked) {
+    const f = figureCatalog[id]
+    assert.ok(f, id)
+    for (const values of combinations(controlList(f))) {
+      const states = f.predict ? [false, true] : [false]
+      for (const revealed of states) {
+        const prediction = !f.predict ? [] : f.predict.kind === 'choice' ? 0 : f.predict.fields.map(() => 0)
+        const { plot } = f.draw({ ...values, values, revealed, prediction })
+        const svgs = [...plot.matchAll(/<svg viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"[^>]*>([\s\S]*?)<\/svg>/g)]
+        assert.ok(svgs.length > 0, id)
+        for (const [, rawW, rawH, body] of svgs) {
+          const w = Number(rawW), h = Number(rawH)
+          for (const [, rawX, rawY, rawRw, rawRh] of body.matchAll(/<rect[^>]*x="(-?\d+(?:\.\d+)?)" y="(-?\d+(?:\.\d+)?)" width="(-?\d+(?:\.\d+)?)" height="(-?\d+(?:\.\d+)?)"/g)) {
+            const x = Number(rawX), y = Number(rawY), rw = Number(rawRw), rh = Number(rawRh)
+            assert.ok(x >= 0 && y >= 0 && x + rw <= w && y + rh <= h, `${id} rect(${x},${y},${rw},${rh}) outside ${w}x${h} for ${JSON.stringify(values)}`)
+          }
+          for (const [, rawX, rawY, text] of body.matchAll(/<text[^>]*x="(-?\d+(?:\.\d+)?)"[^>]*y="(-?\d+(?:\.\d+)?)"[^>]*>([^<]*)<\/text>/g)) {
+            const x = Number(rawX), y = Number(rawY)
+            assert.ok(x >= 0 && x <= w && y >= 6 && y <= h - 1, `${id} text(${text})@(${x},${y}) outside ${w}x${h} for ${JSON.stringify(values)}`)
+          }
+        }
+      }
+    }
+  }
+})
+
 

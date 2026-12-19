@@ -72,3 +72,11 @@ test('both thermal balances hold and the final bias meets the design bound', () 
   close(thermalPair(10/13, Infinity)[0], 59)
   assert.ok(thermalPair(1, Infinity)[0] < 59)
 })
+
+test('field-mystery feedback notes that equal cross derivatives cancel in the curl', () => {
+  const part = book.chapters.at(-1).parts.find(entry => entry.id === 'field-mystery')
+  assert.ok(part)
+  assert.doesNotMatch(part.check.explain, /no cross derivative/i)
+  assert.match(part.check.explain, /equal cross derivatives/i)
+  assert.match(part.check.explain, /curl/i)
+})

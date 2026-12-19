@@ -56,7 +56,7 @@ const fieldApplied = [
     check: {
       prompt: 'Which matrix could escape both measurements if added to the flow?',
       choices: ['[[2, 1], [1, 2]]', '[[2, −1], [1, −2]]', '[[2, 1], [1, −2]]'],
-      correct: 2, explain: 'Stretch along one axis cancels contraction along the other. There is no cross derivative.',
+      correct: 2, explain: 'Stretch along one axis cancels contraction along the other, and the equal cross derivatives (both 1) cancel in the curl, leaving zero net circulation.',
       mistakes: { 0: 'Both diagonal entries increase the outward rate. Try a matrix of trace zero.', 1: 'The trace vanishes. Now subtract the off-diagonal entries to test for curl.' }
     },
     questions: [

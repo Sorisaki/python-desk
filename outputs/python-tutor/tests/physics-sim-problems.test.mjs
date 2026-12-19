@@ -153,4 +153,6 @@ test('the stored reference answers agree with the simulations they describe', ()
     const pairs = order.errors.slice(1).map((error, i) => Math.log2(order.errors[i] / error))
     assert.ok(Math.abs(pairs.reduce((sum, p) => sum + p, 0) / pairs.length - order.order) < 0.15, order.method + ': two-point orders agree with the fit')
   }
+  assert.ok(byId['physics-sim-drag-predict'].explanation.includes('e^(−3.27)'))
+  assert.ok(!byId['physics-sim-drag-predict'].explanation.includes('e^(−0.327)'))
 })
