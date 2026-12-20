@@ -64,22 +64,62 @@ function crates(n, variant) {
     result, detail: '<pre class="code"><code>total = 0\nfor crate in range(1, 4):\n'+(variant?'    total = 0\n':'')+'    total += 3 * crate\nprint(total)</code></pre>' }
 }
 
-function orders(y, stage) {
-  const panels = [false,true].map(reverse => {
-    const trace = orderTrace(y, reverse)
-    const [x,v] = trace[stage]
-    const px = a => 59 + 14*a, py = b => 81 - 14*b
-    const grid = [-2,0,2,4,6,8,10].map(a => line(px(a),25,px(a),137,a?'study-grid':'study-axis')+label(px(a),154,a)).join('') +
-      [-3,-2,-1,0,1,2,3].map(b=>line(25,py(b),212,py(b),b?'study-grid':'study-axis')+(b%2===0?label(17,py(b)+4,b):'')).join('')
-    const name = reverse ? 'Shear → scale' : 'Scale → shear'
-    const caption = ['Input', reverse?'After shear':'After scale', 'Final point'][stage]+' '+pair([x,v])
-    return '<figure><figcaption>'+name+'</figcaption>'+svg(235,163,caption,grid+label(216,78,'x')+label(62,15,'y')+
-      path([[px(0),py(0)],[px(x),py(v)]],'study-rule')+dot(px(x),py(v)))+'<p>'+caption+'</p></figure>'
-  })
-  const end = [false,true].map(r=>pair(orderTrace(y,r)[stage]))
-  return { plot:'<div class="study-pair">'+panels.join('')+'</div>', result: ['Both start at '+end[0]+'.',
-    'After one rule: scale gives '+end[0]+' and shear gives '+end[1]+'.',
-    'Scale then shear gives '+end[0]+'. Shear then scale gives '+end[1]+'. '+(y===0?'With y = 0 the shear adds zero.':'Scaling second also doubles the horizontal contribution from y.')][stage] }
+function orderChallenge({ y, stage }) {
+  if (stage < 2) return {
+    question: 'Which point will finish farther right after both rules?',
+    label: 'Finish both orders', values: { stage: 2 },
+    reflect: 'If the scale tripled x, which step would triple the shift from the shear?'
+  }
+  if (y === 0) return {
+    question: 'Do the rules agree everywhere, or did this particular input hide the swap?',
+    label: 'Move up one square', values: { y: 1 },
+    reflect: 'Would starting at (10, 1) change the gap? Explain which terms cancel.'
+  }
+  return y > 0 ? {
+    question: 'Reflect the input across the x-axis. Which order will finish farther right now?',
+    label: 'Try y = ' + number(-y), values: { y: -y },
+    reflect: 'What happens to the gap if you double y instead of reversing its sign?'
+  } : {
+    question: 'Can you make the two outputs coincide without changing either rule?',
+    label: 'Test the x-axis', values: { y: 0 },
+    reflect: 'Would a test using only (1, 0) catch the swapped order? Which other unit vector would you try?'
+  }
+}
+
+// Plot both products at one scale. A dot inside a square means exact agreement.
+function orders({ y, stage, reference }) {
+  const points = state => [false, true].map(reverse => orderTrace(state.y, reverse)[state.stage])
+  const [first, second] = points({ y, stage })
+  const px = a => 66 + 19 * a, py = b => 122 - 19 * b
+  const square = (x, y) => '<rect class="order-square" x="' + (x-6) + '" y="' + (y-6) + '" width="12" height="12"/>'
+  const legend = square(24, 14) + label(38, 18, 'Scale → shear', 'start') + label(72, 38, pair(first)) +
+    dot(164, 14) + label(178, 18, 'Shear → scale', 'start') + label(212, 38, pair(second))
+  let grid = label(270, py(0) + 4, 'x') + label(px(0), 54, 'y')
+  for (let x = -2; x <= 10; x++) {
+    grid += line(px(x), py(3), px(x), py(-3), x ? 'order-grid' : 'study-axis')
+    if (x % 2 === 0) grid += label(px(x), 199, number(x))
+  }
+  for (let v = -3; v <= 3; v++) {
+    grid += line(px(-2), py(v), px(10), py(v), v ? 'order-grid' : 'study-axis')
+    if (v % 2 === 0) grid += label(15, py(v) + 4, number(v))
+  }
+  const gap = second[0] - first[0]
+  const why = gap === 0 ? 'The shear adds zero.' :
+    'Scaling after the shear doubles its shift. The dot ends ' + Math.abs(gap) +
+      (Math.abs(gap) === 1 ? ' square' : ' squares') + (gap > 0 ? ' farther right.' : ' farther left.')
+  let result = ['Both start at ' + pair(first) + '.',
+    'After one rule, scaling gives ' + pair(first) + ' and shearing gives ' + pair(second) + '.',
+    'Scale then shear gives ' + pair(first) + '. Shear then scale gives ' + pair(second) + '. ' + why][stage]
+  if (reference) {
+    const [a, b] = points(reference)
+    const same = a[0] === b[0]
+    for (const [x, v] of same ? [a] : [a, b]) grid += dot(px(x), py(v), 'order-ring', 9)
+    result += same ? ' The ring marks their earlier meeting point ' + pair(a) + '.' :
+      ' The rings mark the earlier points ' + pair(a) + ' and ' + pair(b) + '.'
+  }
+  const marks = line(px(first[0]), py(y), px(second[0]), py(y), 'study-rule') +
+    square(px(first[0]), py(y)) + dot(px(second[0]), py(y))
+  return { plot: svg(280, 210, 'The two orders on one grid. ' + result, legend + grid + marks), result }
 }
 
 function cart(time, model) {
@@ -106,10 +146,12 @@ const figures = {
     controls:[slider('n','Crates visited',0,3,0), choice('mode','Initialization',['Once before the loop','Reset at every crate'])],
     draw:s => crates(s.n, s.mode), key:'Bar height shows the total. The outline is carried forward; the filled part is added this visit.',
     places:{ lesson:['loops-total'], parts:['running-state'] } },
-  orders: {title:'Move one point through two rules', prompt:'Start at (2, y). Scaling doubles x. Shearing adds y to x. Predict where each point will land, then advance the stage. Try y = 0.',
-    controls:[slider('y','Starting y',-3,3,3), choice('stage','Stage',['Starting point','After first rule','After both rules'])],
-    draw:s => orders(s.y, s.stage), key:'Each dot is the current point. Both grids use the same coordinate scale.',
-    places:{ lesson:['math-compose-order'], parts:['trace-the-orders'] } },
+  orders: { title: 'Can you spot a reversed order?',
+    prompt: 'A scale doubles x. A shear adds y to x. Starting at (2, 0), can you find a point that exposes a swap?',
+    controls: [slider('y','Starting y',-3,3,0), { ...choice('stage','Stage',['Starting point','After first rule','After both rules']), value: 2 }],
+    draw: orders, followUp: orderChallenge,
+    key: 'A dot inside the square means the outputs agree. Change the stage to check each step.',
+    places: { lesson: ['math-compose-order'], parts: ['trace-the-orders'] } },
   cart: {title:'Move a cart through a velocity graph', prompt:'At 0, 2 and 5 seconds the velocities are −2, 0 and +4 m/s. Predict which side of the start the cart ends on. Advance time, then change the assumption between samples.',
     controls:[slider('time','Elapsed time (s)',0,5,0,0.5), choice('model','Between samples',['Connect with a straight line','Hold the earlier velocity'])],
     draw:s => cart(s.time, s.model), key:'Dots are measured velocities. The dashed line marks the selected time. Shaded area below zero moves the cart left; area above zero moves it right.',

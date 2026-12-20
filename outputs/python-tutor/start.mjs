@@ -49,7 +49,7 @@ const appFiles = new Map([
     'mechanics-bridges', 'mechanics-labs',
     'physics-art', 'physics-circuits', 'physics-conservation', 'physics-course', 'physics-diagnostic-ui',
     'physics-compass', 'physics-electric-fields', 'physics-equilibrium', 'physics-fieldwork', 'physics-fieldwork-ui', 'physics-figures', 'physics-forces', 'physics-history',
-    'physics-induction', 'physics-lesson-illustrations', 'physics-spring', 'physics-magnetic-fields', 'physics-math-labs',
+    'physics-induction', 'physics-lesson-illustrations', 'physics-spring', 'physics-weight', 'physics-magnetic-fields', 'physics-math-labs',
     'physics-math-paths', 'physics-math-practice', 'physics-mechanics-hard', 'physics-model-notes',
     'physics-motion', 'physics-oscillators', 'physics-coupled-oscillators', 'physics-problems-em', 'physics-problems-mechanics',
     'physics-problems-sims', 'physics-problems-waves', 'physics-problems', 'physics-quiz-extra',

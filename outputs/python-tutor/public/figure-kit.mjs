@@ -16,6 +16,8 @@
 //   afterProse: true puts the figure directly after the lesson's opening explanation.
 //   presets: [{ label, values }]                                       quick-apply preset buttons (.study-presets).
 //   change(key, values) -> values                                      lets a control (e.g. a preset) set others.
+//   followUp(state) -> { question, label, values, reflect }           one reversible change and a transfer prompt.
+//     draw receives reference (the original control values) while comparing. A new prediction clears it.
 //   places: { lesson: [blockId...], parts: [textbookPartId...] }      where the figure appears.
 
 export const number = n => Number(Number(n).toFixed(2)).toString().replace('-', '−')
@@ -53,14 +55,15 @@ export function initialValues(figure) {
   return Object.fromEntries(controlList(figure).map(c => [c.key, c.value ?? 0]))
 }
 
-function predictMarkup(id, predict, format) {
+function predictMarkup(id, predict, format, followUp) {
   if (!predict) return ''
   if (predict.kind === 'choice') {
     const name = 'study-predict-' + escapeText(id)
     const legend = predict.prompt ? format(predict.prompt) : 'Your prediction'
     return '<div class="study-predict study-predict-choice"><fieldset class="study-group study-predict-options"><legend>' + legend + '</legend>' +
       predict.options.map((opt, i) => '<label class="study-choice"><input type="radio" name="' + name + '" value="' + i + '" data-predict-choice required> <span>' + format(opt) + '</span></label>').join('') +
-      '</fieldset><button type="button" data-reveal>' + escapeText(predict.button) + '</button></div>'
+      '</fieldset>' + (followUp ? '<span data-first-guess hidden></span>' : '') +
+      '<button type="button" data-reveal>' + escapeText(predict.button) + '</button></div>'
   }
   return '<div class="study-predict"><fieldset class="study-group"><legend>Your prediction</legend>' +
     predict.fields.map(p => '<label>' + escapeText(p.name) + '<input type="number" inputmode="numeric" data-predict="' + escapeText(p.key) + '" min="' + p.min + '" max="' + p.max + '" step="1" required></label>').join('') +
@@ -72,13 +75,16 @@ export function figureMarkup(id, f, format = escapeText) {
     f.presets.map((p, i) => '<button type="button" data-preset="' + i + '">' + escapeText(p.label) + '</button>').join('') +
     '</div>' : ''
   const controls = presets + '<div class="study-controls">' + f.controls.map(control).join('') + '</div>'
-  const prediction = predictMarkup(id, f.predict, format)
+  const prediction = predictMarkup(id, f.predict, format, f.followUp)
   const inputs = f.predict?.explore
     ? prediction + '<div data-explore hidden>' + controls + '</div>'
     : controls + prediction
+  const questionId = 'study-question-' + escapeText(id)
+  const followUp = f.followUp ? '<div class="study-follow-up" hidden><span id="' + questionId +
+    '"></span><button type="button" aria-describedby="' + questionId + '"></button></div>' : ''
   return '<section class="study-figure" data-study-figure="' + escapeText(id) + '" aria-label="' + escapeText(f.title) + '"><h3>' + escapeText(f.title) + '</h3><p>' + format(f.prompt) +
     '</p><div class="study-inputs">' + inputs +
-    '</div><div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div><p class="small muted">' + format(f.key) + '</p></section>'
+    '</div><div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div>' + followUp + '<p class="small muted">' + format(f.key) + '</p></section>'
 }
 
 export function bindFigure(panel, f) {
@@ -87,6 +93,12 @@ export function bindFigure(panel, f) {
   const choices = [...panel.querySelectorAll('[data-predict-choice]')]
   const presetButtons = [...panel.querySelectorAll('[data-preset]')]
   let revealed = false
+  const followUp = f.followUp && panel.querySelector('.study-follow-up')
+  const reveal = panel.querySelector('[data-reveal]')
+  const options = followUp && panel.querySelector('.study-predict-options')
+  const summary = followUp && panel.querySelector('[data-first-guess]')
+  let reference = null
+  let suggestion
   const explore = f.predict?.explore && panel.querySelector('[data-explore]')
   const read = () => Object.fromEntries(inputs.map(input => [input.dataset.key, Number(input.value)]))
   const predictionValue = () => {
@@ -106,7 +118,22 @@ export function bindFigure(panel, f) {
     }
     const values = read()
     const prediction = predictionValue()
-    const { plot, result, detail } = f.draw({ ...values, values, revealed, prediction })
+    if (f.predict && !revealed) reference = null
+    const state = { ...values, values, revealed, prediction, reference }
+    const { plot, result, detail } = f.draw(state)
+    if (followUp) {
+      if (options) {
+        options.hidden = revealed
+        summary.hidden = !revealed
+        summary.textContent = revealed ? 'First prediction · “' + f.predict.options[prediction] + '”' : ''
+        reveal.textContent = revealed ? 'Predict again' : f.predict.button
+      }
+      // Keep the question tied to the experiment that was accepted, even during further exploration.
+      if (!reference) suggestion = (!f.predict || revealed) ? f.followUp(state) : null
+      followUp.hidden = !suggestion
+      followUp.querySelector('span').textContent = (reference ? suggestion.reflect : suggestion?.question) ?? ''
+      followUp.querySelector('button').textContent = reference ? 'Restore first case' : suggestion?.label ?? ''
+    }
     for (const shown of panel.querySelectorAll('[data-value]')) shown.textContent = number(values[shown.dataset.value])
     panel.querySelector('[data-study-plot]').innerHTML = plot
     panel.querySelector('.study-readout').textContent = result
@@ -122,15 +149,16 @@ export function bindFigure(panel, f) {
       const next = f.change(input.dataset.key, read())
       for (const other of inputs) if (other !== input && Object.hasOwn(next, other.dataset.key) && String(next[other.dataset.key]) !== other.value) other.value = String(next[other.dataset.key])
     }
-    if (!explore) revealed = false
+    if (!explore) {
+      if (options) for (const choice of choices) choice.checked = false
+      revealed = false
+    }
     draw()
   })
   for (const guess of guesses) guess.addEventListener('input', () => { revealed = false; draw() })
   for (const choice of choices) choice.addEventListener('change', () => { revealed = false; draw() })
-  for (const button of presetButtons) button.addEventListener('click', () => {
-    const preset = f.presets?.[Number(button.dataset.preset)]
-    if (!preset) return
-    const entries = Object.entries(preset.values ?? {})
+  function applyValues(values) {
+    const entries = Object.entries(values)
     for (const [key, value] of entries) {
       const target = inputs.find(input => input.dataset.key === key)
       if (target) target.value = String(value)
@@ -142,16 +170,37 @@ export function bindFigure(panel, f) {
         for (const other of inputs) if (Object.hasOwn(next, other.dataset.key) && String(next[other.dataset.key]) !== other.value) other.value = String(next[other.dataset.key])
       }
     }
+  }
+  followUp?.querySelector('button').addEventListener('click', () => {
+    if (reference) {
+      applyValues(reference)
+      reference = null
+    } else if (suggestion) {
+      reference = read()
+      applyValues(suggestion.values)
+    }
+    draw()
+  })
+  for (const button of presetButtons) button.addEventListener('click', () => {
+    const preset = f.presets?.[Number(button.dataset.preset)]
+    if (!preset) return
+    applyValues(preset.values ?? {})
     if (!explore) revealed = false
     draw()
   })
-  const reveal = panel.querySelector('[data-reveal]')
   for (const guess of guesses) guess.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.isComposing) return
     event.preventDefault()
     reveal?.click()
   })
   reveal?.addEventListener('click', () => {
+    if (options && revealed) {
+      for (const choice of choices) choice.checked = false
+      revealed = false
+      draw()
+      choices[0].focus()
+      return
+    }
     if (f.predict?.kind === 'choice') {
       if (choices.length && !choices[0].reportValidity()) return
     } else {
