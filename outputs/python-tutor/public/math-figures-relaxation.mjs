@@ -185,13 +185,13 @@ function stand() {
 }
 
 function gaps() {
-  const rows = handSteps(standard, 0.05, 5), base = 190, scale = 140 / 1.96, step = 54
+  const rows = handSteps(standard, 0.05, 5), base = 190, scale = 140 / 1.96, step = 58
   return svg(360, 226, 'The gap to terminal speed after each step of 0.05 s: 1.96, 1.47, 1.10, 0.83, 0.62 and 0.47 m/s. Each bar is three quarters of the one before.',
-    line(20, base, 350, base, 'study-axis') + rows.map((row, i) => {
-      const x = 30 + i * step, height = row.gap * scale
+    line(12, base, 354, base, 'study-axis') + rows.map((row, i) => {
+      const x = 22 + i * step, height = row.gap * scale
       return '<rect class="gl-bar" x="' + x + '" y="' + (base - height).toFixed(1) + '" width="32" height="' + height.toFixed(1) + '" rx="3"/>' +
         label(x + 16, base - height - 7, fixed(row.gap), 'middle', 'gl-label') + label(x + 16, base + 17, fixed(row.t), 'middle', 'study-tick') +
-        (i ? label(x - 11, base - rows[i - 1].gap * scale - 7, '×¾', 'middle', 'gl-ratio') : '')
+        (i ? label(x - 13, base - rows[i - 1].gap * scale - 7, '×¾', 'middle', 'gl-ratio') : '')
     }).join('') + label(190, 222, 'time (s)') + label(6, 14, 'gap (m/s)', 'start'))
 }
 
@@ -232,7 +232,7 @@ function circuit() {
     wire([128, 40], [134, 30], [146, 50], [158, 30], [170, 50], [182, 30], [194, 50], [204, 40]) +
     line(42, 96, 78, 96, 'gl-plate') + line(50, 112, 70, 112, 'gl-plate-thick') + line(236, 98, 276, 98, 'gl-plate') + line(236, 112, 276, 112, 'gl-plate') +
     '<rect class="gl-drum" x="292" y="74" width="56" height="72" rx="8"/><path class="gl-bell" d="M308 118 C308 92 332 92 332 118 Z"/>' + dot(320, 123, 'gl-dot', 4) +
-    label(166, 20, '22 kΩ', 'middle', 'gl-label') + label(34, 108, '9.0 V', 'end', 'gl-label') + label(228, 108, '100 µF', 'end', 'gl-label') + label(320, 202, 'alarm at 6.0 V', 'middle', 'gl-small') + label(92, 34, '+', 'middle', 'gl-small'))
+    label(166, 20, '22 kΩ', 'middle', 'gl-label') + label(84, 109, '9.0 V', 'start', 'gl-label') + label(228, 108, '100 µF', 'end', 'gl-label') + label(320, 202, 'alarm at 6.0 V', 'middle', 'gl-small') + label(46, 88, '+', 'middle', 'gl-small'))
 }
 
 const probeReadings = [[0, 22], [10, 30], [20, 34]]
@@ -264,7 +264,7 @@ function teaPeak() {
   return svg(380, 250, 'The tea cools from 60 °C above the room. The reading climbs, meets the tea curve at 77 s and 46 °C, and then falls just behind it.',
     p.frame([0, 60, 120, 180, 240, 300], [0, 20, 40, 60], 'time (s)', 'temperature above the room (°C)') + p.curve(liquid, 'gl-curve-second') + p.curve(reading, 'gl-curve') +
     line(p.x(peak), p.y(0), p.x(peak), p.y(reading(peak)), 'gl-drop') + dot(p.x(peak), p.y(reading(peak)), 'gl-dot', 5) + label(p.x(peak) + 10, p.y(reading(peak)) - 10, 'highest reading', 'start', 'gl-label') +
-    label(p.x(190), p.y(22), 'tea (dashed) and reading', 'start', 'gl-small'))
+    label(p.x(300), p.y(10), 'tea (dashed) and reading', 'end', 'gl-small'))
 }
 
 export const relaxationArt = { wall, forces, stand, gaps, slack, halving, balloon, circuit, probe, track, cup, teaPeak }

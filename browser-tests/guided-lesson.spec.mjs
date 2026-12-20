@@ -237,6 +237,14 @@ for (const [scheme, width] of [['light', 1280], ['dark', 1280], ['light', 390], 
       await check(page, id).getByRole('button', { name: 'Show the working' }).click()
     }
     for (const summary of await page.locator('.gl-section .gl-aside > summary').all()) await summary.click()
+    // A full solution opens once every part has been tried, and one of them holds a picture.
+    for (const part of await page.locator('.gl-problem .gl-check').all()) {
+      if (await part.getByRole('radio').count()) await part.getByRole('radio').first().check()
+      else await part.getByRole('textbox').fill('12345')
+      await part.getByRole('button', { name: 'Check', exact: true }).click()
+    }
+    for (const summary of await page.locator('.gl-solution > summary').all()) await summary.click()
+    await expect(page.locator('.gl-solution .gl-art svg')).toBeVisible()
     await page.getByRole('button', { name: 'Open the five questions' }).click()
     await page.locator('.gl-symbols > summary').click()
     await page.getByLabel(/A friend says/).fill('It pulls from the start.')
