@@ -206,3 +206,63 @@ test('the saddle targets stay registered while the surrounding sheet changes sig
     if (phase === '50') expect(frame.sheet).not.toEqual(initial.sheet)
   }
 })
+
+test('rotating the drum preserves the probe, phase and front profile across views', async ({ page }) => {
+  await page.goto(route)
+  const lab = experiment(page), canvas = lab.locator('canvas')
+  await lab.locator('[data-reset]').click()
+  const rotate = lab.getByRole('button', { name: 'Rotate', exact: true })
+  await rotate.click()
+  const profile = await lab.locator('.mem-trace').getAttribute('points')
+  await canvas.scrollIntoViewIfNeeded()
+  const box = await canvas.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.3, { steps: 6 })
+  await page.mouse.up()
+  const yaw = lab.locator('[data-yaw]'), tilt = lab.locator('[data-tilt]')
+  const turned = Number(await yaw.inputValue())
+  expect(Math.abs(turned - 116)).toBeLessThanOrEqual(1)
+  expect(Math.abs(Number(await tilt.inputValue()) - 54)).toBeLessThanOrEqual(1)
+  await expect(lab.locator('[data-marker]')).toHaveValue('15')
+  await expect(lab.locator('[data-key=slice]')).toHaveValue('38')
+  await expect(lab.locator('[data-cycle]')).toHaveValue('0')
+  await expect(lab.locator('.mem-trace')).toHaveAttribute('points', profile)
+  await lab.locator('[data-top]').click()
+  await expect(rotate).toHaveAttribute('aria-pressed', 'false')
+  await lab.locator('[data-top]').click()
+  await rotate.click()
+  await expect(yaw).toHaveValue(String(turned))
+  await lab.locator('[data-play]').click()
+  await yaw.press('ArrowRight')
+  await expect(yaw).toHaveValue(String(turned + 1))
+  await lab.locator('[data-home]').click()
+  await expect(yaw).toHaveValue('26')
+  await expect(tilt).toHaveValue('36')
+  await expect(lab.locator('[data-cycle]')).not.toHaveValue('0')
+  await expect(lab.locator('[data-play]')).toHaveText('Pause')
+})
+
+test('a foreground crest leaves a faint broken trace while the exposed cut stays gold', async ({ page }) => {
+  await page.goto(route)
+  const lab = experiment(page)
+  await lab.locator('[data-reset]').click()
+  await lab.locator('[data-rotate]').click()
+  await lab.locator('[data-yaw]').fill('0')
+  await lab.locator('[data-tilt]').fill('25')
+  // At y=38 the trough near x=33.75 is behind the nearer crest.
+  // Compare the same rendered patches with the cut moved to the front rail.
+  const patches = () => lab.locator('canvas').evaluate(canvas => {
+    const ctx = canvas.getContext('2d')
+    const sample = (u, v) => [...ctx.getImageData(u - 22, v - 8, 44, 16).data]
+    return [sample(411, 346), sample(589, 160)]
+  })
+  await lab.locator('[data-key=slice]').fill('0')
+  const baseline = await patches()
+  await lab.locator('[data-key=slice]').fill('38')
+  const [hidden, exposed] = (await patches()).map((patch, i) =>
+    patch.filter((_, j) => j % 4 === 0).map((r, j) => r - baseline[i][4 * j]))
+  expect(hidden.filter(delta => delta > 12).length).toBeGreaterThan(20)
+  expect(Math.max(...hidden)).toBeLessThan(120)
+  expect(Math.max(...exposed)).toBeGreaterThan(140)
+})

@@ -78,9 +78,9 @@ export const membraneFigure = {
   controls: [
     { type: 'select', key: 'across', name: 'Across (x)', options: ['1', '2', '3', '4', '5'], value: 3 },
     { type: 'select', key: 'depth', name: 'Depth (y)', options: ['1', '2', '3', '4'], value: 3 },
-    { type: 'range', key: 'slice', name: 'Slice y (cm)', min: 0, max: 60, value: 38 }
+    { type: 'range', key: 'slice', name: 'Slice y (0–60 cm)', min: 0, max: 60, value: 38 }
   ],
-  key: 'The mode counts half-waves across and along the drum. The gold slice stays visible behind crests. Violet rings mark fixed saddle sites where interior nodal lines cross. Faint curves show earlier positions and dashes mark the extremes.',
+  key: 'The mode counts half-waves across and along the drum. Dashes on the drum show where a crest hides the gold cut. The graph always reads from A to B. Violet rings mark fixed saddle sites where interior nodal lines cross. On the graph, faint curves show earlier positions and dashes mark the extremes.',
   draw, mount
 }
 
@@ -99,9 +99,15 @@ function mount(panel, read) {
       <option value="0.25">¼×</option><option value="0.5">½×</option>
       <option value="1" selected>1×</option><option value="2">2×</option>
     </select>
+    <button type="button" data-rotate aria-pressed="false" title="Drag to rotate the drum">Rotate</button>
     <button type="button" data-top>Top view</button>
     <button type="button" data-reset aria-label="Reset drum" title="Reset drum">${resetIcon}</button>
     <button type="button" data-expand aria-label="Expand drum" title="Expand drum">${expandIcon}</button>
+  </div>
+  <div class="mem-camera" hidden>
+    <label>Orbit <span data-yaw-value></span><input type="range" min="-180" max="180" value="26" aria-label="Orbit in degrees" data-yaw></label>
+    <label>Tilt <span data-tilt-value></span><input type="range" min="18" max="76" value="36" aria-label="Tilt in degrees" data-tilt></label>
+    <button type="button" data-home>Reset view</button>
   </div>
   <canvas width="1000" height="600" aria-hidden="true" title="Drag anywhere on the drum to move the dot and slice"></canvas>
   <div class="mem-legend"><span>+ Above</span><span>− Below</span><span>─ Node</span><span>━ A–B</span>
@@ -156,6 +162,9 @@ function mount(panel, read) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const speed = $('[data-speed]')
   const saddle = $('[data-saddle]')
+  const rotate = $('[data-rotate]'), cameraTools = $('.mem-camera')
+  const yaw = $('[data-yaw]'), tilt = $('[data-tilt]')
+  let view = {}, orbit, cameraFrame
   let current
   let cycle = 0, frame, previous, overhead = false
   let running = !reduced.matches, visible = false
@@ -178,7 +187,7 @@ function mount(panel, read) {
     traceBox.querySelectorAll('.mem-wake').forEach((line, i) => stretch(line, s.past[i]))
     traceBox.querySelector('.mem-dot').setAttribute('cy', 43 - 10 * s.height)
     traceBox.querySelector('svg').setAttribute('aria-label', `Height in mm across y = ${s.slice} cm. Dot at x = ${number(s.marker)} cm. ${describe(s)}`)
-    paint(s, overhead)
+    paint(s, overhead, view)
     $('[data-motion]').textContent = `${s.motion} · ${reading(s.height)} mm`
     if (ticking) return
     saddle.disabled = !s.saddles.length
@@ -190,9 +199,9 @@ function mount(panel, read) {
     $('[data-x]').textContent = number(s.marker)
     $('.mem-formula').textContent = `z = 3 sin(${s.m}πx/90) sin(${s.n}πy/60) cos(2πt/T)`
     $('[data-nodes]').textContent = `Fixed lines including the edges run through x = ${list(s.xNodes)} cm and y = ${list(s.yNodes)} cm.`
-    status.textContent = running && s.motion !== 'Fixed'
-      ? 'Drag anywhere on the drum to follow a point.' + ' Pause to read the height.'
-      : describe(s)
+    const hint = cameraTools.hidden ? 'Drag anywhere on the drum to follow a point.'
+      : 'Drag to rotate or tilt. Turn off Rotate to move the dot.'
+    status.textContent = running && s.motion !== 'Fixed' ? hint + ' Pause to read the height.' : describe(s)
   }
   function tick(now) {
     if (!panel.isConnected) return
@@ -239,7 +248,46 @@ function mount(panel, read) {
   marker.oninput = () => render()
   $('[data-flat]').onclick = () => seek(cycle === 0.25 ? 0.75 : 0.25)
   controls.oninput = () => render()
+  function cameraReadout() {
+    $('[data-yaw-value]').textContent = yaw.value + '°'
+    $('[data-tilt-value]').textContent = tilt.value + '°'
+  }
+  function changeCamera() {
+    const rad = Math.PI / 180
+    view = { yaw: Number(yaw.value) * rad, tilt: Math.sin(Number(tilt.value) * rad) }
+    cameraReadout()
+    // Coalesce pointer events. During playback tick already paints the new view.
+    cancelAnimationFrame(cameraFrame)
+    cameraFrame = requestAnimationFrame(() => {
+      if (panel.isConnected && (!running || !visible)) paint(current, overhead, view)
+    })
+  }
+  function homeCamera() {
+    yaw.value = yaw.defaultValue
+    tilt.value = tilt.defaultValue
+    view = {}
+    cameraReadout()
+  }
+  yaw.oninput = tilt.oninput = changeCamera
+  $('[data-home]').onclick = () => {
+    homeCamera()
+    paint(current, overhead, view)
+  }
+  function rotating(on) {
+    orbit = undefined
+    cameraTools.hidden = !on
+    rotate.setAttribute('aria-pressed', String(on))
+    canvas.classList.toggle('mem-rotate', on)
+    canvas.title = on ? 'Drag left or right to orbit, up or down to tilt' : 'Drag anywhere on the drum to move the dot and slice'
+    cameraReadout()
+  }
+  rotate.onclick = () => {
+    if (overhead) setView(false)
+    rotating(cameraTools.hidden)
+    render()
+  }
   function setView(value) {
+    rotating(false)
     overhead = value
     top.textContent = overhead ? '3D view' : 'Top view'
   }
@@ -251,6 +299,7 @@ function mount(panel, read) {
     for (const control of membraneFigure.controls) $(`[data-key="${control.key}"]`).value = control.value
     marker.value = marker.defaultValue
     speed.value = '1'
+    homeCamera()
     setView(false)
     $('.mem-try [role=status]').textContent = ''
     seek(0)
@@ -266,6 +315,13 @@ function mount(panel, read) {
     let touchStart
     const move = e => {
       const box = target.getBoundingClientRect()
+      if (target === canvas && orbit) {
+        const degrees = orbit.yaw + 360 * (e.clientX - orbit.x) / box.width
+        yaw.value = ((degrees + 180) % 360 + 360) % 360 - 180
+        tilt.value = orbit.tilt - 90 * (e.clientY - orbit.y) / box.height
+        changeCamera()
+        return
+      }
       const { across, depth } = read()
       const point = change((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height)
       const tolerance = 360 / box.width
@@ -276,6 +332,10 @@ function mount(panel, read) {
     target.onpointerdown = e => {
       if (!e.isPrimary || e.button !== 0) return
       target.setPointerCapture(e.pointerId)
+      if (target === canvas && !cameraTools.hidden) {
+        orbit = { x: e.clientX, y: e.clientY, yaw: Number(yaw.value), tilt: Number(tilt.value) }
+        return
+      }
       // A vertical swipe over the graph scrolls the lesson.
       // Wait for a tap or a horizontal drag before moving the probe.
       touchStart = e.pointerType === 'touch' && target !== canvas ? e.clientX : undefined
@@ -287,12 +347,16 @@ function mount(panel, read) {
       touchStart = undefined
       move(e)
     }
+    target.onlostpointercapture = () => {
+      touchStart = undefined
+      if (target === canvas) orbit = undefined
+    }
     target.onpointerup = e => {
       if (target.hasPointerCapture(e.pointerId) && touchStart !== undefined) move(e)
     }
   }
   scrub(traceBox, x => ({ x: (400 * x - 30) * 90 / 340 }))
-  scrub(canvas, (x, y) => surfacePoint(current, overhead, x, y, 18 + 3500 / canvas.getBoundingClientRect().width))
+  scrub(canvas, (x, y) => surfacePoint(current, overhead, x, y, 18 + 3500 / canvas.getBoundingClientRect().width, view))
 
   // Move the same panel into a native modal, preserving the live clock, controls and focus on return.
   let dialog

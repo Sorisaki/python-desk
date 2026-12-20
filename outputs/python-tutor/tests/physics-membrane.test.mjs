@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { membrane, membraneFigure } from '../public/physics-membrane.mjs'
-import { surfacePoint, overheadPoint, slicePosition } from '../public/membrane-surface.mjs'
+import { projection, surfacePoint, overheadPoint, slicePosition } from '../public/membrane-surface.mjs'
 import { lessonFigures } from '../public/study-figures.mjs'
 
 const near = (a, b, epsilon = 1e-9) => assert.ok(Math.abs(a - b) < epsilon, `${a} vs ${b}`)
@@ -104,4 +104,27 @@ test('oblique picking follows visible material above, on and below the plane', (
     near(hit.x, 36, 0.001)
     near(hit.y, 26, 0.001)
   }
+})
+
+test('probe follows the camera through side, reverse and steep views, including raised silhouettes', () => {
+  for (const angle of [-180, -120, -90, -40, 0, 35, 90, 130, 180]) {
+    for (const elevation of [18, 36, 76]) {
+      const view = { yaw: angle * Math.PI / 180, tilt: Math.sin(elevation * Math.PI / 180) }
+      const model = membrane({ ...start, cycle: 0.25 })
+      const camera = projection(model, false, view)
+      for (const [x, y] of [[12, 10], [38, 34], [76, 56]]) {
+        const [u, v] = camera.point(x, y)
+        const hit = surfacePoint(model, false, u / 1000, v / 600, 0, view)
+        near(hit.x, x, 0.001)
+        near(hit.y, y, 0.001)
+      }
+    }
+  }
+  // The front face of this peak projects beyond the far rail.
+  const view = { yaw: 0, tilt: 0.32 }
+  const model = membrane({ ...start, across: 0, depth: 0 })
+  const camera = projection(model, false, view)
+  const [u, v] = camera.point(45, 30, 1)
+  assert.ok(v < camera.point(45, 60)[1])
+  near(surfacePoint(model, false, u / 1000, v / 600, 0, view).y, 30, 0.001)
 })

@@ -15,10 +15,14 @@ export const overheadPoint = (u, v) => ({
   y: 30 + (overheadCentre - v * H) / overheadUnit
 })
 
-function projection({ width, length }, top) {
-  const c = top ? 1 : Math.cos(angle), s = top ? 0 : Math.sin(angle)
-  const tilt = top ? 1 : 0.59, rise = Math.sqrt(1 - square(tilt))
-  const unit = top ? overheadUnit : obliqueUnit, centre = top ? overheadCentre : 280
+export function projection({ width, length }, top, view = {}) {
+  const yaw = top ? 0 : view.yaw ?? angle
+  const c = Math.cos(yaw), s = Math.sin(yaw)
+  const tilt = top ? 1 : view.tilt ?? 0.59, rise = Math.sqrt(1 - square(tilt))
+  // Reserve room for the rails and labels as the long axis turns upright.
+  const halfDepth = (width * Math.abs(s) + length * Math.abs(c)) / 2
+  const unit = top ? overheadUnit : Math.min(obliqueUnit, 252 / (tilt * (halfDepth + 5)))
+  const centre = top ? overheadCentre : Math.max(280, 61 + unit * tilt * halfDepth)
   const height = exaggeration * rise * unit
   const point = (x, y, z = 0) => [
     W / 2 + unit * (c * (x - width / 2) + s * (y - length / 2)),
@@ -29,32 +33,41 @@ function projection({ width, length }, top) {
 
 // Intersect the pointer ray with the visible fold, in the same order as shade.
 // The rim is fixed, so misses outside the sheet can use the flat inverse.
-export function surfacePoint(model, top, u, v, radius) {
-  const { point, unit, tilt, centre, s, c } = projection(model, top)
+export function surfacePoint(model, top, u, v, radius, view) {
+  const { point, unit, tilt, centre, s, c, height } = projection(model, top, view)
   for (const site of model.saddles) {
     const [x, y] = point(site.x, site.y)
     if (Math.hypot(u * W - x, v * H - y) <= radius) return site
   }
   if (top) return overheadPoint(u, v)
   const along = (u * W - W / 2) / unit, away = (centre - v * H) / (unit * tilt)
-  const start = Math.max(0, (slicePosition(u, 0) - model.width) * c / s)
-  const end = Math.min(model.length, slicePosition(u, 0) * c / s)
-  const offset = y => {
-    const x = slicePosition(u, y)
-    return point(x, y, model.shape(x, y) * model.scale)[1] - v * H
+  // March in camera depth, which stays well-defined even looking straight
+  // along a row. Intersect the ray with both pairs of fixed rails first.
+  const x0 = model.width / 2 + c * along, y0 = model.length / 2 + s * along
+  const position = d => ({ x: x0 - s * d, y: y0 + c * d })
+  let start = -Infinity, end = Infinity
+  for (const [origin, direction, size] of [[x0, -s, model.width], [y0, c, model.length]]) {
+    if (Math.abs(direction) < 1e-10) {
+      if (origin < 0 || origin > size) return position(away)
+      continue
+    }
+    const a = -origin / direction, b = (size - origin) / direction
+    start = Math.max(start, Math.min(a, b))
+    end = Math.min(end, Math.max(a, b))
   }
-  for (let low = start; low < end; low += 0.25) {
-    let high = Math.min(end, low + 0.25)
+  const offset = d => (away - d) * unit * tilt - height * model.shape(x0 - s * d, y0 + c * d) * model.scale
+  if (away < start) return position(away)
+  for (let low = start; low < end; low += 0.2) {
+    let high = Math.min(end, low + 0.2)
     if (offset(high) > 0) continue
-    if (offset(low) < 0) break
     for (let i = 0; i < 12; i++) {
       const mid = (low + high) / 2
       if (offset(mid) > 0) low = mid
       else high = mid
     }
-    return { x: slicePosition(u, high), y: high }
+    return position(high)
   }
-  return { x: 45 + c * along - s * away, y: 30 + s * along + c * away }
+  return position(away)
 }
 
 function path(ctx, points, color, thickness = 1) {
@@ -65,7 +78,7 @@ function path(ctx, points, color, thickness = 1) {
   ctx.stroke()
 }
 
-function frame(ctx, { width: w, length: l }, { point, tilt }) {
+function frame(ctx, { width: w, length: l }, { point, tilt, c, s }) {
   const outline = (pad, dy = 0) => {
     const corners = [[-pad, -pad], [w + pad, -pad], [w + pad, l + pad], [-pad, l + pad]]
     ctx.beginPath()
@@ -125,48 +138,75 @@ function frame(ctx, { width: w, length: l }, { point, tilt }) {
   ctx.font = '600 24px Segoe UI, sans-serif'
   ctx.fillStyle = '#d0e3ec'
   ctx.textAlign = 'center'
-  const [x, y] = point(w / 2, 0)
-  ctx.fillText('x · 90 cm', x - (tilt === 1 ? 0 : 28), y + depth + 55)
-  const [a, b] = point(w, l / 2)
-  ctx.translate(a + (tilt === 1 ? 60 : 84), b + (tilt === 1 ? 0 : 33))
-  ctx.rotate(tilt === 1 ? -Math.PI / 2 : -0.87)
-  ctx.fillText('y · 60 cm', 0, 0)
+  ctx.textBaseline = 'middle'
+  function label(text, [x, y], dx, dy, distance) {
+    const norm = Math.hypot(dx, dy)
+    ctx.save()
+    ctx.translate(x + distance * dy / norm, y - distance * dx / norm)
+    ctx.rotate(Math.atan2(dy, dx) + (dx < 0 ? Math.PI : 0))
+    ctx.fillText(text, 0, 0)
+    ctx.restore()
+  }
+  // Label the lower edge. Keep the side rails clear for the A/B flags.
+  const sign = c >= 0 ? 1 : -1
+  label('x · 90 cm', point(w / 2, sign > 0 ? 0 : l), -sign * c, -sign * s * tilt, 49 + depth)
   ctx.restore()
 }
 
 // Sample the undisturbed sheet once per mode/view. Cache its two partial
 // derivatives for lighting and the line weights for its woven grid and nodes.
-function prepare(model, camera) {
-  const { width, length, kx, ky, shape } = model
-  const { unit, c, s, tilt, centre } = camera
+function allocateMesh() {
   const size = W * H
-  const z = new Float32Array(size), dx = new Float32Array(size), dy = new Float32Array(size)
-  const ink = new Float32Array(size), ends = []
+  return {
+    z: new Float32Array(size), dx: new Float32Array(size), dy: new Float32Array(size),
+    ink: new Float32Array(size), horizonAt: new Int16Array(size), ends: []
+  }
+}
+
+function prepare(model, camera, mesh) {
+  const { width, length, kx, ky } = model
+  const { unit, c, s, tilt, centre } = camera
+  const { z, dx, dy, ink, ends, horizonAt } = mesh
+  horizonAt.fill(0)
+  ends.length = 0
+  // Each column advances by the same phase increments per row. Rotate the
+  // sine/cosine pairs instead of evaluating four trig functions per pixel.
+  const ax = kx * s / (unit * tilt), ay = -ky * c / (unit * tilt)
+  const sinX = Math.sin(ax), cosX = Math.cos(ax), sinY = Math.sin(ay), cosY = Math.cos(ay)
   for (let i = 0; i < W; i++) {
     const u = (i + 0.5 - W / 2) / unit
-    let near = 0, far = H
+    let near = 0, far = H, sx = 0, sy = 0, cx = 0, cy = 0
     for (let j = 0; j < H; j++) {
       const d = (centre - j - 0.5) / (unit * tilt)
       const x = width / 2 + c * u - s * d, y = length / 2 + s * u + c * d
       if (x < 0 || x > width || y < 0 || y > length) continue
+      if (far === H) {
+        far = j
+        sx = Math.sin(kx * x)
+        cx = Math.cos(kx * x)
+        sy = Math.sin(ky * y)
+        cy = Math.cos(ky * y)
+      }
       near = j
-      far = Math.min(far, j)
       const k = i * H + j
-      const sx = Math.sin(kx * x), sy = Math.sin(ky * y)
-      z[k] = shape(x, y)
-      dx[k] = exaggeration * kx * Math.cos(kx * x) * sy
-      dy[k] = exaggeration * ky * sx * Math.cos(ky * y)
+      z[k] = sx * sy
+      dx[k] = exaggeration * kx * cx * sy
+      dy[k] = exaggeration * ky * sx * cy
       const node = Math.min(Math.abs(sx / kx), Math.abs(sy / ky))
       const thread = Math.min(Math.abs(x - Math.round(x / 1.5) * 1.5), Math.abs(y - Math.round(y / 1.5) * 1.5))
+      const nextX = sx * cosX + cx * sinX, nextY = sy * cosY + cy * sinY
+      cx = cx * cosX - sx * sinX
+      cy = cy * cosY - sy * sinY
+      sx = nextX
+      sy = nextY
       ink[k] = node < 0.28 ? clamp(1.9 - node * 7) : 0.28 * clamp(1 - thread * 5)
     }
     if (far <= near) ends.push({ i, near, far })
   }
-  return { z, dx, dy, ink, ends }
 }
 
 function shade(image, mesh, camera, scale) {
-  const { z, dx, dy, ink, ends } = mesh
+  const { z, dx, dy, ink, ends, horizonAt } = mesh
   const { c, s, rise, tilt, height } = camera
   const data = image.data
   data.fill(0)
@@ -174,6 +214,9 @@ function shade(image, mesh, camera, scale) {
     let horizon = near
     for (let j = near; j >= far; j--) {
       const k = i * H + j
+      // Record the silhouette of all nearer folds before drawing this row.
+      // A probe change can then reuse the same depth information while paused.
+      horizonAt[k] = horizon
       const a = z[k] * scale
       const screen = Math.round(j - a * height)
       if (screen > horizon) continue
@@ -227,12 +270,27 @@ function trail(ctx, u, v, amplitude, model, camera, radius) {
   ctx.fillRect(u - radius * 4, v - radius * 4, radius * 8, radius * 8)
 }
 
-function probe(ctx, model, camera) {
-  const { point, rise } = camera
+function probe(ctx, model, camera, mesh) {
+  const { point, rise, height } = camera
   const { slice, width, shape, scale } = model
-  const curve = Array.from({ length: 241 }, (_, i) => {
-    const x = width * i / 240
-    return point(x, slice, shape(x, slice) * scale)
+  // Vertical deflection leaves the column unchanged. Look up the horizon
+  // at the material point's undeformed row, including in edge-on views.
+  function horizon(u, base) {
+    // The mesh samples pixel centres. Interpolate across columns so steep
+    // sections do not flicker between solid and dashed as the camera turns.
+    const left = Math.floor(u - 0.5), f = u - 0.5 - left
+    const k = left * H + Math.floor(base)
+    const a = mesh.horizonAt[k], b = mesh.horizonAt[k + H]
+    if (!a || !b) return a || b || base
+    return a + f * (b - a)
+  }
+  const steps = 720
+  const curve = Array.from({ length: steps + 1 }, (_, i) => {
+    const x = width * i / steps
+    const [u, base] = point(x, slice)
+    const v = base - height * shape(x, slice) * scale
+    const edge = horizon(u, base)
+    return { u, v, base, visible: !rise || v <= edge + 2 }
   })
   ctx.save()
   ctx.lineJoin = 'round'
@@ -240,35 +298,55 @@ function probe(ctx, model, camera) {
     for (let i = 0; i < model.m; i++) for (let j = 0; j < model.n; j++) {
       const x = (i + 0.5) * width / model.m, y = (j + 0.5) * model.length / model.n
       const [u, v] = point(x, y, shape(x, y) * scale)
-      trail(ctx, u, v, shape(x, y), model, camera, 6)
+      if (v <= horizon(u, point(x, y)[1]) + 2) trail(ctx, u, v, shape(x, y), model, camera, 6)
     }
   }
-  // Close the section along its zero-height chord, just like the SVG profile.
+  // Shade only exposed portions of the cut. Behind a fold, leave only
+  // a fine dashed guide so the eye can follow A–B without flattening the wave.
   if (rise) {
     ctx.beginPath()
-    for (const [u, v] of curve) ctx.lineTo(u, v)
+    for (let i = 0; i < steps; i++) {
+      const a = curve[i], b = curve[i + 1]
+      if (!a.visible || !b.visible) continue
+      ctx.moveTo(a.u, a.v)
+      ctx.lineTo(b.u, b.v)
+      ctx.lineTo(b.u, b.base)
+      ctx.lineTo(a.u, a.base)
+      ctx.closePath()
+    }
     ctx.fillStyle = '#ffcd5745'
     ctx.fill()
-    ctx.setLineDash([7, 6])
-    path(ctx, [curve[0], curve.at(-1)], '#fff1bda8', 2)
-    ctx.setLineDash([])
-    for (let i = 5; i < 240; i += 5) {
-      path(ctx, [point(width * i / 240, slice), curve[i]], '#ffedac66', 1.5)
+    for (let i = 15; i < steps; i += 15) {
+      const { u, v, base, visible } = curve[i]
+      if (visible) path(ctx, [[u, v], [u, base]], '#ffedac66', 1.5)
     }
   }
-  // Deliberately trace the entire cut, even where a nearer crest hides the surface.
-  path(ctx, curve, '#13202eb0', 9)
-  ctx.shadowBlur = 6
-  ctx.shadowColor = '#ffac3299'
-  path(ctx, curve, '#ffc448', 5)
-  path(ctx, curve, '#ffe6ac', 2)
-  ctx.shadowBlur = 0
+  const solid = new Path2D(), hidden = new Path2D()
+  let previous
+  for (let i = 1; i <= steps; i++) {
+    const a = curve[i - 1], b = curve[i]
+    const line = b.visible ? solid : hidden
+    if (line !== previous) line.moveTo(a.u, a.v)
+    line.lineTo(b.u, b.v)
+    previous = line
+  }
+  ctx.setLineDash([8, 7])
+  ctx.lineWidth = 3
+  ctx.strokeStyle = '#ffe49b70'
+  ctx.stroke(hidden)
+  ctx.setLineDash([])
+  for (const [color, thickness] of [['#13202eb0', 9], ['#ffc448', 5], ['#ffe6ac', 2]]) {
+    ctx.strokeStyle = color
+    ctx.lineWidth = thickness
+    ctx.stroke(solid)
+  }
   ctx.font = 'bold 25px Segoe UI, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  for (const [i, [u, v]] of [curve[0], curve.at(-1)].entries()) {
+  for (const [i, { u, v }] of [curve[0], curve.at(-1)].entries()) {
     const side = i ? 1 : -1
-    const x = u + side * 40, y = v + side * 40 * camera.s * camera.tilt / camera.c
+    const distance = side * 40 / Math.hypot(camera.c, camera.s * camera.tilt)
+    const x = u + distance * camera.c, y = v + distance * camera.s * camera.tilt
     path(ctx, [[u, v], [x, y]], '#ffda84', 2)
     ctx.fillStyle = '#102135'
     ctx.beginPath()
@@ -311,7 +389,9 @@ function probe(ctx, model, camera) {
     ctx.fill()
   }
   const [u, v] = point(model.marker, slice, model.height / model.amplitude)
-  if (rise && model.past.length && model.motion !== 'Fixed') {
+  const obscured = rise && v > horizon(u, point(model.marker, slice)[1]) + 2
+  if (obscured && model.saddle < 0) ctx.globalAlpha = 0.55
+  if (!obscured && rise && model.past.length && model.motion !== 'Fixed') {
     trail(ctx, u, v, shape(model.marker, slice), model, camera, 10)
   }
   ctx.beginPath()
@@ -332,14 +412,15 @@ export function surfaceView(canvas) {
   rails.height = surface.height = H
   const background = rails.getContext('2d'), layer = surface.getContext('2d')
   const image = layer.createImageData(W, H)
-  let last, camera, mesh, previousScale
-  return (model, top) => {
-    const key = [model.m, model.n, top].join('/')
+  const mesh = allocateMesh()
+  let last, camera, previousScale
+  return (model, top, view = {}) => {
+    const key = [model.m, model.n, top, view.yaw, view.tilt].join('/')
     if (key !== last) {
-      camera = projection(model, top)
+      camera = projection(model, top, view)
       background.clearRect(0, 0, W, H)
       frame(background, model, camera)
-      mesh = prepare(model, camera)
+      prepare(model, camera, mesh)
       last = key
       previousScale = undefined
     }
@@ -351,6 +432,6 @@ export function surfaceView(canvas) {
     ctx.clearRect(0, 0, W, H)
     ctx.drawImage(rails, 0, 0)
     ctx.drawImage(surface, 0, 0)
-    probe(ctx, model, camera)
+    probe(ctx, model, camera, mesh)
   }
 }
