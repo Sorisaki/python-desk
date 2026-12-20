@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The turning point · Python Desk</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#080f19;--ink:#f6f5ef;--dim:#adbdd0;--rule:#293748;--gold:#ffcf69;--mint:#55e2cf;--coral:#ff9078;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;background:radial-gradient(ellipse at 44% 0%,#111e30,transparent 65%),var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;min-height:100vh;font-variant-numeric:tabular-nums}
+main{width:min(1170px,94%);margin:auto;padding:23px 0 20px}
+header,.bar,.row,.transport,.switch,.brand,.actions,.top,button{display:flex;align-items:center}
+header,.row,.top{justify-content:space-between}
+.brand,.kicker{font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.brand{gap:12px}
+.brand svg{width:30px;height:26px}
+h1{font:normal clamp(34px,4.3vw,56px)/1.1 var(--serif);letter-spacing:-.038em;margin:10px 0 0}
+em{color:var(--gold)}
+button{justify-content:center;gap:8px;min-height:41px;padding:8px 14px;font:600 14px/1.25 system-ui,sans-serif;color:inherit;background:#152234;border:1px solid #32435a;border-radius:9px;cursor:pointer;transition:background-color .15s}
+button:hover{background:#253850}
+button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #ffda85;outline-offset:4px}
+.actions{gap:12px;align-self:end;margin-bottom:3px}
+.switch{border-radius:12px;padding:4px;background:#080f18;border:1px solid var(--rule);gap:3px}
+.switch button{background:transparent;color:var(--dim);border:1px solid transparent}
+.switch button:hover{color:white}
+.switch [aria-pressed=true]{color:var(--gold);border-color:#806337;background:#372f23}
+.switch svg{width:25px;height:19px}
+#reset{background:transparent;border-color:transparent;color:var(--dim);padding-inline:7px}
+#reset:hover{color:var(--ink)}
+.stage{margin-top:23px;border:1px solid #304158;border-radius:19px;overflow:hidden;background:linear-gradient(155deg,#101d2d 0%,#0d1623 52%,#101c2a);box-shadow:0 20px 65px #0003}
+.rail{position:relative;background:radial-gradient(ellipse at 50% 90%,#233b50aa,transparent 72%),linear-gradient(transparent 95%,#0e1927)}
+#track,#graph,#gauge{width:100%;display:block;user-select:none;-webkit-user-select:none;overflow:hidden}
+#track,#graph{touch-action:pan-y pinch-zoom;cursor:ew-resize}
+#track{height:179px}
+#graph{height:clamp(310px,40vh,440px)}
+#track:active,#graph:active{cursor:grabbing}
+#sensor,#track .vehicle,#graph .grab{cursor:grab}
+#track text,#graph text,#gauge text{font-family:system-ui,sans-serif;font-size:13px;fill:var(--dim);font-variant-numeric:tabular-nums}
+#position{paint-order:stroke;stroke:#101c2b;stroke-width:3px;stroke-linejoin:round}
+#track .small,#graph .small{font-size:12px}
+#graph .point{font:italic 22px var(--serif)}
+#graph .measure{font:italic 15px var(--serif)}
+text.gold{fill:var(--gold)!important}
+text.a{fill:var(--mint)!important}
+text.b{fill:var(--coral)!important}
+.transport{padding:12px 25px;border-bottom:1px solid var(--rule);gap:16px;background:#0b131e7a}
+.time{min-width:7ch;font:16px var(--mono);color:var(--gold);white-space:nowrap}
+#play{border:none;border-radius:50%;background:var(--gold);color:#1b1c21;width:42px;height:42px;flex:none;padding:0}
+#play:hover{background:#ffe0a1}
+#play svg{fill:currentColor}
+#slow{min-width:62px;padding-inline:9px;font-size:13px}
+#slow[aria-pressed=true],#zoom[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+input[type=range]{display:block;width:100%;min-width:44px;margin:0;height:36px;cursor:pointer;accent-color:var(--gold);appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,var(--gold) var(--p),#35475d var(--p))}
+input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:50%;height:17px;width:17px;background:var(--gold);margin-top:-6px;box-shadow:0 0 0 4px #f7ce6e18}
+input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:#35475d}
+input[type=range]::-moz-range-progress{height:5px;background:var(--gold)}
+input[type=range]::-moz-range-thumb{background:var(--gold);border:none}
+.speed{display:flex;gap:9px;align-items:baseline;white-space:nowrap;min-width:174px;justify-content:flex-end;font:16px var(--mono)}
+i{font-family:var(--serif);font-size:1.22em}
+.bottom{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(330px,1fr)}
+.chart{min-width:0;padding:19px 20px 12px}
+.top{margin:0 6px 8px}
+.rule{font:23px var(--serif);letter-spacing:.015em}
+.rule sup{font-size:.66em}
+.plot-tools{display:flex;gap:7px}
+#compare[aria-pressed=true]{color:#d2baff;border-color:#9378c6;background:#2b2340}
+#compare,#zoom{min-height:36px;font-size:13px;padding:6px 10px}
+.chart{container-type:inline-size}
+#comparison{display:flex;align-items:center;justify-content:space-between;margin:12px 6px 6px;gap:5px;padding:9px 12px;border-radius:9px;background:#080f1999;border:1px solid var(--rule);font-size:13px;color:var(--dim)}
+#comparison strong{display:block;font:16px var(--mono);color:var(--ink);white-space:nowrap;margin-top:2px}
+#comparison .model{color:var(--gold)}
+#comparison .model::before{content:"";display:inline-block;width:18px;border-top:2px solid;vertical-align:middle;margin-right:5px}
+#comparison .other{color:#d2baff}
+#comparison .other::before{border-top-style:dashed}
+#probe{min-height:36px;font-size:13px;padding:6px 10px}
+@container (max-width:460px){
+  .rule{font-size:19px;letter-spacing:0}
+  #zoom{font-size:0;gap:0;padding:7px}
+  #comparison{margin-inline:2px;padding-inline:7px;font-size:12px}
+  #comparison strong{font-size:14px}
+  #probe{padding:4px 6px;font-size:12px}
+}
+@container (max-width:365px){
+  .top{margin-inline:3px}
+  #compare{padding:6px 8px}
+  #compare svg{display:none}
+  #comparison .model::before{width:11px;margin-right:3px}
+  #comparison strong{font-size:12px}
+  #probe{max-width:52px}
+}
+aside{padding:24px 27px 21px;border-left:1px solid var(--rule);background:#111d2b96}
+aside .kicker{color:#c7d3e1}
+#hval{font:16px var(--mono);color:var(--gold)}
+#shrink{width:100%;margin:3px 0 19px;color:var(--gold);background:#fec6570e;border-color:#a881455e}
+#shrink:hover{background:#ffc34c20}
+.readings{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);padding-top:17px}
+.readings>div+div{padding-left:23px;border-left:1px solid var(--rule)}
+.readings span{font-size:13px;display:block}
+.before{color:var(--mint)}.after{color:var(--coral)}
+.readings strong{font-size:clamp(23px,2.4vw,33px);line-height:1.4;font-weight:500;letter-spacing:-.04em}
+.readings small{font-size:13px;color:var(--dim)}
+#gauge{height:69px;margin:3px 0 10px}
+.question{color:#dce5f1;margin:0;line-height:1.5;font-size:14px}
+#explain{color:var(--gold);border:none;background:none;padding:5px 0;min-height:36px;font-size:14px}
+#explain:hover{text-decoration:underline}
+footer{display:flex;gap:9px;align-items:center;color:var(--dim);font-size:13px;margin:15px 4px 0}
+footer svg{flex:none;width:18px;height:18px}
+dialog{color:var(--ink);background:#101c2b;border:1px solid #455976;border-radius:18px;padding:28px;width:min(490px,94vw)}
+dialog::backdrop{background:#040914cc;backdrop-filter:blur(4px)}
+dialog h2{font:normal 31px var(--serif);margin:10px 0}
+dialog p{color:#dce5f1;line-height:1.6}
+.steps{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:12px;margin:18px 0}
+.steps>div{border-radius:10px;background:#08131f;padding:12px 4px;font-size:14px}
+.fraction{display:grid;width:max-content;margin:10px auto;font:18px/1.6 var(--serif)}
+.fraction span+span{border-top:1px solid}
+.steps strong{font:17px var(--mono)}
+dialog p:last-child{border-top:1px solid var(--rule);padding-top:14px;margin-bottom:0}
+@media(max-width:470px){dialog{padding:18px}dialog h2{font-size:27px}.steps strong{font-size:15px}}
+dialog button{margin:18px 0 0 auto}
+[hidden]{display:none!important}
+@media(min-width:901px) and (max-height:820px){
+main{padding-top:12px}h1{font-size:42px;margin-top:3px}.stage{margin-top:12px}
+#track{height:168px}#graph{height:285px}.transport{padding-block:7px}
+aside{padding-block:14px}.chart{padding-block:10px}.readings{padding-top:10px}#shrink{margin-bottom:11px}
+#gauge{height:61px;margin-bottom:3px}footer{margin-top:10px}
+}
+@media(max-width:900px){
+main{padding-top:15px}.bottom{grid-template-columns:minmax(0,1.5fr) 300px}aside{padding:18px 16px}.chart{padding-inline:10px}.transport{gap:11px;padding-inline:18px}.speed{min-width:134px}
+.actions{gap:5px}.switch button{padding-inline:9px}#reset span{display:none}
+}
+@media(max-width:750px){
+main{width:min(96%,595px)}header{align-items:start;flex-direction:column;gap:14px;padding-inline:6px}.actions{width:100%;align-self:auto;margin:0}.switch,.switch button{flex:1}.switch button{padding:7px 4px;gap:5px;font-size:13px}.switch svg{width:19px}.brand{font-size:10px}.brand svg{height:20px}
+#reset{width:40px}.stage{margin-top:12px;border-radius:14px}.bottom{display:flex;flex-direction:column}.chart{padding:14px 6px 4px}.top{margin-inline:9px}.rule{font-size:20px}
+#track{height:162px}#graph{height:280px}.transport{padding:8px 12px;gap:9px;flex-wrap:wrap}.transport input{order:4;flex:1 1 100%;height:22px}.time,.speed{font-size:14px}.speed{margin-left:auto;min-width:0}.speed .kicker{font-size:0}.speed .kicker::before{content:"v";font:italic 18px var(--serif);text-transform:none;letter-spacing:0}#slow{min-width:50px;min-height:38px}
+aside{border:0;border-top:1px solid var(--rule);padding:15px 19px}.readings strong{font-size:26px}#shrink{margin-bottom:14px}#gauge{height:60px}.readings{padding-top:11px}
+footer{margin-bottom:10px}.kicker{font-size:10px}
+}
+@media(max-width:365px){.switch button{font-size:12px;gap:3px}.switch svg{width:15px}.transport{gap:6px;padding-inline:8px}.speed{gap:5px}.speed,.time{font-size:13px}}
+.motion-option{display:none}
+@media(prefers-reduced-motion:reduce){
+  button{transition:none}
+  .motion-option{display:flex;align-items:center;gap:9px;padding:8px 16px;font-size:14px;cursor:pointer}
+  .motion-option input{width:18px;height:18px;accent-color:var(--gold);flex:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="brand"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M2 5 Q17 40 32 5" stroke="#ffd177" stroke-width="2.4" fill="none"/><circle cx="8" cy="16" r="3" fill="#55e2cf"/><circle cx="26" cy="16" r="3" fill="#ff9078"/></svg>Python Desk &nbsp; / &nbsp; Motion lab</div>
+    <h1>Does the cart <em>stop?</em></h1>
+  </div>
+  <div class="actions">
+    <div class="switch" role="group" aria-label="Turn shape">
+      <button id="smooth" aria-pressed="true"><svg viewBox="0 0 26 20"><path d="M2 2Q13 34 24 2"/></svg>Rounded turn</button>
+      <button id="sharp" aria-pressed="false"><svg viewBox="0 0 26 20"><path d="M2 2L13 18L24 2"/></svg>Sharp turn</button>
+    </div>
+    <button id="reset" aria-label="Reset experiment"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6"/></svg><span>Reset</span></button>
+  </div>
+</header>
+<section class="stage" aria-label="Motion simulator">
+  <div class="rail"><svg id="track" role="img" aria-label="Cart on a horizontal track"></svg></div>
+  <div class="transport">
+    <button id="play" aria-label="Play"><svg viewBox="0 0 20 20"><path id="playIcon" d="M5 3L16 10 5 17Z"/></svg></button>
+    <span class="time" id="clock"></span>
+    <input id="time" aria-label="Time in seconds" type="range" min="0" max="4" step=".01" value=".75">
+    <button id="slow" aria-label="Slow motion, quarter speed" aria-pressed="false">0.25×</button>
+    <div class="speed"><span class="kicker">Velocity</span><span id="velocity"></span></div>
+  </div>
+  <label class="motion-option"><input type="checkbox" id="fluid"> Smooth playback instead of reduced-motion steps</label>
+  <div class="bottom">
+    <div class="chart">
+      <div class="top">
+        <div class="rule" id="law"></div>
+        <div class="plot-tools">
+          <button id="compare" aria-pressed="false" aria-controls="comparison" aria-label="Compare both turns"><svg viewBox="0 0 24 24"><path d="M2 3Q12 39 22 3"/><path d="M2 10L12 21L22 10" stroke-dasharray="3 3"/></svg>Compare</button>
+          <button id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22M6 10H14M10 6V14"/></svg>Zoom in</button>
+        </div>
+      </div>
+      <div id="comparison" hidden>
+        <div class="model" id="roundKey">Rounded<strong id="roundPos"></strong></div>
+        <div class="model" id="sharpKey">Sharp<strong id="sharpPos"></strong></div>
+        <div>Gap<strong id="gap"></strong></div>
+        <button id="probe">Try 2.50 s</button>
+      </div>
+      <svg id="graph" role="img" aria-label="Position against time"></svg>
+    </div>
+    <aside aria-label="Compare average velocities">
+      <label for="width" class="row"><span class="kicker">Time on each side</span><span id="hval"></span></label>
+      <input id="width" type="range" value="1" min=".01" max="2" step=".01" aria-label="Time on each side in seconds">
+      <button id="shrink"><svg viewBox="0 0 20 20"><path d="M1 10H7M3 6L7 10 3 14M19 10H13M17 6L13 10 17 14"/></svg><span>Narrow the window</span></button>
+      <div class="readings">
+        <div class="before"><span>Before the turn</span><strong id="left"></strong> <small>m/s</small></div>
+        <div class="after"><span>After the turn</span><strong id="right"></strong> <small>m/s</small></div>
+      </div>
+      <svg id="gauge" role="img" aria-label="Two average velocities on one scale"></svg>
+      <p class="question" id="hint"></p>
+      <button id="explain" aria-haspopup="dialog">See the maths →</button>
+    </aside>
+  </div>
+</section>
+<footer><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12V7Q6 5 8 7V3Q9.5 1 11 3V8L15 9Q18 10 17 13L15 18H8L3 13Q3 11 5 12Z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+Drag the cart to explore time. Move the overhead sensor or either coloured ring to choose where to measure.</footer>
+</main>
+<dialog id="maths" aria-labelledby="why">
+  <div class="kicker">At t = 2 seconds</div>
+  <h2 id="why"></h2>
+  <div id="reason"></div>
+  <form method="dialog"><button>Back to the track</button></form>
+</dialog>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const track = $('track'), graph = $('graph'), gauge = $('gauge')
+const mint='#55e2cf', coral='#ff9078', gold='#ffcf69'
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x))
+const fmt = x => Math.abs(x).toFixed(2)
+const signed = x => (x<0?'−':x>0?'+':'') + fmt(x)
+const line = (x,y,u,v,color,width=1,dash='') => `<path d="M${x} ${y}L${u} ${v}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash||'none'}" fill="none"/>`
+const text = (x,y,label,cls='',anchor='middle') => `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${label}</text>`
+const dot = (x,y,r,fill,stroke='none',w=1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+let sharp=false, t=.75, h=1, zoom=false, slow=false, playing=false, shrinking=false
+let prior=0, shrinkStart=0, shrinkFrom=1, raf, drag, scale
+let comparing=false
+const violet='#c9adff'
+const pos = (time,corner=sharp) => 4 + (corner ? Math.abs(time-2) : (time-2)**2)
+const speed = time => sharp ? (time===2 ? null : Math.sign(time-2)) : 2*(time-2)
+const slope = () => sharp ? 1 : h
+
+
+// The rail is calibrated to the centre of the cart. Wheels roll without slip.
+function railScene(){
+  const W=track.clientWidth, H=track.clientHeight
+  const k=Math.min((H-86)/72,W<610 ? .8 : 1.1,W/680+.14), edge=Math.max(48,64*k+10), y=H-49
+  const px=(W-2*edge)/4, x=d=>edge+(d-4)*px
+  const r=11
+  const wheel=cx=>`<g transform="translate(${cx} -11)">
+    ${dot(0,0,r,'#050a11','#728398',1)}
+    ${dot(0,0,8.5,'url(#hub)','#111926',1)}
+    ${dot(0,0,6,'#223344')}
+    <g class="spokes">${[0,60,120].map(a=>`<path transform="rotate(${a})" d="M-6 0H6" stroke="#93abb9" stroke-width="1.8"/>`).join('')}</g>
+    ${dot(0,0,3,'#ffe0a0','#17202e',1.4)}
+  </g>`
+  let body=`<defs>
+    <linearGradient id="paint" x2="0" y2="1">
+      <stop stop-color="#fff0ae"/><stop offset=".15" stop-color="#ffdb78"/><stop offset=".8" stop-color="#ec9d33"/><stop offset="1" stop-color="#b56624"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#bacddd"/><stop offset=".3" stop-color="#546578"/><stop offset=".36" stop-color="#1d2939"/><stop offset="1" stop-color="#425264"/></linearGradient>
+    <radialGradient id="hub" cx=".35" cy=".2" r=".9"><stop stop-color="white"/><stop offset="1" stop-color="#637784"/></radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>`
+  body+=line(x(4),y-56*k,x(4),y+20,'#afc4d6',1.4,'3 4')
+  body+=`<rect x="0" y="${y}" width="${W}" height="9" fill="url(#steel)"/>`
+  for(let i=0;i<=40;i++){
+    const a=x(4+i/10)
+    body+=line(a,y+10,a,y+(i%10===0?22:i%5===0?19:15),i%10?'#536679':'#a4bace',1.2)
+    if(i%10===0)body+=text(a,y+38,(4+i/10)+' m')
+  }
+  body+=`<g id="separation" visibility="hidden">
+    <path stroke="${violet}" stroke-width="2" fill="none"/>
+    <path d="M0 -6L6 0L0 6L-6 0Z" stroke="${violet}" fill="#101c2b" stroke-width="2"/>
+  </g><g id="beam"></g><g class="vehicle" id="car">
+    <ellipse rx="71" ry="6" cy="2" fill="url(#shadow)"/>
+    <path d="M-61 -31H61V-22H-61Z" fill="url(#steel)" stroke="#02060b"/>
+    <rect x="-66" y="-34" width="7" height="15" rx="2" fill="#728292"/>
+    <rect x="59" y="-34" width="7" height="15" rx="2" fill="#728292"/>
+    <rect x="-54" y="-46" width="108" height="32" rx="7" fill="url(#paint)" stroke="#ffdc87"/>
+    <path d="M-49 -43H49" stroke="#fff6c5" stroke-width="2" stroke-linecap="round"/>
+    <rect x="-52" y="-20" width="104" height="9" rx="3" fill="url(#steel)" stroke="#0a1221"/>
+    ${[-44,-36,-28,28,36,44].map(i=>line(i,-36,i,-28,'#825526',3)).join('')}
+    <rect x="-17" y="-38" width="34" height="14" rx="3" fill="#192431"/>
+    <path d="M-8 -31H8M0 -36V-26" stroke="#ffe09c" stroke-width="2"/>
+    ${wheel(-33)}${wheel(33)}
+    <path d="M-5 -6H5L0 1Z" fill="#ffe49d"/>
+  </g><g id="vector">
+    <path id="shaft" stroke="${gold}" stroke-width="3"/>
+    <path id="tip" fill="${gold}"/>
+    <circle id="origin" stroke="${gold}"/>
+    <text id="position" text-anchor="middle" class="gold" y="${k<.85?-7:-9}"></text>
+  </g><g id="sensor"></g>`
+  track.innerHTML=body
+  return {W,k,y,x,px}
+}
+
+function sensorScene(){
+  const {x,k,y}=scale.rail
+  const center=x(pos(2+h)), head=17
+  const height=y-head-19
+  // Flash near each crossing in time. At small h the gate can be less than
+  // one pixel from the turn, but the cart still crosses it twice.
+  const flash=Math.abs(Math.abs(t-2)-h)<Math.min(.04,h*.4)
+  const active=t<=2?mint:coral
+  const color=flash?active:'#a4bcd2'
+  // Playback moves the cart every frame. The gate only changes on a crossing or a new setup.
+  const sensor=scale.rail.sensor
+  if(sensor && sensor.center===center && sensor.h===h && sensor.color===color)return
+  scale.rail.sensor={center,h,color}
+  $('beam').innerHTML=`<g transform="translate(${center} ${head+19})">
+    <path d="M-4 0L-10 ${height}H10L4 0Z" fill="${color}" opacity="${flash ? .33 : .075}"/>
+    ${line(0,0,0,height,color,flash?3:1.5,'4 3')}
+    ${dot(0,height,4,'#c4d3e3')}
+  </g>`
+  const width=k<=.75?43:54
+  $('sensor').innerHTML=`<g transform="translate(${center} ${head})">
+    <rect x="-${width}" y="-17" width="${2*width}" height="44" fill="transparent"/>
+    <rect x="-11" y="8" width="22" height="11" rx="5" fill="url(#steel)" stroke="#50657c"/>
+    <rect x="-${width}" y="-13" width="${2*width}" height="27" rx="6" fill="#101928" stroke="${flash?active:'#648098'}"/>
+    ${line(0,-8,0,9,'#496078')}
+    ${text(-width/2,5,fmt(2-h)+' s','small a')}
+    ${text(width/2,5,fmt(2+h)+' s','small b')}
+    <rect y="17" x="-6" width="12" height="4" rx="2" fill="${color}"/>
+  </g>`
+}
+
+function moveCar(){
+  const {W,k,y,x,px}=scale.rail, center=x(pos(t)), v=speed(t)
+  $('car').setAttribute('transform',`translate(${center} ${y}) scale(${k})`)
+  const rotation=(pos(t)-4)*px/(11*k)*180/Math.PI
+  for(const s of track.querySelectorAll('.spokes'))s.setAttribute('transform','rotate('+rotation+')')
+  const Y=Math.max(55,y-66*k)
+  const len=Math.min(W*.048,52)
+  // Reuse the arrow and label at every display refresh, including at the reversal.
+  $('vector').setAttribute('transform',`translate(${center} ${Y})`)
+  const end=v*len, size=Math.min(11,Math.abs(end)*.6), base=end-Math.sign(end)*size
+  $('shaft').setAttribute('d',v ? `M0 0H${base}` : '')
+  $('tip').setAttribute('d',v ? `M${base} ${-size*.55}L${end} 0L${base} ${size*.55}Z` : '')
+  $('origin').setAttribute('r',v?2.8:5)
+  $('origin').setAttribute('fill',v?gold:'none')
+  const tiny=v!==null && v!==0 && fmt(v)==='0.00'
+  const label=v===null?'Velocity undefined':(tiny?(v<0?'<0':'>0'):signed(v))+' m/s'
+  $('position').textContent=fmt(pos(t))+' m'
+  $('velocity').textContent=v===null?'Undefined':label
+  track.setAttribute('aria-label',`At ${clockTime()} seconds the cart is at ${fmt(pos(t))} metres. ${label}. The sensor is at ${+pos(2+h).toFixed(4)} metres. The cart crosses it at ${fmt(2-h)} and ${fmt(2+h)} seconds.`)
+}
+
+// Both axes magnify by the same factor. A vanishing slope should still look flat.
+function drawGraph(){
+  const W=graph.clientWidth,H=graph.clientHeight,narrow=W<470
+  const L=zoom?59:narrow?38:50,R=W-(zoom?31:25),T=29,B=H-47
+  const a=drag?.mode==='width' ? drag.plot.a : zoom ? Math.min(2,Math.max(h*1.15,.025)) : 2
+  const x=time=>(L+R)/2+(time-2)*(R-L)/(2*a)
+  const y=d=>B-(d-4)*(B-T)/(2*a)
+  const mid=x(2),lo=x(2-h),hi=x(2+h),top=y(pos(2+h))
+  const tick=v=>String(+v.toFixed(4))
+  const corner=`M${L} ${y(4+a)} L${mid} ${B} L${R} ${y(4+a)}`
+  const rounded=`M${L} ${y(4+a*a)} Q${mid} ${y(4-a*a)} ${R} ${y(4+a*a)}`
+  const curve=sharp?corner:rounded
+  let body=`<defs>
+    <linearGradient id="underCurve" x2="0" y2="1"><stop stop-color="#93cdff" stop-opacity=".12"/><stop offset="1" stop-color="#86bdff" stop-opacity=".01"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#ffca60" stop-opacity=".6"/><stop offset="1" stop-color="#ffca60" stop-opacity="0"/></radialGradient>
+    <clipPath id="paper"><rect x="${L-3}" y="${T-5}" width="${R-L+6}" height="${B-T+10}"/></clipPath>
+  </defs>`
+  body+=text(5,15,'Position (m)','small','start')+text(W-4,H-5,'Time (s)','small','end')
+  for(let i=0;i<=16;i++){
+    const tx=2+a*(i/8-1),vy=4+a*i/8
+    body+=line(x(tx),T,x(tx),B,i%4?'#19293a':'#304258')
+    body+=line(L,y(vy),R,y(vy),i%4?'#19293a':'#304258')
+    if(i%4===0){
+      if(!zoom || W>=390 || i%8===0)body+=text(x(tx),B+23,tick(tx),'small')
+      body+=text(L-9,y(vy)+4,tick(vy),'small','end')
+    }
+  }
+  body+=line(L,T,L,B,'#61758a')+line(L,B,R,B,'#61758a')
+  body+=`<g clip-path="url(#paper)"><path d="${curve} V${B}H${L}Z" fill="url(#underCurve)"/>
+    <path d="M${lo} ${B}V${top}L${mid} ${B}Z" fill="${mint}" fill-opacity=".13"/>
+    <path d="M${hi} ${B}V${top}L${mid} ${B}Z" fill="${coral}" fill-opacity=".13"/>`
+  for(const [sign,xx,c] of [[-1,lo,mint],[1,hi,coral]]){
+    body+=line(xx,B,xx,top,c,1.5,'4 4')+line(mid,B,xx,B,c,2)
+    const edge=2+sign*a
+    if(!comparing)body+=line(mid,B,x(edge),y(4+a*slope()),c,1.75,'6 6')
+  }
+  // At h = 1 the rounded secants exactly cover the sharp law. In Compare
+  // retain the triangles, but give the two model curves the foreground.
+  if(comparing)body+=`<path d="${sharp?rounded:corner}" stroke="${violet}" stroke-width="2.6" stroke-dasharray="7 5" stroke-linejoin="round" fill="none"/>`
+  body+=`<path d="${curve}" stroke="#cce8ff" stroke-width="8" stroke-opacity=".065" fill="none"/>
+    <path d="${curve}" stroke="${comparing?gold:'#d9efff'}" stroke-width="2.7" stroke-linejoin="round" fill="none"/></g>`
+  if(!comparing)body+=line(lo,top,mid,B,mint,3)+line(hi,top,mid,B,coral,3)
+  if(!comparing && mid-lo>50 && B-top>24){
+    body+=text((lo+mid)/2,B-6,'h','measure a')+text((hi+mid)/2,B-6,'h','measure b')
+  }
+  body+=dot(mid,B,4.8,'white','#0a1220',1.8)
+  for(const [xx,c,lab] of [[lo,mint,'A'],[hi,coral,'B']]){
+    const left=lab==='A'
+    body+=`<g class="grab">${dot(xx,top,16,c+'18')}${dot(xx,top,8,'#102033',c,2.6)}${dot(xx,top,3,c)}</g>`
+    const above=top>T+35 && mid-lo>34
+    body+=text(xx+(left?1:-1)*(above?13:mid-lo<34?-21:22),top+(above?-15:mid-lo<34?-25:23),lab,'point '+lab.toLowerCase())
+  }
+  if(comparing)body+='<g id="alternate">'+line(0,0,0,0,violet,2)+
+    '<path d="M0 -7L7 0L0 7L-7 0Z" stroke="'+violet+'" fill="#101c2b" stroke-width="2"/></g>'
+  body+='<g id="cursor">'+line(0,0,0,0,gold,1.7,'3 4')+
+    dot(0,0,22,'url(#aura)')+dot(0,0,6,gold,'#151924',1.8)+dot(0,0,2.2,'#fff5cd')+'</g>'+
+    '<text id="outside" x="'+mid+'" y="'+(T+12)+'" text-anchor="middle" class="gold small"></text>'
+  graph.innerHTML=body
+  return {x,y,a,L,R,T,B,mid,lo,hi,top}
+}
+
+// Both predictions share one clock. The sensor and slopes belong to the selected law.
+function comparePositions(u,v,visible){
+  const rounded=pos(t,false),corner=pos(t,true),gap=Math.abs(rounded-corner)
+  $('roundPos').textContent=fmt(rounded)+' m'
+  $('sharpPos').textContent=fmt(corner)+' m'
+  $('gap').textContent=gap===0?'0.00 m':gap<.01-1e-9?'<0.01 m':fmt(gap)+' m'
+  const other=sharp?rounded:corner
+  const {x,y}=scale.rail,marker=$('separation')
+  marker.setAttribute('visibility','visible')
+  marker.setAttribute('transform',`translate(${x(other)} ${y+13})`)
+  const dx=x(pos(t))-x(other)
+  marker.firstElementChild.setAttribute('d',`M${dx} -5v5H0`)
+  const alt=$('alternate'),py=scale.plot.y(other)
+  alt.setAttribute('visibility',visible?'visible':'hidden')
+  alt.setAttribute('transform',`translate(${u} ${py})`)
+  alt.firstElementChild.setAttribute('d',`M0 0V${v-py}`)
+}
+function moveCursor(){
+  const {x,y,a,B}=scale.plot
+  const u=x(t),v=y(pos(t))
+  const cursor=$('cursor'),outside=$('outside')
+  const visible=Math.abs(t-2)<=a+1e-8
+  if(comparing)comparePositions(u,v,visible)
+  if(!visible){
+    cursor.setAttribute('visibility','hidden')
+    outside.textContent=t<2-a?'← Earlier than window':'Later than window →'
+    return
+  }
+  if(outside.textContent){
+    outside.textContent=''
+    cursor.removeAttribute('visibility')
+  }
+  cursor.setAttribute('transform',`translate(${u} ${v})`)
+  cursor.firstElementChild.setAttribute('d',`M0 0V${B-v}`)
+}
+function drawGauge(){
+  const w=gauge.clientWidth,u=w/2,f=(w-36)/4,d=slope()*f
+  let s=line(18,33,w-18,33,'#41546a',1.5)
+  for(let n=-2;n<=2;n++){
+    s+=line(u+n*f,28,u+n*f,39,'#607289')+text(u+n*f,57,n>0?'+'+n:String(n).replace('-','−'),'small')
+  }
+  s+=line(u,15,u,44,'#b9c9d9',1.5)
+  s+=line(u-d,33,u,33,mint,4)+line(u+d,33,u,33,coral,4)
+  s+=dot(u-d,33,6,mint,'#101b29',1.5)
+  s+=`<path d="M${u+d} 25l8 8 -8 8 -8 -8Z" stroke="#101b29" stroke-width="1.5" fill="${coral}"/>`
+  gauge.innerHTML=s
+  gauge.setAttribute('aria-label',`Average velocities of ${signed(-slope())} and ${signed(slope())} metres per second.`)
+}
+
+// Rounding to a hundredth must never suggest that the corner has a velocity.
+function clockTime(){
+  const value=fmt(t)
+  return t!==2 && value==='2.00'?(t<2?'<2.00':'>2.00'):value
+}
+function range(id,v){
+  const field=$(id)
+  field.value=v
+  field.style.setProperty('--p',100*(v-field.min)/(field.max-field.min)+'%')
+  field.setAttribute('aria-valuetext',(id==='time'?clockTime():fmt(v))+' seconds')
+}
+function renderTime(){
+  moveCar()
+  sensorScene()
+  moveCursor()
+  range('time',t)
+  $('clock').textContent=clockTime()+' s'
+  if(comparing){
+    const probe=t===2.5?'Try 2.00 s':'Try 2.50 s'
+    if($('probe').textContent!==probe)$('probe').textContent=probe
+  }
+  const hint=hintText()
+  if($('hint').textContent!==hint)$('hint').textContent=hint
+}
+function draw(){
+  transport()
+  $('compare').setAttribute('aria-pressed',comparing)
+  $('comparison').hidden=!comparing
+  $('roundKey').classList.toggle('other',sharp)
+  $('sharpKey').classList.toggle('other',!sharp)
+  if(!comparing)$('separation').setAttribute('visibility','hidden')
+  scale.plot=drawGraph()
+  drawGauge()
+  renderTime()
+  range('width',h)
+  $('hval').textContent='h = '+fmt(h)+' s'
+  $('left').textContent=signed(-slope())
+  $('right').textContent=signed(slope())
+  $('law').innerHTML=sharp?'<i>x</i>(<i>t</i>) = 4 + |<i>t</i> − 2|':'<i>x</i>(<i>t</i>) = 4 + (<i>t</i> − 2)<sup>2</sup>'
+  $('zoom').setAttribute('aria-pressed',zoom)
+  $('zoom').lastChild.textContent=zoom?'Full graph':'Zoom in'
+  $('zoom').setAttribute('aria-label',zoom?'Show full graph':'Zoom in on the turn')
+  $('zoom').title=$('zoom').getAttribute('aria-label')
+  $('zoom').querySelector('path').setAttribute('d','M15 15L22 22M6 10H14'+(zoom?'':'M10 6V14'))
+  $('sharp').setAttribute('aria-pressed',sharp)
+  $('smooth').setAttribute('aria-pressed',!sharp)
+  $('slow').setAttribute('aria-pressed',slow)
+  $('shrink').querySelector('span').textContent=shrinking?'Pause narrowing':h<=.01?'Restore 1 second':'Narrow the window'
+  graph.setAttribute('aria-label',`${sharp?'Sharp':'Rounded'} turn. A at ${fmt(2-h)} s and B at ${fmt(2+h)} s both have position ${+(pos(2+h)).toFixed(4)} m. The turn is at 2 s and 4 m.`+
+    (comparing?' The dashed curve shows the '+(sharp?'rounded':'sharp')+' turn.':''))
+}
+function hintText(){
+  if(comparing && !playing && (t===1.5 || t===2.5))return `The carts are 25 cm apart, yet both velocities are ${signed(speed(t))} m/s. Switch turns to check. Can you find the same gap ${t<2?'after':'before'} the turn?`
+  if(comparing && !playing && t===2 && h===1)return 'Both carts reach 4 m at the same time. Switch turns to check the velocity at that instant. Can the same position hide two different motions?'
+  return comparing && h===1?'Both turns fit the readings at 1, 2 and 3 s. Where between those times would a fourth reading tell them apart?':
+    h===1?'The sensor sees the cart twice, at 1 s and 3 s. Will the two average velocities meet as you narrow the window?':
+    sharp?'The slopes stay at −1 and +1 m/s. Can a real cart reverse that abruptly?':
+    h>.1?'Watch how the slopes change as you shrink the interval. Try the sharp turn at this same width.':
+    'Both slopes are closing in on zero. Keep this tiny interval and switch to the sharp turn.'
+}
+function resize(){
+  scale={rail:railScene()}
+  draw()
+}
+function transport(){
+  $('playIcon').setAttribute('d',playing?'M5 3H8V17H5ZM12 3H15V17H12Z':'M5 3L16 10 5 17Z')
+  $('play').setAttribute('aria-label',playing?'Pause':t>=4?'Replay':'Play')
+}
+function stop(){
+  cancelAnimationFrame(raf)
+  playing=shrinking=false
+  transport()
+  $('shrink').querySelector('span').textContent=h<=.01?'Restore 1 second':'Narrow the window'
+}
+function frame(now){
+  if(playing){
+    const dt=(now-prior)/1000
+    // A frame timestamp can precede the click that queued it.
+    if(dt>0 && (!reduced.matches || $('fluid').checked || dt>=.24)){
+      // Always visit the exact turn, even if the browser skips that frame.
+      const next=t+Math.min(dt,.25)*(slow ? .25 : 1)
+      t=t<2 && next>=2?2:Math.min(4,next)
+      prior=now
+      renderTime()
+      if(t===4)stop()
+    }
+  }else if(shrinking){
+    const p=clamp((now-shrinkStart)/3100,0,1)
+    const next=Math.max(.01,Math.round(100*(.01+(shrinkFrom-.01)*(1-p)**2))/100)
+    if(p===1||next===.01)stop()
+    if(h!==next){h=next;draw()}
+  }
+  if(playing||shrinking)raf=requestAnimationFrame(frame)
+}
+$('play').onclick=()=>{
+  const resume=!playing
+  stop()
+  if(!resume){renderTime();return}
+  if(t===4)t=0
+  zoom=false
+  playing=true
+  prior=performance.now()
+  draw()
+  raf=requestAnimationFrame(frame)
+}
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)}
+$('shrink').onclick=()=>{
+  const resume=!shrinking
+  stop()
+  if(!resume)return
+  t=2
+  zoom=h>.01
+  if(h<=.01)h=1
+  else if(reduced.matches)h=.01
+  else{
+    shrinking=true
+    shrinkStart=performance.now()
+    shrinkFrom=h
+    raf=requestAnimationFrame(frame)
+  }
+  draw()
+}
+$('reset').onclick=()=>{
+  stop()
+  sharp=zoom=slow=comparing=false;t=.75;h=1
+  draw()
+}
+$('smooth').onclick=()=>{stop();sharp=false;draw()}
+$('sharp').onclick=()=>{stop();sharp=true;draw()}
+$('compare').onclick=()=>{comparing=!comparing;draw()}
+$('probe').onclick=()=>{stop();t=t===2.5?2:2.5;zoom=false;draw()}
+$('zoom').onclick=()=>{stop();zoom=!zoom;draw()}
+$('time').oninput=e=>{stop();t=Number(e.target.value);renderTime();transport()}
+$('width').oninput=e=>{stop();h=Number(e.target.value);draw()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+
+// Capture on the persistent SVG. During a ring drag use the scale from pointerdown,
+// so the pointer never chases a moving scale in the magnified view.
+function pointer(e){
+  if(!drag||drag.id!==e.pointerId)return
+  const dx=e.clientX-drag.x
+  if(!drag.moved && e.type==='pointermove' && Math.abs(dx)<4)return
+  drag.moved=true
+  const val=e.clientX-drag.offset
+  const {a,L,R,mid}=drag.plot
+  if(drag.mode==='sensor'){
+    const dist=Math.max(0,pos(2+drag.h)-4+dx/scale.rail.px)
+    h=clamp(Math.round(100*(sharp?dist:Math.sqrt(dist)))/100,.01,2)
+    draw()
+    return
+  }else if(drag.mode==='rail'){
+    const offset=clamp(drag.start+dx/scale.rail.px,0,sharp?2:4)
+    t=2+drag.sign*(sharp?offset:Math.sqrt(offset))
+  }else if(drag.mode==='width'){
+    const delta=dx*2*a/(R-L)
+    h=clamp(Math.round(100*(drag.h+drag.side*delta))/100,.01,Math.floor(a*100)/100)
+    draw()
+    return
+  }else{
+    t=clamp(2+2*a*(val-mid)/(R-L),0,4)
+  }
+  // A few pixels of tolerance let a tap land exactly on a shared reading.
+  if(drag.mode==='time'){
+    const nearest=comparing?Math.round(t*2)/2:Math.round(t)
+    if(Math.abs(drag.plot.x(nearest)-val)<=3)t=nearest
+  }
+  // Between the shared readings, retain subpixel precision.
+  renderTime()
+  transport()
+}
+for(const svg of [track,graph]){
+  svg.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary||drag)return
+    stop()
+    const {left,top}=svg.getBoundingClientRect()
+    const x=e.clientX-left,y=e.clientY-top,p=scale.plot
+    const onDot=Math.hypot(x-p.x(t),y-p.y(pos(t)))<9
+    const ring=!onDot && Math.min(Math.hypot(x-p.lo,y-p.top),Math.hypot(x-p.hi,y-p.top))<21
+    const car=svg===track
+    const sensor=car && !!e.target.closest('#sensor')
+    const onCar=car && Math.abs(x-scale.rail.x(pos(t)))<=68*scale.rail.k
+    const start=onCar?pos(t)-4:(x-scale.rail.x(4))/scale.rail.px
+    drag={id:e.pointerId,x:e.clientX,offset:left,plot:p,side:x<p.mid?-1:1,h,
+      mode:sensor?'sensor':car?'rail':ring?'width':'time',sign:t<2?-1:1,start}
+    svg.setPointerCapture(e.pointerId)
+    if(e.pointerType==='mouse')pointer(e)
+  })
+  svg.addEventListener('pointermove',pointer)
+  svg.addEventListener('pointerup',pointer)
+  svg.addEventListener('lostpointercapture',e=>{
+    if(drag?.id!==e.pointerId)return
+    const refit=drag.mode==='width' && zoom
+    drag=null
+    if(refit)draw()
+  })
+}
+$('explain').onclick=()=>{
+  stop()
+  const rise=sharp?h:h*h
+  const interval=(side,sign,route)=>`<div class="${side}">
+    ${route}
+    <div class="fraction" role="math" aria-label="${sign}${+rise.toFixed(4)} metres divided by ${fmt(h)} seconds"><span>${sign}${+rise.toFixed(4)} m</span><span>${fmt(h)} s</span></div>
+    <strong>${sign}${fmt(slope())} m/s</strong>
+  </div>`
+  $('why').textContent=sharp?'Two different limits':'One instant at rest'
+  $('reason').innerHTML=`<p>At A and B the cart is at ${+(4+rise).toFixed(4)} m. It turns at 4 m. Divide the change in position by the time on each side.</p>
+    <div class="steps">${interval('before','−','A → Turn')}${interval('after','+','Turn → B')}</div>
+    <p>${sharp?'The cart travels <i>h</i> metres in <i>h</i> seconds on each side. The averages stay at −1 and +1 m/s as <i>h</i> shrinks. There is no single velocity at the corner. A real cart needs time to reverse.':
+      'The cart travels <i>h</i>² metres in <i>h</i> seconds on each side. The two averages are −<i>h</i> and +<i>h</i> m/s. Both approach zero as <i>h</i> shrinks, so the cart stops for one instant.'}</p>
+    <p><b>Why split the trip?</b> A and B are at the same position. The average velocity from A to B is zero for both turns, so that reading alone cannot tell them apart.</p>`
+  $('maths').showModal()
+}
+new ResizeObserver(resize).observe(track)
+new ResizeObserver(resize).observe(graph)
+resize()
+</script>
+</body>
+</html>
