@@ -66,7 +66,7 @@ const appFiles = new Map([
     'python-textbook-records', 'python-textbook-streams', 'python-textbook', 'review-model', 'review-session',
     'review-ui', 'roadmap-atlas', 'roadmap-course-sky', 'roadmap-graph', 'roadmap-locate', 'roadmap-sky',
     'roadmap-solar', 'roadmap-stars', 'roadmap-tree-art', 'roadmap', 'runner-client', 'studio-defs',
-    'study-figures', 'study-planes', 'tracks'
+    'study-figures', 'study-links', 'study-planes', 'tracks'
   ].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs'])
 ])
 const runtimeFiles = new Map([

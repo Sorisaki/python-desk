@@ -18,6 +18,9 @@
 //   change(key, values) -> values                                      lets a control (e.g. a preset) set others.
 //   followUp(state) -> { question, label, values, reflect }           one reversible change and a transfer prompt.
 //     draw receives reference (the original control values) while comparing. A new prediction clears it.
+//   transfer(state) -> { question, choices: [[label, explanation], ...], answer }  optional unscored
+//     case after comparison. The original controls, drawing and disclosures stay mounted during the case.
+//   scrub: { index?, values(x) }                                       map a plot's SVG x to native controls.
 //   places: { lesson: [blockId...], parts: [textbookPartId...] }      where the figure appears.
 
 export const number = n => Number(Number(n).toFixed(2)).toString().replace('-', '−')
@@ -80,26 +83,98 @@ export function figureMarkup(id, f, format = escapeText) {
     ? prediction + '<div data-explore hidden>' + controls + '</div>'
     : controls + prediction
   const questionId = 'study-question-' + escapeText(id)
+  const transfer = f.transfer ? '<button type="button" data-try-case hidden>Try a fresh case</button>' : ''
   const followUp = f.followUp ? '<div class="study-follow-up" hidden><span id="' + questionId +
-    '"></span><button type="button" aria-describedby="' + questionId + '"></button></div>' : ''
+    '"></span><button type="button" aria-describedby="' + questionId + '"></button>' + transfer + '</div>' : ''
   return '<section class="study-figure" data-study-figure="' + escapeText(id) + '" aria-label="' + escapeText(f.title) + '"><h3>' + escapeText(f.title) + '</h3><p>' + format(f.prompt) +
     '</p><div class="study-inputs">' + inputs +
     '</div><div data-study-plot></div><p class="study-readout" role="status"></p><div data-study-detail></div>' + followUp + '<p class="small muted">' + format(f.key) + '</p></section>'
 }
 
-export function bindFigure(panel, f) {
+// Ask away from the worked example. A wrong answer gives a specific hint and leaves all
+// alternatives available. Keep the response local even when the same figure appears in two courses.
+function openCase(panel, trigger, { question, choices, answer }) {
+  const previous = [...panel.children].filter(child => !child.hidden && child.tagName !== 'H3')
+  const task = document.createElement('div')
+  task.className = 'study-case'
+  task.innerHTML = '<p class="small muted">Fresh case · unscored</p><h4 tabindex="-1"></h4>' +
+    '<div class="study-case-choices"></div><p role="status"></p><button type="button">Back to experiment</button>'
+  const title = task.querySelector('h4')
+  title.textContent = question
+  const feedback = task.querySelector('[role="status"]')
+  const back = () => {
+    task.remove()
+    for (const child of previous) child.hidden = false
+    trigger.focus()
+  }
+  task.querySelector('button').addEventListener('click', back)
+  task.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); back() }
+  })
+  const group = task.querySelector('.study-case-choices')
+  choices.forEach(([label, explanation], i) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = label
+    button.setAttribute('aria-pressed', 'false')
+    button.addEventListener('click', () => {
+      for (const other of group.children) other.setAttribute('aria-pressed', String(other === button))
+      feedback.textContent = (i === answer ? 'Yes. ' : 'Try again. ') + explanation
+    })
+    group.append(button)
+  })
+  for (const child of previous) child.hidden = true
+  panel.append(task)
+  title.focus()
+}
+
+// Capture on the persistent container rather than the SVG replaced on every draw.
+// A tap also works. Leave vertical touch scrolling and pinch zoom to the browser.
+function bindScrub(container, apply) {
+  let drag
+  const move = event => {
+    const x = new DOMPoint(event.clientX, event.clientY).matrixTransform(drag.inverse).x
+    apply(x)
+  }
+  container.addEventListener('pointerdown', event => {
+    const graph = event.target.closest('svg[data-scrub]')
+    if (!graph || drag || !event.isPrimary || event.button !== 0) return
+    drag = { id: event.pointerId, inverse: graph.getScreenCTM().inverse(), x: event.clientX, y: event.clientY }
+    container.setPointerCapture(event.pointerId)
+  })
+  container.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return
+    const dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y)
+    if (!drag.active && (dx < 5 || dy > dx)) return
+    drag.active = true
+    move(event)
+  })
+  container.addEventListener('pointerup', event => {
+    if (event.pointerId === drag?.id && (drag.active || Math.abs(event.clientY - drag.y) < 5)) move(event)
+  })
+  container.addEventListener('lostpointercapture', event => {
+    if (event.pointerId === drag?.id) drag = null
+  })
+}
+
+export function bindFigure(panel, f, link) {
   const inputs = [...panel.querySelectorAll('[data-key]')]
   const guesses = [...panel.querySelectorAll('[data-predict]')]
   const choices = [...panel.querySelectorAll('[data-predict-choice]')]
   const presetButtons = [...panel.querySelectorAll('[data-preset]')]
   let revealed = false
   const followUp = f.followUp && panel.querySelector('.study-follow-up')
+  const transfer = f.transfer && panel.querySelector('[data-try-case]')
+  const carry = link && document.createElement('button')
+  const arrival = link?.incoming && document.createElement('p')
+  const prompt = arrival && panel.querySelector('h3 + p')
   const reveal = panel.querySelector('[data-reveal]')
   const options = followUp && panel.querySelector('.study-predict-options')
   const summary = followUp && panel.querySelector('[data-first-guess]')
   let reference = null
   let suggestion
   const explore = f.predict?.explore && panel.querySelector('[data-explore]')
+  const canvas = panel.querySelector('[data-study-plot]')
   const read = () => Object.fromEntries(inputs.map(input => [input.dataset.key, Number(input.value)]))
   const predictionValue = () => {
     if (f.predict?.kind === 'choice') {
@@ -133,9 +208,17 @@ export function bindFigure(panel, f) {
       followUp.hidden = !suggestion
       followUp.querySelector('span').textContent = (reference ? suggestion.reflect : suggestion?.question) ?? ''
       followUp.querySelector('button').textContent = reference ? 'Restore first case' : suggestion?.label ?? ''
+      if (transfer) transfer.hidden = !reference
+      if (carry) carry.hidden = !reference
+      if (arrival && !reference) {
+        arrival.remove()
+        prompt.hidden = false
+      }
     }
-    for (const shown of panel.querySelectorAll('[data-value]')) shown.textContent = number(values[shown.dataset.value])
-    panel.querySelector('[data-study-plot]').innerHTML = plot
+    // A selected width of 0.125 s must agree with the fraction in the calculation.
+    for (const shown of panel.querySelectorAll('[data-value]')) shown.textContent = String(values[shown.dataset.value]).replace('-', '−')
+    canvas.innerHTML = plot
+    if (f.scrub && (!f.predict || revealed)) canvas.querySelectorAll('svg')[f.scrub.index ?? 0].setAttribute('data-scrub', '')
     panel.querySelector('.study-readout').textContent = result
     const notes = panel.querySelector('[data-study-detail]')
     // Keep the companion explanation open while its linked readings change.
@@ -171,6 +254,17 @@ export function bindFigure(panel, f) {
       }
     }
   }
+  if (f.scrub) bindScrub(canvas, x => {
+    const next = f.scrub.values(x)
+    const current = read()
+    if (!Object.keys(next).some(key => current[key] !== next[key])) return
+    applyValues(next)
+    draw()
+  })
+  transfer?.addEventListener('click', () => {
+    const values = read()
+    openCase(panel, transfer, f.transfer({ ...values, values, prediction: predictionValue(), revealed, reference }))
+  })
   followUp?.querySelector('button').addEventListener('click', () => {
     if (reference) {
       applyValues(reference)
@@ -209,5 +303,35 @@ export function bindFigure(panel, f) {
     revealed = true
     draw()
   })
+  if (carry) {
+    carry.type = 'button'
+    carry.textContent = 'Continue in ' + link.course
+    carry.addEventListener('click', () => {
+      if (!link.send(read(), reference, f.predict ? predictionValue() : null)) {
+        followUp.querySelector('span').textContent = 'This browser couldn’t carry the comparison. Your experiment is still here.'
+      }
+    })
+    followUp.append(carry)
+  }
+  if (arrival) {
+    const saved = link.incoming
+    reference = saved.reference
+    if (f.predict) {
+      choices[saved.prediction].checked = true
+      revealed = true
+    }
+    suggestion = f.followUp({ ...reference, values: reference, prediction: saved.prediction, revealed })
+    applyValues(saved.values)
+    const heading = panel.querySelector('h3')
+    heading.tabIndex = -1
+    heading.setAttribute('data-study-arrival', '')
+    arrival.className = 'study-prediction'
+    arrival.textContent = 'Your comparison from ' + link.course + ' · ' + link.question
+    prompt.hidden = true
+    heading.after(arrival)
+    for (let parent = panel.parentElement; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true
+    }
+  }
   draw()
 }

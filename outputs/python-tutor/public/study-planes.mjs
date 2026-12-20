@@ -14,6 +14,51 @@ export function statePlane(xMax, yMax, vertical) {
   return { axes, to }
 }
 
+// Both courses start from the same signed legs. Maths subtracts the phase in the
+// cosine. Physics adds it, so the two phase labels have opposite signs.
+export function harmonicMotion(x0, v0, w) {
+  const a = x0, b = v0 / w, A = Math.hypot(a, b)
+  return { a, b, A, phase: A ? Math.atan2(b, a) : null,
+    position: t => a * Math.cos(w * t) + b * Math.sin(w * t) }
+}
+
+export function releaseMark(to, first) {
+  const [x, y] = to(first.a, first.b)
+  return line(...to(0, 0), x, y, 'motion-first') +
+    `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" class="release-square"/>`
+}
+
+export function pushChallenge(key, speed) {
+  return speed === 0 ? {
+    question: 'The block starts at rest. How far could it get if you gave it a push?',
+    label: 'Add a push', values: { [key]: 0.3 },
+    reflect: 'Which leg of the starting triangle grew? What does that do to the amplitude?'
+  } : {
+    question: 'Reverse only the starting velocity. Where will the release point move? Will the amplitude change?',
+    label: 'Reverse the push', values: { [key]: -speed },
+    reflect: 'Compare the first quarter of a cycle. When do the two blocks next meet?'
+  }
+}
+
+export function pushTransfer({ reference }) {
+  if ((reference.v0 ?? reference.speed) === 0) return {
+    question: 'A different spring starts at equilibrium with a push of −0.8 m/s. Its angular frequency is 10 rad/s. What is its amplitude?',
+    choices: [
+      ['0 m', 'The starting position is zero. The block also has a nonzero starting velocity.'],
+      ['−0.08 m', 'That is the signed sine coefficient. The radius is a length.'],
+      ['0.08 m', 'The starting point is (0, −0.08) m. Its distance from the origin gives the amplitude.']
+    ], answer: 2
+  }
+  return {
+    question: 'An ideal spring starts at +3 cm with velocity −0.4 m/s and angular frequency 10 rad/s. Where is the block a quarter of a period later?',
+    choices: [
+      ['+3 cm', 'That is the release position. After a quarter turn its cosine contribution vanishes.'],
+      ['−4 cm', 'One quarter turn carries the starting vertical coordinate onto the horizontal axis. The velocity divided by angular frequency gives −0.04 m.'],
+      ['−5 cm', '5 cm is the amplitude. The block did not start at equilibrium, so a quarter turn need not end at an extreme.']
+    ], answer: 1
+  }
+}
+
 // Normalising by ω₀ keeps the semicircle round and the fast root on screen
 // even when γ = 3ω₀. The printed roots are always in inverse seconds.
 export function rootPair(gamma, w0) {

@@ -151,15 +151,21 @@ export function chordTrace(start, end) {
   const rise = position(end) - position(start), run = end - start
   return { start, end, rise, run, rate: run === 0 ? null : rise / run }
 }
+const secantPosition = (t, kind) => kind === 1 ? 4 + Math.abs(t - 2) : kind === 2 ? 4 + (t - 2) ** 2 : position(t)
+// All available widths are binary fractions. Keep the exact values in both differences.
+const exact = n => String(n).replace('-', '−')
 export function secantTrace(h, side, curveKind = 0) {
   const t = side ? 2 - h : 2 + h
-  if (curveKind === 1) {
-    const slope = (Math.abs(t - 2) + 4 - 4) / (t - 2)
-    return { t, slope, error: null }
-  }
-  const slope = (position(t) - position(2)) / (t - 2)
-  return { t, slope, error: slope - 4 }
+  const slope = (secantPosition(t, curveKind) - 4) / (t - 2)
+  return { t, slope, error: curveKind === 1 ? null : slope - (curveKind === 2 ? 0 : 4) }
 }
+
+export function secantWindow(h, kind) {
+  const left = secantTrace(h, 1, kind), right = secantTrace(h, 0, kind)
+  const central = (secantPosition(right.t, kind) - secantPosition(left.t, kind)) / (2 * h)
+  return { left, right, central }
+}
+
 const tx = t => 46 + 62 * t, sy = s => 196 - 10 * s
 function axes() {
   return line(46, 18, 46, 196, 'study-axis') + line(46, 196, 314, 196, 'study-axis') +
@@ -188,19 +194,81 @@ function chord(s) {
     detail: c.run < 0 ? '<p class="small">The end is earlier than the start. Both differences change sign, so the rate is unchanged.</p>' : '' }
 }
 
-function secant(s) {
-  const curveKind = s.curve ?? 0, r = secantTrace(s.h, s.side, curveKind), p = [2, 4]
-  if (curveKind === 1) {
-    const yq = Math.abs(r.t - 2) + 4, vPath = path([[tx(0), sy(6)], [tx(2), sy(4)], [tx(4), sy(6)]], 'study-curve')
-    const body = axes() + vPath + slopeLine(2, 4, r.slope, 'study-rule') + dot(tx(p[0]), sy(p[1])) + dot(tx(r.t), sy(yq))
-    return { plot: svg(320, 230, 'Corner graph s = |t − 2| + 4 with secant through t = 2 and t = ' + number(r.t) + ' of slope ' + number(r.slope), body),
-      result: 'Corner s(t) = |t − 2| + 4 at t = ' + number(r.t) + ' s. Secant slope = ' + number(r.slope) + ' m/s (right secants stay +1 m/s and left secants stay −1 m/s for every width h, so no tangent line exists at t = 2).',
-      detail: '<p class="small">A corner breaks smoothness: left and right secants disagree for every h &gt; 0.</p>' }
+function secant({ curve: kind = 0, side, h, reference }) {
+  const { left, right, central } = secantWindow(h, kind)
+  const selected = side ? left : right
+  const at = t => secantPosition(t, kind)
+  const y = s => kind ? 184 - 31 * (s - 3) : sy(s)
+  const point = t => [tx(t), y(at(t))]
+  const axis = kind ? line(tx(0), 24, tx(0), 184, 'study-axis') + line(tx(0), 184, tx(4), 184, 'study-axis') +
+    [3, 4, 5, 6, 7, 8].map(s => label(36, y(s) + 4, s, 'end')).join('') +
+    [0, 1, 2, 3, 4].map(t => label(tx(t), 201, t)).join('') +
+    label(312, 222, 'Time t (s)', 'end') + label(8, 14, 'Position s (m)', 'start') : axes()
+  const shape = path(Array.from({ length: 65 }, (_, i) => point(i / 16)), 'study-curve')
+  const segment = (r, active) => line(...point(2), ...point(r.t), active ? 'study-rule' : 'motion-first') +
+    dot(...point(r.t), active ? 'study-dot' : 'plate-ghost', 4)
+  const base = axis + shape
+  const focus = dot(...point(2), 'plate-marker', 4)
+  const value = exact(selected.slope) + ' m/s'
+  if (!reference) {
+    const tangent = kind === 0 ? slopeLine(2, 4, 4, 'study-tangent') : ''
+    const body = base + tangent + segment(selected, true) + focus
+    const result = 'Second point at t = ' + exact(selected.t) + ' s. Secant slope = (' + exact(at(selected.t)) +
+      ' − 4) ÷ (' + exact(selected.t) + ' − 2) = ' + value + '.'
+    return { plot: svg(320, 230, result, body), result, detail: kind === 0
+      ? '<p class="small">The dashed tangent has slope 4 m/s. This estimate is ' + exact(h) + ' m/s ' + (side ? 'below' : 'above') + ' it.</p>' : '' }
   }
-  const q = [r.t, position(r.t)]
-  const body = axes() + curve() + slopeLine(2, 4, 4, 'study-tangent') + slopeLine(2, 4, r.slope, 'study-rule') + dot(tx(p[0]), sy(p[1])) + dot(tx(q[0]), sy(q[1]))
-  return { plot: svg(320, 230, 'Secant through t = 2 and t = ' + number(r.t) + ' with slope ' + number(r.slope) + ', beside the tangent of slope 4', body),
-    result: 'Second point at t = ' + number(r.t) + ' s. Secant slope = (' + number(q[1]) + ' − 4) ÷ (' + number(r.t) + ' − 2) = ' + number(r.slope) + ' m/s, which is ' + number(Math.abs(r.error)) + (r.error > 0 ? ' m/s above' : ' m/s below') + ' the limiting rate 4 m/s.' }
+
+  // The window moves on both sides at once. Keep the original measurement in the readout
+  // even if the learner subsequently selects another width or another curve.
+  const first = secantTrace(reference.h, reference.side, reference.curve)
+  const widths = ['Left', 'Across both', 'Right'].map((name, i) => {
+    const x = [49, 160, 270][i]
+    const cls = i === 1 ? '' : (i === 0) === Boolean(side) ? 'motion-current' : 'motion-original'
+    return label(x, 248, name) + label(x, 267, exact([left.slope, central, right.slope][i]) + ' m/s', 'middle', cls)
+  }).join('')
+  const body = base + line(...point(left.t), ...point(right.t), 'motion-across') +
+    segment(left, side === 1) + segment(right, side === 0) + focus + widths
+  const result = 'At h = ' + exact(h) + ' s, the left slope is ' + exact(left.slope) + ' m/s and the right slope is ' +
+    exact(right.slope) + ' m/s. The average velocity across both halves is ' + exact(central) + ' m/s.'
+  const why = [
+    'The two slopes are 4 − h and 4 + h. Both approach 4 m/s as h shrinks.',
+    'Equal end positions give a zero average. At the sharp turn the two slopes stay −1 and +1 m/s for every width. There is no instantaneous velocity in this ideal model.',
+    'Equal end positions still give zero. This time the slopes are −h and +h. Both approach zero, so the cart really does stop for an instant.'
+  ][kind]
+  return { plot: svg(320, 278, result, body), result,
+    detail: '<p class="small">' + why + '</p><p class="small">First reading · ' + (reference.side ? 'left' : 'right') +
+      ' at h = ' + exact(reference.h) + ' s gave ' + exact(first.slope) + ' m/s.</p>' }
+}
+
+function secantChallenge({ curve, side, h }) {
+  const other = side ? 'right' : 'left'
+  return {
+    question: curve ? 'If the cart returns to the same position, must it stop at the turn?' :
+      'At this width, will the slope on the ' + other + ' be nearer to 4 m/s or just as far away?',
+    label: 'Compare from the ' + other, values: { side: 1 - side },
+    reflect: (h === 0.125 ? 'Widen the window.' : 'Shrink the window.') +
+      ' Switch between the corner and the rounded turn. Which slopes can tell the two apart?'
+  }
+}
+
+function secantTransfer({ curve }) {
+  if (curve === 0) return {
+    question: 'For a different cart, the left and right slopes in m/s are 6 − 2h and 6 + 2h, with h in seconds. What velocity do they approach?',
+    choices: [
+      ['0 m/s', 'The gap goes to zero. What value remains in each expression?'],
+      ['6 m/s', 'Both corrections vanish as h shrinks. The two slopes approach the same velocity.'],
+      ['No common limit', 'The readings differ at every positive width. Check how their gap changes when h halves.']
+    ], answer: 1
+  }
+  return {
+    question: 'A runner’s position is 7 m one second before a turn and 7 m one second after. What can those two readings establish?',
+    choices: [
+      ['Zero average velocity', 'The displacement over 2 s is zero. More information about the turn is needed for the instantaneous velocity.'],
+      ['Zero speed throughout', 'Two equal positions can be separated by a trip out and back.'],
+      ['A sharp corner', 'A rounded turn can have the same two endpoints. Compare the slopes closer to the turn.']
+    ], answer: 0
+  }
 }
 
 // ---------- Calculus: tangent-line prediction on s(t) = t² ------------------------------------
@@ -826,16 +894,21 @@ export const mathFigures = {
     controls: [slider('start', 'First reading (s)', 0, 4, 1, 0.5), slider('end', 'Second reading (s)', 0, 4, 3, 0.5)],
     draw: chord, key: 'The curve is the position rule. The straight chord joins the two readings; its steepness is the average velocity. Dotted legs show the run and rise.',
     places: { lesson: ['math-average-rate'], parts: ['average-velocity'] } },
-  secant: { title: 'Shrink a secant towards the tangent', prompt: 'Both lines pass through (2, 4). The dashed line has slope 4, the limiting rate. Predict how far the secant slope sits from 4 for each width, and from which side.',
+  secant: { title: 'Shrink a secant towards the tangent', prompt: 'At 2 s a cart is at 4 m. Can you tell if it stops? Drag across the graph or change the width to inspect nearby positions.',
     presets: [
       { label: 'Smooth right (h = 1)', values: { curve: 0, side: 0, h: 1 } },
       { label: 'Smooth left (h = 0.5)', values: { curve: 0, side: 1, h: 0.5 } },
-      { label: 'Corner kink right (+1)', values: { curve: 1, side: 0, h: 0.5 } },
-      { label: 'Corner kink left (−1)', values: { curve: 1, side: 1, h: 0.5 } }
+      { label: 'Sharp turn', values: { curve: 1, side: 0, h: 0.5 } },
+      { label: 'Rounded turn', values: { curve: 2, side: 0, h: 0.5 } }
     ],
-    controls: [slider('h', 'Width h (s)', 0.125, 2, 1, 0.125), choice('side', 'Second point', ['Right of 2 (2 + h)', 'Left of 2 (2 − h)']), choice('curve', 'Curve', ['Smooth s(t) = t²', 'Corner s(t) = |t − 2| + 4'], 0)],
-    draw: secant, key: 'Solid line: the secant through both dots. Dashed line: slope 4 at t = 2. On the right the secant is steeper by h; on the left it is shallower by h.',
-    places: { lesson: ['math-secant-refinement'], parts: ['secant-and-tangent'] } },
+    controls: [slider('h', 'Width h (s)', 0.125, 2, 1, 0.125), choice('side', 'Second point', ['Right of 2 (2 + h)', 'Left of 2 (2 − h)']), choice('curve', 'Curve', ['Smooth s(t) = t²', 'Corner s(t) = |t − 2| + 4', 'Rounded s(t) = (t − 2)² + 4'], 0)],
+    draw: secant, followUp: secantChallenge, transfer: secantTransfer,
+    scrub: { values(x) {
+      const offset = (x - tx(2)) / 62
+      return { h: Math.max(1, Math.min(16, Math.round(Math.abs(offset) * 8))) / 8, side: offset < 0 ? 1 : 0 }
+    } },
+    key: 'The solid segment uses the selected side. In comparison the dashed segment uses the other side. The dotted chord spans both halves.',
+    places: { lesson: ['math-secant-refinement', 'physics-graphs'], parts: ['secant-and-tangent', 'physics-graphs'] } },
   logic: { title: 'Compare two expressions as regions', prompt: 'Each circle holds the cases where its proposition is true. Predict whether the shaded regions will match, then choose a tempting mistake and find the rows where it fails.',
     presets: [
       { label: 'De Morgan 1 (equivalent)', values: { left: 2, right: 3 } },

@@ -1,5 +1,5 @@
 import { arrow, dot, label, line, number, path, svg } from './figure-kit.mjs'
-import { plates, statePlane } from './study-planes.mjs'
+import { harmonicMotion, plates, pushChallenge, pushTransfer, releaseMark, statePlane } from './study-planes.mjs'
 
 const mass = 0.5, stiffness = 200
 const w = Math.sqrt(stiffness / mass), T = 2 * Math.PI / w
@@ -11,8 +11,8 @@ export const springAmplitudes = [0.01, 0.02, 0.04]
 export const springModel = index => springState(springAmplitudes[index], 0, 0)
 
 export function springState(x0, v0, fraction) {
-  const a = x0, b = v0 / w, A = Math.hypot(a, b)
-  const phase = A ? Math.atan2(-b, a) : null
+  const { a, b, A, phase: lag } = harmonicMotion(x0, v0, w)
+  const phase = A ? -lag : null
   const theta = tau * fraction
   const x = a * Math.cos(theta) + b * Math.sin(theta)
   const v = w * (b * Math.cos(theta) - a * Math.sin(theta))
@@ -35,7 +35,7 @@ function springRail(x, y) {
     dot(x, y, 'study-dot', 3)
 }
 
-function phaseCircle(m) {
+function phaseCircle(m, first) {
   const { to, axes } = statePlane(0.05, 0.05, 'v / ω₀ (m)')
   const [x, y] = to(m.x, m.v / w), [x0, y0] = to(m.a, m.b)
   const R = 104 * m.A / 0.05
@@ -45,6 +45,7 @@ function phaseCircle(m) {
       line(140, 136, x0, y0, 'mode-guide') + line(x0, y0, x0, 136, 'mode-guide') +
       arrow([140 - 8, 136 - R], [140 + 8, 136 - R], 'study-first') +
       dot(x0, y0, 'plate-ghost', 6) : '') +
+    (first ? releaseMark(to, first) : '') +
     line(x, y, x, 136, 'study-now') + dot(x, 136, 'study-dot', 3) +
     dot(x, y, 'plate-marker', 4) +
     springRail(x, 288) + label(140, 322, 'Projection P = ' + fmt(m.x * 100, 2) + ' cm')
@@ -52,7 +53,7 @@ function phaseCircle(m) {
     (R ? ' A clockwise circle of radius ' + fmt(m.A) + ' m.' : ' The block stays at rest.'), body)
 }
 
-function motion(m) {
+function motion(m, first) {
   const X = f => 36 + f * 226, Y = x => 124 - 1540 * x
   const trace = (f, cls) => path(Array.from({ length: 101 }, (_, i) => [X(i / 100), Y(f(tau * i / 100))]), cls)
   const tick = (f, s) => line(X(f), 201, X(f), 206, 'study-axis') + label(X(f), 222, s)
@@ -63,17 +64,20 @@ function motion(m) {
     line(36, 124, 262, 124, 'study-grid') + [5, 0, -5].map(n => label(26, Y(n / 100) + 4, number(n), 'end')).join('') +
     tick(0, '0') + tick(0.5, 'T/2') + tick(1, 'T') +
     (m.A ? line(36, Y(m.A), 262, Y(m.A), 'study-leg') + line(36, Y(-m.A), 262, Y(-m.A), 'study-leg') +
-      trace(u => m.a * Math.cos(u), 'study-tangent') + trace(u => m.b * Math.sin(u), 'mode-guide') +
+      (first ? '' : trace(u => m.a * Math.cos(u), 'study-tangent') + trace(u => m.b * Math.sin(u), 'mode-guide')) +
       trace(u => m.a * Math.cos(u) + m.b * Math.sin(u), 'study-curve') +
       line(36, Y(m.a), X(0.1), Y(m.a + m.v0 * T * 0.1), 'spring-slope') +
       dot(X(t), Y(m.a * Math.cos(tau * t) + m.b * Math.sin(tau * t)), 'plate-ghost', 5) : '') +
+    (first ? trace(u => first.a * Math.cos(u) + first.b * Math.sin(u), 'motion-first') +
+      dot(X(m.fraction), Y(first.x), 'plate-ghost', 6) : '') +
     line(X(m.fraction), 45, X(m.fraction), 201, 'study-leg') + dot(X(m.fraction), Y(m.x), 'plate-marker', 5) +
     label(140, 248, 't = ' + fmt(m.t, 3) + ' s', 'middle', 'plate-value') +
     label(20, 274, 'Spring', 'start') + label(260, 274, 'Motion', 'end') +
     (m.energy ? `<rect x="20" y="282" width="${share}" height="11" class="plate-primary"/>
       <rect x="${20 + share}" y="282" width="${240 - share}" height="11" class="plate-alternate"/>` : '') +
     label(20, 316, fmt(m.potential, 5) + ' J', 'start') + label(260, 316, fmt(m.kinetic, 5) + ' J', 'end')
-  return svg(280, 334, 'One period. Dashed cosine plus dotted sine gives the solid trace. The two energy shares add to ' + fmt(m.energy) + ' J.', body)
+  const key = first ? 'The dashed first motion is at ' + fmt(first.x) + ' m.' : 'Dashed cosine plus dotted sine gives the solid trace.'
+  return svg(280, 334, 'One period. ' + key + ' The two energy shares add to ' + fmt(m.energy) + ' J.', body)
 }
 
 function draw(s) {
@@ -85,6 +89,7 @@ function draw(s) {
       result: 'A 0.5 kg block on a 200 N/m spring starts at +2 cm with a push of +0.3 m/s.' }
   }
   const m = springState(s.cm / 100, s.speed, s.cycle / 100)
+  const first = s.reference && springState(s.reference.cm / 100, s.reference.speed, m.fraction)
   const feedback = s.cm === 2 && s.speed === 0.3 ? ['At release the block is still moving right.', 'Yes. The push adds kinetic energy.', 'At the first turn the block still has all its energy, stored in the spring.'][s.prediction] + ' ' : ''
   const result = feedback + (m.A
     ? `Amplitude ${fmt(m.A * 100, 3)} cm. First turn at ${fmt(m.turn)} s. Period ${fmt(T, 3)} s. Maximum speed ${fmt(m.vmax)} m/s.`
@@ -96,7 +101,10 @@ function draw(s) {
     <p>In 1867 they described a point circling at constant speed and its shadow P on a diameter. They counted phase from the instant P crosses the centre going right. That puts their zero at the top of this circle.</p>
     <p>The shaded sector runs clockwise from there to release, ${fmt(m.elapsed * 360, 1)}° or ${fmt(m.elapsed, 3)} of a turn. One turn takes ${fmt(T, 3)} s.</p>
     <a href="https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Harmonic_Analysis">Thomson and Tait, §53 · quoted in Harmonic Analysis</a></details>` : ''
-  return { plot: plates(phaseCircle(m), motion(m)), result, detail }
+  const comparison = first ? ` The square marks the first release at (${fmt(first.a)}, ${fmt(first.b)}) m. Its dashed trace has amplitude ${fmt(first.A * 100, 3)} cm and is now at ${fmt(first.x)} m.` : ''
+  const reversed = first && first.v0 && first.v0 === -m.v0 && first.a === m.a
+  const reason = reversed ? '<p>Reversing the push reflects the release across the x-axis. The length stays the same because (v₀/ω₀)² is unchanged.</p>' : ''
+  return { plot: plates(phaseCircle(m, first), motion(m, first)), result: result + comparison, detail: reason + detail }
 }
 
 const release = { cm: 2, speed: 0.3, cycle: 0 }
@@ -112,6 +120,8 @@ export const springFigure = {
     { type: 'range', key: 'cycle', name: 'Cycle elapsed (%)', min: 0, max: 100, step: 2, value: 0 }
   ],
   draw, afterProse: true,
-  key: 'The dot on the circle projects onto P on the x-axis. The dashed cosine and dotted sine add to the solid curve. The open rings mark release on the circle and the first turn on the graph.',
+  followUp: s => pushChallenge('speed', s.speed), transfer: pushTransfer,
+  scrub: { index: 1, values: x => ({ cycle: 2 * Math.max(0, Math.min(50, Math.round((x - 36) * 50 / 226))) }) },
+  key: 'Drag across the displacement graph or use the cycle slider. The moving dot projects onto P. The two rings mark release and the first turn. During comparison the dashed curve follows the first release.',
   places: { lesson: ['physics-shm-ode'], parts: ['physics-shm-ode'] }
 }

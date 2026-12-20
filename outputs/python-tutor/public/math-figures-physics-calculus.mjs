@@ -1,6 +1,7 @@
 // Interactive figures for Mathematics for physics, tranche M1. Models are pure and exported for tests.
 // Figure definitions follow the contract in figure-kit.mjs and are merged into mathFigures by math-figures.mjs.
 import { number, path, line, label, dot, svg, arrow } from './figure-kit.mjs'
+import { harmonicMotion as shmCoefficients, plates, pushChallenge, pushTransfer, releaseMark, statePlane } from './study-planes.mjs'
 
 const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
 const choice = (key, name, options, value = 0) => ({ type: 'select', key, name, options, value })
@@ -99,10 +100,7 @@ function taylorFigure(s) {
 }
 
 // ---------- exp and trig: the two-dimensional solution space of x'' = −ω²x --------------------------
-export function shmCoefficients(x0, v0, w) {
-  const a = x0, b = v0 / w, A = Math.hypot(a, b)
-  return { a, b, A, phase: A === 0 ? 0 : Math.atan2(b, a), position: t => a * Math.cos(w * t) + b * Math.sin(w * t) }
-}
+export { shmCoefficients }
 // Time extent of the dashed segment with slope v0 at t = 0: 0.35 s, shortened so the segment stays inside the plot and keeps its slope.
 export function tangentReach(x0, v0, lim, low = -lim) {
   if (v0 === 0) return 0.35
@@ -110,15 +108,31 @@ export function tangentReach(x0, v0, lim, low = -lim) {
   return Math.min(0.35, room / Math.abs(v0))
 }
 function oscillatorFigure(s) {
-  const r = shmCoefficients(s.x0, s.v0, s.w), lim = Math.max(0.5, Math.ceil(r.A * 4) / 4), b = box(320, 200, [0, 3], [-lim, lim])
+  const r = shmCoefficients(s.x0, s.v0, s.w)
+  const first = s.reference && shmCoefficients(s.reference.x0, s.reference.v0, s.reference.w)
+  const lim = Math.max(0.5, Math.ceil(Math.max(r.A, first?.A ?? 0) * 4) / 4)
+  const b = box(320, 200, [0, 3], [-lim, lim])
   const reach = tangentReach(s.x0, s.v0, lim)
   const env = line(b.tx(0), b.ty(r.A), b.tx(3), b.ty(r.A), 'study-grid') + line(b.tx(0), b.ty(-r.A), b.tx(3), b.ty(-r.A), 'study-grid')
   const body = frame(b, [0, 1, 2, 3], [-lim, -lim / 2, 0, lim / 2, lim], 't (s)', 'x (m)') + env + curve(b, r.position, 0, 3, 'study-curve', 160) +
+    (first ? curve(b, first.position, 0, 3, 'motion-first', 160) : '') +
     dot(b.tx(0), b.ty(b.clampY(s.x0)), 'study-new') + line(b.tx(0), b.ty(s.x0), b.tx(reach), b.ty(s.x0 + s.v0 * reach), 'study-tangent')
-  return { plot: svg(320, 200, 'x(t) = ' + number(round(r.a)) + ' cos(' + number(s.w) + 't) + ' + number(round(r.b)) + ' sin(' + number(s.w) + 't), amplitude ' + number(round(r.A)) + ' m', body),
-    result: 'With x₀ = ' + number(s.x0) + ' m, v₀ = ' + number(s.v0) + ' m/s and ω = ' + number(s.w) + ' rad/s: a = x₀ = ' + number(round(r.a)) + ' m and b = v₀/ω = ' + number(round(r.b)) + ' m. The amplitude is √(a² + b²) = ' + number(round(r.A)) +
-      ' m and the phase is ' + number(round(r.phase)) + ' rad, so x = ' + number(round(r.A)) + ' cos(' + number(s.w) + 't − ' + number(round(r.phase)) + ').',
-    detail: '<p class="small">The two numbers x₀ and v₀ pick one curve from the two-dimensional family a cos ωt + b sin ωt.</p>' }
+  const phase = r.A ? 'The phase is ' + number(r.phase) + ' rad, so x = ' + number(r.A) + ' cos(' + number(s.w) + 't ' +
+    (r.phase < 0 ? '+ ' : '− ') + number(Math.abs(r.phase)) + ').' : 'The block stays at equilibrium. There is no defined phase.'
+  const result = 'With x₀ = ' + number(s.x0) + ' m, v₀ = ' + number(s.v0) + ' m/s and ω = ' + number(s.w) + ' rad/s, a = x₀ = ' + number(r.a) +
+    ' m and b = v₀/ω = ' + number(r.b) + ' m. The amplitude is √(a² + b²) = ' + number(r.A) + ' m. ' + phase
+  const graph = svg(320, 200, result, body)
+  if (!first) return { plot: graph, result,
+    detail: '<p class="small">The two numbers x₀ and v₀ pick one curve from the family a cos ωt + b sin ωt.</p>' }
+
+  const { to, axes } = statePlane(lim, lim, 'v₀ / ω (m)')
+  const marked = axes + (r.A ? dot(140, 136, 'phase-orbit', 104 * r.A / lim) : '') +
+    releaseMark(to, first) + line(...to(0, 0), ...to(r.a, r.b), 'study-rule') + dot(...to(r.a, r.b), 'plate-marker', 5)
+  const key = 'The square and dashed curve show the first release at (' + number(first.a) + ', ' + number(first.b) + ') m with amplitude ' +
+    number(first.A) + ' m. The dot marks the current release.'
+  const reversed = s.v0 !== 0 && s.v0 === -s.reference.v0 && s.x0 === s.reference.x0 && s.w === s.reference.w
+  const detail = reversed ? '<p class="small">Only b changes sign. The sine term reverses while the cosine stays fixed. The two motions trace each other backwards in time.</p>' : ''
+  return { plot: plates(svg(280, 270, key, marked), graph), result: result + ' ' + key, detail }
 }
 
 // ---------- First-order ODE: linear drag, exact solution against Euler steps ------------------------
@@ -221,7 +235,8 @@ export const physicsCalculusFigures = {
     places: { lesson: ['mp-calc-taylor'], parts: ['regime-and-error'] } },
   mpOscillator: { title: 'Build a motion from two initial conditions', prompt: 'Set x₀ and v₀ and predict the amplitude before reading it. Then change ω and see which of a and b moves.',
     controls: [slider('x0', 'Initial position x₀ (m)', -0.5, 0.5, 0.2, 0.05), slider('v0', 'Initial velocity v₀ (m/s)', -1.5, 1.5, 0.6, 0.1), slider('w', 'Angular frequency ω (rad/s)', 1, 6, 3, 0.5)],
-    draw: oscillatorFigure, key: 'The curve is x(t) = a cos ωt + b sin ωt. The grey lines mark the amplitude. The short dashed segment at t = 0 has slope v₀.',
+    draw: oscillatorFigure, followUp: s => pushChallenge('v0', s.v0), transfer: pushTransfer,
+    key: 'The curve is x(t) = a cos ωt + b sin ωt. The grey lines mark the amplitude. The short dashed segment at t = 0 has slope v₀.',
     places: { lesson: ['mp-calc-exp-trig'], parts: ['oscillator-solutions'] } },
   mpDrag: { title: 'Compare the exact drag solution with Euler steps', prompt: 'Predict the terminal speed for the values shown, then use more Euler steps and watch the error. Try a heavier mass.',
     controls: [slider('m', 'Mass m (kg)', 0.5, 5, 2, 0.5), slider('b', 'Drag coefficient b (kg/s)', 0.1, 2, 0.5, 0.1), choice('n', 'Euler steps over 3τ', dragSteps.map(String), 1)],
