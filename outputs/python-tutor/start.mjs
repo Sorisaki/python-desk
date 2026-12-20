@@ -29,12 +29,12 @@ const appFiles = new Map([
     'app', 'bank', 'bridges', 'c-course', 'c-figures', 'capstone-circuit', 'capstone-crc', 'capstones',
     'course-art', 'course-outline', 'course', 'cpp-bank', 'cpp-bridge-tallies', 'cpp-curriculum', 'cpp-figures', 'cpp-practical',
     'curriculum', 'dashboard', 'diagnose', 'diagnosis-ui', 'diagnostic-items', 'evidence', 'exam-ui', 'extensions',
-    'field-studies', 'field-ui', 'figure-kit', 'fsrs', 'learn-model', 'learn', 'lesson-notes-c',
+    'field-studies', 'field-ui', 'figure-kit', 'fsrs', 'guided-lesson', 'learn-model', 'learn', 'lesson-notes-c',
     'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-python-adv',
     'lesson-notes-python', 'lesson-notes', 'mastery', 'math-book-calculus', 'math-book-discrete',
     'math-book-linear', 'math-book-number-theory-powers', 'math-book-number-theory', 'math-book-physics-calc',
     'math-book-physics-linear', 'math-book-physics', 'math-calculus', 'math-discrete',
-    'math-figures-physics-calculus', 'math-figures-physics-linear', 'math-figures', 'math-guides', 'math-linear',
+    'math-figures-physics-calculus', 'math-figures-physics-linear', 'math-figures-relaxation', 'math-figures', 'math-guides', 'math-lesson-relaxation', 'math-linear',
     'math-model', 'math-number-theory-powers', 'math-number-theory', 'math-physics-calc-a', 'math-physics-calc-b',
     'math-physics-calc-support', 'math-physics-calculus', 'math-physics-linear', 'math-physics-parts', 'math-figures-physics-applied',
     'math-physics-plot', 'math-figures-physics-transfer', 'math-book-physics-transfer',
@@ -67,7 +67,8 @@ const appFiles = new Map([
     'review-ui', 'roadmap-atlas', 'roadmap-course-sky', 'roadmap-graph', 'roadmap-locate', 'roadmap-sky',
     'roadmap-solar', 'roadmap-stars', 'roadmap-tree-art', 'roadmap', 'runner-client', 'studio-defs',
     'study-figures', 'study-links', 'study-planes', 'tracks'
-  ].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs'])
+  ].map(name => ['/' + name + '.mjs', 'public/' + name + '.mjs']),
+  ['/guided-lesson.css', 'public/guided-lesson.css']
 ])
 const runtimeFiles = new Map([
   ['/', 'runtime/frame.html'],

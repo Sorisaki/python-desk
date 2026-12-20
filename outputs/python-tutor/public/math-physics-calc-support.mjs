@@ -65,14 +65,14 @@ export const calcNotes = {
   },
   [firstOrderOde]: {
     key: 'For x′ = (x_eq − x)/τ the solution is **x(t) = x_eq + (x₀ − x_eq)e^{−t/τ}**. Read the equilibrium and the time constant off the equation first, then check any solution by substituting it back and by comparing with Euler steps.',
-    terms: [['separable equation', 'one that can be written g(x) dx = h(t) dt and integrated on both sides'], ['terminal speed', 'the speed at which drag balances the other forces, so dv/dt = 0'], ['equilibrium', 'a value where the rate of change is zero'], ['residual', 'the amount by which a proposed solution fails to satisfy the equation']],
+    terms: [['separable equation', 'one that can be written $g(x) dx = h(t) dt$ and integrated on both sides'], ['terminal speed', 'the speed at which drag balances the other forces, so dv/dt = 0'], ['equilibrium', 'a value where the rate of change is zero'], ['residual', 'the amount by which a proposed solution fails to satisfy the equation']],
     pitfall: 'Trusting a solution because its shape looks right. A wrong exponent −tτ still rises and levels off, but its residual is 19.9 at t = 0.5 s. Substitute the solution back into the equation at times when it is still changing.',
     contrast: {
       bad: 'v = vt * (1 - math.exp(-t * tau))   # right shape, wrong exponent',
       fixed: 'v = vt * (1 - math.exp(-t / tau))   # exponent is -t divided by the time constant',
       why: 'τ has units of seconds, so t/τ has no units and can sit in an exponent. t·τ has units of s², which cannot.'
     },
-    sources: [oc2, '`driscoll-braun-fnc` (initial value problems and Euler’s method; section numbers to check locally)', mit801]
+    sources: ['Boyce, DiPrima and Meade, Elementary Differential Equations and Boundary Value Problems, 12th edition (§1.1, §1.2 and the start of §2.2)', 'Kleppner and Kolenkow, An Introduction to Mechanics, 2nd edition (§3.6, viscosity)', '`driscoll-braun-fnc` (§6.2, Euler’s method)']
   },
   [gradient]: {
     key: 'The **gradient** ∇f = (∂f/∂x, ∂f/∂y) points in the direction of steepest increase and its length is that rate. The rate along a unit vector u is ∇f · u, and a force from a potential is F = −∇U, perpendicular to the lines of constant U.',
