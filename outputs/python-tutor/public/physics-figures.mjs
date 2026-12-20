@@ -1,4 +1,4 @@
-// Interactive SVG Physics Laboratories for all 36 Physics lesson blocks.
+// Interactive Physics figures, including SVG plots and a 3D membrane.
 // Models are pure and exported for independent numerical verification.
 // Strict CSP: zero inline style="..." or on*= attributes; zero external URLs.
 import { arrow, dot, escapeText, label, line, number, path, svg } from './figure-kit.mjs'
@@ -8,6 +8,7 @@ import { weightFigure } from './physics-weight.mjs'
 export { springAmplitudes, springModel } from './physics-spring.mjs'
 import { lastEntry, plates, rootPanel, settlingPlot } from './study-planes.mjs'
 import { compassFigures } from './physics-compass.mjs'
+import { membraneFigure } from './physics-membrane.mjs'
 
 const slider = (key, name, min, max, value, step = 1) => ({ type: 'range', key, name, min, max, value, step })
 const choice = (key, name, options, value = 0) => ({ type: 'select', key, name, options, value })
@@ -1350,6 +1351,7 @@ function drawChain(s) {
 }
 
 export const physicsFigures = {
+  physMembrane: membraneFigure,
   ...compassFigures,
   physReferenceFrame: {
     title: 'Compare position, displacement, and distance across frames',

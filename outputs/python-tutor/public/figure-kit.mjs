@@ -14,6 +14,7 @@
 //   predict.explore: true opens controls after a fixed starting prediction. Changing the
 //     guess restores the starting setup. Subsequent experiments keep the answer visible.
 //   afterProse: true puts the figure directly after the lesson's opening explanation.
+//   mount(panel, read) owns live playback and control updates when a canvas must survive redraws.
 //   presets: [{ label, values }]                                       quick-apply preset buttons (.study-presets).
 //   change(key, values) -> values                                      lets a control (e.g. a preset) set others.
 //   followUp(state) -> { question, label, values, reflect }           one reversible change and a transfer prompt.
@@ -159,6 +160,8 @@ function bindScrub(container, apply) {
 
 export function bindFigure(panel, f, link) {
   const inputs = [...panel.querySelectorAll('[data-key]')]
+  const read = () => Object.fromEntries(inputs.map(input => [input.dataset.key, Number(input.value)]))
+  if (f.mount) return f.mount(panel, read)
   const guesses = [...panel.querySelectorAll('[data-predict]')]
   const choices = [...panel.querySelectorAll('[data-predict-choice]')]
   const presetButtons = [...panel.querySelectorAll('[data-preset]')]
@@ -175,7 +178,6 @@ export function bindFigure(panel, f, link) {
   let suggestion
   const explore = f.predict?.explore && panel.querySelector('[data-explore]')
   const canvas = panel.querySelector('[data-study-plot]')
-  const read = () => Object.fromEntries(inputs.map(input => [input.dataset.key, Number(input.value)]))
   const predictionValue = () => {
     if (f.predict?.kind === 'choice') {
       const chosen = choices.find(choice => choice.checked)

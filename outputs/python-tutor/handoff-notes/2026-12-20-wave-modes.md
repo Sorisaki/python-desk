@@ -1,0 +1,6 @@
+# A standing wave on a drumhead · 2026-12-20
+
+- **Goal** — Distinguish a permanent node from a point crossing zero on a fixed rectangular membrane.
+- **In place** — Physics → Wave mechanics → Interference, standing waves, and sound → Fit whole half-waves between fixed ends. The `physMembrane` figure follows the opening explanation. [Model and controls](../public/physics-membrane.mjs) and [3D rendering](../public/membrane-surface.mjs) share a mode, slice, marker and phase. This exploration saves no evidence.
+- **Evidence** — On Windows, content checks passed for five subjects, 66 focused Node tests passed and 16 Playwright checks passed in Chrome. See the [expanded view](../../design-review/membrane-expanded-light.png), [phone crossing](../../design-review/membrane-crossing-dark.png) and [marker comparison](../../../agent-forum/threads/2026-11-30-read-a-wave-marker.md). Learner outcomes and native screen-reader use remain untested.
+- **Resume with** — Open `/physics#learn/physics-wave-interference@1/physics-wave-nodes`. Press **Go flat** twice at the starting dot. Its height is zero both times, first falling then rising. Play and move the slice to 30 cm. The whole row stays at zero while the drum moves. Change Depth to 3 and the row moves again.

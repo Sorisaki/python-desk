@@ -23,7 +23,7 @@ const type = {
 }
 const appFiles = new Map([
   ...['/', '/cpp', '/c', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
-  ...['course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js', 'toc.css']
+  ...['course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-membrane.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js', 'toc.css']
     .map(name => ['/' + name, 'public/' + name]),
   ...[
     'app', 'bank', 'bridges', 'c-course', 'c-figures', 'capstone-circuit', 'capstone-crc', 'capstones',
@@ -50,7 +50,7 @@ const appFiles = new Map([
     'physics-art', 'physics-circuits', 'physics-conservation', 'physics-course', 'physics-diagnostic-ui',
     'physics-compass', 'physics-electric-fields', 'physics-equilibrium', 'physics-fieldwork', 'physics-fieldwork-ui', 'physics-figures', 'physics-forces', 'physics-history',
     'physics-induction', 'physics-lesson-illustrations', 'physics-spring', 'physics-weight', 'physics-magnetic-fields', 'physics-math-labs',
-    'physics-math-paths', 'physics-math-practice', 'physics-mechanics-hard', 'physics-model-notes',
+    'physics-math-paths', 'physics-math-practice', 'physics-mechanics-hard', 'physics-membrane', 'membrane-surface', 'physics-model-notes',
     'physics-motion', 'physics-oscillators', 'physics-coupled-oscillators', 'physics-problems-em', 'physics-problems-mechanics',
     'physics-problems-sims', 'physics-problems-waves', 'physics-problems', 'physics-quiz-extra',
     'physics-rigid-bodies', 'physics-routes', 'physics-sim-ui', 'physics-sims', 'physics-stage-labs-forces',
