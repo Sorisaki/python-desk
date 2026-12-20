@@ -1,7 +1,7 @@
 // One separated mode on a uniformly stretched, fixed rectangular membrane.
 // Georgi, The Physics of Waves, §11.1, rectangular boundary and continuum limit.
 import { number, path, svg } from './figure-kit.mjs'
-import { overheadPoint, slicePosition, surfaceView } from './membrane-surface.mjs'
+import { surfacePoint, surfaceView } from './membrane-surface.mjs'
 
 const pi = Math.PI
 const clean = x => Math.abs(x) < 1e-12 ? 0 : x
@@ -19,6 +19,8 @@ export function membrane({ across, depth, slice, cycle = 0, marker = 15, trails 
   const z = (x, y) => amplitude * shape(x, y) * scale
   const velocity = (x, y) => 2 * pi * amplitude * shape(x, y) * rate // mm per period
   const xNodes = positions(width, m), yNodes = positions(length, n)
+  const saddles = yNodes.slice(1, -1).flatMap(y => xNodes.slice(1, -1).map(x => ({ x, y })))
+  const saddle = saddles.findIndex(p => p.x === marker && p.y === slice)
   const fixed = yNodes.includes(slice)
   const speed = velocity(marker, slice)
   const motion = fixed || xNodes.includes(marker) ? 'Fixed' : speed === 0 ? 'Turning' : speed > 0 ? 'Rising' : 'Falling'
@@ -26,10 +28,11 @@ export function membrane({ across, depth, slice, cycle = 0, marker = 15, trails 
   // frame rate. A probe move must never leave a streak across the sheet.
   const past = trails ? Array.from({ length: 6 }, (_, i) => clean(Math.cos(2 * pi * (cycle - (i + 1) / 60)))) : []
   return { m, n, width, length, amplitude, kx, ky, cycle, scale, rate, slice, fixed, marker, motion, past,
-    xNodes, yNodes, shape, z, velocity, height: z(marker, slice) }
+    saddles, saddle, xNodes, yNodes, shape, z, velocity, height: z(marker, slice) }
 }
 
 function describe(s) {
+  if (s.saddle >= 0) return `Saddle site at x = ${number(s.marker)} cm, y = ${s.slice} cm. Two nodal lines cross here. The dot stays at 0 mm throughout the cycle.`
   if (s.fixed) return `At y = ${s.slice} cm the entire slice stays at zero. It lies on ${s.slice === 0 || s.slice === s.length ? 'a fixed edge' : 'a nodal line'}.`
   if (s.motion === 'Fixed') return `The dot at x = ${number(s.marker)} cm sits on ${s.marker === 0 || s.marker === s.width ? 'a fixed edge' : 'a node'}. Move the slice and it stays at zero for every y.`
   const here = s.scale === 0 ? 'Flat for an instant. ' : ''
@@ -54,14 +57,6 @@ function section(s) {
     body += `<text x="${X(x)}" y="92" text-anchor="middle">${number(x)}</text>`
   }
   for (const z of [3, 0, -3]) body += `<text x="20" y="${48 - 10 * z}" text-anchor="end">${z > 0 ? '+' : ''}${number(z)}</text>`
-  // At a zero crossing, show which way each lobe is going. The nodes stay put.
-  if (!s.fixed && Math.abs(s.scale) < 0.4) {
-    for (let i = 0; i < s.m; i++) {
-      const x = s.width * (i + 0.5) / s.m, d = Math.sign(s.velocity(x, s.slice))
-      const opacity = Math.min(1, (0.4 - Math.abs(s.scale)) * 4)
-      body += `<path class="mem-motion" opacity="${opacity}" d="M${X(x)} ${43 - 10 * s.z(x, s.slice)}v${-20 * d}m-5 ${5 * d}l5 ${-5 * d} 5 ${5 * d}"/>`
-    }
-  }
   const x = X(s.marker), y = 43 - 10 * s.height
   body += `<path class="mem-cursor" d="M${x} 5V76"/><circle class="mem-dot" cx="${x}" cy="${y}" r="5"/>`
   return svg(400, 100, `Height in mm across y = ${s.slice} cm. Dot at x = ${number(s.marker)} cm. ${describe(s)}`, body)
@@ -82,7 +77,7 @@ export const membraneFigure = {
     { type: 'select', key: 'depth', name: 'Depth (y)', options: ['1', '2', '3', '4'], value: 1 },
     { type: 'range', key: 'slice', name: 'Slice y (cm)', min: 0, max: 60, value: 15 }
   ],
-  key: 'The mode counts half-waves across and along the drum. The gold slice stays visible behind crests. Faint curves show earlier positions, dashes mark the extremes and arrows show motion near a flat crossing.',
+  key: 'The mode counts half-waves across and along the drum. The gold slice stays visible behind crests. Violet rings mark fixed saddle sites where interior nodal lines cross. Faint curves show earlier positions and dashes mark the extremes.',
   draw, mount
 }
 
@@ -105,8 +100,9 @@ function mount(panel, read) {
     <button type="button" data-reset aria-label="Reset drum" title="Reset drum">${resetIcon}</button>
     <button type="button" data-expand aria-label="Expand drum" title="Expand drum">${expandIcon}</button>
   </div>
-  <canvas width="1000" height="600" aria-hidden="true" title="Drag along the gold slice to move the dot"></canvas>
-  <div class="mem-legend"><span>+ Above</span><span>− Below</span><span>─ Node</span><span>━ Slice</span></div>
+  <canvas width="1000" height="600" aria-hidden="true" title="Drag anywhere on the drum to move the dot and slice"></canvas>
+  <div class="mem-legend"><span>+ Above</span><span>− Below</span><span>─ Node</span><span>━ Slice</span>
+    <button type="button" data-saddle></button></div>
   <div class="mem-profile">
     <div><strong data-row></strong><span>Height (mm)</span></div>
     <div data-trace></div>
@@ -126,7 +122,7 @@ function mount(panel, read) {
     <p>Each direction has to fit whole half-waves between its fixed edges, just like the string. The two shapes multiply. Wherever one is zero, the other cannot move that point.</p>
     <p class="mem-formula"></p>
     <p>Here x and y are in cm from the front left corner. Height z is in mm, positive upwards. Time t starts at maximum deflection and T is one period of this mode. At 1×, each mode takes four seconds on screen. Playback speed and exaggerated height are viewing aids.</p>
-    <p>The last factor is zero at a quarter cycle. Its slope there is steepest, so points away from the nodes cross zero at their fastest. Try <strong>Go flat</strong> twice and compare the arrows.</p>
+    <p>The last factor is zero at a quarter cycle. Its slope there is steepest, so points away from the nodes cross zero at their fastest. Try <strong>Go flat</strong> twice and compare the motion of the dot.</p>
     <p>This is one small vibration of a uniform, undamped membrane. Superposing modes can change which lines stay still.</p>
     <p data-nodes></p>
   </details>
@@ -156,18 +152,35 @@ function mount(panel, read) {
   const play = $('[data-play]'), clock = $('[data-cycle]'), top = $('[data-top]'), expand = $('[data-expand]')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const speed = $('[data-speed]')
+  const saddle = $('[data-saddle]')
+  let current
   let cycle = 0, frame, previous, overhead = false
   let running = !reduced.matches, visible = false
   let stepping = reduced.matches
   function render(ticking = false) {
-    const { model: s, plot: trace, result } = draw({ ...read(), cycle, marker: Number(marker.value), trails: running && !reduced.matches })
+    const s = current = membrane({ ...read(), cycle, marker: Number(marker.value), trails: running && !reduced.matches })
     const percent = Math.round(cycle * 100)
     clock.value = percent
     $('[data-percent]').textContent = (running ? percent : number(cycle * 100)) + '%'
-    traceBox.innerHTML = trace
+    // During playback only vertical displacement changes. Reuse the
+    // sampled profile and its six echoes instead of reparsing SVG per frame.
+    if (!ticking) {
+      traceBox.innerHTML = section({ ...s, scale: 1, past: s.past.map(() => 1) })
+    }
+    const stretch = (line, factor) => {
+      // Keep the stroke visible at exactly zero (a singular SVG transform hides it).
+      line.setAttribute('transform', `translate(0 43) scale(1 ${factor || 1e-7}) translate(0 -43)`)
+    }
+    stretch(traceBox.querySelector('.mem-trace'), s.scale)
+    traceBox.querySelectorAll('.mem-wake').forEach((line, i) => stretch(line, s.past[i]))
+    traceBox.querySelector('.mem-dot').setAttribute('cy', 43 - 10 * s.height)
+    traceBox.querySelector('svg').setAttribute('aria-label', `Height in mm across y = ${s.slice} cm. Dot at x = ${number(s.marker)} cm. ${describe(s)}`)
     paint(s, overhead)
     $('[data-motion]').textContent = `${s.motion} · ${reading(s.height)} mm`
     if (ticking) return
+    saddle.disabled = !s.saddles.length
+    saddle.textContent = saddle.disabled ? 'No saddles' : s.saddle < 0 ? 'Find saddle' : s.saddles.length === 1 ? 'Saddle 1/1' : 'Next saddle'
+    saddle.title = saddle.disabled ? 'Choose at least 2 in both directions' : 'Move to a fixed crossing of two nodal lines'
     $('[data-count]').textContent = `${s.m} × ${s.n}`
     $('[data-row]').textContent = `Slice at ${s.slice} cm`
     $('[data-value=slice]').textContent = s.slice
@@ -175,8 +188,8 @@ function mount(panel, read) {
     $('.mem-formula').textContent = `z = 3 sin(${s.m}πx/90) sin(${s.n}πy/60) cos(2πt/T)`
     $('[data-nodes]').textContent = `Fixed lines including the edges run through x = ${list(s.xNodes)} cm and y = ${list(s.yNodes)} cm.`
     status.textContent = running && s.motion !== 'Fixed'
-      ? (overhead ? 'Tap the drum to move both the dot and the slice.' : 'Drag along the gold slice to follow another point.') + ' Pause to read the height.'
-      : result
+      ? 'Drag anywhere on the drum to follow a point.' + ' Pause to read the height.'
+      : describe(s)
   }
   function tick(now) {
     if (!panel.isConnected) return
@@ -186,7 +199,7 @@ function mount(panel, read) {
     stepping = reduced.matches
     const elapsed = now - previous
     const period = 4000 / Number(speed.value)
-    if (elapsed >= (stepping ? period / 4 : 15)) {
+    if (elapsed >= (stepping ? period / 4 : 0.01)) {
       previous = now
       // Quarter-period steps put both zero crossings on screen in reduced motion.
       cycle = stepping
@@ -217,13 +230,17 @@ function mount(panel, read) {
   clock.oninput = () => seek(Number(clock.value) / 100)
   // Moving a probe must leave the drum running. Otherwise a paused row
   // can look like a permanent node.
+  saddle.onclick = () => {
+    const site = current.saddles[(current.saddle + 1) % current.saddles.length]
+    marker.value = site.x
+    slice.value = site.y
+    render()
+  }
   marker.oninput = () => render()
   $('[data-flat]').onclick = () => seek(cycle === 0.25 ? 0.75 : 0.25)
   controls.oninput = () => render()
   function setView(value) {
     overhead = value
-    canvas.classList.toggle('mem-overhead', overhead)
-    canvas.title = overhead ? 'Tap to move the dot and slice' : 'Drag along the gold slice to move the dot'
     top.textContent = overhead ? '3D view' : 'Top view'
   }
   top.onclick = () => {
@@ -259,9 +276,9 @@ function mount(panel, read) {
     target.onpointerdown = e => {
       if (!e.isPrimary || e.button !== 0) return
       target.setPointerCapture(e.pointerId)
-      // A vertical swipe over the graph or the 3D view scrolls the lesson.
+      // A vertical swipe over the graph scrolls the lesson.
       // Wait for a tap or a horizontal drag before moving the probe.
-      touchStart = e.pointerType === 'touch' && !(target === canvas && overhead) ? e.clientX : undefined
+      touchStart = e.pointerType === 'touch' && target !== canvas ? e.clientX : undefined
       if (touchStart === undefined) move(e)
     }
     target.onpointermove = e => {
@@ -275,7 +292,7 @@ function mount(panel, read) {
     }
   }
   scrub(traceBox, x => ({ x: (400 * x - 30) * 90 / 340 }))
-  scrub(canvas, (x, y) => overhead ? overheadPoint(x, y) : { x: slicePosition(x, Number(slice.value)) })
+  scrub(canvas, (x, y) => surfacePoint(current, overhead, x, y, 18 + 3500 / canvas.getBoundingClientRect().width))
 
   // Move the same panel into a native modal, preserving the live clock, controls and focus on return.
   let dialog

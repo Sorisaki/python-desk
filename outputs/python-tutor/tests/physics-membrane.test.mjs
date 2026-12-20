@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { membrane, membraneFigure } from '../public/physics-membrane.mjs'
-import { overheadPoint, slicePosition } from '../public/membrane-surface.mjs'
+import { surfacePoint, overheadPoint, slicePosition } from '../public/membrane-surface.mjs'
 import { lessonFigures } from '../public/study-figures.mjs'
 
 const near = (a, b, epsilon = 1e-9) => assert.ok(Math.abs(a - b) < epsilon, `${a} vs ${b}`)
@@ -33,12 +33,12 @@ test('all 20 modes meet four fixed edges, alternate signs and solve the wave equ
   }
 })
 
-test('matching zero heights can be falling, rising or fixed. The arrows, graph and text agree', () => {
+test('matching zero heights can be falling, rising or fixed. The motion, graph and text agree', () => {
   const draw = patch => membraneFigure.draw({ ...start, ...patch })
   const down = draw({ cycle: 0.25 }), up = draw({ cycle: 0.75 })
   for (const view of [down, up]) {
     near(view.model.height, 0)
-    assert.equal(view.plot.match(/class="mem-motion"/g).length, 3)
+    assert.doesNotMatch(view.plot, /mem-motion/)
     assert.equal(view.plot.match(/class="mem-node"/g).length, 4)
     assert.match(view.plot, /class="mem-dot" cx="86.666\d+" cy="43"/)
   }
@@ -72,5 +72,36 @@ test('fading traces follow the selected mode through a wrap and never move a fix
   for (const y of [0, 15, 30, 60]) for (const x of [0, 22.5, 45, 90]) {
     const projected = 500 + 7.95 * ((x - 45) * Math.cos(Math.PI / 7) + (y - 30) * Math.sin(Math.PI / 7))
     near(slicePosition(projected / 1000, y), x)
+  }
+})
+
+test('only interior crossings are saddle sites, fixed through both reversals and both flat instants', () => {
+  for (let across = 0; across < 5; across++) for (let depth = 0; depth < 4; depth++) {
+    for (const cycle of [0, 0.12, 0.25, 0.5, 0.75, 0.99]) {
+      const model = membrane({ ...start, across, depth, cycle })
+      assert.equal(model.saddles.length, across * depth)
+      for (const { x, y } of model.saddles) {
+        assert.ok(x > 0 && x < 90 && y > 0 && y < 60)
+        near(model.z(x, y), 0)
+        near(model.velocity(x, y), 0)
+        if (model.scale) {
+          assert.ok(model.z(x + 1, y + 1) * model.z(x - 1, y + 1) < 0)
+          assert.ok(model.z(x + 1, y + 1) * model.z(x + 1, y - 1) < 0)
+        }
+      }
+    }
+  }
+})
+
+test('oblique picking follows visible material above, on and below the plane', () => {
+  const angle = Math.PI / 7
+  for (const cycle of [0, 0.25, 0.5]) {
+    const model = membrane({ ...start, across: 0, depth: 0, cycle })
+    const u = 500 + 7.95 * (-9 * Math.cos(angle) - 4 * Math.sin(angle))
+    const v = 280 + 7.95 * (0.59 * (-9 * Math.sin(angle) + 4 * Math.cos(angle))
+      - 13 * Math.sqrt(1 - 0.59 ** 2) * model.z(36, 26) / 3)
+    const hit = surfacePoint(model, false, u / 1000, v / 600, 18)
+    near(hit.x, 36, 0.001)
+    near(hit.y, 26, 0.001)
   }
 })

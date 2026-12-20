@@ -27,6 +27,36 @@ function projection({ width, length }, top) {
   return { c, s, tilt, rise, unit, centre, height, point }
 }
 
+// Intersect the pointer ray with the visible fold, in the same order as shade.
+// The rim is fixed, so misses outside the sheet can use the flat inverse.
+export function surfacePoint(model, top, u, v, radius) {
+  const { point, unit, tilt, centre, s, c } = projection(model, top)
+  for (const site of model.saddles) {
+    const [x, y] = point(site.x, site.y)
+    if (Math.hypot(u * W - x, v * H - y) <= radius) return site
+  }
+  if (top) return overheadPoint(u, v)
+  const along = (u * W - W / 2) / unit, away = (centre - v * H) / (unit * tilt)
+  const start = Math.max(0, (slicePosition(u, 0) - model.width) * c / s)
+  const end = Math.min(model.length, slicePosition(u, 0) * c / s)
+  const offset = y => {
+    const x = slicePosition(u, y)
+    return point(x, y, model.shape(x, y) * model.scale)[1] - v * H
+  }
+  for (let low = start; low < end; low += 0.25) {
+    let high = Math.min(end, low + 0.25)
+    if (offset(high) > 0) continue
+    if (offset(low) < 0) break
+    for (let i = 0; i < 12; i++) {
+      const mid = (low + high) / 2
+      if (offset(mid) > 0) low = mid
+      else high = mid
+    }
+    return { x: slicePosition(u, high), y: high }
+  }
+  return { x: 45 + c * along - s * away, y: 30 + s * along + c * away }
+}
+
 function path(ctx, points, color, thickness = 1) {
   ctx.beginPath()
   for (const [x, y] of points) ctx.lineTo(x, y)
@@ -151,7 +181,7 @@ function shade(image, mesh, camera, scale) {
       const facing = clamp(((s * x - c * y) * rise + tilt) * norm)
       const light = clamp((0.78 - 0.54 * x + 0.31 * y) * norm)
       const sheen = square(square(square(clamp((0.97 - 0.21 * x - 0.12 * y) * norm))))
-      const t = Math.sqrt(Math.abs(a)), rim = square(1 - facing)
+      const t = Math.abs(a) / Math.sqrt(0.04 + 0.96 * Math.abs(a)), rim = square(1 - facing)
       const lum = 0.52 + 0.48 * light
       const shine = 66 * sheen * t + 46 * rim
       const mix = ink[k] * (1 - t * 0.55)
@@ -206,23 +236,12 @@ function probe(ctx, model, camera) {
   })
   ctx.save()
   ctx.lineJoin = 'round'
-  // Follow the centres of the lobes. Only the oblique view can show
-  // vertical movement. At a crossing the arrows take over from the trails.
-  if (rise) {
-    const arrows = clamp((0.4 - Math.abs(scale)) * 4)
+  if (rise && model.past.length) {
     for (let i = 0; i < model.m; i++) for (let j = 0; j < model.n; j++) {
       const x = (i + 0.5) * width / model.m, y = (j + 0.5) * model.length / model.n
       const [u, v] = point(x, y, shape(x, y) * scale)
-      if (model.past.length) trail(ctx, u, v, shape(x, y), model, camera, 6)
-      if (!arrows) continue
-      ctx.globalAlpha = arrows
-      const d = -Math.sign(model.velocity(x, y))
-      const tip = v + d * 43
-      const arrow = [[u, v], [u, tip], [u - 10, tip - d * 12], [u, tip], [u + 10, tip - d * 12]]
-      path(ctx, arrow, '#0b1828', 10)
-      path(ctx, arrow, '#f4fcff', 5)
+      trail(ctx, u, v, shape(x, y), model, camera, 6)
     }
-    ctx.globalAlpha = 1
   }
   // Deliberately trace the entire cut, even where a nearer crest hides the surface.
   path(ctx, curve, '#13202eb0', 9)
@@ -239,6 +258,31 @@ function probe(ctx, model, camera) {
     ctx.strokeStyle = '#fff5bf'
     ctx.lineWidth = 3
     ctx.stroke()
+  }
+  // These registration marks stay at exactly the same pixels through
+  // reversals, flat crossings and occlusion by a nearer lobe.
+  for (const { x, y } of model.saddles) {
+    const [u, v] = point(x, y)
+    const selected = x === model.marker && y === slice
+    const r = selected ? 22 : 15
+    const halo = ctx.createRadialGradient(u, v, r, u, v, r + 17)
+    halo.addColorStop(0, '#a28aff99')
+    halo.addColorStop(1, '#996aff00')
+    ctx.fillStyle = halo
+    ctx.fillRect(u - 40, v - 40, 80, 80)
+    ctx.beginPath()
+    ctx.arc(u, v, r, 0, 2 * Math.PI)
+    ctx.fillStyle = '#241f46'
+    ctx.fill()
+    ctx.strokeStyle = '#140f2f'
+    ctx.lineWidth = 7
+    ctx.stroke()
+    ctx.strokeStyle = '#ddcaff'
+    ctx.lineWidth = 3
+    ctx.stroke()
+    ctx.fillStyle = '#f6edff'
+    ctx.fillRect(u - 7, v - 2, 14, 4)
+    ctx.fillRect(u - 2, v - 7, 4, 14)
   }
   const [u, v] = point(model.marker, slice, model.height / model.amplitude)
   if (rise && model.past.length && model.motion !== 'Fixed') {
