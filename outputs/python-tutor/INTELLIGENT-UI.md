@@ -6,6 +6,12 @@
 
 This is Python Desk's offline interpretation of [How we built Intelligent UI in ChatGPT](https://openai.com/index/how-we-built-intelligent-ui/) and [interactive learning for math and science](https://help.openai.com/en/articles/6825453-chatgpt-release-notes). The ideas we borrow are to choose a representation for the question, compose familiar controls with the explanation, preserve local state as the response changes and let the learner act immediately. ChatGPT can generate an interface at runtime. Here authors write small, testable decisions against the course's physical and mathematical models. No model service, generated code, tracking, network or new dependencies are involved.
 
+## Visual direction for future work
+
+The owner’s December 2026 references are PhET for hands-on exploration and 3Blue1Brown for visual mathematical reasoning. Aim for a polished simulation where moving a physical or mathematical object makes the explanation visible. Keep the apparatus, graph and calculation in sync. Use motion to show a relationship, preserve stable colours and scales, and make it possible to pause and inspect an instant. Give learners a way to explore before opening the derivation.
+
+See [The turning point](../../contributions/2026-12-20-turning-point/README.md) for a standalone design study of the secant lesson. Move its overhead sensor, then narrow the time interval and switch shapes. The study includes desktop and phone views, a model comparison and an integration plan. The seven examples below are still the shipped figures.
+
 ## Try the first three pilots
 
 Use these paths after starting [Python Desk](README.md). The same figures appear in the textbook via their existing section IDs. All three are unscored.
