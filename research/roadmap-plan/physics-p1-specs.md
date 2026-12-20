@@ -4,7 +4,7 @@ Written 2026-12-10 by the Physics thread. Parent plan: [physics-rework.md](physi
 
 ## Shared rules (both threads)
 
-- Read `AGENTS.md`, `outputs/python-tutor/AGENTS.md` (Lesson & Exercise Authoring) and the plan sections above first. Run `node library/tools/query-library.mjs --domain physics` before drafting lesson prose; cite repo-safe IDs only; never commit restricted sources.
+- Read `AGENTS.md`, `outputs/python-tutor/AGENTS.md` (Lesson & Exercise Authoring) and the plan sections above first. Follow [required lesson readings](../../library/README.md#required-lesson-readings) before drafting lesson prose.
 - Maths available on main (strand `physics-maths`, skill `math-physics`): `mp-calc-derivative-rules`, `-ftc-substitution`, `-taylor`, `-exp-trig`, `-first-order-ode`, `-gradient`, `-line-integral`, and `mp-lin-dot-cross`, `-orthonormal`, `-rotation`, `-gram-schmidt`, `-elimination`, `-symmetric`, `-principal-axes`. Link them with `physicsMathNeeds` in `public/roadmap-prerequisites.mjs` (its test checks every key is a Physics lesson and every value a real lesson). Do not teach again what those lessons teach; link and use it.
 - Part IDs and routes stay. A checkpoint, quiz item or problem whose answer or meaning changes gets a new ID (evidence rules in AGENTS.md). The 90 algebra problems stay, marked `level: 'foundation'`, on a Foundations shelf.
 - Hard problems use `symbolicProblem()` from `public/physics-symbolic.mjs` with the harness `judge` key (modes value, direction, orthonormal). Give each a named-slip table (`others`, `messages`, `tags`) built from the real misconceptions in `public/misconceptions-physics.mjs`. Keep `phys.*` tag coverage at 54 of 54 ready (`tests/diagnose-physics.test.mjs`); add items rather than remove tags.

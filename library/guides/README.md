@@ -21,5 +21,7 @@ Grounding guides distill compact, domain-scoped synthesis from the scholarly lib
 
 ## Hosted vs. local use
 
+For Maths and Physics, [required lesson readings](../README.md#required-lesson-readings) supersede the discovery steps below.
+
 - **Hosted agents** read `library/guides/*.md`, [FINDINGS.md](../FINDINGS.md), and [catalog.mjs](../catalog.mjs) via `node library/tools/query-library.mjs --domain <domain>`.
 - **Local agents** read the matching guide first, then use `index-toc.mjs` and `extract-section.mjs` to inspect exact definitions, theorem hypotheses, or worked-problem structure in the local vault before writing original lesson prose (see [library/README.md](../README.md#agent-grounding-and-originality-rules)).

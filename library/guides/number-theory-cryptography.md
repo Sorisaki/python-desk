@@ -5,6 +5,8 @@
 - **Strand plan:** [number-theory-crypto.md](../../research/roadmap-plan/number-theory-crypto.md)
 - **Updated:** `2026-12-04`
 
+> For Maths and Physics, follow [required lesson readings](../README.md#required-lesson-readings) first. The catalog below documents prior work. It does not authorize substitute readings.
+
 ## Scope & audience
 
 Governs the planned **Number Theory and Cryptography** strand (`math-number-theory`), spanning divisibility, Euclidean and extended Euclidean algorithms, primes and unique factorisation, modular arithmetic in `Z/mZ`, multiplicative inverses, Chinese Remainder Theorem, binary exponentiation, Fermat/Euler theorems, Miller–Rabin primality testing, Diffie–Hellman key agreement, textbook vs. padded RSA, and constructive small-parameter attacks.
@@ -84,4 +86,4 @@ Target audience assumes prior Python Desk discrete foundations (`math-modular`, 
 ## Hosted vs. local authoring checklist
 
 - **Hosted-safe checks:** Verify all mathematical formulas, Python 3.14 snippets (`pow(a, e, m)`, `pow(a, -1, m)`, `math.gcd`, `math.isqrt`), and counterfactual examples directly in Python; cite exact resource IDs and limits from [catalog.mjs](../catalog.mjs) without fabricating page/section numbers.
-- **Local-vault verification:** On machines with local copies, run `node library/tools/index-toc.mjs --domain pure-math,cryptography` then inspect specific sections via `node library/tools/extract-section.mjs --id <id> --section "<topic>"` or `--pages <start-end>`. When consulting restricted (`hoffstein-pipher-silverman-1e`) or `NoDerivatives` (`crisman-ntic`, `shoup-ntb-2e`, `luo-2024-demystifying-rsa`) sources, lock hypotheses/counterexamples and author strictly original explanations and exercises.
+- **Local-vault verification** follows the assigned reading for the objective. For uncovered subjects inspect only the relevant catalog section.

@@ -5,11 +5,13 @@
 - **Coverage matrix:** [python-desk-knowledge-coverage.md](../../research/python-desk-knowledge-coverage.md)
 - **Updated:** `2026-12-06`
 
+> For Maths and Physics, follow [required lesson readings](../README.md#required-lesson-readings) first. The catalog below documents prior work. It does not authorize substitute readings.
+
 ## Scope & audience
 
 Governs three live strands of the `math` track—**Linear Algebra** (`math-linear`: 7 blocks), **Numerical Calculus** (`math-calculus`: 7 blocks), and **Discrete Mathematics & Measurement Spread** (`math-discrete`: 14 blocks, including `math-binary-representation`, `math-bitwise`, `math-measurement-spread`, and `math-proof-contradiction`)—together with their Python readiness diagnostics, `math-book-*` extensions, and cross-course Physics bridges. (The fourth strand, `math-number-theory`, is governed by [number-theory-cryptography.md](number-theory-cryptography.md).)
 
-Target learners are Python programmers building geometric, numerical, discrete-proof, and quantitative-comparison fluency without requiring symbolic-proof or multivariable prerequisites upfront. Rigor boundaries: 2D/3D linear algebra follows `interactive-linear-algebra` and `fcla-beezer`; single-variable calculus and numerical methods follow `active-calculus-single`, `openstax-calculus`, `fncbook-py`, and online `driscoll-braun-fnc`; discrete structures, binary arithmetic, and proofs follow `levin-discrete-math`, `book-of-proof`, `mit-6.042j`, `mit-6.004`, `open-data-structures`, and `erickson-algorithms`; skewed timing spread (`math-measurement-spread`, `FINDINGS.md` #19) follows `think-stats-3e`, `openintro-ims`, and `openstax-statistics-2e`. Commercial/paywalled texts remain uninspected wishlist references.
+Target learners are Python programmers building geometric, numerical, discrete-proof, and quantitative-comparison fluency without requiring symbolic-proof or multivariable prerequisites upfront. Historical references: 2D/3D linear algebra follows `interactive-linear-algebra` and `fcla-beezer`; single-variable calculus and numerical methods follow `active-calculus-single`, `openstax-calculus`, `fncbook-py`, and online `driscoll-braun-fnc`; discrete structures, binary arithmetic, and proofs follow `levin-discrete-math`, `book-of-proof`, `mit-6.042j`, `mit-6.004`, `open-data-structures`, and `erickson-algorithms`; skewed timing spread (`math-measurement-spread`, `FINDINGS.md` #19) follows `think-stats-3e`, `openintro-ims`, and `openstax-statistics-2e`. Commercial/paywalled texts remain uninspected wishlist references.
 
 ## Catalog sources
 
@@ -94,4 +96,4 @@ Target learners are Python programmers building geometric, numerical, discrete-p
 ## Hosted vs. local authoring checklist
 
 - **Hosted-safe checks:** Verify all numerical formulas, `round(..., 6)` / `isclose(..., rel_tol=1e-9, abs_tol=1e-9)` boundaries, quartile slices, and counterexamples in Python (`node --test outputs/python-tutor/tests/math.test.mjs outputs/python-tutor/tests/math-book.test.mjs`); verify catalog IDs with `node library/tools/verify-library.mjs --schema-only`.
-- **Local-vault verification:** When a local vault is present, run `node library/tools/index-toc.mjs --domain pure-math,statistics` and inspect targeted sections via `extract-section.mjs` in `interactive-linear-algebra`, `fcla-beezer`, `active-calculus-single`, `levin-discrete-math`, `think-stats-3e`, and `openintro-ims`. Quote `book-of-proof` verbatim only (`NoDerivatives`), and flag uninspected commercial/wishlist works (`strang-linear-algebra-6e`, `boyd-vandenberghe-vmls`, `clrs-4e`, `sierpinska-2000-linear-algebra`, `sfard-1991-reification`, `carlson-2002-covariation`) in review notes.
+- **Local-vault verification** follows the assigned reading for the objective. For uncovered subjects inspect only the relevant catalog section.
