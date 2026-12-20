@@ -76,6 +76,13 @@
 .mem-profile [data-trace] { cursor: ew-resize; touch-action: pan-y pinch-zoom; }
 [data-study-figure="physMembrane"] canvas { cursor: crosshair; touch-action: pinch-zoom; }
 .mem-profile [data-motion] { color: white; }
+.mem-flat:not([hidden]) {
+  display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+  margin-top: .6rem; padding: .55rem .65rem; border-left: 2px solid var(--gold);
+  background: #ffd6780d; color: #e8f0fa; line-height: 1.4;
+}
+.mem-flat span { flex: 1 1 13rem; }
+[data-study-figure="physMembrane"] .mem-flat button[data-nearby] { color: var(--gold); }
 .mem-profile label { display: grid; grid-template-columns: auto 4ch 1fr; gap: .55rem; align-items: center; margin-top: .45rem; }
 .mem-profile input { margin: 0; width: 100%; min-width: 0; accent-color: white; }
 .mem-clock { padding: .65rem .8rem; gap: .8rem; }

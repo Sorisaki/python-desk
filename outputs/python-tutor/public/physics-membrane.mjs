@@ -40,6 +40,15 @@ function describe(s) {
   return here + `The dot is ${motion} at ${reading(s.height)} mm. This row has nodes at x = ${list(s.xNodes)} cm.`
 }
 
+// Step into the adjacent lobe, respecting the two sliders' resolutions.
+// Keep each coordinate that is already off a nodal line.
+function nearby(value, nodes, step) {
+  const i = nodes.indexOf(value)
+  if (i < 0) return value
+  const neighbour = nodes[i + 1] ?? nodes[i - 1]
+  return Math.round((value + neighbour) / (2 * step)) * step
+}
+
 function section(s) {
   const points = Array.from({ length: 121 }, (_, i) => i * s.width / 120)
   const X = x => 30 + 340 * x / s.width
@@ -117,6 +126,10 @@ function mount(panel, read) {
     <div data-trace></div>
     <div><span>Position x (cm)</span><span data-motion></span></div>
     <label>Dot x (cm) <span data-x aria-hidden="true"></span><input type="range" min="0" max="90" step="0.5" value="15" data-marker></label>
+    <aside class="mem-flat" hidden>
+      <span data-reason></span>
+      <button type="button" data-nearby></button>
+    </aside>
   </div>
   <div class="mem-clock">
     <button type="button" data-play>${playIcon} Play</button>
@@ -126,6 +139,22 @@ function mount(panel, read) {
   plot.after(controls)
   const marker = $('[data-marker]'), slice = $('[data-key=slice]')
   const traceBox = $('[data-trace]')
+  const flatNote = $('.mem-flat'), nearbyButton = $('[data-nearby]')
+  function explainFlat(s) {
+    const crossing = !running && s.scale === 0
+    flatNote.hidden = !s.fixed && !crossing
+    if (flatNote.hidden) return
+    if (s.fixed) {
+      const edge = s.slice === 0 || s.slice === s.length
+      $('[data-reason]').textContent = edge
+        ? 'Fixed edge. This entire row stays at 0 mm.'
+        : 'Nodal line. This entire row stays at 0 mm throughout the cycle.'
+      nearbyButton.textContent = 'Try y = ' + nearby(s.slice, s.yNodes, 1) + ' cm'
+    } else {
+      $('[data-reason]').textContent = 'The whole drum is passing through zero. Press Play to see the row move.'
+      nearbyButton.textContent = 'Show peak'
+    }
+  }
   const notes = $('[data-study-detail]')
   notes.innerHTML = `<details><summary>Why does a whole row stay still?</summary>
     <p>Each direction has to fit whole half-waves between its fixed edges, just like the string. The two shapes multiply. Wherever one is zero, the other cannot move that point.</p>
@@ -190,6 +219,7 @@ function mount(panel, read) {
     paint(s, overhead, view)
     $('[data-motion]').textContent = `${s.motion} · ${reading(s.height)} mm`
     if (ticking) return
+    explainFlat(s)
     saddle.disabled = !s.saddles.length
     saddle.textContent = saddle.disabled ? 'No saddles' : s.saddle < 0 ? 'Find saddle' : s.saddles.length === 1 ? 'Saddle 1/1' : 'Next saddle'
     saddle.title = saddle.disabled ? 'Choose at least 2 in both directions' : 'Move to a fixed crossing of two nodal lines'
@@ -239,6 +269,17 @@ function mount(panel, read) {
   clock.oninput = () => seek(Number(clock.value) / 100)
   // Moving a probe must leave the drum running. Otherwise a paused row
   // can look like a permanent node.
+  nearbyButton.onclick = () => {
+    if (current.fixed) {
+      slice.value = nearby(current.slice, current.yNodes, 1)
+      marker.value = nearby(current.marker, current.xNodes, 0.5)
+      render()
+      slice.focus({ preventScroll: true })
+    } else {
+      seek(cycle === 0.25 ? 0.5 : 0)
+      clock.focus({ preventScroll: true })
+    }
+  }
   saddle.onclick = () => {
     const site = current.saddles[(current.saddle + 1) % current.saddles.length]
     marker.value = site.x

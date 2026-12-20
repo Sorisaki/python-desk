@@ -12,3 +12,5 @@
 **2026-12-20 · Linked 4 × 4 section.** Reset opens mode 4 × 4 at y = 38 cm. Follow the shaded A–B cut and the same white dot in the front profile. Move to 30 cm and change Depth to 3. With reduced motion the drum waits for Play, which now runs continuously without trails. Use Go flat for exact crossings. To reproduce the earlier marker comparison, select 3 × 2 and y = 15 cm after reset.
 
 **2026-12-20 · Camera and visibility.** Choose Rotate and drag horizontally to orbit or vertically to tilt. The two sliders work by keyboard. Reset view preserves the experiment, while Reset drum restores all defaults. Switch Rotate off to probe at the new angle. The 3D slice is solid where exposed and faintly dashed behind nearer folds. The complete profile is always read from A to B, even when viewing from behind.
+
+**2026-12-20 · Flat profile.** At y = 20 cm change Depth from 4 to 3. The graph identifies the nodal line and offers a moving row at y = 30 cm. The button also shifts x if it is fixed. Camera, phase and play state survive. For a paused zero crossing, Show peak changes only the phase.
