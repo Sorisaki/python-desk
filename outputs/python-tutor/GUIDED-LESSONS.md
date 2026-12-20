@@ -6,7 +6,7 @@ Length is not a limit. Cut a sentence because it does no work, never because the
 
 ## The order of a lesson
 
-The pilot has 15 sections. Keep the order of ideas. Merge or split sections to suit the topic.
+The pilot has 16 sections. Keep the order of ideas. Merge or split sections to suit the topic.
 
 | Stage | What the learner does | Why it is there |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ The pilot has 15 sections. Keep the order of ideas. Merge or split sections to s
 | Meaning | Gives the new quantity a picture, a table and a rule of thumb | A formula is easier to use when its parts can be read. |
 | Test | Checks units, limits and substitution | Morin's first chapter treats these as routine. They catch most slips without repeating the algebra. |
 | Examples | Reads one, decides then uncovers one, finishes one | Support is taken away in stages (findings 23 and 24). |
+| Investigation | Reconstructs a historical problem, predicts a measurement and tests a rival explanation | Stokes’s cloud drops use the climber’s equation. Timing two sizes gives the learner a reason to ask which quantities were measured independently. |
 | Slip | Finds the wrong line in someone else's work | Errors are easier to see in work that is not your own, and the same check then applies to it. |
 | Extend | Lets one assumption go, and reads the new equation with the same habits | The pilot lets the target move. The learner meets a harder case without a new method, and a link leads to the lesson that has one. |
 | Problems | Solves a few medium problems with hints, then a stretch | New settings, one design question, and one case where the model fails. |
@@ -43,6 +44,17 @@ Check a new lesson against this list. The older Mathematics for physics lessons 
 - **A way back.** Link every prerequisite check to its lesson.
 - **More of the same, on request.** One exercise is rarely enough for a skill that has to become automatic. A drill makes fresh questions until the learner has had enough.
 - **Second tries.** List the answers that went wrong once the lesson is over, when the learner knows more than at the first try.
+
+## Turn a story into an investigation
+
+Give the reader the question the experimenter faced. In the pilot, the gallery at St Paul’s gives you a height and a clock. What else would you need to distinguish two laws of resistance? Let the question survive the anecdote.
+
+- Start with a [project story](../../contributions/2026-12-17-cultural-layer/README.md) where one fits. Check the historical claims and original units. Match it to the current lesson, since an old anchor may now belong to a different example. Verify the model against the assigned readings. Separate the original author's predictions, recorded observations and numbers invented for the exercise.
+- Change something the learner thought was fixed. A climber can change mass and keep the same brake. Shrinking a drop changes both. Ask for the direction or the factor before giving the calculation.
+- Draw what the learner must compare. The drop's speed changes over milliseconds while its fall takes minutes. Give each its own labelled scale, let both views share a radius control and make the equal case reachable. Keep the numeric comparison available as text.
+- End with an observation that could contradict the model. A radius inferred from a fall time cannot independently confirm the law used to infer it. Ask how to break that circle before opening the worked comparison.
+
+When adding a question, preserve saved IDs and verify the visible numbering too. Test the route from a wrong answer through Loose ends and back to its input. Open conditional artwork before checking the bounds of its labels.
 
 ## Write a check
 

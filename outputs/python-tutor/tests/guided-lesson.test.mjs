@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createGuidedLessons, drillChecks, evaluateCheck, guidedLessons, lessonChecks, readNumber } from '../public/guided-lesson.mjs'
 import { readAnswer } from '../public/guided-answers.mjs'
 import { drawn, nudge, sketchMarkup, sketchResult, stroke } from '../public/guided-sketch.mjs'
-import { brakeModel, chase, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea } from '../public/math-figures-relaxation.mjs'
+import { brakeModel, chase, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea, waterDrop } from '../public/math-figures-relaxation.mjs'
 import { relaxationDrill } from '../public/math-lesson-relaxation.mjs'
 import { strands } from '../public/math-model.mjs'
 
@@ -132,6 +132,70 @@ test('an answer in another unit of the same kind is the same answer', () => {
   for (const [id, text] of [['ninety', '461 ms'], ['delay-design', '45500 Ω'], ['speed-at', '5.48 km/h'], ['later-time', '166 s'], ['fins-length', '600 cm'], ['gap-ratio', '75 %']])
     assert.equal(evaluateCheck(check(id), text).ok, true, id + ' refuses ' + text)
   assert.equal(evaluateCheck(check('ninety'), '0.46 min').ok, false)
+})
+
+test('a fall can be fast to settle and slow to cover the wall', () => {
+  // Work from the force per unit mass, with length in mm and time in seconds.
+  // After 40 time constants we can continue at constant speed to avoid an enormous
+  // integration: the omitted fraction of the gap is less than 5e-18.
+  const drops = new Map()
+  for (let a = 1; a <= 9; a++) {
+    const rate = v => 9800 - (9 * 1.8e-5 / (2 * 1000)) * 1e12 * v / (a * a)
+    const model = waterDrop(a), clock = 1 / (rate(0) - rate(1))
+    const transient = solve(rate, 0, 40 * clock, 10000)
+    const distance = t => (transient.area + (t - 40 * clock) * transient.y) / 1000
+    drops.set(a, { distance, speed: transient.y })
+    near(model.speed(clock) * 1000, solve(rate, 0, clock).y, 1e-8)
+    near(model.vt * 1000, transient.y, 1e-8)
+    for (const t of [6.32, 60, 600, 1200]) near(model.fallen(t), distance(t), 1e-9)
+    const frame = relaxationFigures.mpCloud.draw({ radius: a, minutes: 20 })
+    assert.ok(frame.result.includes(distance(1200).toFixed(2) + ' m'))
+    assert.ok(frame.detail.includes((clock * 1000).toFixed(3) + ' ms'))
+  }
+  near(drops.get(9).distance(6.32), 0.062, 0.0005)
+  near(12 / drops.get(9).speed * 1000 / 60, 20.41, 0.01)
+  near(reach(ride, 0, 0.95 * 1.96, 1) / reach(v => 9.8 - 1000 * v, 0, 0.95 * 0.0098, 0.01), 200, 1e-5)
+  near(waterDrop(9).vt / waterDrop(0.9).vt, 100, 1e-8)
+  assert.match(check('cloud-scale').options[check('cloud-scale').correct][0], /hundredth/)
+  const fast = check('cloud-inverse')
+  near(drops.get(fast.answer).speed * 8, drops.get(4).speed * 18, 1e-8)
+  for (const text of ['6 µm', '6 μm', '4 sqrt(18/8) um', '0.006 mm', '6e-6 m']) assert.ok(evaluateCheck(fast, text).ok, text)
+  for (const text of ['6 m', '6 mm', '6 s', '6%']) assert.ok(!evaluateCheck(fast, text).ok, text)
+  // Calibrate a quadratic force with the smaller drop, then solve the larger
+  // drop's terminal balance numerically without assuming the scaling exponent.
+  const scale = drops.get(4).speed ** 2 / 4
+  const rival = solve(v => 9800 * (1 - v * v / (6 * scale)), 0, 0.02).y
+  near(18 * drops.get(4).speed / rival, 14.7, 0.05)
+  const historical = lesson.opening.find(s => s.id === 'clouds').parts.find(p => p.aside).aside.parts.find(p => p.table).table.rows
+  const [[d1, s1, q1], [d2, s2, q2]] = historical
+  near(s1 / s2, (d1 / d2) ** 2, 1e-9)
+  near(q1 / q2, Math.sqrt(d1 / d2), 0.002)
+  near(q2 / s2, 640, 5)
+})
+
+test('force arrows, swept area and apparent lag agree with the equations at the selected time', () => {
+  const { mpBrakeField, mpBrakeRide, mpMovingTarget } = relaxationFigures
+  const balance = mpBrakeField.presets.find(p => p.values.v0 === 1.96).values.v0
+  const slider = mpBrakeField.controls[0]
+  near(slider.min + Math.round((balance - slider.min) / slider.step) * slider.step, balance, 1e-12)
+  const field = mpBrakeField.draw({ v0: balance, show: 1 })
+  assert.match(field.result, /speed stays where it is/)
+  assert.match(field.plot, /Net 0 N/)
+  for (const t of [0, 0.2, 0.6, 1.5, 6.3]) {
+    const { area } = solve(ride, 0, t)
+    const view = mpBrakeRide.draw({ t, beside: 0 })
+    assert.ok(view.detail.includes(area.toFixed(2) + ' m'))
+    assert.ok(view.detail.includes((1.96 * t - area).toFixed(3) + ' m'))
+  }
+  for (const t of [0, 30, 200]) for (const tau of [5, 20, 60]) {
+    const reading = follow((s, T) => (15 - 0.03 * s - T) / tau, 15, t)
+    const delay = t - (15 - reading) / 0.03
+    const view = mpMovingTarget.draw({ t, tau, kind: 1 })
+    assert.ok(view.result.includes('delay of ' + delay.toFixed(1) + ' s'))
+    assert.ok(view.detail.includes('Limiting gap 0.030 × ' + tau))
+  }
+  assert.match(mpMovingTarget.draw({ kind: 1, tau: 20, t: 30 }).result, /delay of 15.5 s/)
+  assert.doesNotMatch(mpMovingTarget.draw({ kind: 2, tau: 20, t: 30 }).plot, /gl-delay/)
 })
 
 test('the answers about the climb agree with a direct numerical solution', () => {

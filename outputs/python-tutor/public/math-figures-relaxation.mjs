@@ -63,11 +63,21 @@ function fieldFigure({ v0, show }) {
     (show === 1 ? p.curve(ride.speed, 'gl-curve') : '') +
     (show === 2 ? path(steps.map(s => [p.x(s.t), p.y(s.v)]), 'gl-curve') + steps.map(s => dot(p.x(s.t), p.y(s.v), 'gl-dot', 2.5)).join('') : '') +
     dot(p.x(0), p.y(v0), 'gl-dot', 5)
-  const direction = Math.abs(start) < 0.05 ? 'so the speed stays where it is' : start > 0 ? 'so the speed rises' : 'so the speed falls'
-  return { plot: svg(360, 270, 'Slope marks for dv/dt = 9.8 − 5v with a ride that starts at ' + number(v0) + ' m/s', body),
+  const pull = 350 * v0, net = 686 - pull
+  const force = svg(194, 270, 'At the start, weight is 686 N down and brake pull is ' + number(pull) + ' N up.',
+    label(97, 18, 'Starting forces', 'middle', 'gl-label') +
+    line(60, 164, 166, 164, 'gl-drop') + line(47, 40, 47, 164, 'gl-line') + climber(47, 164, 1.1) +
+    arrow([85, 164], [85, 164 + 686 * 0.07], 'gl-weight') +
+    (pull ? arrow([85, 164], [85, 164 - pull * 0.07], 'gl-brake') : '') +
+    label(98, 155 - pull * 0.035, number(pull) + ' N', 'start', 'gl-label') +
+    label(98, 194, '686 N', 'start', 'gl-label') +
+    label(97, 251, 'Net ' + number(Math.abs(net)) + ' N' + (net > 0 ? ' down' : net < 0 ? ' up' : ''), 'middle', 'gl-label'))
+  const direction = Math.abs(start) < 1e-10 ? 'so the speed stays where it is' : start > 0 ? 'so the speed rises' : 'so the speed falls'
+  return { plot: '<div class="linked-plots gl-forces">' + force + svg(360, 270, 'Slope marks for dv/dt = 9.8 − 5v with a ride that starts at ' + number(v0) + ' m/s', body) + '</div>',
     result: 'Starting at ' + number(v0) + ' m/s, the rate is 9.8 − 5 × ' + number(v0) + ' = ' + number(start) + ' m/s², ' + direction + '.' +
       (show ? ' After 0.2 s the speed is ' + fixed(show === 1 ? ride.speed(0.2) : steps[4].v) + ' m/s, and after 1 s it is ' + fixed(show === 1 ? ride.speed(1) : steps[20].v) + ' m/s.' : ''),
-    detail: '' }
+    detail: '<p class="small">Weight 686 N down, brake ' + number(pull) + ' N up. ' + (net === 0 ? 'They balance. You keep moving down at a constant speed.' :
+      'The net force is ' + number(Math.abs(net)) + ' N ' + (net < 0 ? 'up. You are still going down, but slowing.' : 'down. You speed up.')) + '</p>' }
 }
 
 // ---------- Two climbers, one clock -----------------------------------------------------------------
@@ -91,43 +101,137 @@ function designFigure({ m, b, t }) {
 // ---------- The whole ride --------------------------------------------------------------------------
 const landing = 12 / standard.vt + standard.tau
 function rideFigure({ t, beside }) {
-  const landed = t >= landing, depth = Math.min(12, standard.fallen(t)), v = standard.speed(Math.min(t, landing)), pull = 350 * v
+  // The final hundredth on the slider represents arrival, at 6.322… s.
+  const landed = t >= Number(fixed(landing)), now = landed ? landing : t
+  const depth = landed ? 12 : standard.fallen(t), v = standard.speed(now), pull = 350 * v
   const bagLands = Math.sqrt(24 / gravity), bagDepth = Math.min(12, gravity * t * t / 2), bagSpeed = gravity * Math.min(t, bagLands)
-  const down = metres => 62 + metres * 22, x = 92, y = down(depth), scale = 38 / 686
-  const wall = svg(190, 350, 'You have fallen ' + fixed(depth) + ' m of the 12 m wall', '<rect class="gl-wall" x="30" y="50" width="34" height="278"/>' +
+  const down = metres => 68 + metres * 21, x = 92, y = down(depth), scale = 36 / 686
+  const wall = svg(190, 362, 'You have fallen ' + fixed(depth) + ' m of the 12 m wall',
+    cliff(28, 18, 39, 302) + rig(x, 17, 0.56, depth * 150) +
     [0, 2, 4, 6, 8, 10, 12].map(m => line(64, down(m), 70, down(m), 'study-axis') + label(24, down(m) + 4, m, 'end', 'study-tick')).join('') +
-    '<rect class="gl-drum" x="76" y="2" width="32" height="18" rx="5"/>' + line(x, 20, x, y - 41, 'gl-line') + person(x, y - 20) +
-    arrow([x + 18, y - 18], [x + 18, y - 18 + 686 * scale], 'gl-weight') + (pull > 20 ? arrow([x + 18, y - 22], [x + 18, y - 22 - pull * scale], 'gl-brake') : '') +
-    (beside ? '<rect class="gl-bag" x="148" y="' + (down(bagDepth) - 9).toFixed(1) + '" width="14" height="13" rx="3"/>' + label(155, 40, 'bag', 'middle', 'gl-small') : '') +
-    '<rect class="gl-mat" x="22" y="328" width="160" height="9" rx="3"/>')
+    line(x, 26, x, y - 18, 'gl-line') + climber(x, y - 18, 0.51) +
+    '<rect class="gl-mat" x="22" y="320" width="160" height="9" rx="3"/>' +
+    arrow([114, y - 16], [114, y - 16 + 686 * scale], 'gl-weight') +
+    (pull > 0 ? arrow([114, y - 21], [114, y - 21 - pull * scale], 'gl-brake') : '') +
+    (beside ? '<rect class="gl-bag" x="148" y="' + (down(bagDepth) - 13).toFixed(1) + '" width="14" height="13" rx="3"/>' + label(155, 40, 'bag', 'middle', 'gl-small') : '') +
+    label(95, 354, 'distance (m)'))
   const p = plot(360, 300, [0, 7], beside ? [0, 16] : [0, 2.5])
-  const graph = svg(360, 300, 'Speed against time, up to ' + number(t) + ' s', p.frame([0, 1, 2, 3, 4, 5, 6, 7], beside ? [0, 4, 8, 12, 16] : [0, 0.5, 1, 1.5, 2, 2.5], 'time (s)', 'speed (m/s)') +
-    line(p.x(0), p.y(standard.vt), p.x(7), p.y(standard.vt), 'gl-level') + (beside && t > 0 ? p.curve(s => gravity * s, 'gl-curve-second', 0, Math.min(t, bagLands)) : '') +
-    (t > 0 ? p.curve(standard.speed, 'gl-curve', 0, Math.min(t, landing)) : '') + dot(p.x(Math.min(t, landing)), p.y(v), 'gl-dot', 5))
+  const points = Array.from({ length: 121 }, (_, i) => {
+    const s = now * i / 120
+    return [p.x(s), p.y(standard.speed(s))]
+  })
+  // The two areas partition the rectangle v_t × time. Both have units of distance.
+  const shade = (speed, cls) => path([[p.x(0), p.y(speed)], ...points, [p.x(now), p.y(speed)]], cls)
+  const graph = svg(360, 300, 'Speed against time. The area under your curve is ' + fixed(depth) + ' m.',
+    shade(0, 'gl-distance') + shade(standard.vt, 'gl-missed') +
+    p.frame([0, 1, 2, 3, 4, 5, 6, 7], beside ? [0, 4, 8, 12, 16] : [0, 0.5, 1, 1.5, 2, 2.5], 'time (s)', 'speed (m/s)') +
+    line(p.x(0), p.y(standard.vt), p.x(7), p.y(standard.vt), 'gl-level') +
+    (beside && t > 0 ? p.curve(s => gravity * s, 'gl-curve-second', 0, Math.min(t, bagLands)) : '') +
+    line(p.x(now), p.y(v), p.x(now), p.y(0), 'gl-drop') +
+    path(points, 'gl-curve') + dot(p.x(now), p.y(v), 'gl-dot', 5) +
+    (!beside && now >= 3 ? label(p.x(now / 2), p.y(0.95), fixed(depth) + ' m', 'middle', 'gl-label') : ''))
   return { plot: '<div class="gl-ride linked-plots">' + wall + graph + '</div>',
     result: (landed ? 'You reached the mat after ' + fixed(landing) + ' s, moving at ' + fixed(v) + ' m/s.' :
       'After ' + fixed(t) + ' s you have fallen ' + fixed(depth) + ' m and are moving at ' + fixed(v) + ' m/s. The brake pulls up with ' + Math.round(pull) + ' N, and your weight is 686 N.') +
       (beside ? t >= bagLands ? ' The bag hit the mat after ' + fixed(bagLands) + ' s at ' + fixed(bagSpeed, 1) + ' m/s.' : ' The bag has fallen ' + fixed(bagDepth) + ' m and is moving at ' + fixed(bagSpeed) + ' m/s.' : ''),
-    detail: '' }
+    detail: '<p class="small">Area under the curve · ' + fixed(depth) + ' m. At terminal speed from the start you would cover ' +
+      fixed(standard.vt * now) + ' m in the same time. The shaded gap accounts for the other ' + fixed(standard.vt * now - depth, 3) + ' m.</p>' }
 }
 
 // ---------- Chase a moving target --------------------------------------------------------------------
-function chaseFigure({ kind, tau }) {
-  const p = plot(380, 280, [0, 200], [8, 17]), { target, reading, size, delay } = chase(kind, tau)
-  const body = p.frame([0, 50, 100, 150, 200], [8, 10, 12, 14, 16], 'time (s)', 'temperature (°C)') + p.curve(target, 'gl-curve-second') + p.curve(reading, 'gl-curve') +
-    (reading(200) - target(200) > 0.12 && kind === 1 ? line(p.x(200), p.y(target(200)), p.x(200), p.y(reading(200)), 'gl-gap') : '') + dot(p.x(0), p.y(15), 'gl-dot', 5)
-  const gap = Math.abs(reading(200) - target(200))
-  return { plot: svg(380, 280, 'A thermometer with a time constant of ' + tau + ' s and the air temperature it chases', body),
-    result: kind === 2 ? 'The air swings by 1.50 °C either way. Once the start has faded, the reading swings by ' + fixed(size) + ' °C and turns round ' + fixed(delay, 1) + ' s after the air does.' :
-      'After 200 s the air is at ' + fixed(target(200)) + ' °C and the thermometer reads ' + fixed(reading(200)) + ' °C. The gap is ' + fixed(gap) + ' °C' +
-      (kind === 1 ? ', and 0.030 × ' + tau + ' = ' + fixed(0.03 * tau) + '.' : '.'),
-    detail: '' }
+function chaseFigure({ kind, tau, t = 30 }) {
+  // A vertical segment compares temperatures now. A horizontal one asks when the air
+  // last had the reading on the dial. Only a steadily falling target gets that ruler.
+  const { target, reading, size, delay } = chase(kind, tau)
+  const air = target(t), dial = reading(t), gap = dial - air, earlier = t - gap / 0.03
+  const p = plot(380, 280, [0, 200], kind === 2 ? [13, 17] : [8, 17], { l: 40, r: 22, t: 30, b: 44 })
+  const scale = kind === 2 ? [13, 14, 15, 16, 17] : [8, 10, 12, 14, 16]
+  const body = p.frame([0, 50, 100, 150, 200], scale, 'time (s)', 'temperature (°C)') +
+    p.curve(target, 'gl-curve-second') + p.curve(reading, 'gl-curve') +
+    line(p.x(t), p.y(scale[0]), p.x(t), p.y(17), 'gl-drop') +
+    (kind === 1 ? line(p.x(earlier), p.y(dial), p.x(t), p.y(dial), 'gl-delay') +
+      dot(p.x(earlier), p.y(dial), 'gl-other gl-sphere', 3.5) : '') +
+    line(p.x(t), p.y(air), p.x(t), p.y(dial), 'gl-gap') +
+    dot(p.x(t), p.y(air), 'gl-other gl-sphere', 5) + dot(p.x(t), p.y(dial), 'gl-dot', 4)
+  const plotName = 'At ' + t + ' s the air is at ' + fixed(air) + ' °C and the thermometer reads ' + fixed(dial) + ' °C.'
+  const drift = ' The air had that temperature at ' + fixed(earlier, 1) + ' s, a delay of ' + fixed(t - earlier, 1) + ' s.'
+  const sense = gap === 0 ? 'flat' : gap > 0 ? 'falling' : 'rising'
+  return { plot: svg(380, 280, plotName, body),
+    result: plotName + ' The reading is ' + sense + '.' + (kind === 1 ? drift : ''),
+    detail: '<p class="small">' + (kind === 2
+      ? 'After the initial transient, the reading swings by ' + fixed(size) + ' °C either way. Its peaks come ' + fixed(delay, 1) + ' s after the peaks in the air.'
+      : 'Gap now ' + fixed(gap) + ' °C.' + (kind === 1 ? ' Limiting gap 0.030 × ' + tau + ' = ' + fixed(0.03 * tau) + ' °C.' : ' The gap tends to zero.')) + '</p>' }
+}
+
+// The same balance as the wall, in SI units. Radii are entered in micrometres.
+// Water spheres in still air at 20 °C, neglecting buoyancy (Kleppner & Kolenkow §3.6).
+export function waterDrop(microns) {
+  const a = microns * 1e-6, mass = 4 * Math.PI * a ** 3 * 1000 / 3
+  return brakeModel(mass, 6 * Math.PI * 1.8e-5 * a)
+}
+
+const cloudSky = `<rect class="gl-sky" width="302" height="288" rx="8"/>
+  <circle cx="248" cy="45" r="25" class="gl-sun"/>
+  <path class="gl-cloud" d="M0 62 V20 Q27 2 51 25 C70 -9 122 -5 134 25 Q159 12 178 37 Q205 29 223 56 H259 L270 62Z"/>
+  <path class="gl-stratus" d="M0 61 V52 H24 Q38 31 59 46 Q84 22 103 44 Q126 36 132 55 H196 L218 61Z"/>
+  <path class="gl-cloud" d="M212 110 Q221 88 247 94 Q263 64 302 76 V110Z M0 175 V134 Q26 120 40 152 Q59 146 69 164 L93 175Z"/>
+  <path class="gl-range" d="M0 251 L36 208 48 216 81 179 115 216 143 193 170 211 242 144 264 172 302 143 V288 H0Z"/>
+  <path class="gl-snow" d="M193 190 L242 144 264 172 243 162 238 175 232 168Z M48 216 L81 179 109 210 82 197 77 205 72 199Z"/>
+  <path class="gl-range gl-near" d="M0 213 L66 228 142 265 194 249 260 207 302 192 V288 H0Z"/>
+  <path class="gl-forest" d="M0 240 Q51 245 115 276 Q221 267 302 222 V288 H0Z"/>
+  ${Array.from({ length: 18 }, (_, i) => {
+    const x = i < 9 ? 5 + i * 8 : 294 - (i - 9) * 7
+    const y = i < 9 ? 244 + i * 2 : 226 + (i - 9) * 4
+    return `<path class="gl-forest" transform="translate(${x} ${y}) scale(${0.65 + (i % 3) * 0.23})" d="M0 -27 L4 -14 2 -14 6 -3 4 -3 8 6 H-8 L-4 -3 -6 -3 -2 -14 -4 -14Z"/>`
+  }).join('')}`
+
+function cloudFigure({ radius, minutes }) {
+  const large = waterDrop(9), chosen = waterDrop(radius), seconds = minutes * 60
+  const depth = model => model.fallen(seconds)
+  const duration = minutes + (minutes === 1 ? ' minute' : ' minutes')
+  const y = metres => 62 + 16 * metres
+  const trail = (x, model, size, cls) => {
+    const end = y(depth(model))
+    return line(x, 62, x, end, 'gl-trail ' + cls) +
+      dot(x, end, 'gl-sphere ' + cls, 4 + size * 0.75) +
+      dot(x - 1 - size / 4, end - 1 - size / 4, 'gl-glint', 1 + size / 7) +
+      label(x, 35, size + ' µm', 'middle', 'gl-label gl-over')
+  }
+  const sky = svg(302, 288, 'After ' + minutes + ' min the 9 µm drop has fallen ' + fixed(depth(large)) +
+    ' m and the ' + radius + ' µm drop ' + fixed(depth(chosen)) + ' m.',
+    cloudSky + [0, 3, 6, 9, 12].map(m => line(52, y(m), 272, y(m), 'gl-drop') +
+      label(46, y(m) + 5, m + ' m', 'end', 'gl-label gl-over')).join('') +
+    trail(118, large, 9, 'gl-large') + trail(206, chosen, radius, 'gl-other'))
+  const p = plot(320, 288, [0, 5], [0, 10], { l: 35, r: 18, t: 36, b: 47 })
+  const speed = model => ms => 1000 * model.speed(ms / 1000)
+  const plotBody = p.frame([0, 1, 2, 3, 4, 5], [0, 2, 4, 6, 8, 10], 'time from release (ms)', 'speed (mm/s)') +
+    p.curve(speed(large), 'gl-curve') + p.curve(speed(chosen), 'gl-curve-second') +
+    label(p.x(4.95), p.y(8.8), radius === 9 ? 'both · 9 µm' : '9 µm', 'end', 'gl-label gl-over') +
+    (radius === 9 ? '' : label(p.x(4.95), p.y(chosen.vt * 1000) + (radius === 8 ? 16 : -9), radius + ' µm', 'end', 'gl-label gl-over')) +
+    [large, chosen].map((drop, i) => dot(p.x(drop.tau * 1000), p.y(speed(drop)(drop.tau * 1000)), 'gl-sphere ' + (i ? 'gl-other' : 'gl-large'), 4)).join('')
+  const graph = svg(320, 288, 'First five milliseconds. Each dot marks one time constant, at 63% of terminal speed.', plotBody)
+  const describe = (model, size) => size + ' µm · ' + fixed(model.tau * 1000, 3) + ' ms to reach 63% of ' + fixed(model.vt * 1000) + ' mm/s'
+  return {
+    plot: '<div class="gl-cloud-pair linked-plots"><figure><figcaption>First 5 milliseconds</figcaption>' + graph +
+      '</figure><figure><figcaption>After ' + duration + '</figcaption>' + sky + '</figure></div>',
+    result: 'In ' + duration + ' the 9 µm drop falls ' + fixed(depth(large)) + ' m. The ' + radius + ' µm drop falls ' +
+      fixed(depth(chosen)) + ' m.' + (radius === 9 ? ' The paths match.' : ' The smaller drop settles sooner and falls more slowly.'),
+    detail: '<p class="small">Solid · ' + describe(large, 9) + '.<br>Dashed · ' + describe(chosen, radius) + '.</p>'
+  }
 }
 
 export const relaxationFigures = {
+  mpCloud: { guided: true, title: 'Two drops, two clocks',
+    prompt: 'A small drop reaches 95% of its own terminal speed first. Can it win the race down the wall? Give it a larger radius until the two speed curves coincide.',
+    controls: [slider('radius', 'Right drop radius (µm)', 1, 9, 3, 1), slider('minutes', 'Time in still air (min)', 1, 20, 10, 1)],
+    presets: [{ label: 'Equal drops', values: { radius: 9 } }, { label: 'One third the radius', values: { radius: 3 } },
+      { label: 'After 20 minutes', values: { minutes: 20 } }],
+    draw: cloudFigure, key: 'The graph shows the first 5 ms at every setting. A dot marks one time constant. The landscape shows the later positions on a 12 m ruler. The drops are magnified. For equal radii the curves overlap.',
+    places: { lesson: [block], parts: [] } },
   mpBrakeField: { guided: true, title: 'Let the equation draw the ride',
-    prompt: 'Each short mark shows the slope that the equation gives at that speed. Set a starting speed of 4 m/s. Which way should the curve go? Decide, and then follow the marks.',
-    controls: [slider('v0', 'Starting speed (m/s)', 0, 5, 0, 0.25), choice('show', 'Draw', ['Slope marks only', 'Follow the marks', 'Follow them in steps of 0.05 s'])],
+    prompt: 'Give the climber a head start. At 4 m/s, which way do you move? Which way does the graph go? Use the force arrows to predict the slope, then choose “Follow the marks”.',
+    controls: [slider('v0', 'Starting speed (m/s)', 0, 5, 0, 0.02), choice('show', 'Draw', ['Slope marks only', 'Follow the marks', 'Follow them in steps of 0.05 s'])],
+    presets: [{ label: 'From rest', values: { v0: 0 } }, { label: 'Balance · 1.96 m/s', values: { v0: 1.96 } }, { label: 'Head start · 4 m/s', values: { v0: 4 } }],
     draw: fieldFigure, key: 'The dashed line is the speed at which the rate is zero. Marks above it slope down and marks below it slope up.',
     places: { lesson: [block], parts: [] } },
   mpBrakeDesign: { guided: true, title: 'Change the climber, change the brake',
@@ -136,40 +240,79 @@ export const relaxationFigures = {
     draw: designFigure, key: 'The thick curve is your ride. Once you move a slider, a dashed curve keeps the first ride in view, with 70 kg and a brake constant of 350. The straight line follows the first acceleration and meets the terminal speed at t = τ.',
     places: { lesson: [block], parts: [] } },
   mpBrakeRide: { guided: true, title: 'Watch the whole ride',
-    prompt: 'Before you press play, decide where on the wall you will stop speeding up. Then watch the pull arrow grow until it matches your weight. Run it again beside a chalk bag that was dropped at the same moment, with no brake.',
-    controls: [slider('t', 'Time since letting go (s)', 0, 6.5, 0, 0.05), choice('beside', 'Fall beside you', ['Nothing', 'A dropped chalk bag'])],
-    draw: rideFigure, key: 'Blue is your weight and bronze is the pull of the brake. The dashed level is 1.96 m/s. The numbers for the bag leave out air drag.',
+    prompt: 'How much of the wall have you used when the two forces look equal? Pause at 0.6 s. Compare the area under the speed curve with the distance on the wall. Then add the chalk bag.',
+    controls: [slider('t', 'Time since letting go (s)', 0, Number(fixed(landing)), 0, 0.01), choice('beside', 'Fall beside you', ['Nothing', 'A dropped chalk bag'])],
+    presets: [{ label: 'Release', values: { t: 0 } }, { label: 'At 3τ', values: { t: 0.6 } }, { label: 'At the mat', values: { t: Number(fixed(landing)) } }],
+    scrub: { index: 1, values: x => ({ t: (x - 42) * 7 / 302 }) },
+    draw: rideFigure, key: 'Drag along the graph to move through time. Weight points down, the brake pulls up. The horizontal line marks 1.96 m/s. The dashed rise shows the bag in free fall, ignoring air drag.',
     places: { lesson: [block], parts: [] } },
   mpMovingTarget: { guided: true, title: 'Chase a moving target',
-    prompt: 'Let the air cool steadily and predict what doubling the time constant does to the gap. Then let the air swing. Look at the points where the reading turns round. What do they have in common?',
-    controls: [choice('kind', 'The air temperature', ['Stays at 12 °C', 'Falls steadily', 'Swings once a minute'], 1), slider('tau', 'Time constant (s)', 5, 60, 20, 5)],
-    draw: chaseFigure, key: 'The dashed curve is the air and the solid curve is the reading. Both start at 15 °C, except that the still air is at 12 °C from the beginning.',
+    prompt: 'Does the thermometer always lag by 20 seconds? Compare launch, 30 s and 200 s. Then let the air swing and drag along the graph. Where does the reading turn round?',
+    controls: [choice('kind', 'The air temperature', ['Stays at 12 °C', 'Falls steadily', 'Swings once a minute'], 1), slider('tau', 'Time constant (s)', 5, 60, 20, 5),
+      slider('t', 'Time after launch (s)', 0, 200, 100, 1)],
+    presets: [{ label: 'Launch', values: { t: 0 } }, { label: '30 s', values: { t: 30 } }, { label: '200 s', values: { t: 200 } }],
+    scrub: { values: x => ({ t: (x - 40) * 200 / 318 }) },
+    draw: chaseFigure, key: 'Dashed curve · air. Solid curve · reading. For steadily cooling air, read the temperature difference vertically and the delay horizontally back to the dashed curve.',
     places: { lesson: [block], parts: [] } }
 }
 
 // ---------- Pictures without controls ---------------------------------------------------------------
-const hold = (x, y, turn, tone) => '<ellipse class="gl-hold-' + tone + '" cx="' + x + '" cy="' + y + '" rx="7" ry="4.5" transform="rotate(' + turn + ' ' + x + ' ' + y + ')"/>'
-function wall() {
-  const holds = [[52, 330, 20, 1], [94, 306, -15, 2], [60, 278, 5, 3], [104, 250, 30, 1], [56, 226, -25, 2], [92, 196, 10, 3], [50, 170, 15, 1],
-    [100, 148, -20, 2], [62, 118, 0, 3], [46, 92, 25, 1], [104, 74, -10, 2]].map(args => hold(...args)).join('')
-  const climber = '<g class="gl-climber" transform="translate(0 -46)"><circle cx="158" cy="128" r="8"/><path d="M158 137 L161 163"/><path d="M159 143 L171 133 L170 118"/>' +
-    '<path d="M159 144 L147 152 L136 147"/><path d="M161 163 L148 176 L132 175"/><path d="M161 163 L157 182 L141 192"/></g>'
-  return svg(230, 372, 'A climber at the top of a 12 m wall, hanging from a line that runs up to a brake drum',
-    '<path class="gl-wall" d="M30 350 L30 44 L112 44 L126 350 Z"/>' + holds +
-    '<rect class="gl-drum" x="140" y="20" width="44" height="30" rx="6"/><circle class="gl-drum-core" cx="162" cy="35" r="8"/>' +
-    line(112, 35, 140, 35, 'gl-bracket') + line(162, 50, 161, 112, 'gl-line') + climber +
-    '<rect class="gl-mat" x="18" y="350" width="192" height="13" rx="3"/>' +
-    line(204, 146, 204, 346, 'gl-measure') + line(199, 146, 209, 146, 'gl-measure') + line(199, 346, 209, 346, 'gl-measure') +
-    label(197, 250, '12 m', 'end', 'gl-label') + label(192, 32, 'brake', 'start', 'gl-small'))
+// One drawing at three scales. Its origin is the harness, with the lower shoe 35 units below.
+// The line comes off the right side of the reel and ends at the harness, clear of the head.
+const climber = (x, y, scale) => `<g class="gl-rider" transform="translate(${x} ${y}) scale(${scale})">
+  <path class="gl-far" d="M9 -16 L-2 -20 -12 -31 M10 3 L-8 14 -24 7"/>
+  <path class="gl-trousers" d="M12 3 Q11 8 3 11 L-9 18 -16 31"/>
+  <path class="gl-boots" d="M-23 5 l-3 4 -7 -3 M-14 32 l-5 0 -5 -3"/>
+  <path class="gl-shirt" d="M4 -4 L8 -21 Q12 -28 19 -23 Q24 -20 20 -11 L16 3 5 5Z"/>
+  <path class="gl-strap" d="M5 -6 L17 -2 M1 0 L6 8 13 10 M0 0 L16 5"/>
+  <circle class="gl-clip" r="2.8"/>
+  <path class="gl-face" d="M11 -23 L11 -27 7 -28 7 -34 16 -36 19 -23Z"/>
+  <path class="gl-helmet" d="M4 -33 Q5 -44 15 -43 Q24 -42 22 -31 L18 -29 14 -34Z"/>
+  <path class="gl-strap" d="M16 -39 l2 2 M11 -39 l2 2"/>
+  <path class="gl-arm" d="M15 -18 L7 -10 0 -17"/>
+  <circle class="gl-face" cx="0" cy="-17" r="3"/>
+</g>`
+
+function cliff(left, top, width, height) {
+  const grips = Array.from({ length: 16 }, (_, i) => {
+    const x = [22, 62, 40, 21, 71, 46, 78][i % 7], y = 16 + i * 18
+    return `<g transform="translate(${x} ${y}) rotate(${(i * 43) % 80 - 40})">
+      <path class="gl-hold-${1 + i % 3}" d="M-8 3 Q-10 -3 -2 -5 L6 -4 Q11 -1 6 4 L0 5Z"/>
+      <path class="gl-glint" d="M-6 1 Q-6 -3 1 -3 L6 -2 0 -1Z"/>
+      <circle class="gl-bolt" cy="1" r="1.2"/></g>`
+  })
+  return `<g transform="translate(${left} ${top}) scale(${width / 100} ${height / 300})">
+    <path class="gl-wall" d="M0 0 H94 L98 80 88 140 100 242 97 300 H0Z"/>
+    <path class="gl-facet" d="M0 0 L94 0 58 72 0 130Z M0 130 L88 140 100 242 35 209Z M0 263 L100 242 97 300Z"/>
+    <path class="gl-facet" d="M58 72 L98 80 88 140Z M35 209 L100 242 0 263Z"/>
+    <path class="gl-ridge" d="M94 0 L98 80 88 140 100 242 97 300 M0 130 L88 140 M0 263 L100 242"/>
+    ${grips.join('')}</g>`
 }
 
-const person = (x, y) => '<g class="gl-climber"><circle cx="' + x + '" cy="' + (y - 15) + '" r="6"/><path d="M' + x + ' ' + (y - 8) + ' V' + (y + 8) +
-  ' M' + (x - 10) + ' ' + (y - 3) + ' H' + (x + 10) + ' M' + (x - 7) + ' ' + (y + 20) + ' L' + x + ' ' + (y + 8) + ' L' + (x + 7) + ' ' + (y + 20) + '"/></g>'
+function rig(x, y, scale, angle) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <path class="gl-bracket" d="M-87 0 H-16 M-64 28 L-36 0"/>
+    <circle class="gl-drum" cx="-14" r="21"/>
+    <g transform="translate(-14 0) rotate(${angle})">
+      <circle class="gl-drum-core" r="15"/>
+      <path class="gl-spokes" d="M0 -12 V12 M-10.4 -6 L10.4 6 M10.4 -6 L-10.4 6"/>
+      <circle class="gl-drum" r="4"/>
+    </g></g>`
+}
+
+function wall() {
+  return svg(242, 400, 'At release the brake line runs down to the harness. The climber’s feet are 12 m above the mat.',
+    cliff(8, 32, 92, 338) + rig(154, 30, 1, 12) + line(154, 46, 154, 107, 'gl-line') + climber(154, 107, 1.18) +
+    '<path class="gl-mat" d="M4 370 H222 L235 382 H16Z"/><path class="gl-hold-2" d="M16 382 H235 V391 H16Z"/>' +
+    line(210, 149, 210, 369, 'gl-measure') + [149, 369].map(y => line(202, y, 218, y, 'gl-measure')).join('') +
+    label(199, 264, '12 m', 'end', 'gl-label') + label(171, 35, 'brake', 'start', 'gl-label'))
+}
+
 function forces() {
   const scale = 72 / 686
   return '<div class="gl-panels">' + [0, 0.5, 1].map(v => {
     const pull = 350 * v, up = scale * pull
-    const body = person(64, 54) + arrow([84, 54], [84, 54 + 72], 'gl-weight') + label(92, 114, '686 N', 'start', 'gl-small') +
+    const body = line(49, 6, 49, 58, 'gl-line') + climber(49, 58, 0.86) + arrow([84, 54], [84, 54 + 72], 'gl-weight') + label(92, 114, '686 N', 'start', 'gl-small') +
       (pull ? arrow([84, 48], [84, 48 - up], 'gl-brake') + label(92, 48 - up / 2 + 4, number(pull) + ' N', 'start', 'gl-small') : '')
     const caption = v ? 'At ' + number(v) + ' m/s' : 'At the instant you let go'
     return '<figure>' + svg(150, 136, caption + ': weight 686 N down, brake ' + number(pull) + ' N up', body) + '<figcaption>' + caption + '</figcaption></figure>'
@@ -267,4 +410,38 @@ function teaPeak() {
     label(p.x(300), p.y(10), 'tea (dashed) and reading', 'end', 'gl-small'))
 }
 
-export const relaxationArt = { wall, forces, stand, gaps, slack, halving, balloon, circuit, probe, track, cup, teaPeak }
+// A schematic of the experiment, not a reconstruction of the gallery or its dimensions.
+function gallery() {
+  const rail = [14, 152].map(x => `<g transform="translate(${x} 0)">
+    <path class="gl-drum" d="M0 131 H64 V136 H0Z M0 156 H64 L57 165 H0Z"/>
+    ${Array.from({ length: 6 }, (_, i) => `<path class="gl-bracket" d="M${i * 10 + 6} 136 v20"/>`).join('')}</g>`).join('')
+  const arc = (x, y) => `<path class="gl-arch" d="M${x} ${y} v-29 a9 9 0 0 1 18 0 v29Z"/>`
+  return svg(230, 344, 'A balloon falls from a cathedral gallery. A pendulum beside the drop marks equal beats. Schematic, not to scale.',
+    `<path class="gl-wall" d="M12 315 V93 Q13 37 100 21 V10 H130 V21 Q217 37 218 93 V315 H189 V165 H165 V85 H65 V165 H41 V315Z"/>
+    <path class="gl-measure" d="M12 315 V93 Q13 37 100 21 V10 H130 V21 Q217 37 218 93 V315 M12 88 H218 M12 80 H218 M12 94 H218 M12 171 H56 M174 171 H218 M5 316 H225 M5 322 H225"/>
+    <path class="gl-measure" d="M38 80 Q42 35 104 21 M72 80 Q74 35 108 21 M115 80 V21 M158 80 Q156 35 122 21 M192 80 Q188 35 126 21"/>
+    ${[21, 48, 164, 191].map(x => arc(x, 132)).join('')}
+    ${rail}
+    <path class="gl-measure" d="M23 176 V310 M31 176 V310 M199 176 V310 M207 176 V310"/>
+    <path class="gl-bracket" d="M62 152 L65 125 73 144 M65 125 L81 123 90 117"/>
+    <circle class="gl-boots" cx="66" cy="115" r="6" fill="currentColor"/>
+    ${line(103, 132, 103, 308, 'gl-level')}
+    ${[125, 163, 220, 299].map((y, i) => `<circle class="gl-hold-1" cx="103" cy="${y}" r="10" opacity="${i === 0 ? 1 : 0.42}"/>`).join('')}
+    <path class="gl-measure" d="M156 165 L178 230 M134 230 Q156 238 178 230"/>
+    ${line(156, 165, 134, 230, 'gl-line') + dot(134, 230, 'gl-drum-core', 7)}
+    ${label(115, 339, 'St Paul’s · 1719', 'middle', 'gl-label')}`)
+}
+
+function timing() {
+  const x = seconds => 94 + 10 * seconds
+  const row = (y, name, seconds, cls) => label(83, y + 4, name, 'end') +
+    line(x(0), y, x(seconds), y, cls) + dot(x(seconds), y, 'gl-dot', 4) +
+    label(x(seconds) + 9, y + 4, number(seconds) + ' s', 'start', 'gl-label')
+  return svg(348, 180, 'The first drop took 18 seconds. For the larger drop, Stokes predicts 8 seconds and the rival predicts 14.7 seconds. The second timing was 8 seconds.',
+    label(94, 17, 'Time between marks', 'start', 'gl-label') +
+    line(x(0), 26, x(0), 163, 'study-axis') + line(x(8), 62, x(8), 162, 'gl-drop') +
+    row(38, '4 µm', 18, 'gl-tangent') + row(80, 'Stokes', 8, 'gl-curve') +
+    row(115, 'Rival', 14.7, 'gl-curve-second') + row(150, '6 µm', 8, 'gl-tangent'))
+}
+
+export const relaxationArt = { timing, gallery, wall, forces, stand, gaps, slack, halving, balloon, circuit, probe, track, cup, teaPeak }

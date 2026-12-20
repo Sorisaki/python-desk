@@ -5,7 +5,7 @@
 const functions = { ln: Math.log, log: Math.log10, exp: Math.exp, sqrt: Math.sqrt, tanh: Math.tanh, sin: Math.sin, cos: Math.cos, tan: Math.tan }
 const constants = { e: Math.E, pi: Math.PI }
 const word = /(?<![a-z])(?:ln|log|exp|sqrt|tanh|sin|cos|tan|pi|e)(?![a-z])/
-const units = /(?<=[\d)\s])(%|°c|bar|µf|μf|kω|ω|km\/h|cm\/s|m\/s\^2|m\/s|kg\/s|kg|cm|mm|ms|min|g|h|n|v|j|a|m|s)$/
+const units = /(?<=[\d)\s])(%|°c|bar|µf|μf|µm|μm|um|kω|ω|km\/h|cm\/s|m\/s\^2|m\/s|kg\/s|kg|cm|mm|ms|min|g|h|n|v|j|a|m|s)$/
 
 const tidy = text => String(text ?? '').trim().toLowerCase()
   .replace(/[−–—]/g, '-').replace(/\*\*/g, '^').replace(/[×·⋅]/g, '*').replace(/÷/g, '/')
@@ -73,7 +73,8 @@ export const readNumber = text => readAnswer(text)?.value ?? null
 
 // An answer in another unit of the same kind is still the answer.
 const rescale = {
-  s: { ms: 1e-3, min: 60, h: 3600 }, min: { s: 1 / 60, h: 60 }, m: { cm: 1e-2, mm: 1e-3 },
+  s: { ms: 1e-3, min: 60, h: 3600 }, min: { s: 1 / 60, h: 60 }, m: { cm: 1e-2, mm: 1e-3, µm: 1e-6, μm: 1e-6, um: 1e-6 },
+  'µm': { m: 1e6, cm: 1e4, mm: 1e3, µm: 1, μm: 1, um: 1 },
   'm/s': { 'km/h': 1 / 3.6, 'cm/s': 1e-2 }, 'kΩ': { 'ω': 1e-3 }
 }
 function amount(answer, unit) {
@@ -94,6 +95,8 @@ export function evaluateCheck(check, answer) {
   }
   const read = readAnswer(answer)
   if (!read) return { missing: 'Type a number, such as 1.5 or −3, or a calculation, such as 2 ln 3.' }
+  if (check.unit === 'µm' && read.unit && !Object.hasOwn(rescale['µm'], read.unit))
+    return { missing: 'Give the radius as a length, for example in µm or mm.' }
   const value = amount(read, check.unit)
   const came = read.worked ? { came: value } : {}
   const near = (target, tol) => Math.abs(value - target) <= tol + 1e-9

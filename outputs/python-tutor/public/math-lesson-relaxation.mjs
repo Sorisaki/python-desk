@@ -33,9 +33,9 @@ const opening = { id: 'question', title: 'You let go at the top of the wall', pa
   { predict: {
     prompt: 'First, commit to a guess. You weigh 70 kg. Which of these describes your speed on the way down?',
     options: [
-      'It keeps climbing all the way to the mat, only more slowly than in free fall.',
+      'It keeps gaining appreciable speed even in the last metre.',
       'It climbs to a peak and then drops as the brake takes hold.',
-      'It climbs quickly at first, and then settles at a steady value.',
+      'It climbs quickly at first, then changes too little to notice.',
       'It is the same steady speed from the moment you let go.'
     ],
     sketch, number: 'Your rough guess for the landing speed', unit: 'm/s',
@@ -178,13 +178,13 @@ const solve = { id: 'solve', title: 'Solve it exactly', parts: [
     ['du/dt = −u/τ', 'One letter for the constants: $τ = m/b$.']
   ] } },
   { text: 'The Greek letter $τ$ (tau) is kg divided by kg/s, so it is a time. For you it is $70/350 = 0.2$ s. The next section shows what it measures.' },
-  { text: 'Now solve $du/dt = −u/τ$. The plan is to collect every $u$ on one side and every $t$ on the other, and then to add up both sides from the moment you let go. An equation that can be split in this way is called **separable**.' },
+  { text: 'Now solve $du/dt = −u/τ$. One solution is easy to lose. If $u₀ = 0$, then $u(t) = 0$ keeps both sides zero for the whole ride. This is the balanced start you tried on the graph. For any other start, the plan is to collect every $u$ on one side and every $t$ on the other, and then to add up both sides from the moment you let go. An equation that can be split in this way is called **separable**.' },
   { derive: { title: 'Separate, integrate, undo the logarithm', key: 5, lines: [
     ['du/u = −dt/τ', 'Divide by $u$ and multiply by $dt$. Dividing needs $u ≠ 0$.'],
     ['∫_(u₀)^u dw/w = −∫_0^t ds/τ', 'Add up both sides over the same stretch of the ride: from $u₀$ at time 0 to $u$ at time $t$. The letters $w$ and $s$ stand for the values passed on the way.'],
     ['ln|u| − ln|u₀| = −t/τ', 'The integral of $1/w$ is $ln|w|$, taken at the two limits.'],
     ['|u|/|u₀| = e^(−t/τ)', 'Subtracting two logarithms divides the numbers inside, as in the warm-up. Then take the exponential of both sides.'],
-    ['u = u₀e^(−t/τ)', 'The right-hand side is never zero, so $u$ never reaches zero and can never change sign. The bars can go.'],
+    ['u = u₀e^(−t/τ)', 'For $u₀ ≠ 0$ the exponential stays positive. The gap cannot get to zero in finite time, so it keeps its starting sign. A negative gap stays negative.'],
     ['v = v_t + (v₀ − v_t)e^(−t/τ)', 'Put back $u = v − v_t$ and $u₀ = v₀ − v_t$.']
   ] } },
   { text: 'Say the last line in words: **the final value, plus the starting gap times a decay**. You let go from rest, so $v₀ = 0$.',
@@ -221,7 +221,7 @@ const solve = { id: 'solve', title: 'Solve it exactly', parts: [
   { check: { id: 'separable', kind: 'choice', prompt: 'Separating works only if the right-hand side is a function of $x$ times a function of $t$. Which of these can you **not** separate?', correct: 1,
     options: [
       ['$dx/dt = t x²$', 'This separates: $dx/x² = t dt$.'],
-      ['$dx/dt = x + t$', 'A sum cannot be split into a product of one function of $x$ and one of $t$. This equation is linear, and it needs the integrating factor of a later lesson.'],
+      ['$dx/dt = x + t$', 'Try $t = 0$ and $t = 1$. A product would give two proportional functions of $x$. Here you get $x$ and $x + 1$, which are not proportional. The equation is linear, so the integrating factor you meet later will work.'],
       ['$dx/dt = e^(x − t)$', 'This is a product in disguise: $e^x e^(−t)$. It separates into $e^(−x) dx = e^(−t) dt$.']
     ] } }
 ] }
@@ -269,7 +269,7 @@ const clock = { id: 'time-constant', title: 'What the time constant tells you', 
     rows: [['$τ$', '36.8 %', '63.2 %', '0.2', '1.24'], ['$2τ$', '13.5 %', '86.5 %', '0.4', '1.69'], ['$3τ$', '5.0 %', '95.0 %', '0.6', '1.86'], ['$5τ$', '0.7 %', '99.3 %', '1.0', '1.95']] } },
   { text: '“How long does it take to settle?” has no exact answer, because the exponential never quite arrives. The useful answer is a rule of thumb. **After $3τ$ the gap is down to 5 %, and after $5τ$ it is under 1 %.** You settle in a little over half a second.' },
   { text: 'There is a picture for $τ$ as well. Draw a straight line that follows your first acceleration. It reaches the terminal speed at exactly $t = τ$, because $9.8 × 0.2 = 1.96$. In letters, $v_t = gτ$.',
-    gloss: 'This works from any starting value. The first rate is the starting gap divided by $τ$, so at that rate the whole gap would close in one $τ$.' },
+    gloss: 'This works from any starting value. The first rate is $−u₀/τ$. Hold that rate for one $τ$ and you would cancel the whole signed gap $u₀$.' },
   { figure: 'mpBrakeDesign' },
   { text: 'A heavier climber ends up faster and takes longer to get there, by the same factor, since both $v_t$ and $τ$ are proportional to the mass. A stronger brake lowers both.' },
   { text: 'Often the question runs the other way: how long until some fraction $f$ of the gap has closed? Then $e^(−t/τ) = 1 − f$, and the logarithm gives the time.' },
@@ -318,10 +318,10 @@ const worked = { id: 'examples', title: 'Three worked examples', parts: [
         { text: 'The 1 gives $t$. The exponential gives $−τe^(−s/τ)$, taken between 0 and $t$, which is $τ(1 − e^(−t/τ))$.' },
         { eq: 'y(t) = v_t[t − τ(1 − e^(−t/τ))]' }] },
       { title: 'Put in the numbers last', parts: [{ eq: 'y(0.6) = 1.96[0.6 − 0.2(1 − e^(−3))] = 1.96 × 0.410 = 0.80', unit: 'm' }] },
-      { title: 'Answer the question', parts: [{ text: 'The settling uses 0.80 m, about 7 % of the wall. After that you fall at very nearly 1.96 m/s. Once the exponential has gone, the formula is $y = v_t(t − τ)$, so 12 m takes $12/1.96 + 0.2 = 6.3$ s.' }] },
+      { title: 'Answer the question', parts: [{ text: 'The settling uses 0.80 m, about 7 % of the wall. After that you fall at very nearly 1.96 m/s. Once the exponential is negligible, $y ≈ v_t(t − τ)$, so 12 m takes $12/1.96 + 0.2 = 6.3$ s.' }] },
       { title: 'Ask whether it is sensible', parts: [{ text: 'Units: a speed times a time is a distance. Size: 0.6 s at the full 1.96 m/s would cover 1.18 m, and you started from rest, so 0.80 m is about right. As for the landing, 1.96 m/s is the speed you get by stepping off a ledge of height $v²/(2g) = 0.20$ m. That is about one stair.' }] }
     ],
-    remark: 'Look again at $y = v_t(t − τ)$. The slow start costs you exactly one time constant. From then on you run $τ$ behind a climber who moved at $v_t$ from the beginning.' } },
+    remark: 'Imagine a second climber moving at $v_t$ from the start. Their lead grows towards $v_t τ = 0.392$ m. At 1.96 m/s that takes just one time constant to cover. Look for the missing distance above your curve.' } },
   { figure: 'mpBrakeRide', play: { key: 't', label: 'Play it in real time' } },
   { example: { id: 'slack', tag: 'Decide, then uncover', title: 'One metre of slack', uncover: true,
     question: 'This time the line is slack. You drop freely for 1.0 m before it goes tight and the brake begins to turn. Find your speed from then on, the time until you are within 5 % of terminal speed, and the hardest pull the brake gives.',
@@ -376,6 +376,80 @@ const worked = { id: 'examples', title: 'Three worked examples', parts: [
     ] } }
 ] }
 
+// History adapted from the project's R7-13, “The clouds that ought to have fallen”.
+// Keep the historical predictions separate from the new SI example and its idealisations.
+const clouds = { id: 'clouds', title: 'Why do clouds stay up?', parts: [
+  { beside: 'gallery', parts: [
+    { text: 'The climber met a pull proportional to speed. The cyclist met one proportional to speed squared. If you had only a clock and a tall building, how would you find out which law to use?' },
+    { text: 'On 27 April 1719, the tall building was St Paul’s Cathedral in London. John Theophilus Desaguliers had a problem to solve before anyone could start timing the fall. How do you make a round balloon out of a pig’s bladder?' },
+    { text: 'He used a hinged wooden box with a spherical hollow inside. He wetted the bladder, closed the box around it and blew it up against the wood. Open the box and out came a sphere. To time the falls from a gallery, the experimenters used a pendulum and a stopwatch.' },
+    { text: 'Newton had considered both resistance laws in the Principia, and even a mixture of the two. You can solve an equation perfectly and still have picked the wrong one. More than a century later, the two laws gave startlingly different answers to a question about the sky.' }
+  ] },
+  { ask: 'A cloud is full of drops of water. Why hasn’t it fallen past you already?' },
+  { text: 'In 1851 George Gabriel Stokes published a paper about pendulums. Tucked inside it was a calculation about clouds. Stokes had worked out how much resistance a slowly moving sphere meets. He could use what pendulums had told him about the friction of air to put a number on the speed of a falling drop.',
+    gloss: 'The gallery and the cloud pose the same experimental question. What can you change that makes two plausible laws give very different predictions?' },
+  { text: 'Try his idea. **Make the drop ten times narrower.** Its weight falls by a factor of a thousand because its volume does. Stokes found that, at the same low speed, the drag falls by a factor of only ten. So how much slower must the little drop go for the forces to balance again?' },
+  { check: { id: 'cloud-scale', kind: 'choice', prompt: 'Both drops are falling steadily through still air. How does the smaller drop’s terminal speed compare?', correct: 1, options: [
+    ['One tenth as fast', 'At a tenth of the radius and a tenth of the speed, the drag would be a hundredth as large. The weight is only a thousandth. Which force would win?'],
+    ['One hundredth as fast', 'Shrinking the radius gives one factor of ten in the drag. Reducing the speed supplies the other factor of a hundred. Together they match the thousandfold reduction in weight.'],
+    ['One thousandth as fast', 'That would work if the drag coefficient stayed fixed. On the wall you could change the mass and keep the drum. Here, shrinking the drop changes its brake too.']
+  ] } },
+  { aside: { title: 'Open Stokes’s calculation in the units he used', parts: [
+    { text: 'These were predictions for two sizes, made with the air properties Stokes assumed. The rival theory in his comparison took drag proportional to area times speed squared.' },
+    { table: { caption: 'Terminal speeds in inches per second', columns: ['Diameter (inches)', 'Stokes', 'Rival theory'],
+      rows: [['0.001', '1.593', '32.07'], ['0.0001', '0.01593', '10.14']] } },
+    { text: 'Read down each column. Stokes’s speed falls by a factor of 100. The rival speed falls by barely more than three. At the smaller size the theories disagree by a factor of about 640. That is a good reason to go looking for small drops.' }
+  ] } },
+  { example: { id: 'cloud', tag: 'Worked investigation · Stokes’s law', title: 'A race down the climbing wall',
+    question: 'Release a spherical water drop from rest in still air beside the climber. Its radius is 9 µm, nine millionths of a metre. Which reaches 95 % of its own terminal speed first? How far has the winner fallen by the time the climber lands?',
+    steps: [
+      { title: 'Find the new brake', parts: [
+        { text: 'Use $a$ for the radius. For a sphere moving slowly, Stokes’s law gives $b = 6πηa$. The Greek letter $η$ (eta) measures the viscosity of the air. Take $η = 1.8 × 10^(−5)$ kg/(m s) at 20 °C, and water density $ρ = 1000$ kg/m³. Ignore buoyancy, evaporation and any change of shape.' },
+        { eq: 'm = (4πa³/3)ρ' },
+        { text: 'Check the units before putting in the radius. Multiplying viscosity by length gives kg/s, just what we need for $b$.' }
+      ] },
+      { title: 'Keep the old clock', parts: [
+        { text: 'Down is still positive. The drop obeys $m dv/dt = mg − bv$ with $v(0) = 0$. We have solved this problem already. See what cancels before reaching for a calculator.' },
+        { eq: 'τ = m/b = (4πa³ρ/3)/(6πηa) = (2ρa²)/(9η)' },
+        { eq: 'τ = (2 × 1000 × (9 × 10^(−6))²)/(9 × 1.8 × 10^(−5)) = 0.001', unit: 's' },
+        { text: 'The drop takes about 3 milliseconds to close 95 % of the gap. You take 600 milliseconds. The drop wins by a factor of 200.' }
+      ] },
+      { title: 'Ask what it won', parts: [
+        { eq: 'v_t = gτ = 9.8 × 0.001 = 0.0098', unit: 'm/s' },
+        { text: 'Its terminal speed is only 9.8 millimetres per second. In the first instant you both accelerate at $g$. The drop runs out of speed to gain almost immediately.' },
+        { eq: 'y(6.32) ≈ 0.0098(6.32 − 0.001) ≈ 0.062', unit: 'm' },
+        { text: 'You are on the mat. The drop is six centimetres below the starting line. Even at full speed it needs about $12/0.0098$ seconds, a little over 20 minutes, to cover the wall.' }
+      ] }
+    ],
+    remark: 'We dropped a single sphere in still air. This explains how slowly water can fall relative to the air. It cannot tell you where a whole cloud will be in twenty minutes.' } },
+  { figure: 'mpCloud' },
+  { text: 'Now work backwards. In a still chamber, two drops of the same liquid pass through the same pair of timing marks. Both have settled to steady speeds. One takes 8 s, the other 18 s.' },
+  { check: { id: 'cloud-inverse', kind: 'number', prompt: 'The slower drop has radius 4 µm. What is the radius of the faster one?', unit: 'µm', answer: 6, tol: 0.01,
+    right: 'For the same distance the speed ratio is $18/8 = 2.25$. Since $v_t$ varies as $a²$, the radius ratio is $√(2.25) = 1.5$. The faster drop has radius $4 × 1.5 = 6$ µm. Check by running it forwards. In 8 s it covers the same distance as the smaller one in $8 × 2.25 = 18$ s.',
+    wrong: [[9, 'That makes the radii proportional to the speeds. Which power of the radius survived in $m/b$?'],
+      [8 / 3, 'The faster drop must be larger. For a fixed distance, less time means more speed. Which time belongs on top?', 0.01],
+      [1.5, 'That is the ratio of the radii. The question asks for a radius in micrometres.'],
+      [12, 'That is how far across the larger sphere is. The radius goes only from its centre to its surface.']],
+    hint: 'Call the distance between the marks $L$. Divide $L/8$ by $L/18$. How do you turn that speed ratio into a radius ratio?' } },
+  { after: 'cloud-inverse', parts: [
+    { ask: 'Have those two times just proved Stokes’s law?' },
+    { text: 'There is a trap here. You used the law to infer the second radius. Of course that radius gives the right time when you put it back. How could you turn the cathedral experiment into a fair test?' },
+    { aside: { title: 'Design your test first, then compare it with this one', parts: [
+      { text: 'Measure both radii independently, say with a microscope. Suppose they really are 4 µm and 6 µm. Use the 18 s fall to set the scale of each model. Then put the 8 s reading aside until both predictions are on paper.' },
+      { text: 'Stokes gives $v_t$ proportional to $a²$. For the rival law, suppose the drag is $Ca²v²$ with the same $C$ for both drops. Weight grows as $a³$, so balance requires $v_t²$ proportional to $a$, or $v_t$ proportional to $√a$.' },
+      { text: 'The distance is fixed. Divide 18 s by the factor by which the speed increases.' },
+      { eq: '18/(6/4)² = 8', unit: 's' },
+      { eq: '18/√(6/4) ≈ 14.7', unit: 's' },
+      { art: 'timing', caption: 'Both models fit the first drop by construction. Only the prediction for the second drop puts either law at risk.' },
+      { text: 'Now uncover the 8 s reading. It favours the first law at these sizes. A single pair of times cannot tell you how a much larger drop will fall. Before trusting the comparison, check that each drop takes the same time over the next equal distance. Otherwise you may still be timing the start.' }
+    ] } }
+  ] },
+  { aside: { title: 'The experiment, the paper and the model', parts: [
+    { small: 'For the gallery experiment, see Charles Leedham-Green, “Desaguliers, Hogs’ bladders, and St Paul’s cathedral” (2021), on the experiments in Book II of Newton’s Principia.' },
+    { small: 'For the original cloud calculation, see G. G. Stokes, On the Effect of the Internal Friction of Fluids on the Motion of Pendulums (1851), §43, following equation (127). The table gives his predictions. The wall race uses our own sizes and numbers.' }
+  ] } }
+] }
+
 const slip = { id: 'slip', title: 'Find the slip', parts: [
   { text: 'A student solves $dx/dt = 6 − 2x$ with $x(0) = 0$. One line is wrong, and every line after it inherits the mistake.' },
   { derive: { title: 'The student’s work', numbered: true, lines: [['dx/(6 − 2x) = dt'], ['ln|6 − 2x| = t + c'], ['6 − 2x = 6e^t'], ['x = 3 − 3e^t']] } },
@@ -420,7 +494,7 @@ const moving = { id: 'moving', title: 'When the target moves', parts: [
     ['The temperature of the air 20 m below', 'The delay is 20 s, not 20 m. In 20 s the balloon climbs 100 m.'],
     ['The temperature of the air 20 s ago', 'The air cools by 0.60 °C in 20 s, so a gap of 0.60 °C is a delay of 20 s. That is one time constant, whatever the speed of the balloon.']] } },
   { figure: 'mpMovingTarget' },
-  { text: 'Did you find what the turning points have in common? The rate is the gap divided by $τ$, so the reading can turn round only where the gap is zero. **Every peak and every dip of the reading lies on the curve of the target.** That holds for any target, however it moves.',
+  { text: 'Did you find what the turning points have in common? The rate is the gap divided by $τ$, so the reading can turn round only where the gap is zero. **Every peak and every dip of the reading lies on the curve of the target.** This applies at a smooth interior turning point. A crossing of the curves tells you to check whether the slope actually changes sign.',
     gloss: 'A slow instrument flattens a fast swing and reports it late. If you want to see the swing, choose an instrument whose time constant is much shorter than one swing.' },
   { text: 'Now find the whole curve for the balloon. You cannot separate the variables, because $A(t) − T$ is a difference and not a product. But you can do what worked before, and follow the gap. This time the target moves as well, and its rate has to be counted.' },
   { derive: { title: 'The gap has a target of its own', key: 3, lines: [
@@ -439,9 +513,9 @@ const moving = { id: 'moving', title: 'When the target moves', parts: [
       [0.9, 'That is how far the air has cooled in 30 s. The thermometer has followed part of the way.']
     ],
     hint: 'Put $t = 30$ and $τ = 20$ into $rτ(1 − e^(−t/τ))$, with $rτ = 0.60$ °C.' } },
-  { text: 'It is worth keeping as a rule. **When the target drifts at a steady rate, the follower settles one time constant behind it.** To correct the balloon’s record, move every reading back by 20 s.' },
+  { text: 'Should you move every reading back by 20 s? Try the one at 30 s. The gap is only 0.47 °C, worth about 15.5 s of cooling. At launch it was zero. **One time constant is the eventual delay for a steady drift.** Use that shortcut only once the opening transient is small enough for your purpose. With swinging air a single time shift cannot restore the missing height of the peaks.' },
   { aside: { title: 'Where have you met this delay before?', parts: [
-    { text: 'In the first worked example, the distance you had fallen settled to $y = v_t(t − τ)$. You ran $τ$ behind a climber who moved at $v_t$ from the start. That was the same rule. Put the formula for $y$ into the right-hand side below and you get $v_t(1 − e^(−t/τ))$, which is your speed.' },
+    { text: 'In the first worked example, the distance you had fallen approached the line $y = v_t(t − τ)$. You gradually slipped one time constant behind a climber who moved at $v_t$ from the start. Put the **exact** distance $y = v_t[t − τ(1 − e^(−t/τ))]$ into the right-hand side below and you get $v_t(1 − e^(−t/τ))$, which is your speed.' },
     { eq: 'dy/dt = (v_t t − y)/τ' },
     { text: 'Your distance chases the moving target $v_t t$, with the same time constant as your speed.' }
   ] } },
@@ -555,8 +629,8 @@ const problems = { id: 'problems', title: 'Problems', parts: [
   { problem: { id: 'choose-brake', title: 'Choose the brake',
     story: 'A new 12 m wall will be used by climbers from 40 kg to 120 kg. Everyone must land at 2.5 m/s or less. You can order a drum with any brake constant $b$.',
     parts: [
-      { id: 'choose-b', kind: 'number', prompt: 'What is the smallest $b$ that will do?', answer: 120 * 9.8 / 2.5, tol: 1, unit: 'kg/s',
-        right: 'The heaviest climber is the fastest, so $120 × 9.8/b$ must be at most 2.5 m/s. This climber has settled after about 1.3 m, so the landing speed is the terminal speed.',
+      { id: 'choose-b', kind: 'number', prompt: 'Use terminal speed as an upper bound. What is the smallest $b$ that keeps that bound at or below the limit?', answer: 120 * 9.8 / 2.5, tol: 1, unit: 'kg/s',
+        right: 'The heaviest climber sets the bound. Solve $120 × 9.8/b ≤ 2.5$ to get $b ≥ 470.4$ kg/s. A rounded estimate is fine here. To meet the bound with a whole number, round up to 471. This climber is within 5 % of terminal speed after about 1.3 m.',
         wrong: [
           [40 * 9.8 / 2.5, 'On that brake the 40 kg climber lands at 2.5 m/s, and the 120 kg climber lands three times as fast.', 1],
           [80 * 9.8 / 2.5, 'That suits the average climber. Who lands fastest?', 1]
@@ -572,12 +646,12 @@ const problems = { id: 'problems', title: 'Problems', parts: [
         ['A pull of $c√v$ instead of $bv$', 'Now $mg = c√v_t$, so $v_t$ is proportional to $m²$, and the ratio grows to 9.']] }
     ],
     hints: [
-      'Check that everyone settles within 12 m. Then the landing speed is the terminal speed, $mg/b$.',
+      'From rest, $v_t = mg/b$ is an upper bound even on a short wall.',
       'The limit has to hold for the climber who lands fastest.',
       'For the last part, set the pull equal to $mg$ for each law and see how $v_t$ depends on $m$.'
     ],
     solution: [
-      { text: 'The landing speed is $v_t = mg/b$. The worst case is $m = 120$ kg, so $b = 120 × 9.8/2.5 = 470$ kg/s. Then $τ$ is $120/470 = 0.26$ s for the heaviest climber, who settles long before the mat. On that drum a 40 kg climber lands at $40 × 9.8/470 = 0.83$ m/s.' },
+      { text: 'The speed approaches $mg/b$ from below. The largest bound occurs at $m = 120$ kg, so $b = 120 × 9.8/2.5 = 470.4$ kg/s. Rounding down to 470 would break the bound. At 470.4 the heaviest climber has $τ ≈ 0.26$ s and nearly 20 time constants before landing. The lightest lands at about $40 × 9.8/470.4 ≈ 0.83$ m/s.' },
       { text: 'For a pull $cv^n$, setting $mg$ equal to $cv_t^n$ makes $v_t$ proportional to $m^(1/n)$. A 3 to 1 ratio of masses becomes a speed ratio of $3^(1/n)$: 3 for $n = 1$, 1.7 for $n = 2$, and 9 for $n = ½$. The more steeply the pull rises with speed, the less the mass matters.' }
     ] } },
   { problem: { id: 'tea', title: 'How hot was the tea?', art: 'cup',
@@ -685,9 +759,9 @@ const keep = { id: 'keep', title: 'What to keep', parts: [
   ] } },
   { revisit: {
     title: 'Back to your guess',
-    none: 'You left the four descriptions unmarked at the start. The third one is right: the speed climbs quickly and then settles.',
+    none: 'You left the four descriptions unmarked. The third fits the ride. The speed keeps rising, but in the last metre the change is too small to notice.',
     replies: [
-      'You said that the speed keeps climbing all the way down. Strictly, it does go on rising for ever. But after 0.6 s the gap is down to 5 %, and over the other 11 m you would hardly notice the change.',
+      'You picked the rising speed. Mathematically it does keep rising. But you have closed 95 % of the gap in the first 0.80 m. Over the last metre even a speedometer showing six decimal places would read the same all the way.',
       'You said that the speed peaks and then drops. From rest it cannot. To drop, the speed would have to be above 1.96 m/s, and the rate is already zero when it gets there. A peak needs a head start, such as the metre of slack.',
       'You said that the speed climbs quickly and then settles. That is what the equation says, and now you can say why: the rate is proportional to the gap.',
       'You said that the speed is steady from the start. At the instant you let go the brake does not pull at all, so you begin with the full 9.8 m/s². The speed is nearly steady only after about 0.6 s.'
@@ -738,11 +812,12 @@ const later = { id: 'later', title: 'Come back in a day or two', parts: [
 const symbols = [
   ['t', 'time since you let go, in s'], ['v', 'your speed, downward, in m/s'], ['m', 'your mass, 70 kg'], ['g', 'the strength of gravity, 9.8 m/s²'],
   ['b', 'the brake constant, 350 kg/s: pull divided by speed'], ['v_t', 'terminal speed, $mg/b$, which is 1.96 m/s'], ['u', 'the gap, $v − v_t$. For the balloon, $T − A$'], ['τ', 'time constant, $m/b$, which is 0.2 s'],
+  ['a', 'drop radius, in metres in the formula'], ['η', 'air viscosity, in kg/(m s)'], ['ρ', 'water density, in kg/m³'],
   ['x_eq', 'the value that any such quantity settles at'], ['x₀', 'the value it starts from'], ['r', 'how fast a moving target drifts']
 ]
 
 export const relaxationLesson = {
   block: 'mp-calc-first-order-ode', version: 1, art: relaxationArt, symbols,
-  opening: [opening, warmUp, balance, read, step, solve, clock, test, worked, slip, moving, problems, computer],
+  opening: [opening, warmUp, balance, read, step, solve, clock, test, worked, clouds, slip, moving, problems, computer],
   closing: [keep, later]
 }

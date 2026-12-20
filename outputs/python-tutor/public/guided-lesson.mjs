@@ -17,7 +17,7 @@ export const guidedLessons = Object.fromEntries([relaxationLesson].map(lesson =>
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 // Keep a number and its unit on one line.
-const unit = /(\d) (?=(?:%|°C|µF|kΩ|m\/s²|m\/s|km\/h|kg\/s|kg|cm|mm|ms|min|bar|g|N|V|J|A|m|s)(?![\p{L}\d]))/gu
+const unit = /(\d) (?=(?:%|°C|µF|µm|kΩ|m\/s²|m\/s|km\/h|kg\/s|kg|cm|mm|ms|min|bar|g|N|V|J|A|m|s)(?![\p{L}\d]))/gu
 // A thin space sets off a differential, as in −k dt.
 const differentials = source => source.replace(/(?<=[\p{L}\d²³₀)]) (?=d[A-Za-z](?![A-Za-z/]))/gu, '\u2009')
 // Keep a comma or full stop on the same line as the formula before it.
@@ -285,6 +285,10 @@ export function createGuidedLessons({ main, store, rerender }) {
 
   // Mark the section being read in the map.
   function bind() {
+    // Keep playback next to the clock, in reach when the pictures stack on a phone.
+    for (const play of main.querySelectorAll('.gl-play')) {
+      play.closest('.gl-figure').querySelector('.study-inputs').append(play)
+    }
     const map = find('[data-gl-map]')
     if (!map || !globalThis.IntersectionObserver) return
     const seen = new Set()
@@ -364,6 +368,7 @@ export function createGuidedLessons({ main, store, rerender }) {
     revisitGuess()
   }
   main.addEventListener('pointerdown', event => {
+    if (playing && event.target.closest?.('[data-scrub]')) playing()
     const element = event.target.closest?.('[data-gl-sketch]')
     if (!element || !active(element) || dragging || !event.isPrimary || event.button !== 0) return
     const { sketch } = predict(), held = event.target.closest('[data-gl-handle]')?.dataset.glHandle, at = sketchPoint(element, sketch, event)
@@ -399,13 +404,16 @@ export function createGuidedLessons({ main, store, rerender }) {
     // A screen reader hears the last line instead of every frame.
     words.setAttribute('aria-live', 'off')
     const from = Number(slider.value) >= end ? 0 : Number(slider.value)
-    let start
+    let start, last
     const tick = now => {
       if (playing !== stop || !slider.isConnected) return
       start ??= now
       const time = Math.min(end, from + (now - start) / 1000), shown = still ? Math.floor(time * 2) / 2 : time
       slider.value = String(time >= end ? end : shown)
-      slider.dispatchEvent(new Event('input', { bubbles: true }))
+      if (slider.value !== last) {
+        last = slider.value
+        slider.dispatchEvent(new Event('input', { bubbles: true }))
+      }
       if (time >= end) stop()
       else requestAnimationFrame(tick)
     }
@@ -458,6 +466,7 @@ export function createGuidedLessons({ main, store, rerender }) {
   main.addEventListener('click', ({ target }) => {
     const button = target.closest('button')
     if (!button || !active(button)) return
+    if (playing && button.hasAttribute('data-preset')) playing()
     const { glSubmit, glShow, glJump, glUncover, glHint, glAnother, glTo } = button.dataset
     if (glSubmit) return submit(glSubmit)
     if (glShow) {
