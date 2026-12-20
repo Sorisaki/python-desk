@@ -1,4 +1,5 @@
 import { studyText } from './math-typeset.mjs'
+import { studyLink } from './study-links.mjs'
 // Interactive study figures. Each figure's model is a pure exported function, so tests can check the
 // geometry and the text equivalent against independent calculations. Placement lives in `places`;
 // lesson and textbook renderers ask for the figures of a block or part instead of naming them.
@@ -30,19 +31,28 @@ export function orderTrace(y, shearFirst) {
 }
 
 const readings = [[0, -2], [2, 0], [5, 4]]
-export function cartTrace(time, linear) {
-  let position = 0
+// The extra vertex is an assumption, never a fourth measured dot. Each segment
+// stays on one side of zero, so its absolute signed area is the distance travelled.
+const waiting = [...readings.slice(0, 2), [4, 0], readings[2]]
+export function cartMotion(time, model) {
+  const knots = model === 2 ? waiting : readings
+  let position = 0, distance = 0
   const pieces = []
-  for (let i = 1; i < readings.length; i++) {
-    const [a, v] = readings[i - 1]
-    const [b, w] = readings[i]
-    const width = Math.max(0, Math.min(b, time) - a)
-    if (!width) break
-    const end = linear ? v + (w - v) * width / (b - a) : v
+  for (let i = 1; i < knots.length; i++) {
+    const [a, v] = knots[i - 1], [b, w] = knots[i]
+    const width = Math.min(b, time) - a
+    if (width <= 0) break
+    const end = model === 1 ? v : v + (w - v) * width / (b - a)
     const area = width * (v + end) / 2
     pieces.push({ a, b: a + width, v, end, area })
     position += area
+    distance += Math.abs(area)
   }
+  return { pieces, position, distance }
+}
+
+export function cartTrace(time, linear) {
+  const { pieces, position } = cartMotion(time, linear ? 0 : 1)
   return { pieces, position }
 }
 
@@ -122,23 +132,86 @@ function orders({ y, stage, reference }) {
   return { plot: svg(280, 210, 'The two orders on one grid. ' + result, legend + grid + marks), result }
 }
 
-function cart(time, model) {
-  const linear = model === 0
-  const {pieces, position} = cartTrace(time, linear)
-  const px = t => 48 + 50*t, py = v => 105-18*v
-  const points = linear ? readings : [[0,-2],[2,-2],[2,0],[5,0]]
-  const areas = pieces.map(p=>'<polygon class="study-area" points="'+[[px(p.a),py(0)],[px(p.a),py(p.v)],[px(p.b),py(p.end)],[px(p.b),py(0)]].map(q=>q.join(',')).join(' ')+'"/>').join('')
-  const graph = svg(334,177,'Sampled velocity and signed area up to '+time+' seconds',areas+line(48,26,48,148,'study-axis')+line(46,105,305,105,'study-axis')+
-    label(15,17,'Velocity (m/s)','start')+label(302,175,'Time (s)','end')+
-    [-2,0,2,4].map(v=>label(31,py(v)+4,number(v))).join('')+[0,1,2,3,4,5].map(t=>label(px(t),161,t)).join('')+
-    path(points.map(([t,v])=>[px(t),py(v)]),'study-rule')+readings.map(([t,v])=>dot(px(t),py(v))).join('')+line(px(time),26,px(time),148,'study-now'))
-  const rail = x=>163+30*x
-  const pos = rail(position)
-  const track = svg(334,66,'Cart position '+number(position)+' metres',line(32,34,298,34,'study-axis')+
-    [-4,-2,0,2,4].map(x=>line(rail(x),34,rail(x),40,'study-axis')+label(rail(x),58,number(x)+' m')).join('')+
-    '<rect class="study-new" x="'+(pos-12)+'" y="16" width="24" height="12" rx="3"/>'+dot(pos-7,30)+dot(pos+7,30))
-  return {plot:graph+track,result:'At '+time+' s, signed displacement is '+number(position)+' m. Cart position is measured from its start.',
-    detail:'<p class="small">'+(pieces.length?'Signed contributions so far: '+pieces.map(p=>number(p.area)+' m over '+p.a+'–'+p.b+' s').join(', ')+'.':'The elapsed area is zero.')+' Values rounded to two decimal places.</p>'}
+const cartModels = ['Straight segments', 'Hold each reading', 'Wait from 2 to 4 s']
+const cartNames = ['Straight', 'Hold', 'Wait']
+const cartSigned = n => (n > 0 ? '+' : '') + number(n)
+
+function cart({ time, model, revealed, prediction, reference }) {
+  const px = t => 36 + 52 * t, py = v => 104 - 18 * v
+  const x = d => 166 + 32 * d
+  const points = readings.map(([t, v]) => dot(px(t), py(v), 'plate-marker', 5)).join('')
+  const axes = label(10, 15, 'Velocity (m/s)', 'start', 'plate-title') + label(307, 15, 'Time (s)', 'end') +
+    line(px(0), 26, px(0), 146, 'study-axis') +
+    [-2, 0, 2, 4].map(v => label(24, py(v) + 4, number(v), 'end') +
+      line(px(0), py(v), px(5), py(v), v ? 'study-grid' : 'study-axis')).join('') +
+    [0, 1, 2, 3, 4, 5].map(t => label(px(t), 162, t)).join('')
+  if (!revealed) return {
+    plot: svg(332, 174, 'Three readings with gaps between them. Right is positive.', axes + points),
+    result: 'The sensor reads −2, 0 and +4 m/s at 0, 2 and 5 s. Right is positive.'
+  }
+
+  const m = cartMotion(time, model)
+  const first = reference && cartMotion(time, reference.model)
+  // Draw separate horizontal segments at a jump. The last reading has zero duration.
+  const trace = (kind, cls) => cartMotion(5, kind).pieces.map(p =>
+    line(px(p.a), py(p.v), px(p.b), py(p.end), cls) +
+    (kind === 1 ? dot(px(p.b), py(p.end), 'cart-open', 3) : '')).join('')
+  const areas = m.pieces.map(p => '<polygon class="cart-fill" points="' +
+    [[px(p.a), py(0)], [px(p.a), py(p.v)], [px(p.b), py(p.end)], [px(p.b), py(0)]].map(q => q.join(',')).join(' ') + '"/>').join('')
+  const graph = axes + areas + trace(model, 'study-rule') + (first ? trace(reference.model, 'motion-first') : '') +
+    line(px(time), 24, px(time), 146, 'study-now') + points
+  const rail = line(16, 216, 316, 216, 'study-axis') +
+    [-4, -2, 0, 2, 4].map(d => line(x(d), 216, x(d), 221, 'study-axis') + label(x(d), 236, cartSigned(d) + ' m')).join('') +
+    line(x(0), 190, x(0), 216, 'study-leg') +
+    (first ? `<rect x="${x(first.position) - 15}" y="193" width="30" height="22" rx="4" class="motion-first"/>` : '') +
+    `<rect x="${x(m.position) - 11}" y="198" width="22" height="11" rx="3" class="study-new"/>` +
+    dot(x(m.position) - 7, 212, 'study-dot', 3) + dot(x(m.position) + 7, 212, 'study-dot', 3)
+  const position = (kind, state) => cartNames[kind] + ' · ' + cartSigned(state.position) + ' m'
+  const marks = label(10, 184, position(model, m), 'start', 'motion-current') +
+    (first ? label(322, 184, position(reference.model, first), 'end', 'motion-original') : '')
+  const result = `At ${number(time)} s, ${cartNames[model]} gives ${cartSigned(m.position)} m displacement and ${number(m.distance)} m distance.` +
+    (first ? ` The dashed outline follows the first rule (${cartNames[reference.model]}) at the same time, at ${cartSigned(first.position)} m.` : '')
+  const sum = m.pieces.length ? m.pieces.map(p => cartSigned(p.area) + ' m').join(', ') : 'No time has elapsed.'
+  const why = [
+    'With straight segments, the second triangle is both wider and taller than the first.',
+    'Each velocity lasts until the next reading. The last reading has no time left to act.',
+    'After reaching zero velocity at 2 s, the cart waits until 4 s, then speeds up uniformly.'
+  ][model]
+  const feedback = !first && time === 5 && model === 0
+    ? ['The first triangle does take the cart left. Compare the widths and heights.',
+      'The opposite areas would have to match to bring the cart home.', 'Yes. The positive triangle is larger.'][prediction]
+    : why
+  return { plot: svg(332, 246, result, graph + marks + rail), result,
+    detail: '<p class="small">Signed contributions so far · ' + sum + '</p><p class="small">' + feedback + '</p>' }
+}
+
+function cartChallenge({ time, model, prediction }) {
+  const next = model !== 0 ? 0 : prediction === 1 ? 2 : 1
+  const question = time !== 5 ? 'At this instant, how far apart will the two estimates be?' :
+    model !== 0 ? 'Would straight segments put the cart on the same side of zero?' :
+    ['Could the cart end on the left with these exact readings?', 'Could the cart get home if it waited two seconds before moving right?',
+      'Do these three readings guarantee a finish on the right?'][prediction]
+  return { question, label: ['Join the dots', 'Hold each reading', 'Add a two-second wait'][next], values: { model: next },
+    reflect: 'Drag across the graph or use the clock. When do the two carts first separate? Which points did the sensor measure?' }
+}
+
+function cartTransfer({ prediction }) {
+  if (prediction === 1) return {
+    question: 'A cart’s velocity rises uniformly from −3 to +3 m/s in 4 s. How far does it travel, counting both directions?',
+    choices: [
+      ['0 m', 'Zero is the displacement. Draw the two triangles on opposite sides of the axis.'],
+      ['6 m', 'Each triangle has base 2 s and height 3 m/s. The two 3 m trips cancel in displacement and add in distance.'],
+      ['12 m', 'That would require a steady speed of 3 m/s. The cart slows to zero halfway through.']
+    ], answer: 1
+  }
+  return {
+    question: 'A new log reads +2 m/s at 0 s and −4 m/s at 3 s. Which finish does the log guarantee?',
+    choices: [
+      ['3 m left', 'A straight segment gives −3 m. What if the cart holds +2 m/s until the last instant?'],
+      ['6 m right', 'Holding the first reading gives +6 m. Try a steady change of velocity instead.'],
+      ['Neither finish', 'A straight segment gives −3 m. Holding the first reading gives +6 m. Both fit the two measurements.']
+    ], answer: 2
+  }
 }
 
 const figures = {
@@ -152,10 +225,14 @@ const figures = {
     draw: orders, followUp: orderChallenge,
     key: 'A dot inside the square means the outputs agree. Change the stage to check each step.',
     places: { lesson: ['math-compose-order'], parts: ['trace-the-orders'] } },
-  cart: {title:'Move a cart through a velocity graph', prompt:'At 0, 2 and 5 seconds the velocities are −2, 0 and +4 m/s. Predict which side of the start the cart ends on. Advance time, then change the assumption between samples.',
-    controls:[slider('time','Elapsed time (s)',0,5,0,0.5), choice('model','Between samples',['Connect with a straight line','Hold the earlier velocity'])],
-    draw:s => cart(s.time, s.model), key:'Dots are measured velocities. The dashed line marks the selected time. Shaded area below zero moves the cart left; area above zero moves it right.',
-    places:{ lesson:['math-signed-accumulation'], parts:['choose-an-interpolation', 'physics-samples'] } },
+  cart: { title: 'Where will the cart finish?',
+    prompt: 'Join the velocity readings with straight lines. At 5 s, where is the cart relative to its start?',
+    predict: { kind: 'choice', explore: true, options: ['Left of the start', 'Back at the start', 'Right of the start'], button: 'Run the cart' },
+    controls: [slider('time', 'Elapsed time (s)', 0, 5, 5, 0.25), choice('model', 'Between samples', cartModels)],
+    draw: cart, followUp: cartChallenge, transfer: cartTransfer,
+    scrub: { values: x => ({ time: Math.max(0, Math.min(20, Math.round((x - 36) / 13))) / 4 }) },
+    key: 'Dots are sensor readings. Shaded area below zero moves the cart left. Area above zero moves it right.',
+    places: { lesson: ['math-signed-accumulation', 'physics-samples'], parts: ['choose-an-interpolation', 'physics-samples'] } },
   ...mathFigures,
   ...cFigures,
   ...pythonFiguresCore,
@@ -190,7 +267,11 @@ export const lessonFigures = placed('lesson')
 export const partFigures = placed('parts')
 
 export function bindStudyFigures(main) {
-  for (const panel of main.querySelectorAll('[data-study-figure]')) bindFigure(panel, figures[panel.dataset.studyFigure])
+  const link = studyLink(figures)
+  for (const panel of main.querySelectorAll('[data-study-figure]')) {
+    const id = panel.dataset.studyFigure
+    bindFigure(panel, figures[id], link?.id === id ? link : null)
+  }
 }
 
 export { controlList }

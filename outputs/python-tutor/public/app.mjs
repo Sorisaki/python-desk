@@ -1173,6 +1173,13 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   main.focus()
 })
 function focusRoute(oldURL) {
+  const comparison = main.querySelector('[data-study-arrival]')
+  if (comparison) {
+    comparison.removeAttribute('data-study-arrival')
+    comparison.focus({ preventScroll: true })
+    comparison.scrollIntoView({ block: 'start' })
+    return
+  }
   const { section, key, detail, subsection, focus } = route()
   // Arriving from the map, the location control briefly takes up the mark the learner chose there.
   if (oldURL && new URL(oldURL).hash.startsWith('#roadmap/')) main.querySelector('.study-locator')?.setAttribute('data-arrived', '')

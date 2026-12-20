@@ -123,6 +123,24 @@
 .study-follow-up span:empty { display: none; }
 .study-follow-up button { min-height: 2.75rem; color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
 .study-follow-up button:hover { background: var(--selected); }
+.study-follow-up [data-try-case] { background: var(--accent); color: var(--on-accent); }
+.study-follow-up:has([data-try-case]:not([hidden])) span { flex-basis: 100%; }
+.study-follow-up [data-try-case]:hover { background: var(--accent-hover); }
+.study-case h4 { font: 600 1.1rem/1.5 var(--heading); margin-block: .5rem 1rem; }
+.study-case-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.study-case-choices button, .study-case > button { min-height: 2.75rem; }
+.study-case-choices [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.study-case [role="status"] { max-width: 66ch; }
+.cart-fill { fill: color-mix(in srgb, var(--series) 18%, transparent); }
+.cart-open { fill: var(--surface); stroke: var(--series); stroke-width: 1.5; }
+.motion-first { fill: none; stroke: var(--series-alt); stroke-width: 2.2; stroke-dasharray: 6 4; }
+.motion-across { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 3; }
+.release-square { fill: none; stroke: var(--series-alt); stroke-width: 2; }
+.study-figure [data-scrub] { cursor: ew-resize; touch-action: pan-y pinch-zoom; user-select: none; }
+.study-figure:is([data-study-figure="cart"], [data-study-figure="secant"]) svg text { font-size: 13px; }
+.study-figure svg text.motion-current { fill: var(--series); font-weight: 650; }
+.study-figure svg text.motion-original { fill: var(--series-alt); font-weight: 650; }
+.study-figure:is([data-study-figure="cart"], [data-study-figure="secant"]) svg { max-width: 26rem; }
 .study-figure .tank-water { fill: color-mix(in srgb, var(--series) 24%, transparent); }
 .order-grid { fill: none; stroke: var(--grid); opacity: .4; stroke-width: .7; }
 .order-square { fill: var(--surface); stroke: var(--series-model); stroke-width: 2; }
