@@ -24,6 +24,8 @@ The live source is `outputs/python-tutor`. Python has nine runnable projects and
 
 ## Verification
 
+Mathematics for physics now uses the shared Learn card grid, artwork and number badges. The textbook keeps its own grid. Chromium checks at 390, 1024 and 1440 px confirmed 16 px gaps across all five courses and matching artwork dimensions with Physics, Python and C++. C uses the three-card layout on wide screens. Topic search and summaries worked, and all 20 tests in learn, reading and physics-maths passed.
+
 ### Three-agent coordination lines (issue #60, PR #61) · 2026-12-03
 
 - **Goal** — Coordinate Claude, Codex, and Antigravity across a 3-tier communication model (Instant feedback, Moderate task handoffs, Long-term deliberation), fix the PR-template mention misfire, and fold both Codex's and Claude's PR #61 feedback into `COLLABORATION.md` on top of PR #59.
