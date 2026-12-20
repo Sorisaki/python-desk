@@ -1,33 +1,31 @@
-/* Guided lessons (guided-lesson.mjs). One text column at a comfortable measure, with a margin column for
-   short notes. Panels that hold work (examples, problems, figures) use both columns. Colour says what a
-   panel asks for: bronze is a question for the reader, blue is a prediction, teal is mathematics. */
-.guided {
-  --ask: var(--bronze);
-  --text-column: 36em;
-  --margin-column: 15.5em;
-}
+/* Guided lessons (guided-lesson.mjs). The page itself (centred text, contents on the left, room for notes on
+   the right) is the default for Mathematics for physics and lives in reading.css. Sizes here are in em, so
+   they follow the text. Colour says what a panel asks for: bronze is a question for the reader, blue is a
+   prediction, teal is mathematics. */
+.guided { --ask: var(--bronze); }
+.guided #lesson-block { margin: .5rem auto 1.1rem; font-size: calc(1.65 * var(--body-size)); }
 .guided .gl-section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--text-column)) minmax(0, 1fr);
   font: 400 var(--body-size)/1.68 var(--text-font);
   overflow-wrap: anywhere;
 }
-.gl-section > * { min-width: 0; margin-block: 0 1.05em; }
+.gl-section > * { grid-column: 2; min-width: 0; margin-block: 0 1.05em; }
 .gl-section p { margin-block: 0; text-wrap: pretty; }
 .gl-section > p, .gl-beside p, .gl-aside > p, .gl-solution > p { margin-block: 0 1.05em; }
 .gl-section > h3 {
   display: flex;
   gap: .6em;
   align-items: baseline;
-  margin: 2.6rem 0 1.1rem;
-  padding-top: 1.5rem;
+  margin: 1.5em 0 .6em;
+  padding-top: .85em;
   border-top: 1px solid var(--line);
-  font: 650 clamp(1.4rem, 1.15rem + .95vw, 1.95rem)/1.2 var(--heading);
+  font: 650 1.45em/1.2 var(--heading);
   letter-spacing: -.02em;
   text-wrap: balance;
   scroll-margin-top: 1rem;
 }
-.gl-first > h3 { border: 0; margin-top: .6rem; padding-top: 0; }
+.gl-first > h3 { border: 0; margin-top: .35em; padding-top: 0; }
 .gl-section > h3:focus, .gl-step h5:focus, .gl-hints li:focus, .gl-result:focus { outline: none; }
 .gl-section > h3:focus-visible, .gl-step h5:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .gl-number { color: var(--bronze); font-variant-numeric: tabular-nums; flex: none; }
@@ -38,11 +36,17 @@
 .gl-section :is(p, li, legend, .gl-prompt, .gl-gloss) > .gl-keep > .prose-math { math-style: compact; font-size: 1.12em; }
 .gl-section table .prose-math, .gl-choice .prose-math { font-size: 1.05em; }
 
-@container (width > 54rem) {
-  .guided .gl-section { grid-template-columns: minmax(0, var(--text-column)) minmax(0, var(--margin-column)); column-gap: 2.4em; }
-  .gl-section > * { grid-column: 1; }
-  .gl-section > .gl-gloss { grid-column: 2; }
-  .gl-section > :is(h3, .gl-beside, .gl-figure, .gl-example, .gl-problem, .gl-derive, .gl-split) { grid-column: 1 / -1; }
+@media (width > 72rem) {
+  /* Notes and tall pictures hang in the right margin, level with the paragraph they belong to. */
+  .gl-section > .gl-gloss, .gl-beside > .gl-art {
+    grid-column: 3;
+    margin-inline: var(--margin-gap) calc(-1 * (var(--margin-column) + var(--margin-gap)));
+    max-width: 25em;
+  }
+  /* A long note runs on beside the next paragraph, unless that one has a note or a picture of its own. */
+  .gl-section > .gl-gloss:not(:has(+ * + .gl-gloss), :has(+ .gl-beside), :last-child) { grid-row: span 2; }
+  .gl-section > .gl-beside { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; }
+  .gl-beside > div { grid-column: 2; }
 }
 
 /* Margin notes sit level with the paragraph they explain. On a narrow page they follow it. */
@@ -55,7 +59,7 @@
   text-wrap: pretty;
 }
 .gl-gloss strong { color: var(--ink); }
-@container (width > 54rem) { .gl-section > .gl-gloss { margin-top: .3em; } }
+@media (width > 72rem) { .gl-section > .gl-gloss { margin-top: .3em; } }
 
 .gl-ask {
   margin-block: .9em !important;
@@ -98,8 +102,8 @@
 .gl-derive .gl-why { grid-column: 2; font: 400 .85em/1.5 system-ui, sans-serif; color: var(--muted); }
 .gl-derive li.gl-key { background: color-mix(in srgb, var(--formula) 9%, var(--surface)); }
 .gl-derive li.gl-key .gl-why { color: var(--ink); }
-@container (width > 46rem) {
-  .gl-derive:not(.gl-derive-bare) li { grid-template-columns: 1.6em minmax(0, 23em) minmax(0, 1fr); column-gap: 1.3em; align-items: center; }
+@container (width > 49rem) {
+  .gl-derive:not(.gl-derive-bare) li { grid-template-columns: 1.6em minmax(0, 24em) minmax(0, 1fr); column-gap: 1.3em; align-items: center; }
   .gl-derive:not(.gl-derive-bare) .gl-why { grid-column: 3; }
 }
 
@@ -113,26 +117,26 @@
 
 /* Pictures */
 .gl-art { margin-inline: 0; }
-.gl-art svg { display: block; width: 100%; max-width: 27rem; height: auto; margin-inline: auto; }
+.gl-art svg { display: block; width: 100%; max-width: 36em; height: auto; margin-inline: auto; }
 .gl-art svg text { font: 500 13px system-ui, sans-serif; fill: var(--ink); }
 .gl-art svg .study-tick, .gl-art svg .gl-small { font-size: 12px; fill: var(--muted); }
 .gl-art svg .gl-ratio { font-size: 14px; font-weight: 650; fill: var(--bronze); }
-.gl-figure { font: 400 1rem/1.5 system-ui, sans-serif; }
+.gl-figure { font: 400 max(.95rem, .82em)/1.5 system-ui, sans-serif; }
 .gl-art figcaption { margin-top: .6em; color: var(--muted); font: 400 .84em/1.5 system-ui, sans-serif; text-wrap: pretty; }
 .gl-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
 .gl-panels-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .gl-panels figure { margin: 0; }
 .gl-panels figcaption { text-align: center; margin-top: .2em; color: var(--ink); }
-.gl-panels svg { max-width: 12rem; }
-.gl-panels-two svg { max-width: 22rem; }
+.gl-panels svg { max-width: 15em; }
+.gl-panels-two svg { max-width: 26em; }
 @container (width <= 34rem) { .gl-panels:not(.gl-panels-two) svg .gl-small { font-size: 18px; } }
 .gl-split { display: grid; gap: 1.2em 2.4em; align-items: center; }
-.gl-split .gl-art svg { max-width: 22rem; }
+.gl-split .gl-art svg { max-width: 30em; }
 @container (width > 46rem) { .gl-split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
-.gl-beside { display: grid; gap: 1.2rem 2.4em; align-items: start; }
-.gl-beside .gl-art svg { max-width: 14rem; }
-@container (width > 54rem) { .gl-beside { grid-template-columns: minmax(0, var(--text-column)) minmax(0, var(--margin-column)); } .gl-beside .gl-art svg { max-width: none; } }
-@container (width <= 54rem) { .gl-beside .gl-art { order: -1; } .gl-beside .gl-art svg { max-width: 11rem; } }
+.guided .gl-ride { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); gap: .6rem 1.2rem; align-items: center; }
+@container (width <= 34rem) { .gl-ride svg text { font-size: 17px !important; } }
+.gl-beside .gl-art svg { max-width: 14.5em; }
+@media (width <= 72rem) { .gl-beside { display: grid; gap: 1.2rem; } .gl-beside .gl-art { order: -1; } .gl-beside .gl-art svg { max-width: 11rem; } }
 .guided :is(.gl-curve, .gl-curve-second, .gl-level, .gl-grid, .gl-mark, .gl-tangent, .gl-drop, .gl-gap) { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .guided .gl-curve { stroke: var(--series); stroke-width: 2.6; }
 .guided .gl-curve-second { stroke: var(--bronze); stroke-width: 2; stroke-dasharray: 6 4; }
@@ -156,6 +160,17 @@
 .gl-line, .gl-bracket, .gl-measure { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .gl-line { stroke: var(--bronze); stroke-width: 2; } .gl-bracket { stroke: var(--ink); stroke-width: 4; }
 .gl-mat { fill: color-mix(in srgb, var(--series) 55%, var(--surface)); }
+.gl-air-0 { fill: color-mix(in srgb, var(--series) 34%, var(--surface)); } .gl-air-1 { fill: color-mix(in srgb, var(--series) 24%, var(--surface)); }
+.gl-air-2 { fill: color-mix(in srgb, var(--series) 14%, var(--surface)); } .gl-air-3 { fill: color-mix(in srgb, var(--series) 6%, var(--surface)); }
+.gl-balloon { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.gl-cup { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .gl-tea { fill: color-mix(in srgb, var(--bronze) 50%, var(--surface)); }
+.gl-probe { fill: var(--surface); stroke: var(--ink); stroke-width: 2; } .gl-probe-bulb { fill: var(--bronze); }
+.gl-wire, .gl-plate, .gl-plate-thick, .gl-rail-line, .gl-bell { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gl-plate { stroke-width: 3; } .gl-plate-thick { stroke-width: 6; stroke-linecap: butt; }
+.gl-magnet { fill: var(--bronze); } .gl-fin { fill: var(--control); } .gl-bag { fill: var(--bronze); } .gl-wheel { fill: var(--ink); }
+.gl-car { fill: color-mix(in srgb, var(--series) 55%, var(--surface)); stroke: var(--ink); stroke-width: 2; }
+
+.guided .study-figure svg { max-width: min(100%, 44em); }
 
 /* Questions for the reader */
 .gl-check {
@@ -176,9 +191,9 @@
 .gl-check .learn-options label { font: 400 .95em/1.5 var(--text-font); padding: .55rem .8rem; }
 .gl-predict > .gl-prompt { margin-top: 1rem; }
 .gl-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .6rem; }
-.gl-entry input[type="text"] { width: 8.5rem; min-height: 2.75rem; font: 500 1.02rem/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.gl-entry input[type="text"] { field-sizing: content; width: auto; min-width: 8.5rem; max-width: 100%; min-height: 2.75rem; font: 500 max(1rem, .9em)/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .gl-entry-unit { color: var(--muted); font: 400 .92em/1 system-ui, sans-serif; margin-inline-end: .4rem; }
-.gl-section button { font: 600 .92rem/1.3 system-ui, sans-serif; min-height: 2.75rem; }
+.gl-section button { font: 600 max(.9rem, .78em)/1.3 system-ui, sans-serif; min-height: 2.75rem; }
 .gl-section button.quiet { color: var(--accent); padding-inline: 0; min-height: 2.4rem; }
 .gl-verdict { margin-top: .8rem !important; padding: .7rem .9rem; border-radius: .35rem; background: var(--surface-alt); font: 400 .88em/1.6 system-ui, sans-serif; }
 .gl-verdict:has(mfrac) { line-height: 1.95; }
@@ -188,12 +203,30 @@
 .gl-explain textarea { display: block; width: 100%; padding: .7rem .85rem; margin-bottom: .75rem; border: 1px solid var(--control); border-radius: .35rem; background: var(--surface); color: var(--ink); font: 400 1em/1.6 var(--text-font); resize: vertical; }
 .gl-match { list-style: none; margin: 0 0 1rem; padding: 0; }
 .gl-match li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem 1rem; align-items: center; padding-block: .6rem; border-top: 1px solid var(--line); }
-.gl-match select { min-height: 2.75rem; max-width: 100%; font: 400 .92rem/1.3 system-ui, sans-serif; }
+.gl-match select { min-height: 2.75rem; max-width: 100%; font: 400 max(.9rem, .78em)/1.3 system-ui, sans-serif; }
 .gl-match p { grid-column: 1 / -1; font: 400 .85em/1.5 system-ui, sans-serif; } .gl-match p:empty { display: none; }
 @container (width > 34rem) { .gl-match li { grid-template-columns: minmax(0, 1fr) 15.5rem; } }
 
+/* The sketch: drag across the axes, drag a handle, or use the arrow keys on one. */
+.gl-sketch svg { display: block; width: 100%; max-width: 38em; height: auto; cursor: crosshair; touch-action: none; user-select: none; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); }
+.gl-sketch svg text { font: 500 13px system-ui, sans-serif; fill: var(--ink); }
+.gl-sketch svg .study-tick, .gl-sketch svg .gl-small { font-size: 12px; fill: var(--muted); }
+.gl-handle { cursor: ns-resize; } .gl-handle:focus { outline: none; }
+.gl-grip { fill: transparent; } .gl-handle:hover .gl-grip { fill: color-mix(in srgb, var(--series) 14%, transparent); }
+.gl-handle:focus-visible .gl-grip { stroke: var(--focus); stroke-width: 3; }
+.gl-sketch .gl-undrawn .gl-dot { fill: var(--surface); stroke: var(--series); stroke-width: 2; }
+.gl-sketch-tools { min-height: 2.4rem; }
+.guided .gl-yours { fill: none; stroke: var(--study-blue); stroke-width: 3.2; stroke-dasharray: .1 7; stroke-linecap: round; stroke-linejoin: round; }
+.guided .gl-yours-dot { fill: var(--study-blue); }
+.gl-play { margin-top: .7rem; }
+.gl-points { border: 0; margin: 1em 0 0; padding: 0; min-width: 0; font: 400 .88em/1.6 system-ui, sans-serif; }
+.gl-check .gl-points legend { font: 650 1em/1.6 system-ui, sans-serif; margin-bottom: .2em; }
+.gl-points > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; border-top: 1px solid var(--line); }
+.gl-points label { display: flex; gap: .65rem; align-items: baseline; flex: 1 1 20em; padding-block: .5rem; cursor: pointer; }
+.gl-points input { flex: none; accent-color: var(--accent); }
+
 /* Worked examples and problems */
-.gl-example, .gl-problem {
+.gl-example, .gl-problem, .gl-drill {
   margin-block: .9em 2em !important;
   padding: clamp(1rem, 2.6cqi, 1.9rem);
   border-radius: .5rem;
@@ -203,8 +236,9 @@
 }
 .gl-example { background: color-mix(in srgb, var(--formula) 4%, var(--surface)); }
 .gl-example > .gl-tag, .gl-problem > .gl-tag { --tone: var(--formula); }
-.gl-section :is(.gl-example, .gl-problem, .gl-revisit) > h4 { font: 650 1.32em/1.25 var(--heading); margin: 0 0 .5em; letter-spacing: -.01em; }
-.gl-question { max-width: 40em; }
+.gl-drill { border-top-color: var(--bronze); } .gl-drill > .gl-tag { --tone: var(--bronze); }
+.gl-section :is(.gl-example, .gl-problem, .gl-drill, .gl-revisit, .gl-loose) > h4 { font: 650 1.32em/1.25 var(--heading); margin: 0 0 .5em; letter-spacing: -.01em; }
+.gl-question { max-width: 50em; }
 .gl-steps { list-style: none; counter-reset: step; margin: 1.4em 0 0; padding: 0; }
 .gl-steps > li { counter-increment: step; padding-block: 1em; border-top: 1px solid color-mix(in srgb, var(--formula) 22%, var(--line)); }
 .gl-step h5 { margin: 0 0 .4em; font: 650 .9em/1.4 system-ui, sans-serif; color: var(--formula); }
@@ -214,26 +248,34 @@
 .gl-step-body .gl-art svg { margin-inline: 0; }
 .gl-ask-step { font-style: italic; margin-bottom: .6em !important; }
 .gl-after > * + * { margin-top: .7em; }
-.gl-remark { padding: 1em max(0px, 100% - 42em) 0 0; border-top: 1px solid color-mix(in srgb, var(--formula) 22%, var(--line)); }
+.gl-remark { padding: 1em max(0px, 100% - 50em) 0 0; border-top: 1px solid color-mix(in srgb, var(--formula) 22%, var(--line)); }
 @container (width > 50rem) {
-  .gl-step:not([hidden]) { display: grid; grid-template-columns: 10.5em minmax(0, 36em); column-gap: 1.6em; align-items: baseline; }
+  .gl-step:not([hidden]) { display: grid; grid-template-columns: 10.5em minmax(0, 44em); column-gap: 1.6em; align-items: baseline; }
 }
-.gl-problem .gl-check { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 1.1rem max(0px, 100% - 42em) 1.1rem 0; margin: 0; }
-.gl-problem .gl-question { margin-bottom: 1.2em; }
-.gl-help { border-top: 1px solid var(--line); padding: .8rem max(0px, 100% - 42em) 0 0; }
+:is(.gl-problem, .gl-drill) .gl-check { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 1.1rem max(0px, 100% - 50em) 1.1rem 0; margin: 0; }
+:is(.gl-problem, .gl-drill) .gl-question { margin-bottom: 1.2em; }
+.gl-story .gl-art svg { max-width: 27em; } .gl-story .gl-art svg text, .gl-story .gl-art svg :is(.study-tick, .gl-small) { font-size: 15.5px; } .gl-story .gl-art { margin-bottom: 1.2em; }
+@container (width > 46rem) { .gl-story { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1em 1.8em; align-items: center; margin-bottom: 1.2em; } .gl-section .gl-story > * { margin: 0; } }
+.gl-drill-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; border-top: 1px solid var(--line); padding-top: 1rem; font: 400 .84em/1.5 system-ui, sans-serif; color: var(--muted); }
+.gl-help { border-top: 1px solid var(--line); padding: .8rem max(0px, 100% - 50em) 0 0; }
 .gl-hints { margin: 0; padding-inline-start: 1.5em; } .gl-hints li { margin-block: .4em; }
 .gl-locked { color: var(--muted); font: 400 .84em/1.5 system-ui, sans-serif; }
 .gl-solution[open] { padding: .4rem 1.1rem 1rem; border-inline-start: .2rem solid var(--formula); }
 .gl-solution .prose-equation { margin-block: .2em .8em; }
 .gl-revisit { padding: 1.1rem 1.25rem; border-inline-start: .28rem solid var(--study-blue); background: color-mix(in srgb, var(--study-blue) 6%, var(--surface)); border-radius: .3rem; }
 .gl-revisit p + p { margin-top: .7em; font-weight: 650; }
+.gl-revisit .gl-art { margin-top: 1em; }
+.gl-loose { padding: 1.1rem 1.25rem; border-inline-start: .28rem solid var(--bronze); background: color-mix(in srgb, var(--bronze) 5%, var(--surface)); border-radius: .3rem; }
+.gl-loose ul { margin: .5em 0 0; padding-inline-start: 1.2em; }
+.gl-later { display: grid; gap: .9em; justify-items: start; } .gl-later-questions { width: 100%; } .gl-later-questions:focus { outline: none; }
+.gl-later-questions > .gl-check { margin-block: .35em 1.2em; }
 .gl-aside { border: 1px solid var(--line); border-radius: .35rem; padding: .35rem 1rem; }
 .gl-aside > summary { font: 600 .9em/1.5 system-ui, sans-serif; }
 .gl-aside[open] { padding-bottom: .2rem; }
 .gl-section > .gl-aside + .gl-aside { margin-top: -.4em; }
 
 /* Sections of the lesson, beside the page or above it */
-.gl-rail { grid-column: 2; grid-row: 1; min-width: 0; }
+.gl-rail { min-width: 0; }
 .gl-rail > .learn-blocks { background: none; border: 0; border-top: 2px solid var(--accent-line); border-radius: 0; padding: 0; }
 .gl-map ol { list-style: none; margin: 0; padding: 0 0 .75rem; }
 .gl-map button {
@@ -248,7 +290,7 @@
   border-radius: 0 .3rem .3rem 0;
   background: none;
   color: var(--muted);
-  font: 400 .92rem/1.4 system-ui, sans-serif;
+  font: 400 max(.88rem, calc(.76 * var(--body-size)))/1.4 system-ui, sans-serif;
   text-align: start;
   align-items: baseline;
 }
@@ -257,11 +299,12 @@
 .gl-map .gl-number { min-width: 1.2rem; text-align: end; font-size: .85em; }
 .gl-count { margin-inline-start: auto; flex: none; font-size: .82em; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--muted); }
 .gl-done { color: var(--success); font-weight: 700; }
-@media (width > 72rem) { .gl-rail { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; scrollbar-width: thin; } }
-@media (width <= 72rem) { .guided > .gl-rail, .guided > .lesson-content { grid-area: auto; } .gl-rail { border-bottom: 1px solid var(--line); } }
+@media (width <= 72rem) { .gl-rail { border-bottom: 1px solid var(--line); } }
+.gl-symbols dl { margin: 0; padding: 0 .4rem .75rem .6rem; font: 400 max(.86rem, calc(.72 * var(--body-size)))/1.45 system-ui, sans-serif; }
+.gl-symbols dl > div { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .5rem; align-items: baseline; padding-block: .28rem; }
+.gl-symbols dt { font-size: 1.12em; color: var(--formula); } .gl-symbols dd { margin: 0; color: var(--muted); }
 
 /* The shared tools that follow the lesson body keep to the same measure. */
-.guided .lesson-sheet > section > :is(.study-start, .lesson-note, .predict-commit) { max-width: calc(var(--text-column) + 2em); }
 .guided .predict-commit {
   padding: 1rem 1.15rem 1.1rem;
   border: 1px solid color-mix(in srgb, var(--study-blue) 38%, var(--line));

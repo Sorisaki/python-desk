@@ -296,13 +296,19 @@ main:has(.lesson-layout) .page-head > p {
   .math-book-equations .prose-math { font-size: 1.12rem; }
 }
 
-/* Mathematics for physics. Size the paper and its outline together so the
-   sheet and paragraph share their outer margins. */
+/* Mathematics for physics. The text stands in the centre of the page between two equal margins.
+   Lessons keep their contents in the left margin and leave the right one for notes. */
 main:has(.math-book-contents .methods-index, .methods-reading, .methods-lesson, .methods-guide) {
   --gutter: clamp(1rem, 4vw - 2rem, 2.45rem);
-  --body-size: clamp(1.1rem, .9rem + .4vw, 1.42rem);
+  /* Palatino's digits have one height, as the digits in the mathematics do. Its letters are small for
+     their size, so it is set 4 % larger than Georgia would be. */
+  --text-font: "Palatino Linotype", Palatino, "TeX Gyre Pagella", P052, "Book Antiqua", Georgia, serif;
+  --heading: var(--text-font);
+  --body-size: clamp(1.085rem, .89rem + .395vw, 1.4rem);
   --reading-width: 100%;
-  --outline-width: clamp(14.25rem, 32vw - 11rem, 26rem);
+  --margin-column: clamp(13.5rem, 16.5vw, 28rem);
+  --margin-gap: 1.6rem;
+  --text-column: calc(47 * var(--body-size));
   max-width: none;
   padding: clamp(.75rem, 1.4vw, 1.65rem) clamp(.7rem, 5vw - 3.2rem, 2.25rem) 2rem;
 }
@@ -325,7 +331,11 @@ main:has(.math-book-contents .methods-index, .methods-reading) .book-navigation 
 .methods-reading .math-book-graph { max-width: 44rem; margin-inline: auto; }
 .methods-reading .math-book-part:first-of-type { padding-top: .5rem; }
 .methods-reading .math-book-copy, .methods-lesson .lesson-content { container-type: inline-size; }
-.methods-lesson > .lesson-content .lesson-sheet > section > p { max-width: var(--reading-width); }
+.methods-lesson .lesson-sheet > section { container-type: inline-size; }
+.methods-lesson .lesson-sheet > :not(section[aria-labelledby="lesson-block"]),
+.methods-lesson .lesson-sheet > section[aria-labelledby="lesson-block"] > :not(.gl-section),
+.methods-lesson > .lesson-content > :not(.lesson-sheet) { width: 100%; max-width: var(--text-column); margin-inline: auto; }
+.methods-lesson #lesson-block { margin-inline: auto; }
 .methods-lesson .learn-blocks .book-lesson-label { color: var(--bronze); letter-spacing: .05em; }
 .methods-lesson .learn-blocks ol a { padding-block: .48rem; }
 .methods-lesson .learn-blocks > summary { font-size: .85rem; }
@@ -459,6 +469,8 @@ main:has(.math-book-contents .methods-index, .methods-reading) .book-navigation 
   border-inline-start: 2px solid var(--accent-line);
 }
 .topic-grid .section-hits a { padding: .45rem 0; font-size: .94rem; line-height: 1.4; }
+.topic-grid .lesson-entry.guided-entry { font-weight: 700; }
+p.guided-entry { width: 100%; max-width: var(--text-column, var(--reading-width)); margin: 1rem auto 0; font-size: 1rem; }
 .topic-grid .lesson-entry::after { content: " →" / ""; }
 .topic-grid li:has(.lesson-entry) > div > a:first-child { padding-bottom: .18rem; }
 .methods-index + .study-disclosure { border-top: 1px solid var(--line); padding-top: 1.1rem; }
@@ -527,31 +539,11 @@ main:has(.methods-index) > .methods-index { margin-top: 1.55rem; }
     align-items: start;
   }
   .methods-guide .lesson-checkpoint { grid-area: 1 / 2 / 3 / 3; margin: 0; padding: 0 0 0 var(--gutter); border: 0; border-left: 1px solid var(--line); }
-  .methods-reading, .lesson-layout.methods-lesson {
-    --side-outline: 1;
-    grid-template-columns: minmax(0, 1fr) var(--outline-width);
-    gap: var(--gutter);
-  }
-  .methods-reading .math-book-section { grid-column: 1; grid-row: 1; }
-  .methods-rail {
-    grid-column: 2;
-    position: sticky;
-    top: 1rem;
-    max-height: calc(100dvh - 2rem);
-    overflow: auto;
-    scrollbar-width: thin;
-    padding: 0 .25rem;
-  }
-}
-@media (min-width: 112rem) {
-  .lesson-layout.methods-lesson {
-    --outline-width: 26vw;
-    --body-size: clamp(1.4rem, 1.22vw, 1.75rem);
-  }
-  .methods-lesson .learn-blocks ol a { font-size: 1rem; }
-  .methods-reading { grid-template-columns: 17% minmax(0, 1fr) 18%; }
+  .methods-reading, .lesson-layout.methods-lesson { --side-outline: 1; gap: var(--gutter); }
+  .methods-reading { grid-template-columns: var(--margin-column) minmax(0, 1fr) var(--margin-column); }
+  .methods-reading .math-book-section { grid-column: 2; grid-row: 1; }
   .methods-rail { display: contents; }
-  .methods-rail > details {
+  .methods-rail > details, .methods-lesson > :is(.learn-blocks, .gl-rail) {
     position: sticky;
     top: 1rem;
     max-height: calc(100dvh - 2rem);
@@ -560,12 +552,23 @@ main:has(.methods-index) > .methods-index { margin-top: 1.55rem; }
     padding: 0 .25rem;
   }
   .methods-rail .chapter-map { grid-column: 1; grid-row: 1; margin: 0; }
-  .methods-reading .math-book-section { grid-column: 2; }
   .methods-rail .reading-map { grid-column: 3; grid-row: 1; }
+  /* The lesson's paper runs the full width, and its contents lie on the left margin. */
+  .lesson-layout.methods-lesson { grid-template-columns: minmax(0, 1fr); }
+  .methods-lesson > :is(.learn-blocks, .gl-rail, .lesson-content) { grid-area: 1 / 1; }
+  .methods-lesson > :is(.learn-blocks, .gl-rail) { z-index: 1; width: var(--margin-column); margin: var(--gutter) 0 0 .9rem; }
+  .methods-lesson .learn-blocks > summary { background: var(--surface); }
+  .methods-lesson .lesson-sheet { padding-inline: calc(var(--margin-column) + var(--margin-gap) + .9rem); }
+  /* Words to know are margin notes to the key idea. */
+  .methods-lesson .key-idea { position: relative; }
+  .methods-lesson .key-idea > .note-terms { position: absolute; inset: 0 auto auto calc(100% + var(--margin-gap)); width: var(--margin-column); margin: 0; padding: 0; border: 0; }
+  .methods-lesson .key-idea > .note-terms > div { display: block; padding: 0 0 .7rem; }
+}
+@media (min-width: 112rem) {
+  main:has(.lesson-layout.methods-lesson) { --body-size: clamp(1.38rem, 1.2vw, 1.72rem); }
+  .methods-lesson .learn-blocks ol a { font-size: 1rem; }
 }
 
 @media (min-width: 135rem) {
-  .methods-reading { grid-template-columns: 19% minmax(0, 1fr) 20%; --body-size: clamp(1.42rem, 1.05vw, 1.75rem); }
-  .methods-lesson .lesson-sheet > section[aria-labelledby="lesson-block"] > p:not([class]),
-  .methods-reading .math-book-copy > p:not([class]) { max-width: 96ch; }
+  main:has(.methods-reading .math-book-section) { --margin-column: 19vw; --body-size: clamp(1.4rem, 1.04vw, 1.72rem); }
 }

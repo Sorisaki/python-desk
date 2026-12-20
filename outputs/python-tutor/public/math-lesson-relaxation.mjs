@@ -1,9 +1,18 @@
 // Guided lesson for mp-calc-first-order-ode. GUIDED-LESSONS.md describes the format and guided-lesson.mjs
 // draws it. Maths goes between $ signs, and everything else is ordinary text.
 // tests/guided-lesson.test.mjs recomputes every number below from the physics.
-import { relaxationArt } from './math-figures-relaxation.mjs'
+import { brakeModel, gravity, relaxationArt } from './math-figures-relaxation.mjs'
 
 const math = id => '/math#learn/math-physics@1/' + id
+const ride = brakeModel(70, 350)
+
+// What the learner draws before any equation, on axes that show free fall and give nothing else away.
+const sketch = {
+  title: 'Your sketch of the speed during the first three seconds', prompt: 'Now draw it. Drag across the graph to sketch your speed during the first three seconds. The dashed line is free fall, with no brake.',
+  times: [0.5, 1, 1.5, 2, 2.5, 3], start: 0, max: 16, step: 0.5, ticks: [0, 4, 8, 12, 16], unit: 'm/s', xName: 'time (s)', yName: 'speed (m/s)',
+  handle: t => 'Your speed at ' + t + ' s, in metres per second', reference: { f: t => gravity * t, to: 16 / gravity, label: 'no brake' }, truth: ride.speed,
+  result: 'The solid curve is the real ride.', yours: 'The dotted line is your sketch.', none: 'It is at 1.8 m/s after half a second, and it hardly changes after that.'
+}
 
 const opening = { id: 'question', title: 'You let go at the top of the wall', parts: [
   { beside: 'wall', parts: [
@@ -18,7 +27,8 @@ const opening = { id: 'question', title: 'You let go at the top of the wall', pa
     'turn a force balance into an equation for how a speed changes',
     'say where the motion is heading, and roughly how long it takes, before you solve anything',
     'solve the equation by separating its variables, and test the answer',
-    'recognise the same equation in other systems, and notice when a system needs a different one'
+    'recognise the same equation in other systems, and notice when a system needs a different one',
+    'work out how far a slow instrument lags behind something that keeps changing'
   ] },
   { predict: {
     prompt: 'First, commit to a guess. You weigh 70 kg. Which of these describes your speed on the way down?',
@@ -28,14 +38,15 @@ const opening = { id: 'question', title: 'You let go at the top of the wall', pa
       'It climbs quickly at first, and then settles at a steady value.',
       'It is the same steady speed from the moment you let go.'
     ],
-    number: 'Your rough guess for the landing speed', unit: 'm/s',
+    sketch, number: 'Your rough guess for the landing speed', unit: 'm/s',
     kept: 'Your guess is kept. You will come back to it at the end of the lesson.'
   } },
   { small: 'The numbers for this wall and brake are made up for the lesson. Use them to learn the mathematics, and never to judge real safety equipment.' }
 ] }
 
 const warmUp = { id: 'warm-up', title: 'Three things to have ready', parts: [
-  { text: 'Try these from memory. Each one is used later on, and each comes with a link in case it has gone rusty.' },
+  { text: 'Try these from memory. Each one is used later on, and each comes with a link in case it has gone rusty.',
+    gloss: 'Wherever a check asks for a number, you can type a calculation instead, such as `2 ln 3` or `1.5(1 - e^-2)`. The reply tells you what it came to.' },
   { check: { id: 'warm-exp', kind: 'number', prompt: 'Let $y = e^(−5t)$. What is $dy/dt$ at $t = 0$?', answer: -5, tol: 0.01,
     right: 'The derivative is $−5e^(−5t)$, and $e^0 = 1$. Notice that $−5e^(−5t)$ is just $−5y$. An exponential is a function whose rate of change is proportional to its own value, and this whole lesson grows out of that sentence.',
     wrong: [
@@ -210,10 +221,47 @@ const solve = { id: 'solve', title: 'Solve it exactly', parts: [
   { check: { id: 'separable', kind: 'choice', prompt: 'Separating works only if the right-hand side is a function of $x$ times a function of $t$. Which of these can you **not** separate?', correct: 1,
     options: [
       ['$dx/dt = t x²$', 'This separates: $dx/x² = t dt$.'],
-      ['$dx/dt = x + t$', 'A sum cannot be split into a product of one function of $x$ and one of $t$. This equation is linear, and it needs a different method.'],
+      ['$dx/dt = x + t$', 'A sum cannot be split into a product of one function of $x$ and one of $t$. This equation is linear, and it needs the integrating factor of a later lesson.'],
       ['$dx/dt = e^(x − t)$', 'This is a product in disguise: $e^x e^(−t)$. It separates into $e^(−x) dx = e^(−t) dt$.']
     ] } }
 ] }
+
+// Fresh equations for the drill. The round number chooses the case, so a saved round always comes back the same.
+// The form changes from round to round, because reading the equation is the skill.
+const things = [['T', 'The tip of a thermometer', '°C'], ['I', 'The current in a coil', 'A'], ['v', 'The speed of a motorboat', 'm/s'], ['V', 'The voltage on a capacitor', 'V']]
+export function relaxationDrill(round) {
+  let seed = round * 2654435761 >>> 0
+  const pick = list => {
+    seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x6d2b79f5 >>> 0
+    return list[((seed ^ seed >>> 13) >>> 0) % list.length]
+  }
+  const show = n => Number(n.toFixed(4)).toString().replace('-', '−')
+  const [x, name, unit] = things[(round - 1) % things.length], form = (round - 1) % 3
+  // Where it settles and how long it takes must be different numbers, or one answer would pass for the other.
+  const k = pick([0.2, 0.25, 0.4, 0.5, 2, 2.5, 4]), eq = pick([4, 5, 6, 8, 12, 15, 20].filter(value => value !== 1 / k)), c = pick([2, 3, 5])
+  const start = pick([0, 0, eq + 10, eq + 4, eq / 2]), t = pick([0.5, 1, 1.5, 2]) / k
+  const equation = ['d' + x + '/dt = ' + show(k * eq) + ' − ' + show(k) + x, 'd' + x + '/dt = −' + show(k) + '(' + x + ' − ' + show(eq) + ')',
+    c + ' d' + x + '/dt = ' + show(c * k * eq) + ' − ' + (c * k === 1 ? '' : show(c * k)) + x][form]
+  const gap = start - eq, decay = Math.exp(-k * t), value = eq + gap * decay, tau = 1 / k
+  // Keep only the slips that this round can tell apart from the answer and from one another.
+  const apart = (answer, tol, slips) => slips.filter(([slip], i) => Math.abs(slip - answer) > 3 * tol &&
+    slips.slice(0, i).every(([other]) => Math.abs(slip - other) > 3 * tol))
+  const near = Math.max(0.006, Math.abs(gap) * 0.004)
+  return {
+    story: name + ' obeys $' + equation + '$, with time in seconds. It starts at $' + x + ' = ' + show(start) + '$ ' + unit + '.',
+    parts: [
+      { id: 'settle', kind: 'number', prompt: 'Where does it settle?', answer: eq, tol: 0.01, unit,
+        right: 'The rate is zero at ' + show(eq) + ' ' + unit + '.', hint: 'Set the right-hand side to zero and solve for $' + x + '$.',
+        wrong: apart(eq, 0.01, [...(form === 1 ? [] : [[form ? c * k * eq : k * eq, 'That is the constant term. Set the whole right-hand side to zero.']]), [start, 'That is where it starts.'], [1 / eq, 'Turn the fraction over.'], [-eq, 'Check the sign.']]) },
+      { id: 'clock', kind: 'number', prompt: 'What is the time constant?', answer: tau, tol: 0.01, unit: 's',
+        right: 'Written as $(x_eq − x)/τ$, the equation has $1/τ = ' + show(k) + '$ per second, so $τ = ' + show(tau) + '$ s.', hint: 'Write the right-hand side as (settling value − $' + x + '$) divided by $τ$. Nothing may multiply the rate on the left.',
+        wrong: apart(tau, 0.01, [[k, 'That is $1/τ$. Turn it over.'], [1 / (c * k), 'The ' + c + ' on the left belongs to the time constant as well. Divide by it first.'], [c * k, 'That is the coefficient of $' + x + '$. Divide both sides by ' + c + ', and then turn it over.'], [eq, 'That is where it settles.']].filter(([, reply]) => form === 2 || !/ on the left | both sides /.test(reply))) },
+      { id: 'value', kind: 'number', prompt: 'What is $' + x + '$ at $t = ' + show(t) + '$ s?', answer: value, tol: near, unit,
+        right: '$' + x + ' = ' + show(eq) + (gap < 0 ? ' − ' : ' + ') + show(Math.abs(gap)) + 'e^(−' + show(k) + 't)$, which is ' + value.toFixed(2).replace('-', '−') + ' at that time.', hint: 'Final value, plus the starting gap times the decay. The starting gap is the starting value minus the final value.',
+        wrong: apart(value, near, [[gap * decay, 'That is the gap that is left. Add the settling value.'], [-gap * decay, 'That is the size of the gap that is left. Measure from the settling value.'], [eq + start * decay, 'The number in front of the exponential is the starting gap, and you used the starting value.'], [eq - gap * decay, 'Check the sign of the starting gap. Does it start above the settling value or below it?'], [eq * (1 - decay), 'That is the solution that starts from zero.']]) }
+    ]
+  }
+}
 
 const clock = { id: 'time-constant', title: 'What the time constant tells you', parts: [
   { text: 'Put $t = τ$ into the solution. The decay factor is $e^(−1) = 0.368$, so 37 % of the gap is left and 63 % has closed. Wait for another $τ$, and 37 % of what was left is left. The pattern is the same for every climber and every brake.' },
@@ -233,7 +281,9 @@ const clock = { id: 'time-constant', title: 'What the time constant tells you', 
       [0.18, 'That assumes the speed climbs at its first rate all the way. It climbs more slowly as the gap closes.'],
       [0.2, 'After one $τ$ the figure is 63 %. Or did you use the base-10 logarithm? This needs the natural one.', 0.003]
     ],
-    hint: 'Which fraction of the gap is left when 90 % has closed? Set $e^(−t/0.2)$ equal to that.' } }
+    hint: 'Which fraction of the gap is left when 90 % has closed? Set $e^(−t/0.2)$ equal to that.' } },
+  { text: 'You will use these three readings in every problem from here on: where it settles, how long it takes, and the whole curve. Practise them until they are quick. The equation changes its form each time, so look before you copy a number.' },
+  { drill: { id: 'drill', title: 'Read it, then write it down', make: relaxationDrill } }
 ] }
 
 const test = { id: 'test', title: 'Test the answer', parts: [
@@ -272,6 +322,7 @@ const worked = { id: 'examples', title: 'Three worked examples', parts: [
       { title: 'Ask whether it is sensible', parts: [{ text: 'Units: a speed times a time is a distance. Size: 0.6 s at the full 1.96 m/s would cover 1.18 m, and you started from rest, so 0.80 m is about right. As for the landing, 1.96 m/s is the speed you get by stepping off a ledge of height $v²/(2g) = 0.20$ m. That is about one stair.' }] }
     ],
     remark: 'Look again at $y = v_t(t − τ)$. The slow start costs you exactly one time constant. From then on you run $τ$ behind a climber who moved at $v_t$ from the beginning.' } },
+  { figure: 'mpBrakeRide', play: { key: 't', label: 'Play it in real time' } },
   { example: { id: 'slack', tag: 'Decide, then uncover', title: 'One metre of slack', uncover: true,
     question: 'This time the line is slack. You drop freely for 1.0 m before it goes tight and the brake begins to turn. Find your speed from then on, the time until you are within 5 % of terminal speed, and the hardest pull the brake gives.',
     steps: [
@@ -347,9 +398,59 @@ const slip = { id: 'slip', title: 'Find the slip', parts: [
     hint: 'The equilibrium is 3, $τ = 1/2$ and the start is 0. Write the solution straight down.' } }
 ] }
 
+const moving = { id: 'moving', title: 'When the target moves', parts: [
+  { beside: 'balloon', parts: [
+    { text: 'Until now the target has stood still. Your weight does not change, so neither does the speed you are heading for. Often the target is moving too.' },
+    { text: 'A weather balloon climbs at a steady 5 m/s with a thermometer hanging below it. On this day the air is 6.0 °C colder for every kilometre of height. The thermometer closes its gap with a time constant of 20 s.' },
+    { ask: 'How wrong is the reading on the way up?' },
+    { text: 'In one second the balloon climbs 5 m, and the air there is 0.030 °C colder. So the thermometer is chasing a temperature $A(t)$ that falls at the steady rate $r = 0.030$ °C per second.' },
+    { eq: 'dT/dt = (A(t) − T)/τ' }
+  ] },
+  { text: 'Read it before you solve it. At launch the thermometer agrees with the air, so the gap is zero and the reading is not changing. But the air is already getting colder, and a gap opens. The wider the gap, the faster the reading falls. The gap goes on widening until the reading falls exactly as fast as the air does.' },
+  { check: { id: 'lag-size', kind: 'number', prompt: 'The reading and the air now both fall at 0.030 °C per second. How large is the gap between them?', answer: 0.6, tol: 0.003, unit: '°C',
+    right: 'The rate is the gap divided by $τ$. A rate of $r$ needs a gap of $rτ = 0.030 × 20 = 0.60$ °C. The reading is 0.60 °C too warm for the rest of the climb, and waiting does not help.',
+    wrong: [
+      [0.0015, 'You divided the rate by the time constant. The rate is the gap divided by $τ$, so the gap is the rate **times** $τ$.', 0.0002],
+      [0, 'With no gap the reading would stop falling, and the air would move away from it again.'],
+      [0.03, 'That is how far the air cools in one second. The thermometer needs 20 s to respond.']
+    ],
+    hint: 'Set gap$/τ$ equal to 0.030 °C per second.' } },
+  { check: { id: 'lag-delay', kind: 'choice', prompt: 'Once it has settled, the reading falls along a straight line beside the air temperature. Which temperature does the thermometer show at each moment?', correct: 2, options: [
+    ['The average of the air temperatures since launch', 'An average over the whole climb would fall further and further behind. This gap stays the same.'],
+    ['The temperature of the air 20 m below', 'The delay is 20 s, not 20 m. In 20 s the balloon climbs 100 m.'],
+    ['The temperature of the air 20 s ago', 'The air cools by 0.60 °C in 20 s, so a gap of 0.60 °C is a delay of 20 s. That is one time constant, whatever the speed of the balloon.']] } },
+  { figure: 'mpMovingTarget' },
+  { text: 'Did you find what the turning points have in common? The rate is the gap divided by $τ$, so the reading can turn round only where the gap is zero. **Every peak and every dip of the reading lies on the curve of the target.** That holds for any target, however it moves.',
+    gloss: 'A slow instrument flattens a fast swing and reports it late. If you want to see the swing, choose an instrument whose time constant is much shorter than one swing.' },
+  { text: 'Now find the whole curve for the balloon. You cannot separate the variables, because $A(t) − T$ is a difference and not a product. But you can do what worked before, and follow the gap. This time the target moves as well, and its rate has to be counted.' },
+  { derive: { title: 'The gap has a target of its own', key: 3, lines: [
+    ['u = T − A', 'How much too warm the reading is.'],
+    ['du/dt = dT/dt − dA/dt', 'Both of them change now.'],
+    ['du/dt = −u/τ + r', 'The reading obeys its equation, and the air changes at the rate $−r$.'],
+    ['du/dt = (rτ − u)/τ', 'Take out $1/τ$. This is the equation you have already solved. Its target is $rτ$, and it stands still.']
+  ] } },
+  { text: 'The gap starts at zero, so you can write down the rest.' },
+  { eq: 'u(t) = rτ(1 − e^(−t/τ))' },
+  { check: { id: 'lag-at', kind: 'number', prompt: 'How much too warm is the reading 30 s after launch?', answer: 0.6 * (1 - Math.exp(-1.5)), tol: 0.006, unit: '°C',
+    right: '$0.60(1 − e^(−1.5)) = 0.60 × 0.777 = 0.47$ °C. This is the climber’s curve again, with the same exponent as at 0.3 s on the wall.',
+    wrong: [
+      [0.6 * Math.exp(-1.5), 'That is how far the gap still has to grow. Subtract it from 0.60 °C.', 0.006],
+      [0.6, 'That is the settled value. At 30 s it is not there yet.'],
+      [0.9, 'That is how far the air has cooled in 30 s. The thermometer has followed part of the way.']
+    ],
+    hint: 'Put $t = 30$ and $τ = 20$ into $rτ(1 − e^(−t/τ))$, with $rτ = 0.60$ °C.' } },
+  { text: 'It is worth keeping as a rule. **When the target drifts at a steady rate, the follower settles one time constant behind it.** To correct the balloon’s record, move every reading back by 20 s.' },
+  { aside: { title: 'Where have you met this delay before?', parts: [
+    { text: 'In the first worked example, the distance you had fallen settled to $y = v_t(t − τ)$. You ran $τ$ behind a climber who moved at $v_t$ from the start. That was the same rule. Put the formula for $y$ into the right-hand side below and you get $v_t(1 − e^(−t/τ))$, which is your speed.' },
+    { eq: 'dy/dt = (v_t t − y)/τ' },
+    { text: 'Your distance chases the moving target $v_t t$, with the same time constant as your speed.' }
+  ] } },
+  { text: 'A target that moves in a more complicated way needs one more idea, the **integrating factor**.', link: [math('de-integrating-factor'), 'It has a lesson of its own.'] }
+] }
+
 const problems = { id: 'problems', title: 'Problems', parts: [
   { text: 'These take longer. Work on paper, and type in a number when you have one. The hints open one at a time, and the full solution opens once you have tried every part.' },
-  { problem: { id: 'delay', title: 'A delay circuit',
+  { problem: { id: 'delay', title: 'A delay circuit', art: 'circuit',
     story: 'A 9.0 V battery charges a 100 µF capacitor through a 22 kΩ resistor. The capacitor starts empty. When the voltage $V$ across it reaches 6.0 V, an alarm sounds. The battery voltage is shared between the resistor and the capacitor, $V_b = RI + V$, and the current that fills the capacitor is $I = C dV/dt$.',
     parts: [
       { id: 'delay-eq', kind: 'choice', prompt: 'Which equation does $V$ obey?', correct: 1, options: [
@@ -381,7 +482,7 @@ const problems = { id: 'problems', title: 'Problems', parts: [
       { text: 'The alarm sounds when $e^(−t/2.2) = 1/3$, at $t = 2.2 ln 3 = 2.42$ s. For a 5.0 s delay, $R = 5.0/(C ln 3)$, which is 45.5 kΩ.' },
       { text: 'Is it sensible? 2.42 s is a little over one time constant, and 67 % is a little over 63 %. It fits.' }
     ] } },
-  { problem: { id: 'thermometer', title: 'The thermometer that does not wait',
+  { problem: { id: 'thermometer', title: 'The thermometer that does not wait', art: 'probe',
     story: 'A probe at 22.0 °C goes under your tongue. It reads 30.0 °C after 10 s and 34.0 °C after 20 s. Then the thermometer beeps and displays a number that the probe has not reached yet. Assume that the probe’s temperature obeys $dT/dt = (T_f − T)/τ$, where $T_f$ is the temperature of your mouth.',
     parts: [
       { id: 'thermo-final', kind: 'number', prompt: 'What temperature does it display?', answer: 38, tol: 0.05, unit: '°C',
@@ -417,7 +518,7 @@ const problems = { id: 'problems', title: 'Problems', parts: [
       { text: 'From $e^(−10/τ) = 1/2$ comes $τ = 10/ln 2 = 14.4$ s. The probe comes within 0.1 °C when $16e^(−t/τ) = 0.1$, at $t = 14.4 ln 160 = 73$ s.' },
       { text: 'Check it: after 73 s, about 7.3 halvings have gone by, and $16/2^(7.3)$ is 0.10. The weak point is the prediction. An error of 0.1 °C in the last reading moves $T_f$ by about 0.4 °C, so a real thermometer uses many readings.' }
     ] } },
-  { problem: { id: 'fins', title: 'Magnets at the end of the ride',
+  { problem: { id: 'fins', title: 'Magnets at the end of the ride', art: 'track',
     story: 'A roller-coaster train of mass 3000 kg reaches a level stretch of track at 14 m/s. Metal fins under the train pass between magnets, which hold it back with a force $bv$, where $b = 6000$ kg/s. Ignore every other horizontal force.',
     parts: [
       { id: 'fins-time', kind: 'number', prompt: 'How long does the train take to slow to 2 m/s?', answer: 0.5 * Math.log(7), tol: 0.006, unit: 's',
@@ -479,8 +580,48 @@ const problems = { id: 'problems', title: 'Problems', parts: [
       { text: 'The landing speed is $v_t = mg/b$. The worst case is $m = 120$ kg, so $b = 120 × 9.8/2.5 = 470$ kg/s. Then $τ$ is $120/470 = 0.26$ s for the heaviest climber, who settles long before the mat. On that drum a 40 kg climber lands at $40 × 9.8/470 = 0.83$ m/s.' },
       { text: 'For a pull $cv^n$, setting $mg$ equal to $cv_t^n$ makes $v_t$ proportional to $m^(1/n)$. A 3 to 1 ratio of masses becomes a speed ratio of $3^(1/n)$: 3 for $n = 1$, 1.7 for $n = 2$, and 9 for $n = ½$. The more steeply the pull rises with speed, the less the mass matters.' }
     ] } },
+  { problem: { id: 'tea', title: 'How hot was the tea?', art: 'cup',
+    story: 'You put a thermometer at 20 °C into a thin cup of tea in a room at 20 °C. The reading climbs to a highest value and then falls. Measured from room temperature, the tea is at $60e^(−t/300)$ °C after $t$ seconds. The thermometer has a time constant of 30 s, and somebody tells you that its reading $x$, also measured from room temperature, is $x = 66.7(e^(−t/300) − e^(−t/30))$ °C.',
+    parts: [
+      { id: 'tea-turn', kind: 'choice', prompt: 'What is true at the moment of the highest reading?', correct: 1, options: [
+        ['The reading equals the temperature the tea had at the start', 'The tea has been cooling all the while. The rate is zero only where the reading meets the tea as it is **now**.'],
+        ['The reading equals the temperature of the tea at that moment', 'At a peak the rate is zero, and the rate is the gap divided by $τ$. So the gap is zero there.'],
+        ['The reading is one time constant behind the tea', 'That is the rule for a steady drift, once it has settled. At a peak the rate is zero, and so is the gap.']] },
+      { id: 'tea-time', kind: 'number', prompt: 'How long after you put it in does the reading peak?', answer: Math.log(10) / 0.03, tol: 0.4, unit: 's',
+        right: 'The rate is zero when $e^(−t/30)/30 = e^(−t/300)/300$. So $e^(0.03t) = 10$, and $t = ln 10/0.03 = 77$ s.',
+        wrong: [
+          [30, 'After one time constant it has closed most of its first gap, but it is still well below the tea.'],
+          [90, 'Three time constants is the rule for a target that stands still. This one is coming down to meet the reading, so they meet a little sooner.'],
+          [Math.log(10) / 0.03 / Math.log(10), 'You solved for the wrong power. $e^(0.03t) = 10$ needs $ln 10$ on the right.', 0.2]
+        ],
+        hint: 'Differentiate $x$ and set the result to zero, or set $x$ equal to $60e^(−t/300)$. Both lead to $e^(0.03t) = 10$.' },
+      { id: 'tea-peak', kind: 'number', prompt: 'What is the highest reading on the thermometer?', answer: 20 + 60 * Math.exp(-Math.log(10) / 9), tol: 0.3, unit: '°C',
+        right: 'At 77 s the tea is $60e^(−77/300) = 46.5$ °C above the room. The reading meets it there, at 66.5 °C. The tea was at 80 °C when you began, so the thermometer never showed how hot it had been.',
+        wrong: [
+          [60 * Math.exp(-Math.log(10) / 9), 'That is measured from room temperature. The scale on the thermometer starts at 0 °C.', 0.3],
+          [80, 'The tea was at 80 °C at the start, before the thermometer had warmed up.']
+        ],
+        hint: 'At the peak the reading and the tea agree, so use the simpler formula, $60e^(−t/300)$. Then add the 20 °C of the room.' },
+      { id: 'tea-better', kind: 'choice', prompt: 'You want the highest reading to come closer to 80 °C. What should you change?', correct: 0, options: [
+        ['Use a thinner thermometer, with a shorter time constant', 'It catches the tea sooner, before the tea has cooled much. With $τ = 3$ s the highest reading would be 77 °C.'],
+        ['Leave the thermometer in for longer', 'After the peak the reading only falls, because the tea does.'],
+        ['Warm the thermometer to 40 °C first', 'A head start helps a little. The reading would still take 65 s to meet the tea, and it would peak at 68 °C.']] }
+    ],
+    hints: [
+      'Before you calculate anything, look again at what the turning points had in common in the balloon figure.',
+      'At the peak, $60e^(−t/300)$ and $66.7(e^(−t/300) − e^(−t/30))$ are equal. Divide by $e^(−t/300)$. The combination $1/30 − 1/300$ is exactly 0.03.',
+      'You get $e^(0.03t) = 10$. Take logarithms, and then put the time into the formula for the tea.'
+    ],
+    solution: [
+      { text: 'You were given a solution, so test it before you use it. At $t = 0$ it gives $x = 0$, which is right for a thermometer at room temperature. Now put it into $dx/dt = (60e^(−t/300) − x)/30$, or $dx/dt + x/30 = 2e^(−t/300)$.' },
+      { eq: 'dx/dt + x/30 = 66.7(1/30 − 1/300)e^(−t/300) = 66.7 × 0.03 e^(−t/300) = 2e^(−t/300)' },
+      { text: 'The terms in $e^(−t/30)$ cancel, and the rest agrees. The formula is right.' },
+      { text: 'The reading peaks where it meets the tea, at $e^(0.03t) = 10$, so $t = 77$ s. The tea is then 46.5 °C above the room, and the thermometer shows 66.5 °C.' },
+      { art: 'teaPeak' },
+      { text: 'Notice the order of the work. The turning point came from reading the equation, and the algebra only had to find out when it happened.' }
+    ] } },
   { problem: { id: 'quadratic', title: 'When the drag goes as the square', tag: 'Stretch',
-    story: 'A 0.20 kg ball falls from rest through air. At these speeds the drag is $cv²$ with $c = 0.010$ kg/m, so $m dv/dt = mg − cv²$. This equation is separable but not linear. With $v_t$ for the terminal speed, separating gives $dv/(1 − v²/v_t²) = g dt$, and the left-hand side integrates to $v_t tanh^(−1)(v/v_t)$.',
+    story: 'A 0.20 kg ball falls from rest through air. At these speeds the drag is $cv²$ with $c = 0.010$ kg/m, so $m dv/dt = mg − cv²$. This equation is separable but not linear. With $v_t$ for the terminal speed, separating gives $dv/(1 − (v/v_t)²) = g dt$, and the left-hand side integrates to $v_t tanh^(−1)(v/v_t)$.',
     parts: [
       { id: 'quad-vt', kind: 'number', prompt: 'What is the terminal speed?', answer: 14, tol: 0.05, unit: 'm/s',
         right: '$mg = cv_t²$ gives $v_t = √(mg/c) = √196 = 14$ m/s.',
@@ -516,14 +657,15 @@ const computer = { id: 'computer', title: 'Check it by computer', parts: [
 ] }
 
 const keep = { id: 'keep', title: 'What to keep', parts: [
-  { check: { id: 'which-kind', kind: 'match', prompt: 'Before you can use any of this, you have to recognise which kind of equation you are looking at. Sort these six.',
-    options: ['Settles exponentially', 'Runs away exponentially', 'Separable, not exponential', 'Just integrate over time'], rows: [
+  { check: { id: 'which-kind', kind: 'match', prompt: 'Before you can use any of this, you have to recognise which kind of equation you are looking at. Sort these seven.',
+    options: ['Settles exponentially', 'Runs away exponentially', 'Separable, not exponential', 'Just integrate over time', 'Chases a moving target'], rows: [
       ['$dT/dt = −0.1(T − 20)$', 0, 'A drink cooling in a room at 20 °C. The equilibrium is 20 and $τ = 10$.'],
       ['$dv/dt = −0.005v²$', 2, 'The coasting cyclist. Separate it, and a power law comes out.'],
       ['$dq/dt = 4 − t$', 3, 'The right-hand side contains only $t$, so one integration finishes it.'],
       ['$dN/dt = 0.3N$', 1, 'The equilibrium is 0, but the rate has the same sign as $N$, so $N$ moves away from it. A population with plenty of food grows like this.'],
       ['$dI/dt = 50 − 10I$', 0, 'The current building up in a coil. The equilibrium is 5 and $τ = 0.1$.'],
-      ['$dh/dt = −0.2√h$', 2, 'Water draining from a tank. Separating gives $dh/√h = −0.2 dt$. This one does reach zero, in a finite time.']
+      ['$dh/dt = −0.2√h$', 2, 'Water draining from a tank. Separating gives $dh/√h = −0.2 dt$. This one does reach zero, in a finite time.'],
+      ['$dT/dt = (18 − 0.01t − T)/30$', 4, 'A thermometer in a room that is slowly cooling. The target drifts at 0.01 °C per second, so the reading settles 30 s behind it, 0.30 °C too warm.']
     ] } },
   { text: 'For any problem like these, go through the same five moves.' },
   { list: [
@@ -533,16 +675,17 @@ const keep = { id: 'keep', title: 'What to keep', parts: [
     '**Start.** Use the starting value to fix the size of the gap.',
     '**Test.** Try the units, the limits, and substitution back into the equation.'
   ], ordered: true },
-  { table: { caption: 'The same equation in five places', columns: ['System', 'Balance', 'Settles at', 'Time constant'], rows: [
+  { table: { caption: 'The same equation in six places', columns: ['System', 'Balance', 'Settles at', 'Time constant'], rows: [
     ['A climber on a magnetic brake', '$m dv/dt = mg − bv$', '$mg/b$', '$m/b$'],
     ['A capacitor charging', '$RC dV/dt = V_b − V$', '$V_b$', '$RC$'],
     ['A thermometer warming up', '$dT/dt = (T_f − T)/τ$', '$T_f$', 'measured'],
     ['A train between magnets', '$m dv/dt = −bv$', '0', '$m/b$'],
-    ['Radioactive nuclei', '$dN/dt = −λN$', '0', '$1/λ$']
+    ['Radioactive nuclei', '$dN/dt = −λN$', '0', '$1/λ$'],
+    ['A thermometer on a balloon', '$dT/dt = (A(t) − T)/τ$', '$rτ$ above the air', 'measured']
   ] } },
   { revisit: {
     title: 'Back to your guess',
-    none: 'You skipped the guess at the start. The third description is the right one: the speed climbs quickly and then settles.',
+    none: 'You left the four descriptions unmarked at the start. The third one is right: the speed climbs quickly and then settles.',
     replies: [
       'You said that the speed keeps climbing all the way down. Strictly, it does go on rising for ever. But after 0.6 s the gap is down to 5 %, and over the other 11 m you would hardly notice the change.',
       'You said that the speed peaks and then drops. From rest it cannot. To drop, the speed would have to be above 1.96 m/s, and the rate is already zero when it gets there. A peak needs a head start, such as the metre of slack.',
@@ -553,11 +696,53 @@ const keep = { id: 'keep', title: 'What to keep', parts: [
     number: value => 'Your guess for the landing speed was ' + value + ' m/s.'
   } },
   { explain: { id: 'explain', prompt: 'A friend says, “The brake kicks in once you are going fast enough.” In two or three sentences, tell them what really happens.',
-    answer: 'The brake pulls as soon as you move, and its pull grows in proportion to your speed. As the pull grows, less of your weight is left over to speed you up, so you gain speed more and more slowly. The speed levels off where the pull equals your weight, and 95 % of the gap has closed after three time constants.' } }
+    answer: 'The brake pulls as soon as you move, and its pull grows in proportion to your speed. As the pull grows, less of your weight is left over to speed you up, so you gain speed more and more slowly. The speed levels off where the pull equals your weight, and 95 % of the gap has closed after three time constants.',
+    points: [
+      ['The brake pulls from the very first moment.', 'balance'],
+      ['The pull grows with the speed.', 'balance'],
+      ['The speed levels off where the pull equals the weight.', 'read'],
+      ['The speed gets there gradually, because the rate shrinks with the gap.', 'step']
+    ] } },
+  { loose: { title: 'Loose ends', some: 'These answers were wrong, or you opened the working. Try them again now that you have seen the whole lesson.',
+    none: 'Every answer you have checked is right.', blank: 'Answers that you get wrong, or whose working you open, will be listed here so that you can come back to them.' } }
 ] }
 
+// Retrieval after a delay. The cases are new, so a remembered number does not help.
+const later = { id: 'later', title: 'Come back in a day or two', parts: [
+  { text: 'You will keep more of this if you have to dig for it once, after some of it has faded. Use no notes, and work out where things settle before you calculate anything.' },
+  { later: { button: 'Open the five questions', wait: 'These five questions are worth more tomorrow than today. The lesson will offer them at the top of the page when you come back.', parts: [
+    { check: { id: 'later-settle', kind: 'number', prompt: 'A machine puts 30 g of stage fog into a hall every minute. The fans take out a quarter of whatever is there every minute, so $dm/dt = 30 − 0.25m$. How much fog does the hall settle at?', answer: 120, tol: 0.5, unit: 'g',
+      right: 'The rate is zero at $30/0.25 = 120$ g.',
+      wrong: [[7.5, 'You multiplied. Set $30 − 0.25m$ to zero and solve for $m$.'], [30, 'That is what comes in every minute. What has to be true for the amount to stop changing?'], [4, 'That is the time constant, in minutes.']],
+      hint: 'It settles where as much goes out as comes in.' } },
+    { check: { id: 'later-time', kind: 'number', prompt: 'The hall starts clear. How long until it holds 60 g?', answer: 4 * Math.log(2), tol: 0.03, unit: 'min',
+      right: 'The gap falls from 120 g to 60 g, so half of it is left. $t = 4 ln 2 = 2.8$ min.',
+      wrong: [[2, 'That would be right if the fans were off.'], [4, 'After one time constant, 63 % of the gap has closed. You need 50 %.'], [0.25 * Math.log(2), 'The time constant is $1/0.25$ minutes.', 0.01]],
+      hint: 'Find the time constant. What fraction of the starting gap is left at 60 g?' } },
+    { check: { id: 'later-data', kind: 'number', prompt: 'In a room at 20 °C, a drink cools from 80 °C to 50 °C in 10 minutes. How long after the start does it reach 35 °C?', answer: 20, tol: 0.1, unit: 'min',
+      right: 'The gap goes from 60 °C to 30 °C in 10 minutes. It halves again, to 15 °C, in the next 10.',
+      wrong: [[15, 'That assumes the same 3 °C every minute. The cooling slows down as the gap closes.'], [10, 'That is how much longer it takes after 50 °C. The question counts from the start.']],
+      hint: 'Follow the gap to 20 °C, not the temperature.' } },
+    { check: { id: 'later-lag', kind: 'number', prompt: 'The pressure in a tank rises steadily by 0.20 bar every second. A gauge with a time constant of 3 s has been following it for a minute. How far below the true pressure does it read?', answer: 0.6, tol: 0.003, unit: 'bar',
+      right: 'It runs one time constant behind. In 3 s the pressure rises by $0.20 × 3 = 0.60$ bar.',
+      wrong: [[0.2 / 3, 'You divided. The gap is the rate times the time constant.', 0.002], [0, 'A gauge that had caught up would stop rising, and the pressure would leave it behind again.'], [12, 'That is how far the pressure has risen in a minute.']],
+      hint: 'How large must the gap be to make the gauge rise by 0.20 bar every second?' } },
+    { check: { id: 'later-claim', kind: 'choice', prompt: 'A classmate says: “After one time constant the job is half done, so after two it is finished.” What would you say?', correct: 1, options: [
+      ['Right, that is what a time constant means', 'After one time constant 63 % of the gap has closed. After two, 86 %.'],
+      ['After one time constant 63 % of the gap has closed, and after two, 86 %', 'Each time constant closes the same fraction of what is left. About three of them take you to 95 %.'],
+      ['Half is right for the first, but the second closes a quarter', 'That is the pattern of a half-life, which is shorter: $τ ln 2$.']] } }
+  ] } }
+] }
+
+// Shown beside the lesson, for a reader who has lost track of a letter.
+const symbols = [
+  ['t', 'time since you let go, in s'], ['v', 'your speed, downward, in m/s'], ['m', 'your mass, 70 kg'], ['g', 'the strength of gravity, 9.8 m/s²'],
+  ['b', 'the brake constant, 350 kg/s: pull divided by speed'], ['v_t', 'terminal speed, $mg/b$, which is 1.96 m/s'], ['u', 'the gap, $v − v_t$. For the balloon, $T − A$'], ['τ', 'time constant, $m/b$, which is 0.2 s'],
+  ['x_eq', 'the value that any such quantity settles at'], ['x₀', 'the value it starts from'], ['r', 'how fast a moving target drifts']
+]
+
 export const relaxationLesson = {
-  block: 'mp-calc-first-order-ode', version: 1, art: relaxationArt,
-  opening: [opening, warmUp, balance, read, step, solve, clock, test, worked, slip, problems, computer],
-  closing: [keep]
+  block: 'mp-calc-first-order-ode', version: 1, art: relaxationArt, symbols,
+  opening: [opening, warmUp, balance, read, step, solve, clock, test, worked, slip, moving, problems, computer],
+  closing: [keep, later]
 }

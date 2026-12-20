@@ -3,6 +3,7 @@
 // arithmetic. `relaxationFigures` follow the contract in figure-kit.mjs and carry `guided: true`, because
 // the lesson places them itself. `relaxationArt` holds the pictures without controls.
 import { arrow, dot, label, line, number, path, svg } from './figure-kit.mjs'
+import { plot } from './guided-sketch.mjs'
 
 export const gravity = 9.8
 export const block = 'mp-calc-first-order-ode'
@@ -31,20 +32,21 @@ export function handSteps({ tau, vt }, dt, count, start = 0) {
 // Air drag alone: dv/dt = −kv². Each halving takes twice as long as the one before.
 export const coast = (k, start) => ({ speed: t => start / (1 + k * start * t), reach: v => (1 / v - 1 / start) / k })
 
-function plot(w, h, [x0, x1], [y0, y1], pad = { l: 42, r: 16, t: 30, b: 42 }) {
-  const x = value => pad.l + (value - x0) * (w - pad.l - pad.r) / (x1 - x0)
-  const y = value => h - pad.b - (value - y0) * (h - pad.t - pad.b) / (y1 - y0)
-  const frame = (xs, ys, xName, yName) =>
-    ys.map(v => line(x(x0), y(v), x(x1), y(v), 'gl-grid') + label(x(x0) - 8, y(v) + 4, number(v), 'end', 'study-tick')).join('') +
-    line(x(x0), y(y0), x(x1), y(y0), 'study-axis') + line(x(x0), y(y0), x(x0), y(y1), 'study-axis') +
-    xs.map(v => line(x(v), y(y0), x(v), y(y0) + 4, 'study-axis') + label(x(v), y(y0) + 18, number(v), 'middle', 'study-tick')).join('') +
-    label((x(x0) + x(x1)) / 2, h - 5, xName) + label(6, 14, yName, 'start')
-  const curve = (f, style, from = x0, to = x1) => path(Array.from({ length: 121 }, (_, i) => {
-    const t = from + (to - from) * i / 120
-    return [x(t), y(Math.max(y0, Math.min(y1, f(t))))]
-  }), style)
-  return { x, y, frame, curve }
+// A thermometer that starts at 15 °C and chases a target: one that stands still, one that falls by
+// 0.03 °C every second, or one that swings by 1.5 °C once a minute.
+const swing = 2 * Math.PI / 60
+export function chase(kind, tau) {
+  const decay = t => Math.exp(-t / tau), q = swing * tau
+  return [
+    { target: () => 12, reading: t => 12 + 3 * decay(t) },
+    { target: t => 15 - 0.03 * t, reading: t => 15 - 0.03 * (t - tau * (1 - decay(t))) },
+    { target: t => 15 + 1.5 * Math.sin(swing * t), reading: t => 15 + 1.5 * (Math.sin(swing * t) - q * Math.cos(swing * t) + q * decay(t)) / (1 + q * q),
+      size: 1.5 / Math.hypot(1, q), delay: Math.atan(q) / swing }
+  ][kind]
 }
+
+// Tea in a thin cup, and the thermometer put into it. Temperatures are measured from the room, at 20 °C.
+export const tea = { liquid: t => 60 * Math.exp(-t / 300), reading: t => 60 / 0.9 * (Math.exp(-t / 300) - Math.exp(-t / 30)), peak: Math.log(10) / 0.03 }
 
 // ---------- Read the equation: slope marks ----------------------------------------------------------
 const standard = brakeModel(70, 350)
@@ -86,6 +88,42 @@ function designFigure({ m, b, t }) {
       fixed(ride.fallen(3 * ride.tau)) + ' m of the 12 m.</p>' }
 }
 
+// ---------- The whole ride --------------------------------------------------------------------------
+const landing = 12 / standard.vt + standard.tau
+function rideFigure({ t, beside }) {
+  const landed = t >= landing, depth = Math.min(12, standard.fallen(t)), v = standard.speed(Math.min(t, landing)), pull = 350 * v
+  const bagLands = Math.sqrt(24 / gravity), bagDepth = Math.min(12, gravity * t * t / 2), bagSpeed = gravity * Math.min(t, bagLands)
+  const down = metres => 62 + metres * 22, x = 92, y = down(depth), scale = 38 / 686
+  const wall = svg(190, 350, 'You have fallen ' + fixed(depth) + ' m of the 12 m wall', '<rect class="gl-wall" x="30" y="50" width="34" height="278"/>' +
+    [0, 2, 4, 6, 8, 10, 12].map(m => line(64, down(m), 70, down(m), 'study-axis') + label(24, down(m) + 4, m, 'end', 'study-tick')).join('') +
+    '<rect class="gl-drum" x="76" y="2" width="32" height="18" rx="5"/>' + line(x, 20, x, y - 41, 'gl-line') + person(x, y - 20) +
+    arrow([x + 18, y - 18], [x + 18, y - 18 + 686 * scale], 'gl-weight') + (pull > 20 ? arrow([x + 18, y - 22], [x + 18, y - 22 - pull * scale], 'gl-brake') : '') +
+    (beside ? '<rect class="gl-bag" x="148" y="' + (down(bagDepth) - 9).toFixed(1) + '" width="14" height="13" rx="3"/>' + label(155, 40, 'bag', 'middle', 'gl-small') : '') +
+    '<rect class="gl-mat" x="22" y="328" width="160" height="9" rx="3"/>')
+  const p = plot(360, 300, [0, 7], beside ? [0, 16] : [0, 2.5])
+  const graph = svg(360, 300, 'Speed against time, up to ' + number(t) + ' s', p.frame([0, 1, 2, 3, 4, 5, 6, 7], beside ? [0, 4, 8, 12, 16] : [0, 0.5, 1, 1.5, 2, 2.5], 'time (s)', 'speed (m/s)') +
+    line(p.x(0), p.y(standard.vt), p.x(7), p.y(standard.vt), 'gl-level') + (beside && t > 0 ? p.curve(s => gravity * s, 'gl-curve-second', 0, Math.min(t, bagLands)) : '') +
+    (t > 0 ? p.curve(standard.speed, 'gl-curve', 0, Math.min(t, landing)) : '') + dot(p.x(Math.min(t, landing)), p.y(v), 'gl-dot', 5))
+  return { plot: '<div class="gl-ride linked-plots">' + wall + graph + '</div>',
+    result: (landed ? 'You reached the mat after ' + fixed(landing) + ' s, moving at ' + fixed(v) + ' m/s.' :
+      'After ' + fixed(t) + ' s you have fallen ' + fixed(depth) + ' m and are moving at ' + fixed(v) + ' m/s. The brake pulls up with ' + Math.round(pull) + ' N, and your weight is 686 N.') +
+      (beside ? t >= bagLands ? ' The bag hit the mat after ' + fixed(bagLands) + ' s at ' + fixed(bagSpeed, 1) + ' m/s.' : ' The bag has fallen ' + fixed(bagDepth) + ' m and is moving at ' + fixed(bagSpeed) + ' m/s.' : ''),
+    detail: '' }
+}
+
+// ---------- Chase a moving target --------------------------------------------------------------------
+function chaseFigure({ kind, tau }) {
+  const p = plot(380, 280, [0, 200], [8, 17]), { target, reading, size, delay } = chase(kind, tau)
+  const body = p.frame([0, 50, 100, 150, 200], [8, 10, 12, 14, 16], 'time (s)', 'temperature (°C)') + p.curve(target, 'gl-curve-second') + p.curve(reading, 'gl-curve') +
+    (reading(200) - target(200) > 0.12 && kind === 1 ? line(p.x(200), p.y(target(200)), p.x(200), p.y(reading(200)), 'gl-gap') : '') + dot(p.x(0), p.y(15), 'gl-dot', 5)
+  const gap = Math.abs(reading(200) - target(200))
+  return { plot: svg(380, 280, 'A thermometer with a time constant of ' + tau + ' s and the air temperature it chases', body),
+    result: kind === 2 ? 'The air swings by 1.50 °C either way. Once the start has faded, the reading swings by ' + fixed(size) + ' °C and turns round ' + fixed(delay, 1) + ' s after the air does.' :
+      'After 200 s the air is at ' + fixed(target(200)) + ' °C and the thermometer reads ' + fixed(reading(200)) + ' °C. The gap is ' + fixed(gap) + ' °C' +
+      (kind === 1 ? ', and 0.030 × ' + tau + ' = ' + fixed(0.03 * tau) + '.' : '.'),
+    detail: '' }
+}
+
 export const relaxationFigures = {
   mpBrakeField: { guided: true, title: 'Let the equation draw the ride',
     prompt: 'Each short mark shows the slope that the equation gives at that speed. Set a starting speed of 4 m/s. Which way should the curve go? Decide, and then follow the marks.',
@@ -96,6 +134,16 @@ export const relaxationFigures = {
     prompt: 'Predict what doubling the brake constant does to the terminal speed and to the settling time. Then find a heavier climber who still lands at 1.96 m/s.',
     controls: [slider('m', 'Climber (kg)', 40, 120, 70, 5), slider('b', 'Brake constant (kg/s)', 200, 700, 350, 50), slider('t', 'Time since letting go (s)', 0, 2, 0.2, 0.1)],
     draw: designFigure, key: 'The thick curve is your ride. Once you move a slider, a dashed curve keeps the first ride in view, with 70 kg and a brake constant of 350. The straight line follows the first acceleration and meets the terminal speed at t = τ.',
+    places: { lesson: [block], parts: [] } },
+  mpBrakeRide: { guided: true, title: 'Watch the whole ride',
+    prompt: 'Before you press play, decide where on the wall you will stop speeding up. Then watch the pull arrow grow until it matches your weight. Run it again beside a chalk bag that was dropped at the same moment, with no brake.',
+    controls: [slider('t', 'Time since letting go (s)', 0, 6.5, 0, 0.05), choice('beside', 'Fall beside you', ['Nothing', 'A dropped chalk bag'])],
+    draw: rideFigure, key: 'Blue is your weight and bronze is the pull of the brake. The dashed level is 1.96 m/s. The numbers for the bag leave out air drag.',
+    places: { lesson: [block], parts: [] } },
+  mpMovingTarget: { guided: true, title: 'Chase a moving target',
+    prompt: 'Let the air cool steadily and predict what doubling the time constant does to the gap. Then let the air swing. Look at the points where the reading turns round. What do they have in common?',
+    controls: [choice('kind', 'The air temperature', ['Stays at 12 °C', 'Falls steadily', 'Swings once a minute'], 1), slider('tau', 'Time constant (s)', 5, 60, 20, 5)],
+    draw: chaseFigure, key: 'The dashed curve is the air and the solid curve is the reading. Both start at 15 °C, except that the still air is at 12 °C from the beginning.',
     places: { lesson: [block], parts: [] } }
 }
 
@@ -137,13 +185,13 @@ function stand() {
 }
 
 function gaps() {
-  const rows = handSteps(standard, 0.05, 5), base = 190, scale = 140 / 1.96, step = 54
+  const rows = handSteps(standard, 0.05, 5), base = 190, scale = 140 / 1.96, step = 58
   return svg(360, 226, 'The gap to terminal speed after each step of 0.05 s: 1.96, 1.47, 1.10, 0.83, 0.62 and 0.47 m/s. Each bar is three quarters of the one before.',
-    line(20, base, 350, base, 'study-axis') + rows.map((row, i) => {
-      const x = 30 + i * step, height = row.gap * scale
+    line(12, base, 354, base, 'study-axis') + rows.map((row, i) => {
+      const x = 22 + i * step, height = row.gap * scale
       return '<rect class="gl-bar" x="' + x + '" y="' + (base - height).toFixed(1) + '" width="32" height="' + height.toFixed(1) + '" rx="3"/>' +
         label(x + 16, base - height - 7, fixed(row.gap), 'middle', 'gl-label') + label(x + 16, base + 17, fixed(row.t), 'middle', 'study-tick') +
-        (i ? label(x - 11, base - rows[i - 1].gap * scale - 7, '×¾', 'middle', 'gl-ratio') : '')
+        (i ? label(x - 13, base - rows[i - 1].gap * scale - 7, '×¾', 'middle', 'gl-ratio') : '')
     }).join('') + label(190, 222, 'time (s)') + label(6, 14, 'gap (m/s)', 'start'))
 }
 
@@ -170,4 +218,53 @@ function halving() {
     panel('Exponential decay.', decay, [[20, 5], [40, 2.5], [60, 1.25]], 'Every halving takes 20 s.') + '</div>'
 }
 
-export const relaxationArt = { wall, forces, stand, gaps, slack, halving }
+function balloon() {
+  return svg(230, 330, 'A balloon climbs at 5 m/s and carries a thermometer into colder air', [0, 1, 2, 3].map(i => '<rect class="gl-air-' + i + '" x="0" y="' + i * 78 + '" width="230" height="78"/>').join('') +
+    line(0, 312, 230, 312, 'study-axis') + '<path class="gl-balloon" d="M104 34 C146 34 152 82 130 104 C118 116 112 122 110 128 L98 128 C96 122 90 116 78 104 C56 82 62 34 104 34 Z"/>' +
+    line(104, 128, 104, 176, 'gl-line') + '<rect class="gl-probe" x="99" y="176" width="10" height="34" rx="5"/><circle class="gl-probe-bulb" cx="104" cy="212" r="8"/>' +
+    arrow([168, 190], [168, 120], 'gl-brake') + label(178, 160, '5 m/s', 'start', 'gl-label') + label(14, 24, 'colder', 'start', 'gl-small') + label(14, 302, 'warmer', 'start', 'gl-small') + label(92, 200, 'T', 'end', 'gl-label'))
+}
+
+const wire = (...points) => path(points, 'gl-wire')
+function circuit() {
+  return svg(380, 214, 'A 9.0 V battery, a 22 kΩ resistor and a 100 µF capacitor in one loop, with an alarm across the capacitor',
+    wire([60, 96], [60, 40], [128, 40]) + wire([204, 40], [320, 40], [320, 74]) + wire([60, 112], [60, 180], [320, 180], [320, 146]) + wire([256, 40], [256, 98]) + wire([256, 112], [256, 180]) +
+    wire([128, 40], [134, 30], [146, 50], [158, 30], [170, 50], [182, 30], [194, 50], [204, 40]) +
+    line(42, 96, 78, 96, 'gl-plate') + line(50, 112, 70, 112, 'gl-plate-thick') + line(236, 98, 276, 98, 'gl-plate') + line(236, 112, 276, 112, 'gl-plate') +
+    '<rect class="gl-drum" x="292" y="74" width="56" height="72" rx="8"/><path class="gl-bell" d="M308 118 C308 92 332 92 332 118 Z"/>' + dot(320, 123, 'gl-dot', 4) +
+    label(166, 20, '22 kΩ', 'middle', 'gl-label') + label(84, 109, '9.0 V', 'start', 'gl-label') + label(228, 108, '100 µF', 'end', 'gl-label') + label(320, 202, 'alarm at 6.0 V', 'middle', 'gl-small') + label(46, 88, '+', 'middle', 'gl-small'))
+}
+
+const probeReadings = [[0, 22], [10, 30], [20, 34]]
+function probe() {
+  const p = plot(380, 240, [0, 60], [20, 40]), [a, b, c] = probeReadings.map(([t, T]) => [p.x(t), p.y(T)])
+  return svg(380, 240, 'Three readings: 22 °C at 0 s, 30 °C at 10 s and 34 °C at 20 s. What comes next is not shown.', p.frame([0, 10, 20, 30, 40, 50, 60], [20, 25, 30, 35, 40], 'time (s)', 'temperature (°C)') +
+    line(b[0], b[1], b[0], a[1], 'gl-gap') + line(a[0], a[1], b[0], a[1], 'gl-drop') + line(c[0], c[1], c[0], b[1], 'gl-gap') + line(b[0], b[1], c[0], b[1], 'gl-drop') +
+    label(b[0] + 8, (a[1] + b[1]) / 2 + 4, '+8', 'start', 'gl-label') + label(c[0] + 8, (b[1] + c[1]) / 2 + 4, '+4', 'start', 'gl-label') + label(p.x(40), p.y(36), '?', 'middle', 'gl-ratio') +
+    [a, b, c].map(([x, y]) => dot(x, y, 'gl-dot', 5)).join(''))
+}
+
+function track() {
+  const magnet = i => '<rect class="gl-magnet" x="' + (150 + i * 27) + '" y="112" width="20" height="16" rx="2"/>'
+  return svg(400, 170, 'A train enters a row of magnets at 14 m/s and must leave it at 2 m/s. The length of the row is unknown.',
+    line(8, 108, 392, 108, 'gl-rail-line') + [0, 1, 2, 3, 4, 5].map(magnet).join('') + '<rect class="gl-car" x="38" y="66" width="84" height="30" rx="7"/><rect class="gl-fin" x="52" y="96" width="56" height="10"/>' +
+    dot(56, 100, 'gl-wheel', 7) + dot(104, 100, 'gl-wheel', 7) + arrow([60, 46], [130, 46], 'gl-weight') + label(94, 34, '14 m/s', 'middle', 'gl-label') +
+    arrow([330, 46], [346, 46], 'gl-weight') + label(338, 34, '2 m/s', 'middle', 'gl-label') + line(150, 146, 305, 146, 'gl-measure') + line(150, 141, 150, 151, 'gl-measure') + line(305, 141, 305, 151, 'gl-measure') + label(228, 164, 'how long?', 'middle', 'gl-label'))
+}
+
+function cup() {
+  return svg(230, 220, 'A thermometer stands in a cup of tea', '<path class="gl-tea" d="M50 96 H160 L150 188 H60 Z"/><path class="gl-cup" d="M44 76 H166 L154 196 H56 Z M165 100 C206 96 204 152 158 156"/>' +
+    '<g transform="rotate(16 112 120)"><rect class="gl-probe" x="107" y="18" width="10" height="134" rx="5"/><circle class="gl-probe-bulb" cx="112" cy="156" r="9"/></g>' +
+    '<path class="gl-line" d="M74 62 C66 50 82 42 74 28 M98 60 C90 48 106 40 98 26"/>' + line(30, 204, 190, 204, 'study-axis'))
+}
+
+// The reading turns round exactly where it meets the tea.
+function teaPeak() {
+  const p = plot(380, 250, [0, 300], [0, 60]), { liquid, reading, peak } = tea
+  return svg(380, 250, 'The tea cools from 60 °C above the room. The reading climbs, meets the tea curve at 77 s and 46 °C, and then falls just behind it.',
+    p.frame([0, 60, 120, 180, 240, 300], [0, 20, 40, 60], 'time (s)', 'temperature above the room (°C)') + p.curve(liquid, 'gl-curve-second') + p.curve(reading, 'gl-curve') +
+    line(p.x(peak), p.y(0), p.x(peak), p.y(reading(peak)), 'gl-drop') + dot(p.x(peak), p.y(reading(peak)), 'gl-dot', 5) + label(p.x(peak) + 10, p.y(reading(peak)) - 10, 'highest reading', 'start', 'gl-label') +
+    label(p.x(300), p.y(10), 'tea (dashed) and reading', 'end', 'gl-small'))
+}
+
+export const relaxationArt = { wall, forces, stand, gaps, slack, halving, balloon, circuit, probe, track, cup, teaPeak }
