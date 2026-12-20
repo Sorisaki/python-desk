@@ -104,6 +104,18 @@ const expandIcon = icon('M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12')
 const closeIcon = icon('M4 4L16 16M16 4L4 16')
 const resetIcon = icon('M3 3V8H8M3 8A7 7 0 1 1 4 14')
 
+// The same symbols identify each physical control and its terms in the equations.
+const variables = {
+  m: ['[data-key=across]', 'horizontal mode'], n: ['[data-key=depth]', 'depth mode'],
+  x: ['[data-marker]', 'Dot position'], y: ['[data-key=slice]', 'Slice position'],
+  p: ['[data-cycle]', 'Fraction of one cycle'], F: ['[data-tension]', 'Tension'],
+  ρ: ['[data-density]', 'Mass per area']
+}
+function term(symbol) {
+  const label = variables[symbol][1]
+  return `<button type="button" data-term="${symbol}" aria-label="Adjust ${symbol}, ${label}" title="Adjust ${label}">${symbol}</button>`
+}
+
 function mount(panel, read) {
   const $ = selector => panel.querySelector(selector)
   const controls = $('.study-inputs'), plot = $('[data-study-plot]'), status = $('.study-readout')
@@ -141,19 +153,66 @@ function mount(panel, read) {
     <label>Cycle <span data-percent></span><input aria-label="Cycle (%)" type="range" min="0" max="100" value="0" data-cycle></label>
     <button type="button" data-flat>Go flat</button>
   </div>
+  <div class="mem-equation" role="group" aria-label="Height of the dot in millimetres">
+    <div class="mem-product">
+      <span class="mem-start"><i>z</i> = 3</span>
+      <span class="mem-part">sin(${term('m')}π${term('x')}/90)</span>
+      <span class="mem-part">sin(${term('n')}π${term('y')}/60)</span>
+      <span class="mem-part">cos(2π${term('p')})</span>
+      <span class="mem-number mem-three">3</span>
+      <span class="mem-number" data-factor-x></span>
+      <span class="mem-number" data-factor-y></span>
+      <span class="mem-number" data-factor-time></span>
+      <span class="mem-result"><span>Dot height <i>z</i></span><strong data-z></strong></span>
+    </div>
+    <small><span class="mem-how">Multiply the three factors by 3 mm. </span>Select a symbol to adjust it. <span>Cycle fraction <i>p</i> = <i>t</i>/<i>T</i>.</span> Factors are rounded.</small>
+  </div>
   <details class="mem-skin">
-    <summary>Drum skin <strong data-frequency></strong></summary>
+    <summary><span>Drum skin</span> <strong data-frequency></strong></summary>
     <div class="mem-material">
       <label>Tension <span data-pull></span><input type="range" data-tension min="100" max="1600" step="25" value="400" aria-label="Tension in newtons per metre"></label>
       <label>Mass per area <span data-mass></span><input type="range" data-density min="125" max="500" step="25" value="250" aria-label="Mass per square metre in grams"></label>
     </div>
+    <div class="mem-laws">
+      <div><span>Wave speed</span><div><i>v</i> = √(${term('F')}/${term('ρ')})</div><strong data-v></strong></div>
+      <div><span>Frequency</span><div><i>f</i> = (<i>v</i>/2) √[<span>(${term('m')}/0.90)²</span> + <span>(${term('n')}/0.60)²]</span></div><strong data-f></strong></div>
+      <div><span>Period</span><div><i>T</i> = 1/<i>f</i></div><strong data-period></strong></div>
+    </div>
+    <p class="mem-units">Frequency uses metres and kg/m². The graph uses centimetres for x and y.</p>
     <p data-spacing></p>
     <p data-timing></p>
-    <p>Try increasing tension from 400 to 1600 N/m. Which changes, the spacing between nodes or the time between crests?</p>
+    <p><strong>Try it</strong> · Raise the tension from 400 to 1600 N/m. What changes, node spacing or period?</p>
   </details>`
-  plot.after(controls)
+  $('.mem-equation').before(controls)
   const marker = $('[data-marker]'), slice = $('[data-key=slice]')
   const traceBox = $('[data-trace]')
+  for (const [symbol, [selector]] of Object.entries(variables)) {
+    const field = $(selector), label = field.closest('label')
+    const terms = [...panel.querySelectorAll(`[data-term="${symbol}"]`)]
+    label.dataset.symbol = symbol
+    label.insertAdjacentHTML('afterbegin', `<i aria-hidden="true">${symbol}</i> `)
+    const factor = { m: 'x', x: 'x', n: 'y', y: 'y', p: 'time' }[symbol]
+    const highlight = () => {
+      const active = [label, ...terms].some(el => el.matches(':hover, :focus-within'))
+      for (const el of [label, ...terms]) el.classList.toggle('mem-linked', active)
+      if (factor) {
+        const linked = terms[0].closest('.mem-part').querySelector('.mem-linked')
+        $(`[data-factor-${factor}]`).classList.toggle('mem-linked', Boolean(linked))
+      }
+    }
+    for (const el of [label, ...terms]) {
+      for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+        el.addEventListener(event, () => queueMicrotask(highlight))
+      }
+    }
+    for (const button of terms) button.onclick = () => field.focus()
+  }
+  const timeFactor = $('[data-factor-time]'), zValue = $('[data-z]')
+  function displayFactor(el, value) {
+    const rounded = clean(value)
+    el.textContent = rounded < 0 ? '(−' + reading(-rounded) + ')' : reading(rounded)
+    el.classList.toggle('mem-zero', rounded === 0)
+  }
   const flatNote = $('.mem-flat'), nearbyButton = $('[data-nearby]')
   function explainFlat(s) {
     const crossing = !running && s.scale === 0
@@ -209,12 +268,15 @@ function mount(panel, read) {
   const speed = $('[data-speed]')
   const tension = $('[data-tension]'), density = $('[data-density]')
   function showMaterial(s) {
+    $('[data-period]').textContent = '≈ ' + (1000 / s.frequency).toFixed(2) + ' ms'
+    $('[data-f]').textContent = '≈ ' + s.frequency.toFixed(1) + ' Hz'
+    $('[data-v]').textContent = `√(${tension.value}/${Number(density.value) / 1000}) ≈ ${number(s.waveSpeed)} m/s`
     $('[data-pull]').textContent = tension.value + ' N/m'
     $('[data-mass]').textContent = density.value + ' g/m²'
     $('[data-frequency]').textContent = s.frequency.toFixed(1) + ' Hz · ' + (1000 / s.frequency).toFixed(2) + ' ms per cycle'
     $('[data-spacing]').textContent = `Node spacing on the 90 × 60 cm skin is ${number(s.width / s.m)} cm across and ${number(s.length / s.n)} cm in depth.`
     const slowdown = slowMotion / Number(speed.value)
-    $('[data-timing]').textContent = `Wave speed is ${number(s.waveSpeed)} m/s. At 1/${slowdown} of real speed, one cycle takes ${(slowdown / s.frequency).toFixed(2)} s on screen.`
+    $('[data-timing]').textContent = `At 1/${slowdown} of real speed, one cycle takes ${(slowdown / s.frequency).toFixed(2)} s on screen.`
   }
   const saddle = $('[data-saddle]')
   const rotate = $('[data-rotate]'), cameraTools = $('.mem-camera')
@@ -244,7 +306,11 @@ function mount(panel, read) {
     traceBox.querySelector('svg').setAttribute('aria-label', `Height in mm across y = ${s.slice} cm. Dot at x = ${number(s.marker)} cm. ${describe(s)}`)
     paint(s, overhead, view)
     $('[data-motion]').textContent = `${s.motion} · ${reading(s.height)} mm`
+    displayFactor(timeFactor, s.scale)
+    zValue.textContent = reading(s.height) + ' mm'
     if (ticking) return
+    displayFactor($('[data-factor-x]'), Math.sin(s.kx * s.marker))
+    displayFactor($('[data-factor-y]'), Math.sin(s.ky * s.slice))
     showMaterial(s)
     explainFlat(s)
     saddle.disabled = !s.saddles.length

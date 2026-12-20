@@ -325,3 +325,60 @@ test('drum skin changes the physical period while playback speed changes only sc
   await lab.locator('[data-reset]').click()
   await expect(frequency).toContainText('160.2 Hz')
 })
+
+test('equation terms focus their controls and distinguish zero factors and material units', async ({ page }) => {
+  await page.goto(route)
+  const lab = experiment(page)
+  await lab.locator('[data-reset]').click()
+  await lab.locator('.mem-skin summary').click()
+  for (const [symbol, selector] of Object.entries({
+    m: '[data-key=across]', n: '[data-key=depth]', x: '[data-marker]', y: '[data-key=slice]',
+    p: '[data-cycle]', F: '[data-tension]', ρ: '[data-density]'
+  })) {
+    const terms = lab.locator(`[data-term="${symbol}"]`)
+    await terms.first().press('Enter')
+    await expect(lab.locator(selector)).toBeFocused()
+    await expect(terms.last()).toHaveClass(/mem-linked/)
+  }
+  await lab.locator('[data-density]').fill('500')
+  await expect(lab.locator('[data-v]')).toContainText('400/0.5')
+  await expect(lab.locator('[data-f]')).toContainText('113.3 Hz')
+  await lab.locator('[data-key=slice]').fill('30')
+  await expect(lab.locator('[data-factor-y]')).toHaveClass(/mem-zero/)
+  await expect(lab.locator('[data-z]')).toHaveText('0 mm')
+  await lab.locator('[data-key=slice]').fill('38')
+  await lab.locator('[data-cycle]').fill('25')
+  await expect(lab.locator('[data-factor-y]')).not.toHaveClass(/mem-zero/)
+  await expect(lab.locator('[data-factor-time]')).toHaveClass(/mem-zero/)
+  await lab.locator('[data-cycle]').fill('50')
+  await expect(lab.locator('[data-z]')).toHaveText('−2.58 mm')
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+})
+
+test('equation values align with their terms and stay inside the instrument on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto(route)
+  const lab = experiment(page)
+  await lab.locator('[data-reset]').click()
+  await lab.locator('.mem-skin summary').click()
+  await lab.locator('[data-expand]').click()
+  const positions = () => lab.locator('.mem-product').evaluate(el =>
+    [...el.querySelectorAll('.mem-part')].map((part, i) => {
+      const a = part.getBoundingClientRect()
+      const b = el.querySelectorAll('[data-factor-x], [data-factor-y], [data-factor-time]')[i].getBoundingClientRect()
+      return { dx: Math.abs(a.left + a.width / 2 - b.left - b.width / 2),
+        dy: Math.abs(a.top + a.height / 2 - b.top - b.height / 2) }
+    }))
+  for (const { dx } of await positions()) expect(dx).toBeLessThan(1)
+  await page.keyboard.press('Escape')
+  await lab.locator('[data-cycle]').fill('51')
+  await lab.locator('[data-density]').fill('125')
+  await lab.locator('[data-tension]').fill('1575')
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 840 })
+    for (const { dy } of await positions()) expect(dy).toBeLessThan(1)
+    const overflow = await lab.locator('[data-study-plot], .mem-product, .mem-equation, .mem-laws, .study-controls')
+      .evaluateAll(items => items.map(el => el.scrollWidth - el.clientWidth))
+    expect(Math.max(...overflow)).toBeLessThanOrEqual(1)
+  }
+})

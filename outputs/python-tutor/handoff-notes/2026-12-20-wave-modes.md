@@ -18,3 +18,7 @@
 **2026-12-20 · Slice styling.** Removed the translucent panels and vertical strokes under the 3D cut. The solid and dashed A–B line and the 2D profile remain.
 
 **2026-12-20 · Physical timing.** Drum skin exposes uniform tension and surface mass density. The 90 × 60 cm frame and mode counts set the two node spacings. At 1× the screen runs at 1/640 physical speed. This replaces the fixed four-second cycle. The defaults are illustrative, with no damping or mode mixing. See Georgi, The Physics of Waves, 2021 LibreTexts §11.1, rectangular continuum limit.
+
+**2026-12-20 · Live equations.** The height product shows the x, y and cycle factors under the graph. Select a symbol to focus its control. Drum skin links tension, mass per area and mode counts to the speed and frequency equations. The display converts g/m² to kg/m² before substitution. See Georgi §11.1 as above.
+
+**2026-12-20 · Equation layout.** The mode selectors and slice slider now sit between playback and the height equation. Wide layouts align each factor above its value. Phone layouts pair them in rows. Drum skin groups each derived quantity with its equation and reading. The model and interaction settings are unchanged.
