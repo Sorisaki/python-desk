@@ -39,6 +39,7 @@ button:active{transform:translateY(1px)}
 #track:active,#graph:active{cursor:grabbing}
 #sensor,#track .vehicle,#graph .grab{cursor:grab}
 #track text,#graph text,#gauge text{font-family:system-ui,sans-serif;font-size:13px;fill:var(--dim);font-variant-numeric:tabular-nums}
+#position{paint-order:stroke;stroke:#101c2b;stroke-width:3px;stroke-linejoin:round}
 #track .small,#graph .small{font-size:12px}
 #graph .point{font:italic 22px var(--serif)}
 #graph .measure{font:italic 15px var(--serif)}
@@ -46,7 +47,7 @@ text.gold{fill:var(--gold)!important}
 text.a{fill:var(--mint)!important}
 text.b{fill:var(--coral)!important}
 .transport{padding:12px 25px;border-bottom:1px solid var(--rule);gap:16px;background:#0b131e7a}
-.time{font:16px var(--mono);color:var(--gold);white-space:nowrap}
+.time{min-width:7ch;font:16px var(--mono);color:var(--gold);white-space:nowrap}
 #play{border:none;border-radius:50%;background:var(--gold);color:#1b1c21;width:42px;height:42px;flex:none;padding:0}
 #play:hover{background:#ffe0a1}
 #play svg{fill:currentColor}
@@ -65,7 +66,32 @@ i{font-family:var(--serif);font-size:1.22em}
 .top{margin:0 6px 8px}
 .rule{font:23px var(--serif);letter-spacing:.015em}
 .rule sup{font-size:.66em}
-#zoom{min-height:36px;font-size:13px;padding:6px 10px}
+.plot-tools{display:flex;gap:7px}
+#compare[aria-pressed=true]{color:#d2baff;border-color:#9378c6;background:#2b2340}
+#compare,#zoom{min-height:36px;font-size:13px;padding:6px 10px}
+.chart{container-type:inline-size}
+#comparison{display:flex;align-items:center;justify-content:space-between;margin:12px 6px 6px;gap:5px;padding:9px 12px;border-radius:9px;background:#080f1999;border:1px solid var(--rule);font-size:13px;color:var(--dim)}
+#comparison strong{display:block;font:16px var(--mono);color:var(--ink);white-space:nowrap;margin-top:2px}
+#comparison .model{color:var(--gold)}
+#comparison .model::before{content:"";display:inline-block;width:18px;border-top:2px solid;vertical-align:middle;margin-right:5px}
+#comparison .other{color:#d2baff}
+#comparison .other::before{border-top-style:dashed}
+#probe{min-height:36px;font-size:13px;padding:6px 10px}
+@container (max-width:460px){
+  .rule{font-size:19px;letter-spacing:0}
+  #zoom{font-size:0;gap:0;padding:7px}
+  #comparison{margin-inline:2px;padding-inline:7px;font-size:12px}
+  #comparison strong{font-size:14px}
+  #probe{padding:4px 6px;font-size:12px}
+}
+@container (max-width:365px){
+  .top{margin-inline:3px}
+  #compare{padding:6px 8px}
+  #compare svg{display:none}
+  #comparison .model::before{width:11px;margin-right:3px}
+  #comparison strong{font-size:12px}
+  #probe{max-width:52px}
+}
 aside{padding:24px 27px 21px;border-left:1px solid var(--rule);background:#111d2b96}
 aside .kicker{color:#c7d3e1}
 #hval{font:16px var(--mono);color:var(--gold)}
@@ -87,7 +113,13 @@ dialog{color:var(--ink);background:#101c2b;border:1px solid #455976;border-radiu
 dialog::backdrop{background:#040914cc;backdrop-filter:blur(4px)}
 dialog h2{font:normal 31px var(--serif);margin:10px 0}
 dialog p{color:#dce5f1;line-height:1.6}
-dialog .rule{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}
+.steps{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:12px;margin:18px 0}
+.steps>div{border-radius:10px;background:#08131f;padding:12px 4px;font-size:14px}
+.fraction{display:grid;width:max-content;margin:10px auto;font:18px/1.6 var(--serif)}
+.fraction span+span{border-top:1px solid}
+.steps strong{font:17px var(--mono)}
+dialog p:last-child{border-top:1px solid var(--rule);padding-top:14px;margin-bottom:0}
+@media(max-width:470px){dialog{padding:18px}dialog h2{font-size:27px}.steps strong{font-size:15px}}
 dialog button{margin:18px 0 0 auto}
 [hidden]{display:none!important}
 @media(min-width:901px) and (max-height:820px){
@@ -103,10 +135,11 @@ main{padding-top:15px}.bottom{grid-template-columns:minmax(0,1.5fr) 300px}aside{
 @media(max-width:750px){
 main{width:min(96%,595px)}header{align-items:start;flex-direction:column;gap:14px;padding-inline:6px}.actions{width:100%;align-self:auto;margin:0}.switch,.switch button{flex:1}.switch button{padding:7px 4px;gap:5px;font-size:13px}.switch svg{width:19px}.brand{font-size:10px}.brand svg{height:20px}
 #reset{width:40px}.stage{margin-top:12px;border-radius:14px}.bottom{display:flex;flex-direction:column}.chart{padding:14px 6px 4px}.top{margin-inline:9px}.rule{font-size:20px}
-#track{height:162px}#graph{height:280px}.transport{padding:8px 12px;gap:9px;flex-wrap:wrap}.transport input{order:4;flex:1 1 100%;height:22px}.time,.speed{font-size:14px}.speed{margin-left:auto;min-width:0}.speed .kicker{display:none}#slow{min-width:50px;min-height:38px}
+#track{height:162px}#graph{height:280px}.transport{padding:8px 12px;gap:9px;flex-wrap:wrap}.transport input{order:4;flex:1 1 100%;height:22px}.time,.speed{font-size:14px}.speed{margin-left:auto;min-width:0}.speed .kicker{font-size:0}.speed .kicker::before{content:"v";font:italic 18px var(--serif);text-transform:none;letter-spacing:0}#slow{min-width:50px;min-height:38px}
 aside{border:0;border-top:1px solid var(--rule);padding:15px 19px}.readings strong{font-size:26px}#shrink{margin-bottom:14px}#gauge{height:60px}.readings{padding-top:11px}
 footer{margin-bottom:10px}.kicker{font-size:10px}
 }
+@media(max-width:365px){.switch button{font-size:12px;gap:3px}.switch svg{width:15px}.transport{gap:6px;padding-inline:8px}.speed{gap:5px}.speed,.time{font-size:13px}}
 .motion-option{display:none}
 @media(prefers-reduced-motion:reduce){
   button{transition:none}
@@ -144,7 +177,16 @@ footer{margin-bottom:10px}.kicker{font-size:10px}
     <div class="chart">
       <div class="top">
         <div class="rule" id="law"></div>
-        <button id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22M6 10H14M10 6V14"/></svg>Zoom in</button>
+        <div class="plot-tools">
+          <button id="compare" aria-pressed="false" aria-controls="comparison" aria-label="Compare both turns"><svg viewBox="0 0 24 24"><path d="M2 3Q12 39 22 3"/><path d="M2 10L12 21L22 10" stroke-dasharray="3 3"/></svg>Compare</button>
+          <button id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22M6 10H14M10 6V14"/></svg>Zoom in</button>
+        </div>
+      </div>
+      <div id="comparison" hidden>
+        <div class="model" id="roundKey">Rounded<strong id="roundPos"></strong></div>
+        <div class="model" id="sharpKey">Sharp<strong id="sharpPos"></strong></div>
+        <div>Gap<strong id="gap"></strong></div>
+        <button id="probe">Try 2.50 s</button>
       </div>
       <svg id="graph" role="img" aria-label="Position against time"></svg>
     </div>
@@ -185,7 +227,9 @@ const text = (x,y,label,cls='',anchor='middle') => `<text x="${x}" y="${y}" clas
 const dot = (x,y,r,fill,stroke='none',w=1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
 let sharp=false, t=.75, h=1, zoom=false, slow=false, playing=false, shrinking=false
 let prior=0, shrinkStart=0, shrinkFrom=1, raf, drag, scale
-const pos = time => 4 + (sharp ? Math.abs(time-2) : (time-2)**2)
+let comparing=false
+const violet='#c9adff'
+const pos = (time,corner=sharp) => 4 + (corner ? Math.abs(time-2) : (time-2)**2)
 const speed = time => sharp ? (time===2 ? null : Math.sign(time-2)) : 2*(time-2)
 const slope = () => sharp ? 1 : h
 
@@ -218,7 +262,10 @@ function railScene(){
     body+=line(a,y+10,a,y+(i%10===0?22:i%5===0?19:15),i%10?'#536679':'#a4bace',1.2)
     if(i%10===0)body+=text(a,y+38,(4+i/10)+' m')
   }
-  body+=`<g id="beam"></g><g class="vehicle" id="car">
+  body+=`<g id="separation" visibility="hidden">
+    <path stroke="${violet}" stroke-width="2" fill="none"/>
+    <path d="M0 -6L6 0L0 6L-6 0Z" stroke="${violet}" fill="#101c2b" stroke-width="2"/>
+  </g><g id="beam"></g><g class="vehicle" id="car">
     <ellipse rx="71" ry="6" cy="2" fill="url(#shadow)"/>
     <path d="M-61 -31H61V-22H-61Z" fill="url(#steel)" stroke="#02060b"/>
     <rect x="-66" y="-34" width="7" height="15" rx="2" fill="#728292"/>
@@ -245,7 +292,9 @@ function sensorScene(){
   const {x,k,y}=scale.rail
   const center=x(pos(2+h)), head=17
   const height=y-head-19
-  const flash=Math.abs(center-x(pos(t)))<6
+  // Flash near each crossing in time. At small h the gate can be less than
+  // one pixel from the turn, but the cart still crosses it twice.
+  const flash=Math.abs(Math.abs(t-2)-h)<Math.min(.04,h*.4)
   const active=t<=2?mint:coral
   const color=flash?active:'#a4bcd2'
   // Playback moves the cart every frame. The gate only changes on a crossing or a new setup.
@@ -283,10 +332,11 @@ function moveCar(){
   $('tip').setAttribute('d',v ? `M${base} ${-size*.55}L${end} 0L${base} ${size*.55}Z` : '')
   $('origin').setAttribute('r',v?2.8:5)
   $('origin').setAttribute('fill',v?gold:'none')
-  const label=v===null?'Velocity undefined':signed(v)+' m/s'
+  const tiny=v!==null && v!==0 && fmt(v)==='0.00'
+  const label=v===null?'Velocity undefined':(tiny?(v<0?'<0':'>0'):signed(v))+' m/s'
   $('position').textContent=fmt(pos(t))+' m'
   $('velocity').textContent=v===null?'Undefined':label
-  track.setAttribute('aria-label',`At ${fmt(t)} seconds the cart is at ${fmt(pos(t))} metres. ${label}. The sensor is at ${+pos(2+h).toFixed(4)} metres. The cart crosses it at ${fmt(2-h)} and ${fmt(2+h)} seconds.`)
+  track.setAttribute('aria-label',`At ${clockTime()} seconds the cart is at ${fmt(pos(t))} metres. ${label}. The sensor is at ${+pos(2+h).toFixed(4)} metres. The cart crosses it at ${fmt(2-h)} and ${fmt(2+h)} seconds.`)
 }
 
 // Both axes magnify by the same factor. A vanishing slope should still look flat.
@@ -298,8 +348,9 @@ function drawGraph(){
   const y=d=>B-(d-4)*(B-T)/(2*a)
   const mid=x(2),lo=x(2-h),hi=x(2+h),top=y(pos(2+h))
   const tick=v=>String(+v.toFixed(4))
-  const points=sharp?[[x(2-a),y(4+a)],[mid,B],[x(2+a),y(4+a)]]:null
-  const curve=sharp?'M'+points.join(' L'):`M${L} ${y(4+a*a)} Q${mid} ${y(4-a*a)} ${R} ${y(4+a*a)}`
+  const corner=`M${L} ${y(4+a)} L${mid} ${B} L${R} ${y(4+a)}`
+  const rounded=`M${L} ${y(4+a*a)} Q${mid} ${y(4-a*a)} ${R} ${y(4+a*a)}`
+  const curve=sharp?corner:rounded
   let body=`<defs>
     <linearGradient id="underCurve" x2="0" y2="1"><stop stop-color="#93cdff" stop-opacity=".12"/><stop offset="1" stop-color="#86bdff" stop-opacity=".01"/></linearGradient>
     <radialGradient id="aura"><stop stop-color="#ffca60" stop-opacity=".6"/><stop offset="1" stop-color="#ffca60" stop-opacity="0"/></radialGradient>
@@ -322,12 +373,15 @@ function drawGraph(){
   for(const [sign,xx,c] of [[-1,lo,mint],[1,hi,coral]]){
     body+=line(xx,B,xx,top,c,1.5,'4 4')+line(mid,B,xx,B,c,2)
     const edge=2+sign*a
-    body+=line(mid,B,x(edge),y(4+a*slope()),c,1.75,'6 6')
+    if(!comparing)body+=line(mid,B,x(edge),y(4+a*slope()),c,1.75,'6 6')
   }
+  // At h = 1 the rounded secants exactly cover the sharp law. In Compare
+  // retain the triangles, but give the two model curves the foreground.
+  if(comparing)body+=`<path d="${sharp?rounded:corner}" stroke="${violet}" stroke-width="2.6" stroke-dasharray="7 5" stroke-linejoin="round" fill="none"/>`
   body+=`<path d="${curve}" stroke="#cce8ff" stroke-width="8" stroke-opacity=".065" fill="none"/>
-    <path d="${curve}" stroke="#d9efff" stroke-width="2.7" stroke-linejoin="round" fill="none"/></g>`
-  body+=line(lo,top,mid,B,mint,3)+line(hi,top,mid,B,coral,3)
-  if(mid-lo>50 && B-top>24){
+    <path d="${curve}" stroke="${comparing?gold:'#d9efff'}" stroke-width="2.7" stroke-linejoin="round" fill="none"/></g>`
+  if(!comparing)body+=line(lo,top,mid,B,mint,3)+line(hi,top,mid,B,coral,3)
+  if(!comparing && mid-lo>50 && B-top>24){
     body+=text((lo+mid)/2,B-6,'h','measure a')+text((hi+mid)/2,B-6,'h','measure b')
   }
   body+=dot(mid,B,4.8,'white','#0a1220',1.8)
@@ -337,6 +391,8 @@ function drawGraph(){
     const above=top>T+35 && mid-lo>34
     body+=text(xx+(left?1:-1)*(above?13:mid-lo<34?-21:22),top+(above?-15:mid-lo<34?-25:23),lab,'point '+lab.toLowerCase())
   }
+  if(comparing)body+='<g id="alternate">'+line(0,0,0,0,violet,2)+
+    '<path d="M0 -7L7 0L0 7L-7 0Z" stroke="'+violet+'" fill="#101c2b" stroke-width="2"/></g>'
   body+='<g id="cursor">'+line(0,0,0,0,gold,1.7,'3 4')+
     dot(0,0,22,'url(#aura)')+dot(0,0,6,gold,'#151924',1.8)+dot(0,0,2.2,'#fff5cd')+'</g>'+
     '<text id="outside" x="'+mid+'" y="'+(T+12)+'" text-anchor="middle" class="gold small"></text>'
@@ -344,11 +400,30 @@ function drawGraph(){
   return {x,y,a,L,R,T,B,mid,lo,hi,top}
 }
 
+// Both predictions share one clock. The sensor and slopes belong to the selected law.
+function comparePositions(u,v,visible){
+  const rounded=pos(t,false),corner=pos(t,true),gap=Math.abs(rounded-corner)
+  $('roundPos').textContent=fmt(rounded)+' m'
+  $('sharpPos').textContent=fmt(corner)+' m'
+  $('gap').textContent=gap===0?'0.00 m':gap<.01-1e-9?'<0.01 m':fmt(gap)+' m'
+  const other=sharp?rounded:corner
+  const {x,y}=scale.rail,marker=$('separation')
+  marker.setAttribute('visibility','visible')
+  marker.setAttribute('transform',`translate(${x(other)} ${y+13})`)
+  const dx=x(pos(t))-x(other)
+  marker.firstElementChild.setAttribute('d',`M${dx} -5v5H0`)
+  const alt=$('alternate'),py=scale.plot.y(other)
+  alt.setAttribute('visibility',visible?'visible':'hidden')
+  alt.setAttribute('transform',`translate(${u} ${py})`)
+  alt.firstElementChild.setAttribute('d',`M0 0V${v-py}`)
+}
 function moveCursor(){
   const {x,y,a,B}=scale.plot
   const u=x(t),v=y(pos(t))
   const cursor=$('cursor'),outside=$('outside')
-  if(Math.abs(t-2)>a+1e-8){
+  const visible=Math.abs(t-2)<=a+1e-8
+  if(comparing)comparePositions(u,v,visible)
+  if(!visible){
     cursor.setAttribute('visibility','hidden')
     outside.textContent=t<2-a?'← Earlier than window':'Later than window →'
     return
@@ -374,20 +449,37 @@ function drawGauge(){
   gauge.setAttribute('aria-label',`Average velocities of ${signed(-slope())} and ${signed(slope())} metres per second.`)
 }
 
+// Rounding to a hundredth must never suggest that the corner has a velocity.
+function clockTime(){
+  const value=fmt(t)
+  return t!==2 && value==='2.00'?(t<2?'<2.00':'>2.00'):value
+}
 function range(id,v){
   const field=$(id)
   field.value=v
   field.style.setProperty('--p',100*(v-field.min)/(field.max-field.min)+'%')
-  field.setAttribute('aria-valuetext',fmt(v)+' seconds')
+  field.setAttribute('aria-valuetext',(id==='time'?clockTime():fmt(v))+' seconds')
 }
 function renderTime(){
   moveCar()
   sensorScene()
   moveCursor()
   range('time',t)
-  $('clock').textContent=fmt(t)+' s'
+  $('clock').textContent=clockTime()+' s'
+  if(comparing){
+    const probe=t===2.5?'Try 2.00 s':'Try 2.50 s'
+    if($('probe').textContent!==probe)$('probe').textContent=probe
+  }
+  const hint=hintText()
+  if($('hint').textContent!==hint)$('hint').textContent=hint
 }
 function draw(){
+  transport()
+  $('compare').setAttribute('aria-pressed',comparing)
+  $('comparison').hidden=!comparing
+  $('roundKey').classList.toggle('other',sharp)
+  $('sharpKey').classList.toggle('other',!sharp)
+  if(!comparing)$('separation').setAttribute('visibility','hidden')
   scale.plot=drawGraph()
   drawGauge()
   renderTime()
@@ -398,15 +490,24 @@ function draw(){
   $('law').innerHTML=sharp?'<i>x</i>(<i>t</i>) = 4 + |<i>t</i> − 2|':'<i>x</i>(<i>t</i>) = 4 + (<i>t</i> − 2)<sup>2</sup>'
   $('zoom').setAttribute('aria-pressed',zoom)
   $('zoom').lastChild.textContent=zoom?'Full graph':'Zoom in'
+  $('zoom').setAttribute('aria-label',zoom?'Show full graph':'Zoom in on the turn')
+  $('zoom').title=$('zoom').getAttribute('aria-label')
+  $('zoom').querySelector('path').setAttribute('d','M15 15L22 22M6 10H14'+(zoom?'':'M10 6V14'))
   $('sharp').setAttribute('aria-pressed',sharp)
   $('smooth').setAttribute('aria-pressed',!sharp)
   $('slow').setAttribute('aria-pressed',slow)
   $('shrink').querySelector('span').textContent=shrinking?'Pause narrowing':h<=.01?'Restore 1 second':'Narrow the window'
-  $('hint').textContent=h===1?'The sensor sees the cart twice, at 1 s and 3 s. Will the two average velocities meet as you narrow the window?':
+  graph.setAttribute('aria-label',`${sharp?'Sharp':'Rounded'} turn. A at ${fmt(2-h)} s and B at ${fmt(2+h)} s both have position ${+(pos(2+h)).toFixed(4)} m. The turn is at 2 s and 4 m.`+
+    (comparing?' The dashed curve shows the '+(sharp?'rounded':'sharp')+' turn.':''))
+}
+function hintText(){
+  if(comparing && !playing && (t===1.5 || t===2.5))return `The carts are 25 cm apart, yet both velocities are ${signed(speed(t))} m/s. Switch turns to check. Can you find the same gap ${t<2?'after':'before'} the turn?`
+  if(comparing && !playing && t===2 && h===1)return 'Both carts reach 4 m at the same time. Switch turns to check the velocity at that instant. Can the same position hide two different motions?'
+  return comparing && h===1?'Both turns fit the readings at 1, 2 and 3 s. Where between those times would a fourth reading tell them apart?':
+    h===1?'The sensor sees the cart twice, at 1 s and 3 s. Will the two average velocities meet as you narrow the window?':
     sharp?'The slopes stay at −1 and +1 m/s. Can a real cart reverse that abruptly?':
     h>.1?'Watch how the slopes change as you shrink the interval. Try the sharp turn at this same width.':
     'Both slopes are closing in on zero. Keep this tiny interval and switch to the sharp turn.'
-  graph.setAttribute('aria-label',`${sharp?'Sharp':'Rounded'} turn. A at ${fmt(2-h)} s and B at ${fmt(2+h)} s both have position ${+(pos(2+h)).toFixed(4)} m. The turn is at 2 s and 4 m.`)
 }
 function resize(){
   scale={rail:railScene()}
@@ -445,13 +546,12 @@ function frame(now){
 $('play').onclick=()=>{
   const resume=!playing
   stop()
-  if(!resume)return
+  if(!resume){renderTime();return}
   if(t===4)t=0
   zoom=false
   playing=true
   prior=performance.now()
   draw()
-  transport()
   raf=requestAnimationFrame(frame)
 }
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)}
@@ -473,11 +573,13 @@ $('shrink').onclick=()=>{
 }
 $('reset').onclick=()=>{
   stop()
-  sharp=zoom=slow=false;t=.75;h=1
+  sharp=zoom=slow=comparing=false;t=.75;h=1
   draw()
 }
 $('smooth').onclick=()=>{stop();sharp=false;draw()}
 $('sharp').onclick=()=>{stop();sharp=true;draw()}
+$('compare').onclick=()=>{comparing=!comparing;draw()}
+$('probe').onclick=()=>{stop();t=t===2.5?2:2.5;zoom=false;draw()}
 $('zoom').onclick=()=>{stop();zoom=!zoom;draw()}
 $('time').oninput=e=>{stop();t=Number(e.target.value);renderTime();transport()}
 $('width').oninput=e=>{stop();h=Number(e.target.value);draw()}
@@ -508,7 +610,12 @@ function pointer(e){
   }else{
     t=clamp(2+2*a*(val-mid)/(R-L),0,4)
   }
-  // Keep the pointer position at full precision. Only the readouts round to hundredths.
+  // A few pixels of tolerance let a tap land exactly on a shared reading.
+  if(drag.mode==='time'){
+    const nearest=comparing?Math.round(t*2)/2:Math.round(t)
+    if(Math.abs(drag.plot.x(nearest)-val)<=3)t=nearest
+  }
+  // Between the shared readings, retain subpixel precision.
   renderTime()
   transport()
 }
@@ -541,14 +648,17 @@ for(const svg of [track,graph]){
 $('explain').onclick=()=>{
   stop()
   const rise=sharp?h:h*h
-  const v=sharp?'1':'h'
+  const interval=(side,sign,route)=>`<div class="${side}">
+    ${route}
+    <div class="fraction" role="math" aria-label="${sign}${+rise.toFixed(4)} metres divided by ${fmt(h)} seconds"><span>${sign}${+rise.toFixed(4)} m</span><span>${fmt(h)} s</span></div>
+    <strong>${sign}${fmt(slope())} m/s</strong>
+  </div>`
   $('why').textContent=sharp?'Two different limits':'One instant at rest'
-  $('reason').innerHTML=`<p>At the turn the cart is at 4 m. Each outer point is ${+rise.toFixed(4)} m farther right. Each half of the trip takes ${fmt(h)} seconds.</p>
-    <div class="rule"><span class="before">v₋ = −${sharp?'h':'h²'} / h = −${v}</span>
-    <span class="after">v₊ = ${sharp?'h':'h²'} / h = +${v}</span></div>
-    <p>${sharp?'However small the interval, the incoming slope is −1 m/s and the outgoing slope is +1 m/s. There is no single velocity at the corner. A real cart needs time to reverse.':
-      'As h approaches zero from above, the two slopes approach the same value, 0 m/s. The cart is at rest for just one instant.'}</p>
-    <p>The whole trip from A to B averages zero velocity in either model. The cart returns to its starting position.</p>`
+  $('reason').innerHTML=`<p>At A and B the cart is at ${+(4+rise).toFixed(4)} m. It turns at 4 m. Divide the change in position by the time on each side.</p>
+    <div class="steps">${interval('before','−','A → Turn')}${interval('after','+','Turn → B')}</div>
+    <p>${sharp?'The cart travels <i>h</i> metres in <i>h</i> seconds on each side. The averages stay at −1 and +1 m/s as <i>h</i> shrinks. There is no single velocity at the corner. A real cart needs time to reverse.':
+      'The cart travels <i>h</i>² metres in <i>h</i> seconds on each side. The two averages are −<i>h</i> and +<i>h</i> m/s. Both approach zero as <i>h</i> shrinks, so the cart stops for one instant.'}</p>
+    <p><b>Why split the trip?</b> A and B are at the same position. The average velocity from A to B is zero for both turns, so that reading alone cannot tell them apart.</p>`
   $('maths').showModal()
 }
 new ResizeObserver(resize).observe(track)

@@ -55,6 +55,42 @@ try {
   await page.keyboard.press('Escape')
   assert.equal(await value('#width'), '0.01')
 
+  await page.click('#smooth')
+  await page.click('#explain')
+  assert.match(await get('#reason'), /4\.0001 m/)
+  assert.equal(await get('.steps .before strong'), '−0.01 m/s')
+  await page.keyboard.press('Escape')
+
+  // Both predictions use a single clock, even when their positions coincide.
+  await page.click('#compare')
+  assert.equal(await get('#gap'), '0.00 m')
+  await page.locator('#time').fill('2.1')
+  assert.equal(await page.locator('#alternate').getAttribute('visibility'), 'hidden')
+  await page.click('#probe')
+  assert.equal(await value('#width'), '0.01')
+  assert.equal(await value('#time'), '2.5')
+  assert.equal(await page.locator('#alternate').getAttribute('visibility'), 'visible')
+  assert.equal(await get('#roundPos'), '4.25 m')
+  assert.equal(await get('#sharpPos'), '4.50 m')
+  assert.equal(await get('#gap'), '0.25 m')
+  assert.equal(await get('#velocity'), '+1.00 m/s')
+  await page.click('#sharp')
+  assert.equal(await get('#position'), '4.50 m')
+  assert.equal(await get('#velocity'), '+1.00 m/s')
+  assert.equal(await get('#gap'), '0.25 m')
+  await page.click('#probe')
+  assert.equal(await get('#velocity'), 'Undefined')
+  for (const time of ['1','2','3']) {
+    await page.locator('#time').fill(time)
+    assert.equal(await get('#gap'), '0.00 m')
+  }
+  await page.locator('#time').fill('1.5')
+  assert.equal(await get('#gap'), '0.25 m')
+  assert.match(await get('#hint'), /−1.00 m\/s/)
+  await page.click('#reset')
+  assert.ok(await page.locator('#comparison').isHidden())
+  assert.equal(await page.locator('#separation').getAttribute('visibility'), 'hidden')
+
   for (const [id, kind] of [['smooth',2], ['sharp',1]]) {
     await page.click('#'+id)
     for(let n=1;n<=200;n++) {
@@ -70,9 +106,10 @@ try {
   }
 
   await page.emulateMedia({reducedMotion:'reduce'})
-  for (const width of [1280,820,390,320]){
+  for (const compare of [false,true]) for (const width of [1280,820,390,320]){
     await page.setViewportSize({width,height:800})
     await page.click('#reset')
+    if(compare)await page.click('#compare')
     await page.click('#shrink')
     assert.equal(await value('#width'),'0.01')
     await page.locator('#time').press('ArrowLeft')
@@ -88,14 +125,15 @@ try {
   }
   // Supply 120 display ticks per second to the real Play handler. Reduced motion
   // keeps its stepped default until the learner explicitly opts into smooth motion.
-  for(const smooth of [false,true]){
+  for(const compare of [false,true]) for(const smooth of [false,true]){
     await page.locator('#fluid').setChecked(smooth)
-    const samples=await page.evaluate(()=>{
+    const samples=await page.evaluate(compare=>{
       const request=window.requestAnimationFrame
       let callback
       window.requestAnimationFrame=fn=>{ callback=fn; return 0 }
       try{
         document.getElementById('reset').click()
+        if(compare)document.getElementById('compare').click()
         document.getElementById('play').click()
         const start=performance.now()
         const seen=new Set()
@@ -106,12 +144,12 @@ try {
         document.getElementById('play').click()
         return seen.size
       }finally{window.requestAnimationFrame=request}
-    })
+    },compare)
     if(smooth)assert.equal(samples,120)
     else assert.ok(samples>=4 && samples<=5)
   }
   assert.deepEqual(errors,[])
-  console.log('400 slope pairs, cart, sensor, ring, playback, narrowing, keyboard, reduced motion and four widths passed offline.')
+  console.log('400 slope pairs, cart, sensor, ring, worked fractions, linked comparison, playback, narrowing, keyboard, reduced motion and four widths passed offline.')
 } finally {
   await browser.close()
 }
