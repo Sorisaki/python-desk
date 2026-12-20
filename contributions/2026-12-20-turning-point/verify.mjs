@@ -86,6 +86,30 @@ try {
     }).map(el=>el.textContent))
     assert.deepEqual(clipped,[],width+'px clipped labels: '+clipped)
   }
+  // Supply 120 display ticks per second to the real Play handler. Reduced motion
+  // keeps its stepped default until the learner explicitly opts into smooth motion.
+  for(const smooth of [false,true]){
+    await page.locator('#fluid').setChecked(smooth)
+    const samples=await page.evaluate(()=>{
+      const request=window.requestAnimationFrame
+      let callback
+      window.requestAnimationFrame=fn=>{ callback=fn; return 0 }
+      try{
+        document.getElementById('reset').click()
+        document.getElementById('play').click()
+        const start=performance.now()
+        const seen=new Set()
+        for(let i=1;i<=120;i++){
+          callback(start+i*1000/120)
+          seen.add(document.getElementById('car').getAttribute('transform'))
+        }
+        document.getElementById('play').click()
+        return seen.size
+      }finally{window.requestAnimationFrame=request}
+    })
+    if(smooth)assert.equal(samples,120)
+    else assert.ok(samples>=4 && samples<=5)
+  }
   assert.deepEqual(errors,[])
   console.log('400 slope pairs, cart, sensor, ring, playback, narrowing, keyboard, reduced motion and four widths passed offline.')
 } finally {

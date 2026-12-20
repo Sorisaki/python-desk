@@ -25,6 +25,8 @@ Use the exploratory approach of [PhET](https://phet.colorado.edu/en/simulations/
 - **Keep the explanation available on demand.** The motion, labelled quantities and question come first. The derivation uses the actual selected width and measured rise.
 - **Reuse the idea across subjects.** In linear algebra, let a learner pull one basis arrow while the sheared grid, coordinates and oriented area respond. In programming, let them move a loop boundary while the affected visits and carried total change. Give each subject its own apparatus.
 
+**Playback.** Play follows the display refresh rate. On devices requesting reduced motion, enable **Smooth playback** to switch from stepped motion to continuous playback. The narrowing effect still respects reduced motion.
+
 ## Model and limits
 
 This study uses the rounded and corner cases from [math-figures.mjs](../../outputs/python-tutor/public/math-figures.mjs) at t = 2 s. Numerical t is in seconds, position in metres and velocity in m/s. The rules prescribe a motion. An instantaneous change from −1 to +1 m/s idealises a reversal that would take finite time in a real cart. The wheeled drawing indicates position with its central pointer. Dragging it scrubs through the current half of the trip. Use the clock to change halves. Each turn has a different reachable range. The sensor snaps to admissible widths of 0.01–2.00 s, and switching shape preserves that width, so the gate can move. A narrowed interval is evidence about a limit, never a proof by itself.
