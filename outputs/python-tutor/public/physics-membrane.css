@@ -156,3 +156,50 @@
   .mem-profile :is(path, polyline, circle) { stroke: CanvasText; }
   [data-study-figure="physMembrane"] .mem-profile text { fill: CanvasText; }
 }
+
+/* Match each equation symbol to its control, including on light paper. */
+[data-study-figure="physMembrane"] :is([data-term], [data-symbol]) { --term: #78e4d3; }
+[data-study-figure="physMembrane"] :is([data-term=n], [data-symbol=n]) { --term: #c7b4ff; }
+[data-study-figure="physMembrane"] :is([data-term=x], [data-symbol=x]) { --term: #8fcaff; }
+[data-study-figure="physMembrane"] :is([data-term=y], [data-symbol=y]) { --term: var(--gold); }
+[data-study-figure="physMembrane"] :is([data-term=p], [data-symbol=p]) { --term: #ffad91; }
+[data-study-figure="physMembrane"] :is([data-term=F], [data-symbol=F]) { --term: #9aead4; }
+[data-study-figure="physMembrane"] :is([data-term=ρ], [data-symbol=ρ]) { --term: #eab3ff; }
+.mem-equation { grid-column: 1 / -1; text-align: center; border-top: 1px solid #344858; padding: .65rem .6rem; background: #07142173; }
+.mem-product, .mem-laws, .mem-values {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem .55rem;
+}
+.mem-product, .mem-laws { font: 1.12rem/1.6 Cambria, Georgia, serif; color: #f1f6ff; }
+.mem-laws { margin-top: .85rem; gap: .4rem 1.3rem; font-size: 1rem; }
+.mem-product > span { white-space: nowrap; }
+.mem-equation small { color: #b3c5d6; font-size: .77rem; }
+.mem-values { margin: .3rem 0; color: #cbd7e4; font: .87rem/1.35 var(--mono); gap: .12rem .32rem; }
+.mem-values strong { color: var(--gold); }
+.mem-values .mem-zero { color: #fff; text-decoration: underline double var(--gold); text-underline-offset: 3px; }
+[data-study-figure="physMembrane"] [data-study-plot] button[data-term],
+[data-study-figure="physMembrane"] [data-symbol] > i {
+  display: inline-grid; place-items: center; min-height: 1.55rem; min-width: 1.55rem;
+  margin: 0 .08rem; padding: 0; border-radius: .3rem; background: #182e43;
+  color: var(--term); font: italic bold 1.05rem/1 Georgia, serif;
+  border: 1px solid color-mix(in srgb, var(--term) 40%, transparent);
+}
+[data-study-figure="physMembrane"] [data-study-plot] button[data-term]:is(:hover, .mem-linked),
+[data-study-figure="physMembrane"] [data-symbol].mem-linked > i {
+  background: var(--term); color: #102135; box-shadow: 0 0 0 2px #172d40;
+}
+[data-study-figure="physMembrane"] [data-symbol] input { accent-color: var(--term); }
+[data-study-figure="physMembrane"] [data-symbol].mem-linked :is(input, select) {
+  outline: 2px solid var(--term); outline-offset: 2px; border-radius: .25rem;
+}
+.mem-profile label[data-symbol] { grid-template-columns: auto auto 4ch minmax(0, 1fr); gap: .35rem; }
+@container (max-width: 27rem) {
+  .mem-product { font-size: .98rem; }
+  .mem-values { font-size: .76rem; }
+  .mem-laws { font-size: .93rem; }
+  .mem-clock label[data-symbol] { display: flex; align-items: center; gap: .2rem; flex-wrap: wrap; }
+  .mem-clock [data-percent] { margin-left: auto; }
+}
+
+.mem-laws span span:not([data-v]) { white-space: nowrap; }
+.mem-laws [data-f], .mem-values .mem-linked { color: var(--gold); }
+.mem-values .mem-linked { background: #ffd6781c; outline: 1px solid #ffd67880; border-radius: .15rem; }

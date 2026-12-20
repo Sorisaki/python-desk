@@ -325,3 +325,32 @@ test('drum skin changes the physical period while playback speed changes only sc
   await lab.locator('[data-reset]').click()
   await expect(frequency).toContainText('160.2 Hz')
 })
+
+test('equation terms focus their controls and distinguish zero factors and material units', async ({ page }) => {
+  await page.goto(route)
+  const lab = experiment(page)
+  await lab.locator('[data-reset]').click()
+  await lab.locator('.mem-skin summary').click()
+  for (const [symbol, selector] of Object.entries({
+    m: '[data-key=across]', n: '[data-key=depth]', x: '[data-marker]', y: '[data-key=slice]',
+    p: '[data-cycle]', F: '[data-tension]', ρ: '[data-density]'
+  })) {
+    const terms = lab.locator(`[data-term="${symbol}"]`)
+    await terms.first().press('Enter')
+    await expect(lab.locator(selector)).toBeFocused()
+    await expect(terms.last()).toHaveClass(/mem-linked/)
+  }
+  await lab.locator('[data-density]').fill('500')
+  await expect(lab.locator('[data-v]')).toContainText('400/0.5')
+  await expect(lab.locator('[data-f]')).toContainText('113.3 Hz')
+  await lab.locator('[data-key=slice]').fill('30')
+  await expect(lab.locator('[data-factor-y]')).toHaveClass(/mem-zero/)
+  await expect(lab.locator('[data-z]')).toHaveText('0 mm')
+  await lab.locator('[data-key=slice]').fill('38')
+  await lab.locator('[data-cycle]').fill('25')
+  await expect(lab.locator('[data-factor-y]')).not.toHaveClass(/mem-zero/)
+  await expect(lab.locator('[data-factor-time]')).toHaveClass(/mem-zero/)
+  await lab.locator('[data-cycle]').fill('50')
+  await expect(lab.locator('[data-z]')).toHaveText('−2.58 mm')
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+})

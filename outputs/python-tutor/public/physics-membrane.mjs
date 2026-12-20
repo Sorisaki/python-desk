@@ -104,6 +104,18 @@ const expandIcon = icon('M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12')
 const closeIcon = icon('M4 4L16 16M16 4L4 16')
 const resetIcon = icon('M3 3V8H8M3 8A7 7 0 1 1 4 14')
 
+// The same symbols identify each physical control and its terms in the equations.
+const variables = {
+  m: ['[data-key=across]', 'horizontal mode'], n: ['[data-key=depth]', 'depth mode'],
+  x: ['[data-marker]', 'Dot position'], y: ['[data-key=slice]', 'Slice position'],
+  p: ['[data-cycle]', 'Fraction of one cycle'], F: ['[data-tension]', 'Tension'],
+  ρ: ['[data-density]', 'Mass per area']
+}
+function term(symbol) {
+  const label = variables[symbol][1]
+  return `<button type="button" data-term="${symbol}" aria-label="Adjust ${symbol}, ${label}" title="Adjust ${label}">${symbol}</button>`
+}
+
 function mount(panel, read) {
   const $ = selector => panel.querySelector(selector)
   const controls = $('.study-inputs'), plot = $('[data-study-plot]'), status = $('.study-readout')
@@ -141,12 +153,28 @@ function mount(panel, read) {
     <label>Cycle <span data-percent></span><input aria-label="Cycle (%)" type="range" min="0" max="100" value="0" data-cycle></label>
     <button type="button" data-flat>Go flat</button>
   </div>
+  <div class="mem-equation" role="group" aria-label="Height of the dot in millimetres">
+    <div class="mem-product">
+      <span>z = 3</span>
+      <span>sin(${term('m')}π${term('x')}/90)</span>
+      <span>sin(${term('n')}π${term('y')}/60)</span>
+      <span>cos(2π${term('p')})</span>
+    </div>
+    <div class="mem-values"><span>3</span> × <span data-factor-x></span> × <span data-factor-y></span> × <span data-factor-time></span> ≈ <strong data-z></strong></div>
+    <small>Select a symbol to adjust it. Cycle fraction p = t/T. Factors are rounded.</small>
+  </div>
   <details class="mem-skin">
     <summary>Drum skin <strong data-frequency></strong></summary>
     <div class="mem-material">
       <label>Tension <span data-pull></span><input type="range" data-tension min="100" max="1600" step="25" value="400" aria-label="Tension in newtons per metre"></label>
       <label>Mass per area <span data-mass></span><input type="range" data-density min="125" max="500" step="25" value="250" aria-label="Mass per square metre in grams"></label>
     </div>
+    <div class="mem-laws">
+      <span>v = √(${term('F')}/${term('ρ')}) <span data-v></span></span>
+      <span>f = (v/2) √[<span>(${term('m')}/0.90)²</span> + <span>(${term('n')}/0.60)²]</span> <span data-f></span></span>
+      <span>T = 1/f</span>
+    </div>
+    <p>Use ρ in kg/m² and lengths in metres for frequency. The height equation uses x and y in centimetres.</p>
     <p data-spacing></p>
     <p data-timing></p>
     <p>Try increasing tension from 400 to 1600 N/m. Which changes, the spacing between nodes or the time between crests?</p>
@@ -154,6 +182,33 @@ function mount(panel, read) {
   plot.after(controls)
   const marker = $('[data-marker]'), slice = $('[data-key=slice]')
   const traceBox = $('[data-trace]')
+  for (const [symbol, [selector]] of Object.entries(variables)) {
+    const field = $(selector), label = field.closest('label')
+    const terms = [...panel.querySelectorAll(`[data-term="${symbol}"]`)]
+    label.dataset.symbol = symbol
+    label.insertAdjacentHTML('afterbegin', `<i aria-hidden="true">${symbol}</i> `)
+    const factor = { m: 'x', x: 'x', n: 'y', y: 'y', p: 'time' }[symbol]
+    const highlight = () => {
+      const active = [label, ...terms].some(el => el.matches(':hover, :focus-within'))
+      for (const el of [label, ...terms]) el.classList.toggle('mem-linked', active)
+      if (factor) {
+        const linked = terms[0].parentElement.querySelector('.mem-linked')
+        $(`[data-factor-${factor}]`).classList.toggle('mem-linked', Boolean(linked))
+      }
+    }
+    for (const el of [label, ...terms]) {
+      for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+        el.addEventListener(event, () => queueMicrotask(highlight))
+      }
+    }
+    for (const button of terms) button.onclick = () => field.focus()
+  }
+  const timeFactor = $('[data-factor-time]'), zValue = $('[data-z]')
+  function displayFactor(el, value) {
+    const rounded = clean(value)
+    el.textContent = rounded < 0 ? '(−' + reading(-rounded) + ')' : reading(rounded)
+    el.classList.toggle('mem-zero', rounded === 0)
+  }
   const flatNote = $('.mem-flat'), nearbyButton = $('[data-nearby]')
   function explainFlat(s) {
     const crossing = !running && s.scale === 0
@@ -209,6 +264,8 @@ function mount(panel, read) {
   const speed = $('[data-speed]')
   const tension = $('[data-tension]'), density = $('[data-density]')
   function showMaterial(s) {
+    $('[data-f]').textContent = '≈ ' + s.frequency.toFixed(1) + ' Hz'
+    $('[data-v]').textContent = `= √(${tension.value}/${Number(density.value) / 1000}) ≈ ${number(s.waveSpeed)} m/s`
     $('[data-pull]').textContent = tension.value + ' N/m'
     $('[data-mass]').textContent = density.value + ' g/m²'
     $('[data-frequency]').textContent = s.frequency.toFixed(1) + ' Hz · ' + (1000 / s.frequency).toFixed(2) + ' ms per cycle'
@@ -244,7 +301,11 @@ function mount(panel, read) {
     traceBox.querySelector('svg').setAttribute('aria-label', `Height in mm across y = ${s.slice} cm. Dot at x = ${number(s.marker)} cm. ${describe(s)}`)
     paint(s, overhead, view)
     $('[data-motion]').textContent = `${s.motion} · ${reading(s.height)} mm`
+    displayFactor(timeFactor, s.scale)
+    zValue.textContent = reading(s.height) + ' mm'
     if (ticking) return
+    displayFactor($('[data-factor-x]'), Math.sin(s.kx * s.marker))
+    displayFactor($('[data-factor-y]'), Math.sin(s.ky * s.slice))
     showMaterial(s)
     explainFlat(s)
     saddle.disabled = !s.saddles.length
