@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { membrane, membraneFigure } from '../public/physics-membrane.mjs'
-import { overheadPoint } from '../public/membrane-surface.mjs'
+import { overheadPoint, slicePosition } from '../public/membrane-surface.mjs'
 import { lessonFigures } from '../public/study-figures.mjs'
 
 const near = (a, b, epsilon = 1e-9) => assert.ok(Math.abs(a - b) < epsilon, `${a} vs ${b}`)
@@ -56,4 +56,21 @@ test('matching zero heights can be falling, rising or fixed. The arrows, graph a
   near(draw({ marker: 45, depth: 2, slice: 10 }).model.height, -3)
   near(draw({ depth: 2, slice: 30 }).model.height, -3)
   assert.deepEqual(overheadPoint(0.5, 286 / 600), { x: 45, y: 30 })
+})
+
+test('fading traces follow the selected mode through a wrap and never move a fixed point', () => {
+  for (const cycle of [0, 0.025, 0.25, 0.49, 0.75, 1]) {
+    const s = membrane({ ...start, cycle, trails: true })
+    assert.equal(s.past.length, 6)
+    for (const [i, scale] of s.past.entries()) {
+      const prior = membrane({ ...start, cycle: (cycle + 1 - (i + 1) / 60) % 1 })
+      near(3 * s.shape(15, 15) * scale, prior.height)
+      near(s.shape(30, 15) * scale, 0)
+    }
+  }
+  assert.deepEqual(membrane(start).past, [])
+  for (const y of [0, 15, 30, 60]) for (const x of [0, 22.5, 45, 90]) {
+    const projected = 500 + 7.95 * ((x - 45) * Math.cos(Math.PI / 7) + (y - 30) * Math.sin(Math.PI / 7))
+    near(slicePosition(projected / 1000, y), x)
+  }
 })

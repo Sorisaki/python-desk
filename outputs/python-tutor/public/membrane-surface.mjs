@@ -5,16 +5,20 @@ const W = 1000, H = 600, exaggeration = 13
 const clamp = x => Math.max(0, Math.min(1, x))
 const square = x => x * x
 const overheadUnit = 8.1, overheadCentre = 286
+const angle = Math.PI / 7, obliqueUnit = 7.95
+// In the oblique view every point on a chosen slice has a unique
+// horizontal coordinate, independent of its current height.
+export const slicePosition = (u, slice) =>
+  45 + ((u * W - W / 2) / obliqueUnit - Math.sin(angle) * (slice - 30)) / Math.cos(angle)
 export const overheadPoint = (u, v) => ({
   x: 45 + (u * W - W / 2) / overheadUnit,
   y: 30 + (overheadCentre - v * H) / overheadUnit
 })
 
 function projection({ width, length }, top) {
-  const angle = top ? 0 : Math.PI / 7
-  const c = Math.cos(angle), s = Math.sin(angle)
+  const c = top ? 1 : Math.cos(angle), s = top ? 0 : Math.sin(angle)
   const tilt = top ? 1 : 0.59, rise = Math.sqrt(1 - square(tilt))
-  const unit = top ? overheadUnit : 7.95, centre = top ? overheadCentre : 280
+  const unit = top ? overheadUnit : obliqueUnit, centre = top ? overheadCentre : 280
   const height = exaggeration * rise * unit
   const point = (x, y, z = 0) => [
     W / 2 + unit * (c * (x - width / 2) + s * (y - length / 2)),
@@ -172,7 +176,29 @@ function shade(image, mesh, camera, scale) {
   }
 }
 
-function probe(ctx, model, { point, rise }) {
+// A trail belongs to one material point. Only its height can change.
+// Fade the previous tenth of a cycle so a reversal curls back on itself.
+function trail(ctx, u, v, amplitude, model, camera, radius) {
+  const tint = '#ecffff'
+  const base = v + camera.height * amplitude * model.scale
+  ctx.fillStyle = tint
+  for (let i = model.past.length - 1; i >= 0; i--) {
+    ctx.globalAlpha = 0.55 * (1 - i / model.past.length)
+    ctx.beginPath()
+    ctx.arc(u, base - camera.height * amplitude * model.past[i], radius * (1 - i / 8), 0, 2 * Math.PI)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+  const glow = ctx.createRadialGradient(u, v, 0, u, v, radius * 4)
+  glow.addColorStop(0, '#ffffff')
+  glow.addColorStop(0.22, tint + 'cc')
+  glow.addColorStop(1, tint + '00')
+  ctx.fillStyle = glow
+  ctx.fillRect(u - radius * 4, v - radius * 4, radius * 8, radius * 8)
+}
+
+function probe(ctx, model, camera) {
+  const { point, rise } = camera
   const { slice, width, shape, scale } = model
   const curve = Array.from({ length: 241 }, (_, i) => {
     const x = width * i / 240
@@ -180,13 +206,16 @@ function probe(ctx, model, { point, rise }) {
   })
   ctx.save()
   ctx.lineJoin = 'round'
-  // Only the oblique view has a vertical screen axis. Near the flat
-  // crossing, indicate the direction of travel at each antinode.
-  if (rise && Math.abs(scale) < 0.4) {
-    ctx.globalAlpha = clamp((0.4 - Math.abs(scale)) * 4)
+  // Follow the centres of the lobes. Only the oblique view can show
+  // vertical movement. At a crossing the arrows take over from the trails.
+  if (rise) {
+    const arrows = clamp((0.4 - Math.abs(scale)) * 4)
     for (let i = 0; i < model.m; i++) for (let j = 0; j < model.n; j++) {
       const x = (i + 0.5) * width / model.m, y = (j + 0.5) * model.length / model.n
       const [u, v] = point(x, y, shape(x, y) * scale)
+      if (model.past.length) trail(ctx, u, v, shape(x, y), model, camera, 6)
+      if (!arrows) continue
+      ctx.globalAlpha = arrows
       const d = -Math.sign(model.velocity(x, y))
       const tip = v + d * 43
       const arrow = [[u, v], [u, tip], [u - 10, tip - d * 12], [u, tip], [u + 10, tip - d * 12]]
@@ -212,6 +241,9 @@ function probe(ctx, model, { point, rise }) {
     ctx.stroke()
   }
   const [u, v] = point(model.marker, slice, model.height / model.amplitude)
+  if (rise && model.past.length && model.motion !== 'Fixed') {
+    trail(ctx, u, v, shape(model.marker, slice), model, camera, 10)
+  }
   ctx.beginPath()
   ctx.arc(u, v, 12, 0, Math.PI * 2)
   ctx.fillStyle = '#fff'
