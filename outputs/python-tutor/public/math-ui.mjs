@@ -5,6 +5,7 @@ import { lessonLink, quizLink } from './course.mjs'
 import { isUnfinishedDraft, keyOfEvent } from './model.mjs'
 import { mathCodeNotes, mathGuides, mathNavigation } from './math-guides.mjs'
 import { createMathTextbook } from './math-textbook.mjs'
+import { guidedLessons } from './guided-lesson.mjs'
 import { physicsApplicationLinks } from './physics-routes.mjs'
 import { mathTrack, strands, strandFor, applicationReadiness, mathPracticeURL,
   mathBooks, mathBookURL, mathReadingURL, bookChapter, bookOrigin, bookPracticeOrigin, mathReturn, pythonLessonURL, validMathOrigin, validMathReadingOrigin,
@@ -43,7 +44,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
         : '<p class="book-lesson-label">Apply this in Physics</p>' + list) + '</nav>'
   }
   const textbook = createMathTextbook({
-    main, escape, heading, breadcrumbs, relatedLesson: lesson,
+    main, escape, heading, breadcrumbs, relatedLesson: lesson, guided: chapter => Object.hasOwn(guidedLessons, chapter.id),
     partConnections: (_, chapter, part, context) => physicsLinks('math-book', chapter.id, part.id, context),
     findPractice: id => mathTrack.bank.find(task => task.id === id),
     run: async (button, source) => {
@@ -378,8 +379,9 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
       escape,
       reading: chapter => readingLink(strand, chapter.id, undefined, chapter.topic),
       sectionLink: (chapter, part) => link(mathReadingURL(strand, chapter.id, undefined, part.id), part.title),
-      lesson: chapter => '<a class="small lesson-entry" href="' + escape(lesson(strand, chapter.id)) +
-        '">Lesson and checkpoint<span class="visually-hidden"> for ' + escape(chapter.topic) + '</span></a>',
+      // The title opens the textbook chapter, so a guided lesson needs a link that stands out.
+      lesson: chapter => '<a class="small lesson-entry' + (Object.hasOwn(guidedLessons, chapter.id) ? ' guided-entry' : '') + '" href="' + escape(lesson(strand, chapter.id)) +
+        '">' + (Object.hasOwn(guidedLessons, chapter.id) ? 'Guided lesson' : 'Lesson') + ' and checkpoint<span class="visually-hidden"> for ' + escape(chapter.topic) + '</span></a>',
       artFor: title => title
     })
   }

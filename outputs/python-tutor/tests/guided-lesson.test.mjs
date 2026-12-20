@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createGuidedLessons, evaluateCheck, guidedLessons, lessonChecks, readNumber } from '../public/guided-lesson.mjs'
-import { brakeModel, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings } from '../public/math-figures-relaxation.mjs'
+import { createGuidedLessons, drillChecks, evaluateCheck, guidedLessons, lessonChecks, readNumber } from '../public/guided-lesson.mjs'
+import { readAnswer } from '../public/guided-answers.mjs'
+import { drawn, nudge, sketchMarkup, sketchResult, stroke } from '../public/guided-sketch.mjs'
+import { brakeModel, chase, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea } from '../public/math-figures-relaxation.mjs'
+import { relaxationDrill } from '../public/math-lesson-relaxation.mjs'
 import { strands } from '../public/math-model.mjs'
 
 const mathLearnById = Object.fromEntries(strands.flatMap(strand => strand.blocks).map(block => [block.id, block]))
@@ -34,6 +37,17 @@ function reach(rate, start, value, limit) {
   return low
 }
 const ride = v => (70 * 9.8 - 350 * v) / 70
+// The same method for an equation whose right-hand side also depends on time.
+function follow(rate, start, end, steps = 4000) {
+  const h = end / steps
+  let x = start
+  for (let i = 0; i < steps; i++) {
+    const t = i * h, a = rate(t, x), b = rate(t + h / 2, x + h * a / 2), c = rate(t + h / 2, x + h * b / 2), d = rate(t + h, x + h * c)
+    x += h * (a + 2 * b + 2 * c + d) / 6
+  }
+  return x
+}
+const part = kind => [...lesson.opening, ...lesson.closing].flatMap(section => section.parts).find(entry => entry[kind])?.[kind]
 
 const store = (draft, saved = []) => ({ checkpointDraft: () => draft, saveCheckpoint: (item, value) => saved.push([item, structuredClone(value)]) })
 const page = draft => {
@@ -100,6 +114,24 @@ test('numbers are read the way people type them', () => {
   for (const [text, value] of [['1.52', 1.52], [' −3 ', -3], ['-3', -3], ['.75', 0.75], ['1,52', 1.52], ['3/4', 0.75], ['2e-3', 0.002], ['1.52 m/s', 1.52], ['4.8 m/s²', 4.8], ['73s', 73]])
     near(readNumber(text), value, 1e-12, text)
   for (const text of ['', 'abc', '1.2.3', '1/0', null, undefined, '5 or 6']) assert.equal(readNumber(text), null, String(text))
+})
+
+test('a typed calculation is worked out, and text that is not one is refused', () => {
+  for (const [text, value] of [['2.2 ln 3', 2.2 * Math.log(3)], ['1.96(1-e^-1.5)', 1.96 * (1 - Math.exp(-1.5))], ['1.96 (1 − e^(−1.5))', 1.96 * (1 - Math.exp(-1.5))], ['-ln(0.1)*0.2', 0.2 * Math.log(10)],
+    ['14 tanh 1', 14 * Math.tanh(1)], ['√(2×9.8×12)', Math.sqrt(235.2)], ['2^3^2', 512], ['-2^2', -4], ['3 - 2 - 1', 0], ['12/2/3', 2], ['ln 10/0.03', Math.log(10) / 0.03], ['[4 + 1] 2 pi', null], ['(4+1)pi', 5 * Math.PI],
+    ['0.5²', 0.25], ['10 e^-2', 10 * Math.exp(-2)], ['exp(1)', Math.E]]) value === null ? assert.equal(readNumber(text), null, text) : near(readNumber(text), value, 1e-12, text)
+  for (const text of ['ln', '2 +', '(3', '3)', 'ln 0', '2 3', 'x + 1', 'constructor', 'alert(1)', 'e.x', '1'.repeat(200)]) assert.equal(readAnswer(text), null, text)
+  // The reply says what a calculation came to, and stays quiet about a plain number or a simple fraction.
+  near(evaluateCheck(check('speed-at'), '1.96(1 - e^-1.5) m/s').came, 1.52, 0.005)
+  assert.equal(evaluateCheck(check('speed-at'), '1.96(1 - e^-1.5) m/s').ok, true)
+  for (const text of ['1.52', '1.52 m/s']) assert.equal(evaluateCheck(check('speed-at'), text).came, undefined)
+  assert.equal(evaluateCheck(check('gap-ratio'), '3/4').came, undefined)
+})
+
+test('an answer in another unit of the same kind is the same answer', () => {
+  for (const [id, text] of [['ninety', '461 ms'], ['delay-design', '45500 Ω'], ['speed-at', '5.48 km/h'], ['later-time', '166 s'], ['fins-length', '600 cm'], ['gap-ratio', '75 %']])
+    assert.equal(evaluateCheck(check(id), text).ok, true, id + ' refuses ' + text)
+  assert.equal(evaluateCheck(check('ninety'), '0.46 min').ok, false)
 })
 
 test('the answers about the climb agree with a direct numerical solution', () => {
@@ -172,13 +204,94 @@ test('the printed tables match the arithmetic they describe', () => {
 
 test('the sorting drill names the behaviour each equation really has', () => {
   const drill = check('which-kind')
-  assert.deepEqual(drill.rows.map(row => row[1]), [0, 2, 3, 1, 0, 2])
+  assert.deepEqual(drill.rows.map(row => row[1]), [0, 2, 3, 1, 0, 2, 4])
+  assert.equal(new Set(drill.rows.map(row => row[1])).size, drill.options.length)
   const right = drill.rows.map(row => String(row[1]))
   assert.equal(evaluateCheck(drill, right).ok, true)
   const slip = evaluateCheck(drill, right.with(4, '1'))
-  assert.deepEqual([slip.ok, slip.rows.map(row => row.ok)], [false, [true, true, true, true, false, true]])
+  assert.deepEqual([slip.ok, slip.rows.map(row => row.ok)], [false, [true, true, true, true, false, true, true]])
   assert.ok(evaluateCheck(drill, right.with(2, '')).missing)
   near(solve(T => -0.1 * (T - 20), 90, 80).y, 20, 0.05); near(solve(I => 50 - 10 * I, 0, 3).y, 5, 1e-6)
+  near(follow((t, T) => (18 - 0.01 * t - T) / 30, 18, 400) - (18 - 4), 0.30, 1e-3)
+})
+
+test('the answers about moving targets agree with a direct numerical solution', () => {
+  // The balloon: the air cools by 0.030 °C each second, and the thermometer has a time constant of 20 s.
+  const air = t => 15 - 5 * 6 / 1000 * t, lag = t => follow((s, T) => (air(s) - T) / 20, 15, t) - air(t)
+  near(check('lag-size').answer, lag(400), 1e-6); near(check('lag-at').answer, lag(30), 1e-6)
+  near(air(380) - air(400), check('lag-size').answer, 1e-9)
+  // Distance on the first wall chases v_t t with the same time constant as the speed.
+  near(follow((t, y) => (1.96 * t - y) / 0.2, 0, 0.6), solve(ride, 0, 0.6).area, 1e-5)
+  // The tea: the given formula, the peak, and the two changes that the last part compares.
+  const peak = (tau, start = 0) => {
+    const rate = (t, x) => (60 * Math.exp(-t / 300) - x) / tau
+    let best = [0, start], x = start
+    for (let i = 0, h = 0.02; i < 10000; i++) {
+      const t = i * h, a = rate(t, x), b = rate(t + h / 2, x + h * a / 2)
+      x += h * b
+      if (x > best[1]) best = [t + h, x]
+    }
+    return best
+  }
+  for (const t of [5, 40, 77, 200]) near(tea.reading(t), follow((s, x) => (60 * Math.exp(-s / 300) - x) / 30, 0, t), 1e-6)
+  for (const t of [5, 40, 77, 200]) near(66.7 * (Math.exp(-t / 300) - Math.exp(-t / 30)), tea.reading(t), 0.04)
+  const [when, reading] = peak(30)
+  near(check('tea-time').answer, when, 0.1); near(check('tea-peak').answer, 20 + reading, 1e-3); near(tea.peak, when, 0.1)
+  near(20 + peak(3)[1], 77, 0.5)
+  const [later, warmed] = peak(30, 20)
+  near(later, 65, 0.5); near(20 + warmed, 68, 0.5)
+  // The five questions for another day.
+  const fog = m => 30 - 0.25 * m, drink = T => -Math.log(2) / 10 * (T - 20)
+  near(check('later-settle').answer, solve(fog, 0, 80).y, 1e-5); near(check('later-time').answer, reach(fog, 0, 60, 20), 1e-6)
+  near(solve(drink, 80, 10).y, 50, 1e-9); near(check('later-data').answer, reach(drink, 80, 35, 60), 1e-6)
+  near(check('later-lag').answer, 0.2 * 60 - follow((t, p) => (0.2 * t - p) / 3, 0, 60), 1e-6)
+})
+
+test('every round of the drill is a fair question with replies to the slips that it can tell apart', () => {
+  const seen = new Set()
+  for (let round = 1; round <= 300; round++) {
+    const set = relaxationDrill(round)
+    assert.deepEqual(relaxationDrill(round), set)
+    const text = strings(set).join('\n'), note = 'round ' + round + ': ' + set.story
+    assert.doesNotMatch(text, /NaN|undefined|Infinity|(?<![\d.])1[TIvV]/, note)
+    seen.add(set.story)
+    // Read the printed equation, not the code that made it.
+    const source = set.story.match(/obeys \$([^$]+)\$/)[1].replaceAll('−', '-'), start = Number(set.story.match(/= (-?[\d.]+)\$ /)[1])
+    const plain = source.match(/^(?:([\d.]+) )?d([TIvV])\/dt = ([\d.]+) - ([\d.]*)\2$/), factored = source.match(/^d([TIvV])\/dt = -([\d.]+)\(\1 - ([\d.]+)\)$/)
+    const rate = plain ? x => (Number(plain[3]) - Number(plain[4] || 1) * x) / Number(plain[1] ?? 1) : x => -Number(factored[2]) * (x - Number(factored[3]))
+    const [settle, clock, value] = set.parts, time = Number(value.prompt.match(/t = ([\d.]+)/)[1])
+    near(rate(settle.answer), 0, 1e-6, note); near(clock.answer, 1 / (rate(0) - rate(1)), 1e-6, note)
+    near(value.answer, solve(rate, start, time, 800).y, 1e-5, note)
+    for (const item of set.parts) {
+      assert.equal(evaluateCheck(item, item.answer.toFixed(2)).ok, true, note)
+      assert.ok(item.wrong.length, note)
+      for (const [slip, reply] of item.wrong) assert.deepEqual([evaluateCheck(item, String(slip)).ok, evaluateCheck(item, String(slip)).say], [false, reply], note)
+    }
+  }
+  assert.ok(seen.size > 200, 'only ' + seen.size + ' different questions in 300 rounds')
+  // Drill answers are kept apart from the lesson's own checks.
+  const ids = drillChecks(part('drill'), 1).parts.map(entry => entry.id)
+  assert.equal(ids.filter(id => check(id)).length, 0)
+  assert.equal(new Set(ids).size, 3)
+})
+
+test('the sketch records what was drawn and compares it with the ride', () => {
+  const { sketch } = part('predict'), end = sketch.times.length - 1
+  const whole = stroke(sketch, undefined, { t: 0.2, v: 2 }, { t: 3, v: 2 })
+  assert.deepEqual(whole, sketch.times.map(() => 2))
+  // A short stroke changes only the times it passes, and a held handle moves alone and stays on the graph.
+  assert.deepEqual(stroke(sketch, whole, { t: 0.9, v: 5 }, { t: 1.1, v: 5 }), [2, 5, 2, 2, 2, 2])
+  assert.deepEqual(stroke(sketch, whole, { t: 3, v: 2 }, { t: 1, v: 99 }, end), [2, 2, 2, 2, 2, sketch.max])
+  assert.equal(drawn(stroke(sketch, undefined, { t: 1, v: 3.1 }, { t: 1, v: 3.1 })), 1)
+  assert.deepEqual(nudge(sketch, undefined, 0, 'ArrowUp'), [0.5, null, null, null, null, null])
+  assert.deepEqual(nudge(sketch, [0.5, null, null, null, null, null], 1, 'ArrowUp').slice(0, 2), [0.5, 1])
+  assert.equal(nudge(sketch, whole, 0, 'Home')[0], 0); assert.equal(nudge(sketch, whole, 0, 'a'), null)
+  for (const t of sketch.times) near(sketch.truth(t), solve(ride, 0, t).y, 1e-6)
+  assert.match(sketchResult(sketch, whole), /At 0\.5 s you drew 2 m\/s, and the ride gives 1\.8 m\/s\. At 3 s you drew 2 m\/s, and the ride gives 2\.0 m\/s\./)
+  assert.doesNotMatch(sketchResult(sketch, undefined), /you drew|undefined|NaN/)
+  const markup = sketchMarkup(sketch, [0.5, null, null, null, null, 2])
+  assert.equal(markup.match(/role="slider"/g).length, sketch.times.length)
+  assert.equal(markup.match(/aria-valuetext="not drawn yet"/g).length, sketch.times.length - 2)
 })
 
 test('the figure models match a direct solution, and every picture draws', () => {
@@ -195,6 +308,19 @@ test('the figure models match a direct solution, and every picture draws', () =>
     assert.match(markup, /<title>|aria-label="/, name + ' needs a text description')
   }
   for (const figure of Object.values(relaxationFigures)) assert.equal(figure.guided, true)
+  // The moving target, against a direct solution of the same equation.
+  for (const [kind, tau] of [[0, 20], [1, 45], [2, 5], [2, 60]]) {
+    const { target, reading, size, delay } = chase(kind, tau)
+    for (const t of [10, 70, 200]) near(reading(t), follow((s, T) => (target(s) - T) / tau, 15, t), 1e-5, 'kind ' + kind + ', tau ' + tau)
+    if (kind < 2) continue
+    // Long after the start, the highest reading of one swing gives its size and its delay.
+    const best = Array.from({ length: 6000 }, (_, i) => 1200 + i / 100).reduce((a, t) => reading(t) > reading(a) ? t : a)
+    near(reading(best) - 15, size, 1e-4); near(best - 1215, delay, 0.02); near(reading(best), target(best), 2e-3)
+  }
+  const { draw } = relaxationFigures.mpBrakeRide
+  for (const t of [0, 0.05, 1.5, 3, 6.5]) for (const beside of [0, 1]) assert.doesNotMatch(Object.values(draw({ t, beside })).join(''), /NaN|undefined|Infinity/)
+  assert.match(draw({ t: 6.5, beside: 1 }).result, /after 6\.32 s, moving at 1\.96 m\/s\. The bag hit the mat after 1\.56 s at 15\.3 m\/s/)
+  near(solve(ride, 0, 6.32).area, 12, 0.01)
 })
 
 test('a saved draft brings back answers, replies, opened steps, hints and the resume link', () => {
@@ -216,6 +342,27 @@ test('a saved draft brings back answers, replies, opened steps, hints and the re
   assert.deepEqual([solution('fins'), solution('delay')], [undefined, ' hidden'])
   assert.match(html, /Show hint 2 of 3/)
   assert.doesNotMatch(page(), /Continue at/)
+})
+
+test('loose ends, the questions for another day and the drill come back from a saved draft', () => {
+  const day = 24 * 60 * 60 * 1000
+  const draft = { checks: { 'heavier': { answer: '1.96', graded: '1.96', tries: 1 }, 'delay-time': { answer: '', shown: true }, 'coast-first': { answer: '5', graded: '5', tries: 2 }, 'speed-at': { answer: '1.52', graded: '1.52', tries: 1 } },
+    steps: {}, hints: {}, last: 'heavier', since: Date.now() - 2 * day, drills: { drill: { round: 3, done: 2, clean: 1 } }, points: [true], compared: true, explain: 'It pulls from the start.' }
+  const html = page(draft), loose = html.split('data-gl-loose')[1].split('</section>')[0]
+  assert.deepEqual([...loose.matchAll(/data-gl-to="([^"]+)"/g)].map(match => match[1]), ['heavier', 'coast-first', 'delay-time'])
+  assert.match(loose, /Read the equation before you solve it, check 6/); assert.match(loose, /A cyclist stops pedalling/); assert.match(loose, /A delay circuit, part b/)
+  assert.match(html, /Try 5 questions from memory<\/button><span>You started this lesson 2 days ago\./)
+  assert.match(html, /<div class="gl-later-questions" tabindex="-1">/)
+  assert.match(html, /Sets finished: 2\. Finished with no mistakes: 1\./)
+  assert.ok(html.includes(drillChecks(part('drill'), 3).parts[2].answer === undefined ? 'never' : 'data-gl-check="drill-value"'))
+  assert.match(html, /data-gl-point="0" checked/); assert.doesNotMatch(html, /data-gl-point="1" checked/)
+  // On the first day they stay folded, and nothing is offered at the top.
+  const today = page({ ...draft, since: Date.now() - 60 * 1000 })
+  assert.match(today, /<div class="gl-later-questions" tabindex="-1" hidden>/); assert.match(today, /Open the five questions/)
+  assert.doesNotMatch(today, /questions from memory/)
+  // A draft from before these parts existed opens as it did.
+  const earlier = page({ checks: { 'which-kind': { answer: ['0', '2', '3', '1', '0', '2'], graded: ['0', '2', '3', '1', '0', '2'], tries: 1 } }, steps: {}, hints: {} })
+  assert.match(earlier.split('data-gl-check="which-kind"')[1], /Choose a kind for every equation first/)
 })
 
 test('practice answers are stored only as an unscored draft', () => {

@@ -23,3 +23,9 @@ Ask one person who knows basic calculus to work through it alone. Ask for the pr
 - **Tried** — Recomputed every answer and printed table by numerical integration, and compared the results with the lesson text.
 - **Observed** — The answers agreed. Reading the prose against the model found one false sentence that no check covered: it said that a 120 kg climber settles within the first metre. The distance is about 1.3 m. The [unit test](../../outputs/python-tutor/tests/guided-lesson.test.mjs) now covers it.
 - **Next** — When a reply or solution states a number that is not the answer, recompute that number as well.
+
+**2026-12-20 · Verified by a check · Second pass.**
+
+- **Tried** — Added a section where the target moves, a fifth problem, a drill that makes fresh questions, a sketch before the reveal, and five questions for another day. Every new answer was recomputed with a fourth-order Runge–Kutta integration. A test reads 300 drill rounds back from the equation as printed and solves them from that.
+- **Observed** — The drill had three faults that reading one round did not show. A negative random index gave `NaN`. A settling value equal to the time constant made one answer pass for the other. A “slip” sometimes equalled the right answer. Reading the printed equation, and not the generator’s own variables, found all of them. Larger type also cut off axis titles that a fixed baseline had placed near the top edge. The browser fit test caught that.
+- **Next** — For any generated question, test many rounds from what the learner sees. Check that each slip is far enough from the answer and from the other slips. Nobody has run the learner question at the top of this thread yet. The new fog question in section 15 has the same equation as the tank. Ask the tank question before the learner opens that section, or it no longer tests transfer.

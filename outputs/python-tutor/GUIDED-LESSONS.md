@@ -6,11 +6,11 @@ Length is not a limit. Cut a sentence because it does no work, never because the
 
 ## The order of a lesson
 
-The pilot has 13 sections. Keep the order of ideas. Merge or split sections to suit the topic.
+The pilot has 15 sections. Keep the order of ideas. Merge or split sections to suit the topic.
 
 | Stage | What the learner does | Why it is there |
 | --- | --- | --- |
-| Question | Meets one physical decision and commits to a guess | The mathematics needs a reason to exist. A written prediction before the reveal helped explanations where watching alone did not ([finding 26](../../library/FINDINGS.md)). |
+| Question | Meets one physical decision, commits to a guess and sketches it | The mathematics needs a reason to exist. A written prediction before the reveal helped explanations where watching alone did not ([finding 26](../../library/FINDINGS.md)). |
 | Ready | Retrieves the two or three skills the lesson will use | A gap shows up here instead of in the middle of a derivation. Each check links to the lesson that repairs it. |
 | Balance | Turns a picture and a table of readings into an equation | The equation comes from measurements, so every symbol has a meaning and a unit. |
 | Read | Says what the equation predicts, with no solving | This is the habit that Boyce, DiPrima and Meade build first. It also gives a later answer something to agree with. |
@@ -20,9 +20,11 @@ The pilot has 13 sections. Keep the order of ideas. Merge or split sections to s
 | Test | Checks units, limits and substitution | Morin's first chapter treats these as routine. They catch most slips without repeating the algebra. |
 | Examples | Reads one, decides then uncovers one, finishes one | Support is taken away in stages (findings 23 and 24). |
 | Slip | Finds the wrong line in someone else's work | Errors are easier to see in work that is not your own, and the same check then applies to it. |
+| Extend | Lets one assumption go, and reads the new equation with the same habits | The pilot lets the target move. The learner meets a harder case without a new method, and a link leads to the lesson that has one. |
 | Problems | Solves a few medium problems with hints, then a stretch | New settings, one design question, and one case where the model fails. |
 | Computer | Repeats the hand method with a program | The existing Python example fits here. |
 | Keep | Sorts mixed cases, reviews the method, returns to the guess, explains it to someone | Choosing the method is a separate skill from carrying it out. |
+| Later | Answers five new questions after a day or two, without notes | In a study of prose passages, recalling the material kept more of it than rereading did when the test came later ([finding 18](../../library/FINDINGS.md)). Whether that holds for this lesson is untested. |
 
 The stages draw on published studies and on how the assigned books teach. Nobody has yet tested this format with learners. Treat the order as a good starting point, and record what learners actually do.
 
@@ -39,6 +41,8 @@ Check a new lesson against this list. The older Mathematics for physics lessons 
 - **The limits of the model.** Say where it stops being true.
 - **Recognising the problem.** Mix kinds together. A page of identical exercises never asks which method to use.
 - **A way back.** Link every prerequisite check to its lesson.
+- **More of the same, on request.** One exercise is rarely enough for a skill that has to become automatic. A drill makes fresh questions until the learner has had enough.
+- **Second tries.** List the answers that went wrong once the lesson is over, when the learner knows more than at the first try.
 
 ## Write a check
 
@@ -48,6 +52,7 @@ Put a check after each new idea, and ask about that idea only.
 - `wrong` lists predictable slips as `[value, reply, tolerance]`. Work out the value that each slip produces. Name the step that went wrong in the reply, and leave the correct answer out.
 - `hint` is the reply to any other wrong number.
 - Every option of a choice needs its own reply. Three options with real misconceptions are enough ([finding 20](../../library/FINDINGS.md)). Vary the position of the right one.
+- Learners may type a calculation, such as `2.2 ln 3` or `1.96(1 − e^−1.5)`, and the reply says what it came to. They may also use another unit of the same kind. [guided-answers.mjs](public/guided-answers.mjs) parses the text and never runs it. Add a new unit there.
 - `right` explains why, because a learner may have guessed. It is also what **Show the working** displays.
 
 Answers are practice. They are saved as one draft for each lesson and never count as evidence. The scored checkpoint keeps its own ID, version and record.
@@ -58,7 +63,7 @@ A lesson is data. Put maths between `$` signs and key terms between `**`. Everyt
 
 | Part | Use |
 | --- | --- |
-| `text`, with an optional `gloss` | A paragraph, and a short note in the margin beside it |
+| `text`, with an optional `gloss` or `link` | A paragraph, a short note in the margin beside it, and `[address, label]` for a link at its end |
 | `ask` | The question that drives the lesson |
 | `small` | A caution or a footnote |
 | `eq`, with `unit`, `gloss` or `key` | A displayed equation. `key: true` boxes the one result to remember |
@@ -68,16 +73,30 @@ A lesson is data. Put maths between `$` signs and key terms between `**`. Everyt
 | `art`, with `caption` | A picture from the lesson's `art` functions |
 | `beside`, with `parts` | A tall picture next to the text |
 | `split` | Two parts side by side, such as a table and its graph |
-| `figure` | An interactive figure from the catalog. Mark it `guided: true` so that the page does not draw it twice |
+| `figure` | An interactive figure from the catalog. Mark it `guided: true` so that the page does not draw it twice. `play` adds a button that runs one slider in real time |
 | `aside` | `title` and `parts`, folded. Use it for a question that only some readers will have |
-| `predict`, then `revisit` | The guess at the start, and the reply to it at the end. A lesson has one of each |
+| `predict`, then `revisit` | The guess at the start, and the reply to it at the end. A lesson has one of each. `predict.sketch` adds axes to draw on, and the true curve joins the sketch at the end |
 | `check` | `kind: 'number'`, `'choice'` or `'match'` |
 | `after`, with `parts` | Content that appears once the named check is right or its working is shown |
 | `example` | `tag`, `title`, `question`, `steps`, `remark`. `uncover: true` hides each step behind its `ask` |
-| `problem` | `title`, `story`, `parts` (checks), `hints` and `solution`. The solution opens after every part has been tried |
-| `explain` | A prompt to explain the idea, and a model answer to compare with |
+| `drill` | `id`, `title` and `make(round)`, which returns a `story` and its checks. The same round must always give the same questions, because a reload draws it again |
+| `problem` | `title`, `story`, `art`, `parts` (checks), `hints` and `solution`. The solution opens after every part has been tried |
+| `explain` | A prompt to explain the idea, and a model answer to compare with. `points` lists its ideas as `[idea, section]`, so that a missing one leads back to its section |
+| `loose` | The list of answers that were wrong or shown, each with a way back. Put it at the end of the last working section |
+| `later` | `button`, `wait` and `parts`. The questions stay folded until the learner opens them or comes back on another day |
 
-`opening` sections come before the Python example and `closing` sections come after it.
+`opening` sections come before the Python example and `closing` sections come after it. `symbols` is a list of `[symbol, meaning]`, shown beside the lesson for a reader who has lost track of a letter.
+
+## How the page looks
+
+The owner chose this layout on 2026-12-20, and it is the default for every Mathematics for physics lesson, guide and textbook page. It is set once in [reading.css](public/reading.css), on the pages that contain that section's index, so a new lesson gets it without any styles of its own.
+
+- The main text is centred. Its size is `--body-size`, about 5 % smaller than in the first version of the pilot.
+- The text, margin notes and pictures together use most of a wide window. Notes sit in the right margin and fold into the text on a narrow screen.
+- The text is set in Palatino, from a system font stack. The app works offline and its security policy blocks web fonts.
+- Colours are the app's own tokens. A parchment scroll, a handwriting font for the problems, and a warmer page colour were all built, and the owner turned each of them down. Do not bring them back unasked.
+
+The topic list marks a guided lesson in bold, and the textbook chapter on the same block links to it. Both read `guidedLessons`, so neither needs an edit for a new lesson.
 
 ## Add a lesson
 
@@ -93,4 +112,4 @@ A lesson is data. Put maths between `$` signs and key terms between `**`. Everyt
 .\windows\node.exe tools/check-content.mjs
 ```
 
-The [browser checks](../../browser-tests/guided-lesson.spec.mjs) cover replies, hints, restored answers, the keyboard, both themes and phone width.
+The [browser checks](../../browser-tests/guided-lesson.spec.mjs) cover replies, hints, restored answers, the sketch, the drill, the later questions, the keyboard, both themes, phone width, and text that stays centred from 390 px to 2560 px.

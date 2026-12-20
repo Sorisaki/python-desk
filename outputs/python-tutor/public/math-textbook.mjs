@@ -4,7 +4,7 @@ import { equationLine, studyText } from './math-typeset.mjs'
 import { partFigures } from './study-figures.mjs'
 import { mathBooks, mathBookURL, mathReadingURL, mathPracticeURL, strands } from './math-model.mjs'
 
-export function createMathTextbook({ main, escape, heading, breadcrumbs, findPractice, relatedLesson, run, publication, partConnections }) {
+export function createMathTextbook({ main, escape, heading, breadcrumbs, findPractice, relatedLesson, guided, run, publication, partConnections }) {
   const link = (url, label, css = '') =>
     `<a href="${escape(url)}"${css ? ' class="' + css + '"' : ''}>${escape(label)}</a>`
   const bookFor = publication?.book ?? (strand => mathBooks[strand.id])
@@ -141,6 +141,8 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
       (grouped ? '<div class="methods-reading"><div class="methods-rail">' + outline +
         chapterOutline(strand, book, chapter, origin) + '</div>' : '') +
       '<article class="card lesson-sheet math-book-section"><p class="study-start"><strong>Before you start.</strong> ' + studyText(chapter.before) + '</p>' +
+      (guided?.(chapter) ? '<p class="guided-entry">This chapter also has a guided lesson, with questions, hints and worked examples as you go. ' +
+        link(relatedLesson(strand, chapter.lesson, chapter), 'Open the guided lesson') + '</p>' : '') +
       (grouped ? '' : outline) +
       chapter.parts.map(part => partMarkup(part, strand, chapter, partContext, localReturn && part.id === returnPart ? returnLink : undefined)).join('') +
       '<section class="math-book-part" aria-labelledby="math-book-practice"><div class="math-book-copy"><h2 id="math-book-practice" tabindex="-1">Put it to work</h2>' +
