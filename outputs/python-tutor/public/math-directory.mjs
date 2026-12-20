@@ -7,8 +7,8 @@ export function directory(groups, { escape, reading, lesson, sectionLink, artFor
   const sections = groups.map((group, groupIndex) => {
     const groupId = 'dir-group-' + (groupIndex + 1)
     const art = artFor
-      ? '<div class="directory-group-art">' + courseArt(artFor(group.title)) +
-        '<span class="directory-group-num" aria-hidden="true">' + String(groupIndex + 1).padStart(2, '0') + '</span></div>'
+      ? '<div class="toc-card-art">' + courseArt(artFor(group.title)) +
+        '<span class="toc-card-num" aria-hidden="true">' + String(groupIndex + 1).padStart(2, '0') + '</span></div>'
       : ''
     return '<section class="book-contents-group' + (artFor ? ' has-art' : '') + '" id="' + groupId + '">' + art + '<h3 tabindex="-1">' + escape(group.title) + '</h3><ol>' +
       group.chapters.map(chapter => {
@@ -32,7 +32,7 @@ export function directory(groups, { escape, reading, lesson, sectionLink, artFor
     '<label><input type="checkbox"> Show summaries</label>' +
     '<input type="search" aria-label="Find a topic, chapter or section" placeholder="Find a topic, chapter or section"></div>' +
     jumps +
-    '<div class="topic-grid">' + sections + '</div></nav>'
+    '<div class="topic-grid' + (artFor ? ' unit-map' : '') + '">' + sections + '</div></nav>'
 }
 
 export function bindDirectory(main) {
