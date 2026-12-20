@@ -209,19 +209,19 @@ function shade(image, mesh, camera, scale) {
 // A trail belongs to one material point. Only its height can change.
 // Fade the previous tenth of a cycle so a reversal curls back on itself.
 function trail(ctx, u, v, amplitude, model, camera, radius) {
-  const tint = '#ecffff'
+  const tint = '#d5f4ff'
   const base = v + camera.height * amplitude * model.scale
   ctx.fillStyle = tint
   for (let i = model.past.length - 1; i >= 0; i--) {
-    ctx.globalAlpha = 0.55 * (1 - i / model.past.length)
+    ctx.globalAlpha = 0.32 * (1 - i / model.past.length)
     ctx.beginPath()
     ctx.arc(u, base - camera.height * amplitude * model.past[i], radius * (1 - i / 8), 0, 2 * Math.PI)
     ctx.fill()
   }
   ctx.globalAlpha = 1
   const glow = ctx.createRadialGradient(u, v, 0, u, v, radius * 4)
-  glow.addColorStop(0, '#ffffff')
-  glow.addColorStop(0.22, tint + 'cc')
+  glow.addColorStop(0, tint + '99')
+  glow.addColorStop(0.22, tint + '44')
   glow.addColorStop(1, tint + '00')
   ctx.fillStyle = glow
   ctx.fillRect(u - radius * 4, v - radius * 4, radius * 8, radius * 8)
@@ -245,10 +245,10 @@ function probe(ctx, model, camera) {
   }
   // Deliberately trace the entire cut, even where a nearer crest hides the surface.
   path(ctx, curve, '#13202eb0', 9)
-  ctx.shadowBlur = 10
-  ctx.shadowColor = '#ffac32'
+  ctx.shadowBlur = 6
+  ctx.shadowColor = '#ffac3299'
   path(ctx, curve, '#ffc448', 5)
-  path(ctx, curve, '#fff9c2', 2)
+  path(ctx, curve, '#ffe6ac', 2)
   ctx.shadowBlur = 0
   for (const [u, v] of [curve[0], curve.at(-1)]) {
     ctx.beginPath()
@@ -264,25 +264,26 @@ function probe(ctx, model, camera) {
   for (const { x, y } of model.saddles) {
     const [u, v] = point(x, y)
     const selected = x === model.marker && y === slice
-    const r = selected ? 22 : 15
-    const halo = ctx.createRadialGradient(u, v, r, u, v, r + 17)
-    halo.addColorStop(0, '#a28aff99')
+    const r = selected ? 19 : 14
+    const halo = ctx.createRadialGradient(u, v, r, u, v, r + 10)
+    halo.addColorStop(0, '#a99edc3d')
     halo.addColorStop(1, '#996aff00')
     ctx.fillStyle = halo
     ctx.fillRect(u - 40, v - 40, 80, 80)
     ctx.beginPath()
     ctx.arc(u, v, r, 0, 2 * Math.PI)
-    ctx.fillStyle = '#241f46'
+    ctx.fillStyle = '#252939'
     ctx.fill()
-    ctx.strokeStyle = '#140f2f'
-    ctx.lineWidth = 7
+    ctx.strokeStyle = '#141929b0'
+    ctx.lineWidth = 5
     ctx.stroke()
-    ctx.strokeStyle = '#ddcaff'
-    ctx.lineWidth = 3
+    ctx.strokeStyle = '#b8b1d6'
+    ctx.lineWidth = 2
     ctx.stroke()
-    ctx.fillStyle = '#f6edff'
-    ctx.fillRect(u - 7, v - 2, 14, 4)
-    ctx.fillRect(u - 2, v - 7, 4, 14)
+    ctx.fillStyle = '#c8c2df'
+    ctx.beginPath()
+    ctx.arc(u, v, 4, 0, 2 * Math.PI)
+    ctx.fill()
   }
   const [u, v] = point(model.marker, slice, model.height / model.amplitude)
   if (rise && model.past.length && model.motion !== 'Fixed') {

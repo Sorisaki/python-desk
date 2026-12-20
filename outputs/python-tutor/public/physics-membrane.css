@@ -53,8 +53,8 @@
 .mem-wake { stroke: var(--gold); fill: none; stroke-width: 1.8; }
 .mem-trace { stroke: var(--gold); stroke-width: 2.8; stroke-linejoin: round; }
 .mem-trace, .mem-wake { vector-effect: non-scaling-stroke; }
-[data-study-figure="physMembrane"] .mem-legend button[data-saddle] { color: #e4d5ff; border-color: #8979ad; background: #292545; }
-.mem-legend [data-saddle]::before { content: '⊕'; font: 1.2rem/1 var(--mono); }
+[data-study-figure="physMembrane"] .mem-legend button[data-saddle] { color: #d1cce6; border-color: #625e79; background: #20263b; }
+.mem-legend [data-saddle]::before { content: '⊙'; font: 1.2rem/1 var(--mono); }
 .mem-legend [data-saddle]:disabled { opacity: .7; cursor: default; }
 .mem-node { fill: #112136; stroke: #efffff; stroke-width: 2; }
 .mem-dot { fill: white; stroke: #101e2a; stroke-width: 2; }
