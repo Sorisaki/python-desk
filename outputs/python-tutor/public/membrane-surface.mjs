@@ -243,6 +243,19 @@ function probe(ctx, model, camera) {
       trail(ctx, u, v, shape(x, y), model, camera, 6)
     }
   }
+  // Close the section along its zero-height chord, just like the SVG profile.
+  if (rise) {
+    ctx.beginPath()
+    for (const [u, v] of curve) ctx.lineTo(u, v)
+    ctx.fillStyle = '#ffcd5745'
+    ctx.fill()
+    ctx.setLineDash([7, 6])
+    path(ctx, [curve[0], curve.at(-1)], '#fff1bda8', 2)
+    ctx.setLineDash([])
+    for (let i = 5; i < 240; i += 5) {
+      path(ctx, [point(width * i / 240, slice), curve[i]], '#ffedac66', 1.5)
+    }
+  }
   // Deliberately trace the entire cut, even where a nearer crest hides the surface.
   path(ctx, curve, '#13202eb0', 9)
   ctx.shadowBlur = 6
@@ -250,7 +263,19 @@ function probe(ctx, model, camera) {
   path(ctx, curve, '#ffc448', 5)
   path(ctx, curve, '#ffe6ac', 2)
   ctx.shadowBlur = 0
-  for (const [u, v] of [curve[0], curve.at(-1)]) {
+  ctx.font = 'bold 25px Segoe UI, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (const [i, [u, v]] of [curve[0], curve.at(-1)].entries()) {
+    const side = i ? 1 : -1
+    const x = u + side * 40, y = v + side * 40 * camera.s * camera.tilt / camera.c
+    path(ctx, [[u, v], [x, y]], '#ffda84', 2)
+    ctx.fillStyle = '#102135'
+    ctx.beginPath()
+    ctx.arc(x, y, 17, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#ffda84'
+    ctx.fillText(i ? 'B' : 'A', x, y)
     ctx.beginPath()
     ctx.arc(u, v, 7, 0, Math.PI * 2)
     ctx.fillStyle = '#ffcf63'
@@ -264,7 +289,7 @@ function probe(ctx, model, camera) {
   for (const { x, y } of model.saddles) {
     const [u, v] = point(x, y)
     const selected = x === model.marker && y === slice
-    const r = selected ? 19 : 14
+    const r = selected ? 19 : 16
     const halo = ctx.createRadialGradient(u, v, r, u, v, r + 10)
     halo.addColorStop(0, '#a99edc3d')
     halo.addColorStop(1, '#996aff00')

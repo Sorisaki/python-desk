@@ -52,6 +52,9 @@ function section(s) {
     }
   }
   body += path(curve(s.scale), 'mem-trace')
+  for (const [x, label] of [[30, 'A'], [370, 'B']]) {
+    body += `<text class="mem-end" x="${x}" y="20" text-anchor="middle">${label}</text>`
+  }
   for (const x of s.xNodes) {
     if (!s.fixed) body += `<circle class="mem-node" cx="${X(x)}" cy="43" r="4"/>`
     body += `<text x="${X(x)}" y="92" text-anchor="middle">${number(x)}</text>`
@@ -69,13 +72,13 @@ function draw(values) {
 
 export const membraneFigure = {
   title: 'Where does the drum stay still?',
-  prompt: 'All four edges are fixed. Before moving the gold slice to y = 30 cm, predict whether that whole row will stay still. Then change Depth from 2 to 3.',
+  prompt: 'The 2D graph shows the gold cut through the drum, viewed from the front. Drag the dot to change the cut. What happens at y = 30 cm when you change Depth from 4 to 3?',
   afterProse: true,
   places: { lesson: ['physics-wave-nodes'] },
   controls: [
-    { type: 'select', key: 'across', name: 'Across (x)', options: ['1', '2', '3', '4', '5'], value: 2 },
-    { type: 'select', key: 'depth', name: 'Depth (y)', options: ['1', '2', '3', '4'], value: 1 },
-    { type: 'range', key: 'slice', name: 'Slice y (cm)', min: 0, max: 60, value: 15 }
+    { type: 'select', key: 'across', name: 'Across (x)', options: ['1', '2', '3', '4', '5'], value: 3 },
+    { type: 'select', key: 'depth', name: 'Depth (y)', options: ['1', '2', '3', '4'], value: 3 },
+    { type: 'range', key: 'slice', name: 'Slice y (cm)', min: 0, max: 60, value: 38 }
   ],
   key: 'The mode counts half-waves across and along the drum. The gold slice stays visible behind crests. Violet rings mark fixed saddle sites where interior nodal lines cross. Faint curves show earlier positions and dashes mark the extremes.',
   draw, mount
@@ -101,7 +104,7 @@ function mount(panel, read) {
     <button type="button" data-expand aria-label="Expand drum" title="Expand drum">${expandIcon}</button>
   </div>
   <canvas width="1000" height="600" aria-hidden="true" title="Drag anywhere on the drum to move the dot and slice"></canvas>
-  <div class="mem-legend"><span>+ Above</span><span>− Below</span><span>─ Node</span><span>━ Slice</span>
+  <div class="mem-legend"><span>+ Above</span><span>− Below</span><span>─ Node</span><span>━ A–B</span>
     <button type="button" data-saddle></button></div>
   <div class="mem-profile">
     <div><strong data-row></strong><span>Height (mm)</span></div>
@@ -156,7 +159,7 @@ function mount(panel, read) {
   let current
   let cycle = 0, frame, previous, overhead = false
   let running = !reduced.matches, visible = false
-  let stepping = reduced.matches
+  let wasReduced = reduced.matches
   function render(ticking = false) {
     const s = current = membrane({ ...read(), cycle, marker: Number(marker.value), trails: running && !reduced.matches })
     const percent = Math.round(cycle * 100)
@@ -182,7 +185,7 @@ function mount(panel, read) {
     saddle.textContent = saddle.disabled ? 'No saddles' : s.saddle < 0 ? 'Find saddle' : s.saddles.length === 1 ? 'Saddle 1/1' : 'Next saddle'
     saddle.title = saddle.disabled ? 'Choose at least 2 in both directions' : 'Move to a fixed crossing of two nodal lines'
     $('[data-count]').textContent = `${s.m} × ${s.n}`
-    $('[data-row]').textContent = `Slice at ${s.slice} cm`
+    $('[data-row]').textContent = `2D slice · y = ${s.slice} cm`
     $('[data-value=slice]').textContent = s.slice
     $('[data-x]').textContent = number(s.marker)
     $('.mem-formula').textContent = `z = 3 sin(${s.m}πx/90) sin(${s.n}πy/60) cos(2πt/T)`
@@ -195,16 +198,13 @@ function mount(panel, read) {
     if (!panel.isConnected) return
     // A browser can update the media query before delivering its change
     // event. Stop on the first affected frame until the learner opts in.
-    if (reduced.matches && !stepping) return playback(false)
-    stepping = reduced.matches
+    if (reduced.matches && !wasReduced) return playback(false)
+    wasReduced = reduced.matches
     const elapsed = now - previous
     const period = 4000 / Number(speed.value)
-    if (elapsed >= (stepping ? period / 4 : 0.01)) {
+    if (elapsed > 0) {
       previous = now
-      // Quarter-period steps put both zero crossings on screen in reduced motion.
-      cycle = stepping
-        ? (Math.floor(cycle * 4) + 1) % 4 / 4
-        : (cycle + Math.min(elapsed, 100) / period) % 1
+      cycle = (cycle + Math.min(elapsed, 100) / period) % 1
       render(true)
     }
     frame = requestAnimationFrame(tick)
@@ -216,7 +216,7 @@ function mount(panel, read) {
   }
   function playback(on) {
     running = on
-    stepping = reduced.matches
+    wasReduced = reduced.matches
     play.innerHTML = on ? pauseIcon + ' Pause' : playIcon + ' Play'
     syncClock()
     render()

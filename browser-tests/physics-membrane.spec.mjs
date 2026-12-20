@@ -3,10 +3,17 @@ import { test, expect, horizontalOverflow } from './fixtures.mjs'
 const route = '/physics#learn/physics-wave-interference@1/physics-wave-nodes'
 const experiment = page => page.locator('[data-study-figure="physMembrane"]')
 
+async function compareThreeByTwo(lab) {
+  await lab.locator('[data-key=across]').selectOption({ label: '3' })
+  await lab.locator('[data-key=depth]').selectOption({ label: '2' })
+  await lab.locator('[data-key=slice]').fill('15')
+}
+
 test('a moving dot crosses zero twice while a nodal row stays still, without writing evidence', async ({ page }) => {
   await page.goto(route)
   const lab = experiment(page), status = lab.locator('.study-readout')
   await lab.getByRole('button', { name: 'Reset drum' }).press('Enter')
+  await compareThreeByTwo(lab)
   await expect(status).toContainText('turning around at 3 mm')
   const saved = () => page.evaluate(() => JSON.stringify(localStorage))
   const before = await saved()
@@ -49,6 +56,7 @@ test('the overhead view, section and expanded view share the probe on a narrow d
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
   await page.goto(route)
   const lab = experiment(page), status = lab.locator('.study-readout')
+  await compareThreeByTwo(lab)
   const expand = lab.getByRole('button', { name: 'Expand drum' })
   await expand.press('Enter')
   await expect(page.getByRole('dialog', { name: /drum/ })).toBeVisible()
@@ -72,8 +80,10 @@ test('the overhead view, section and expanded view share the probe on a narrow d
   await page.reload()
   await expect(lab.locator('[data-percent]')).toHaveText('0%')
   await lab.getByRole('button', { name: 'Play', exact: true }).click()
-  await expect(lab.locator('[data-percent]')).toHaveText('25%')
+  // Explicit Play must show intermediate phases even with reduced motion.
+  await expect.poll(async () => Number(await lab.locator('[data-cycle]').inputValue()) % 25).toBeGreaterThan(0)
   await lab.getByRole('button', { name: 'Pause' }).click()
+  await lab.locator('[data-flat]').click()
   await expect(status).toContainText('falling at 0 mm')
 })
 
@@ -88,6 +98,7 @@ test('live motion respects a student pause, speed changes, direct probing and re
   await expect(lab.getByRole('button', { name: 'Pause' })).toBeVisible()
   await expect(lab.locator('.mem-wake')).toHaveCount(6)
   await expect(clock).not.toHaveValue('0')
+  await compareThreeByTwo(lab)
   await speed.selectOption('0.25')
   await slice.fill('30')
   await expect(lab.locator('.mem-wake')).toHaveCount(0)
@@ -115,13 +126,16 @@ test('live motion respects a student pause, speed changes, direct probing and re
   await expect(clock).toHaveValue(paused)
   await lab.getByRole('button', { name: 'Top view' }).click()
   await lab.getByRole('button', { name: 'Reset drum' }).click()
-  await expect(lab.locator('[data-mode]')).toHaveText('Mode 3 × 2')
+  await expect(lab.locator('[data-mode]')).toHaveText('Mode 4 × 4')
   await expect(speed).toHaveValue('1')
   await expect(marker).toHaveValue('15')
-  await expect(slice).toHaveValue('15')
+  await expect(slice).toHaveValue('38')
   await expect(clock).toHaveValue('0')
   await expect(lab.getByRole('button', { name: 'Top view' })).toBeVisible()
-  await expect(status).toContainText('turning around at 3 mm')
+  await expect(status).toContainText('turning around at 2.58 mm')
+  await expect(lab.locator('[data-row]')).toHaveText('2D slice · y = 38 cm')
+  await expect(lab.locator('.mem-end')).toHaveText(['A', 'B'])
+  await expect(lab.locator('.mem-node')).toHaveCount(5)
 })
 
 test.describe('touch input', () => {
@@ -145,6 +159,7 @@ test('drag in two dimensions and compare stationary saddle sites during playback
   await page.goto(route)
   const lab = experiment(page), canvas = lab.locator('canvas')
   await lab.locator('[data-reset]').click()
+  await compareThreeByTwo(lab)
   await lab.locator('[data-flat]').click()
   await canvas.scrollIntoViewIfNeeded()
   const box = await canvas.boundingBox()
@@ -173,6 +188,7 @@ test('the saddle targets stay registered while the surrounding sheet changes sig
   await page.goto(route)
   const lab = experiment(page)
   await lab.locator('[data-reset]').click()
+  await compareThreeByTwo(lab)
   await lab.locator('[data-saddle]').click()
   const pixels = () => lab.locator('canvas').evaluate(canvas => {
     const ctx = canvas.getContext('2d')
