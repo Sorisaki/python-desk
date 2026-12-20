@@ -4,6 +4,7 @@ import { number, path, svg } from './figure-kit.mjs'
 import { surfacePoint, surfaceView } from './membrane-surface.mjs'
 
 const pi = Math.PI
+const slowMotion = 640 // physical seconds per screen second at 1× = 1/640
 const clean = x => Math.abs(x) < 1e-12 ? 0 : x
 const positions = (length, count) => Array.from({ length: count + 1 }, (_, i) => i * length / count)
 const list = xs => xs.map(number).join(', ')
@@ -11,9 +12,13 @@ const reading = z => z !== 0 && Math.abs(z) < 0.01 ? z.toPrecision(1).replace('-
 
 // Controls use cm and fractions of one period. Positive z points up, y runs away from the front rail.
 // The two selectors store indices, while m and n count half-waves from 1.
-export function membrane({ across, depth, slice, cycle = 0, marker = 15, trails = false }) {
+export function membrane({ across, depth, slice, cycle = 0, marker = 15, trails = false, tension = 400, density = 250 }) {
   const m = across + 1, n = depth + 1, width = 90, length = 60, amplitude = 3 // mm
   const kx = pi * m / width, ky = pi * n / length
+  // Uniform pull in N/m, mass per area in g/m². Convert to SI before
+  // combining the two perpendicular standing-wave components (Georgi §11.1).
+  const waveSpeed = Math.sqrt(tension / (density / 1000))
+  const frequency = waveSpeed / 2 * Math.hypot(m / (width / 100), n / (length / 100))
   const scale = clean(Math.cos(2 * pi * cycle)), rate = clean(-Math.sin(2 * pi * cycle))
   const shape = (x, y) => clean(Math.sin(kx * x) * Math.sin(ky * y))
   const z = (x, y) => amplitude * shape(x, y) * scale
@@ -27,7 +32,7 @@ export function membrane({ across, depth, slice, cycle = 0, marker = 15, trails 
   // Sample the same point in this mode at earlier phases, independent of
   // frame rate. A probe move must never leave a streak across the sheet.
   const past = trails ? Array.from({ length: 6 }, (_, i) => clean(Math.cos(2 * pi * (cycle - (i + 1) / 60)))) : []
-  return { m, n, width, length, amplitude, kx, ky, cycle, scale, rate, slice, fixed, marker, motion, past,
+  return { m, n, width, length, waveSpeed, frequency, amplitude, kx, ky, cycle, scale, rate, slice, fixed, marker, motion, past,
     saddles, saddle, xNodes, yNodes, shape, z, velocity, height: z(marker, slice) }
 }
 
@@ -135,7 +140,17 @@ function mount(panel, read) {
     <button type="button" data-play>${playIcon} Play</button>
     <label>Cycle <span data-percent></span><input aria-label="Cycle (%)" type="range" min="0" max="100" value="0" data-cycle></label>
     <button type="button" data-flat>Go flat</button>
-  </div>`
+  </div>
+  <details class="mem-skin">
+    <summary>Drum skin <strong data-frequency></strong></summary>
+    <div class="mem-material">
+      <label>Tension <span data-pull></span><input type="range" data-tension min="100" max="1600" step="25" value="400" aria-label="Tension in newtons per metre"></label>
+      <label>Mass per area <span data-mass></span><input type="range" data-density min="125" max="500" step="25" value="250" aria-label="Mass per square metre in grams"></label>
+    </div>
+    <p data-spacing></p>
+    <p data-timing></p>
+    <p>Try increasing tension from 400 to 1600 N/m. Which changes, the spacing between nodes or the time between crests?</p>
+  </details>`
   plot.after(controls)
   const marker = $('[data-marker]'), slice = $('[data-key=slice]')
   const traceBox = $('[data-trace]')
@@ -159,7 +174,9 @@ function mount(panel, read) {
   notes.innerHTML = `<details><summary>Why does a whole row stay still?</summary>
     <p>Each direction has to fit whole half-waves between its fixed edges, just like the string. The two shapes multiply. Wherever one is zero, the other cannot move that point.</p>
     <p class="mem-formula"></p>
-    <p>Here x and y are in cm from the front left corner. Height z is in mm, positive upwards. Time t starts at maximum deflection and T is one period of this mode. At 1×, each mode takes four seconds on screen. Playback speed and exaggerated height are viewing aids.</p>
+    <p>Here x and y are in cm from the front left corner. Height z is in mm, positive upwards. Time t starts at maximum deflection and T is one period of this mode. The frame measures 0.90 m by 0.60 m. The 3D view exaggerates height so you can see a 3 mm vibration. At 1×, one second of playback represents 1/640 second on the drum.</p>
+    <p>Each gap between nodes fits half a wavelength, as on the string. For uniform tension per unit width F and mass per area ρ in kg/m², wave speed v = √(F/ρ). Both directions contribute to the frequency of mode (m, n).</p>
+    <p class="mem-formula-f">f = (v/2) √[(m/0.90)² + (n/0.60)²], T = 1/f</p>
     <p>The last factor is zero at a quarter cycle. Its slope there is steepest, so points away from the nodes cross zero at their fastest. Try <strong>Go flat</strong> twice and compare the motion of the dot.</p>
     <p>This is one small vibration of a uniform, undamped membrane. Superposing modes can change which lines stay still.</p>
     <p data-nodes></p>
@@ -190,6 +207,15 @@ function mount(panel, read) {
   const play = $('[data-play]'), clock = $('[data-cycle]'), top = $('[data-top]'), expand = $('[data-expand]')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const speed = $('[data-speed]')
+  const tension = $('[data-tension]'), density = $('[data-density]')
+  function showMaterial(s) {
+    $('[data-pull]').textContent = tension.value + ' N/m'
+    $('[data-mass]').textContent = density.value + ' g/m²'
+    $('[data-frequency]').textContent = s.frequency.toFixed(1) + ' Hz · ' + (1000 / s.frequency).toFixed(2) + ' ms per cycle'
+    $('[data-spacing]').textContent = `Node spacing on the 90 × 60 cm skin is ${number(s.width / s.m)} cm across and ${number(s.length / s.n)} cm in depth.`
+    const slowdown = slowMotion / Number(speed.value)
+    $('[data-timing]').textContent = `Wave speed is ${number(s.waveSpeed)} m/s. At 1/${slowdown} of real speed, one cycle takes ${(slowdown / s.frequency).toFixed(2)} s on screen.`
+  }
   const saddle = $('[data-saddle]')
   const rotate = $('[data-rotate]'), cameraTools = $('.mem-camera')
   const yaw = $('[data-yaw]'), tilt = $('[data-tilt]')
@@ -199,7 +225,7 @@ function mount(panel, read) {
   let running = !reduced.matches, visible = false
   let wasReduced = reduced.matches
   function render(ticking = false) {
-    const s = current = membrane({ ...read(), cycle, marker: Number(marker.value), trails: running && !reduced.matches })
+    const s = current = membrane({ ...read(), tension: Number(tension.value), density: Number(density.value), cycle, marker: Number(marker.value), trails: running && !reduced.matches })
     const percent = Math.round(cycle * 100)
     clock.value = percent
     $('[data-percent]').textContent = (running ? percent : number(cycle * 100)) + '%'
@@ -219,6 +245,7 @@ function mount(panel, read) {
     paint(s, overhead, view)
     $('[data-motion]').textContent = `${s.motion} · ${reading(s.height)} mm`
     if (ticking) return
+    showMaterial(s)
     explainFlat(s)
     saddle.disabled = !s.saddles.length
     saddle.textContent = saddle.disabled ? 'No saddles' : s.saddle < 0 ? 'Find saddle' : s.saddles.length === 1 ? 'Saddle 1/1' : 'Next saddle'
@@ -240,7 +267,7 @@ function mount(panel, read) {
     if (reduced.matches && !wasReduced) return playback(false)
     wasReduced = reduced.matches
     const elapsed = now - previous
-    const period = 4000 / Number(speed.value)
+    const period = 1000 * slowMotion / (current.frequency * Number(speed.value))
     if (elapsed > 0) {
       previous = now
       cycle = (cycle + Math.min(elapsed, 100) / period) % 1
@@ -265,7 +292,11 @@ function mount(panel, read) {
     playback(false)
   }
   play.onclick = () => playback(!running)
-  speed.onchange = syncClock
+  speed.onchange = () => {
+    syncClock()
+    showMaterial(current)
+  }
+  tension.oninput = density.oninput = () => render()
   clock.oninput = () => seek(Number(clock.value) / 100)
   // Moving a probe must leave the drum running. Otherwise a paused row
   // can look like a permanent node.
@@ -340,6 +371,8 @@ function mount(panel, read) {
     for (const control of membraneFigure.controls) $(`[data-key="${control.key}"]`).value = control.value
     marker.value = marker.defaultValue
     speed.value = '1'
+    tension.value = tension.defaultValue
+    density.value = density.defaultValue
     homeCamera()
     setView(false)
     $('.mem-try [role=status]').textContent = ''

@@ -290,7 +290,7 @@ function probe(ctx, model, camera, mesh) {
     const [u, base] = point(x, slice)
     const v = base - height * shape(x, slice) * scale
     const edge = horizon(u, base)
-    return { u, v, base, visible: !rise || v <= edge + 2 }
+    return { u, v, visible: !rise || v <= edge + 2 }
   })
   ctx.save()
   ctx.lineJoin = 'round'
@@ -301,26 +301,7 @@ function probe(ctx, model, camera, mesh) {
       if (v <= horizon(u, point(x, y)[1]) + 2) trail(ctx, u, v, shape(x, y), model, camera, 6)
     }
   }
-  // Shade only exposed portions of the cut. Behind a fold, leave only
-  // a fine dashed guide so the eye can follow A–B without flattening the wave.
-  if (rise) {
-    ctx.beginPath()
-    for (let i = 0; i < steps; i++) {
-      const a = curve[i], b = curve[i + 1]
-      if (!a.visible || !b.visible) continue
-      ctx.moveTo(a.u, a.v)
-      ctx.lineTo(b.u, b.v)
-      ctx.lineTo(b.u, b.base)
-      ctx.lineTo(a.u, a.base)
-      ctx.closePath()
-    }
-    ctx.fillStyle = '#ffcd5745'
-    ctx.fill()
-    for (let i = 15; i < steps; i += 15) {
-      const { u, v, base, visible } = curve[i]
-      if (visible) path(ctx, [[u, v], [u, base]], '#ffedac66', 1.5)
-    }
-  }
+  // Keep the cut faintly visible behind nearer folds.
   const solid = new Path2D(), hidden = new Path2D()
   let previous
   for (let i = 1; i <= steps; i++) {

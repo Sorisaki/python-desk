@@ -14,3 +14,7 @@
 **2026-12-20 · Camera and visibility.** Choose Rotate and drag horizontally to orbit or vertically to tilt. The two sliders work by keyboard. Reset view preserves the experiment, while Reset drum restores all defaults. Switch Rotate off to probe at the new angle. The 3D slice is solid where exposed and faintly dashed behind nearer folds. The complete profile is always read from A to B, even when viewing from behind.
 
 **2026-12-20 · Flat profile.** At y = 20 cm change Depth from 4 to 3. The graph identifies the nodal line and offers a moving row at y = 30 cm. The button also shifts x if it is fixed. Camera, phase and play state survive. For a paused zero crossing, Show peak changes only the phase.
+
+**2026-12-20 · Slice styling.** Removed the translucent panels and vertical strokes under the 3D cut. The solid and dashed A–B line and the 2D profile remain.
+
+**2026-12-20 · Physical timing.** Drum skin exposes uniform tension and surface mass density. The 90 × 60 cm frame and mode counts set the two node spacings. At 1× the screen runs at 1/640 physical speed. This replaces the fixed four-second cycle. The defaults are illustrative, with no damping or mode mixing. See Georgi, The Physics of Waves, 2021 LibreTexts §11.1, rectangular continuum limit.

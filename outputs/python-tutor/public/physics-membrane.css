@@ -100,7 +100,16 @@
 [data-study-figure="physMembrane"] .study-readout { font-size: .92rem; }
 [data-study-figure="physMembrane"] details { font-size: .92rem; padding-block: .55rem; border-top: 1px solid var(--line); }
 [data-study-figure="physMembrane"] summary { cursor: pointer; font-weight: 600; color: var(--link); }
-.mem-formula { font-family: var(--mono); }
+[data-study-figure="physMembrane"] .mem-skin {
+  grid-column: 1 / -1; border-color: #344858; padding: .7rem 1rem; font-size: .83rem;
+}
+[data-study-figure="physMembrane"] .mem-skin summary { color: #d7e5f0; }
+.mem-skin strong { display: inline-block; color: var(--gold); margin-left: .45rem; }
+.mem-material { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-top: .9rem; }
+.mem-material span { float: right; color: var(--gold); }
+.mem-material input { display: block; margin: .3rem 0 0; width: 100%; accent-color: var(--gold); }
+[data-study-figure="physMembrane"] .mem-skin p { margin: .55rem 0 0; color: #c3d3e1; font-size: inherit; }
+.mem-formula-f, .mem-formula { font-family: var(--mono); }
 .mem-try > div { display: flex; flex-wrap: wrap; gap: .4rem; }
 .mem-dialog { background: var(--surface); color: var(--ink); border: 0; border-radius: 1rem; padding: 0; width: min(96vw, 68rem); max-height: 94dvh; }
 .mem-dialog::backdrop { background: #061422c9; }

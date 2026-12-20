@@ -128,3 +128,16 @@ test('probe follows the camera through side, reverse and steep views, including 
   assert.ok(v < camera.point(45, 60)[1])
   near(surfacePoint(model, false, u / 1000, v / 600, 0, view).y, 30, 0.001)
 })
+
+test('SI membrane frequency follows both fixed spans, tension and surface density', () => {
+  const settings = { across: 2, depth: 1, slice: 15 }
+  const mode = membrane(settings)
+  near(mode.waveSpeed, 40)
+  near(mode.frequency, 40 * Math.sqrt(2) / 0.6)
+  near(membrane({ ...settings, tension: 1600 }).frequency, 2 * mode.frequency)
+  near(membrane({ ...settings, density: 500 }).frequency, mode.frequency / Math.sqrt(2))
+  for (let m = 1; m <= 5; m++) for (let n = 1; n <= 4; n++) {
+    const s = membrane({ ...settings, across: m - 1, depth: n - 1, density: 125, tension: 900 })
+    near((2 * Math.PI * s.frequency) ** 2, 900 / 0.125 * ((m * Math.PI / 0.9) ** 2 + (n * Math.PI / 0.6) ** 2), 1e-7)
+  }
+})
