@@ -103,9 +103,19 @@ On Linux, replace `.\outputs\python-tutor\windows\node.exe` with `node`. If `pdf
 
 Topic tags in `catalog.mjs` mirror app skills (`expressions`, `conditionals`, `loops`, `functions`, `lists`, `debugging`) alongside `algorithms`, `maths`, `linear-algebra`, `calculus`, `statistics`, `physics`, `number-theory`, `cryptography`, `visualization`, `tooling`, `pedagogy`, `assessment`, and systems/language tags (`systems`, `architecture`, `operating-systems`, `memory`, `concurrency`, `performance`, `networking`, `distributed-systems`, `compilers`, `shell`, `linux`, `kernel`, `c`, `cpp`, `rust`, `git`). Every resource also carries Schema v2 `domain`, optional `secondaryDomains`, `level`, `access`, `redistribution`, and optional `courseLinks`.
 
+## Required lesson readings
+
+For new or revised Maths and Physics content across the app, these assignments override older source lists in plans, guides, lesson credits and the catalog. Keep historical credits accurate. Skip retrieval for layout, tooling and other changes that leave teaching content intact.
+
+1. Run `node library/tools/reading.mjs` for topic keys only. Pick the narrowest topic taught. For example, use `mechanics` for a force law, `calculus` for differentiating a position function and `numerical` for estimating that derivative from samples. Route a second objective only if teaching it. Use `physics` for general foundations, `mathematical-physics` for methods without a narrower route, `geometry` for differential geometry and `algebra` for abstract algebra.
+2. Run `node library/tools/reading.mjs linear-algebra` for the required book. Only if a proof needs additional support, run `node library/tools/reading.mjs linear-algebra proof`. Other topics expose their own optional purposes. Use only the primary and the selected supplement for subject matter. A supplement cannot replace the primary.
+3. Search the assigned book's index for the exact concept. Inspect only the smallest relevant passage. For a catalog ID use the returned link or a local copy via `node library/tools/extract-section.mjs --id strang-linear-algebra-6e --section "rank" --max-chars 3000`. For title-only entries use an authorized edition or supplied excerpt. The lookup assigns readings and does not establish access. Never bulk-load guides, catalogs or books.
+4. Both hosted and local authors must verify the claim in the assigned text. If no route fits, a passage is unavailable or it does not support the claim, hold that portion and report the missing topic or passage. Seek owner approval for a different work. Memory, summaries, tests and old citations cannot establish verification. Continue unrelated work.
+5. Write original explanations, examples, diagrams and assessments. In PR Evidence give one short line per objective, grouping identical readings where possible. Include objective ID, topic and optional purpose, catalog ID or author/title, edition, section heading or pages, and the specific claim checked. Never include excerpts or local paths. Reviewers rerun the lookup and block mismatches or missing evidence.
+
 ## Agent grounding and originality rules
 
-All coding agents (Claude, Codex, Antigravity, OpenCode, Gemini) follow the same grounding workflow when designing or verifying lessons, worked examples, figures, and graders:
+The originality and privacy rules below apply everywhere. The broader discovery and hosted fallback steps apply only outside the required readings above.
 
 - **Local agents (when a local vault is present):**
   1. Start with `node library/tools/query-library.mjs --domain <domain>` and the domain guide under [guides/](guides/README.md).

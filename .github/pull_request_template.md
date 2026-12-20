@@ -22,6 +22,8 @@ Closes #
 
 <!-- Exact commands, where they ran, and their results. Screenshots for visual changes. -->
 
+<!-- Maths/Physics content only. Per objective give reading.mjs topic/purpose, assigned ID or author/title, edition, section and claim verified. Hold unverified content. -->
+
 ## Not verified
 
 <!-- Anything that needs the owner's PC, a real browser, a screen reader, or a learner. Write "nothing" only if true. -->

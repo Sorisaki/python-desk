@@ -5,6 +5,8 @@
 - **Coverage matrix:** [python-desk-knowledge-coverage.md](../../research/python-desk-knowledge-coverage.md)
 - **Updated:** `2026-12-06`
 
+> For Maths and Physics, follow [required lesson readings](../README.md#required-lesson-readings) first. The catalog below documents prior work. It does not authorize substitute readings.
+
 ## Scope & audience
 
 Governs all 10 live chapters (36 parts/blocks) of the algebra-based `physics` course across three strands:
@@ -12,7 +14,7 @@ Governs all 10 live chapters (36 parts/blocks) of the algebra-based `physics` co
 2. **Wave mechanics:** `physics-wave-motion` (3 parts), `physics-wave-interference` (3 parts).
 3. **Electricity & magnetism:** `physics-electric-fields` (4 parts), `physics-circuits` (4 parts), `physics-magnetic-fields` (3 parts), `physics-induction` (4 parts).
 
-Target learners can complete chapters, visual investigations, checkpoints, and written multi-quantity transfer problems (`physics-problems.mjs`) without writing Python, while optional Python and Maths bridges (`physics-routes.mjs`) connect displacement integration, vector components, torques, wave arrival/superposition, parallel circuits, RC Euler decay, and Faraday flux slopes. Rigor boundaries: algebra-based exposition and derivations follow `openstax-college-physics-2e` plus MIT OCW notes (`mit-8.01sc`, `mit-8.02t`, `mit-8.03sc`), cross-checked against `openstax-university-physics` for calculus-based limits (line/flux integrals, wave PDE, Maxwell links) without requiring multivariable calculus from learners. Unacquired/paywalled references (`redish-2003-physics-suite`, `hestenes-1992-fci`, `rangkuti-2022-pulse`, `podolefsky-2010-phet`, `taylor-classical-mechanics`, `griffiths-electrodynamics-5e`) remain marked as uninspected.
+Target learners can complete chapters, visual investigations, checkpoints, and written multi-quantity transfer problems (`physics-problems.mjs`) without writing Python, while optional Python and Maths bridges (`physics-routes.mjs`) connect displacement integration, vector components, torques, wave arrival/superposition, parallel circuits, RC Euler decay, and Faraday flux slopes. Historical references: algebra-based exposition and derivations follow `openstax-college-physics-2e` plus MIT OCW notes (`mit-8.01sc`, `mit-8.02t`, `mit-8.03sc`), cross-checked against `openstax-university-physics` for calculus-based limits (line/flux integrals, wave PDE, Maxwell links) without requiring multivariable calculus from learners. Unacquired/paywalled references (`redish-2003-physics-suite`, `hestenes-1992-fci`, `rangkuti-2022-pulse`, `podolefsky-2010-phet`, `taylor-classical-mechanics`, `griffiths-electrodynamics-5e`) remain marked as uninspected.
 
 ## Catalog sources
 
@@ -90,4 +92,4 @@ Target learners can complete chapters, visual investigations, checkpoints, and w
 ## Hosted vs. local authoring checklist
 
 - **Hosted-safe checks:** Verify every Physics checkpoint, numeric tolerance, multi-value problem, and Python lab fixture with `node --test outputs/python-tutor/tests/physics.test.mjs outputs/python-tutor/tests/field-studies.test.mjs` and `node outputs/python-tutor/tools/check-content.mjs`; verify catalog IDs with `node library/tools/verify-library.mjs --schema-only`.
-- **Local-vault verification:** When a local vault is present, run `node library/tools/index-toc.mjs --domain physics` and check derivations, sign conventions, and problem parameters via `extract-section.mjs` in `openstax-college-physics-2e`, `openstax-university-physics`, `mit-8.01sc`, `mit-8.02t`, and `mit-8.03sc`. Note `rangkuti-2022-pulse`, `podolefsky-2010-phet`, `redish-2003-physics-suite`, `hestenes-1992-fci`, `taylor-classical-mechanics`, and `griffiths-electrodynamics-5e` as unacquired / wishlist items requiring local browser download or personal copy before deep verification.
+- **Local-vault verification** follows the assigned reading for the objective. For uncovered subjects inspect only the relevant catalog section.

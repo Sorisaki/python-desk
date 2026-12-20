@@ -20,10 +20,8 @@ For a task in this repository, the [workflow guide](../../AGENT-WORKFLOWS.md) sh
 
 ### Source grounding & originality
 
-- **Before drafting or revising any lesson, proof, explanation, or exercise**, run `node library/tools/query-library.mjs` (scoped with `--domain` or `--course`) and consult [library/FINDINGS.md](../../library/FINDINGS.md) plus relevant domain guides in [library/guides/](../../library/guides/README.md).
-- **Local agents:** Use [library/guides/](../../library/guides/README.md) plus targeted `extract-section.mjs` slices (including restricted local copies via `.library-local.json`) to lock exact notation, theorem hypotheses, counterexamples, and exercise difficulty curves — never bulk-read whole books.
-- **Hosted agents (no local vault):** Ground against [library/guides/](../../library/guides/README.md), [library/FINDINGS.md](../../library/FINDINGS.md), and [library/catalog.mjs](../../library/catalog.mjs), and explicitly flag any theorem/notation detail needing local verification against a restricted source.
-- Always write strictly original prose and exercises (never copy textbook wording or proprietary problem sets) and cite only repo-safe bibliographic IDs/sections; full rules live in [library/README.md](../../library/README.md#agent-grounding-and-originality-rules).
+- Maths and Physics, including embedded examples and assessments in other tracks, follow [required lesson readings](../../library/README.md#required-lesson-readings). Run `node library/tools/reading.mjs <topic> [purpose]` at the root. Inspect the assigned primary section first. Use only a requested, relevant supplement. Record objective, source, edition, section and supported claim in PR Evidence. Hold affected content if verification fails.
+- For subjects outside that list, use `node library/tools/query-library.mjs --domain <domain> --limit 3 "<term>"` and the matching passages in guides and FINDINGS. Follow [local and hosted rules](../../library/README.md#agent-grounding-and-originality-rules). Keep all material original and local copies private.
 
 ### Pedagogical design (do not mimic dry textbook order)
 
@@ -42,7 +40,7 @@ For a task in this repository, the [workflow guide](../../AGENT-WORKFLOWS.md) sh
 - **Differential equations.** Derive a rate from a balance or force law. Count the independent starting data, check equilibria before dividing, solve, then substitute into both the equation and the data. Contrast an analytic prediction with numerical behaviour where useful. Specify the regime, error or stability boundary.
 - Keep the physical picture, notation, diagram, accessible text, calculation and runnable check consistent. Let a learner predict, get feedback specific to the error, retry and solve a changed case independently. Separate exploration from stored evidence. Include a way to repair a missing skill and return to the exact lesson.
 - [Physics maths paths](public/physics-math-paths.mjs) feed both the prerequisite index and the in-context links. Reuse [the investigations](public/physics-math-labs.mjs) and [transfer tasks](public/physics-math-practice.mjs) where appropriate. Test the mathematics against an independent calculation, test a plausible wrong model and check both navigation directions, phone layout and keyboard access.
-- In the PR, compare the result with a strong textbook or open course on the same objective. Identify a concrete advantage, a remaining gap and a fresh problem that could distinguish understanding from recall. Report observed evidence separately from hypotheses.
+- In the PR, compare the result with the assigned textbook on the same objective. Identify a concrete advantage, a remaining gap and a fresh problem that could distinguish understanding from recall. Report observed evidence separately from hypotheses.
 
 ## Expand the educational toolkit (ongoing opportunity)
 
