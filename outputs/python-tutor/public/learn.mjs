@@ -6,6 +6,7 @@ import { capstoneShelf } from './capstones.mjs'
 import { artImage, courseArt } from './course-art.mjs'
 import { physicsTopics } from './physics-course.mjs'
 import { lessonFigures } from './study-figures.mjs'
+import { createGuidedLessons } from './guided-lesson.mjs'
 import { lessonProse, noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
 import { taskKey, tasksFor } from './bank.mjs'
 import { contentKey, lessonLink, quizLink } from './course.mjs'
@@ -43,6 +44,7 @@ export function unitCompletion(course, unit, checkpoints, results) {
 export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy, rerender, escape, prose = escape, heading, status, runLabel, course, bank, language, capstone, mathUI, physicsUI, mathematics, draftForBlock, currentMathChapter, diagnosisPanel = () => '' }) {
   const { chapters, units, findChapter, findQuiz, objectiveFor, unitFor } = course
   const store = createLearnStore(localStorage, prefix)
+  const guidedLessons = mathematics && createGuidedLessons({ main, store, rerender })
   const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
   const exampleOutput = new Map()
   const examplePredictions = new Map()
@@ -671,13 +673,15 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const intro = ['expressions-values', 'cpp-values-input'].includes(block.id)
     const topics = mathematics ? mathUI.topics(chapter.id) : []
     const titles = new Map(topics.flatMap(group => group.chapters.map(c => [c.id, c.topic])))
+    // A guided lesson teaches in the place of the block prose, and puts its own figures beside the ideas they show.
+    const guide = mathematics && !extension ? guidedLessons.view(block) : null
     const openingFigures = lessonFigures(block.id, figure => figure.afterProse)
-    const laterFigures = lessonFigures(block.id, figure => !figure.afterProse)
+    const laterFigures = lessonFigures(block.id, figure => !figure.afterProse && !figure.guided)
     const physicsStage = !extension && physicsUI?.stage ? physicsUI.stage(chapter, block) : ''
     main.innerHTML = heading(chapter.title, mathematics || physicsUI ? '' : 'Chapter ' + (unit.members.indexOf(chapter.id) + 1) + ' of ' + unit.members.length,
       studyPlace(trail([unitLink(unit), unit.title]), lessonPlace({ course, chapter, block, storage: localStorage }), escape)) + `
       ${!extension && physicsUI?.opener ? physicsUI.opener(chapter, block) : ''}
-      <div class="lesson-layout${topics.length ? ' methods-lesson' : ''}${physicsStage ? ' physics-bench' : ''}"><details class="learn-blocks card" ${!topics.length && matchMedia('(min-width: 65rem)').matches ? 'open' : ''}>
+      <div class="lesson-layout${topics.length ? ' methods-lesson' : ''}${physicsStage ? ' physics-bench' : ''}${guide ? ' guided' : ''}">${guide ? '<div class="gl-rail">' + guide.map : ''}<details class="learn-blocks card"${guide ? ' data-folded' : ''} ${!topics.length && matchMedia('(min-width: 65rem)').matches ? 'open' : ''}>
       <summary>${topics.length ? 'Topics and lessons' : 'In this chapter'}</summary><nav aria-label="Lesson blocks"><ol>${chapter.blocks.map((entry, i) => {
         const group = topics.find(group => group.chapters[0].id === entry.id)
         return `<li>${group ? '<h3 class="book-lesson-label">' + escape(group.title) + '</h3>' : ''}<a href="${lessonLink(chapter, entry)}"${!extension && i === position ? ' aria-current="step"' : ''}><span class="block-number">${i + 1}.</span> ${escape(titles.get(entry.id) ?? entry.objective)}</a></li>`
@@ -686,7 +690,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       ${relatedReading.length ? `<nav class="book-outline" aria-label="Related textbook sections">
         <p class="book-lesson-label">More textbook reading</p><ul>${relatedReading.map(section =>
           '<li>' + anchor(textbookURL(section.id, block.id), section.title) + '</li>').join('')}</ul>
-      </nav>` : ''}</details>
+      </nav>` : ''}</details>${guide ? '</div>' : ''}
       ${physicsStage}
       <div class="lesson-content stack">
         <article class="card lesson-sheet"><section aria-labelledby="lesson-block">
@@ -698,15 +702,15 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${fieldBack ? '<p class="return-link">' + anchor(fieldBack, 'Back to the visual field study') + '</p>' : ''}
           ${physicsBack ? '<p class="return-link">' + anchor(...physicsBack) + '</p>' : language === 'Python' ? mathUI.backFromPython(block, mathReturn) : ''}
           ${savedWork ? `<p class="saved-work">${anchor('#practice/' + taskKey(savedWork), 'Resume ' + savedWork.title, 'button primary')}</p>` : ''}
-          ${mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
+          ${guide ? '' : mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
             '<p class="study-start">Start here. No programming experience required.</p>' : ''}
           ${!extension && physicsUI?.story ? physicsUI.story(chapter, block) : ''}
           ${physicsUI?.beforeLesson ? physicsUI.beforeLesson(chapter, block) : ''}
           ${diagnosisPanel(block.id)}
-          ${mathematics ? mechanicsLinks(block.id) : ''}
-          ${lessonProse(block.prose, physicsUI?.illustration?.(block.id), prose)}
+          ${mathematics && !guide ? mechanicsLinks(block.id) : ''}
+          ${guide ? guide.opening + mathUI.lessonStart(chapter, block, stage) : lessonProse(block.prose, physicsUI?.illustration?.(block.id), prose)}
           ${openingFigures}
-          ${noteBody(block.id)}
+          ${guide ? '' : noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
           ${teaching?.predict && block.example.code ? `<div class="predict-commit">
             <p class="study-prediction">${prose(teaching.predict)}</p>
@@ -732,6 +736,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${teaching?.experiment ? inputExperiment(block) : ''}
           ${teaching?.reflection ? `<details class="study-disclosure"><summary>${prose(teaching.reflection.question)}</summary>
             <p>${prose(teaching.reflection.answer)}</p></details>` : ''}
+          ${guide ? guide.closing + noteBody(block.id) + '<details class="study-disclosure"><summary>The whole lesson in four paragraphs</summary>' + lessonProse(block.prose, undefined, prose) + '</details>' + mechanicsLinks(block.id) : ''}
           ${teaching?.history ? `<details id="lesson-history" class="study-disclosure history-note"${sessionStorage.getItem(historyKey(block)) ? ' open' : ''}><summary>Why Python works this way</summary>
             ${teaching.history.title ? `<p><strong>${escape(teaching.history.title)}</strong></p>` : ''}
             <p>${escape(teaching.history.text)}</p>
@@ -807,6 +812,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           </div></details>
       </div></div>`
     if (topics.length) mathUI.bindOutline(main.querySelector('.methods-lesson'))
+    if (guide) guidedLessons.bind()
     // Keep the selected entry visible inside long outlines, without scrolling the lesson.
     const outline = main.querySelector('.lesson-layout:not(.physics-bench) > .learn-blocks[open]')
     if (outline && outline.scrollHeight > outline.clientHeight) {

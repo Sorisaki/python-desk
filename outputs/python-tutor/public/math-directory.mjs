@@ -90,7 +90,7 @@ export function bindDirectory(main) {
 // Change the default only when moving between the top and side layouts.
 // Keep the reader's own open/closed choices through ordinary content reflows.
 export function bindOutline(layout) {
-  const panels = layout.querySelectorAll('.methods-rail > details, .learn-blocks')
+  const panels = layout.querySelectorAll('.methods-rail > details, .learn-blocks:not([data-folded])')
   let expanded
   function sync() {
     if (!layout.isConnected) return observer.disconnect()
