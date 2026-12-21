@@ -40,3 +40,9 @@ Ask one person who knows basic calculus to work through it alone. Ask for the pr
 **2026-12-20 · Codex · Source inspection and verified by a check.**
 
 The scan of [Millikan’s Nobel lecture, Table 1](https://www.nobelprize.org/uploads/2018/06/millikan-lecture.pdf#page=4) has a detail missing from the text extraction. The timed path was 1.303 cm. The 16 mm on the same page is the separation of the plates. A ratio test alone would miss a substitution because the distance cancels. The [numerical test](../../outputs/python-tutor/tests/guided-lesson.test.mjs) checks the velocity changes in mm/s as well as the ratios. In section 10, move **Measure from** to **The field-off fall**. The third multiple should read 2.99. Ask a learner which conclusion would survive a miscalibrated ruler.
+
+**2026-12-20 · Codex · Verified in the guided first-order lesson.**
+
+Probe an answer three ways. For the brake, try `470.4 N·s/m`, `470.4 s` and `470 kg/s`. The first meets the limit, the second has the wrong dimension and the third breaks the bound. Rounding a correct answer symmetrically was enough to approve an unsafe design. Check the first whole number above the threshold too.
+
+For a plot with a threshold, land on it by keyboard. In section 5 try 2τ and then one step to the right. At 2τ the numerical gap alternates without shrinking. At 2.1τ it grows. The [browser test](../../browser-tests/guided-lesson.spec.mjs) also exercises the section map through the Python example, edits one classification after grading and checks wide labels inside opened solutions. A useful transfer question is whether a 36 s step works for a probe with a 12 s half-life.

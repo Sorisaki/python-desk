@@ -31,7 +31,7 @@ const opening = { id: 'question', title: 'You let go at the top of the wall', pa
     'work out how far a slow instrument lags behind something that keeps changing'
   ] },
   { predict: {
-    prompt: 'First, commit to a guess. You weigh 70 kg. Which of these describes your speed on the way down?',
+    prompt: 'First, commit to a guess. Your mass is 70 kg. Which of these describes your speed on the way down?',
     options: [
       'It keeps gaining appreciable speed even in the last metre.',
       'It climbs to a peak and then drops as the brake takes hold.',
@@ -85,6 +85,8 @@ const balance = { id: 'balance', title: 'Turn the forces into an equation', part
   ] },
   { text: 'Double the speed and the pull doubles. Divide each pull by its speed and the answer is 350 every time. Over this range, then, the pull is proportional to the speed: $F = bv$, with $b = 350$ kg/s.',
     gloss: 'A newton is a kg·m/s². Divide it by m/s and kg/s is left. Read $b$ as “350 newtons of pull for every metre per second”.' },
+  { text: 'Each row is a separate run. The operator holds the speed steady and measures the pull. Only after comparing runs do we have a law to try on a moving climber.',
+    gloss: 'In 1872 William Froude’s team had a covered tank in Torquay. A carriage on rails towed a model hull at a chosen speed. A dynamometer recorded the resistance. Imagine making this table for a ship. Would the last column stay constant?' },
   { text: 'Newton’s second law says that mass times acceleration equals the sum of the forces. The weight is positive, because it points down. The brake is negative, because it points up.' },
   { eq: 'm dv/dt = mg − bv' },
   { text: 'Put in $m = 70$ kg, $g = 9.8$ m/s² and $b = 350$ kg/s, and divide through by the mass.' },
@@ -127,6 +129,8 @@ const read = { id: 'read', title: 'Read the equation before you solve it', parts
       [1.96 * 70 / 105, 'This makes the heavier climber slower. Which climber needs more pull from the brake to balance their weight?', 0.01]
     ],
     hint: 'Set $mg − bv_t = 0$ with $m = 105$.' } },
+  { text: 'Change the horizontal axis. Instead of asking how fast you will be moving at noon, ask what the rate will be **whenever** you pass 1 m/s. That question needs no clock.' },
+  { figure: 'mpPhase' },
   { check: { id: 'stable', kind: 'choice', prompt: 'You want an equation whose solutions all settle at $x = 3$, whatever value they start from. Which one works?', correct: 1,
     options: [
       ['$dx/dt = 2x − 6$', 'The rate is zero at 3, but look on either side. At $x = 4$ the rate is $+2$, so $x$ moves further away. This equilibrium is unstable.'],
@@ -165,7 +169,13 @@ const step = { id: 'step', title: 'Walk it forward by hand', parts: [
     gloss: 'Over 0.2 s, each of $n$ steps loses $1/n$ of the gap. What is left is $(1 − 1/n)^n$, and as $n$ grows this tends to $1/e$.' },
   { table: { caption: 'Fraction of the gap left after 0.2 s', columns: ['Number of steps', 'Fraction left'],
     rows: [['4', '0.3164'], ['8', '0.3436'], ['16', '0.3561'], ['1000', '0.3677']] } },
-  { text: 'The numbers are closing in on 0.3679, which is $e^(−1)$. Nobody put $e$ into this problem. It appears by itself when “lose a fixed fraction” happens in steps that shrink to nothing.' }
+  { ask: 'What goes wrong if you take a longer step?' },
+  { text: 'Call the gap $G = v_t − v$. If you freeze the rate for a step of length $Δt$, the speed gains $G Δt/τ$. Subtract that gain from the old gap.' },
+  { eq: 'G_next = G(1 − Δt/τ)' },
+  { text: 'For this brake $τ = 0.2$ s. A step of 0.3 s leaves **minus half** the gap. The pencil has sent the climber past terminal speed. Can it send the next estimate even farther away?' },
+  { figure: 'mpEulerGap' },
+  { text: 'A negative multiplier swaps sides. Its magnitude tells you whether the swing dies away. At $Δt = 2τ$ the multiplier is $−1$ and the swing persists. Beyond that it grows. This instability belongs to the calculation. The real brake still pulls you towards balance.' },
+  { text: 'Return to the shrinking steps in the table. The numbers are closing in on 0.3679, which is $e^(−1)$. Nobody put $e$ into this problem. It appears by itself when “lose a fixed fraction” happens in steps that shrink to nothing.' }
 ] }
 
 const solve = { id: 'solve', title: 'Solve it exactly', parts: [
@@ -179,6 +189,8 @@ const solve = { id: 'solve', title: 'Solve it exactly', parts: [
   ] } },
   { text: 'The Greek letter $τ$ (tau) is kg divided by kg/s, so it is a time. For you it is $70/350 = 0.2$ s. The next section shows what it measures.' },
   { text: 'Now solve $du/dt = −u/τ$. One solution is easy to lose. If $u₀ = 0$, then $u(t) = 0$ keeps both sides zero for the whole ride. This is the balanced start you tried on the graph. For any other start, the plan is to collect every $u$ on one side and every $t$ on the other, and then to add up both sides from the moment you let go. An equation that can be split in this way is called **separable**.' },
+  { text: 'With indefinite integrals you would write $+ c$ for a constant still to be fixed by the starting value. Here the limits already carry that information.',
+    gloss: 'In 1690 Jacob Bernoulli used separation to solve an equation for a curve of descent. Here we know the path down the wall. It is the speed along it that we have to find.' },
   { derive: { title: 'Separate, integrate, undo the logarithm', key: 5, lines: [
     ['du/u = −dt/τ', 'Divide by $u$ and multiply by $dt$. Dividing needs $u ≠ 0$.'],
     ['∫_(u₀)^u dw/w = −∫_0^t ds/τ', 'Add up both sides over the same stretch of the ride: from $u₀$ at time 0 to $u$ at time $t$. The letters $w$ and $s$ stand for the values passed on the way.'],
@@ -283,6 +295,12 @@ const clock = { id: 'time-constant', title: 'What the time constant tells you', 
     ],
     hint: 'Which fraction of the gap is left when 90 % has closed? Set $e^(−t/0.2)$ equal to that.' } },
   { text: 'You will use these three readings in every problem from here on: where it settles, how long it takes, and the whole curve. Practise them until they are quick. The equation changes its form each time, so look before you copy a number.' },
+  { ask: 'How long does it take to lose half the gap?' },
+  { text: 'Set $e^(−t/τ) = 1/2$. Taking logarithms gives $t = τ ln 2$, about 0.693 of a time constant. That interval is the **half-life**. On the wall it takes about 0.139 s to halve the gap and another 0.139 s to halve what remains.',
+    gloss: 'Willard Libby could check a carbon date against a second clock. For redwood heartwood, he could count the tree rings.' },
+  { text: 'The 1960 Nobel presentation for Libby used a rounded carbon-14 half-life of 5,600 years. It also gave a mean lifetime of roughly 8,000 years. Could both be right?' },
+  { eq: 'τ = 5600/ln 2 ≈ 8079', unit: 'years' },
+  { text: 'Yes. The mean lifetime is the time constant in this decay model. After that long the surviving fraction is about 37 %. After two half-lives it is 25 %. The 5,600 years here is the historical figure used in the speech.' },
   { drill: { id: 'drill', title: 'Read it, then write it down', make: relaxationDrill } }
 ] }
 
@@ -324,7 +342,7 @@ const worked = { id: 'examples', title: 'Three worked examples', parts: [
     remark: 'Imagine a second climber moving at $v_t$ from the start. Their lead grows towards $v_t τ = 0.392$ m. At 1.96 m/s that takes just one time constant to cover. Look for the missing distance above your curve.' } },
   { figure: 'mpBrakeRide', play: { key: 't', label: 'Play it in real time' } },
   { example: { id: 'slack', tag: 'Decide, then uncover', title: 'One metre of slack', uncover: true,
-    question: 'This time the line is slack. You drop freely for 1.0 m before it goes tight and the brake begins to turn. Find your speed from then on, the time until you are within 5 % of terminal speed, and the hardest pull the brake gives.',
+    question: 'This time the line is slack. You drop freely for 1.0 m before it goes tight and the brake begins to turn. Assume a stiff line and a drum light enough to spin up without an appreciable jolt. Find your speed from then on, the time until you are within 5 % of terminal speed, and the hardest pull the brake gives.',
     steps: [
       { ask: 'What has changed since the first ride, and what has not?', title: 'Sort out what is new', parts: [
         { text: 'Once the line is tight, the forces are the same as before. So the equation is the same, with $v_t = 1.96$ m/s and $τ = 0.2$ s. Only the starting speed is new. Start the clock when the line goes tight.' }] },
@@ -383,6 +401,9 @@ const clouds = { id: 'clouds', title: 'Why do clouds stay up?', parts: [
     { text: 'The climber met a pull proportional to speed. The cyclist met one proportional to speed squared. If you had only a clock and a tall building, how would you find out which law to use?' },
     { text: 'On 27 April 1719, the tall building was St Paul’s Cathedral in London. John Theophilus Desaguliers had a problem to solve before anyone could start timing the fall. How do you make a round balloon out of a pig’s bladder?' },
     { text: 'He used a hinged wooden box with a spherical hollow inside. He wetted the bladder, closed the box around it and blew it up against the wood. Open the box and out came a sphere. To time the falls from a gallery, the experimenters used a pendulum and a stopwatch.' },
+    { text: 'They also timed balls of lead, glass and pasteboard. In July they went higher, to the lantern, 272 feet above the floor. They let a lead ball go alongside each bladder. The people on the floor could start counting when the lead hit. Why was that clever?' },
+    { text: 'It is hard to see the instant of release high overhead. The two arrivals happen right in front of you. The lead took about 4¼ seconds. On the first trial the bladder came in 14¾ seconds later. Add the two and you have **19 seconds** for the same fall. The air made an enormous difference. But could the timing distinguish two closely competing predictions?' },
+    { text: 'Newton recorded a snag. Some bladders fluttered from side to side. He reckoned that could add half a second or even a whole second. If two predictions are closer than that, a more precise clock alone will not settle the question.' },
     { text: 'Newton had considered both resistance laws in the Principia, and even a mixture of the two. You can solve an equation perfectly and still have picked the wrong one. More than a century later, the two laws gave startlingly different answers to a question about the sky.' }
   ] },
   { ask: 'A cloud is full of drops of water. Why hasn’t it fallen past you already?' },
@@ -423,6 +444,13 @@ const clouds = { id: 'clouds', title: 'Why do clouds stay up?', parts: [
     ],
     remark: 'We dropped a single sphere in still air. This explains how slowly water can fall relative to the air. It cannot tell you where a whole cloud will be in twenty minutes.' } },
   { figure: 'mpCloud' },
+  { ask: 'What if the air itself rises by one centimetre each second?' },
+  { text: 'Our drop slips down through the air at 9.8 mm/s. The air rises past the ground at 10 mm/s. From the ground you see the drop **rise at 0.2 mm/s**. Even this gentle updraft can keep the drop aloft. In still air it would drift down.' },
+  { aside: { title: 'Why doesn’t that breeze hold up rain?', parts: [
+    { text: 'At low speeds the viscous force grows in proportion to speed. Compare the sizes of two possible terms, $bv$ and $cv²$. Their ratio $cv²/(bv) = cv/b$ grows with speed. When it is tiny, dropping the quadratic term makes little difference. When it approaches one, both matter. At the speed Stokes predicted for a drop 0.001 inch across, he estimated that the rival quadratic resistance amounted to less than 1/400 of the weight.' },
+    { text: 'Now try a drop of radius 1 mm. Extending the small-drop formula gives $0.0098(1000/9)² ≈ 121$ m/s. That huge result is a warning. For a larger, faster drop the air’s inertia matters and the small, slow sphere assumption fails. A quadratic term can become important. There is no single speed where every object switches laws.' },
+    { text: 'We can still answer the question at the speed of the breeze. At 10 mm/s the large drop would need vastly more supporting force than the tiny one. Its weight grew as the cube of the radius. Even a drag proportional to area at a fixed speed grows only as the square. The rain falls through the updraft.' }
+  ] } },
   { text: 'Now work backwards. In a still chamber, two drops of the same liquid pass through the same pair of timing marks. Both have settled to steady speeds. One takes 8 s, the other 18 s.' },
   { check: { id: 'cloud-inverse', kind: 'number', prompt: 'The slower drop has radius 4 µm. What is the radius of the faster one?', unit: 'µm', answer: 6, tol: 0.01,
     right: 'For the same distance the speed ratio is $18/8 = 2.25$. Since $v_t$ varies as $a²$, the radius ratio is $√(2.25) = 1.5$. The faster drop has radius $4 × 1.5 = 6$ µm. Check by running it forwards. In 8 s it covers the same distance as the smaller one in $8 × 2.25 = 18$ s.',
@@ -455,23 +483,29 @@ const clouds = { id: 'clouds', title: 'Why do clouds stay up?', parts: [
     { figure: 'mpOilDrop' },
     { text: 'Imagine adjusting the field until the drop hangs motionless. The rise speed would be zero, yet the field would be holding up the drop. Measuring from rest would miss the entire effect.' },
     { text: 'Keep down positive, as on the climbing wall. Pair the fall with the slowest rise. Divide the distance by each time and give the rise a minus sign.' },
-    { eq: 'v_(off) = 13.03/120.35', unit: 'mm/s' },
-    { eq: 'v_(on) = −13.03/67.73', unit: 'mm/s' },
+    { eq: 'v_off = 13.03/120.35', unit: 'mm/s' },
+    { eq: 'v_on = −13.03/67.73', unit: 'mm/s' },
     { text: 'Measure from the downward velocity to the upward one. The arrow crosses zero, so its length is the **sum** of the two speeds.' },
-    { eq: 'v_(off) − v_(on) ≈ 0.3006', unit: 'mm/s' },
+    { eq: 'v_off − v_on ≈ 0.3006', unit: 'mm/s' },
     { text: 'Try the 26.40 s rise. You get 0.6018 mm/s, almost exactly twice the first change. The field has to overcome the same downward drift each time. That is why doubling its effect more than doubles the rise speed.' },
     { text: 'How does this get us from a stopwatch to a force? Use our cloud model again, with linear drag $−bv$ and buoyancy neglected. Let $W$ be the drop’s weight and $F$ the size of the upward electric force. At each terminal velocity $dv/dt = 0$. Write the force balance twice.' },
     { derive: { title: 'One drop, two equilibria', lines: [
-      ['0 = W − bv_(off)', 'With the field off, drag holds the weight in balance.'],
-      ['0 = W − F − bv_(on)', 'With the field on, the drop rises. Now drag points down.'],
-      ['F = b(v_(off) − v_(on))', 'Subtract. The same weight appears in both lines, so it cancels.']
+      ['0 = W − bv_off', 'With the field off, drag holds the weight in balance.'],
+      ['0 = W − F − bv_on', 'With the field on, the drop rises. Now $v_on < 0$, so $−bv_on > 0$. Drag points down.'],
+      ['F = b(v_off − v_on)', 'Subtract. The same weight appears in both lines, so it cancels.']
     ] } },
     { text: 'Divide one electric force by another and $b$ cancels too. Now you can see why Millikan cared about evaporation. If the drop shrank between trips, both $W$ and $b$ could change.' },
     { text: 'The four forces come out in the ratios **1.00, 2.00, 2.99, 4.00**. Millikan used the force in a fixed field as his measure of charge. Those nearly whole steps were his evidence that charge comes in units.' },
+    { check: { id: 'oil-scale', label: 'Oil drop · Test the ruler', kind: 'choice', prompt: 'Suppose the distance marked on the ruler was 5 % too large for every trip. Which conclusion survives?', correct: 1, options: [
+      ['All the speeds are still right', 'Each speed uses the marked distance divided by the time. What happens to that numerator?'],
+      ['The ratios of electric forces stay the same', 'Each speed is 1.05 times the true value. The differences scale by 1.05 too. In the ratio of two differences the common factor cancels.'],
+      ['Only the first force is wrong', 'The same ruler was used on every trip. Which rise escaped the error?']
+    ] } },
     { text: 'Measuring the size of one unit was a separate problem. For drops this small Millikan had to investigate how to correct Stokes’s law. The ratios let us see the pattern before we know the correction.' }
   ] } },
   { aside: { title: 'The experiments, the paper and the model', parts: [
     { small: 'For the gallery experiment, see Charles Leedham-Green, “Desaguliers, Hogs’ bladders, and St Paul’s cathedral” (2021), on the experiments in Book II of Newton’s Principia.' },
+    { small: 'The July timings and the warning about flutter come from Isaac Newton, Principia, Book II, Section VII, Experiment 14. The 19 seconds come from the observers on the floor.' },
     { small: 'For the original cloud calculation, see G. G. Stokes, On the Effect of the Internal Friction of Fluids on the Motion of Pendulums (1851), §43, following equation (127). The table gives his predictions. The wall race uses our own sizes and numbers.' },
     { small: 'Robert A. Millikan, “The electron and the light-quant from the experimental point of view”, Nobel lecture, 23 May 1924, pp. 56–59. The distance and mean times come from Table 1 on p. 57. The arrows and ratios are our calculations from those rounded means.' }
   ] } }
@@ -546,11 +580,13 @@ const moving = { id: 'moving', title: 'When the target moves', parts: [
     { eq: 'dy/dt = (v_t t − y)/τ' },
     { text: 'Your distance chases the moving target $v_t t$, with the same time constant as your speed.' }
   ] } },
-  { text: 'A target that moves in a more complicated way needs one more idea, the **integrating factor**.', link: [math('de-integrating-factor'), 'It has a lesson of its own.'] }
+  { text: 'For a more complicated target we can use an **integrating factor**. It turns two terms into the derivative of one product.',
+    gloss: 'In 1739–40 Alexis Clairaut showed that a factor like this exists for every first-order linear equation. Euler was working on the same question. The useful surprise is that you can find the factor before you know the solution.', link: [math('de-integrating-factor'), 'It has a lesson of its own.'] }
 ] }
 
 const problems = { id: 'problems', title: 'Problems', parts: [
   { text: 'These take longer. Work on paper, and type in a number when you have one. The hints open one at a time, and the full solution opens once you have tried every part.' },
+  { ask: 'Core problems · Find the time, the target or the distance' },
   { problem: { id: 'delay', title: 'A delay circuit', art: 'circuit',
     story: 'A 9.0 V battery charges a 100 µF capacitor through a 22 kΩ resistor. The capacitor starts empty. When the voltage $V$ across it reaches 6.0 V, an alarm sounds. The battery voltage is shared between the resistor and the capacitor, $V_b = RI + V$, and the current that fills the capacitor is $I = C dV/dt$.',
     parts: [
@@ -653,12 +689,14 @@ const problems = { id: 'problems', title: 'Problems', parts: [
       { text: 'The train loses 2 m/s in every metre, whatever its speed. Losing 12 m/s takes 6.0 m. The speed is exponential in time and a straight line in distance.' },
       { text: 'The straight line reaches zero at 7 m, but the train never quite gets there: the closer it comes, the slower it moves. And since $bv = 0$ at rest, the magnets cannot hold it there.' }
     ] } },
+  { ask: 'Applications · Design a brake, catch a peak and test a law' },
   { problem: { id: 'choose-brake', title: 'Choose the brake',
     story: 'A new 12 m wall will be used by climbers from 40 kg to 120 kg. Everyone must land at 2.5 m/s or less. You can order a drum with any brake constant $b$.',
     parts: [
-      { id: 'choose-b', kind: 'number', prompt: 'Use terminal speed as an upper bound. What is the smallest $b$ that keeps that bound at or below the limit?', answer: 120 * 9.8 / 2.5, tol: 1, unit: 'kg/s',
-        right: 'The heaviest climber sets the bound. Solve $120 × 9.8/b ≤ 2.5$ to get $b ≥ 470.4$ kg/s. A rounded estimate is fine here. To meet the bound with a whole number, round up to 471. This climber is within 5 % of terminal speed after about 1.3 m.',
+      { id: 'choose-b', kind: 'number', prompt: 'Use terminal speed as an upper bound. What is the smallest $b$ that keeps that bound at or below the limit? Give the exact minimum or the smallest whole number that works.', answer: 120 * 9.8 / 2.5, tol: 0, roundUp: true, unit: 'kg/s',
+        right: 'The heaviest climber sets the bound. Solve $120 × 9.8/b ≤ 2.5$ to get $b ≥ 470.4$ kg/s. To meet the bound with a whole number, round up to 471. This climber is within 5 % of terminal speed after about 1.3 m.',
         wrong: [
+          [470, 'Rounding down breaks the bound. Try $120 × 9.8/470$ and compare with 2.5. Give the exact minimum or round up to the first whole number.', 0.39],
           [40 * 9.8 / 2.5, 'On that brake the 40 kg climber lands at 2.5 m/s, and the 120 kg climber lands three times as fast.', 1],
           [80 * 9.8 / 2.5, 'That suits the average climber. Who lands fastest?', 1]
         ],
@@ -682,7 +720,7 @@ const problems = { id: 'problems', title: 'Problems', parts: [
       { text: 'For a pull $cv^n$, setting $mg$ equal to $cv_t^n$ makes $v_t$ proportional to $m^(1/n)$. A 3 to 1 ratio of masses becomes a speed ratio of $3^(1/n)$: 3 for $n = 1$, 1.7 for $n = 2$, and 9 for $n = ½$. The more steeply the pull rises with speed, the less the mass matters.' }
     ] } },
   { problem: { id: 'tea', title: 'How hot was the tea?', art: 'cup',
-    story: 'You put a thermometer at 20 °C into a thin cup of tea in a room at 20 °C. The reading climbs to a highest value and then falls. Measured from room temperature, the tea is at $60e^(−t/300)$ °C after $t$ seconds. The thermometer has a time constant of 30 s, and somebody tells you that its reading $x$, also measured from room temperature, is $x = 66.7(e^(−t/300) − e^(−t/30))$ °C.',
+    story: 'You put a thermometer at 20 °C into a thin cup of tea in a room at 20 °C. The reading climbs to a highest value and then falls. Measured from room temperature, the tea is at $60e^(−t/300)$ °C after $t$ seconds. The thermometer has a time constant of 30 s, and somebody tells you that its reading $x$, also measured from room temperature, is $x = (200/3)(e^(−t/300) − e^(−t/30))$ °C.',
     parts: [
       { id: 'tea-turn', kind: 'choice', prompt: 'What is true at the moment of the highest reading?', correct: 1, options: [
         ['The reading equals the temperature the tea had at the start', 'The tea has been cooling all the while. The rate is zero only where the reading meets the tea as it is **now**.'],
@@ -710,12 +748,13 @@ const problems = { id: 'problems', title: 'Problems', parts: [
     ],
     hints: [
       'Before you calculate anything, look again at what the turning points had in common in the balloon figure.',
-      'At the peak, $60e^(−t/300)$ and $66.7(e^(−t/300) − e^(−t/30))$ are equal. Divide by $e^(−t/300)$. The combination $1/30 − 1/300$ is exactly 0.03.',
+      'At the peak, $60e^(−t/300)$ and $(200/3)(e^(−t/300) − e^(−t/30))$ are equal. Divide by $e^(−t/300)$. The combination $1/30 − 1/300$ is exactly 0.03.',
       'You get $e^(0.03t) = 10$. Take logarithms, and then put the time into the formula for the tea.'
     ],
     solution: [
       { text: 'You were given a solution, so test it before you use it. At $t = 0$ it gives $x = 0$, which is right for a thermometer at room temperature. Now put it into $dx/dt = (60e^(−t/300) − x)/30$, or $dx/dt + x/30 = 2e^(−t/300)$.' },
-      { eq: 'dx/dt + x/30 = 66.7(1/30 − 1/300)e^(−t/300) = 66.7 × 0.03 e^(−t/300) = 2e^(−t/300)' },
+      { text: 'Keep $200/3 ≈ 66.7$ exact until the end. Rounding it first makes the substitution miss by a little.' },
+      { eq: 'dx/dt + x/30 = (200/3)(1/30 − 1/300)e^(−t/300) = (200/3) × 0.03 e^(−t/300) = 2e^(−t/300)' },
       { text: 'The terms in $e^(−t/30)$ cancel, and the rest agrees. The formula is right.' },
       { text: 'The reading peaks where it meets the tea, at $e^(0.03t) = 10$, so $t = 77$ s. The tea is then 46.5 °C above the room, and the thermometer shows 66.5 °C.' },
       { art: 'teaPeak' },
@@ -749,6 +788,8 @@ const problems = { id: 'problems', title: 'Problems', parts: [
       { text: 'Terminal speed: $v_t = √(mg/c) = 14$ m/s. Solving the integrated equation for $v$ gives' },
       { eq: 'v(t) = v_t tanh(gt/v_t)' },
       { text: 'At $t = v_t/g$ this is $14 tanh 1 = 10.7$ m/s, or 76 % of terminal speed. A linear-drag ball with the same terminal speed would be at 63 %. The quadratic ball gets there sooner, because its drag stays small until it is moving fast.' },
+      { figure: 'mpDragRace' },
+      { text: 'Why does the second plot pull the curves apart? Write $z = v/v_t$. In the linear model the acceleration is $g(1 − z)$. In the quadratic model it is $g(1 − z²) = g(1 − z)(1 + z)$. For the same small gap, $z$ is close to 1. The quadratic ball then has nearly twice the acceleration. Its gap shrinks about twice as fast in fractional terms. That is why the dashed line ends up twice as steep on the log plot.' },
       { text: 'Test a limit. For small $t$, $tanh(gt/v_t) ≈ gt/v_t$ and $v ≈ gt$, which is free fall again. The two curves start alike and level off alike, so the shape of one curve is weak evidence. How $v_t$ depends on the mass is strong evidence.' }
     ] } }
 ] }
@@ -760,13 +801,13 @@ const computer = { id: 'computer', title: 'Check it by computer', parts: [
 const keep = { id: 'keep', title: 'What to keep', parts: [
   { check: { id: 'which-kind', kind: 'match', prompt: 'Before you can use any of this, you have to recognise which kind of equation you are looking at. Sort these seven.',
     options: ['Settles exponentially', 'Runs away exponentially', 'Separable, not exponential', 'Just integrate over time', 'Chases a moving target'], rows: [
-      ['$dT/dt = −0.1(T − 20)$', 0, 'A drink cooling in a room at 20 °C. The equilibrium is 20 and $τ = 10$.'],
-      ['$dv/dt = −0.005v²$', 2, 'The coasting cyclist. Separate it, and a power law comes out.'],
-      ['$dq/dt = 4 − t$', 3, 'The right-hand side contains only $t$, so one integration finishes it.'],
-      ['$dN/dt = 0.3N$', 1, 'The equilibrium is 0, but the rate has the same sign as $N$, so $N$ moves away from it. A population with plenty of food grows like this.'],
-      ['$dI/dt = 50 − 10I$', 0, 'The current building up in a coil. The equilibrium is 5 and $τ = 0.1$.'],
-      ['$dh/dt = −0.2√h$', 2, 'Water draining from a tank. Separating gives $dh/√h = −0.2 dt$. This one does reach zero, in a finite time.'],
-      ['$dT/dt = (18 − 0.01t − T)/30$', 4, 'A thermometer in a room that is slowly cooling. The target drifts at 0.01 °C per second, so the reading settles 30 s behind it, 0.30 °C too warm.']
+      ['$dT/dt = −0.1(T − 20)$', 0, 'A drink cooling in a room at 20 °C. The equilibrium is 20 and $τ = 10$.', 'Try a temperature just above 20. Does it rise or fall?'],
+      ['$dv/dt = −0.005v²$', 2, 'The coasting cyclist. Separate it, and a power law comes out.', 'If you double the speed, does the loss rate double or quadruple?'],
+      ['$dq/dt = 4 − t$', 3, 'The right-hand side contains only $t$, so one integration finishes it.', 'Does the rate depend on the current charge at all?'],
+      ['$dN/dt = 0.3N$', 1, 'The equilibrium is 0, but the rate has the same sign as $N$, so $N$ moves away from it. A population with plenty of food grows like this.', 'Start with a positive population. Which way does its distance from zero change?'],
+      ['$dI/dt = 50 − 10I$', 0, 'The current building up in a coil. The equilibrium is 5 and $τ = 0.1$.', 'Set the rate to zero, then test a current just below that value.'],
+      ['$dh/dt = −0.2√h$', 2, 'Water draining from a tank. Separating gives $dh/√h = −0.2 dt$. This one does reach zero, in a finite time.', 'Compare the rates at heights 1 and 4. Does a fourfold height give a fourfold rate?'],
+      ['$dT/dt = (18 − 0.01t − T)/30$', 4, 'A thermometer in a room that is slowly cooling. The target drifts at 0.01 °C per second, so the reading settles 30 s behind it, 0.30 °C too warm.', 'Set the numerator to zero. Does the resulting temperature stay fixed as time passes?']
     ] } },
   { text: 'For any problem like these, go through the same five moves.' },
   { list: [
@@ -784,6 +825,7 @@ const keep = { id: 'keep', title: 'What to keep', parts: [
     ['Radioactive nuclei', '$dN/dt = −λN$', '0', '$1/λ$'],
     ['A thermometer on a balloon', '$dT/dt = (A(t) − T)/τ$', '$rτ$ above the air', 'measured']
   ] } },
+  { figure: 'mpOneCurve' },
   { revisit: {
     title: 'Back to your guess',
     none: 'You left the four descriptions unmarked. The third fits the ride. The speed keeps rising, but in the last metre the change is too small to notice.',

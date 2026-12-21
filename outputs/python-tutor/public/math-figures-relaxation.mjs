@@ -134,33 +134,56 @@ function rideFigure({ t, beside }) {
     result: (landed ? 'You reached the mat after ' + fixed(landing) + ' s, moving at ' + fixed(v) + ' m/s.' :
       'After ' + fixed(t) + ' s you have fallen ' + fixed(depth) + ' m and are moving at ' + fixed(v) + ' m/s. The brake pulls up with ' + Math.round(pull) + ' N, and your weight is 686 N.') +
       (beside ? t >= bagLands ? ' The bag hit the mat after ' + fixed(bagLands) + ' s at ' + fixed(bagSpeed, 1) + ' m/s.' : ' The bag has fallen ' + fixed(bagDepth) + ' m and is moving at ' + fixed(bagSpeed) + ' m/s.' : ''),
-    detail: '<p class="small">Area under the curve · ' + fixed(depth) + ' m. At terminal speed from the start you would cover ' +
-      fixed(standard.vt * now) + ' m in the same time. The shaded gap accounts for the other ' + fixed(standard.vt * now - depth, 3) + ' m.</p>' }
+    detail: '<p class="small">Area under the curve · ' + fixed(depth, 3) + ' m. At terminal speed from the start you would cover ' +
+      fixed(standard.vt * now, 3) + ' m in the same time. The shaded gap accounts for the other ' + fixed(standard.vt * now - depth, 3) + ' m.</p>' }
 }
 
 // ---------- Chase a moving target --------------------------------------------------------------------
+// Locate actual turns, including the transient. At a turn the probe and air agree.
+export function turns(tau) {
+  const { target, reading } = chase(2, tau)
+  const roots = []
+  for (let a = 15; a < 200; a += 30) {
+    let lo = a, hi = a + 15
+    const rising = target(lo) > reading(lo)
+    for (let i = 0; i < 32; i++) {
+      const mid = (lo + hi) / 2
+      if ((target(mid) > reading(mid)) === rising) lo = mid
+      else hi = mid
+    }
+    if (lo <= 200) roots.push(lo)
+  }
+  return roots
+}
+
 function chaseFigure({ kind, tau, t = 30 }) {
   // A vertical segment compares temperatures now. A horizontal one asks when the air
   // last had the reading on the dial. Only a steadily falling target gets that ruler.
   const { target, reading, size, delay } = chase(kind, tau)
+  const peaks = kind === 2 ? turns(tau) : []
+  // Sample the exact turn at its nearest slider tick. The readout gives the finer time.
+  const turn = peaks.find(at => Math.abs(at - t) < 0.05)
+  if (turn !== undefined) t = turn
   const air = target(t), dial = reading(t), gap = dial - air, earlier = t - gap / 0.03
   const p = plot(380, 280, [0, 200], kind === 2 ? [13, 17] : [8, 17], { l: 40, r: 22, t: 30, b: 44 })
   const scale = kind === 2 ? [13, 14, 15, 16, 17] : [8, 10, 12, 14, 16]
   const body = p.frame([0, 50, 100, 150, 200], scale, 'time (s)', 'temperature (°C)') +
     p.curve(target, 'gl-curve-second') + p.curve(reading, 'gl-curve') +
+    peaks.map(at => dot(p.x(at), p.y(reading(at)), 'gl-dot', 4)).join('') +
     line(p.x(t), p.y(scale[0]), p.x(t), p.y(17), 'gl-drop') +
     (kind === 1 ? line(p.x(earlier), p.y(dial), p.x(t), p.y(dial), 'gl-delay') +
       dot(p.x(earlier), p.y(dial), 'gl-other gl-sphere', 3.5) : '') +
     line(p.x(t), p.y(air), p.x(t), p.y(dial), 'gl-gap') +
     dot(p.x(t), p.y(air), 'gl-other gl-sphere', 5) + dot(p.x(t), p.y(dial), 'gl-dot', 4)
-  const plotName = 'At ' + t + ' s the air is at ' + fixed(air) + ' °C and the thermometer reads ' + fixed(dial) + ' °C.'
+  const plotName = 'At ' + number(t) + ' s the air is at ' + fixed(air) + ' °C and the thermometer reads ' + fixed(dial) + ' °C.'
   const drift = ' The air had that temperature at ' + fixed(earlier, 1) + ' s, a delay of ' + fixed(t - earlier, 1) + ' s.'
-  const sense = gap === 0 ? 'flat' : gap > 0 ? 'falling' : 'rising'
+  const sense = kind === 0 && gap < 0.005 ? 'within 0.005 °C of equilibrium' :
+    turn !== undefined || gap === 0 ? 'flat' : Math.abs(gap) < 0.005 ? 'nearly flat' : gap > 0 ? 'falling' : 'rising'
   return { plot: svg(380, 280, plotName, body),
     result: plotName + ' The reading is ' + sense + '.' + (kind === 1 ? drift : ''),
     detail: '<p class="small">' + (kind === 2
-      ? 'After the initial transient, the reading swings by ' + fixed(size) + ' °C either way. Its peaks come ' + fixed(delay, 1) + ' s after the peaks in the air.'
-      : 'Gap now ' + fixed(gap) + ' °C.' + (kind === 1 ? ' Limiting gap 0.030 × ' + tau + ' = ' + fixed(0.03 * tau) + ' °C.' : ' The gap tends to zero.')) + '</p>' }
+      ? 'Dots mark turns at ' + peaks.map(at => fixed(at, 2)).join(', ') + ' s, where the air and dial agree. After the initial transient, the reading swings by ' + fixed(size) + ' °C either way. Its peaks come ' + fixed(delay, 1) + ' s after the peaks in the air.'
+      : (kind === 0 && gap < 0.005 ? 'Gap below 0.005 °C.' : 'Gap now ' + fixed(gap) + ' °C.') + (kind === 1 ? ' Limiting gap 0.030 × ' + tau + ' = ' + fixed(0.03 * tau) + ' °C.' : ' The gap tends to zero.')) + '</p>' }
 }
 
 // The same balance as the wall, in SI units. Radii are entered in micrometres.
@@ -244,15 +267,137 @@ function oilFigure({ baseline }) {
     ratios.join(', ') + '.'
   return {
     plot: svg(360, 284, 'From left to right, mean rise times of ' + riseTimes.map(t => fixed(t)).join(', ') +
-      ' seconds. ' + result, guides + guide(0, 'Rest') + guide(fall, 'Fall') + label(58, 271, 'Rise', 'end', 'gl-label') + arrows),
+      ' seconds. ' + result, label(13, 24, '↑ rising (v &lt; 0)', 'start', 'gl-label') + guides + guide(0, 'Rest') + guide(fall, 'Fall') + label(58, 271, 'Rise', 'end', 'gl-label') + arrows),
     result,
     detail: ''
   }
 }
 
+// A phase line uses the state, not the time, as its horizontal coordinate.
+function phaseFigure({ law, position }) {
+  const [name, rate, root, end, limit] = [
+    ['v', v => gravity - 5 * v, 1.96, 4, 11],
+    ['x', x => 6 - 2 * x, 3, 6, 7],
+    ['x', x => 2 * x - 6, 3, 6, 7]
+  ][law]
+  const p = plot(352, 258, [0, end], [-limit, limit], { l: 39, t: 32, r: 20, b: 78 })
+  const state = position === 0 ? root : root + position * (law ? 1 : 0.8)
+  const value = rate(state), units = law ? '' : ' m/s'
+  const direction = position === 0 ? 'stays fixed' : value > 0 ? 'increases' : 'decreases'
+  const result = 'At ' + name + ' = ' + number(state) + units + ', the rate is ' + number(value) + (law ? '' : ' m/s²') +
+    '. The state ' + direction + '. Both arrows point ' + (law === 2 ? 'away from ' : 'towards ') + number(root) + units + '.'
+  const flow = [0.25, 0.75].map(f => {
+    const x = p.x(f * end), d = Math.sign(rate(f * end)) * 31
+    return arrow([x - d, 211], [x + d, 211], 'gl-weight')
+  }).join('')
+  return { plot: svg(352, 258, result,
+    p.frame(law ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4], law ? [-6, 0, 6] : [-10, 0, 10],
+      law ? 'state x' : 'speed v (m/s)', law ? 'rate dx/dt' : 'acceleration dv/dt (m/s²)') +
+    line(p.x(0), p.y(0), p.x(end), p.y(0), 'gl-tangent') + p.curve(rate, 'gl-curve') +
+    line(p.x(root), p.y(0), p.x(root), p.y(-limit), 'gl-level') +
+    line(p.x(0), 211, p.x(end), 211, 'gl-tangent') + flow + dot(p.x(root), 211, 'gl-dot', 5) +
+    line(p.x(state), p.y(value), p.x(state), p.y(-limit), 'gl-gap') +
+    [p.y(value), 211].map(y => dot(p.x(state), y, 'gl-sphere gl-other', 6)).join('')), result, detail: '' }
+}
+
+// Compare samples at the same time. A step number is not a time constant.
+export function gapSteps(ratio) {
+  return handSteps({ vt: 1, tau: 1 }, ratio, 8).map(row => row.gap)
+}
+function eulerFigure({ ratio }) {
+  const gaps = gapSteps(ratio), factor = 1 - ratio
+  const limit = Math.max(1, Math.ceil(Math.max(...gaps.map(Math.abs))))
+  const p = plot(352, 273, [0, 8], [-1.09 * limit, 1.09 * limit], { l: 38, r: 19, t: 28, b: 92 })
+  const scale = r => 38 + 118 * r
+  const behaviour = ratio < 1 ? 'The gap shrinks on the same side.' : ratio === 1 ? 'One step erases the gap.' :
+    ratio < 2 ? 'The gap changes sign and shrinks.' : ratio === 2 ? 'It alternates forever with unchanged size.' : 'The gap changes sign and grows.'
+  const result = 'Multiplier ' + number(factor) + '. ' + behaviour + ' After 8 steps the signed gap is ' +
+    Number(gaps[8].toPrecision(4)) + ' times the starting gap.'
+  const body = p.frame([0, 2, 4, 6, 8], [-limit, 0, limit], 'step size Δt / τ', 'gap / initial gap') +
+    label(175, 216, 'step number', 'middle', 'gl-label') +
+    line(38, p.y(0), 333, p.y(0), 'gl-tangent') +
+    p.curve(n => Math.exp(-n * ratio), 'gl-curve-second') +
+    path(gaps.map((v, n) => [p.x(n), p.y(v)]), 'gl-curve') +
+    gaps.map((v, n) => dot(p.x(n), p.y(v), 'gl-dot', 4)).join('') +
+    line(scale(0), 231, scale(2), 231, 'gl-weight') + line(scale(2), 231, scale(2.5), 231, 'gl-brake') +
+    [0, 1, 2, 2.5].map(r => line(scale(r), 226, scale(r), 236, 'gl-tangent') + label(scale(r), 248, number(r))).join('') +
+    dot(scale(ratio), 231, 'gl-sphere gl-other', 6)
+  return { plot: svg(352, 273, result, body), result,
+    detail: '<p class="small">Signed gaps at steps 0 to 8 · ' + gaps.map(g => Number(g.toPrecision(3))).join(', ') + '.</p>' }
+}
+
+function dragFigure({ elapsed }) {
+  const linear = t => 1 - Math.exp(-t), quadratic = Math.tanh
+  const chart = log => {
+    const p = plot(308, 232, [0, 4], log ? [-8, 0] : [0, 1], { l: 43, r: 17, t: 34, b: 47 })
+    const y = v => log ? Math.log1p(-v) : v
+    const title = log ? 'ln (1 − v / vₜ)' : 'speed v / vₜ'
+    return svg(308, 232, title + ' at the selected time. Linear ' + fixed(y(linear(elapsed)), 3) + ', quadratic ' + fixed(y(quadratic(elapsed)), 3),
+      p.frame([0, 1, 2, 3, 4], log ? [-8, -6, -4, -2, 0] : [0, 0.5, 1], 'time × g / vₜ', title) +
+      line(p.x(elapsed), p.y(log ? -8 : 0), p.x(elapsed), p.y(log ? 0 : 1), 'gl-level') +
+      [linear, quadratic].map((f, i) => p.curve(t => y(f(t)), i ? 'gl-curve-second' : 'gl-curve') +
+        dot(p.x(elapsed), p.y(y(f(elapsed))), i ? 'gl-sphere gl-other' : 'gl-dot', 4)).join(''))
+  }
+  return { plot: '<div class="gl-cloud-pair linked-plots">' + chart(false) + chart(true) + '</div>',
+    result: 'At ' + fixed(elapsed * 14 / gravity) + ' s the linear model gives ' + fixed(14 * linear(elapsed)) +
+      ' m/s and the quadratic model gives ' + fixed(14 * quadratic(elapsed)) + ' m/s.',
+    detail: '<p class="small">Log of the remaining fraction · linear ' + fixed(-elapsed, 3) + ', quadratic ' + fixed(Math.log1p(-quadratic(elapsed)), 3) + '.</p>' }
+}
+
+// Same fraction left, with a different clock and ruler in each panel.
+export const clocks = [
+  ['Climber', 0, 1.96, 'm/s', 0.2, 's'],
+  ['Capacitor', 0, 9, 'V', 2.2, 's'],
+  ['Cooling drink', 80, 20, '°C', 10 / Math.LN2, 'min'],
+  ['Carbon-14', 100, 0, '%', 5600 / Math.LN2, 'yr']
+]
+function sharedFigure({ elapsed }) {
+  const left = Math.exp(-elapsed), readings = []
+  const charts = clocks.map(([name, start, end, unit, tau, clock]) => {
+    const p = plot(290, 173, [0, 4], [0, 1], { l: 53, r: 16, t: 41, b: 39 })
+    const value = end + (start - end) * left
+    const fraction = t => end > start ? 1 - Math.exp(-t) : Math.exp(-t)
+    const describe = name + ' · ' + number(value) + ' ' + unit + ' at ' + number(elapsed * tau) + ' ' + clock
+    readings.push(describe)
+    const at = y => label(45, p.y(y) + 5, number(y ? Math.max(start, end) : Math.min(start, end)), 'end')
+    return svg(290, 173, describe + '. Target ' + end + ' ' + unit + '.',
+      label(10, 19, name + ' (' + unit + ')', 'start', 'gl-label') +
+      label(280, 19, 'τ = ' + number(tau) + ' ' + clock, 'end') +
+      line(53, 41, 53, 134, 'study-axis') + line(53, 134, 274, 134, 'study-axis') +
+      line(53, p.y(end > start ? 1 : 0), 274, p.y(end > start ? 1 : 0), 'gl-level') +
+      line(p.x(1), 41, p.x(1), 134, 'gl-drop') + at(0) + at(1) +
+      [0, 1, 2, 3, 4].map(n => label(p.x(n), 155, n ? (n === 1 ? 'τ' : n + 'τ') : '0')).join('') +
+      p.curve(fraction, 'gl-curve') + line(p.x(elapsed), 41, p.x(elapsed), 134, 'gl-tangent') +
+      dot(p.x(elapsed), p.y(fraction(elapsed)), 'gl-sphere gl-other', 6))
+  })
+  return { plot: '<div class="gl-clock-grid linked-plots">' + charts.join('') + '</div>',
+    result: 'Each has ' + fixed(100 * left, 1) + '% of its starting gap left. ' + readings.join('. ') + '.', detail: '' }
+}
+
 export const relaxationFigures = {
+  mpOneCurve: { guided: true, title: 'Four clocks, one fraction',
+    prompt: 'Move each clock forward by one of its own time constants. Which quantities rise? Which fall? Compare the fraction left to go.',
+    controls: [slider('elapsed', 'Time in units of τ', 0, 4, 1, 0.1)],
+    draw: sharedFigure, key: 'A dashed horizontal line marks each target. The drink loses half its temperature gap in 10 minutes. The carbon clock uses the historical half-life from section 7.',
+    places: { lesson: [block], parts: [] } },
+  mpPhase: { guided: true, title: 'Which way will the dot move?',
+    prompt: 'Read the height of the line at the bronze dot. Above zero means motion to the right along the lower line. Can you reverse both arrows without moving the equilibrium?',
+    controls: [choice('law', 'Rate equation', ['dv/dt = 9.8 − 5v', 'dx/dt = 6 − 2x', 'dx/dt = 2x − 6']), slider('position', 'Steps from equilibrium', -2, 2, -1, 1)],
+    draw: phaseFigure, key: 'The lower axis is a phase line. It shows which way the state changes. Time does not run along either axis.',
+    places: { lesson: [block], parts: [] } },
+  mpEulerGap: { guided: true, title: 'Can a pencil make the brake unstable?',
+    prompt: 'Try a step of one time constant. Does the real gap vanish too? Move through 2 in small steps and watch what happens to the size of each swing.',
+    controls: [slider('ratio', 'Step size Δt / τ', 0.1, 2.5, 0.5, 0.1)],
+    presets: [0.5, 1, 1.5, 2, 2.2].map(ratio => ({ label: ratio + 'τ', values: { ratio } })),
+    draw: eulerFigure, key: 'Dots are Euler estimates. The dashed curve is the exact gap at the same times. The vertical scale expands when the estimates grow. The lower ruler marks the boundary at 2.',
+    places: { lesson: [block], parts: [] } },
+  mpDragRace: { guided: true, title: 'Two laws, one limiting speed',
+    prompt: 'Both balls start at rest with acceleration g and approach 14 m/s. When the curves look alike, compare the tiny gaps on the log plot.',
+    controls: [slider('elapsed', 'Elapsed time in units of vₜ / g', 0, 4, 1, 0.05)],
+    draw: dragFigure, key: 'Solid · linear drag. Dashed · quadratic drag. A straight line on the log plot means the gap loses the same fraction in equal times.',
+    places: { lesson: [block], parts: [] } },
   mpOilDrop: { guided: true, title: 'Where should the arrows start?',
-    prompt: 'Each tip marks a steady upward velocity. Compare the second arrow with the first. Now move the starting line to the fall. What pattern emerges across all four?',
+    prompt: 'Each tip marks a steady upward velocity. Up the page means more upward motion, so the signed velocity becomes more negative. Compare the second arrow with the first. Now move the starting line to the fall. What pattern emerges across all four?',
     controls: [choice('baseline', 'Measure from', ['Rest', 'The field-off fall'])],
     draw: oilFigure, key: 'Each arrow is labelled in multiples of the first. The times below are for the same 13.03 mm rise.',
     places: { lesson: [block], parts: [] } },
@@ -279,15 +424,16 @@ export const relaxationFigures = {
     controls: [slider('t', 'Time since letting go (s)', 0, Number(fixed(landing)), 0, 0.01), choice('beside', 'Fall beside you', ['Nothing', 'A dropped chalk bag'])],
     presets: [{ label: 'Release', values: { t: 0 } }, { label: 'At 3τ', values: { t: 0.6 } }, { label: 'At the mat', values: { t: Number(fixed(landing)) } }],
     scrub: { index: 1, values: x => ({ t: (x - 42) * 7 / 302 }) },
-    draw: rideFigure, key: 'Drag along the graph to move through time. Weight points down, the brake pulls up. The horizontal line marks 1.96 m/s. The dashed rise shows the bag in free fall, ignoring air drag.',
+    draw: rideFigure, key: 'Drag along the graph to move through time. Weight points down, the brake pulls up. The horizontal line marks 1.96 m/s. Blue below the speed curve measures distance fallen. Bronze up to the line measures the distance lost while speeding up. With the chalk bag selected, its dashed line shows free fall without air drag.',
     places: { lesson: [block], parts: [] } },
   mpMovingTarget: { guided: true, title: 'Chase a moving target',
     prompt: 'Does the thermometer always lag by 20 seconds? Compare launch, 30 s and 200 s. Then let the air swing and drag along the graph. Where does the reading turn round?',
     controls: [choice('kind', 'The air temperature', ['Stays at 12 °C', 'Falls steadily', 'Swings once a minute'], 1), slider('tau', 'Time constant (s)', 5, 60, 20, 5),
-      slider('t', 'Time after launch (s)', 0, 200, 100, 1)],
-    presets: [{ label: 'Launch', values: { t: 0 } }, { label: '30 s', values: { t: 30 } }, { label: '200 s', values: { t: 200 } }],
+      slider('t', 'Time after launch (s)', 0, 200, 100, 0.1)],
+    change: (key, state) => key === 'kind' && state.kind === 2 ? { ...state, t: Number(turns(state.tau)[0].toFixed(1)) } : state,
+    presets: [{ label: 'First peak', values: { kind: 2 } }, { label: 'Launch', values: { t: 0 } }, { label: '30 s', values: { t: 30 } }, { label: '200 s', values: { t: 200 } }],
     scrub: { values: x => ({ t: (x - 40) * 200 / 318 }) },
-    draw: chaseFigure, key: 'Dashed curve · air. Solid curve · reading. For steadily cooling air, read the temperature difference vertically and the delay horizontally back to the dashed curve.',
+    draw: chaseFigure, key: 'Dashed curve · air. Solid curve · reading. The nearest tenth of a second snaps to each turn. For steadily cooling air, read the temperature difference vertically and the delay horizontally back to the dashed curve.',
     places: { lesson: [block], parts: [] } }
 }
 
@@ -364,13 +510,13 @@ function stand() {
 
 function gaps() {
   const rows = handSteps(standard, 0.05, 5), base = 190, scale = 140 / 1.96, step = 58
-  return svg(360, 226, 'The gap to terminal speed after each step of 0.05 s: 1.96, 1.47, 1.10, 0.83, 0.62 and 0.47 m/s. Each bar is three quarters of the one before.',
+  return svg(360, 234, 'The gap to terminal speed after each step of 0.05 s: 1.96, 1.47, 1.10, 0.83, 0.62 and 0.47 m/s. Each bar is three quarters of the one before.',
     line(12, base, 354, base, 'study-axis') + rows.map((row, i) => {
       const x = 22 + i * step, height = row.gap * scale
       return '<rect class="gl-bar" x="' + x + '" y="' + (base - height).toFixed(1) + '" width="32" height="' + height.toFixed(1) + '" rx="3"/>' +
         label(x + 16, base - height - 7, fixed(row.gap), 'middle', 'gl-label') + label(x + 16, base + 17, fixed(row.t), 'middle', 'study-tick') +
         (i ? label(x - 13, base - rows[i - 1].gap * scale - 7, '×¾', 'middle', 'gl-ratio') : '')
-    }).join('') + label(190, 222, 'time (s)') + label(6, 14, 'gap (m/s)', 'start'))
+    }).join('') + label(190, 228, 'time (s)') + label(6, 14, 'gap (m/s)', 'start'))
 }
 
 export const slackStart = Math.sqrt(2 * gravity * 1)
@@ -415,7 +561,7 @@ function circuit() {
 
 const probeReadings = [[0, 22], [10, 30], [20, 34]]
 function probe() {
-  const p = plot(380, 240, [0, 60], [20, 40]), [a, b, c] = probeReadings.map(([t, T]) => [p.x(t), p.y(T)])
+  const p = plot(380, 240, [0, 60], [20, 40], { l: 42, r: 16, t: 39, b: 42 }), [a, b, c] = probeReadings.map(([t, T]) => [p.x(t), p.y(T)])
   return svg(380, 240, 'Three readings: 22 °C at 0 s, 30 °C at 10 s and 34 °C at 20 s. What comes next is not shown.', p.frame([0, 10, 20, 30, 40, 50, 60], [20, 25, 30, 35, 40], 'time (s)', 'temperature (°C)') +
     line(b[0], b[1], b[0], a[1], 'gl-gap') + line(a[0], a[1], b[0], a[1], 'gl-drop') + line(c[0], c[1], c[0], b[1], 'gl-gap') + line(b[0], b[1], c[0], b[1], 'gl-drop') +
     label(b[0] + 8, (a[1] + b[1]) / 2 + 4, '+8', 'start', 'gl-label') + label(c[0] + 8, (b[1] + c[1]) / 2 + 4, '+4', 'start', 'gl-label') + label(p.x(40), p.y(36), '?', 'middle', 'gl-ratio') +

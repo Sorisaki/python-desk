@@ -7,7 +7,7 @@
 import { equationLine, proseWithMath } from './math-typeset.mjs'
 import { inline } from './lesson-notes.mjs'
 import { studyFigure } from './study-figures.mjs'
-import { evaluateCheck, readNumber } from './guided-answers.mjs'
+import { amount, evaluateCheck, readAnswer, readNumber } from './guided-answers.mjs'
 import { drawn, nudge, paintSketch, sketchMarkup, sketchPoint, sketchResult, stroke } from './guided-sketch.mjs'
 import { relaxationLesson } from './math-lesson-relaxation.mjs'
 
@@ -30,12 +30,19 @@ export function lessonChecks(lesson) {
   let number = 0, question = 0
   const visit = (parts, place) => {
     for (const part of parts ?? []) {
-      if (part.check) found.push({ ...part.check, ...place, label: place.example ? 'Your turn' : place.later ? 'Question ' + ++question : 'Check ' + ++number })
+      if (part.check) {
+        const label = part.check.label ?? (place.example ? 'Your turn ' + ++place.turn
+          : place.later ? 'Question ' + ++question : 'Check ' + ++number)
+        found.push({ ...part.check, ...place, label })
+      }
       visit(part.parts, place)
       visit(part.split, place)
       visit(part.aside?.parts, place)
       visit(part.later?.parts, { ...place, later: true })
-      for (const step of part.example?.steps ?? []) visit(step.parts, { ...place, example: part.example.title })
+      if (part.example) {
+        const example = { ...place, example: part.example.title, turn: 0 }
+        for (const step of part.example.steps) visit(step.parts, example)
+      }
       part.problem?.parts.forEach((check, i) => found.push({ ...check, ...place, problem: part.problem.id, label: 'Part ' + 'abcdef'[i] }))
     }
   }
@@ -53,13 +60,15 @@ export function drillChecks(drill, round) {
 const came = result => result.came === undefined ? '' : 'That comes to ' + Number(result.came.toPrecision(4)).toString().replace('-', '−') + '. '
 const bySlot = (value, i) => Array.isArray(value) ? value[i] ?? '' : ''
 
+const currentGrade = saved => saved?.graded !== undefined && JSON.stringify(saved.graded) === JSON.stringify(saved.answer)
+
 function resultMarkup(check, saved) {
   if (saved?.shown) {
     const answer = check.kind === 'choice' ? check.options[check.correct] : null
     return '<p class="gl-verdict gl-shown"><strong>The working.</strong> ' +
       (answer ? prose(answer[0]) + '. ' + prose(answer[1]) : check.kind === 'match' ? 'Each row now shows its kind and the reason.' : prose(check.right)) + '</p>'
   }
-  if (saved?.graded === undefined || JSON.stringify(saved.graded) !== JSON.stringify(saved.answer)) return ''
+  if (!currentGrade(saved)) return ''
   const result = evaluateCheck(check, saved.graded)
   if (result.missing) return '<p class="gl-verdict gl-missing">' + escape(result.missing) + '</p>'
   return '<p class="gl-verdict ' + (result.ok ? 'gl-right' : 'gl-wrong') + '"><strong>' + (result.ok ? 'Right.' : 'Not yet.') + '</strong> ' + came(result) + prose(result.say) + '</p>' +
@@ -68,8 +77,8 @@ function resultMarkup(check, saved) {
 
 function rowNotes(check, saved) {
   if (saved?.shown) return check.rows.map(([, kind, why]) => '<strong>' + escape(check.options[kind]) + '.</strong> ' + prose(why))
-  if (!saved?.graded || JSON.stringify(saved.graded) !== JSON.stringify(saved.answer)) return check.rows.map(() => '')
-  return evaluateCheck(check, saved.graded).rows?.map(row => (row.ok ? '<strong>Right.</strong> ' : '') + prose(row.say)) ?? check.rows.map(() => '')
+  if (!saved?.graded) return check.rows.map(() => '')
+  return evaluateCheck(check, saved.graded).rows?.map((row, i) => bySlot(saved.graded, i) !== bySlot(saved.answer, i) ? '' : (row.ok ? '<strong>Right.</strong> ' : '') + prose(row.say)) ?? check.rows.map(() => '')
 }
 
 function answerMarkup(check, saved) {
@@ -124,9 +133,9 @@ function predictMarkup(predict, state) {
 
 function revisitMarkup(revisit, state, sketch) {
   const { choice, number, curve } = state.predict ?? {}
-  const guess = readNumber(number)
+  const guess = amount(readAnswer(number), 'm/s')
   return '<section class="gl-revisit" data-gl-revisit><h4>' + escape(revisit.title) + '</h4><p>' + prose(revisit.replies[choice] ?? revisit.none) + '</p><p>' +
-    prose((guess === null ? '' : revisit.number(number.trim().replace(/\s*m\/s$/, '')) + ' ') + revisit.answer) + '</p>' + (sketch ? sketchResult(sketch, curve) : '') + '</section>'
+    prose((guess === null ? '' : revisit.number(Number(guess.toPrecision(4))) + ' ') + revisit.answer) + '</p>' + (sketch ? sketchResult(sketch, curve) : '') + '</section>'
 }
 
 function exampleMarkup(example, state, draw) {
@@ -189,7 +198,7 @@ export function createGuidedLessons({ main, store, rerender }) {
   const lookup = id => checks.find(check => check.id === id) ?? drills().flatMap(drill => drillChecks(drill, roundState(state, drill).round).parts).find(check => check.id === id)
   const right = check => {
     const saved = state.checks[check.id]
-    return saved?.graded !== undefined && !saved.shown && evaluateCheck(check, saved.graded).ok === true
+    return currentGrade(saved) && !saved.shown && evaluateCheck(check, saved.graded).ok === true
   }
 
   // One renderer walks the parts of every section, step, solution and aside.
@@ -240,7 +249,7 @@ export function createGuidedLessons({ main, store, rerender }) {
   function looseMarkup(loose) {
     const open = checks.filter(check => !right(check) && (state.checks[check.id]?.tries || state.checks[check.id]?.shown))
     const name = check => (check.problem ? parts().find(part => part.problem?.id === check.problem).problem.title + ', part ' + check.label.slice(-1) :
-      check.example ? check.example : sections().find(section => section.id === check.section).title + ', ' + check.label.toLowerCase())
+      check.example ? check.example + ', ' + check.label.toLowerCase() : sections().find(section => section.id === check.section).title + ', ' + check.label.toLowerCase())
     return '<h4>' + escape(loose.title) + '</h4>' + (open.length ? '<p>' + prose(loose.some) + '</p><ul>' + open.map(check =>
       '<li><button type="button" class="quiet" data-gl-to="' + check.id + '">' + escape(name(check)) + '</button></li>').join('') + '</ul>' :
       '<p>' + prose(checks.some(check => state.checks[check.id]?.tries) ? loose.none : loose.blank) + '</p>')
@@ -264,7 +273,7 @@ export function createGuidedLessons({ main, store, rerender }) {
 
   function view(block) {
     // Every page of the course passes through here, so stop following the sections of the last one.
-    observer?.disconnect()
+    observer?.abort()
     lesson = guidedLessons[block.id]
     if (!lesson) return null
     checks = lessonChecks(lesson)
@@ -274,7 +283,7 @@ export function createGuidedLessons({ main, store, rerender }) {
     const place = last && sections().find(section => section.id === last.section), later = parts().some(part => part.later) && due() && sections().find(section => section.parts.some(part => part.later))
     const days = Math.max(1, Math.round(elapsed() / day))
     return {
-      map: '<details class="gl-map learn-blocks"><summary>In this lesson</summary><nav aria-label="Sections of this lesson"><ol data-gl-map>' + mapRows() + '</ol></nav></details>' + symbolMarkup(lesson.symbols),
+      map: symbolMarkup(lesson.symbols) + '<details class="gl-map learn-blocks"><summary>In this lesson</summary><nav aria-label="Sections of this lesson"><ol data-gl-map>' + mapRows() + '</ol></nav></details>',
       opening: (place || later ? '<p class="gl-resume">' + (place ? '<button type="button" data-gl-jump="gl-' + place.id + '">Continue at ' + (sections().indexOf(place) + 1) + '. ' + escape(place.title) + '</button>' : '') +
         (later ? '<button type="button" data-gl-jump="gl-' + later.id + '">Try ' + laterChecks().length + ' questions from memory</button><span>You started this lesson ' + (days === 1 ? 'yesterday' : days + ' days ago') + '.</span>' : '') + '</p>' : '') +
         lesson.opening.map((section, i) => sectionMarkup(section, i + 1, draw)).join(''),
@@ -290,18 +299,24 @@ export function createGuidedLessons({ main, store, rerender }) {
       play.closest('.gl-figure').querySelector('.study-inputs').append(play)
     }
     const map = find('[data-gl-map]')
-    if (!map || !globalThis.IntersectionObserver) return
-    const seen = new Set()
-    observer = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) seen[isIntersecting ? 'add' : 'delete'](target.dataset.glSection)
-      const here = sections().findLast(section => seen.has(section.id))
-      if (!here) return
-      for (const button of map.querySelectorAll('[data-gl-jump]')) {
-        if (button.dataset.glJump === 'gl-' + here.id) button.setAttribute('aria-current', 'true')
-        else button.removeAttribute('aria-current')
+    if (!map) return
+    // Follow headings, including the whole stretch of runnable content between
+    // the last opening section and the first closing section.
+    const heads = [...main.querySelectorAll('.gl-section > h3, #checkpoint-title')]
+    observer = new AbortController()
+    const mark = () => {
+      const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+      const here = atEnd ? heads.at(-1) : heads.findLast(h => h.getBoundingClientRect().top <= innerHeight * 0.32) ?? heads[0]
+      const current = map.querySelector('[aria-current]')
+      const next = map.querySelector(here.id === 'checkpoint-title' ? '[data-jump-checkpoint]' : '[data-gl-jump="' + here.id + '"]')
+      if (current !== next) {
+        current?.removeAttribute('aria-current')
+        next?.setAttribute('aria-current', 'true')
       }
-    }, { rootMargin: '0px 0px -65% 0px' })
-    for (const section of main.querySelectorAll('[data-gl-section]')) observer.observe(section)
+    }
+    window.addEventListener('scroll', mark, { passive: true, signal: observer.signal })
+    window.addEventListener('resize', mark, { signal: observer.signal })
+    mark()
   }
 
   // Change only the parts of the page that depend on one answer, so the reader keeps their place.
@@ -374,7 +389,7 @@ export function createGuidedLessons({ main, store, rerender }) {
     const { sketch } = predict(), held = event.target.closest('[data-gl-handle]')?.dataset.glHandle, at = sketchPoint(element, sketch, event)
     dragging = { element, id: event.pointerId, at, held: held === undefined ? undefined : Number(held) }
     element.setPointerCapture(event.pointerId)
-    if (held === undefined) keepCurve(element, stroke(sketch, state.predict?.curve, at, at))
+    if (held === undefined || event.target.closest('.gl-undrawn')) keepCurve(element, stroke(sketch, state.predict?.curve, at, at, dragging.held))
   })
   main.addEventListener('pointermove', event => {
     if (event.pointerId !== dragging?.id) return
@@ -410,12 +425,13 @@ export function createGuidedLessons({ main, store, rerender }) {
       start ??= now
       const time = Math.min(end, from + (now - start) / 1000), shown = still ? Math.floor(time * 2) / 2 : time
       slider.value = String(time >= end ? end : shown)
+      const finished = Number(slider.value) >= end
+      if (finished) stop()
       if (slider.value !== last) {
         last = slider.value
         slider.dispatchEvent(new Event('input', { bubbles: true }))
       }
-      if (time >= end) stop()
-      else requestAnimationFrame(tick)
+      if (!finished) requestAnimationFrame(tick)
     }
     requestAnimationFrame(tick)
   }
@@ -483,6 +499,8 @@ export function createGuidedLessons({ main, store, rerender }) {
     }
     if (glTo) {
       const panel = find('[data-gl-check="' + glTo + '"]')
+      for (let node = panel.parentElement; node && node !== main; node = node.parentElement)
+        if (node.tagName === 'DETAILS') node.open = true
       panel.querySelector('input:checked, input, select').focus({ preventScroll: true })
       return panel.scrollIntoView({ block: 'center' })
     }

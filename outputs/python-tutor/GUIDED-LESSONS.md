@@ -56,6 +56,14 @@ Give the reader the question the experimenter faced. In the pilot, the gallery a
 
 When adding a question, preserve saved IDs and verify the visible numbering too. Test the route from a wrong answer through Loose ends and back to its input. Open conditional artwork before checking the bounds of its labels.
 
+## Make a comparison visible
+
+Start with a question the learner can answer by moving one control. In section 4, reverse the rate law without moving its zero. In section 5, hold the physical law fixed and change the time step. Include exact boundary settings, especially when the behaviour there differs from either neighbour. Euler at twice the time constant alternates indefinitely. A slider that skips this value hides the distinction between bounded motion and convergence.
+
+Use the same clock and ruler for competing predictions. Problem 6 matches terminal speeds and starting accelerations, then shows the log of the remaining fraction because the speed traces become hard to distinguish. To compare different physical units, section 15 instead shares elapsed time in units of each system’s own time constant. Keep each reading in its original units and expose the comparison as text.
+
+The section map follows headings through the host page’s example and sandbox to the next heading and then the scored checkpoint. Keep introductory links ahead of the first section and the recap ahead of the closing sections. Check both scroll directions. Give optional checks a descriptive `label` to preserve the numbers on later checks. Each worked example numbers its own turns. A retry link must open any enclosing disclosure and focus the intended control.
+
 ## Write a check
 
 Put a check after each new idea, and ask about that idea only.
@@ -64,7 +72,9 @@ Put a check after each new idea, and ask about that idea only.
 - `wrong` lists predictable slips as `[value, reply, tolerance]`. Work out the value that each slip produces. Name the step that went wrong in the reply, and leave the correct answer out.
 - `hint` is the reply to any other wrong number.
 - Every option of a choice needs its own reply. Three options with real misconceptions are enough ([finding 20](../../library/FINDINGS.md)). Vary the position of the right one.
-- Learners may type a calculation, such as `2.2 ln 3` or `1.96(1 − e^−1.5)`, and the reply says what it came to. They may also use another unit of the same kind. [guided-answers.mjs](public/guided-answers.mjs) parses the text and never runs it. Add a new unit there.
+- Learners may type a calculation, such as `2.2 ln 3` or `1.96(1 − e^−1.5)`, and the reply says what it came to. They may also use another unit of the same kind. [guided-answers.mjs](public/guided-answers.mjs) parses the text and never runs it. Register equivalent units in the same scale row there. A bare value uses the requested unit. A typed unit must be compatible. Try a correct number with a wrong dimension as well as a correct conversion. A comma in a group of three digits is a thousands separator. Use a point for a three-place decimal.
+- For a minimum that must hold after rounding, set `tol: 0` and `roundUp: true` to accept the exact threshold and its ceiling. Diagnose the unsafe lower integer explicitly. A known slip takes precedence over the general precision hint.
+- Give each matching row a fourth field with a question about that row’s likely misconception. Editing one row leaves feedback on the others available.
 - `right` explains why, because a learner may have guessed. It is also what **Show the working** displays.
 
 Answers are practice. They are saved as one draft for each lesson and never count as evidence. The scored checkpoint keeps its own ID, version and record.
@@ -124,4 +134,4 @@ The topic list marks a guided lesson in bold, and the textbook chapter on the sa
 .\windows\node.exe tools/check-content.mjs
 ```
 
-The [browser checks](../../browser-tests/guided-lesson.spec.mjs) cover replies, hints, restored answers, the sketch, the drill, the later questions, the keyboard, both themes, phone width, and text that stays centred from 390 px to 2560 px.
+The [browser checks](../../browser-tests/guided-lesson.spec.mjs) cover replies, hints, restored answers, the sketch, the drill, the later questions, the keyboard, both themes, Verdana label bounds and collisions at 390, 1280 and 1920 px, and text that stays centred from 390 px to 2560 px.

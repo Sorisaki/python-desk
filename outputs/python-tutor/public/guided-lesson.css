@@ -27,7 +27,7 @@
 }
 .gl-first > h3 { border: 0; margin-top: .35em; padding-top: 0; }
 .gl-section > h3:focus, .gl-step h5:focus, .gl-hints li:focus, .gl-result:focus { outline: none; }
-.gl-section > h3:focus-visible, .gl-step h5:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.gl-section > h3:focus-visible, .gl-step h5:focus-visible, .guided :is(.gl-hints li, .gl-result, [id^="gl-drill-"], .gl-later-questions):focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .gl-number { color: var(--bronze); font-variant-numeric: tabular-nums; flex: none; }
 .gl-section .prose-math { color: var(--formula); }
 /* A fraction inside a sentence is set small, as in a printed book, so that the lines stay evenly spaced. */
@@ -257,7 +257,10 @@
 .gl-handle { cursor: ns-resize; } .gl-handle:focus { outline: none; }
 .gl-grip { fill: transparent; } .gl-handle:hover .gl-grip { fill: color-mix(in srgb, var(--series) 14%, transparent); }
 .gl-handle:focus-visible .gl-grip { stroke: var(--focus); stroke-width: 3; }
-.gl-sketch .gl-undrawn .gl-dot { fill: var(--surface); stroke: var(--series); stroke-width: 2; }
+.gl-sketch .gl-undrawn .gl-dot { display: none; }
+.gl-handle .gl-plus { display: none; }
+.gl-undrawn .gl-plus { display: block; fill: none; stroke: var(--muted); stroke-width: 2; }
+.gl-sketch-readout { font: 500 .88rem/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .gl-sketch-tools { min-height: 2.4rem; }
 .guided .gl-yours { fill: none; stroke: var(--study-blue); stroke-width: 3.2; stroke-dasharray: .1 7; stroke-linecap: round; stroke-linejoin: round; }
 .guided .gl-yours-dot { fill: var(--study-blue); }
@@ -359,3 +362,6 @@
   .gl-rail, .gl-entry button, .gl-check > button { display: none; }
   .gl-check, .gl-steps > li { break-inside: avoid; }
 }
+
+.guided .gl-clock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (width <= 38rem) { .guided .gl-clock-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -24,11 +24,14 @@ test('a check answers the mistake that was made, and the working is there on req
   await answer(page, 'speed-at', 'fast')
   await expect(check(page, 'speed-at').getByRole('status')).toHaveText('Type a number, such as 1.5 or −3, or a calculation, such as 2 ln 3.')
   await answer(page, 'speed-at', '0.44')
-  await check(page, 'speed-at').getByRole('button', { name: 'Show the working' }).click()
+  await check(page, 'speed-at').getByRole('button', { name: 'Show the working' }).press('Enter')
+  await expect(page.locator('.gl-result:focus-visible')).toHaveCSS('outline-style', 'solid')
   await expect(check(page, 'speed-at').getByRole('status')).toContainText('The working.')
   await expect(check(page, 'speed-at').getByRole('status')).toBeFocused()
   const map = page.getByRole('navigation', { name: 'Sections of this lesson' })
   await expect(map.getByRole('button', { name: /Read the equation before you solve it/ })).toContainText('1 of 2 answers right')
+  await check(page, 'heavier').getByRole('textbox').fill('2.94 kg')
+  await expect(map.getByRole('button', { name: /Read the equation before you solve it/ })).toContainText('0 of 2 answers right')
   // Looking at the working is not an answer.
   await expect(map.getByRole('button', { name: /Solve it exactly/ })).toContainText('0 of 3 answers right')
 })
@@ -46,6 +49,7 @@ test('steps, hints and the solution open with the keyboard, in order', async ({ 
   await fins.getByRole('button', { name: 'Show hint 1 of 3' }).focus()
   await page.keyboard.press('Enter')
   await expect(fins.getByRole('listitem').filter({ hasText: 'Newton’s second law' })).toBeFocused()
+  await expect(page.locator('.gl-hints li:focus-visible')).toHaveCSS('outline-style', 'solid')
   await expect(fins.getByRole('button', { name: 'Show hint 2 of 3' })).toBeVisible()
   await expect(fins.getByText('Full solution', { exact: true })).toBeHidden()
   await answer(page, 'fins-time', '0.97')
@@ -108,7 +112,9 @@ test('a balanced start, the area under the ride and the delay can be read from t
   await expect(field.locator('[data-study-detail]')).toContainText('714 N up')
   const ride = page.locator('[data-study-figure="mpBrakeRide"]')
   await ride.getByRole('button', { name: 'At 3τ' }).click()
-  await expect(ride.locator('[data-study-detail]')).toContainText('0.80 m')
+  await expect(ride.locator('[data-study-detail]')).toContainText(/0\.804 m.*1\.176 m.*0\.372 m/)
+  await expect(ride).toContainText('Blue below the speed curve')
+  await expect(ride).toContainText('Bronze up to the line')
   await expect(ride.locator('svg[data-scrub] .gl-distance')).toHaveCount(1)
   const moving = page.locator('[data-study-figure="mpMovingTarget"]')
   await moving.getByRole('button', { name: '30 s', exact: true }).click()
@@ -176,6 +182,7 @@ test('the guess can be sketched with a pointer or the arrow keys, and it returns
   await page.mouse.move(...at(404, 129), { steps: 8 })
   await page.mouse.up()
   for (const handle of await handles.all()) await expect(handle).toHaveAttribute('aria-valuetext', '8 m/s')
+  await expect(page.locator('.gl-sketch-readout')).toContainText('3 s → 8 m/s')
   await handles.nth(5).focus()
   await page.keyboard.press('ArrowDown')
   await expect(handles.nth(5)).toHaveAttribute('aria-valuetext', '7.5 m/s')
@@ -188,6 +195,12 @@ test('the guess can be sketched with a pointer or the arrow keys, and it returns
   await expect(handles.nth(0)).toBeFocused()
   await expect(handles.nth(0)).toHaveAttribute('aria-valuetext', 'not drawn yet')
   await expect(answered).not.toContainText('you drew')
+  await expect(handles.first().locator('.gl-plus')).toBeVisible()
+  await handles.first().press('Home')
+  await expect(handles.first()).toHaveAttribute('aria-valuetext', '0 m/s')
+  await expect(handles.first().locator('.gl-plus')).toBeHidden()
+  await expect(handles.first().locator('.gl-dot')).toBeVisible()
+  await expect(handles.nth(1).locator('.gl-plus')).toBeVisible()
 })
 
 test('the ride plays to the mat and can be paused', async ({ page }) => {
@@ -202,9 +215,13 @@ test('the ride plays to the mat and can be paused', async ({ page }) => {
   expect(await time.inputValue()).toBe(paused)
   // Start again near the end, so the test does not wait for the whole ride.
   await time.fill('5.9')
+  await time.evaluate(el => el.addEventListener('input', () => {
+    if (el.value === el.max) el.dataset.liveAtFinish = el.closest('.study-figure').querySelector('.study-readout').getAttribute('aria-live') ?? 'status'
+  }))
   await ride.getByRole('button', { name: 'Play it in real time' }).click()
   await expect(ride.locator('.study-readout')).toContainText('You reached the mat after 6.32 s, moving at 1.96 m/s.')
   await expect(ride.getByRole('button', { name: 'Play it in real time' })).toBeVisible()
+  await expect(time).toHaveAttribute('data-live-at-finish', 'status')
   await expect(ride.locator('.study-readout')).not.toHaveAttribute('aria-live', 'off')
 })
 
@@ -214,7 +231,8 @@ test('the drill marks a set, counts it and makes another', async ({ page }) => {
   const { relaxationDrill } = await import('../outputs/python-tutor/public/math-lesson-relaxation.mjs')
   for (const item of relaxationDrill(1).parts) await answer(page, 'drill-' + item.id, item.answer.toFixed(2))
   await expect(drill.getByText('All right. Sets finished: 1. Finished with no mistakes: 1.')).toBeVisible()
-  await drill.getByRole('button', { name: 'Give me another' }).click()
+  await drill.getByRole('button', { name: 'Give me another' }).press('Enter')
+  await expect(drill.locator('[id^="gl-drill-"]:focus-visible')).toHaveCSS('outline-style', 'solid')
   await expect(drill.getByRole('heading', { name: 'Read it, then write it down' })).toBeFocused()
   expect(await drill.locator('.gl-question').textContent()).not.toBe(story)
   await expect(check(page, 'drill-settle').getByRole('textbox')).toHaveValue('')
@@ -247,7 +265,8 @@ test('the questions for another day wait a night, and open earlier on request', 
   await open(page)
   await answer(page, 'heavier', '2.94')
   await expect(check(page, 'later-settle')).toBeHidden()
-  await page.getByRole('button', { name: 'Open the five questions' }).click()
+  await page.getByRole('button', { name: 'Open the five questions' }).press('Enter')
+  await expect(page.locator('.gl-later-questions:focus-visible')).toHaveCSS('outline-style', 'solid')
   await expect(check(page, 'later-settle')).toBeVisible()
   await page.evaluate(() => {
     const key = 'python-desk.math.v1.learn.checkpoint-draft.guided-mp-calc-first-order-ode@1', saved = JSON.parse(localStorage.getItem(key))
@@ -292,7 +311,7 @@ test('the text of every Mathematics for physics page stands in the centre, with 
   expect(Math.abs(note.y - text.y)).toBeLessThan(12)
 })
 
-for (const [scheme, width] of [['light', 1280], ['dark', 1280], ['light', 390], ['dark', 390]]) {
+for (const [scheme, width] of ['light', 'dark'].flatMap(mode => [390, 1280, 1920].map(width => [mode, width]))) {
   test(`the lesson fits a ${width} px page in the ${scheme} theme, with every step and reply open`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
@@ -319,13 +338,24 @@ for (const [scheme, width] of [['light', 1280], ['dark', 1280], ['light', 390], 
     // Nothing inside the lesson may be cut off, apart from regions that scroll by design.
     expect(await page.evaluate(() => [...document.querySelectorAll('.gl-section *')].filter(element =>
       element.getBoundingClientRect().right > innerWidth + 1 && !element.closest('.table-scroll, .prose-equation, svg')).map(element => element.outerHTML.slice(0, 120)))).toEqual([])
+    // Stress the labels with wide glyphs, including the plots inside solutions.
+    await page.evaluate(() => document.querySelector('link[rel=stylesheet]').sheet.insertRule('.gl-section svg text {font-family:Verdana !important}'))
+    expect(await page.locator('.gl-section svg text').first().evaluate(t => getComputedStyle(t).fontFamily)).toContain('Verdana')
     // Labels stay inside their pictures.
     expect(await page.evaluate(() => [...document.querySelectorAll('.gl-section svg')].flatMap(svg => {
       const frame = svg.getBoundingClientRect()
-      return frame.width ? [...svg.querySelectorAll('text')].filter(text => {
-        const box = text.getBoundingClientRect()
-        return box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1
-      }).map(text => text.textContent) : []
+      if (!frame.width) return []
+      const labels = [...svg.querySelectorAll('text')].map(t => ({ name: t.textContent, box: t.getBoundingClientRect() }))
+      const issues = []
+      for (const [i, { name, box }] of labels.entries()) {
+        if (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1) issues.push(name)
+        for (const other of labels.slice(i + 1)) {
+          const a = other.box
+          if (Math.min(box.right, a.right) - Math.max(box.left, a.left) > 1 &&
+              Math.min(box.bottom, a.bottom) - Math.max(box.top, a.top) > 1) issues.push([name, other.name])
+        }
+      }
+      return issues
     }))).toEqual([])
     await capture(page, testInfo, `guided-lesson-${scheme}-${width}`)
   })
@@ -341,4 +371,69 @@ test('leaving for an ordinary lesson and coming back keeps the answers and raise
   await page.waitForTimeout(300)
   await page.goBack()
   await expect(check(page, 'heavier').getByRole('status')).toContainText('Right.')
+})
+
+test('the rail tracks the computer lab in both directions and the checkpoint', async ({ page }) => {
+  await open(page)
+  const current = page.locator('.gl-map [aria-current]')
+  const scrollTo = selector => page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'start' }))
+  await expect(page.locator('.gl-symbols summary')).toBeInViewport()
+  await expect(page.locator('.lesson-sheet')).not.toContainText('driscoll-braun-fnc')
+  await expect(page.locator('.lesson-sheet')).toContainText('Driscoll and Braun')
+  const html = await page.locator('.lesson-sheet').innerHTML()
+  expect(html).not.toContain('A capacitor charges through a resistor')
+  expect(html.indexOf('id="gl-question"')).toBeGreaterThan(0)
+  expect(html.indexOf('Before you start')).toBeLessThan(html.indexOf('id="gl-question"'))
+  expect(html.indexOf('The whole lesson in four paragraphs')).toBeLessThan(html.indexOf('id="gl-keep"'))
+  await scrollTo('#gl-keep')
+  await expect(current).toContainText('What to keep')
+  await scrollTo('[data-study-figure="mpDrag"]')
+  await expect(current).toContainText('Check it by computer')
+  await scrollTo('.worked-example')
+  await expect(current).toContainText('Check it by computer')
+  await page.locator('.gl-map [data-jump-checkpoint]').click()
+  await expect(current).toContainText('Checkpoint')
+})
+
+test('sorting keeps unaffected feedback and cyclist retries have distinct accessible names', async ({ page }) => {
+  await open(page)
+  const panel = check(page, 'which-kind')
+  for (const [i, n] of [0, 2, 3, 1, 1, 2, 4].entries()) await panel.locator('select').nth(i).selectOption(String(n))
+  await panel.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(panel.locator('[data-gl-note="4"]')).toContainText('current just below')
+  await panel.locator('select').nth(4).selectOption('0')
+  await expect(panel.locator('[data-gl-note="4"]')).toBeEmpty()
+  await expect(panel.locator('[data-gl-note] strong')).toHaveCount(6)
+  await page.reload()
+  await expect(check(page, 'which-kind').locator('[data-gl-note] strong')).toHaveCount(6)
+  for (const [i, id] of ['coast-first', 'coast-second'].entries()) {
+    await expect(check(page, id)).toHaveAccessibleName('Your turn ' + (3 + i))
+    await answer(page, id, '99')
+  }
+  const retry = page.locator('[data-gl-loose]').getByRole('button', { name: /A cyclist stops pedalling/ })
+  await expect(retry).toHaveCount(2)
+  await retry.filter({ hasText: 'your turn 4' }).click()
+  await expect(check(page, 'coast-second').getByRole('textbox')).toBeFocused()
+})
+
+test('the new plots expose the boundary, signs, clock and first turning point by keyboard', async ({ page }) => {
+  await open(page)
+  const figure = id => page.locator('[data-study-figure="' + id + '"]')
+  const euler = figure('mpEulerGap')
+  await euler.getByRole('button', { name: '2τ', exact: true }).press('Enter')
+  await expect(euler.getByRole('status')).toContainText('unchanged size')
+  await euler.getByRole('slider').press('ArrowRight')
+  await expect(euler.getByRole('status')).toContainText('grows')
+  const phase = figure('mpPhase')
+  await phase.getByRole('combobox').selectOption('2')
+  await expect(phase.getByRole('status')).toContainText('away from 3')
+  const moving = figure('mpMovingTarget')
+  await moving.getByRole('button', { name: 'First peak' }).press('Enter')
+  await expect(moving.getByRole('status')).toContainText('flat')
+  await figure('mpOneCurve').getByRole('slider').press('Home')
+  await expect(figure('mpOneCurve').getByRole('status')).toContainText('100.0%')
+  await page.getByText(/Try Millikan’s oil-drop/).click()
+  await check(page, 'oil-scale').getByRole('radio').nth(1).check()
+  await check(page, 'oil-scale').getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(check(page, 'oil-scale').getByRole('status')).toContainText('common factor cancels')
 })
