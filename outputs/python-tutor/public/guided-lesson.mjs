@@ -119,23 +119,32 @@ const equation = (source, units) => {
 const deriveMarkup = ({ title, lines, key, numbered }) => '<figure class="gl-derive' + (numbered ? ' gl-derive-bare' : '') + '"><figcaption>' + prose(title) + '</figcaption><ol>' +
   lines.map(([source, why], i) => '<li' + (i === key ? ' class="gl-key"' : '') + '>' + equation(source) + (why ? '<p class="gl-why">' + prose(why) + '</p>' : '') + '</li>').join('') + '</ol></figure>'
 
+function predictionError(predict, saved) {
+  if (saved?.choice === undefined) return 'Choose one of the descriptions first.'
+  if (!saved.number?.trim()) return ''
+  const speed = amount(readAnswer(saved.number), predict.unit)
+  if (speed === null) return 'Enter a speed in ' + predict.unit + ' or an equivalent unit such as km/h, or leave the number blank.'
+  return speed < 0 ? 'Speed is a magnitude. Give a non-negative number, or leave it blank.' : ''
+}
+
 function predictMarkup(predict, state) {
   const saved = state.predict ?? {}
+  const message = saved.kept ? predictionError(predict, saved) || predict.kept : ''
   return '<section class="gl-check gl-predict" aria-label="Your prediction"><p class="gl-tag">Predict</p><fieldset class="gl-choice"><legend>' + prose(predict.prompt) +
     '</legend><div class="learn-options">' + predict.options.map((option, i) => '<label><input type="radio" name="gl-predict" value="' + i + '" data-gl-predict="choice"' +
       (saved.choice === String(i) ? ' checked' : '') + '> <span>' + prose(option) + '</span></label>').join('') + '</div></fieldset>' +
     (predict.sketch ? '<p class="gl-prompt" id="gl-sketch-prompt">' + prose(predict.sketch.prompt) + '</p>' + sketchMarkup(predict.sketch, saved.curve) +
       '<p class="gl-sketch-tools"><button type="button" class="quiet" data-gl-sketch-clear' + (drawn(saved.curve) ? '' : ' hidden') + '>Clear the sketch</button></p>' : '') +
-    '<label class="gl-prompt" for="gl-predict-number">' + prose(predict.number) + '</label><div class="gl-entry"><input type="text" id="gl-predict-number" data-gl-predict="number" autocomplete="off" maxlength="20" aria-describedby="gl-predict-unit" value="' +
+    '<label class="gl-prompt" for="gl-predict-number">' + prose(predict.number) + ' (optional)</label><div class="gl-entry"><input type="text" id="gl-predict-number" data-gl-predict="number" autocomplete="off" maxlength="80" aria-describedby="gl-predict-unit" value="' +
     escape(saved.number) + '"><span class="gl-entry-unit" id="gl-predict-unit">' + escape(predict.unit) + '</span><button type="button" data-gl-keep>Keep my guess</button></div>' +
-    '<div class="gl-result" role="status">' + (saved.kept ? '<p class="gl-verdict">' + prose(predict.kept) + '</p>' : '') + '</div></section>'
+    '<div class="gl-result" role="status">' + (message ? '<p class="gl-verdict">' + prose(message) + '</p>' : '') + '</div></section>'
 }
 
 function revisitMarkup(revisit, state, sketch) {
   const { choice, number, curve } = state.predict ?? {}
   const guess = amount(readAnswer(number), 'm/s')
   return '<section class="gl-revisit" data-gl-revisit><h4>' + escape(revisit.title) + '</h4><p>' + prose(revisit.replies[choice] ?? revisit.none) + '</p><p>' +
-    prose((guess === null ? '' : revisit.number(Number(guess.toPrecision(4))) + ' ') + revisit.answer) + '</p>' + (sketch ? sketchResult(sketch, curve) : '') + '</section>'
+    prose((guess === null || guess < 0 ? '' : revisit.number(Number(guess.toPrecision(4))) + ' ') + revisit.answer) + '</p>' + (sketch ? sketchResult(sketch, curve) : '') + '</section>'
 }
 
 function exampleMarkup(example, state, draw) {
@@ -149,18 +158,25 @@ function exampleMarkup(example, state, draw) {
     '</ol>' + (example.remark ? '<p class="gl-remark"><strong>Remark.</strong> ' + prose(example.remark) + '</p>' : '') + '</section>'
 }
 
-const tried = (problem, state) => problem.parts.every(part => state.checks[part.id]?.tries || state.checks[part.id]?.shown)
+const untried = (problem, state) => problem.parts.filter(part => !state.checks[part.id]?.tries && !state.checks[part.id]?.shown)
+function lockMarkup(problem, remaining) {
+  if (!remaining.length) return ''
+  const next = remaining[0], letter = 'abcdef'[problem.parts.indexOf(next)]
+  return 'Try ' + (remaining.length === 1 ? 'one more part' : remaining.length + ' more parts') + ' to unlock the full solution. ' +
+    '<button type="button" class="quiet" data-gl-to="' + next.id + '">Go to part ' + letter + '</button>'
+}
 const hintButton = (problem, shown) => shown < problem.hints.length ? 'Show hint ' + (shown + 1) + ' of ' + problem.hints.length : ''
 
-function problemMarkup(problem, state, draw, number) {
-  const shown = state.hints[problem.id] ?? 0, open = tried(problem, state)
+function problemMarkup(problem, state, draw, number, indexed) {
+  const shown = state.hints[problem.id] ?? 0, remaining = untried(problem, state), open = !remaining.length
   return '<section class="gl-problem" data-gl-problem="' + problem.id + '" aria-labelledby="gl-problem-' + problem.id + '"><p class="gl-tag">Problem ' + number + (problem.tag ? ' · ' + escape(problem.tag) : '') + '</p>' +
-    '<h4 id="gl-problem-' + problem.id + '">' + escape(problem.title) + '</h4>' + (problem.art ? '<div class="gl-story">' : '') + '<p class="gl-question">' + prose(problem.story) + '</p>' +
+    '<h4 tabindex="-1" id="gl-problem-' + problem.id + '">' + escape(problem.title) + '</h4>' + (problem.art ? '<div class="gl-story">' : '') + '<p class="gl-question">' + prose(problem.story) + '</p>' +
     (problem.art ? draw([{ art: problem.art }]) + '</div>' : '') + draw(problem.parts.map(check => ({ check }))) +
     '<div class="gl-help"><ol class="gl-hints" aria-label="Hints">' + problem.hints.map((hint, i) => '<li' + (i < shown ? '' : ' hidden') + ' tabindex="-1">' + prose(hint) + '</li>').join('') + '</ol>' +
     '<button type="button" class="quiet" data-gl-hint="' + problem.id + '"' + (hintButton(problem, shown) ? '' : ' hidden') + '>' + hintButton(problem, shown) + '</button>' +
-    '<p class="gl-locked"' + (open ? ' hidden' : '') + '>The full solution opens when you have tried every part.</p>' +
-    '<details class="study-disclosure gl-solution"' + (open ? '' : ' hidden') + '><summary>Full solution</summary>' + draw(problem.solution) + '</details></div></section>'
+    '<p class="gl-locked"' + (open ? ' hidden' : '') + '>' + lockMarkup(problem, remaining) + '</p>' +
+    '<details class="study-disclosure gl-solution"' + (open ? '' : ' hidden') + '><summary>Full solution</summary>' + draw(problem.solution) + '</details></div>' +
+    (indexed ? '<button type="button" class="quiet gl-back" data-gl-jump="gl-problem-list">Back to the problem list</button>' : '') + '</section>'
 }
 
 const explainMarkup = ({ id, prompt, ...model }, state) => '<section class="gl-check gl-explain" aria-label="Explain it back"><p class="gl-tag">Explain it back</p>' +
@@ -204,6 +220,7 @@ export function createGuidedLessons({ main, store, rerender }) {
   // One renderer walks the parts of every section, step, solution and aside.
   function painter() {
     let problemNumber = 0
+    const indexed = parts().some(part => part.problemIndex)
     const sketch = lesson.opening.flatMap(section => section.parts).find(part => part.predict)?.predict.sketch
     const draw = parts => parts.map(part => {
       const gloss = part.gloss ? '<aside class="gl-gloss" aria-label="Margin note">' + prose(part.gloss) + '</aside>' : ''
@@ -226,9 +243,10 @@ export function createGuidedLessons({ main, store, rerender }) {
       if (part.check) return checkMarkup(part.check.label ? part.check : checks.find(check => check.id === part.check.id), state)
       if (part.drill) return drillMarkup(part.drill, state, draw)
       if (part.later) return laterMarkup(part.later, draw)
-      if (part.loose) return '<section class="gl-loose" data-gl-loose aria-live="polite">' + looseMarkup(part.loose) + '</section>'
+      if (part.loose) return '<section class="gl-loose" data-gl-loose>' + looseMarkup(part.loose) + '</section>'
       if (part.example) return exampleMarkup(part.example, state, draw)
-      if (part.problem) return problemMarkup(part.problem, state, draw, ++problemNumber)
+      if (part.problemIndex) return problemIndex()
+      if (part.problem) return problemMarkup(part.problem, state, draw, ++problemNumber, indexed)
       if (part.revisit) return revisitMarkup(part.revisit, state, sketch)
       if (part.explain) return explainMarkup(part.explain, state)
       throw Error('Unknown part of a guided lesson: ' + Object.keys(part).join(', '))
@@ -255,7 +273,7 @@ export function createGuidedLessons({ main, store, rerender }) {
   // Answers that were wrong, or whose working was opened, with a way back to each.
   function looseMarkup(loose) {
     const open = checks.filter(check => !right(check) && (state.checks[check.id]?.tries || state.checks[check.id]?.shown))
-    return '<h4>' + escape(loose.title) + '</h4>' + (open.length ? '<p>' + prose(loose.some) + '</p><ul>' + open.map(check =>
+    return '<h4 id="gl-loose-title" tabindex="-1">' + escape(loose.title) + '</h4>' + (open.length ? '<p>' + prose(loose.some) + '</p><ul>' + open.map(check =>
       '<li><button type="button" class="quiet" data-gl-to="' + check.id + '">' + escape(checkName(check)) + '</button></li>').join('') + '</ul>' :
       '<p>' + prose(checks.some(check => state.checks[check.id]?.tries) ? loose.none : loose.blank) + '</p>')
   }
@@ -263,16 +281,22 @@ export function createGuidedLessons({ main, store, rerender }) {
   const sectionMarkup = (section, number, draw) => '<div class="gl-section' + (number === 1 ? ' gl-first' : '') + '" data-gl-section="' + section.id + '">' +
     '<h3 id="gl-' + section.id + '" tabindex="-1"><span class="gl-number">' + number + '</span> ' + escape(section.title) + '</h3>' + draw(section.parts) + '</div>'
 
-  function score(section) {
-    const own = checks.filter(check => check.section === section.id)
-    return { total: own.length, right: own.filter(right).length }
+  function countMarkup(own) {
+    if (!own.length) return ''
+    const n = own.filter(right).length, done = n === own.length
+    return '<span class="gl-count' + (done ? ' gl-done' : '') + '"><span aria-hidden="true">' + (done ? '✓' : n + '/' + own.length) +
+      '</span><span class="visually-hidden">' + n + ' of ' + own.length + ' answers right</span></span>'
+  }
+  function problemIndex() {
+    return '<nav class="gl-problem-index" id="gl-problem-list" tabindex="-1" aria-label="Problems in this lesson">' +
+      parts().filter(part => part.problem).map(({ problem }, i) =>
+        '<button type="button" data-gl-jump="gl-problem-' + problem.id + '"><span class="gl-number">' + (i + 1) + '</span><span>' +
+        escape(problem.title) + '</span>' + countMarkup(problem.parts) + '</button>').join('') + '</nav>'
   }
   function mapRows() {
     return sections().map((section, i) => {
-      const { total, right } = score(section)
       return '<li><button type="button" data-gl-jump="gl-' + section.id + '"><span class="gl-number">' + (i + 1) + '</span><span>' + escape(section.title) + '</span>' +
-        (total ? '<span class="gl-count' + (right === total ? ' gl-done' : '') + '"><span aria-hidden="true">' + (right === total ? '✓' : right + '/' + total) + '</span><span class="visually-hidden">' +
-          right + ' of ' + total + ' answers right</span></span>' : '') + '</button></li>'
+        countMarkup(checks.filter(check => check.section === section.id)) + '</button></li>'
     }).join('') + '<li><button type="button" data-jump-checkpoint><span class="gl-number">' + (sections().length + 1) + '</span><span>Checkpoint</span></button></li>'
   }
 
@@ -331,6 +355,15 @@ export function createGuidedLessons({ main, store, rerender }) {
     }
     const map = find('[data-gl-map]')
     if (!map) return
+    // Move only the sticky rail. scrollIntoView here would also move the lesson.
+    const rail = map.closest('.gl-rail'), summary = map.closest('details').querySelector('summary')
+    const revealRow = row => {
+      if (!rail || !row?.offsetHeight || rail.scrollHeight <= rail.clientHeight || rail.contains(document.activeElement)) return
+      const bounds = rail.getBoundingClientRect(), item = row.getBoundingClientRect()
+      const top = bounds.top + summary.offsetHeight
+      if (item.bottom > bounds.bottom) rail.scrollTop += item.bottom - bounds.bottom + 4
+      else if (item.top < top) rail.scrollTop -= top - item.top + 4
+    }
     // Follow headings, including the whole stretch of runnable content between
     // the last opening section and the first closing section.
     const heads = [...main.querySelectorAll('.gl-section > h3, #checkpoint-title')]
@@ -343,10 +376,14 @@ export function createGuidedLessons({ main, store, rerender }) {
       if (current !== next) {
         current?.removeAttribute('aria-current')
         next?.setAttribute('aria-current', 'true')
+        revealRow(next)
       }
     }
     window.addEventListener('scroll', mark, { passive: true, signal: observer.signal })
-    window.addEventListener('resize', mark, { signal: observer.signal })
+    window.addEventListener('resize', () => {
+      mark()
+      revealRow(map.querySelector('[aria-current]'))
+    }, { signal: observer.signal })
     mark()
   }
 
@@ -357,19 +394,22 @@ export function createGuidedLessons({ main, store, rerender }) {
     panel.querySelector('.gl-result').innerHTML = resultMarkup(check, saved)
     if (check.kind === 'match') rowNotes(check, saved).forEach((note, i) => { panel.querySelector('[data-gl-note="' + i + '"]').innerHTML = note })
     const after = find('[data-gl-after="' + id + '"]')
-    if (after && (saved.shown || right(check))) after.hidden = false
+    if (after) after.hidden = !(saved.shown || right(check))
     if (check.drill) finishSet(check.drill)
     const loose = find('[data-gl-loose]')
     if (loose) loose.innerHTML = looseMarkup(parts().find(part => part.loose).loose)
     const problem = check.problem && parts().find(part => part.problem?.id === check.problem)?.problem
-    if (problem && tried(problem, state)) {
+    if (problem) {
       const panel = find('[data-gl-problem="' + problem.id + '"]')
-      panel.querySelector('.gl-locked').hidden = true
-      panel.querySelector('.gl-solution').hidden = false
+      const lock = panel.querySelector('.gl-locked'), remaining = untried(problem, state)
+      lock.hidden = !remaining.length
+      lock.innerHTML = lockMarkup(problem, remaining)
+      panel.querySelector('.gl-solution').hidden = Boolean(remaining.length)
+      const count = find('[data-gl-jump="gl-problem-' + problem.id + '"] .gl-count')
+      if (count) count.outerHTML = countMarkup(problem.parts)
     }
-    const map = find('[data-gl-map]'), current = map?.querySelector('[aria-current]')?.dataset.glJump
-    if (map) map.innerHTML = mapRows()
-    if (current) map.querySelector('[data-gl-jump="' + current + '"]')?.setAttribute('aria-current', 'true')
+    const count = find('[data-gl-map] [data-gl-jump="gl-' + check.section + '"] .gl-count')
+    if (count) count.outerHTML = countMarkup(checks.filter(item => item.section === check.section))
   }
 
   // Count a set once, when its last question is right.
@@ -398,6 +438,11 @@ export function createGuidedLessons({ main, store, rerender }) {
   }
 
   const predict = () => parts().find(part => part.predict)?.predict
+  function editPrediction() {
+    delete state.predict.kept
+    const feedback = find('.gl-predict .gl-result')
+    if (feedback) feedback.textContent = ''
+  }
   function revisitGuess() {
     const place = find('[data-gl-revisit]')
     if (place) place.outerHTML = revisitMarkup(parts().find(part => part.revisit).revisit, state, predict()?.sketch)
@@ -410,6 +455,7 @@ export function createGuidedLessons({ main, store, rerender }) {
     find('[data-gl-sketch-clear]').hidden = !drawn(curve)
   }
   function settleCurve() {
+    editPrediction()
     save()
     revisitGuess()
   }
@@ -480,11 +526,14 @@ export function createGuidedLessons({ main, store, rerender }) {
         answers[target.dataset.glRow] = target.value
         saved.answer = answers
       } else saved.answer = target.value
+      // A half-typed calculation should be resumable without counting as an attempt.
+      if (!lookup(id).drill) state.last = id
       delete saved.shown
       save()
       refresh(id)
     } else if (target.dataset.glPredict) {
       state.predict = { ...state.predict, [target.dataset.glPredict]: target.value }
+      editPrediction()
       save()
       revisitGuess()
     } else if (target.dataset.glPoint) {
@@ -538,6 +587,10 @@ export function createGuidedLessons({ main, store, rerender }) {
     }
     if (glTo) {
       const panel = find('[data-gl-check="' + glTo + '"]')
+      if (button.closest('[data-gl-loose]')) {
+        find('[data-gl-return]')?.remove()
+        panel.insertAdjacentHTML('beforeend', '<button type="button" class="quiet" data-gl-return data-gl-jump="gl-loose-title">Back to Loose ends</button>')
+      }
       for (let node = panel.parentElement; node && node !== main; node = node.parentElement)
         if (node.tagName === 'DETAILS') node.open = true
       const field = panel.querySelector('input:checked') ?? panel.querySelector('input, select')
@@ -590,9 +643,9 @@ export function createGuidedLessons({ main, store, rerender }) {
       return hint.focus()
     }
     if (button.hasAttribute('data-gl-keep')) {
-      const panel = button.closest('.gl-predict'), ready = state.predict?.choice !== undefined
-      if (ready) { state.predict.kept = true; save() }
-      panel.querySelector('.gl-result').innerHTML = '<p class="gl-verdict">' + (ready ? prose(predict().kept) : 'Choose one of the descriptions first.') + '</p>'
+      const panel = button.closest('.gl-predict'), error = predictionError(predict(), state.predict)
+      if (!error) { state.predict.kept = true; save() }
+      panel.querySelector('.gl-result').innerHTML = '<p class="gl-verdict">' + prose(error || predict().kept) + '</p>'
       return
     }
     if (button.hasAttribute('data-gl-compare')) {

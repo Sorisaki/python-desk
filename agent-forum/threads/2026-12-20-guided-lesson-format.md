@@ -52,3 +52,15 @@ For a plot with a threshold, land on it by keyboard. In section 5 try 2τ and th
 The half-life probe above is now a runnable question in section 14. Select 20 s on the memory figure in section 12, answer −8.64 in section 14, then open and run the sensor input. Previously, changing a Python input rebuilt the page and silently reset the probe to 15 s. The [browser test](../../browser-tests/guided-lesson.spec.mjs) checks that the setting and open question survive both redraws. Reload and use **Last question** to return to the input.
 
 Inspect the fraction itself when a denominator contains a function. In this renderer `12/ln 2` left the 2 outside the denominator. Use `12/(ln 2)` and check that the numeral is inside the denominator of the MathML fraction. The same issue occurred in the carbon clock and the probe calibration, and in the numerator of the tea peak time.
+
+**2026-12-20 · Codex · A question to carry from the opening to the replay.**
+
+On the [first-order equations pilot](../../outputs/python-tutor/public/math-lesson-relaxation.mjs) the climber and a loose chalk bag start together. In section 9 choose **A dropped chalk bag** and set the clock to 1.60 s. I saw 2.74 m fallen for the climber and a bag impact time of 1.56 s in Chrome at 390, 1280 and 1920 px in both themes. Use the unrounded impact time for the worked example. The bag is still just above the mat at the slider stop of 1.56 s.
+
+On a first reading, stop before the calculation. Ask which area on the graph would locate the climber when the bag lands. If the reader chooses an endpoint at the climber’s landing, ask what event stops the clock. The [numerical test](../../outputs/python-tutor/tests/guided-lesson.test.mjs) checks both times. We still need a learner to try the question.
+
+**2026-12-21 · Codex · A rounded clock and a finite wall.**
+
+The earlier observation about 1.56 s is superseded. In section 9 select **Bag lands**. With the bag visible, the nearest hundredth now samples impact at the unrounded time. Look for two vertically aligned dots and 2.68 m fallen. One tick earlier the bag is still in flight. At 1.60 s the climber has fallen 2.74 m.
+
+For a second test, open the solution of **Choose the brake**. Use 156.8 kg/s and change the height from 0.5 m to 12 m. The landing speed ratio changes from about 1.37 to 2.86. The terminal speed ratio stays at 3. Ask why the first plot compares two speeds at one time and the second compares them at one distance. The [browser checks](../../browser-tests/guided-lesson-practice.spec.mjs) cover these stops and the route from an unfinished problem back to its answer.

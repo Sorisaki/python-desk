@@ -8,7 +8,7 @@ const constants = { e: Math.E, pi: Math.PI }
 const scales = [
   { s: 1, sec: 1, secs: 1, second: 1, seconds: 1, ms: 0.001, min: 60, mins: 60, minute: 60, minutes: 60, h: 3600 },
   { m: 1, km: 1000, cm: 0.01, mm: 0.001, μm: 1e-6, um: 1e-6, nm: 1e-9 },
-  { 'm/s': 1, 'km/h': 1 / 3.6, 'cm/s': 0.01, 'mm/s': 0.001 },
+  { 'm/s': 1, 'km/h': 1 / 3.6, 'cm/s': 0.01, 'mm/s': 0.001, 'μm/s': 1e-6, 'um/s': 1e-6 },
   { 'kg/s': 1, 'n/(m/s)': 1, 'n*s/m': 1, 'g/s': 0.001 },
   { 'm/s^2': 1 }, { '°c': 1, c: 1 }, { g: 1, kg: 1000 }, { bar: 1, pa: 1e-5 },
   { ω: 1, ohm: 1, ohms: 1, kω: 1000, kohm: 1000, kohms: 1000 },
@@ -22,7 +22,8 @@ const tidy = text => String(text ?? '').trim().toLowerCase()
   .replace(/[−–—]/g, '-').replace(/\*\*/g, '^').replace(/[×·⋅]/g, '*').replace(/÷/g, '/')
   .replace(/√/g, 'sqrt ').replace(/π/g, 'pi').replace(/²/g, '^2').replace(/³/g, '^3').replace(/½/g, '(1/2)')
   .replace(/\[/g, '(').replace(/\]/g, ')')
-  .replace(/\d+(?:,\d+)+/g, n => /^\d{1,3}(,\d{3})+$/.test(n) ? n.replaceAll(',', '') : n.replace(',', '.'))
+  .replace(/\d+(?:,\d+)+/g, n => /^[1-9]\d{0,2}(,\d{3})+$/.test(n) ? n.replaceAll(',', '') : n.replace(',', '.'))
+  .replace(/\s*([/^])\s*/g, '$1')
   .replace(/(?<![a-z])log10(?=\s*\()/g, 'log')
 
 // Ordinary precedence, with a missing × allowed: 2 ln 3, 4(1 − 0.5), 6e^−2.
@@ -31,28 +32,30 @@ function calculate(source) {
   let at = 0
   const take = token => tokens[at] === token && ++at
   const fail = () => { throw Error('not a calculation') }
+  // Reject a bad intermediate even if a later operation could hide it (e.g. 1/(1/0)).
+  const finite = value => Number.isFinite(value) ? value : fail()
   function sum() {
     let value = product()
     for (;;) {
-      if (take('+')) value += product()
-      else if (take('-')) value -= product()
+      if (take('+')) value = finite(value + product())
+      else if (take('-')) value = finite(value - product())
       else return value
     }
   }
   function product() {
     let value = signed()
     for (;;) {
-      if (take('*')) value *= signed()
-      else if (take('/')) value /= signed()
+      if (take('*')) value = finite(value * signed())
+      else if (take('/')) value = finite(value / signed())
       // Two numbers side by side are a typing slip, so only a name or a bracket may follow without a sign.
-      else if (tokens[at] && /^[a-z(]/.test(tokens[at])) value *= power()
+      else if (tokens[at] && /^[a-z(]/.test(tokens[at])) value = finite(value * power())
       else return value
     }
   }
   const signed = () => take('-') ? -signed() : take('+') ? signed() : power()
   function power() {
     const base = atom()
-    return take('^') ? base ** signed() : base
+    return take('^') ? finite(base ** signed()) : base
   }
   function atom() {
     const token = tokens[at++]
@@ -61,8 +64,9 @@ function calculate(source) {
       return take(')') ? value : fail()
     }
     if (Object.hasOwn(constants, token ?? '')) return constants[token]
-    if (Object.hasOwn(functions, token ?? '')) return functions[token](signed())
-    return /^[\d.]/.test(token ?? '') ? Number(token) : fail()
+    // Parentheses close the call. ln(3)^2 squares the result, while ln 3^2 takes ln(9).
+    if (Object.hasOwn(functions, token ?? '')) return finite(functions[token](tokens[at] === '(' ? atom() : signed()))
+    return /^[\d.]/.test(token ?? '') ? finite(Number(token)) : fail()
   }
   const value = sum()
   return at === tokens.length ? value : fail()
