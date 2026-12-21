@@ -404,7 +404,7 @@ const accumulateChapter = {
       id: 'running-total', title: 'Keep a running total of the strips',
       prose: [
         'Sample the velocity v(t) = 2t m/s every 0.5 s and add one trapezoid strip at a time. Each strip is width × mean height. Keep every total, not just the last one: the list of totals is the accumulation function A(t), sampled at the same times.',
-        'The totals 0, 0.25, 1, 2.25, 4 are the values of t². Because the velocity is a straight line, each trapezoid is exact, so A(t) = t² exactly. That is the position rule of the cart in the secant and tangent lessons: accumulating its velocity rebuilds its position.',
+        'The totals 0, 0.25, 1, 2.25, 4 are the values of t². Because the velocity is a straight line, each trapezoid is exact, so A(t) = t² exactly. That is the position rule of the cart in the secant lesson: accumulating its velocity rebuilds its position.',
       ],
       table: { caption: 'Running total of v(t) = 2t in strips of 0.5 s', columns: ['Time t (s)', 'Velocity v (m/s)', 'Strip added (m)', 'Running total A(t) (m)'],
         rows: [['0', '0', '', '0'], ['0.5', '1', '0.25', '0.25'], ['1', '2', '0.75', '1'], ['1.5', '3', '1.25', '2.25'], ['2', '4', '1.75', '4']] },
@@ -487,7 +487,7 @@ const newtonChapter = {
 
 export const calculusBook = {
   title: 'Numerical Calculus',
-  introduction: 'Investigate rates, signed accumulation, the error in computed estimates, models built step by step from a rate, the link between a running total and its rate, and two ways to solve an equation numerically.',
+  introduction: 'Investigate rates, signed accumulation, the error in computed estimates, the link between a running total and its rate, models built step by step from a rate, and two ways to solve an equation numerically.',
   start: 'Start with signed arithmetic, graph coordinates, and simple powers.',
-  chapters: [average, secants, area, approximations, tangent, eulerChapter, accumulateChapter, newtonChapter]
+  chapters: [average, secants, area, approximations, accumulateChapter, tangent, eulerChapter, newtonChapter]
 }

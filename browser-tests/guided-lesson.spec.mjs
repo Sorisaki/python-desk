@@ -284,7 +284,7 @@ test('the questions for another day wait a night, and open earlier on request', 
 
 test('the guided lesson is easy to find from the topic list and from its textbook chapter', async ({ page }) => {
   await page.goto('/math#learn/math-unit-physics-maths@1')
-  await page.getByRole('link', { name: /Guided lesson and checkpoint for Balances and relaxation/ }).click()
+  await page.getByRole('navigation', { name: 'Study by topic' }).getByRole('listitem').filter({ hasText: /Guided lesson · Balances and relaxation/ }).getByRole('link', { name: /^Solve separable and linear first-order/ }).click()
   await expect(page.getByRole('heading', { name: /You let go at the top of the wall/ })).toBeVisible()
   await page.goto('/math#math-reading/physics-maths/mp-calc-first-order-ode')
   await page.getByRole('link', { name: 'Open the guided lesson' }).click()

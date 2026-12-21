@@ -23,15 +23,15 @@ const type = {
 }
 const appFiles = new Map([
   ...['/', '/cpp', '/c', '/math', '/physics', '/textbook', '/textbook/'].map(route => [route, 'public/index.html']),
-  ...['course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-membrane.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js', 'toc.css']
+  ...['course-contents.css', 'course-sky.css', 'course-outline.css', 'desk.css', 'desk-mark.svg', 'study-desk.webp', 'physics-fieldwork.css', 'physics-membrane.css', 'physics-sim.css', 'physics-stage.css', 'reading.css', 'roadmap.css', 'style.css', 'theme.js', 'toc.css']
     .map(name => ['/' + name, 'public/' + name]),
   ...[
     'app', 'bank', 'bridges', 'c-course', 'c-figures', 'capstone-circuit', 'capstone-crc', 'capstones',
-    'course-art', 'course-outline', 'course', 'cpp-bank', 'cpp-bridge-tallies', 'cpp-curriculum', 'cpp-figures', 'cpp-practical',
+    'course-art', 'course-contents', 'course-outline', 'course', 'cpp-bank', 'cpp-bridge-tallies', 'cpp-curriculum', 'cpp-figures', 'cpp-practical',
     'curriculum', 'dashboard', 'diagnose', 'diagnosis-ui', 'diagnostic-items', 'evidence', 'exam-ui', 'extensions',
     'field-studies', 'field-ui', 'figure-kit', 'fsrs', 'guided-answers', 'guided-lesson', 'guided-sketch', 'learn-model', 'learn', 'lesson-notes-c',
     'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-python-adv',
-    'lesson-notes-python', 'lesson-notes', 'mastery', 'math-book-calculus', 'math-book-discrete',
+    'lesson-notes-python', 'lesson-notes', 'lesson-topics', 'mastery', 'math-book-calculus', 'math-book-discrete',
     'math-book-linear', 'math-book-number-theory-powers', 'math-book-number-theory', 'math-book-physics-calc',
     'math-book-physics-linear', 'math-book-physics', 'math-calculus', 'math-discrete',
     'math-figures-physics-calculus', 'math-figures-physics-linear', 'math-figures-relaxation', 'math-figures', 'math-guides', 'math-lesson-relaxation', 'math-linear',

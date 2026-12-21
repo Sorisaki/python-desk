@@ -455,8 +455,8 @@ export const cppPractical = {
   chapters: [chapter(parameters, [byValue, byConst, byReference], parameterBank, parameterQuestions),
     chapter(algorithms, [find, sort, chained], algorithmBank, algorithmQuestions)],
   bank: [...parameterBank, ...algorithmBank],
-  unit: { ...unit('cpp-practical-unit', 'Practical C++', [parameters.id, algorithms.id]), quiz: versioned('cpp-practical-quiz', {
-    title: 'Practical C++ unit quiz', items: [
+  unit: { ...unit('cpp-practical-unit', 'References and algorithms', [parameters.id, algorithms.id]), quiz: versioned('cpp-practical-quiz', {
+    title: 'References and algorithms quiz', items: [
       short('q-cpp-unit-copy', byValue.id, 'A value parameter adds 4 to the input priority 3. What is the priority of the original record after the call?', 3, 'The input is copied, regardless of the new value in the helper.'),
       { ...choice('q-cpp-unit-reader', byConst.id, 'Which function can accept a const collection and read it without making a copy?', ['inspect(std::vector<Entry>& rows)', 'inspect(const std::vector<Entry>& rows)', 'inspect(std::vector<Entry> rows)'], 1, 'A const reference accepts the caller’s const vector and does not copy it.'),
         mistakes: { 0: 'A mutable reference refuses const vectors at compile time.', 2: 'A value parameter copies the whole collection.' } },

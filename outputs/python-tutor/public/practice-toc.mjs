@@ -14,7 +14,7 @@ const MP_PILLARS = [
     id: 'mp-pillar-calculus',
     title: 'Calculus, rates & energy',
     subtitle: 'Derivatives, midpoint strips, approximations, and energy along a path.',
-    groups: ['Rates, totals and approximations', 'Differential equations', 'Energy and work'],
+    groups: ['Rates, totals and approximations', 'Growth, decay and oscillation', 'Energy and work'],
     includeOpeningLabs: true
   },
   {
@@ -27,7 +27,7 @@ const MP_PILLARS = [
     id: 'mp-pillar-fields',
     title: 'Fields, flux & dynamics',
     subtitle: 'Surface flux, circulation, curl, and linearised response.',
-    groups: ['Integration and flux', 'Circulation and curl', 'Dynamics and response']
+    groups: ['Integration and flux', 'Circulation and curl', 'Equilibrium, damping and resonance']
   },
   {
     id: 'mp-pillar-dynamics',

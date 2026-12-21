@@ -1162,7 +1162,7 @@ const bitwiseChapter = {
 
 export const discreteBook = {
   title: 'Discrete Mathematics',
-  introduction: 'Reason about conditions, loops, machines, counts and connections with truth tables, invariants, states, counting, induction, remainders, recurrences, graphs, orderings, binary numbers, bitwise operations, noisy measurements and proof by contradiction.',
+  introduction: 'Reason about conditions, loops, counts, machines and connections with truth tables, invariants, induction, proof by contradiction, counting, recurrences, remainders, binary numbers, bitwise operations, states, graphs, orderings and noisy measurements.',
   start: 'Start with statements that are true or false. Every question can be worked on paper, and the Python examples are optional.',
-  chapters: [logic, invariant, machine, productRule, inductionChapter, combinations, modularChapter, recurrenceChapter, graphChapter, topoChapter, binaryChapter, bitwiseChapter, spreadChapter, contradictionChapter, growth]
+  chapters: [logic, invariant, inductionChapter, contradictionChapter, productRule, combinations, recurrenceChapter, modularChapter, binaryChapter, bitwiseChapter, machine, graphChapter, topoChapter, spreadChapter, growth]
 }

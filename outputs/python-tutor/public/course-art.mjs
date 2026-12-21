@@ -19,13 +19,13 @@ const strands = [...practiceStrands, 'physics-maths']
 // here so headings never become file paths.
 const topics = new Map([
   ['Rates, totals and approximations', 'rates-totals'],
-  ['Differential equations', 'differential-equations'],
+  ['Growth, decay and oscillation', 'differential-equations'],
   ['Energy and work', 'energy-work'],
   ['Vectors and reference frames', 'vectors-frames'],
   ['Constraints and eigenvectors', 'constraints-eigenvectors'],
   ['Integration and flux', 'integration-flux'],
   ['Circulation and curl', 'circulation-curl'],
-  ['Dynamics and response', 'dynamics-response'],
+  ['Equilibrium, damping and resonance', 'dynamics-response'],
   ['First-order equations', 'first-order'],
   ['Second-order equations', 'second-order'],
   ['Systems and the phase plane', 'phase-plane'],

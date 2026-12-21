@@ -358,6 +358,6 @@ export const cppBridge = chapter(cppBridgeSkill, [
     mistakes: { 0: 'Each Entry struct carries both label and minutes fields together.', 2: 'Each Entry struct carries both label and minutes fields together.' } }
 ])
 
-export const pythonBridgeUnit = unit('python-bridge-unit', 'Python bridge', [py])
-export const cppBridgeUnit = unit('cpp-bridge-unit', 'C++ bridge', [cpp, cppTallySkill.id])
+export const pythonBridgeUnit = unit('python-bridge-unit', 'Text and dictionaries', [py])
+export const cppBridgeUnit = unit('cpp-bridge-unit', 'Text and records', [cpp, cppTallySkill.id])
 

@@ -480,8 +480,8 @@ export const pythonPractical = {
   chapters: [chapter(records, [projection, grouping, ordering], recordBank, recordQuestions),
     chapter(checks, [rule, boundary, composition], testBank, testQuestions)],
   bank: [...recordBank, ...testBank],
-  unit: { ...unit('python-practical-unit', 'Practical Python', [records.id, checks.id]), quiz: versioned('python-practical-quiz', {
-    title: 'Practical Python unit quiz', items: [
+  unit: { ...unit('python-practical-unit', 'Records and small functions', [records.id, checks.id]), quiz: versioned('python-practical-quiz', {
+    title: 'Records and small functions quiz', items: [
       choice('q-py-unit-gate', projection.id, 'A list can include two rows with the same label. Which approach preserves both qualifying labels in input order?', ['Append each label to a list', 'Use a set of labels', 'Use labels as dictionary keys'], 0, 'A list retains a separate element for each qualifying row.'),
       short('q-py-unit-total', grouping.id, 'Durations for the same room are 8, 3, and 5. What is the grouped total?', 16, 'Add each duration to the value already stored for the room.'),
       choice('q-py-unit-tie', ordering.id, 'A result sorts by descending points, then name A to Z. Which name wins a tie between Noor and Jade?', ['Noor', 'Jade', 'The last input row'], 1, 'Jade sorts before Noor under an alphabetical tie-break.'),

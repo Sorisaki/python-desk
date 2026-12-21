@@ -1,4 +1,5 @@
 import { codingTask, mathBlock, mathCheck } from './math-linear.mjs'
+import { inTopicOrder } from './lesson-topics.mjs'
 
 const skill = 'math-calculus'
 const rate = 'math-average-rate', secant = 'math-secant-refinement', area = 'math-signed-accumulation'
@@ -304,7 +305,7 @@ const check2 = mathCheck('math-calc-sign-check', 'Math readiness · compare two 
 
 export const calculus = {
   id: 'calculus', title: 'Numerical Calculus', skill, summary: 'Investigate how rates change and how signed rates accumulate.',
-  blocks, openingLab, lab, application, diagnostics: [diagnostic, diagnostic2], checks: [check, check2],
+  blocks: inTopicOrder('calculus', blocks), openingLab, lab, application, diagnostics: [diagnostic, diagnostic2], checks: [check, check2],
   mathObjective: area, pythonObjectives: ['loops-total', 'py-test-compose'],
   pythonEvidence: [{ key: 'py-check-reading@1@original', objective: 'py-test-compose' }],
   mathNeeds: 'Combine signed velocities with the correct widths.',

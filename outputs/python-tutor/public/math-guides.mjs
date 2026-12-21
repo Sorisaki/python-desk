@@ -364,9 +364,9 @@ export const mathNavigation = {
       ['Start with subtraction and division. The lesson introduces units, the position graph, and average velocity. No Python experience required.', 'python-readings'],
       ['Be able to divide a position change by elapsed time. Here you will shrink the interval and compare the resulting rates.', 'python-readings'],
       ['Read time in seconds and signed velocity in metres per second. This lesson gets a displacement in metres from each neighboring pair.', 'python-intervals'],
+      ['Be able to add trapezoid strips into a running total. Here you divide the next strip by its width and get the rate back.', 'python-intervals'],
       ['Know the velocity of the s = t² cart at 2 s from the secant lesson. Here that rate predicts nearby positions.', 'python-readings'],
       ['Be able to make a tangent-line prediction and keep a running total. Here a loop repeats the prediction step after step.', 'python-intervals'],
-      ['Be able to add trapezoid strips into a running total. Here you divide the next strip by its width and get the rate back.', 'python-intervals'],
       ['Know the tangent-line prediction and the halving search window. Here both find the time when a model reaches a target.', 'python-readings']
     ]
   },
@@ -380,18 +380,18 @@ export const mathNavigation = {
     starts: [
       ['Start with statements that are true or false. The lesson introduces truth tables and Python’s and, or, and not. No Python experience required.', 'python-conditions'],
       ['Be able to evaluate a compound condition. An invariant is a condition on a loop’s variables that stays true after every pass.', 'python-search-window'],
-      ['Know how a loop updates a variable from its previous value. Here each update looks up the next state in a table.', 'python-transitions'],
-      ['Be able to list the rows of a truth table. Here you count rows, codes and orderings without listing them.', 'python-conditions'],
       ['Know how an invariant is kept by every pass of a loop. Induction uses the same argument to prove a statement for every n.', 'python-search-window'],
+      ['Know how an induction proof starts from a base case and that a ∣ b means b is a multiple of a. Here you prove a statement by showing its opposite leads to something impossible.', 'python-conditions'],
+      ['Be able to list the rows of a truth table. Here you count rows, codes and orderings without listing them.', 'python-conditions'],
       ['Be able to count with the product rule. Here you count groups where order does not matter.', 'python-conditions'],
-      ['Be able to divide whole numbers. Here you keep only the remainder and see Python’s // and % agree with it.', 'python-transitions'],
       ['Be able to write an induction proof. Here a rule defines each term and induction proves a formula for it.', 'python-search-window'],
-      ['Know how a loop carries state through a dictionary. Here a queue and a dictionary of distances explore a graph.', 'python-transitions'],
-      ['Be able to run breadth-first search with a queue. Here a queue of tasks with nothing left to wait for builds an order.', 'python-transitions'],
+      ['Be able to divide whole numbers. Here you keep only the remainder and see Python’s // and % agree with it.', 'python-transitions'],
       ['Be able to find a remainder with % and count patterns with the product rule. Here a fixed number of bits makes every sum a remainder modulo 2ⁿ.', 'python-transitions'],
       ['Be able to write numbers in binary and fill in a truth table. Here the truth table runs on every bit of a number at once.', 'python-conditions'],
-      ['Be able to sort a list and read the item in its middle. Here the middle of sorted timings, and of each half, summarises noisy measurements.', 'python-sorted-middle'],
-      ['Know how an induction proof starts from a base case and that a ∣ b means b is a multiple of a. Here you prove a statement by showing its opposite leads to something impossible.', 'python-conditions']
+      ['Know how a loop updates a variable from its previous value. Here each update looks up the next state in a table.', 'python-transitions'],
+      ['Know how a loop carries state through a dictionary. Here a queue and a dictionary of distances explore a graph.', 'python-transitions'],
+      ['Be able to run breadth-first search with a queue. Here a queue of tasks with nothing left to wait for builds an order.', 'python-transitions'],
+      ['Be able to sort a list and read the item in its middle. Here the middle of sorted timings, and of each half, summarises noisy measurements.', 'python-sorted-middle']
     ]
   },
   'number-theory': {

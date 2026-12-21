@@ -1,3 +1,4 @@
+import { partOf } from './lesson-topics.mjs'
 import { bindDirectory, bindOutline, directory } from './math-directory.mjs'
 import { bindReview, reviewPanel } from './math-methods-review.mjs'
 import { equationLine, studyText } from './math-typeset.mjs'
@@ -22,7 +23,7 @@ export function createMathTextbook({ main, escape, heading, breadcrumbs, findPra
   function contents(strand) {
     const book = bookFor(strand)
     const chapters = new Map(book.chapters.map(c => [c.id, c]))
-    const groups = book.groups?.map(g => ({ title: g.title, chapters: g.chapters.map(id => chapters.get(id)) }))
+    const groups = book.groups?.map(g => ({ title: g.title, part: partOf(g.title), chapters: g.chapters.map(id => chapters.get(id)) }))
     const reading = chapter => link(readingURL(strand, chapter.id), titleOf(chapter))
     const sectionLink = (chapter, part) => link(readingURL(strand, chapter.id, undefined, part.id), part.title)
     const list = groups ? directory(groups, { escape, reading, sectionLink }) :

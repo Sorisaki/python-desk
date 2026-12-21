@@ -1,0 +1,244 @@
+/* Contents: the panel, the bar above a lesson, the lesson margin and the topic page share one tree. */
+.contents-dot {
+  flex: none;
+  width: .62rem;
+  height: .62rem;
+  border: 2px solid var(--control);
+  border-radius: 50%;
+}
+[data-state="tried"] > a > .contents-dot, [data-state="tried"] > .contents-dot { border-color: var(--role-attempted); background: linear-gradient(90deg, var(--role-attempted) 50%, transparent 50%); }
+[data-state="verified"] > a > .contents-dot, [data-state="verified"] > .contents-dot { border-color: var(--role-verified); background: var(--role-verified); }
+[data-state="taken"] > a > .contents-dot { border-color: var(--role-attempted); background: var(--role-attempted); }
+
+.find-lesson { flex: none; display: grid; place-items: center; width: 2.6rem; min-height: 2.6rem; padding: 0; border: 1px solid transparent; border-radius: 50%; color: inherit; background: transparent; }
+.find-lesson:hover { color: white; background: #203854; border-color: var(--copper); }
+@media (max-width: 26rem) { .find-lesson { width: 2.3rem; } .nav-toggle { width: 2.4rem; } }
+@media (max-width: 24rem) { .brand img { display: none; } }
+@media (max-width: 22rem) {
+  .find-lesson { width: 2rem; }
+  .theme-setting { width: 2.2rem; }
+  .nav-toggle { width: 2.3rem; }
+  .course-button { gap: .3rem; padding-inline: .4rem; }
+}
+.contents-button { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+
+/* Bar above a lesson. It stays in view, so scroll targets stop below it. */
+:root:has(.lesson-bar) { --lesson-bar: 3.4rem; scroll-padding-top: calc(var(--lesson-bar) + .3rem); }
+.lesson-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: .5rem 1rem;
+  min-height: var(--lesson-bar);
+  margin-bottom: 1rem;
+  padding: .35rem 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.page-head:has(+ .lesson-bar) { margin-bottom: 0; border-bottom: 0; }
+.lesson-bar .contents-button { min-height: 2.5rem; padding: .3rem .85rem; }
+.lesson-bar p { display: flex; align-items: baseline; gap: .7rem; flex: 1; min-width: 0; margin: 0; font-size: .95rem; }
+.lesson-bar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lesson-bar p span { flex: none; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.lesson-bar nav { display: flex; gap: .4rem; }
+.lesson-step {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 2.5rem;
+  padding: .3rem .7rem;
+  border-radius: .45rem;
+  font-size: .92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+a.lesson-step:hover { background: var(--hover); }
+.lesson-step[data-end] { color: var(--muted); opacity: .45; }
+
+/* The tree */
+.contents-tree h3 {
+  margin: 1.1rem 0 .25rem;
+  padding-inline: .55rem;
+  font: 650 1.02rem/1.35 var(--heading);
+}
+.contents-tree h3 a { color: inherit; }
+.contents-tree h3 a:not(:hover, :focus-visible) { text-decoration: none; }
+.contents-part:first-child h3 { margin-top: .3rem; }
+.contents-chapter > summary {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding: .55rem;
+  border-radius: .4rem;
+  color: var(--ink);
+  font: 550 .95rem/1.4 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  list-style: none;
+}
+.contents-chapter > summary::-webkit-details-marker { display: none; }
+.contents-chapter > summary::after {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: .42rem;
+  height: .42rem;
+  border: solid var(--control);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-.1rem, -.1rem);
+}
+.contents-chapter[open] > summary::after { transform: rotate(-135deg) translate(-.1rem, -.1rem); }
+.contents-chapter > summary:hover { background: var(--hover); }
+.contents-chapter[open] > summary { font-weight: 680; }
+.contents-number { flex: none; color: var(--bronze); font: 600 .8rem var(--mono); }
+.contents-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.contents-chapter > summary small { flex: none; color: var(--muted); font-size: .82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.contents-chapter > summary small[data-done] { color: var(--success); font-weight: 650; }
+:is(.contents-tree, .learn-blocks .contents-tree) ol, .contents-results { display: grid; gap: .1rem; margin: 0 0 .5rem; padding: 0; border: 0; list-style: none; }
+:is(.contents-tree, .learn-blocks .contents-tree) li a, .contents-results li a {
+  display: flex;
+  align-items: baseline;
+  gap: .7rem;
+  padding: .5rem .55rem;
+  border: 0;
+  border-radius: .4rem;
+  color: var(--ink);
+  font-size: .92rem;
+  line-height: 1.42;
+}
+:is(.contents-tree, .contents-results) li a:not(:hover, :focus-visible) { text-decoration: none; }
+:is(.contents-tree, .contents-results) li a:hover { color: var(--ink); background: var(--hover); }
+.contents-tree li a[aria-current], .learn-blocks .contents-tree li a[aria-current] { background: var(--selected); font-weight: 680; box-shadow: inset 3px 0 var(--bronze); }
+.contents-tree .contents-dot, .contents-results .contents-dot { translate: 0 .02rem; }
+.contents-tree li .contents-dot { margin-inline-start: .3rem; }
+.contents-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.contents-name small { display: block; margin-top: .08rem; color: var(--muted); font-size: .84rem; font-weight: 400; }
+.contents-quiz .contents-dot { border-radius: .12rem; rotate: 45deg; }
+.contents-unit-quiz { margin: .1rem 0 .4rem; padding: .35rem .55rem; font-size: .92rem; }
+.contents-unit-quiz small { color: var(--muted); }
+.directory-more { margin-top: 1rem; }
+@media (pointer: coarse) {
+  :is(.contents-tree, .contents-results) :is(summary, li a), .lesson-step { min-height: 2.75rem; }
+  .contents-unit-quiz a { display: inline-block; padding-block: .65rem; }
+}
+
+/* Margin of a lesson, under the bar */
+@media (width > 65rem) {
+  .lesson-layout:not(.physics-bench) > .learn-blocks { top: calc(var(--lesson-bar) + .5rem); max-height: calc(100dvh - var(--lesson-bar) - 1.2rem); }
+  .lesson-layout.physics-bench > .physics-stage { top: calc(var(--lesson-bar) + .4rem); max-height: calc(100dvh - var(--lesson-bar) - .9rem); }
+}
+@media (width > 72rem) {
+  .methods-lesson > :is(.learn-blocks, .gl-rail) { top: calc(var(--lesson-bar) + .5rem); max-height: calc(100dvh - var(--lesson-bar) - 1.2rem); }
+}
+@media (width <= 65rem) {
+  .lesson-bar strong { font-size: .92rem; }
+  .lesson-step { padding-inline: .5rem; }
+}
+@media (width <= 40rem) {
+  .lesson-bar { gap: .55rem; }
+  .lesson-bar .contents-button { padding-inline: .65rem; }
+  .lesson-step > span { display: none; }
+  .lesson-step { justify-content: center; min-width: 2.5rem; }
+  .lesson-bar p { display: grid; gap: 0; line-height: 1.3; }
+  .lesson-bar p span { font-size: .8rem; }
+}
+
+/* Previous and next, by name */
+.lesson-turn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-block: 1.1rem .9rem; }
+.turn-card {
+  display: grid;
+  align-content: start;
+  gap: .15rem;
+  padding: .85rem 1.05rem;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+}
+.turn-card small { color: var(--muted); font-size: .86rem; }
+.turn-card strong { font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.turn-card:hover { border-color: var(--accent); background: var(--hover); }
+.turn-next { grid-column: 2; text-align: end; }
+.turn-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.turn-primary small { color: inherit; opacity: .85; }
+.turn-primary:hover { background: var(--accent-hover); color: var(--on-accent); }
+@media (width <= 32rem) {
+  .lesson-turn { grid-template-columns: minmax(0, 1fr); }
+  .turn-next { grid-column: 1; grid-row: 1; text-align: start; }
+}
+
+/* Panel */
+#contents-panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(31rem, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-end: 1px solid var(--line);
+  border-radius: 0;
+  overflow: hidden;
+}
+#contents-panel[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.contents-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  padding: 1rem 1.1rem .9rem;
+  border-bottom: 1px solid var(--line);
+}
+.contents-head h2 { font: 650 1.45rem/1.2 var(--heading); }
+.contents-head h2:focus { outline: none; }
+.contents-head :is(input, select) { grid-column: 1 / -1; width: 100%; min-height: 2.7rem; margin: 0; }
+.contents-body { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: .5rem .6rem 2rem; }
+.contents-results { gap: .15rem; }
+.contents-divider { margin: .9rem 0 .2rem; padding: .8rem .55rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+.contents-empty { padding: .8rem .55rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  #contents-panel[open] { animation: contents-in .16s ease-out; }
+  @keyframes contents-in { from { translate: -1.5rem; opacity: 0; } }
+}
+
+/* Topic pages for a Maths strand */
+.directory-part + .directory-part { margin-top: 2rem; }
+.directory-part > h3 { margin-bottom: .75rem; padding-top: .1rem; font: 650 1.4rem/1.2 var(--heading); }
+.topic-head small { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.lesson-index .topic-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.75rem), 1fr)); gap: 1rem; }
+.lesson-index .book-contents-group { container-type: inline-size; border: 1px solid var(--line); border-radius: .8rem; overflow: hidden; background: var(--surface); box-shadow: none; padding: 0 0 .3rem; }
+.lesson-index .topic-head { position: relative; display: flex; align-items: center; gap: 1rem; padding: .85rem 1rem; border-bottom: 1px solid var(--line); }
+.lesson-index .topic-title { flex: 1; margin: 0; padding: 0; font: 650 1.16rem/1.25 var(--heading); text-wrap: balance; }
+.lesson-index .has-art .topic-head { min-height: 5.6rem; border: 0; background: #041b33; isolation: isolate; }
+.lesson-index .has-art .topic-title { max-width: 62%; color: #fbf3e4; text-shadow: 0 1px 5px #041b33; }
+.lesson-index .has-art .topic-head small { position: absolute; inset: auto .8rem .55rem auto; padding: .05rem .45rem; border-radius: .3rem; background: #041b33d9; color: #f0d3b1; }
+.lesson-index .topic-head .course-art { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 11.2rem; background: none; }
+.lesson-index .topic-head .course-art img { width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.lesson-index .topic-grid ol { padding: .2rem 1rem; }
+.lesson-index .topic-grid li { gap: .7rem; padding-block: .2rem; }
+.lesson-index .topic-grid li > .contents-dot { align-self: start; margin-top: .85rem; }
+.lesson-index .topic-grid li > div > a:first-child { padding: .5rem 0 .1rem; }
+.topic-note { display: block; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+.lesson-index .topic-grid p { margin: .25rem 0 0; }
+.lesson-index .topic-grid li > div { padding-bottom: .4rem; }
+.directory-reading { display: block; font-size: .85rem; }
+.methods-index:not(:has(input:checked)) .directory-reading { display: none; }
+.directory-reading a { color: var(--muted); }
+.directory-reading a:hover { color: var(--link); }
+/* A part with one topic uses the whole row, so its list runs in two columns. */
+.directory-part:has(> h3) .topic-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.75rem), 1fr)); }
+.directory-part:has(> h3) .book-contents-group { container-type: inline-size; }
+@container (width > 46rem) {
+  .directory-part .book-contents-group > ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.2rem; }
+  .directory-part .book-contents-group > ol > li:nth-child(2) { border-top: 0; }
+}
+
+@media (forced-colors: active) {
+  .contents-dot { border-color: CanvasText; }
+  [data-state="verified"] > a > .contents-dot, [data-state="verified"] > .contents-dot { background: CanvasText; forced-color-adjust: none; }
+  .contents-tree li a[aria-current] { outline: 2px solid Highlight; }
+}
+@media print { .lesson-bar, .lesson-turn { display: none; } }

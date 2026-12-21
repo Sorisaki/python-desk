@@ -5,6 +5,7 @@ import { studies, studyShelf, studyReturn } from './field-studies.mjs'
 import { capstoneShelf } from './capstones.mjs'
 import { artImage, courseArt } from './course-art.mjs'
 import { physicsTopics } from './physics-course.mjs'
+import { contentsButton, lessonBar, lessonStates, lessonTurn, locateLesson, treeMarkup } from './course-contents.mjs'
 import { lessonFigures } from './study-figures.mjs'
 import { createGuidedLessons } from './guided-lesson.mjs'
 import { lessonProse, noteBody, notePitfall, chapterSummary } from './lesson-notes.mjs'
@@ -246,6 +247,13 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       </section>`
   }
 
+  // Maths strands are one long chapter, so count within the topic a learner sees in Contents.
+  function lessonPosition(chapter, block) {
+    const place = mathematics && locateLesson(course, block)
+    return place ? `${place.chapter.title} · Lesson ${place.index + 1} of ${place.chapter.lessons.length}` :
+      `Lesson ${chapter.blocks.indexOf(block) + 1} of ${chapter.blocks.length}`
+  }
+
   function resumeLesson() {
     const progress = store.progress()
     const preferred = mathematics ? findChapter(currentMathChapter()) : null
@@ -260,7 +268,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
         (!saved.quiz || store.quizResults(saved.quiz).some(result => result.version === saved.quiz.version)) &&
         (!optional || store.checkpointActivity(currentBlock.checkpoint).length > 0)
       return { chapterId: saved.id, url: lessonLink(saved, currentBlock), title: saved.title, label: finished ? 'Revisit lesson' : 'Resume lesson',
-        position: optional ? (optional === saved.study ? 'Debugging study' : 'Optional extension') : `Block ${Math.max(index, 0) + 1} of ${saved.blocks.length}` }
+        position: optional ? (optional === saved.study ? 'Debugging study' : 'Optional extension') : lessonPosition(saved, currentBlock) }
     }
     return { chapterId: chapters[0].id, url: lessonLink(chapters[0]), title: chapters[0].title, label: 'Start lesson' }
   }
@@ -383,8 +391,9 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             `<button type="button" class="ptoc-chip" data-learn-domain="domain-${i}" aria-pressed="false">${escape(topic.title)} (${topic.units.length})</button>`
           ).join('')}
         </div><span class="small muted toc-domain-status" role="status"></span></div>`
+        let chapterNumber = 0
         const domainSections = physicsTopics.map((topic, i) => {
-          const cards = topic.units.map((pUnit, j) => {
+          const cards = topic.units.map(pUnit => {
             const unit = units.find(u => u.members.includes(pUnit.id))
             if (!unit) return ''
             const stats = unitStats(unit)
@@ -392,7 +401,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             return coverCard({
               href: unitLink(unit),
               artId: unit.id,
-              index: j,
+              index: chapterNumber++,
               labelPrefix: 'Chapter',
               title: unit.title,
               description: pUnit.intro || pUnit.parts.map(p => p.title).join(' · '),
@@ -452,7 +461,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
 
       const sectionNav = `<div class="toc-section-head">
         <h2>${language === 'Python' ? 'Contents' : 'Course contents'}</h2>
-        <div class="actions">${bookLinks}${units.length === 1 && !mathematics ? anchor(unitLink(units[0]), 'All chapters & quizzes') : ''}${anchor('#roadmap', 'View roadmap')}</div>
+        <div class="actions">${contentsButton('Find a lesson')}${bookLinks}${units.length === 1 && !mathematics ? anchor(unitLink(units[0]), 'All chapters & quizzes') : ''}${anchor('#roadmap', 'View roadmap')}</div>
       </div>`
 
       main.innerHTML = heading(language === 'Python' ? 'Python course book' : language + ' course', headingSub) +
@@ -463,7 +472,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     }
 
     const unit = selected
-    const directory = mathematics ? mathUI.topicIndex(unit.members[0]) : ''
+    const directory = mathematics ? mathUI.topicIndex(unit.members[0], blockState) : ''
     const stats = unitStats(unit)
     const unitChapters = unit.members.map(findChapter).filter(Boolean)
     let firstPending
@@ -489,10 +498,9 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
         : language === 'C'
           ? '#practice/section/' + (unitChapters[0]?.id ?? 'c-values-arrays')
           : '#practice/section/' + unit.id
-    const strandId = mathematics ? unit.id.replace(/^math-unit-/, '') : ''
     const eyebrowParts = [
       language,
-      directory ? `${stats.total} topics` : `${unitChapters.length} ${unitChapters.length === 1 ? 'chapter' : 'chapters'}`,
+      directory ? `${stats.total} lessons` : `${unitChapters.length} ${unitChapters.length === 1 ? 'chapter' : 'chapters'}`,
       `${stats.tried}/${stats.total} checkpoints tried`
     ].join(' · ')
     const heroHeadline = nextBlock
@@ -519,33 +527,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       const quizResult = ch?.quiz && store.quizResults(ch.quiz).find(row => row.kind === 'first')
       const quizBtn = ch?.quiz ? anchor(quizLink(ch.quiz), store.quizDraft(ch.quiz) ? 'Resume chapter quiz' :
         quizResult ? `Quiz result · ${quizResult.score}/${quizResult.total}` : 'Math readiness check', 'button') : ''
-      unitBody = `<div class="toc-unit-actions">${bookLinks}${quizBtn}</div>${directory}`
-    } else if (mathematics && unitChapters.length === 1) {
-      const [ch] = unitChapters
-      const quizResult = ch.quiz && store.quizResults(ch.quiz).find(row => row.kind === 'first')
-      const quizBtn = ch.quiz ? anchor(quizLink(ch.quiz), store.quizDraft(ch.quiz) ? 'Resume chapter quiz' :
-        quizResult ? `Quiz result · ${quizResult.score}/${quizResult.total}` : 'Math readiness check', 'button') : ''
-      unitBody = `<section class="card learn-unit toc-chapter-card" aria-label="${escape(unit.title)}">
-        <div class="toc-chapter-head">
-          <div>
-            <h3>Lessons and companion readings</h3>
-            <p class="small muted">${stats.tried} of ${stats.total} checkpoints tried · ${stats.verified} verified</p>
-          </div>
-          <div class="actions">${bookLinks}${quizBtn}</div>
-        </div>
-        <ol class="toc-block-list">${ch.blocks.map((block, i) => {
-          const s = blockState(block)
-          const label = s === 'verified' ? 'Verified' : s === 'tried' ? 'Tried' : 'Not tried'
-          return `<li data-state="${s}">
-            <span class="ptoc-dot" aria-hidden="true"></span>
-            <span class="toc-block-num">${String(i + 1).padStart(2, '0')}</span>
-            <span class="toc-block-main">${anchor(lessonLink(ch, block), block.objective)}
-              <a class="toc-block-reading" href="/math#math-reading/${escape(strandId)}/${escape(block.id)}">Textbook reading</a>
-            </span>
-            <span class="ptoc-badge ptoc-badge-${s === 'verified' ? 'passed' : s}">${label}</span>
-          </li>`
-        }).join('')}</ol>
-      </section>`
+      unitBody = `<div class="toc-unit-actions">${contentsButton('Browse all courses')}${bookLinks}${quizBtn}</div>${directory}`
     } else {
       const chapterCards = unitChapters.map((chapter, idx) => {
         const visited = store.progress().chapters[contentKey(chapter)]
@@ -558,9 +540,9 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             <a class="toc-chapter-link" href="${escape(lessonLink(chapter))}" aria-labelledby="chapter-title-${idx}">
               ${courseArt(chapter.id)}
               <div>
-                <span class="toc-card-kicker">Chapter ${String(idx + 1).padStart(2, '0')}</span>
+                <span class="toc-card-kicker">Chapter ${locateLesson(course, chapter.blocks[0])?.chapter.number ?? idx + 1}</span>
                 <h3 id="chapter-title-${idx}">${escape(chapter.title)}</h3>
-                <p class="small muted">${visited ? `${cStats.tried} of ${cStats.total} checkpoints tried` : `${cStats.total} lesson blocks`}${chapter.extension ? ' · Extension available' : ''}</p>
+                <p class="small muted">${visited ? `${cStats.tried} of ${cStats.total} checkpoints tried` : `${cStats.total} lessons`}${chapter.extension ? ' · Extension available' : ''}</p>
               </div>
             </a>
             <div class="actions">${quizBtn}</div>
@@ -593,9 +575,8 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       unitBody = `<div class="learn-units toc-chapter-grid">${chapterCards}</div>${unitQuiz}${capPanel}`
     }
 
-    const unitToolbar = directory || mathematics || !bookLinks
-      ? ''
-      : `<div class="toc-section-head"><h2>Chapters</h2><div class="actions">${bookLinks}</div></div>`
+    const unitToolbar = directory ? '' :
+      `<div class="toc-section-head"><h2>Chapters</h2><div class="actions">${contentsButton('Find a lesson')}${bookLinks}</div></div>`
 
     main.innerHTML = heading(unit.title, '', trail()) +
       unitHero +
@@ -622,6 +603,37 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       <input type="text" id="learn-answer" data-learn-answer autocomplete="off" maxlength="500" value="${escape(answer)}" ${disabled ? 'disabled' : ''}>`
   }
 
+  // The margin lists the unit's chapters, or a Maths strand's topics, with this one open. A Physics bench has
+  // no margin, so it keeps one row of this chapter's lessons above the experiment.
+  function lessonOutline(place, chapter, block, bench) {
+    if (place && !bench) {
+      const parts = mathematics ? place.course.parts : [{ chapters: place.part.chapters }]
+      const label = mathematics ? 'Topics and lessons' : place.part.title || 'In this course'
+      return `<summary>${escape(label)}</summary><nav class="contents-tree" data-lesson="${escape(block.id)}" aria-label="Lesson blocks">${treeMarkup(place.course, parts,
+        { escape, stateOf: lessonStates(localStorage, prefix), openChapter: place.chapter, current: block.id, samePage: true })}</nav>`
+    }
+    return `<summary>In this chapter</summary><nav aria-label="Lesson blocks"><ol>${chapter.blocks.map((entry, i) =>
+      `<li><a href="${lessonLink(chapter, entry)}"${entry === block ? ' aria-current="step"' : ''}><span class="block-number">${i + 1}.</span> ${escape(entry.objective)}</a></li>`
+    ).join('')}${optionalBlocks(chapter).map(entry =>
+      `<li><a href="${lessonLink(chapter, entry)}"${entry === block ? ' aria-current="step"' : ''}>${entry === chapter.study ? 'Debugging study' : 'Optional extension'}</a></li>`).join('')}</ol></nav>`
+  }
+
+  // Checking an answer draws the lesson again. Put back the chapters the reader had opened in the margin.
+  function marginState(block) {
+    const find = () => main.querySelector('.lesson-layout .contents-tree')
+    const tree = find()
+    if (tree?.dataset.lesson !== block.id) return
+    const state = node => [node.closest('details').open, node.closest('details').scrollTop, [...node.querySelectorAll('details')].map(entry => entry.open)]
+    const [shown, scrolled, chapters] = state(tree)
+    return () => {
+      const next = find()
+      if (!next) return
+      next.closest('details').open = shown
+      next.querySelectorAll('details').forEach((entry, i) => { entry.open = chapters[i] })
+      next.closest('details').scrollTop = scrolled
+    }
+  }
+
   function renderLesson(chapter, blockId, mathReturn) {
     const resume = store.progress().chapters[contentKey(chapter)]
     const index = chapter.blocks.findIndex(block => block.id === (blockId || resume))
@@ -641,7 +653,6 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       ${feedback.detail ? `<p>${item.kind === 'code' ? escape(feedback.detail) : prose(feedback.detail)}</p>` : ''}
       <p>${prose(item.explanation)}</p>
       ${item.kind === 'code' && feedback.ok === false ? `<details><summary>Reference edit</summary>${code(item.solution)}</details>` : ''}</div>` : ''
-    const nextChapter = chapters[chapters.indexOf(chapter) + 1]
     const practice = bank.find(task => task.id === chapter.practice)
     const guided = bank.find(task => task.id === chapter.guided)
     const teaching = teachingFor(block)
@@ -672,21 +683,19 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const fieldOrigin = location.pathname + lessonLink(chapter,block) + (mathReturn ? '/' + mathReturn : '')
     const intro = ['expressions-values', 'cpp-values-input'].includes(block.id)
     const topics = mathematics ? mathUI.topics(chapter.id) : []
-    const titles = new Map(topics.flatMap(group => group.chapters.map(c => [c.id, c.topic])))
+    const place = locateLesson(course, block)
     // A guided lesson teaches in the place of the block prose, and puts its own figures beside the ideas they show.
     const guide = mathematics && !extension ? guidedLessons.view(block) : null
     const openingFigures = lessonFigures(block.id, figure => figure.afterProse)
     const laterFigures = lessonFigures(block.id, figure => !figure.afterProse && !figure.guided)
     const physicsStage = !extension && physicsUI?.stage ? physicsUI.stage(chapter, block) : ''
-    main.innerHTML = heading(chapter.title, mathematics || physicsUI ? '' : 'Chapter ' + (unit.members.indexOf(chapter.id) + 1) + ' of ' + unit.members.length,
+    const margin = marginState(block)
+    main.innerHTML = heading(chapter.title, mathematics || physicsUI ? '' : place ? `Chapter ${place.chapter.number} of ${place.course.chapters.length}` : '',
       studyPlace(trail([unitLink(unit), unit.title]), lessonPlace({ course, chapter, block, storage: localStorage }), escape)) + `
+      ${lessonBar(place, escape)}
       ${!extension && physicsUI?.opener ? physicsUI.opener(chapter, block) : ''}
       <div class="lesson-layout${topics.length ? ' methods-lesson' : ''}${physicsStage ? ' physics-bench' : ''}${guide ? ' guided' : ''}">${guide ? '<div class="gl-rail">' + guide.map : ''}<details class="learn-blocks card"${guide ? ' data-folded' : ''} ${!topics.length && matchMedia('(min-width: 65rem)').matches ? 'open' : ''}>
-      <summary>${topics.length ? 'Topics and lessons' : 'In this chapter'}</summary><nav aria-label="Lesson blocks"><ol>${chapter.blocks.map((entry, i) => {
-        const group = topics.find(group => group.chapters[0].id === entry.id)
-        return `<li>${group ? '<h3 class="book-lesson-label">' + escape(group.title) + '</h3>' : ''}<a href="${lessonLink(chapter, entry)}"${!extension && i === position ? ' aria-current="step"' : ''}><span class="block-number">${i + 1}.</span> ${escape(titles.get(entry.id) ?? entry.objective)}</a></li>`
-      }).join('')}${optionalBlocks(chapter).map(entry =>
-        `<li><a href="${lessonLink(chapter, entry)}"${extension === entry ? ' aria-current="step"' : ''}>${entry === chapter.study ? 'Debugging study' : 'Optional extension'}</a></li>`).join('')}</ol></nav>
+      ${lessonOutline(place, chapter, block, physicsStage)}
       ${relatedReading.length ? `<nav class="book-outline" aria-label="Related textbook sections">
         <p class="book-lesson-label">More textbook reading</p><ul>${relatedReading.map(section =>
           '<li>' + anchor(textbookURL(section.id, block.id), section.title) + '</li>').join('')}</ul>
@@ -694,7 +703,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       ${physicsStage}
       <div class="lesson-content stack">
         <article class="card lesson-sheet"><section aria-labelledby="lesson-block">
-          <div class="lesson-running-head"><span class="kicker">${extension ? (extension === chapter.study ? 'Optional debugging study' : 'Optional extension') : `Block ${position + 1} of ${chapter.blocks.length}`}</span>
+          <div class="lesson-running-head"><span class="kicker">${extension ? (extension === chapter.study ? 'Optional debugging study' : 'Optional extension') : `Lesson ${(place?.index ?? position) + 1} of ${place?.chapter.lessons.length ?? chapter.blocks.length}`}</span>
             <button type="button" data-jump-checkpoint>Checkpoint <span aria-hidden="true">↓</span></button>
           </div>
           <h2 id="lesson-block" tabindex="-1">${escape(block.objective)}</h2>
@@ -794,12 +803,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
         </details>` : ''}
         </article>
         ${!fieldBack ? studyShelf(labStudies,fieldOrigin) : ''}
+        ${lessonTurn(place, escape, { primary: nextStyle.includes('primary') && (extension || position < chapter.blocks.length - 1) })}
         <div class="actions lesson-footer">
-          ${!extension && position ? anchor(lessonLink(chapter, chapter.blocks[position - 1]), 'Previous block', 'button') : ''}
-          ${extension ? anchor(lessonLink(chapter, chapter.blocks.find(item => item.id === extension.relatedObjective)), 'Return to main block', nextStyle) :
-            chapter.blocks[position + 1] ? anchor(lessonLink(chapter, chapter.blocks[position + 1]), 'Next block', nextStyle) :
+          ${extension || chapter.blocks[position + 1] ? '' :
             chapter.quiz ? anchor(quizLink(chapter.quiz), mathematics ? 'Take math readiness check' : 'Take chapter quiz', nextStyle) :
-            anchor('#practice/' + taskKey(practice), 'Take fresh assessment', nextStyle)}
+            practice ? anchor('#practice/' + taskKey(practice), 'Take fresh assessment', nextStyle) : ''}
           ${anchor('#today', 'Pause lesson')}
           ${projectURL && !extension && position === chapter.blocks.length - 1 ? anchor(projectURL, 'Try the unit project') : ''}
         </div>
@@ -808,11 +816,11 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             ${practice && !studyPath?.includes(practice) && (extension || chapter.quiz || position < chapter.blocks.length - 1) ? anchor(physicsUI ? physicsUI.practiceLink(practice, chapter, block) : '#practice/' + taskKey(practice), practice.title, 'button') : ''}
             ${position === chapter.blocks.length - 1 && unit.members.at(-1) === chapter.id && unit.quiz ?
               anchor(quizLink(unit.quiz), 'Take unit quiz', 'button') : ''}
-            ${position === chapter.blocks.length - 1 && nextChapter ? anchor(lessonLink(nextChapter), 'Next chapter', 'button') : ''}
           </div></details>
       </div></div>`
     if (topics.length) mathUI.bindOutline(main.querySelector('.methods-lesson'))
     if (guide) guidedLessons.bind()
+    if (margin) return margin()
     // Keep the selected entry visible inside long outlines, without scrolling the lesson.
     const outline = main.querySelector('.lesson-layout:not(.physics-bench) > .learn-blocks[open]')
     if (outline && outline.scrollHeight > outline.clientHeight) {
@@ -1257,6 +1265,6 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     openMathTables.clear()
   }
 
-  return { render, resumeLesson, resumeQuiz, progressMarkup, exportData: store.exportData, cancel, reset, busy: () => Boolean(job) }
+  return { render, currentBlock: () => current?.chapter && current.block, resumeLesson, resumeQuiz, progressMarkup, exportData: store.exportData, cancel, reset, busy: () => Boolean(job) }
 }
 
