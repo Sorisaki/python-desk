@@ -5,6 +5,7 @@ import { activityEntries, currentSection, firstMoments, outlineContents, outline
   sectionProgress, weekDays, weekStart, weekTally } from '../public/course-outline.mjs'
 import { createRoadmap, nextRoadmapStep, readCourseView, roadmapEvidence } from '../public/roadmap.mjs'
 import { roadmapCourses } from '../public/roadmap-graph.mjs'
+import { bookChapter, mathBooks, mathPracticeURL, mathReadingURL, mathTrack, strands } from '../public/math-model.mjs'
 
 const escape = value => String(value).replace(/[&<>"']/g, char => '&#' + char.charCodeAt(0) + ';')
 const courses = roadmapCourses()
@@ -15,6 +16,42 @@ const blocksOf = descriptor => descriptor.units.flatMap(unit => unit.members.map
 const response = (block, ok, at, extra = {}) => ({ item: contentKey(block.checkpoint), action: 'response', grade: { ok, ...extra }, at })
 // The outline reads records and must never write one.
 const readOnly = entries => ({ getItem: key => entries[key] ?? null, setItem() { throw Error('The outline wrote to storage') }, removeItem() { throw Error('removed') } })
+
+test('every Maths reading and practice shortcut leads back to the same lesson objective', () => {
+  for (const strand of strands) {
+    const view = readCourseView(courses.find(course => course.id === strand.id), readOnly({}))
+    const html = outlineContents(view, null, escape)
+    const tasks = []
+    for (const block of strand.blocks) {
+      const reading = bookChapter(strand, block.id)
+      assert.ok(html.includes('href="' + mathReadingURL(strand, block.id, block.id) + '"'))
+      const task = mathTrack.bank.find(entry => entry.id === reading.practice)
+      if (task?.objective === block.id) tasks.push(mathPracticeURL(task, block.id))
+    }
+    assert.deepEqual([...html.matchAll(/href="(\/math#practice\/[^"]+)"/g)].map(match => match[1]), tasks)
+  }
+})
+
+test('topic bookmarks partition the strand in order and count tried checkpoints once', () => {
+  const course = courses.find(entry => entry.id === 'physics-maths')
+  const blocks = blocksOf(course)
+  const attempts = [true, false].map(ok => response(blocks[0].block, ok, '2026-12-01T10:00:00Z'))
+  const view = readCourseView(course, readOnly({ [course.prefix + 'learn.checkpoints']: JSON.stringify(attempts) }))
+  const all = outlineContents(view, null, escape)
+  assert.match(all, /<small>1\/3<span class="visually-hidden"> tried, next step/)
+  const links = html => [...html.matchAll(/href="(\/math#learn\/[^"]+)"/g)].map(match => match[1])
+  const topics = mathBooks[course.id].groups.map(group =>
+    blocks.filter(({ block }) => group.chapters.includes(block.id))).filter(group => group.length)
+  const selected = topics.flatMap(rows => {
+    const html = outlineContents(view, rows.at(-1).block.id, escape)
+    assert.equal((html.match(/aria-current="true"/g) ?? []).length, 1)
+    assert.equal((html.match(/href="\/math#quiz\//g) ?? []).length, 1)
+    assert.deepEqual(links(html), rows.map(({ chapter, block }) => '/math' + lessonLink(chapter, block)))
+    return links(html)
+  })
+  assert.deepEqual(selected, links(all))
+  assert.deepEqual(links(outlineContents(view, 'obsolete', escape)), links(all))
+})
 
 test('the outline lists units or, inside a single unit, its chapters and checkpoints', () => {
   const sections = outlineSections(roadmapEvidence(python.course, python.units, [], []))

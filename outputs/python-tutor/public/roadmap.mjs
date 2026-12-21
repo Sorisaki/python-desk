@@ -190,6 +190,10 @@ export function createRoadmap({ main, escape, storage }) {
       </div>
       ${shelf}${capstoneShelf({ course: id, path, escape })}
     </div>`
+    // A deep link can land below the fold in the scrollable list of topics.
+    const topics = main.querySelector?.('.outline-topics[open]')
+    const active = topics?.querySelector('[aria-current]')
+    if (active) topics.scrollTop = active.offsetTop + active.offsetHeight - topics.clientHeight
   }
 
   // A course's own constellation at #roadmap/sky/<course>[/<lesson>]. It only reads records.

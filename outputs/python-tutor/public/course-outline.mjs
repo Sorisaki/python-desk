@@ -2,6 +2,7 @@
 import { contentKey, lessonLink, quizLink } from './course.mjs'
 import { unitProgress } from './roadmap-graph.mjs'
 import { projectsForUnit, projectURL } from './python-projects.mjs'
+import { bookChapter, mathBooks, mathPracticeURL, mathReadingURL, mathTrack } from './math-model.mjs'
 
 const DAY = 864e5
 
@@ -42,12 +43,65 @@ export function sectionProgress({ complete, tried, total }) {
   return tried === total ? 'Quiz left' : tried + '/' + total
 }
 
+// Keep a single chapter and its readiness check intact. The topic links only narrow the list of
+// lessons. Use lesson IDs in bookmarks so a renamed or regrouped topic still opens in the right place.
+function topicIndex(view, blocks, detail, escape) {
+  const groups = mathBooks[view.id].groups
+  if (!groups) return
+  const byLesson = new Map(blocks.map(entry => [entry.block.id, entry]))
+  const topics = groups.map(group => ({
+    title: group.title, rows: group.chapters.map(id => byLesson.get(id)).filter(Boolean)
+  })).filter(topic => topic.rows.length)
+  // An incomplete textbook index must never hide a new lesson or change its study order.
+  const listed = topics.flatMap(topic => topic.rows)
+  if (listed.length !== blocks.length || listed.some((row, i) => row !== blocks[i])) return
+  const active = topics.find(topic => topic.rows.some(({ block }) => block.id === detail))
+  const base = '#roadmap/' + view.id + '/'
+  const href = topic => base + escape(topic.rows[0].block.id)
+  const menu = `<details class="outline-menu outline-topics"${globalThis.matchMedia?.('(max-width: 55rem)').matches ? '' : ' open'}>
+    <summary>Topics <span>${topics.length}</span></summary>
+    <nav aria-label="Lesson topics">
+      <a href="${base}all"${active ? '' : ' aria-current="true"'}>All lessons <small>${blocks.length}</small></a>
+      <ol role="list">${topics.map((topic, index) => {
+        const { title, rows } = topic
+        const tried = rows.filter(row => row.tried).length
+        const next = rows.some(row => row.block.checkpoint === view.next?.checkpoint)
+        return `<li><a href="${href(topic)}"${active === topic ? ' aria-current="true"' : ''}>
+          <span>${String(index + 1).padStart(2, '0')}</span>${escape(title)}
+          <small>${tried}/${rows.length}<span class="visually-hidden"> tried${next ? ', next step' : ''}</span></small>
+        </a></li>`
+      }).join('')}</ol>
+    </nav>
+  </details>`
+  const position = topics.indexOf(active)
+  const neighbor = (topic, label, rel) => topic ?
+    `<a href="${href(topic)}" rel="${rel}"><small>${label}</small>${escape(topic.title)}</a>` : ''
+  const turns = active ? `<nav class="outline-turns" aria-label="Adjacent topics">
+    ${neighbor(topics[position - 1], '← Previous topic', 'prev')}
+    ${neighbor(topics[position + 1], 'Next topic →', 'next')}
+  </nav>` : ''
+  return { menu, active, topics, turns }
+}
+
+function companions(strand, block, escape) {
+  const reading = bookChapter(strand, block.id)
+  if (!reading) return ''
+  const task = mathTrack.bank.find(entry => entry.id === reading.practice && entry.objective === block.id &&
+    (entry.kind === 'lab' || entry.kind === 'independent'))
+  const link = (url, label, title) => `<a href="${escape(url)}" aria-label="${label} · ${escape(title)}" title="${escape(title)}">${label}</a>`
+  return '<span class="outline-companions">' +
+    link(mathReadingURL(strand, block.id, block.id), 'Reading', reading.topic ?? reading.title) +
+    (task ? link(mathPracticeURL(task, block.id), 'Practice', task.title) : '') + '</span>'
+}
+
 export function outlineContents(view, detail, escape) {
   const { id, path, next, evidence } = view
   const sections = outlineSections(evidence)
   if (!sections.length) return ''
   const current = currentSection(sections, next)
   const selected = sections.find(section => section.id === detail) ?? current
+  const maths = Object.hasOwn(mathBooks, id)
+  const index = maths && topicIndex(view, selected.chapters[0].blocks, detail, escape)
   const type = evidence.length === 1 ? 'Chapter' : 'Unit'
   const menu = sections.length > 1 ? `
     <details class="outline-menu"${globalThis.matchMedia?.('(max-width: 55rem)').matches ? '' : ' open'}>
@@ -60,27 +114,34 @@ export function outlineContents(view, detail, escape) {
           <span>${String(index + 1).padStart(2, '0')}</span>${escape(section.title)}<small>${sectionProgress(section)}</small>
         </a></li>`
       }).join('')}</ol></nav>
-    </details>` : ''
+    </details>` : index?.menu ?? ''
 
-  const item = (href, title, status, state = '') =>
-    `<li data-state="${state}"${next?.href === href ? ' data-next' : ''}><a href="${escape(path + href)}">${escape(title)}</a><small>${next?.href === href ? 'Next' : status}</small></li>`
+  const item = (href, title, status, state = '', links = '') =>
+    `<li data-state="${state}"${next?.href === href ? ' data-next' : ''}><a href="${escape(path + href)}">${escape(title)}</a>${links}<small>${next?.href === href ? 'Next' : status}</small></li>`
   const quiz = (form, result, label) => !form ? '' :
     item(quizLink(form, result ? encodeURIComponent(result.id) : undefined), /\bquiz\b/i.test(form.title) ? form.title : label + ' · ' + form.title,
       result?.kind === 'first' ? 'First score ' + result.score + '/' + result.total : result ? 'Submitted' : 'Not taken', 'quiz')
-  const chapters = selected.chapters.map(({ chapter, blocks, submission }) => `
-    <section>
+  const chapters = selected.chapters.map(({ chapter, blocks, submission }) => {
+    const lessons = rows => rows.map(({ block, tried, correct }) => item(lessonLink(chapter, block), block.objective,
+      correct ? 'Verified' : tried ? 'Tried' : 'Not tried', correct ? 'verified' : tried ? 'tried' : 'open',
+      maths ? companions(view, block, escape) : '')).join('')
+    const check = quiz(chapter.quiz, submission, maths ? 'Strand check' : 'Chapter quiz')
+    if (index && !index.active) return index.topics.map(({ title, rows }) =>
+      `<section><h3>${escape(title)}</h3><ul role="list">${lessons(rows)}</ul></section>`).join('') +
+      (check ? '<ul role="list">' + check + '</ul>' : '')
+    return `<section>
       ${chapter.title === selected.title ? '' : '<h3>' + escape(chapter.title) + '</h3>'}
-      <ul role="list">${blocks.map(({ block, tried, correct }) => item(lessonLink(chapter, block), block.objective,
-        correct ? 'Verified' : tried ? 'Tried' : 'Not tried', correct ? 'verified' : tried ? 'tried' : 'open')).join('')}
-        ${quiz(chapter.quiz, submission, 'Chapter quiz')}</ul>
-    </section>`).join('')
+      <ul role="list">${lessons(index?.active?.rows ?? blocks)}${check}</ul>
+    </section>`
+  }).join('')
   const unitQuiz = evidence.length > 1 || selected === sections.at(-1) ? quiz(selected.unit.quiz, selected.submission, 'Unit quiz') : ''
   const projects = id === 'python' ? projectsForUnit(selected.unit.id).map(([key, plan]) =>
     item(projectURL(key), plan.title, 'Project', 'project')).join('') : ''
   return `<div class="outline-layout">${menu}
     <section id="outline-unit" aria-labelledby="outline-unit-title">
-      <h2 id="outline-unit-title" tabindex="-1">${escape(selected.title)}</h2>
+      <h2 id="outline-unit-title" tabindex="-1">${escape(index?.active?.title ?? selected.title)}</h2>
       ${chapters}${unitQuiz || projects ? '<ul role="list">' + unitQuiz + projects + '</ul>' : ''}
+      ${index?.turns ?? ''}
     </section>
   </div>`
 }
