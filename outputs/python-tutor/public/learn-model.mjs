@@ -1,4 +1,5 @@
-import { gradeAnswer } from './bank.mjs'
+import { gradeAnswer, normalizeAnswer } from './bank.mjs'
+import { answerFeedback } from './answer-feedback.mjs'
 import { isGradeResult } from './model.mjs'
 import { contentKey } from './course.mjs'
 
@@ -104,6 +105,21 @@ export function hasAnswer(item, answer) {
   return item.kind !== 'code' || answer.trim() !== item.starter.trim()
 }
 
+const slips = new Map(Object.values(answerFeedback).flatMap(items => Object.entries(items)))
+
+// The same value written differently: quotes, brackets, commas or a full stop around what print would show.
+const bare = value => value.replace(/["'`]/g, '').replace(/[,;()[\]{}]/g, ' ').replace(/\s+/g, ' ').replace(/\.$/, '').trim()
+
+// What to say about one wrong typed answer: the slip it points to, or that only its format differs.
+export function wrongAnswerDetail(item, answer) {
+  const given = normalizeAnswer(answer, item.format)
+  const known = item.mistakes?.[given] ?? slips.get(contentKey(item))?.[given]
+  if (known) return known
+  if (item.accepted?.some(accepted => bare(accepted) === bare(given))) {
+    return 'The value is right, but the way it is written differs. Type it as the question asks: no added quotes, brackets or punctuation, and a space between separate printed values.'
+  }
+}
+
 export async function evaluateItem(item, answer, execute) {
   if (item.kind === 'explain') return { ok: null, selfReview: true }
   if (item.kind === 'choice') {
@@ -111,7 +127,8 @@ export async function evaluateItem(item, answer, execute) {
   }
   if (item.kind === 'short') {
     const result = gradeAnswer(item, answer)
-    return { ok: result.results[0].ok, detail: item.mistakes?.[answer.trim().toLowerCase()] }
+    const { ok } = result.results[0]
+    return { ok, detail: ok ? item.mistakes?.[normalizeAnswer(answer, item.format)] : wrongAnswerDetail(item, answer) }
   }
   const report = await execute(answer, item.tests, item.execution)
   if (report.infrastructure) return { infrastructure: report.infrastructure }

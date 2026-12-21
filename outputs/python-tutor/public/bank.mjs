@@ -350,13 +350,17 @@ export function getRefresher(skill, items = bank) {
   if (source) return asRefresher(source)
 }
 
-export function gradeAnswer(task, value) {
-  let normalized = value.trim().toLowerCase().replace(/\s+/g, ' ')
-  if (task.format === 'integer-list' && /^\[\s*[+-]?\d+(\s*,\s*[+-]?\d+)*\s*,?\s*\]$/.test(normalized)) {
-    normalized = JSON.stringify(normalized.match(/[+-]?\d+/g).map(Number))
-  } else if (/^[+-]?\d+$/.test(normalized)) {
-    normalized = String(Number(normalized))
+// The form a typed answer is compared in: case, spacing and leading zeros do not matter.
+export function normalizeAnswer(value, format) {
+  const normalized = value.trim().toLowerCase().replace(/\s+/g, ' ')
+  if (format === 'integer-list' && /^\[\s*[+-]?\d+(\s*,\s*[+-]?\d+)*\s*,?\s*\]$/.test(normalized)) {
+    return JSON.stringify(normalized.match(/[+-]?\d+/g).map(Number))
   }
+  return /^[+-]?\d+$/.test(normalized) ? String(Number(normalized)) : normalized
+}
+
+export function gradeAnswer(task, value) {
+  const normalized = normalizeAnswer(value, task.format)
   const ok = task.accepted.includes(normalized)
   // A known wrong answer can name the misconception that produces it (Physics problem sets).
   const misconception = !ok && task.misconceptions?.[normalized]

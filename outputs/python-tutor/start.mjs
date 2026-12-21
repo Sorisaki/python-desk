@@ -29,7 +29,7 @@ const appFiles = new Map([
     'app', 'bank', 'bridges', 'c-course', 'c-figures', 'capstone-circuit', 'capstone-crc', 'capstones',
     'course-art', 'course-contents', 'course-outline', 'course', 'cpp-bank', 'cpp-bridge-tallies', 'cpp-curriculum', 'cpp-figures', 'cpp-practical',
     'curriculum', 'dashboard', 'diagnose', 'diagnosis-ui', 'diagnostic-items', 'evidence', 'exam-ui', 'extensions',
-    'field-studies', 'field-ui', 'figure-kit', 'fsrs', 'guided-answers', 'guided-lesson', 'guided-sketch', 'learn-model', 'learn', 'lesson-notes-c',
+    'answer-feedback', 'field-studies', 'field-ui', 'figure-kit', 'fsrs', 'guided-answers', 'guided-lesson', 'guided-sketch', 'learn-model', 'learn', 'lesson-notes-c',
     'lesson-notes-cpp', 'lesson-notes-math', 'lesson-notes-physics', 'lesson-notes-python-adv',
     'lesson-notes-python', 'lesson-notes', 'lesson-topics', 'mastery', 'math-book-calculus', 'math-book-discrete',
     'math-book-linear', 'math-book-number-theory-powers', 'math-book-number-theory', 'math-book-physics-calc',

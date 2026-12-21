@@ -649,10 +649,10 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const feedback = last?.answer === answer ? last.grade : undefined
     const renderedFeedback = feedback ? `<div class="feedback ${feedback.ok === false ? 'miss' : ''}" id="checkpoint-feedback" tabindex="-1">
       <strong>${feedback.selfReview ? 'Compare your reasoning' : feedback.ok ? 'Correct' : 'Try again'}</strong>
-      ${feedback.selfReview ? '' : '<span class="tag">Verified</span>'}
       ${feedback.detail ? `<p>${item.kind === 'code' ? escape(feedback.detail) : prose(feedback.detail)}</p>` : ''}
-      <p>${prose(item.explanation)}</p>
-      ${item.kind === 'code' && feedback.ok === false ? `<details><summary>Reference edit</summary>${code(item.solution)}</details>` : ''}</div>` : ''
+      ${feedback.ok === false ? `${feedback.detail ? '' : `<p>${item.kind === 'choice' ? 'Reread the question and rule out one option at a time' : 'Work through it once more, one step at a time'}, then try again.</p>`}
+        <details><summary>Show the explanation</summary><p>${prose(item.explanation)}</p>
+        ${item.kind === 'code' ? '<p>Reference edit</p>' + code(item.solution) : ''}</details>` : `<p>${prose(item.explanation)}</p>`}</div>` : ''
     const practice = bank.find(task => task.id === chapter.practice)
     const guided = bank.find(task => task.id === chapter.guided)
     const teaching = teachingFor(block)
