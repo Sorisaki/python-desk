@@ -173,6 +173,26 @@ test('a fall can be fast to settle and slow to cover the wall', () => {
   near(q2 / s2, 640, 5)
 })
 
+test('Millikan’s measured times give near-integer steps only from the field-off velocity', () => {
+  // Table 1 gives 1.303 cm. Work in cm and compare times directly so the
+  // distance cancels from the force ratios, independently of the display.
+  const { draw } = relaxationFigures.mpOilDrop
+  const times = [67.73, 26.40, 16.50, 11.90], fall = 120.35
+  const fromRest = draw({ baseline: 0 }), fromFall = draw({ baseline: 1 })
+  const ratios = times.map(t => (fall + t) * times[0] / ((fall + times[0]) * t))
+  for (const [i, t] of times.entries()) {
+    const shift = 1.303 * (1 / t + 1 / fall)
+    assert.ok(fromRest.plot.includes('>' + t.toFixed(2) + ' s<'))
+    assert.ok(fromRest.result.includes((times[0] / t).toFixed(2) + '×'))
+    assert.ok(fromFall.result.includes((10 * shift).toFixed(4)))
+    assert.ok(fromFall.plot.includes('>' + ratios[i].toFixed(2) + '×<'))
+    near(ratios[i], i + 1, 0.014)
+  }
+  const text = strings(lesson.opening.find(section => section.id === 'clouds')).join(' ')
+  assert.ok(text.includes(ratios.map(r => r.toFixed(2)).join(', ')))
+  assert.match(text, /Table 1 on p\. 57/)
+})
+
 test('force arrows, swept area and apparent lag agree with the equations at the selected time', () => {
   const { mpBrakeField, mpBrakeRide, mpMovingTarget } = relaxationFigures
   const balance = mpBrakeField.presets.find(p => p.values.v0 === 1.96).values.v0

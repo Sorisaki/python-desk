@@ -145,6 +145,7 @@
 .gl-cloud-pair figcaption { font: 600 1em/1.45 system-ui, sans-serif; margin: .35rem 0 .6rem; }
 .gl-art-timing svg { max-width: 27rem; }
 .gl-art-timing svg text { font-size: 15px; }
+.guided .study-figure[data-study-figure="mpOilDrop"] svg text { font-size: 15px; }
 .gl-arch { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
 .gl-sky { fill: color-mix(in srgb, var(--series) 15%, var(--surface)); }
 .gl-sun { fill: color-mix(in srgb, var(--bronze) 46%, var(--surface)); }

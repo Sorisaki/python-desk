@@ -148,6 +148,21 @@ test('the cloud investigation can be run by keyboard and revisited without gradi
   expect(keys).toEqual(['python-desk.math.v1.learn.checkpoint-draft.guided-mp-calc-first-order-ode@1'])
 })
 
+test('a reader can compare Millikan’s timings by keyboard before answering the cloud checks', async ({ page }) => {
+  await open(page)
+  const oil = page.locator('[data-study-figure="mpOilDrop"]')
+  await expect(oil).toBeHidden()
+  await page.getByText(/Try Millikan’s oil-drop experiment/).press('Enter')
+  await expect(oil.getByRole('status')).toContainText('1.00×, 2.57×, 4.10×, 5.69×')
+  const reference = oil.getByRole('combobox', { name: 'Measure from' })
+  await reference.press('ArrowDown')
+  await expect(oil.getByRole('status')).toContainText('0.3006, 0.6018, 0.8980, 1.2032 mm/s')
+  await expect(oil.getByRole('img')).toHaveAccessibleName(/67.73, 26.40, 16.50, 11.90 seconds.*1.00×, 2.00×, 2.99×, 4.00×/)
+  await reference.press('ArrowUp')
+  await expect(oil.getByRole('status')).toContainText('5.69×')
+  await expect(page.locator('.gl-art-timing')).toBeHidden()
+})
+
 test('the guess can be sketched with a pointer or the arrow keys, and it returns beside the real ride', async ({ page }) => {
   await open(page)
   const pad = page.locator('[data-gl-sketch]'), handles = pad.getByRole('slider')

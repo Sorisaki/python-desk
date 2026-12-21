@@ -6,4 +6,6 @@ Section 10 adapts project story R7-13 for the current climber and cyclist. It se
 
 The block and draft remain at version 1. The two new checks are unscored. Existing answers keep their IDs. The old thermometer check 18 now displays as check 20. The scored checkpoint, short lesson, textbook and course dependencies are unchanged.
 
+**Oil drop.** Near the end of section 10, open **Try Millikan’s oil-drop experiment**. Switch **Measure from** between **Rest** and **The field-off fall**. The same four arrow tips now show two different comparisons. The owner approved [Millikan’s Nobel lecture](https://www.nobelprize.org/uploads/2018/06/millikan-lecture.pdf#page=4) for this history. Table 1 gives the timed distance and mean times. The ratios and two-balance derivation are our reconstruction. This optional exploration is available before answering either cloud check.
+
 **Next learner observation.** After a break, ask for a fair test of two drag laws when the available measurements are fall times and independently measured diameters. Look for an explanation of why one fall can set a scale but cannot select a law. Browser and numerical checks do not answer that question.

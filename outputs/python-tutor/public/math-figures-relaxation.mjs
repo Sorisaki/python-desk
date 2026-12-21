@@ -220,7 +220,42 @@ function cloudFigure({ radius, minutes }) {
   }
 }
 
+// Millikan, Nobel lecture (23 May 1924), Table 1, p. 57. The timed path is
+// 1.303 cm. Use the printed means, not individual runs or the plate spacing.
+const oilPath = 13.03, fallTime = 120.35, riseTimes = [67.73, 26.40, 16.50, 11.90]
+function oilFigure({ baseline }) {
+  // Down is positive. Moving the reference changes only the tails of the arrows.
+  const fall = oilPath / fallTime, start = baseline ? fall : 0
+  const velocities = riseTimes.map(seconds => -oilPath / seconds)
+  const lengths = velocities.map(v => start - v)
+  const ratios = lengths.map(length => fixed(length / lengths[0]) + '×')
+  const y = v => 222 + 176 * v
+  const guide = (v, name) => label(58, y(v) + (v === 0 ? 2 : 8), name, 'end', 'gl-label') +
+    line(66, y(v), 350, y(v), v === start ? 'gl-curve' : 'gl-level')
+  const guides = baseline ? [1, 2, 3, 4].map(n => line(66, y(fall - n * lengths[0]), 350, y(fall - n * lengths[0]), 'gl-drop')).join('') : ''
+  const arrows = velocities.map((v, i) => {
+    const x = 100 + 72 * i
+    return arrow([x, y(start)], [x, y(v)], 'gl-weight') + dot(x, y(start), 'gl-dot') +
+      label(x, y(v) - 7, ratios[i], 'middle', 'gl-label gl-over') +
+      label(x, 271, fixed(riseTimes[i]) + ' s')
+  }).join('')
+  const result = (baseline ? 'The upward changes' : 'The rise speeds') + ' are ' +
+    lengths.map(value => fixed(value, 4)).join(', ') + ' mm/s. In multiples of the first, these are ' +
+    ratios.join(', ') + '.'
+  return {
+    plot: svg(360, 284, 'From left to right, mean rise times of ' + riseTimes.map(t => fixed(t)).join(', ') +
+      ' seconds. ' + result, guides + guide(0, 'Rest') + guide(fall, 'Fall') + label(58, 271, 'Rise', 'end', 'gl-label') + arrows),
+    result,
+    detail: ''
+  }
+}
+
 export const relaxationFigures = {
+  mpOilDrop: { guided: true, title: 'Where should the arrows start?',
+    prompt: 'Each tip marks a steady upward velocity. Compare the second arrow with the first. Now move the starting line to the fall. What pattern emerges across all four?',
+    controls: [choice('baseline', 'Measure from', ['Rest', 'The field-off fall'])],
+    draw: oilFigure, key: 'Each arrow is labelled in multiples of the first. The times below are for the same 13.03 mm rise.',
+    places: { lesson: [block], parts: [] } },
   mpCloud: { guided: true, title: 'Two drops, two clocks',
     prompt: 'A small drop reaches 95% of its own terminal speed first. Can it win the race down the wall? Give it a larger radius until the two speed curves coincide.',
     controls: [slider('radius', 'Right drop radius (µm)', 1, 9, 3, 1), slider('minutes', 'Time in still air (min)', 1, 20, 10, 1)],
@@ -444,4 +479,26 @@ function timing() {
     row(115, 'Rival', 14.7, 'gl-curve-second') + row(150, '6 µm', 8, 'gl-tangent'))
 }
 
-export const relaxationArt = { timing, gallery, wall, forces, stand, gaps, slack, halving, balloon, circuit, probe, track, cup, teaPeak }
+// The arrows trace successive trips along the same path, separated here for clarity.
+function oil() {
+  const spray = [[82, 31], [97, 35], [111, 32], [123, 41], [93, 45], [105, 53], [133, 56], [115, 68]]
+  return svg(230, 314, 'Oil spray enters a pinhole. Between two plates the same drop crosses marks 13.03 mm apart, falling with the field off and rising with it on when charged. Schematic, drop enlarged.',
+    `<path class="gl-drum" d="M18 65 V53 Q18 46 29 42 V32 H47 V42 Q58 46 58 53 V65 Z"/>
+    <path class="gl-tea" d="M20 51 Q30 48 39 52 T56 51 V63 H20Z"/>
+    <path class="gl-wire" d="M38 60 V24 H69 V30 M31 37 H45"/>
+    <path class="gl-hold-1" d="M4 23 C4 10 23 10 29 20 H38 V27 H29 C23 37 4 37 4 23Z"/>
+    ${spray.map(([x, y], i) => dot(x, y, 'gl-drum-core', i === 7 ? 3.5 : 1.7)).join('')}
+    ${label(151, 25, 'Oil spray')}
+    <path class="gl-sky" d="M16 88 H214 V260 H16Z"/>
+    <path class="gl-plate-thick" d="M13 85 H109 M121 85 H217 M13 263 H217"/>
+    ${[44, 79, 151, 186].map(x => label(x, 79, '−') + label(x, 281, '+')).join('')}
+    ${[104, 244].map(y => line(18, y, 211, y, 'gl-level')).join('')}
+    ${line(115, 90, 115, 244, 'gl-drop')}
+    ${arrow([72, 108], [72, 240], 'gl-weight') + arrow([158, 240], [158, 108], 'gl-brake')}
+    ${dot(115, 167, 'gl-sphere gl-other', 11) + dot(111, 163, 'gl-glint', 3)}
+    ${label(62, 143, 'Off', 'end') + label(168, 216, 'On', 'start')}
+    <path class="gl-measure" d="M205 104 h13 V244 h-13"/>
+    ${label(115, 306, 'Timed path · 13.03 mm', 'middle', 'gl-label')}`)
+}
+
+export const relaxationArt = { timing, gallery, oil, wall, forces, stand, gaps, slack, halving, balloon, circuit, probe, track, cup, teaPeak }

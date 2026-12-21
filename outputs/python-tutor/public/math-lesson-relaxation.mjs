@@ -444,9 +444,36 @@ const clouds = { id: 'clouds', title: 'Why do clouds stay up?', parts: [
       { text: 'Now uncover the 8 s reading. It favours the first law at these sizes. A single pair of times cannot tell you how a much larger drop will fall. Before trusting the comparison, check that each drop takes the same time over the next equal distance. Otherwise you may still be timing the start.' }
     ] } }
   ] },
-  { aside: { title: 'The experiment, the paper and the model', parts: [
+  { ask: 'Could you count electric charges with a stopwatch?' },
+  { beside: 'oil', parts: [
+    { text: 'For the cloud we changed the size of the drop on purpose. Robert Millikan needed a drop that would stay the same size. If it evaporated as he watched, how would he know whether it moved differently because it weighed less or because its electric charge had changed?' },
+    { text: 'In his Nobel lecture Millikan described spraying oil from an atomizer. A tiny drop drifted through a pinhole in the upper of two metal plates. He could switch the electric field between the plates on and off. To change the charge on the drop he could let it catch ions from the air.' },
+    { text: 'One of the most revealing readings on his stopwatch was a time that **didn’t change**. Once the drop had lost all its charge, it took just as long to fall with the field on as with it off, as closely as he could measure. Give it a single unit of charge of the right sign and the same field could send it back up.' }
+  ] },
+  { aside: { title: 'Try Millikan’s oil-drop experiment with his four mean rise times', parts: [
+    { text: 'Follow one drop between marks 13.03 mm apart. With the field off, the fall took an average of 120.35 s. For four different charges Millikan reported four mean rise times with the field on. The two longest were 67.73 s and 26.40 s. If the second charge was twice the first, why didn’t the time halve?' },
+    { figure: 'mpOilDrop' },
+    { text: 'Imagine adjusting the field until the drop hangs motionless. The rise speed would be zero, yet the field would be holding up the drop. Measuring from rest would miss the entire effect.' },
+    { text: 'Keep down positive, as on the climbing wall. Pair the fall with the slowest rise. Divide the distance by each time and give the rise a minus sign.' },
+    { eq: 'v_(off) = 13.03/120.35', unit: 'mm/s' },
+    { eq: 'v_(on) = −13.03/67.73', unit: 'mm/s' },
+    { text: 'Measure from the downward velocity to the upward one. The arrow crosses zero, so its length is the **sum** of the two speeds.' },
+    { eq: 'v_(off) − v_(on) ≈ 0.3006', unit: 'mm/s' },
+    { text: 'Try the 26.40 s rise. You get 0.6018 mm/s, almost exactly twice the first change. The field has to overcome the same downward drift each time. That is why doubling its effect more than doubles the rise speed.' },
+    { text: 'How does this get us from a stopwatch to a force? Use our cloud model again, with linear drag $−bv$ and buoyancy neglected. Let $W$ be the drop’s weight and $F$ the size of the upward electric force. At each terminal velocity $dv/dt = 0$. Write the force balance twice.' },
+    { derive: { title: 'One drop, two equilibria', lines: [
+      ['0 = W − bv_(off)', 'With the field off, drag holds the weight in balance.'],
+      ['0 = W − F − bv_(on)', 'With the field on, the drop rises. Now drag points down.'],
+      ['F = b(v_(off) − v_(on))', 'Subtract. The same weight appears in both lines, so it cancels.']
+    ] } },
+    { text: 'Divide one electric force by another and $b$ cancels too. Now you can see why Millikan cared about evaporation. If the drop shrank between trips, both $W$ and $b$ could change.' },
+    { text: 'The four forces come out in the ratios **1.00, 2.00, 2.99, 4.00**. Millikan used the force in a fixed field as his measure of charge. Those nearly whole steps were his evidence that charge comes in units.' },
+    { text: 'Measuring the size of one unit was a separate problem. For drops this small Millikan had to investigate how to correct Stokes’s law. The ratios let us see the pattern before we know the correction.' }
+  ] } },
+  { aside: { title: 'The experiments, the paper and the model', parts: [
     { small: 'For the gallery experiment, see Charles Leedham-Green, “Desaguliers, Hogs’ bladders, and St Paul’s cathedral” (2021), on the experiments in Book II of Newton’s Principia.' },
-    { small: 'For the original cloud calculation, see G. G. Stokes, On the Effect of the Internal Friction of Fluids on the Motion of Pendulums (1851), §43, following equation (127). The table gives his predictions. The wall race uses our own sizes and numbers.' }
+    { small: 'For the original cloud calculation, see G. G. Stokes, On the Effect of the Internal Friction of Fluids on the Motion of Pendulums (1851), §43, following equation (127). The table gives his predictions. The wall race uses our own sizes and numbers.' },
+    { small: 'Robert A. Millikan, “The electron and the light-quant from the experimental point of view”, Nobel lecture, 23 May 1924, pp. 56–59. The distance and mean times come from Table 1 on p. 57. The arrows and ratios are our calculations from those rounded means.' }
   ] } }
 ] }
 
