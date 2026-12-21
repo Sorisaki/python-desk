@@ -309,6 +309,11 @@
 .gl-locked { color: var(--muted); font: 400 .84em/1.5 system-ui, sans-serif; }
 .gl-solution[open] { padding: .4rem 1.1rem 1rem; border-inline-start: .2rem solid var(--formula); }
 .gl-solution .prose-equation { margin-block: .2em .8em; }
+.guided .study-figure[data-study-figure="mpWallHeight"] svg text { font-size: 14px; }
+@media (max-width: 35rem) {
+  .gl-solution .gl-figure { margin-inline: -1.1rem; }
+  .guided .study-figure[data-study-figure="mpWallHeight"] svg text { font-size: 16px; }
+}
 .gl-revisit { padding: 1.1rem 1.25rem; border-inline-start: .28rem solid var(--study-blue); background: color-mix(in srgb, var(--study-blue) 6%, var(--surface)); border-radius: .3rem; }
 .gl-revisit p + p { margin-top: .7em; font-weight: 650; }
 .gl-revisit .gl-art { margin-top: 1em; }
@@ -324,6 +329,25 @@
 /* Sections of the lesson, beside the page or above it */
 .gl-rail { min-width: 0; }
 .gl-rail > .learn-blocks { background: none; border: 0; border-top: 2px solid var(--accent-line); border-radius: 0; padding: 0; }
+.gl-problem-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 0 1.4em; }
+.gl-problem-index button {
+  display: flex;
+  align-items: baseline;
+  gap: .7em;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent);
+  padding: .75em .3em;
+  text-align: start;
+  white-space: normal;
+}
+.gl-problem-index button:hover { background: var(--hover); }
+.gl-problem-index .gl-count { font-size: .9em; }
+.gl-section :is(.gl-problem-index, h4[tabindex]) { scroll-margin-top: calc(var(--lesson-bar, 0px) + 1.4rem); }
+.gl-section :is(.gl-problem-index, h4[tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.gl-back { margin-top: .65em; }
 .gl-map ol { list-style: none; margin: 0; padding: 0 0 .75rem; }
 .gl-map button {
   display: flex;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createGuidedLessons, drillChecks, evaluateCheck, guidedLessons, lessonChecks, readNumber } from '../public/guided-lesson.mjs'
 import { readAnswer } from '../public/guided-answers.mjs'
 import { drawn, nudge, sketchMarkup, sketchResult, stroke } from '../public/guided-sketch.mjs'
-import { brakeModel, chase, clocks, gapSteps, probeMemory, turns, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea, waterDrop } from '../public/math-figures-relaxation.mjs'
+import { atMat, brakeModel, chase, clocks, gapSteps, probeMemory, turns, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea, waterDrop } from '../public/math-figures-relaxation.mjs'
 import { relaxationDrill } from '../public/math-lesson-relaxation.mjs'
 import { strands } from '../public/math-model.mjs'
 
@@ -129,6 +129,19 @@ test('a typed calculation is worked out, and text that is not one is refused', (
   assert.equal(evaluateCheck(check('gap-ratio'), '3/4').came, undefined)
 })
 
+test('powers respect a closed function call and arithmetic cannot hide a failed intermediate', () => {
+  near(readNumber('ln(3)^2'), Math.log(3) ** 2, 1e-12)
+  near(readNumber('ln 3^2'), Math.log(9), 1e-12)
+  near(readNumber('tanh(1)²'), Math.tanh(1) ** 2, 1e-12)
+  near(readNumber('log10(1000)^2'), 9, 1e-12)
+  for (const typed of ['1/(1/0)', '(2/0)^0', 'sqrt(-1)^0', '1/exp(1000)', '1/(1e300 * 1e300)'])
+    assert.equal(readAnswer(typed), null, typed)
+  assert.equal(readNumber('0,857'), 0.857)
+  assert.equal(readNumber('12,345'), 12345)
+  for (const [id, input] of [['speed-at', '1.52 m / s'], ['choose-b', '470.4 N / (m / s)'], ['rate-at-one', '4.8 m / s ^ 2']])
+    assert.ok(evaluateCheck(check(id), input).ok, input)
+})
+
 test('an answer in another unit of the same kind is the same answer', () => {
   for (const [id, text] of [['ninety', '461 ms'], ['delay-design', '45500 Ω'], ['speed-at', '5.48 km/h'], ['later-time', '166 s'], ['fins-length', '600 cm'], ['gap-ratio', '75 %']])
     assert.equal(evaluateCheck(check(id), text).ok, true, id + ' refuses ' + text)
@@ -240,6 +253,13 @@ test('the answers about the climb agree with a direct numerical solution', () =>
   // At impact the bag is 12 m down. Check where the climber is at that same instant,
   // then check the slightly later slider stop used in the replay.
   const bagTime = Math.sqrt(24 / 9.8)
+  const preset = relaxationFigures.mpBrakeRide.presets.find(p => p.label === 'Bag lands')
+  const impact = relaxationFigures.mpBrakeRide.draw(preset.values), atImpact = solve(ride, 0, bagTime).area
+  assert.ok(impact.result.includes(bagTime.toFixed(4) + ' s'))
+  assert.ok(impact.result.includes('fallen ' + atImpact.toFixed(2) + ' m'))
+  assert.ok(impact.result.includes((12 - atImpact).toFixed(2) + ' m to go'))
+  assert.ok(impact.detail.includes(atImpact.toFixed(3) + ' m'))
+  assert.doesNotMatch(relaxationFigures.mpBrakeDesign.draw({ m: 40, b: 700, t: 2 }).result, /100 %/)
   near(ride(0), 9.8, 1e-12)
   near(bagTime, 1.56, 0.005)
   near(solve(ride, 0, bagTime).area, 2.7, 0.05)
@@ -277,6 +297,26 @@ test('the answers to the examples and problems agree with a direct numerical sol
   const ball = v => 9.8 - 0.010 * v * v / 0.20
   near(check('quad-vt').answer, solve(ball, 0, 30).y, 1e-4); near(check('quad-speed').answer, solve(ball, 0, 14 / 9.8).y, 1e-5)
   near(check('quad-speed').answer / 14, 0.76, 0.005)
+})
+
+test('the two landing dots use the same distance and different times, even on a short wall', () => {
+  const { draw } = relaxationFigures.mpWallHeight
+  for (const [setting, b] of [156.8, 470, 470.4, 471].entries()) {
+    for (const height of [0.1, 0.5, 3.7, 12]) {
+      const frame = draw({ height, setting })
+      const [light, heavy] = [40, 120].map(m => {
+        const { time, speed } = atMat(brakeModel(m, b), height)
+        const direct = solve(v => (9.8 * m - b * v) / m, 0, time, 12000)
+        near(direct.area, height, 2e-6)
+        near(direct.y, speed, 1e-8)
+        assert.ok(frame.result.includes(direct.y.toFixed(3) + ' m/s'))
+        return direct.y
+      })
+      assert.ok(frame.result.includes((heavy / light).toFixed(2) + ' to 1'))
+      if (height === 12) assert.equal(heavy > 2.5, b < 470.4)
+      if (setting === 0) assert.ok(heavy / light < 2.9)
+    }
+  }
 })
 
 test('the printed tables match the arithmetic they describe', () => {

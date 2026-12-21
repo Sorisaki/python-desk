@@ -602,6 +602,7 @@ const moving = { id: 'moving', title: 'When the target moves', parts: [
 ] }
 
 const problems = { id: 'problems', title: 'Problems', parts: [
+  { problemIndex: true },
   { text: 'A useful habit for these problems is to write down one thing you expect the answer to do before you touch the numbers. Keep that prediction in sight. If you get stuck, open one hint at a time. After you’ve tried each part you can compare your route with the full solution.' },
   { ask: 'Core problems · Find the time, the target or the distance' },
   { problem: { id: 'delay', title: 'A delay circuit', art: 'circuit',
@@ -714,17 +715,17 @@ const problems = { id: 'problems', title: 'Problems', parts: [
         right: 'The heaviest climber sets the bound. Solve $120 × 9.8/b ≤ 2.5$ to get $b ≥ 470.4$ kg/s. To meet the bound with a whole number, round up to 471. This climber is within 5 % of terminal speed after about 1.3 m.',
         wrong: [
           [470, 'Rounding down breaks the bound. Try $120 × 9.8/470$ and compare with 2.5. Give the exact minimum or round up to the first whole number.', 0.39],
-          [40 * 9.8 / 2.5, 'On that brake the 40 kg climber lands at 2.5 m/s, and the 120 kg climber lands three times as fast.', 1],
+          [40 * 9.8 / 2.5, 'That sets the 40 kg climber’s terminal speed to 2.5 m/s. For the 120 kg climber the bound is three times as high. Which mass should set the limit?', 1],
           [80 * 9.8 / 2.5, 'That suits the average climber. Who lands fastest?', 1]
         ],
         hint: 'Terminal speed is $mg/b$. Which climber sets the limit?' },
       { id: 'choose-light', kind: 'number', prompt: 'With that brake, at what speed does a 40 kg climber land?', answer: 2.5 / 3, tol: 0.006, unit: 'm/s',
-        right: 'One third of the mass gives one third of the speed. This climber takes more than 14 s to come down, and the heaviest takes about 5 s.',
+        right: 'One third of the mass gives one third of the terminal speed. With this brake both climbers are very close to their limits by the mat. The lighter one takes more than 14 s to come down, the heavier about 5 s.',
         wrong: [[2.5, 'That is the 120 kg climber’s speed. Terminal speed is proportional to mass.']],
         hint: 'Terminal speed is proportional to mass.' },
-      { id: 'choose-law', kind: 'choice', prompt: 'You would like light and heavy climbers to land at more nearly the same speed. Which change to the brake would help?', correct: 1, options: [
-        ['A pull of $bv$ with a larger $b$', 'Everyone slows down, but the ratio of the two speeds is still 3 to 1.'],
-        ['A pull of $cv²$ instead of $bv$', 'Now $mg = cv_t²$, so $v_t$ is proportional to the square root of the mass. The ratio falls from 3 to $√3 = 1.7$.'],
+      { id: 'choose-law', kind: 'choice', prompt: 'You want the ratio of the heavy and light climbers’ **terminal speeds** to be closer to 1. Which change to the brake would help?', correct: 1, options: [
+        ['A pull of $bv$ with a larger $b$', 'Both terminal speeds fall in the same proportion. Divide one by the other and $b$ cancels. The ratio is still 3 to 1.'],
+        ['A pull of $cv²$ instead of $bv$', 'Now $mg = cv_t²$, so $v_t$ is proportional to the square root of the mass. The ratio falls from 3 to $√3 ≈ 1.7$.'],
         ['A pull of $c√v$ instead of $bv$', 'Now $mg = c√v_t$, so $v_t$ is proportional to $m²$, and the ratio grows to 9.']] }
     ],
     hints: [
@@ -734,7 +735,11 @@ const problems = { id: 'problems', title: 'Problems', parts: [
     ],
     solution: [
       { text: 'Who needs the most braking? Since $mg/b$ increases with mass, design for 120 kg. From rest the speed approaches that bound from below. Setting the bound to 2.5 m/s gives $b = 120 × 9.8/2.5 = 470.4$ kg/s. Rounding down to 470 would break the bound. At 470.4 the heaviest climber has $τ ≈ 0.26$ s and nearly 20 time constants before landing. The lightest lands at about $40 × 9.8/470.4 ≈ 0.83$ m/s.' },
-      { text: 'For a pull $cv^n$, setting $mg$ equal to $cv_t^n$ makes $v_t$ proportional to $m^(1/n)$. A 3 to 1 ratio of masses becomes a speed ratio of $3^(1/n)$: 3 for $n = 1$, 1.7 for $n = 2$, and 9 for $n = ½$. The more steeply the pull rises with speed, the less the mass matters.' }
+      { text: 'For a pull $cv^n$, balancing $mg$ against $cv_t^n$ makes $v_t$ proportional to $m^(1/n)$. A mass ratio of 3 gives a terminal speed ratio of $3^(1/n)$. That’s 3 for $n = 1$, about 1.7 for $n = 2$, and 9 for $n = ½$.' },
+      { ask: 'What if the wall were only half a metre high?' },
+      { text: 'At release both climbers accelerate at $g$. Give them very little room to fall and they’ll reach the mat at nearly the same speed. How far do you have to let them fall before the ratio of their terminal speeds is a good guide?' },
+      { figure: 'mpWallHeight' },
+      { text: 'Each dot comes from the distance formula in the first worked example. Try a time. If the climber hasn’t reached the mat, try a later one. If the formula takes you through the floor, try an earlier one. Narrow the interval until you know when each climber lands, then read each speed at its own landing time.' }
     ] } },
   { problem: { id: 'tea', title: 'How hot was the tea?', art: 'cup',
     story: 'The tea is cooling. The thermometer you’ve just dipped into it is getting hotter. At what instant would you trust the reading? Both the room and the thermometer start at 20 °C. The tea is $60e^(−t/300)$ °C above room temperature after $t$ seconds. The thermometer has a time constant of 30 s. A friend claims its reading **above room temperature** is $x = (200/3)(e^(−t/300) − e^(−t/30))$ °C.',

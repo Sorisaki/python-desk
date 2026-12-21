@@ -113,6 +113,7 @@ A lesson is data. Put maths between `$` signs and key terms between `**`. Everyt
 | `after`, with `parts` | Content that appears once the named check is right or its working is shown |
 | `example` | `tag`, `title`, `question`, `steps`, `remark`. `uncover: true` hides each step behind its `ask` |
 | `drill` | `id`, `title` and `make(round)`, which returns a `story` and its checks. The same round must always give the same questions, because a reload draws it again |
+| `problemIndex: true` | Use once before a long set. Lists the lesson’s problems with their current counts and gives each problem a way back. |
 | `problem` | `title`, `story`, `art`, `parts` (checks), `hints` and `solution`. The solution opens after every part has been tried |
 | `explain` | A prompt to explain the idea, and a model answer to compare with. `points` lists its ideas as `[idea, section]`, so that a missing one leads back to its section |
 | `loose` | The list of answers that were wrong or shown, each with a way back. Put it at the end of the last working section |

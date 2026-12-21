@@ -93,13 +93,52 @@ function designFigure({ m, b, t }) {
     (ride.vt - v > 0.12 ? line(p.x(t), p.y(v), p.x(t), p.y(ride.vt), 'gl-gap') : '') + dot(p.x(t), p.y(v), 'gl-dot', 5)
   return { plot: svg(360, 270, 'Speed against time for a ' + m + ' kg climber on a ' + b + ' kg/s brake', body),
     result: 'Terminal speed ' + fixed(ride.vt) + ' m/s, time constant ' + fixed(ride.tau) + ' s. At ' + number(t) + ' s the speed is ' + fixed(v) +
-      ' m/s, so ' + Math.round(100 * closed) + ' % of the gap has closed.',
+      ' m/s, so ' + (closed > 0.99 ? 'more than 99' : Math.round(100 * closed)) + ' % of the gap has closed.',
     detail: '<p class="small">Within 5 % of the terminal speed after 3τ = ' + fixed(3 * ride.tau) + ' s, by which time the climber has fallen ' +
       fixed(ride.fallen(3 * ride.tau)) + ' m of the 12 m.</p>' }
 }
 
+// A terminal speed is a bound. Find the actual impact by following the distance
+// until it crosses the wall height. From rest y(t) is between vt(t − τ) and vt t.
+export function atMat(ride, height) {
+  let lo = height / ride.vt, hi = lo + ride.tau
+  for (let i = 0; i < 44; i++) {
+    const t = (lo + hi) / 2
+    if (ride.fallen(t) < height) lo = t
+    else hi = t
+  }
+  return { time: hi, speed: ride.speed(hi) }
+}
+
+function wallHeightFigure({ height, setting }) {
+  const b = [156.8, 470, 470.4, 471][setting]
+  const light = brakeModel(40, b), heavy = brakeModel(120, b)
+  const slow = atMat(light, height), fast = atMat(heavy, height)
+  const p = plot(380, 276, [0, 12], [0, setting ? 3 : 8], { l: 42, r: 16, t: 42, b: 46 })
+  // Trace the parametric curve (distance, speed), sampling densely near release.
+  const track = (ride, style) => {
+    const end = atMat(ride, 12).time
+    return path(Array.from({ length: 121 }, (_, i) => {
+      const t = end * (i / 120) ** 2
+      return [p.x(ride.fallen(t)), p.y(ride.speed(t))]
+    }), style)
+  }
+  const result = 'After ' + number(height) + ' m, the 40 kg climber lands at ' + fixed(slow.speed, 3) +
+    ' m/s and the 120 kg climber at ' + fixed(fast.speed, 3) + ' m/s. The speed ratio is about ' + fixed(fast.speed / slow.speed) + ' to 1.'
+  return { plot: svg(380, 276, result,
+    p.frame([0, 2, 4, 6, 8, 10, 12], setting ? [0, 1, 2, 3] : [0, 2, 4, 6, 8], 'distance fallen (m)', 'speed (m/s)') +
+    line(p.x(0), p.y(2.5), p.x(12), p.y(2.5), 'gl-level') +
+    track(light, 'gl-curve') + track(heavy, 'gl-curve-second') +
+    line(p.x(height), p.y(0), p.x(height), p.y(fast.speed), 'gl-drop') +
+    dot(p.x(height), p.y(slow.speed), 'gl-dot', 5) + dot(p.x(height), p.y(fast.speed), 'gl-sphere gl-other', 5)),
+    result, detail: '<p class="small">Terminal speeds · ' + fixed(light.vt, 3) + ' and ' + fixed(heavy.vt, 3) +
+      ' m/s, always in the ratio 3 to 1. ' + (heavy.vt > 2.5 ? 'The heavier climber’s bound exceeds 2.5 m/s.' :
+        'The bound holds for both climbers on any wall.') + '</p>' }
+}
+
 // ---------- The whole ride --------------------------------------------------------------------------
-const landing = 12 / standard.vt + standard.tau
+const landing = 12 / standard.vt + standard.tau, bagLands = Math.sqrt(24 / gravity)
+const bagTick = Number(fixed(bagLands))
 // The base of the bag and the climber’s feet start at the same mark on the ruler.
 function chalkBag(x, bottom, scale = 1) {
   return '<g transform="translate(' + x + ' ' + bottom.toFixed(1) + ') scale(' + scale + ')">' +
@@ -109,10 +148,11 @@ function chalkBag(x, bottom, scale = 1) {
 }
 
 function rideFigure({ t, beside }) {
-  // The final hundredth on the slider represents arrival, at 6.322… s.
-  const landed = t >= Number(fixed(landing)), now = landed ? landing : t
-  const depth = landed ? 12 : standard.fallen(t), v = standard.speed(now), pull = 350 * v
-  const bagLands = Math.sqrt(24 / gravity), bagDepth = Math.min(12, gravity * t * t / 2), bagSpeed = gravity * Math.min(t, bagLands)
+  // As with a thermometer turn, sample each arrival at its nearest slider tick.
+  const landed = t >= Number(fixed(landing)), impact = beside && t === bagTick
+  const now = landed ? landing : impact ? bagLands : t
+  const depth = landed ? 12 : standard.fallen(now), v = standard.speed(now), pull = 350 * v
+  const bagDepth = Math.min(12, gravity * now * now / 2), bagSpeed = gravity * Math.min(now, bagLands)
   const down = metres => 68 + metres * 21, x = 92, y = down(depth), scale = 36 / 686
   const wall = svg(190, 362, 'You have fallen ' + fixed(depth) + ' m of the 12 m wall',
     cliff(28, 18, 39, 302) + rig(x, 17, 0.56, depth * 150) +
@@ -134,14 +174,18 @@ function rideFigure({ t, beside }) {
     shade(0, 'gl-distance') + shade(standard.vt, 'gl-missed') +
     p.frame([0, 1, 2, 3, 4, 5, 6, 7], beside ? [0, 4, 8, 12, 16] : [0, 0.5, 1, 1.5, 2, 2.5], 'time (s)', 'speed (m/s)') +
     line(p.x(0), p.y(standard.vt), p.x(7), p.y(standard.vt), 'gl-level') +
-    (beside && t > 0 ? p.curve(s => gravity * s, 'gl-curve-second', 0, Math.min(t, bagLands)) : '') +
+    (beside && now > 0 ? p.curve(s => gravity * s, 'gl-curve-second', 0, Math.min(now, bagLands)) : '') +
+    (impact ? line(p.x(now), p.y(v), p.x(now), p.y(bagSpeed), 'gl-drop') + dot(p.x(now), p.y(bagSpeed), 'gl-sphere gl-other', 5) : '') +
     line(p.x(now), p.y(v), p.x(now), p.y(0), 'gl-drop') +
     path(points, 'gl-curve') + dot(p.x(now), p.y(v), 'gl-dot', 5) +
     (!beside && now >= 3 ? label(p.x(now / 2), p.y(0.95), fixed(depth) + ' m', 'middle', 'gl-label') : ''))
   return { plot: '<div class="gl-ride linked-plots">' + wall + graph + '</div>',
-    result: (landed ? 'You reached the mat after ' + fixed(landing) + ' s, moving at ' + fixed(v) + ' m/s.' :
-      'After ' + fixed(t) + ' s you have fallen ' + fixed(depth) + ' m and are moving at ' + fixed(v) + ' m/s. The brake pulls up with ' + Math.round(pull) + ' N, and your weight is 686 N.') +
-      (beside ? t >= bagLands ? ' The bag hit the mat after ' + fixed(bagLands) + ' s at ' + fixed(bagSpeed, 1) + ' m/s.' : ' The bag has fallen ' + fixed(bagDepth) + ' m and is moving at ' + fixed(bagSpeed) + ' m/s.' : ''),
+    result: impact ? 'The bag lands at ' + fixed(now, 4) + ' s. You’ve fallen ' + fixed(depth) + ' m and still have ' + fixed(12 - depth) +
+      ' m to go. At that instant the bag is moving at ' + fixed(bagSpeed, 1) + ' m/s and you’re moving at ' + fixed(v) + ' m/s.' :
+      (landed ? 'You reached the mat after ' + fixed(landing) + ' s, moving at ' + fixed(v) + ' m/s.' :
+        'After ' + fixed(t) + ' s you have fallen ' + fixed(depth) + ' m and are moving at ' + fixed(v) + ' m/s. The brake pulls up with ' +
+        (Math.round(pull) === 686 ? 'just under 686' : Math.round(pull)) + ' N, and your weight is 686 N.') +
+      (beside ? now >= bagLands ? ' The bag hit the mat after ' + fixed(bagLands) + ' s at ' + fixed(bagSpeed, 1) + ' m/s.' : ' The bag has fallen ' + fixed(bagDepth) + ' m and is moving at ' + fixed(bagSpeed) + ' m/s.' : ''),
     detail: '<p class="small">Area under the curve · ' + fixed(depth, 3) + ' m. At terminal speed from the start you would cover ' +
       fixed(standard.vt * now, 3) + ' m in the same time. The shaded gap accounts for the other ' + fixed(standard.vt * now - depth, 3) + ' m.</p>' }
 }
@@ -434,6 +478,14 @@ function sharedFigure({ elapsed }) {
 }
 
 export const relaxationFigures = {
+  mpWallHeight: { guided: true, title: 'Three times the mass. Three times the speed?',
+    prompt: 'Start with a short drop and extend the wall. Which ratio changes? On the 12 m wall compare 470 with 470.4. Can you tell them apart on the graph alone?',
+    controls: [slider('height', 'Wall height (m)', 0.1, 12, 0.5, 0.1),
+      choice('setting', 'Brake constant (kg/s)', ['156.8', '470', '470.4', '471'])],
+    presets: [{ label: 'Half a metre', values: { height: 0.5 } }, { label: 'Full wall', values: { height: 12 } }],
+    scrub: { values: x => ({ height: (x - 42) * 12 / 322 }) },
+    draw: wallHeightFigure, key: 'Solid · 40 kg. Dashed · 120 kg. The horizontal line marks 2.5 m/s. Drag along the distance axis to change the height. The dots show arrivals at different times. Speeds are rounded to the nearest 0.001 m/s.',
+    places: { lesson: [block], parts: [] } },
   mpProbeMemory: { guided: true, title: 'What does the thermometer remember?',
     prompt: 'Compare Early and Late at 60 s. Choose At launch and slide the clock forwards. Watch the gust’s share grow and then fade.',
     controls: [slider('start', 'Gust begins (s)', 0, 45, 35, 5), slider('tau', 'Time constant (s)', 5, 40, 15, 5),
@@ -488,11 +540,12 @@ export const relaxationFigures = {
     draw: designFigure, key: 'The thick curve is your ride. Once you move a slider, a dashed curve keeps the first ride in view, with 70 kg and a brake constant of 350. The straight line follows the first acceleration and meets the terminal speed at t = τ.',
     places: { lesson: [block], parts: [] } },
   mpBrakeRide: { guided: true, title: 'Watch the whole ride',
-    prompt: 'Choose “A dropped chalk bag” and play the race. Drag the clock to 1.6 s, just after the bag lands. How much wall is still below your feet? Hide the bag and try “At 3τ”. Compare the blue area with the distance you’ve fallen.',
+    prompt: 'Try “Bag lands”. The dots line up in time. Why are their heights so different? Read the blue area to find how far you’ve fallen. Then choose “Release” and play the race.',
     controls: [slider('t', 'Time since letting go (s)', 0, Number(fixed(landing)), 0, 0.01), choice('beside', 'Fall beside you', ['Nothing', 'A dropped chalk bag'])],
-    presets: [{ label: 'Release', values: { t: 0 } }, { label: 'At 3τ', values: { t: 0.6 } }, { label: 'At the mat', values: { t: Number(fixed(landing)) } }],
+    presets: [{ label: 'Release', values: { t: 0 } }, { label: 'At 3τ', values: { t: 0.6 } },
+      { label: 'Bag lands', values: { t: bagTick, beside: 1 } }, { label: 'At the mat', values: { t: Number(fixed(landing)) } }],
     scrub: { index: 1, values: x => ({ t: (x - 42) * 7 / 302 }) },
-    draw: rideFigure, key: 'Drag along the graph to move through time. Weight points down, the brake pulls up. The horizontal line marks 1.96 m/s. Blue below the speed curve measures distance fallen. Bronze up to the line measures the distance lost while speeding up. With the chalk bag selected, its dashed line shows free fall without air drag.',
+    draw: rideFigure, key: 'Drag along the graph to move through time. Weight points down, the brake pulls up. The horizontal line marks 1.96 m/s. Blue below the speed curve measures distance fallen. Bronze up to the line measures the distance lost while speeding up. The dashed curve shows the bag in free fall. At “Bag lands” the clock shows the nearest hundredth, and the dots use the unrounded time.',
     places: { lesson: [block], parts: [] } },
   mpMovingTarget: { guided: true, title: 'Chase a moving target',
     prompt: 'Does the thermometer always lag by 20 seconds? Compare launch, 30 s and 200 s. Then let the air swing and drag along the graph. Where does the reading turn round?',
