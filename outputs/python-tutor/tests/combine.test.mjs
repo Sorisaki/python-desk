@@ -6,7 +6,7 @@ import { pythonCombine } from '../public/python-combine.mjs'
 import { tracks } from '../public/tracks.mjs'
 import { evaluateItem, evaluateQuiz } from '../public/learn-model.mjs'
 
-test('record-combination unit follows Practical Python and covers its objectives', () => {
+test('record-combination unit follows Records and small functions and covers its objectives', () => {
   const { course, bank } = tracks.python
   const position = course.units.findIndex(unit => unit.id === 'python-combine-unit')
   assert.equal(course.units[position - 1].id, 'python-practical-unit')

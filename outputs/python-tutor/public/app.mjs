@@ -31,6 +31,7 @@ import { createReviewUI } from './review-ui.mjs'
 import { capstonePage, findCapstone, milestoneNote } from './capstones.mjs'
 import { buildPracticeModel, renderPracticeTOC, bindPracticeTOC } from './practice-toc.mjs'
 import { physicsTopics } from './physics-course.mjs'
+import { createContentsPanel, locateLesson } from './course-contents.mjs'
 import { rungs } from './physics-problems-mechanics.mjs'
 
 const subject = ({ '/cpp': 'cpp', '/c': 'c', '/math': 'math', '/physics': 'physics' })[location.pathname] ?? 'python'
@@ -1304,6 +1305,13 @@ addEventListener('storage', event => {
   }
 })
 
+const courseGroups = [['Programming', ['python', 'cpp', 'c']], ['Maths', ['linear', 'calculus', 'discrete', 'number-theory', 'physics-maths']], ['Science', ['physics']]]
+createContentsPanel({
+  dialog: document.querySelector('#contents-panel'), escape, storage: localStorage, groups: courseGroups,
+  currentCourse: () => mathematics ? mathStrand.id : subject,
+  currentPlace: () => page === 'learn' && learn.currentBlock() ? locateLesson(course, learn.currentBlock()) : undefined
+})
+
 // The menu and dashboard use the same snapshot of the course records.
 function renderCourseSwitch(currentId, tallies) {
   const current = tallies.find(entry => entry.id === currentId) ?? tallies[0]
@@ -1312,7 +1320,7 @@ function renderCourseSwitch(currentId, tallies) {
   courseButton.title = 'Change course · ' + current.title
   courseButton.setAttribute('aria-label', 'Change course, ' + (mathematics ? 'Maths, ' : '') + current.title)
   document.querySelector('#course-count').textContent = current.tried + ' of ' + current.total + ' tried'
-  const groups = [['Programming', ['python', 'cpp', 'c']], ['Maths', ['linear', 'calculus', 'discrete', 'number-theory', 'physics-maths']], ['Science', ['physics']]]
+  const groups = courseGroups
   const listed = new Set(groups.flatMap(([, ids]) => ids))
   const extra = tallies.filter(entry => !listed.has(entry.id)).map(entry => entry.id)
   courseMenu.innerHTML = [...groups, ...(extra.length ? [['More', extra]] : [])].map(([group, ids]) => {

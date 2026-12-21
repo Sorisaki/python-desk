@@ -1,4 +1,5 @@
 import { bindDirectory, bindOutline, directory } from './math-directory.mjs'
+import { topicsFor } from './course-contents.mjs'
 import { studyText } from './math-typeset.mjs'
 import { taskKey } from './bank.mjs'
 import { lessonLink, quizLink } from './course.mjs'
@@ -371,18 +372,22 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
     })).filter(group => group.chapters.length)
   }
 
-  function topicIndex(skill) {
+  function topicIndex(skill, blockState) {
     const strand = strands.find(entry => entry.skill === skill)
-    const groups = topics(skill)
-    if (!groups.length) return ''
+    const illustrated = topics(skill).length > 0
+    const groups = topicsFor(strand).map(topic => ({ ...topic, chapters: topic.lessons.map(id => bookChapter(strand, id)) }))
+    const block = chapter => strand.blocks.find(entry => entry.id === chapter.id)
     return directory(groups, {
       escape,
-      reading: chapter => readingLink(strand, chapter.id, undefined, chapter.topic),
+      reading: chapter => '<a href="' + escape(mathReadingURL(strand, chapter.id)) + '">Textbook reading<span class="visually-hidden"> for ' + escape(block(chapter).objective) + '</span></a>',
       sectionLink: (chapter, part) => link(mathReadingURL(strand, chapter.id, undefined, part.id), part.title),
-      // The title opens the textbook chapter, so a guided lesson needs a link that stands out.
-      lesson: chapter => '<a class="small lesson-entry' + (Object.hasOwn(guidedLessons, chapter.id) ? ' guided-entry' : '') + '" href="' + escape(lesson(strand, chapter.id)) +
-        '">' + (Object.hasOwn(guidedLessons, chapter.id) ? 'Guided lesson' : 'Lesson') + ' and checkpoint<span class="visually-hidden"> for ' + escape(chapter.topic) + '</span></a>',
-      artFor: title => title
+      lesson: chapter => {
+        const { objective } = block(chapter)
+        const note = [Object.hasOwn(guidedLessons, chapter.id) && 'Guided lesson', chapter.topic !== objective && chapter.topic].filter(Boolean).join(' · ')
+        return link(lesson(strand, chapter.id), objective) + (note ? '<small class="topic-note">' + escape(note) + '</small>' : '')
+      },
+      artFor: illustrated && (title => title),
+      stateOf: chapter => blockState(block(chapter))
     })
   }
 

@@ -1,8 +1,8 @@
 import { block, chapter, choice, exercise, practice, short } from './studio-defs.mjs'
 import { cppCase } from './cpp-bank.mjs'
 
-// Second chapter of the C++ bridge unit: split "label,minutes" lines and tally them by label in a std::map.
-// It mirrors the Python bridge's dictionary counts and prepares the record work in Practical C++.
+// Second chapter of the Text and records unit: split "label,minutes" lines and tally them by label in a std::map.
+// It mirrors the Python bridge's dictionary counts and prepares the record work in the References and algorithms unit.
 export const cppTallySkill = {
   id: 'cpp-record-tallies', title: 'Split and tally text records',
   summary: 'Split label,minutes lines and total them by label in a std::map.', requires: ['cpp-records']

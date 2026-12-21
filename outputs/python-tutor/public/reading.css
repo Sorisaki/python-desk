@@ -450,7 +450,7 @@ main:has(.math-book-contents .methods-index, .methods-reading) .book-navigation 
 .directory-tools input[type="search"] { flex: 0 1 18rem; min-width: 0; }
 .topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.55rem clamp(1.25rem, 2.5vw, 3rem); }
 .topic-grid .book-contents-group { margin: 0; padding: 0; border-top: 2px solid var(--accent-line); }
-.topic-grid h3 { padding: .8rem 0 .45rem; font: 650 clamp(1.15rem, 1.4vw, 1.48rem)/1.25 var(--heading); text-wrap: balance; }
+.topic-grid .topic-title { padding: .8rem 0 .45rem; font: 650 clamp(1.15rem, 1.4vw, 1.48rem)/1.25 var(--heading); text-wrap: balance; }
 .topic-grid ol { list-style: none; padding: 0; margin: 0; }
 .topic-grid li { display: flex; align-items: baseline; gap: .8rem; }
 .topic-grid li + li { border-top: 1px solid var(--line); }

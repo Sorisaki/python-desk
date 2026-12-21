@@ -1,4 +1,5 @@
 import { codingTask, mathBlock, mathCheck } from './math-linear.mjs'
+import { inTopicOrder } from './lesson-topics.mjs'
 
 const skill = 'math-discrete'
 const logic = 'math-logic-truth-tables', invariant = 'math-loop-invariant', machine = 'math-state-machine'
@@ -533,7 +534,7 @@ const check2 = mathCheck('math-discrete-machine-stuck', 'Math readiness · read 
 
 export const discrete = {
   id: 'discrete', title: 'Discrete Mathematics', skill, summary: 'Use logic, invariants, and finite-state models to reason about programs and machines.',
-  blocks, openingLab, lab, application, diagnostics: [diagnostic, diagnostic2], checks: [check, check2],
+  blocks: inTopicOrder('discrete', blocks), openingLab, lab, application, diagnostics: [diagnostic, diagnostic2], checks: [check, check2],
   mathObjective: machine, pythonObjectives: ['text-dict', 'text-count'],
   pythonEvidence: [{ key: 'python-text-tally@1@original', objective: 'text-count' }],
   mathNeeds: 'Trace a finite-state machine to its last state, including a missing transition.',
