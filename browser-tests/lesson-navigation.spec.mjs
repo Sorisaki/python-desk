@@ -125,10 +125,20 @@ test('the header button opens Contents without a keyboard on any page, down to 3
     for (const address of ['/', '/math#practice', '/physics#roadmap', '/textbook']) {
       await page.goto(address)
       const button = page.getByRole('banner').getByRole('button', { name: 'Find a lesson' })
+      // The second pass uses wide letters, because fonts differ between computers.
       const crowded = await page.locator('.desk-bar').evaluate(bar => {
-        const boxes = [...bar.querySelectorAll('.brand, .find-lesson, .course-button, .theme-setting, .nav-toggle, .main-nav')].map(el => el.getBoundingClientRect())
-          .filter(box => box.width).sort((a, b) => a.left - b.left)
-        return boxes.some((box, i) => i && boxes[i - 1].right > box.left + 1)
+        const overlaps = () => {
+          const boxes = [...bar.querySelectorAll('.brand, .find-lesson, .course-button, .theme-setting, .nav-toggle, .main-nav')].map(el => el.getBoundingClientRect())
+            .filter(box => box.width).sort((a, b) => a.left - b.left)
+          return boxes.some((box, i) => i && boxes[i - 1].right > box.left + 1)
+        }
+        const usual = overlaps()
+        const wide = new CSSStyleSheet()
+        wide.replaceSync('.masthead * { letter-spacing: .06em !important; }')
+        document.adoptedStyleSheets = [wide]
+        const widened = overlaps()
+        document.adoptedStyleSheets = []
+        return usual || widened
       })
       expect(crowded, address + ' at ' + width).toBe(false)
       expect(await horizontalOverflow(page)).toBe(0)
