@@ -100,6 +100,14 @@ function designFigure({ m, b, t }) {
 
 // ---------- The whole ride --------------------------------------------------------------------------
 const landing = 12 / standard.vt + standard.tau
+// The base of the bag and the climber’s feet start at the same mark on the ruler.
+function chalkBag(x, bottom, scale = 1) {
+  return '<g transform="translate(' + x + ' ' + bottom.toFixed(1) + ') scale(' + scale + ')">' +
+    '<path class="gl-bag" d="M-6 -12 H6 L7 -4 Q7 0 3 0 H-3 Q-7 0 -7 -4 Z"/>' +
+    '<path class="gl-wire" d="M-6 -12 H6 M-2 -12 Q-5 -18 -7 -15 Q-8 -12 -2 -12 L-9 -8"/>' +
+    '<path class="gl-glint" d="M-4 -9 H-2 L-2 -3 Q-5 -3 -4 -9"/></g>'
+}
+
 function rideFigure({ t, beside }) {
   // The final hundredth on the slider represents arrival, at 6.322… s.
   const landed = t >= Number(fixed(landing)), now = landed ? landing : t
@@ -113,7 +121,7 @@ function rideFigure({ t, beside }) {
     '<rect class="gl-mat" x="22" y="320" width="160" height="9" rx="3"/>' +
     arrow([114, y - 16], [114, y - 16 + 686 * scale], 'gl-weight') +
     (pull > 0 ? arrow([114, y - 21], [114, y - 21 - pull * scale], 'gl-brake') : '') +
-    (beside ? '<rect class="gl-bag" x="148" y="' + (down(bagDepth) - 13).toFixed(1) + '" width="14" height="13" rx="3"/>' + label(155, 40, 'bag', 'middle', 'gl-small') : '') +
+    (beside ? chalkBag(155, down(bagDepth)) + label(155, 40, 'bag', 'middle', 'gl-small') : '') +
     label(95, 354, 'distance (m)'))
   const p = plot(360, 300, [0, 7], beside ? [0, 16] : [0, 2.5])
   const points = Array.from({ length: 121 }, (_, i) => {
@@ -480,7 +488,7 @@ export const relaxationFigures = {
     draw: designFigure, key: 'The thick curve is your ride. Once you move a slider, a dashed curve keeps the first ride in view, with 70 kg and a brake constant of 350. The straight line follows the first acceleration and meets the terminal speed at t = τ.',
     places: { lesson: [block], parts: [] } },
   mpBrakeRide: { guided: true, title: 'Watch the whole ride',
-    prompt: 'How much of the wall have you used when the two forces look equal? Pause at 0.6 s. Compare the area under the speed curve with the distance on the wall. Then add the chalk bag.',
+    prompt: 'Choose “A dropped chalk bag” and play the race. Drag the clock to 1.6 s, just after the bag lands. How much wall is still below your feet? Hide the bag and try “At 3τ”. Compare the blue area with the distance you’ve fallen.',
     controls: [slider('t', 'Time since letting go (s)', 0, Number(fixed(landing)), 0, 0.01), choice('beside', 'Fall beside you', ['Nothing', 'A dropped chalk bag'])],
     presets: [{ label: 'Release', values: { t: 0 } }, { label: 'At 3τ', values: { t: 0.6 } }, { label: 'At the mat', values: { t: Number(fixed(landing)) } }],
     scrub: { index: 1, values: x => ({ t: (x - 42) * 7 / 302 }) },
@@ -542,11 +550,12 @@ function rig(x, y, scale, angle) {
 }
 
 function wall() {
-  return svg(242, 400, 'At release the brake line runs down to the harness. The climber’s feet are 12 m above the mat.',
+  return svg(242, 400, 'The climber and the chalk bag start 12 m above the mat. Only the climber is attached to the brake.',
     cliff(8, 32, 92, 338) + rig(154, 30, 1, 12) + line(154, 46, 154, 107, 'gl-line') + climber(154, 107, 1.18) +
+    chalkBag(210, 148, 1.5) + label(210, 114, 'bag', 'middle', 'gl-label') +
     '<path class="gl-mat" d="M4 370 H222 L235 382 H16Z"/><path class="gl-hold-2" d="M16 382 H235 V391 H16Z"/>' +
-    line(210, 149, 210, 369, 'gl-measure') + [149, 369].map(y => line(202, y, 218, y, 'gl-measure')).join('') +
-    label(199, 264, '12 m', 'end', 'gl-label') + label(171, 35, 'brake', 'start', 'gl-label'))
+    line(224, 149, 224, 369, 'gl-measure') + [149, 369].map(y => line(216, y, 232, y, 'gl-measure')).join('') +
+    label(213, 264, '12 m', 'end', 'gl-label') + label(171, 35, 'brake', 'start', 'gl-label'))
 }
 
 function forces() {

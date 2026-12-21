@@ -237,6 +237,16 @@ test('the answers about the climb agree with a direct numerical solution', () =>
   near(check('next-step').answer, v, 1e-9)
   // 12 m: the fall without a brake, the ride, the settling distance and the landing.
   near(Math.sqrt(2 * 9.8 * 12), 15, 0.4); near(Math.sqrt(2 * 9.8 * 12) * 3.6, 55, 0.5)
+  // At impact the bag is 12 m down. Check where the climber is at that same instant,
+  // then check the slightly later slider stop used in the replay.
+  const bagTime = Math.sqrt(24 / 9.8)
+  near(ride(0), 9.8, 1e-12)
+  near(bagTime, 1.56, 0.005)
+  near(solve(ride, 0, bagTime).area, 2.7, 0.05)
+  const replay = relaxationFigures.mpBrakeRide.draw({ t: 1.6, beside: 1 })
+  assert.ok(replay.result.includes('fallen ' + solve(ride, 0, 1.6).area.toFixed(2) + ' m'))
+  assert.ok(replay.result.includes('The bag hit the mat after ' + bagTime.toFixed(2) + ' s'))
+  near(solve(ride, 0, 0.2).y / (9.8 * 0.2), 0.632, 0.0005)
   near(solve(ride, 0, 0.6).area, 0.80, 0.005)
   near(solve(ride, 0, 6.3).area, 12, 0.06)
   near(1.96 ** 2 / (2 * 9.8), 0.20, 0.005); near(1.96 * 3.6, 7, 0.1)

@@ -45,6 +45,12 @@ Check a new lesson against this list. The older Mathematics for physics lessons 
 - **More of the same, on request.** One exercise is rarely enough for a skill that has to become automatic. A drill makes fresh questions until the learner has had enough.
 - **Second tries.** List the answers that went wrong once the lesson is over, when the learner knows more than at the first try.
 
+## Give the reader something to wonder about
+
+Read the opening aloud. Could a learner ask the next question before you do? On the wall, the brake pulls with zero force at release. The climber and a loose chalk bag start with the same acceleration. Where is the climber when the bag lands? Leave room for a guess. Bring the bag back when the area under a speed curve can answer the question, then let the reader stop the replay and check.
+
+Let the reader make a small discovery before giving it a name. Cover the last column of the test stand table. Freeze the film at a speed above balance. Ask which way the climber moves and which way the speedometer needle moves. The distinction between velocity and acceleration now has a job to do.
+
 ## Turn a story into an investigation
 
 Give the reader the question the experimenter faced. In the pilot, the gallery at St Paul’s gives you a height and a clock. What else would you need to distinguish two laws of resistance? Let the question survive the anecdote.
