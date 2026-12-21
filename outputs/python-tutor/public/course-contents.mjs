@@ -2,6 +2,7 @@
 // the bar above a lesson and Previous/Next all read it, so they agree on titles, numbers and order.
 // Browsing or searching never writes learning evidence.
 import { contentKey, lessonLink, quizLink } from './course.mjs'
+import { guidedLessons } from './guided-lesson.mjs'
 import { createLearnStore } from './learn-model.mjs'
 import { partOf, strandTopics } from './lesson-topics.mjs'
 import { bookChapter, mathBooks, strands } from './math-model.mjs'
@@ -24,13 +25,15 @@ function lessonEntry(path, chapter, block, extra) {
   return { id: block.id, title: block.objective, href: path + lessonLink(chapter, block), item: contentKey(block.checkpoint), block, ...extra }
 }
 
-function chapterEntry(path, chapter, note) {
+const quizEntry = (path, quiz, title) => ({ title, href: path + quizLink(quiz), id: quiz.id })
+
+function chapterEntry(path, chapter) {
   const optional = [[chapter.extension, 'Optional extension'], [chapter.study, 'Debugging study']].filter(([block]) => block)
     .map(([block, label]) => lessonEntry(path, chapter, block, { optional: true, note: label }))
   return {
-    id: chapter.id, title: chapter.title, note, optional,
+    id: chapter.id, title: chapter.title, optional,
     lessons: chapter.blocks.map(block => lessonEntry(path, chapter, block)),
-    quiz: chapter.quiz && { title: 'Chapter quiz', href: path + quizLink(chapter.quiz), id: chapter.quiz.id }
+    quizzes: chapter.quiz ? [quizEntry(path, chapter.quiz, 'Chapter quiz')] : []
   }
 }
 
@@ -42,21 +45,28 @@ function partsFor({ id, path, course, units }) {
     for (const topic of topicsFor(strand)) {
       const title = topic.part ?? ''
       if (parts.at(-1)?.title !== title) parts.push({ title, chapters: [] })
-      parts.at(-1).chapters.push({ id: slug(topic.title), title: topic.title, optional: [], lessons: topic.lessons.map(lesson => {
+      parts.at(-1).chapters.push({ id: slug(topic.title), title: topic.title, optional: [], quizzes: [], lessons: topic.lessons.map(lesson => {
         const block = chapter.blocks.find(entry => entry.id === lesson)
         const topicName = bookChapter(strand, lesson)?.topic
         return lessonEntry(path, chapter, block, { note: topicName === block.objective ? undefined : topicName })
       }) })
     }
+    if (chapter.quiz) parts.at(-1).quiz = quizEntry(path, chapter.quiz, 'Math readiness check')
     return parts
   }
   const chaptersOf = unit => unit.members.map(course.findChapter).filter(Boolean).map(chapter => chapterEntry(path, chapter))
+  // Each Physics unit is one chapter, so its second quiz sits beside the first.
   if (id === 'physics') return physicsTopics.map(topic => ({
-    title: topic.title, chapters: topic.units.flatMap(({ id: member }) => chaptersOf(units.find(unit => unit.members.includes(member))))
+    title: topic.title, chapters: topic.units.flatMap(({ id: member }) => {
+      const unit = units.find(entry => entry.members.includes(member))
+      const found = chaptersOf(unit)
+      if (unit.quiz) found.at(-1).quizzes.push(quizEntry(path, unit.quiz, 'Ideas check'))
+      return found
+    })
   }))
   return units.map(unit => ({
     title: units.length > 1 ? unit.title : '', href: path + '#learn/' + contentKey(unit), chapters: chaptersOf(unit),
-    quiz: unit.quiz && { title: 'Unit quiz', href: path + quizLink(unit.quiz), id: unit.quiz.id }
+    quiz: unit.quiz && quizEntry(path, unit.quiz, 'Unit quiz')
   }))
 }
 
@@ -99,17 +109,20 @@ export function lessonStates(storage, prefix) {
     if (event.grade.ok === true && !event.grade.selfReview) states.set(event.item, 'verified')
     else if (!states.has(event.item)) states.set(event.item, 'tried')
   }
-  return lesson => states.get(lesson.item) ?? 'open'
+  const taken = new Set(store.results().map(result => result.quiz))
+  return entry => entry.item ? states.get(entry.item) ?? 'open' : taken.has(entry.id) ? 'taken' : 'open'
 }
-const stateNames = { verified: 'verified', tried: 'tried' }
 
 // ---- Search -------------------------------------------------------------------------------------------
 
 const searchText = new WeakMap()
+// A guided lesson teaches in place of the block prose, so its own words are what a learner remembers.
+const words = value => typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(words) : []
 function textOf(lesson) {
   if (!searchText.has(lesson)) {
     const { block } = lesson
-    searchText.set(lesson, ' ' + normalise([block.prose, block.checkpoint?.prompt].flat().filter(Boolean).join(' ')))
+    searchText.set(lesson, ' ' + normalise([block.prose, block.checkpoint?.prompt,
+      Object.hasOwn(guidedLessons, block.id) && words([guidedLessons[block.id].opening, guidedLessons[block.id].closing])].flat().filter(Boolean).join(' ')))
   }
   return searchText.get(lesson)
 }
@@ -117,9 +130,9 @@ function textOf(lesson) {
 // Every word must begin a word in the text. Titles come first, then topic names, then lessons that only
 // mention the words. The current course comes before the others within each step.
 export function searchLessons(query, currentId, { limit = 40, mentions = 12 } = {}) {
-  const words = normalise(query).split(' ').filter(Boolean)
-  if (!words.length) return []
-  const has = text => words.every(word => text.includes(' ' + word))
+  const wanted = normalise(query).split(' ').filter(Boolean)
+  if (!wanted.length) return []
+  const has = text => wanted.every(word => text.includes(' ' + word))
   const found = [[], [], []]
   for (const course of [...courseContents()].sort((a, b) => (b.id === currentId) - (a.id === currentId))) {
     for (const part of course.parts) for (const chapter of part.chapters) for (const lesson of [...chapter.lessons, ...chapter.optional]) {
@@ -146,29 +159,30 @@ export const contentsButton = (label = 'Contents') =>
 const local = (course, href, samePage) => samePage ? href.slice(course.path.length) : href
 
 function lessonRow(lesson, { course, escape, state, current, samePage }) {
-  const status = stateNames[state]
   return '<li data-state="' + state + '"><a href="' + escape(local(course, lesson.href, samePage)) + '"' + (lesson.id === current ? ' aria-current="step"' : '') + '>' +
     '<span class="contents-dot" aria-hidden="true"></span><span class="contents-name">' + escape(lesson.title) +
     (lesson.note ? '<small>' + escape(lesson.note) + '</small>' : '') + '</span>' +
-    (status ? '<span class="visually-hidden">, ' + status + '</span>' : '') + '</a></li>'
+    said(state) + '</a></li>'
 }
+const said = state => state === 'open' ? '' : '<span class="visually-hidden">, ' + state + '</span>'
 
 export function chapterMarkup(chapter, options) {
   const { escape, stateOf, course, openChapter, samePage } = options
   const tried = chapter.lessons.filter(lesson => stateOf(lesson) !== 'open').length
   const rows = [...chapter.lessons, ...chapter.optional].map(lesson => lessonRow(lesson, { ...options, state: stateOf(lesson) })).join('')
-  const quiz = chapter.quiz ? '<li class="contents-quiz"><a href="' + escape(local(course, chapter.quiz.href, samePage)) + '"><span class="contents-dot" aria-hidden="true"></span><span class="contents-name">Chapter quiz</span></a></li>' : ''
+  const quizzes = chapter.quizzes.map(quiz => '<li class="contents-quiz" data-state="' + stateOf(quiz) + '"><a href="' + escape(local(course, quiz.href, samePage)) +
+    '"><span class="contents-dot" aria-hidden="true"></span><span class="contents-name">' + quiz.title + '</span>' + said(stateOf(quiz)) + '</a></li>').join('')
   return '<details class="contents-chapter"' + (chapter === openChapter ? ' open data-here' : '') + '><summary><span class="contents-number" aria-hidden="true">' +
     String(chapter.number).padStart(2, '0') + '</span><span class="contents-title">' + escape(chapter.title) + '</span><small' +
-    (tried === chapter.lessons.length ? ' data-done' : '') + '>' + tried + '/' + chapter.lessons.length + '<span class="visually-hidden"> tried</span></small></summary><ol role="list">' + rows + quiz + '</ol></details>'
+    (tried === chapter.lessons.length ? ' data-done' : '') + '>' + tried + '/' + chapter.lessons.length + '<span class="visually-hidden"> tried</span></small></summary><ol role="list">' + rows + quizzes + '</ol></details>'
 }
 
 export function treeMarkup(course, parts, options) {
-  const { escape, level = 3, samePage } = options
+  const { escape, level = 3, samePage, stateOf } = options
   return parts.map(part => '<section class="contents-part">' +
     (part.title ? '<h' + level + '>' + (part.href ? '<a href="' + escape(local(course, part.href, samePage)) + '">' + escape(part.title) + '</a>' : escape(part.title)) + '</h' + level + '>' : '') +
     part.chapters.map(chapter => chapterMarkup(chapter, { ...options, course })).join('') +
-    (part.quiz ? '<p class="contents-unit-quiz"><a href="' + escape(local(course, part.quiz.href, samePage)) + '">' + part.quiz.title + '</a></p>' : '') + '</section>').join('')
+    (part.quiz ? '<p class="contents-unit-quiz"><a href="' + escape(local(course, part.quiz.href, samePage)) + '">' + part.quiz.title + '</a>' + (stateOf(part.quiz) === 'taken' ? ' <small>Taken</small>' : '') + '</p>' : '') + '</section>').join('')
 }
 
 // The bar stays at the top of a long lesson.
@@ -247,14 +261,14 @@ export function createContentsPanel({ dialog, escape, storage, currentCourse, cu
     if (target) body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - body.clientHeight / 3
   }
 
-  function open() {
+  function open(query = '') {
     if (dialog.open) return search.focus()
     courseId = currentCourse()
     select.value = courseId
-    search.value = ''
+    search.value = query
     dialog.showModal()
-    browse()
-    reveal()
+    show()
+    if (!query) reveal()
     // A focused search box would cover the list with the on-screen keyboard.
     ;(matchMedia('(pointer: coarse)').matches ? dialog.querySelector('h2') : search).focus({ preventScroll: true })
   }
@@ -283,7 +297,10 @@ export function createContentsPanel({ dialog, escape, storage, currentCourse, cu
     event.preventDefault()
     next.focus()
   })
-  document.addEventListener('click', event => { if (event.target.closest('[data-open-contents]')) open() })
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-open-contents]')
+    if (button) open(button.dataset.query)
+  })
   document.addEventListener('keydown', event => {
     if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
     if (document.querySelector('dialog[open]:not(#contents-panel)')) return

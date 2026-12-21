@@ -8,7 +8,18 @@
 }
 [data-state="tried"] > a > .contents-dot, [data-state="tried"] > .contents-dot { border-color: var(--role-attempted); background: linear-gradient(90deg, var(--role-attempted) 50%, transparent 50%); }
 [data-state="verified"] > a > .contents-dot, [data-state="verified"] > .contents-dot { border-color: var(--role-verified); background: var(--role-verified); }
+[data-state="taken"] > a > .contents-dot { border-color: var(--role-attempted); background: var(--role-attempted); }
 
+.find-lesson { flex: none; display: grid; place-items: center; width: 2.6rem; min-height: 2.6rem; padding: 0; border: 1px solid transparent; border-radius: 50%; color: inherit; background: transparent; }
+.find-lesson:hover { color: white; background: #203854; border-color: var(--copper); }
+@media (max-width: 26rem) { .find-lesson { width: 2.3rem; } .nav-toggle { width: 2.4rem; } }
+@media (max-width: 24rem) { .brand img { display: none; } }
+@media (max-width: 22rem) {
+  .find-lesson { width: 2rem; }
+  .theme-setting { width: 2.2rem; }
+  .nav-toggle { width: 2.3rem; }
+  .course-button { gap: .3rem; padding-inline: .4rem; }
+}
 .contents-button { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
 
 /* Bar above a lesson. It stays in view, so scroll targets stop below it. */
@@ -104,7 +115,13 @@ a.lesson-step:hover { background: var(--hover); }
 .contents-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .contents-name small { display: block; margin-top: .08rem; color: var(--muted); font-size: .84rem; font-weight: 400; }
 .contents-quiz .contents-dot { border-radius: .12rem; rotate: 45deg; }
-.contents-unit-quiz { margin: .1rem 0 .4rem; padding-inline: .55rem; font-size: .92rem; }
+.contents-unit-quiz { margin: .1rem 0 .4rem; padding: .35rem .55rem; font-size: .92rem; }
+.contents-unit-quiz small { color: var(--muted); }
+.directory-more { margin-top: 1rem; }
+@media (pointer: coarse) {
+  :is(.contents-tree, .contents-results) :is(summary, li a), .lesson-step { min-height: 2.75rem; }
+  .contents-unit-quiz a { display: inline-block; padding-block: .65rem; }
+}
 
 /* Margin of a lesson, under the bar */
 @media (width > 65rem) {

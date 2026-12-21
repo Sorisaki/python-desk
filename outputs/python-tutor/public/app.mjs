@@ -1369,7 +1369,7 @@ function placeNavigation() {
   setNavigation(false)
   const group = navToggle.parentElement
   if (compactBar.matches) document.querySelector('.desk-bar').append(group)
-  else document.querySelector('#course-switch').before(group)
+  else document.querySelector('.find-lesson').before(group)
 }
 compactBar.addEventListener('change', placeNavigation)
 placeNavigation()

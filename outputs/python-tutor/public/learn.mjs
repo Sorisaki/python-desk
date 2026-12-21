@@ -540,7 +540,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             <a class="toc-chapter-link" href="${escape(lessonLink(chapter))}" aria-labelledby="chapter-title-${idx}">
               ${courseArt(chapter.id)}
               <div>
-                <span class="toc-card-kicker">Chapter ${String(idx + 1).padStart(2, '0')}</span>
+                <span class="toc-card-kicker">Chapter ${locateLesson(course, chapter.blocks[0])?.chapter.number ?? idx + 1}</span>
                 <h3 id="chapter-title-${idx}">${escape(chapter.title)}</h3>
                 <p class="small muted">${visited ? `${cStats.tried} of ${cStats.total} checkpoints tried` : `${cStats.total} lessons`}${chapter.extension ? ' · Extension available' : ''}</p>
               </div>
@@ -609,13 +609,29 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     if (place && !bench) {
       const parts = mathematics ? place.course.parts : [{ chapters: place.part.chapters }]
       const label = mathematics ? 'Topics and lessons' : place.part.title || 'In this course'
-      return `<summary>${escape(label)}</summary><nav class="contents-tree" aria-label="Lesson blocks">${treeMarkup(place.course, parts,
+      return `<summary>${escape(label)}</summary><nav class="contents-tree" data-lesson="${escape(block.id)}" aria-label="Lesson blocks">${treeMarkup(place.course, parts,
         { escape, stateOf: lessonStates(localStorage, prefix), openChapter: place.chapter, current: block.id, samePage: true })}</nav>`
     }
     return `<summary>In this chapter</summary><nav aria-label="Lesson blocks"><ol>${chapter.blocks.map((entry, i) =>
       `<li><a href="${lessonLink(chapter, entry)}"${entry === block ? ' aria-current="step"' : ''}><span class="block-number">${i + 1}.</span> ${escape(entry.objective)}</a></li>`
     ).join('')}${optionalBlocks(chapter).map(entry =>
       `<li><a href="${lessonLink(chapter, entry)}"${entry === block ? ' aria-current="step"' : ''}>${entry === chapter.study ? 'Debugging study' : 'Optional extension'}</a></li>`).join('')}</ol></nav>`
+  }
+
+  // Checking an answer draws the lesson again. Put back the chapters the reader had opened in the margin.
+  function marginState(block) {
+    const find = () => main.querySelector('.lesson-layout .contents-tree')
+    const tree = find()
+    if (tree?.dataset.lesson !== block.id) return
+    const state = node => [node.closest('details').open, node.closest('details').scrollTop, [...node.querySelectorAll('details')].map(entry => entry.open)]
+    const [shown, scrolled, chapters] = state(tree)
+    return () => {
+      const next = find()
+      if (!next) return
+      next.closest('details').open = shown
+      next.querySelectorAll('details').forEach((entry, i) => { entry.open = chapters[i] })
+      next.closest('details').scrollTop = scrolled
+    }
   }
 
   function renderLesson(chapter, blockId, mathReturn) {
@@ -673,7 +689,8 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
     const openingFigures = lessonFigures(block.id, figure => figure.afterProse)
     const laterFigures = lessonFigures(block.id, figure => !figure.afterProse && !figure.guided)
     const physicsStage = !extension && physicsUI?.stage ? physicsUI.stage(chapter, block) : ''
-    main.innerHTML = heading(chapter.title, mathematics || physicsUI ? '' : 'Chapter ' + (unit.members.indexOf(chapter.id) + 1) + ' of ' + unit.members.length,
+    const margin = marginState(block)
+    main.innerHTML = heading(chapter.title, mathematics || physicsUI ? '' : place ? `Chapter ${place.chapter.number} of ${place.course.chapters.length}` : '',
       studyPlace(trail([unitLink(unit), unit.title]), lessonPlace({ course, chapter, block, storage: localStorage }), escape)) + `
       ${lessonBar(place, escape)}
       ${!extension && physicsUI?.opener ? physicsUI.opener(chapter, block) : ''}
@@ -803,6 +820,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       </div></div>`
     if (topics.length) mathUI.bindOutline(main.querySelector('.methods-lesson'))
     if (guide) guidedLessons.bind()
+    if (margin) return margin()
     // Keep the selected entry visible inside long outlines, without scrolling the lesson.
     const outline = main.querySelector('.lesson-layout:not(.physics-bench) > .learn-blocks[open]')
     if (outline && outline.scrollHeight > outline.clientHeight) {

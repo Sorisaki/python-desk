@@ -50,7 +50,7 @@ test('compact study and course menus work by keyboard and do not cover each othe
   const nav = page.locator('#study-menu')
   await expect(nav).toBeHidden()
   await page.locator('.brand').focus()
-  for (const control of [page.locator('#course-button'), page.locator('#desk-theme'), toggle]) {
+  for (const control of [page.locator('.find-lesson'), page.locator('#course-button'), page.locator('#desk-theme'), toggle]) {
     await page.keyboard.press('Tab')
     await expect(control).toBeFocused()
   }

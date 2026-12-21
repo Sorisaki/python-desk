@@ -74,3 +74,68 @@ for (const [width, colorScheme] of [[390, 'dark'], [320, 'light'], [1440, 'light
     }
   })
 }
+
+test('topic search knows the part names, and hands anything else to the full search', async ({ page }) => {
+  await page.goto('/math#learn/math-unit-physics-maths@1')
+  const topics = page.getByRole('navigation', { name: 'Study by topic' })
+  const search = topics.getByRole('searchbox')
+  const whole = topics.getByRole('button', { name: 'Search every lesson' })
+  await search.fill('linear algebra')
+  await expect(topics.getByRole('status')).toHaveText('7 lessons')
+  await expect(whole).toBeHidden()
+  await search.fill('bézout')
+  await expect(topics.getByRole('status')).toContainText('No matches')
+  await whole.press('Enter')
+  await expect(find(page)).toHaveValue('bézout')
+  await expect(panel(page).getByRole('list', { name: 'Matching lessons' }).getByRole('link').first()).toContainText('Number Theory')
+})
+
+test('checking an answer keeps the chapters a reader opened in the margin', async ({ page }) => {
+  await page.goto('/math#learn/math-physics@1/mp-dyn-resonance')
+  const other = page.locator('.learn-blocks .contents-chapter', { hasText: 'Energy and work' })
+  await other.locator('summary').press('Enter')
+  await expect(other).toHaveJSProperty('open', true)
+  const checkpoint = page.locator('.lesson-checkpoint')
+  await checkpoint.getByRole('radio').first().press('Space')
+  await checkpoint.getByRole('button', { name: 'Check answer' }).press('Enter')
+  await expect(page.locator('#checkpoint-feedback')).toBeVisible()
+  await expect(page.locator('.learn-blocks a[aria-current]').locator('xpath=..')).toHaveAttribute('data-state', /tried|verified/)
+  await expect(other).toHaveJSProperty('open', true)
+})
+
+test('chapter numbers and quizzes agree between Contents and the course pages', async ({ page }) => {
+  await page.goto('/physics#learn/physics-oscillators-unit@1')
+  await expect(page.locator('.toc-card-kicker')).toHaveText('Chapter 7')
+  await page.keyboard.press('Control+k')
+  const chapter = panel(page).locator('.contents-chapter', { hasText: 'Oscillators: springs' })
+  await expect(chapter.locator('.contents-number')).toHaveText('07')
+  if (!await chapter.evaluate(el => el.open)) await chapter.locator('summary').press('Enter')
+  await chapter.getByRole('link', { name: 'Ideas check' }).press('Enter')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('ideas check')
+  await page.goto('/#learn/python-bridge-unit@1')
+  await expect(page.locator('.toc-card-kicker')).toHaveText('Chapter 7')
+  await page.getByRole('link', { name: 'Normalize text at the input boundary' }).last().click()
+  await expect(page.locator('.page-head')).toContainText('Chapter 7 of 17')
+})
+
+test('the header button opens Contents without a keyboard on any page, down to 320 px', async ({ page }) => {
+  // Course names differ in length, so check each short label.
+  for (const width of [320, 360, 390, 1025, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    for (const address of ['/', '/math#practice', '/physics#roadmap', '/textbook']) {
+      await page.goto(address)
+      const button = page.getByRole('banner').getByRole('button', { name: 'Find a lesson' })
+      const crowded = await page.locator('.desk-bar').evaluate(bar => {
+        const boxes = [...bar.querySelectorAll('.brand, .find-lesson, .course-button, .theme-setting, .nav-toggle, .main-nav')].map(el => el.getBoundingClientRect())
+          .filter(box => box.width).sort((a, b) => a.left - b.left)
+        return boxes.some((box, i) => i && boxes[i - 1].right > box.left + 1)
+      })
+      expect(crowded, address + ' at ' + width).toBe(false)
+      expect(await horizontalOverflow(page)).toBe(0)
+      await button.click()
+      await expect(panel(page)).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(button).toBeFocused()
+    }
+  }
+})

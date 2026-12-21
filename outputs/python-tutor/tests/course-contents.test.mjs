@@ -106,3 +106,27 @@ test('reading lesson states does not write to storage', () => {
   assert.equal(lessonStates(storage, entry.prefix)(first), 'open')
   assert.equal(first.item, contentKey(first.block.checkpoint))
 })
+
+test('the textbook teaches in the same order as the lessons', () => {
+  for (const strand of strands) {
+    const chapters = mathBooks[strand.id].chapters
+    const lessons = strand.blocks.map(block => block.id)
+    assert.deepEqual(chapters.map(chapter => chapter.id).filter(id => lessons.includes(id)), lessons, strand.id)
+  }
+})
+
+test('Contents links every quiz once and marks the ones taken', () => {
+  for (const { id, units, course } of roadmapCourses()) {
+    const entry = courseContents().find(found => found.id === id)
+    const strand = strands.find(found => found.id === id)
+    const expected = strand ? [course.findChapter(strand.skill).quiz] :
+      units.flatMap(unit => [...unit.members.map(member => course.findChapter(member)?.quiz), unit.quiz])
+    const listed = [...entry.chapters.flatMap(chapter => chapter.quizzes), ...entry.parts.map(part => part.quiz)].filter(Boolean)
+    assert.deepEqual(listed.map(quiz => quiz.id).sort(), expected.filter(Boolean).map(quiz => quiz.id).sort(), id)
+    assert.equal(lessonStates({ getItem: () => null }, entry.prefix)(listed[0]), 'open', id)
+  }
+})
+
+test('search reads the words of a guided lesson', () => {
+  assert.equal(searchLessons('climbing wall', 'physics-maths')[0].lesson.id, 'mp-calc-first-order-ode')
+})

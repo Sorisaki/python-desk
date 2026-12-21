@@ -1,4 +1,5 @@
 // Both entry points follow the book's numbering, even when a search hides rows.
+import { contentsButton, normalise } from './course-contents.mjs'
 import { courseArt } from './course-art.mjs'
 
 // A lesson page passes `lesson`, so its titles open lessons and the reading comes second. The textbook leaves
@@ -49,7 +50,7 @@ export function directory(groups, { escape, reading, lesson, sectionLink, artFor
     '<span role="status" class="muted">' + number + noun + '</span>' +
     '<label><input type="checkbox"> ' + (lesson ? 'Show summaries and readings' : 'Show summaries') + '</label>' +
     '<input type="search" aria-label="Find a topic, chapter or section" placeholder="Find a topic, chapter or section"></div>' +
-    jumps + sections + '</nav>'
+    jumps + sections + '<p class="directory-more" hidden>' + contentsButton('Search every lesson') + '</p></nav>'
 }
 
 export function bindDirectory(main) {
@@ -59,11 +60,11 @@ export function bindDirectory(main) {
   const status = nav.querySelector('[role=status]')
   const jumps = nav.querySelector('.directory-jumps')
   const noun = nav.classList.contains('lesson-index') ? ' lesson' : ' chapter'
-  const normalise = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  const more = nav.querySelector('.directory-more')
   const groups = [...nav.querySelectorAll('section')].map(section => ({
     section,
     rows: [...section.querySelectorAll('li')].map(row => {
-      const topic = normalise(section.querySelector('.topic-title').textContent)
+      const topic = normalise((section.closest('.directory-part').querySelector('h3:not(.topic-title)')?.textContent ?? '') + ' ' + section.querySelector('.topic-title').textContent)
       const title = normalise(row.querySelector('a').textContent + ' ' + (row.querySelector('.topic-note')?.textContent ?? ''))
       const parts = [...row.querySelector('template').content.children].map(entry =>
         ({ link: entry.firstElementChild, terms: normalise(entry.textContent + ' ' + entry.dataset.terms) }))
@@ -102,6 +103,8 @@ export function bindDirectory(main) {
       section.hidden = before === total
     }
     for (const part of nav.querySelectorAll('.directory-part')) part.hidden = !part.querySelector('section:not([hidden])')
+    more.hidden = total > 0
+    more.firstElementChild.dataset.query = search.value.trim()
     status.textContent = total ? total + noun + (total === 1 ? '' : 's') : 'No matches. Try a section title or chapter number.'
   }
 }
