@@ -24,6 +24,7 @@ const backdrop = (sketch, p) => p.frame([0, ...sketch.times].filter(Number.isInt
   label(p.x(sketch.reference.to) + 8, p.y(sketch.max) + 12, sketch.reference.label, 'start', 'gl-small')
 const points = (sketch, curve, p) => [[0, sketch.start], ...sketch.times.map((t, i) => [t, curve?.[i]])]
   .filter(([, v]) => typeof v === 'number').map(([t, v]) => [p.x(t), p.y(v)])
+const values = (sketch, curve) => sketch.times.map((t, i) => typeof curve?.[i] === 'number' ? t + ' s → ' + number(curve[i]) + ' ' + sketch.unit : '').filter(Boolean).join(' · ') || 'A plus marks an empty time. A dot records a speed, including zero.'
 const spoken = (sketch, value) => typeof value === 'number' ? number(value) + ' ' + sketch.unit : 'not drawn yet'
 
 export const drawn = curve => (curve ?? []).filter(v => typeof v === 'number').length
@@ -37,14 +38,15 @@ export function sketchMarkup(sketch, curve) {
       const value = curve?.[i], set = typeof value === 'number'
       return '<g class="gl-handle' + (set ? '' : ' gl-undrawn') + '" role="slider" tabindex="0" data-gl-handle="' + i + '" aria-orientation="vertical" aria-label="' +
         escapeText(sketch.handle(t)) + '" aria-valuemin="0" aria-valuemax="' + sketch.max + '" aria-valuenow="' + (set ? value : 0) + '" aria-valuetext="' + spoken(sketch, value) +
-        '" transform="translate(' + p.x(t) + ' ' + p.y(set ? value : 0) + ')"><circle class="gl-grip" r="17"/><circle class="gl-dot" r="6.5"/></g>'
-    }).join('') + '</svg></div>'
+        '" transform="translate(' + p.x(t) + ' ' + p.y(set ? value : 0) + ')"><circle class="gl-grip" r="17"/><circle class="gl-dot" r="6.5"/><path class="gl-plus" d="M-6 0H6M0 -6V6"/></g>'
+    }).join('') + '</svg><p class="gl-sketch-readout">' + escapeText(values(sketch, curve)) + '</p></div>'
 }
 
 // Move the marks that are already on the page. Replacing them would drop the keyboard focus and the drag.
 export function paintSketch(element, sketch, curve) {
   const p = areaOf(sketch), line = points(sketch, curve, p)
   element.querySelector('polyline.gl-curve').setAttribute('points', line.length > 1 ? line.map(point => point.join(',')).join(' ') : '')
+  element.nextElementSibling.textContent = values(sketch, curve)
   for (const handle of element.querySelectorAll('[data-gl-handle]')) {
     const i = Number(handle.dataset.glHandle), value = curve?.[i], set = typeof value === 'number'
     handle.setAttribute('transform', 'translate(' + p.x(sketch.times[i]) + ' ' + p.y(set ? value : 0) + ')')
@@ -70,11 +72,11 @@ export function stroke(sketch, curve, from, to, held) {
   const next = sketch.times.map((_, i) => curve?.[i] ?? null)
   if (held !== undefined) next[held] = snap(sketch, to.v)
   else {
-    const near = (sketch.times[1] - sketch.times[0]) * .3
+    const closest = sketch.times.reduce((a, b) => Math.abs(a - to.t) <= Math.abs(b - to.t) ? a : b)
     sketch.times.forEach((t, i) => {
       const passed = (t - from.t) * (t - to.t) <= 0 && from.t !== to.t
       if (passed) next[i] = snap(sketch, from.v + (to.v - from.v) * (t - from.t) / (to.t - from.t))
-      else if (Math.abs(t - to.t) <= near) next[i] = snap(sketch, to.v)
+      else if (t === closest && to.t >= sketch.times[0] / 2) next[i] = snap(sketch, to.v)
     })
   }
   return next
@@ -91,6 +93,8 @@ export function sketchResult(sketch, curve) {
   const p = areaOf(sketch), line = points(sketch, curve, p), places = sketch.times.map((t, i) => [t, curve?.[i]]).filter(([, v]) => typeof v === 'number')
   const compared = [places[0], places.length > 1 ? places.at(-1) : null].filter(Boolean)
     .map(([t, v]) => 'At ' + number(t) + ' s you drew ' + number(v) + ' ' + sketch.unit + ', and the ride gives ' + sketch.truth(t).toFixed(1) + ' ' + sketch.unit + '.')
+  const peak = places.find(([t, v], i) => i < places.length - 1 && v > (places[i - 1]?.[1] ?? sketch.start) && places.slice(i + 1).some(([, later]) => later < v) && places.every(([, other]) => other <= v))
+  if (peak) compared.push('Your sketch peaks at ' + number(peak[1]) + ' ' + sketch.unit + ' at ' + number(peak[0]) + ' s and then falls. From rest the gap keeps shrinking without changing sign, so the ride never turns down.')
   const words = compared.length ? compared.join(' ') : sketch.none
   return '<figure class="gl-art">' + svg(width, height, sketch.result + ' ' + words, backdrop(sketch, p) + p.curve(sketch.truth, 'gl-curve') +
     (line.length > 1 ? path(line, 'gl-yours') + line.slice(1).map(([x, y]) => dot(x, y, 'gl-yours-dot', 4)).join('') : '')) +

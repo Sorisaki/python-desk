@@ -27,6 +27,20 @@ const dragCode = [
   '    print(dt, round(euler(8.0, dt), 4), round(exact(8.0), 4))'
 ].join('\n')
 
+const sensorCode = [
+  'import math',
+  '',
+  'half_life = 12.0',
+  'tau = half_life / math.log(2)',
+  'exact = 8 * 0.5 ** (36 / half_life)',
+  'print("dt (s)   Euler   exact")',
+  'for dt in [36, 12, 3, 1]:',
+  '    gap = 8.0',
+  '    for _ in range(36 // dt):',
+  '        gap -= dt * gap / tau',
+  '    print(f"{dt:6} {gap:7.3f} {exact:7.3f}")'
+].join('\n')
+
 const residualCode = [
   'import math',
   '',
@@ -219,7 +233,9 @@ export const calcBBlocks = [
       { id: 'substitute-back', label: 'Substitute a correct and a wrong solution back into the equation', code: residualCode, observed: '0.5 0.0 19.894\n2.0 0.0 0.049\n6.0 0.0 0.0',
         explanation: 'The residual is the difference between v′ and g − v/τ. For the correct solution it is 0 to six places everywhere. The wrong exponent −tτ leaves a residual of 19.9 at t = 0.5 and 0.049 at t = 2, but 0 at t = 6, where both curves have already levelled off at the same value. A substituted check must include times where the solution is still changing.' },
       { id: 'quadratic-drag', label: 'Compare Euler with the tanh solution for quadratic drag', code: quadraticCode, observed: '14.0\n1.0 8.463 8.461\n3.0 13.587 13.586\n10.0 14.0 14.0',
-        explanation: 'With drag proportional to v² the terminal speed is √(mg/c) = 14 m/s, reached along a tanh curve. The numbers show Euler with a small step tracking the exact curve, so the same check works for a model that has no exponential at all.' }
+        explanation: 'With drag proportional to v² the terminal speed is √(mg/c) = 14 m/s, reached along a tanh curve. The numbers show Euler with a small step tracking the exact curve, so the same check works for a model that has no exponential at all.' },
+      { id: 'sensor-step', label: 'Test the sensor at 36 seconds', code: sensorCode, observed: 'dt (s)   Euler   exact\n    36  -8.636   1.000\n    12   0.231   1.000\n     3   0.815   1.000\n     1   0.939   1.000',
+        explanation: 'The sensor starts 8 °C above a fixed reference and halves that difference every 12 s. At 36 s it should still be 1 °C above. A 36 s step sends Euler past the reference. Steps shorter than the 17.31 s time constant keep the sign, but 12 s steps leave only 0.231 °C. Keeping the sign is a useful first check. To judge accuracy, compare the numbers at the same elapsed time.' }
     ] },
     reflection: { question: 'A capacitor charges through a resistor: R dq/dt = V − q/C. Without solving anything, what are the final charge and the time constant?', answer: 'Rewrite it as dq/dt = (V − q/C)/R. The equilibrium is where dq/dt = 0, so q = CV. The coefficient of q is 1/(RC), so τ = RC. The charge is q(t) = CV(1 − e^(−t/RC)) when it starts at 0.' } }),
   mathBlock(gradient, 'Take partial derivatives and the gradient of a field', [

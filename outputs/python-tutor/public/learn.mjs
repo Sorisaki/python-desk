@@ -702,13 +702,13 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
           ${fieldBack ? '<p class="return-link">' + anchor(fieldBack, 'Back to the visual field study') + '</p>' : ''}
           ${physicsBack ? '<p class="return-link">' + anchor(...physicsBack) + '</p>' : language === 'Python' ? mathUI.backFromPython(block, mathReturn) : ''}
           ${savedWork ? `<p class="saved-work">${anchor('#practice/' + taskKey(savedWork), 'Resume ' + savedWork.title, 'button primary')}</p>` : ''}
-          ${guide ? '' : mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
+          ${mathematics ? mathUI.lessonStart(chapter, block, stage) : intro ?
             '<p class="study-start">Start here. No programming experience required.</p>' : ''}
           ${!extension && physicsUI?.story ? physicsUI.story(chapter, block) : ''}
           ${physicsUI?.beforeLesson ? physicsUI.beforeLesson(chapter, block) : ''}
           ${diagnosisPanel(block.id)}
           ${mathematics && !guide ? mechanicsLinks(block.id) : ''}
-          ${guide ? guide.opening + mathUI.lessonStart(chapter, block, stage) : lessonProse(block.prose, physicsUI?.illustration?.(block.id), prose)}
+          ${guide ? guide.opening : lessonProse(block.prose, physicsUI?.illustration?.(block.id), prose)}
           ${openingFigures}
           ${guide ? '' : noteBody(block.id)}
           ${physicsUI ? physicsUI.lesson(chapter, block) : ''}
@@ -734,9 +734,9 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
               `<th scope="row">${escape(value)}</th>` : `<td>${escape(value)}</td>`).join('')}</tr>`).join('')}</tbody>
           </table></div></details>` : ''}
           ${teaching?.experiment ? inputExperiment(block) : ''}
-          ${teaching?.reflection ? `<details class="study-disclosure"><summary>${prose(teaching.reflection.question)}</summary>
+          ${teaching?.reflection && !guide ? `<details class="study-disclosure"><summary>${prose(teaching.reflection.question)}</summary>
             <p>${prose(teaching.reflection.answer)}</p></details>` : ''}
-          ${guide ? guide.closing + noteBody(block.id) + '<details class="study-disclosure"><summary>The whole lesson in four paragraphs</summary>' + lessonProse(block.prose, undefined, prose) + '</details>' + mechanicsLinks(block.id) : ''}
+          ${guide ? noteBody(block.id) + '<details class="study-disclosure"><summary>The whole lesson in four paragraphs</summary>' + lessonProse(block.prose, undefined, prose) + '</details>' + mechanicsLinks(block.id) + guide.closing : ''}
           ${teaching?.history ? `<details id="lesson-history" class="study-disclosure history-note"${sessionStorage.getItem(historyKey(block)) ? ' open' : ''}><summary>Why Python works this way</summary>
             ${teaching.history.title ? `<p><strong>${escape(teaching.history.title)}</strong></p>` : ''}
             <p>${escape(teaching.history.text)}</p>

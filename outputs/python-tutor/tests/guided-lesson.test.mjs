@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createGuidedLessons, drillChecks, evaluateCheck, guidedLessons, lessonChecks, readNumber } from '../public/guided-lesson.mjs'
 import { readAnswer } from '../public/guided-answers.mjs'
 import { drawn, nudge, sketchMarkup, sketchResult, stroke } from '../public/guided-sketch.mjs'
-import { brakeModel, chase, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea } from '../public/math-figures-relaxation.mjs'
+import { brakeModel, chase, clocks, gapSteps, probeMemory, turns, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea, waterDrop } from '../public/math-figures-relaxation.mjs'
 import { relaxationDrill } from '../public/math-lesson-relaxation.mjs'
 import { strands } from '../public/math-model.mjs'
 
@@ -87,7 +87,8 @@ test('every number check accepts its answer, and its rounded answer, and rejects
   for (const item of checks.filter(entry => entry.kind === 'number')) {
     const places = Math.abs(item.answer) >= 100 ? 0 : Math.abs(item.answer) >= 10 ? 1 : 2
     assert.equal(evaluateCheck(item, String(item.answer)).ok, true, item.id)
-    assert.equal(evaluateCheck(item, item.answer.toFixed(places)).ok, true, item.id + ' rejects its rounded answer ' + item.answer.toFixed(places))
+    const rounded = item.roundUp ? Math.ceil(item.answer).toString() : item.answer.toFixed(places)
+    assert.equal(evaluateCheck(item, rounded).ok, true, item.id + ' rejects its rounded answer ' + rounded)
     assert.ok(item.right && item.hint && item.wrong.length, item.id + ' needs a reply, a hint and a diagnosed slip')
     for (const [value, reply] of item.wrong) {
       const result = evaluateCheck(item, String(value))
@@ -132,6 +133,90 @@ test('an answer in another unit of the same kind is the same answer', () => {
   for (const [id, text] of [['ninety', '461 ms'], ['delay-design', '45500 Ω'], ['speed-at', '5.48 km/h'], ['later-time', '166 s'], ['fins-length', '600 cm'], ['gap-ratio', '75 %']])
     assert.equal(evaluateCheck(check(id), text).ok, true, id + ' refuses ' + text)
   assert.equal(evaluateCheck(check('ninety'), '0.46 min').ok, false)
+})
+
+test('a fall can be fast to settle and slow to cover the wall', () => {
+  // Work from the force per unit mass, with length in mm and time in seconds.
+  // After 40 time constants we can continue at constant speed to avoid an enormous
+  // integration: the omitted fraction of the gap is less than 5e-18.
+  const drops = new Map()
+  for (let a = 1; a <= 9; a++) {
+    const rate = v => 9800 - (9 * 1.8e-5 / (2 * 1000)) * 1e12 * v / (a * a)
+    const model = waterDrop(a), clock = 1 / (rate(0) - rate(1))
+    const transient = solve(rate, 0, 40 * clock, 10000)
+    const distance = t => (transient.area + (t - 40 * clock) * transient.y) / 1000
+    drops.set(a, { distance, speed: transient.y })
+    near(model.speed(clock) * 1000, solve(rate, 0, clock).y, 1e-8)
+    near(model.vt * 1000, transient.y, 1e-8)
+    for (const t of [6.32, 60, 600, 1200]) near(model.fallen(t), distance(t), 1e-9)
+    const frame = relaxationFigures.mpCloud.draw({ radius: a, minutes: 20 })
+    assert.ok(frame.result.includes(distance(1200).toFixed(2) + ' m'))
+    assert.ok(frame.detail.includes((clock * 1000).toFixed(3) + ' ms'))
+  }
+  near(drops.get(9).distance(6.32), 0.062, 0.0005)
+  near(12 / drops.get(9).speed * 1000 / 60, 20.41, 0.01)
+  near(reach(ride, 0, 0.95 * 1.96, 1) / reach(v => 9.8 - 1000 * v, 0, 0.95 * 0.0098, 0.01), 200, 1e-5)
+  near(waterDrop(9).vt / waterDrop(0.9).vt, 100, 1e-8)
+  assert.match(check('cloud-scale').options[check('cloud-scale').correct][0], /hundredth/)
+  const fast = check('cloud-inverse')
+  near(drops.get(fast.answer).speed * 8, drops.get(4).speed * 18, 1e-8)
+  for (const text of ['6 µm', '6 μm', '4 sqrt(18/8) um', '0.006 mm', '6e-6 m']) assert.ok(evaluateCheck(fast, text).ok, text)
+  for (const text of ['6 m', '6 mm', '6 s', '6%']) assert.ok(!evaluateCheck(fast, text).ok, text)
+  // Calibrate a quadratic force with the smaller drop, then solve the larger
+  // drop's terminal balance numerically without assuming the scaling exponent.
+  const scale = drops.get(4).speed ** 2 / 4
+  const rival = solve(v => 9800 * (1 - v * v / (6 * scale)), 0, 0.02).y
+  near(18 * drops.get(4).speed / rival, 14.7, 0.05)
+  const historical = lesson.opening.find(s => s.id === 'clouds').parts.find(p => p.aside).aside.parts.find(p => p.table).table.rows
+  const [[d1, s1, q1], [d2, s2, q2]] = historical
+  near(s1 / s2, (d1 / d2) ** 2, 1e-9)
+  near(q1 / q2, Math.sqrt(d1 / d2), 0.002)
+  near(q2 / s2, 640, 5)
+})
+
+test('Millikan’s measured times give near-integer steps only from the field-off velocity', () => {
+  // Table 1 gives 1.303 cm. Work in cm and compare times directly so the
+  // distance cancels from the force ratios, independently of the display.
+  const { draw } = relaxationFigures.mpOilDrop
+  const times = [67.73, 26.40, 16.50, 11.90], fall = 120.35
+  const fromRest = draw({ baseline: 0 }), fromFall = draw({ baseline: 1 })
+  const ratios = times.map(t => (fall + t) * times[0] / ((fall + times[0]) * t))
+  for (const [i, t] of times.entries()) {
+    const shift = 1.303 * (1 / t + 1 / fall)
+    assert.ok(fromRest.plot.includes('>' + t.toFixed(2) + ' s<'))
+    assert.ok(fromRest.result.includes((times[0] / t).toFixed(2) + '×'))
+    assert.ok(fromFall.result.includes((10 * shift).toFixed(4)))
+    assert.ok(fromFall.plot.includes('>' + ratios[i].toFixed(2) + '×<'))
+    near(ratios[i], i + 1, 0.014)
+  }
+  const text = strings(lesson.opening.find(section => section.id === 'clouds')).join(' ')
+  assert.ok(text.includes(ratios.map(r => r.toFixed(2)).join(', ')))
+  assert.match(text, /Table 1 on p\. 57/)
+})
+
+test('force arrows, swept area and apparent lag agree with the equations at the selected time', () => {
+  const { mpBrakeField, mpBrakeRide, mpMovingTarget } = relaxationFigures
+  const balance = mpBrakeField.presets.find(p => p.values.v0 === 1.96).values.v0
+  const slider = mpBrakeField.controls[0]
+  near(slider.min + Math.round((balance - slider.min) / slider.step) * slider.step, balance, 1e-12)
+  const field = mpBrakeField.draw({ v0: balance, show: 1 })
+  assert.match(field.result, /speed stays where it is/)
+  assert.match(field.plot, /Net 0 N/)
+  for (const t of [0, 0.2, 0.6, 1.5, 6.3]) {
+    const { area } = solve(ride, 0, t)
+    const view = mpBrakeRide.draw({ t, beside: 0 })
+    assert.ok(view.detail.includes(area.toFixed(3) + ' m'))
+    assert.ok(view.detail.includes((1.96 * t - area).toFixed(3) + ' m'))
+  }
+  for (const t of [0, 30, 200]) for (const tau of [5, 20, 60]) {
+    const reading = follow((s, T) => (15 - 0.03 * s - T) / tau, 15, t)
+    const delay = t - (15 - reading) / 0.03
+    const view = mpMovingTarget.draw({ t, tau, kind: 1 })
+    assert.ok(view.result.includes('delay of ' + delay.toFixed(1) + ' s'))
+    assert.ok(view.detail.includes('Limiting gap 0.030 × ' + tau))
+  }
+  assert.match(mpMovingTarget.draw({ kind: 1, tau: 20, t: 30 }).result, /delay of 15.5 s/)
+  assert.doesNotMatch(mpMovingTarget.draw({ kind: 2, tau: 20, t: 30 }).plot, /gl-delay/)
 })
 
 test('the answers about the climb agree with a direct numerical solution', () => {
@@ -380,4 +465,143 @@ test('the lesson never sends the reader to a source and says plainly that its nu
   assert.match(text, /made up for the lesson/)
   assert.doesNotMatch(text, /Boyce|Kleppner|textbook/i)
   assert.equal(createGuidedLessons({ main: { addEventListener() {} }, store: store(), rerender() {} }).view(mathLearnById['mp-calc-gradient']), null)
+})
+
+test('units, grouped numbers and logarithms keep their meaning in calculations and guesses', () => {
+  for (const [text, answer] of [['1,000', 1000], ['1,234,567.89', 1234567.89], ['1,52', 1.52], ['log10(10)', 1], ['2log10(100)', 4], ['log10(100) + 1', 3]])
+    near(readNumber(text), answer, 1e-9)
+  const generated = [1, 2, 3, 4].flatMap(n => drillChecks(part('drill'), n).parts)
+  for (const c of [...checks, ...generated].filter(c => c.kind === 'number' && c.unit)) {
+    assert.ok(evaluateCheck(c, c.answer + ' ' + c.unit).ok, c.id)
+    for (const suffix of [' bananas', ' %', ['s', 'min'].includes(c.unit) ? ' kg' : ' s'])
+      assert.ok(evaluateCheck(c, c.answer + suffix).missing, c.id + suffix)
+  }
+  for (const [id, answer] of [['delay-design', '45,500 Ω'], ['delay-design', '45500 ohms'], ['delay-design', '45500 ohm'],
+    ['delay-design', '45.5 kohm'], ['later-time', '166 seconds'], ['later-time', '2.77 mins'], ['later-time', '2.77 minutes'],
+    ['ninety', '0.461 sec'], ['fins-length', '0.006 km'], ['cloud-inverse', '6000 nm'], ['lag-size', '0.6 C'],
+    ['choose-b', '470.4 N/(m/s)'], ['choose-b', '470.4 N·s/m'], ['choose-b', '470.4 N s/m'], ['choose-b', '471']])
+    assert.ok(evaluateCheck(check(id), answer).ok, answer)
+  for (const b of [470, 470.39, 471.01]) assert.equal(evaluateCheck(check('choose-b'), String(b)).ok, false)
+  assert.match(evaluateCheck(check('choose-b'), '470').say, /bound/)
+  assert.ok(120 * 9.8 / 470 > 2.5 && 120 * 9.8 / 471 < 2.5)
+  for (const [id, input] of [['speed-at', '1.5'], ['thermo-tau', '14'], ['quad-speed', '11']])
+    assert.match(evaluateCheck(check(id), input).say, /decimal place/)
+  for (const [number, expected] of [['10 km/h', '2.778'], ['2 * 3', '6']]) {
+    const recap = page({ predict: { number } }).split('data-gl-revisit')[1].replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' ')
+    assert.ok(recap.includes('landing speed was ' + expected + ' m/s.'), number)
+  }
+  assert.doesNotMatch(page(), /v_\((on|off)\)/)
+  assert.match(page(), /<mi mathvariant="normal">off<\/mi>/)
+})
+
+test('phase arrows, the Euler boundary and the two drag laws agree with independent calculations', () => {
+  for (let i = 1; i <= 25; i++) {
+    const r = i / 10
+    gapSteps(r).forEach((v, n) => near(v, (1 - r) ** n, 1e-10))
+    const view = relaxationFigures.mpEulerGap.draw({ ratio: r })
+    assert.match(view.result, i < 10 ? /same side/ : i === 10 ? /erases/ : i < 20 ? /sign and shrinks/ : i === 20 ? /unchanged/ : /grows/)
+  }
+  for (const law of [0, 1, 2]) for (const position of [-2, -1, 0, 1, 2]) {
+    const x = law ? 3 + position : 1.96 + 0.8 * position
+    const rate = [ride(x), 6 - 2 * x, 2 * x - 6][law]
+    assert.ok(relaxationFigures.mpPhase.draw({ law, position }).result.includes(!position ? 'stays fixed' : rate > 0 ? 'increases' : 'decreases'))
+  }
+  for (const elapsed of [0, 0.25, 1, 2, 4]) {
+    const frame = relaxationFigures.mpDragRace.draw({ elapsed })
+    for (const power of [1, 2]) {
+      const v = solve(v => 9.8 * (1 - (v / 14) ** power), 0, elapsed * 14 / 9.8).y
+      assert.ok(frame.result.includes(v.toFixed(2) + ' m/s'))
+      assert.ok(frame.detail.includes(Math.log(1 - v / 14).toFixed(3).replace('-', '−')))
+    }
+  }
+})
+
+test('four clocks, moving probe turns, drop scales and the sketch agree with their physical cases', () => {
+  for (const elapsed of [0, 1, 2, 4]) {
+    const view = relaxationFigures.mpOneCurve.draw({ elapsed })
+    for (const [i, [, initial, , unit, tau]] of clocks.entries()) {
+      const rate = [ride, v => (9 - v) / 2.2, t => -(t - 20) * Math.LN2 / 10, n => -n * Math.LN2 / 5600][i]
+      const value = solve(rate, initial, elapsed * tau).y
+      assert.ok(view.result.includes(Number(value.toFixed(2)) + ' ' + unit))
+    }
+  }
+  near(4.25 + 14.75, 19, 1e-12)
+  near(clocks[3][4], 8079, 0.5)
+  near(reach(ride, 0, 0.98, 1), 0.139, 0.0005)
+  near(10 - waterDrop(9).vt * 1000, 0.2, 1e-8)
+  near(waterDrop(1000).vt, 121, 0.5)
+  near(200 / 3 * (1 / 30 - 1 / 300), 2, 1e-12)
+  assert.ok(evaluateCheck(check('oil-scale'), '1').ok)
+  const moving = relaxationFigures.mpMovingTarget
+  for (const tau of [5, 20, 60]) {
+    const flat = moving.draw({ kind: 0, tau, t: 200 })
+    if (tau < 60) assert.doesNotMatch(flat.result + flat.detail, /is falling|Gap now 0.00/)
+    const preset = moving.change('kind', { kind: 2, tau, t: 0 })
+    assert.match(moving.draw(preset).result, /is flat/)
+    for (const t of turns(tau)) {
+      const air = s => 15 + 1.5 * Math.sin(Math.PI * s / 30)
+      near(follow((s, v) => (air(s) - v) / tau, 15, t), air(t), 1e-7)
+      assert.match(moving.draw({ kind: 2, tau, t: Number(t.toFixed(2)) }).result, /flat/)
+    }
+  }
+  const { sketch } = part('predict')
+  assert.match(sketchResult(sketch, [2, 5, 2]), /peaks at 5/)
+  assert.equal(drawn(stroke(sketch, [], { t: 0.75, v: 3 }, { t: 0.75, v: 3 })), 1)
+})
+
+test('the gust has the weight of its interval and the probe follows the rate at both switches', () => {
+  for (const start of [0, 5, 35, 45]) for (const tau of [5, 15, 40]) {
+    for (const t of [0, start, start + 1, start + 5, start + 10, start + 11, 60]) {
+      const { initial, warm, cold, reading } = probeMemory({ start, tau, t })
+      // Integrate separately up to and after the switch so RK4 sees no discontinuity.
+      const end = start + 10
+      const atEnd = solve(v => (9 - v) / tau, 15, Math.max(0, Math.min(end, t) - start), 500).y
+      near(reading, solve(v => (15 - v) / tau, atEnd, Math.max(0, t - end), 500).y, 1e-8)
+      near(initial + warm + cold, 1, 1e-12)
+      near(initial * 15 + warm * 15 + cold * 9, reading, 1e-11)
+      assert.ok(Math.min(initial, warm, cold) >= 0)
+      // Sum narrow strips of the plotted kernel independently of the closed form.
+      const width = Math.max(0, Math.min(t, end) - start) / 1000
+      let area = 0
+      for (let i = 0; i < 1000; i++) area += width / tau * Math.exp((start + width * (i + 0.5) - t) / tau)
+      near(area, cold, 2e-7)
+    }
+  }
+  const early = probeMemory({ start: 5, t: 60, tau: 15 }), late = probeMemory({ start: 35, t: 60, tau: 15 })
+  near((15 - 9) * 0.1, 0.6, 1e-12)
+  near(early.reading, 14.85, 0.005)
+  near(late.reading, 13.93, 0.005)
+  near(early.cold / late.cold, Math.exp(-2), 1e-12)
+  assert.equal((15 * 50 + 9 * 10) / 60, 14)
+  assert.ok(evaluateCheck(check('gust-order'), '2').ok)
+})
+
+test('half-life and logarithms stay inside the right side of the fraction bar', () => {
+  const shown = { shown: true }
+  const html = page({ checks: { 'sensor-step': shown, 'thermo-tau': shown, 'tea-time': shown } })
+  for (const n of [10, 12, 5600]) {
+    const fraction = html.split('<mfrac><mn>' + n + '</mn>').slice(1).map(s => s.split('</mfrac>')[0])
+    assert.ok(fraction.some(s => s.includes('>ln</mi>') && s.includes('<mn>2</mn>')), String(n))
+  }
+  assert.match(html, /<mfrac><mrow><mrow><mi mathvariant="normal">ln<\/mi>[^]*?<mn>10<\/mn><\/mrow><mn>0\.03<\/mn><\/mfrac>/)
+})
+
+test('the sensor experiment uses one elapsed time and diagnoses a change of sign', () => {
+  const inputs = mathLearnById[lesson.block].teaching.experiment.inputs
+  for (const [, id] of page().matchAll(/data-gl-experiment="([^"]+)"/g)) assert.ok(inputs.some(input => input.id === id), id)
+  const code = inputs.find(input => input.id === 'sensor-step')
+  const rows = code.observed.split('\n').slice(1)
+  assert.equal(rows.length, 4)
+  const rate = v => -Math.log(2) / 12 * v
+  near(solve(rate, 8, 12).y, 4, 1e-9)
+  near(solve(rate, 8, 24).y, 2, 1e-9)
+  near(reach(rate, 8, 8 / Math.E, 36), 17.31, 0.005)
+  near(check('sensor-step').answer, 8 + 36 * rate(8), 1e-12)
+  for (const row of rows) {
+    const [dt, value, exact] = row.trim().split(/\s+/).map(Number)
+    near(value, 8 * (1 + dt * rate(1)) ** (36 / dt), 0.0005)
+    near(exact, solve(rate, 8, 36).y, 1e-9)
+  }
+  assert.match(evaluateCheck(check('sensor-step'), '1').say, /Three halvings/)
+  assert.ok(evaluateCheck(check('sensor-step'), '-8.64 °C').ok)
 })

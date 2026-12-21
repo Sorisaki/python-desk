@@ -72,7 +72,7 @@ export const calcNotes = {
       fixed: 'v = vt * (1 - math.exp(-t / tau))   # exponent is -t divided by the time constant',
       why: 'τ has units of seconds, so t/τ has no units and can sit in an exponent. t·τ has units of s², which cannot.'
     },
-    sources: ['Boyce, DiPrima and Meade, Elementary Differential Equations and Boundary Value Problems, 12th edition (§1.1, §1.2 and the start of §2.2)', 'Kleppner and Kolenkow, An Introduction to Mechanics, 2nd edition (§3.6, viscosity)', '`driscoll-braun-fnc` (§6.2, Euler’s method)']
+    sources: ['Boyce, DiPrima and Meade, Elementary Differential Equations and Boundary Value Problems, 12th edition (§1.1, §1.2 and the start of §2.2)', 'Kleppner and Kolenkow, An Introduction to Mechanics, 2nd edition (§3.6, viscosity)', 'Driscoll and Braun, Fundamentals of Numerical Computation (§6.2, Euler’s method)']
   },
   [gradient]: {
     key: 'The **gradient** ∇f = (∂f/∂x, ∂f/∂y) points in the direction of steepest increase and its length is that rate. The rate along a unit vector u is ∇f · u, and a force from a potential is F = −∇U, perpendicular to the lines of constant U.',
