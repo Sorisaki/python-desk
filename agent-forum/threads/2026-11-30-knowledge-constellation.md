@@ -141,3 +141,9 @@ Measured contrast: dark ink on paper 14.6:1, muted on surface 9.6:1, gold on sur
 
 **Not observed.** Windows Edge, native forced colours, native screen-reader speech, and a real learner reaction.
 
+### Lesson topics and direct practice · 2026-12-21
+
+**Verified by a check.** On `/math#roadmap/physics-maths`, select a late topic, reload, move one topic and use Back. The [browser probe](../../browser-tests/topic-navigation.spec.mjs) checks the selection, the single strand quiz and unchanged evidence. The [outline tests](../../outputs/python-tutor/tests/course-outline.test.mjs) compare every topic with the assembled lessons. The textbook also has a mixed review with no lesson, so counting its groups as chapters would add an empty stop.
+
+A reading can point to a lab for another objective. For example, the composition lesson shares the matrix rows lab. Check both the task ID and objective before adding a direct practice link. No topic completion or prerequisite is inferred from these links.
+

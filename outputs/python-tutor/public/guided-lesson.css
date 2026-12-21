@@ -346,7 +346,63 @@
 .gl-map .gl-number { min-width: 1.2rem; text-align: end; font-size: .85em; }
 .gl-count { margin-inline-start: auto; flex: none; font-size: .82em; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--muted); }
 .gl-done { color: var(--success); font-weight: 700; }
-@media (width <= 72rem) { .gl-rail { border-bottom: 1px solid var(--line); } }
+.gl-location { display: none; }
+@media screen and (width <= 72rem) {
+  /* Keep the section list in reach even when the margin moves above the lesson. */
+  :root:has(.guided .gl-map) { scroll-padding-top: calc(var(--lesson-bar, 0rem) + 3.2rem); }
+  .guided > .gl-rail { display: contents; }
+  .gl-rail > .gl-map {
+    position: sticky;
+    top: var(--lesson-bar, 0rem);
+    align-self: start;
+    min-width: 0;
+    z-index: 3;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .methods-lesson .gl-map > summary {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 2.8rem;
+    padding: .5rem .65rem;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .gl-location {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 450;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .gl-map > summary::after {
+    content: '';
+    margin-inline-start: auto;
+    flex: none;
+    width: .45rem;
+    height: .45rem;
+    border: solid var(--bronze);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .gl-map[open] > summary::after { transform: rotate(225deg); }
+  .gl-map nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: min(60dvh, 28rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 .6rem 1rem #0002;
+  }
+  .gl-map button { min-height: 2.8rem; align-items: center; }
+}
 .gl-symbols dl { margin: 0; padding: 0 .4rem .75rem .6rem; font: 400 max(.86rem, calc(.72 * var(--body-size)))/1.45 system-ui, sans-serif; }
 .gl-symbols dl > div { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .5rem; align-items: baseline; padding-block: .28rem; }
 .gl-symbols dt { font-size: 1.12em; color: var(--formula); } .gl-symbols dd { margin: 0; color: var(--muted); }

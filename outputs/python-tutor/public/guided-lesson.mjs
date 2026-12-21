@@ -300,7 +300,7 @@ export function createGuidedLessons({ main, store, rerender }) {
     const place = last && sections().find(section => section.id === last.section), later = parts().some(part => part.later) && due() && sections().find(section => section.parts.some(part => part.later))
     const days = Math.max(1, Math.round(elapsed() / day))
     return {
-      map: symbolMarkup(lesson.symbols) + '<details class="gl-map learn-blocks"><summary>In this lesson</summary><nav aria-label="Sections of this lesson"><ol data-gl-map>' + mapRows() + '</ol></nav></details>',
+      map: symbolMarkup(lesson.symbols) + '<details class="gl-map learn-blocks"><summary>In this lesson<span class="gl-location"></span></summary><nav aria-label="Sections of this lesson"><ol data-gl-map>' + mapRows() + '</ol></nav></details>',
       opening: (place || later ? '<p class="gl-resume">' + (place ? '<button type="button" data-gl-jump="gl-' + place.id + '">Continue at ' + (sections().indexOf(place) + 1) + '. ' + escape(place.title) + '</button>' : '') +
         (last ? '<button type="button" class="quiet" data-gl-to="' + last.id + '">Last question · ' + escape(last.problem || last.example ? checkName(last) : last.label) + '</button>' : '') +
         (later ? '<button type="button" data-gl-jump="gl-' + later.id + '">Try ' + laterChecks().length + ' questions from memory</button><span>You started this lesson ' + (days === 1 ? 'yesterday' : days + ' days ago') + '.</span>' : '') + '</p>' : '') +
@@ -335,18 +335,50 @@ export function createGuidedLessons({ main, store, rerender }) {
     // the last opening section and the first closing section.
     const heads = [...main.querySelectorAll('.gl-section > h3, #checkpoint-title')]
     observer = new AbortController()
+    const { signal } = observer
+    const menu = map.closest('details'), rail = menu.closest('.gl-rail')
+    const summary = menu.querySelector('summary')
+    const compact = () => getComputedStyle(rail).display === 'contents'
+    // Only scroll the navigation itself. Moving the document would change the active section again.
+    function reveal() {
+      const current = map.querySelector('[aria-current]')
+      if (!menu.open || !current) return
+      const box = compact() ? map.closest('nav') : rail
+      const area = box.getBoundingClientRect(), row = current.getBoundingClientRect()
+      const top = Math.max(area.top, summary.getBoundingClientRect().bottom)
+      if (row.top < top || row.bottom > area.bottom) box.scrollTop += row.top - (top + area.bottom - row.height) / 2
+    }
+    menu.addEventListener('toggle', reveal, { signal })
+    menu.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !menu.open) return
+      menu.open = false
+      summary.focus({ preventScroll: true })
+    }, { signal })
+    menu.addEventListener('click', event => {
+      if (event.target.closest('button') && compact()) menu.open = false
+    }, { signal })
+    function dismiss(event) {
+      if (menu.open && !menu.contains(event.target) && compact()) menu.open = false
+    }
+    document.addEventListener('pointerdown', dismiss, { signal })
+    document.addEventListener('focusin', dismiss, { signal })
     const mark = () => {
+      if (!map.isConnected) return observer.abort()
       const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-      const here = atEnd ? heads.at(-1) : heads.findLast(h => h.getBoundingClientRect().top <= innerHeight * 0.32) ?? heads[0]
+      const line = Math.max(innerHeight * 0.32, compact() ? summary.getBoundingClientRect().bottom + 24 : 0)
+      const here = atEnd ? heads.at(-1) : heads.findLast(h => h.getBoundingClientRect().top <= line) ?? heads[0]
       const current = map.querySelector('[aria-current]')
       const next = map.querySelector(here.id === 'checkpoint-title' ? '[data-jump-checkpoint]' : '[data-gl-jump="' + here.id + '"]')
       if (current !== next) {
         current?.removeAttribute('aria-current')
-        next?.setAttribute('aria-current', 'true')
+        next.setAttribute('aria-current', 'true')
+        const index = heads.indexOf(here)
+        summary.querySelector('.gl-location').textContent = (index + 1) + '/' + heads.length + ' · ' + (sections()[index]?.title ?? 'Checkpoint')
+        if (!menu.contains(document.activeElement)) reveal()
       }
     }
-    window.addEventListener('scroll', mark, { passive: true, signal: observer.signal })
-    window.addEventListener('resize', mark, { signal: observer.signal })
+    window.addEventListener('scroll', mark, { passive: true, signal })
+    window.addEventListener('resize', mark, { signal })
     mark()
   }
 
@@ -367,9 +399,10 @@ export function createGuidedLessons({ main, store, rerender }) {
       panel.querySelector('.gl-locked').hidden = true
       panel.querySelector('.gl-solution').hidden = false
     }
-    const map = find('[data-gl-map]'), current = map?.querySelector('[aria-current]')?.dataset.glJump
-    if (map) map.innerHTML = mapRows()
-    if (current) map.querySelector('[data-gl-jump="' + current + '"]')?.setAttribute('aria-current', 'true')
+    const map = find('[data-gl-map]')
+    const at = [...map.children].findIndex(row => row.querySelector('[aria-current]'))
+    map.innerHTML = mapRows()
+    map.children[at]?.querySelector('button').setAttribute('aria-current', 'true')
   }
 
   // Count a set once, when its last question is right.
