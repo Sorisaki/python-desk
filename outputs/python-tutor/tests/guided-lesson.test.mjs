@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createGuidedLessons, drillChecks, evaluateCheck, guidedLessons, lessonChecks, readNumber } from '../public/guided-lesson.mjs'
 import { readAnswer } from '../public/guided-answers.mjs'
 import { drawn, nudge, sketchMarkup, sketchResult, stroke } from '../public/guided-sketch.mjs'
-import { brakeModel, chase, clocks, gapSteps, turns, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea, waterDrop } from '../public/math-figures-relaxation.mjs'
+import { brakeModel, chase, clocks, gapSteps, probeMemory, turns, coast, handSteps, relaxationArt, relaxationFigures, slackStart, standReadings, tea, waterDrop } from '../public/math-figures-relaxation.mjs'
 import { relaxationDrill } from '../public/math-lesson-relaxation.mjs'
 import { strands } from '../public/math-model.mjs'
 
@@ -547,4 +547,61 @@ test('four clocks, moving probe turns, drop scales and the sketch agree with the
   const { sketch } = part('predict')
   assert.match(sketchResult(sketch, [2, 5, 2]), /peaks at 5/)
   assert.equal(drawn(stroke(sketch, [], { t: 0.75, v: 3 }, { t: 0.75, v: 3 })), 1)
+})
+
+test('the gust has the weight of its interval and the probe follows the rate at both switches', () => {
+  for (const start of [0, 5, 35, 45]) for (const tau of [5, 15, 40]) {
+    for (const t of [0, start, start + 1, start + 5, start + 10, start + 11, 60]) {
+      const { initial, warm, cold, reading } = probeMemory({ start, tau, t })
+      // Integrate separately up to and after the switch so RK4 sees no discontinuity.
+      const end = start + 10
+      const atEnd = solve(v => (9 - v) / tau, 15, Math.max(0, Math.min(end, t) - start), 500).y
+      near(reading, solve(v => (15 - v) / tau, atEnd, Math.max(0, t - end), 500).y, 1e-8)
+      near(initial + warm + cold, 1, 1e-12)
+      near(initial * 15 + warm * 15 + cold * 9, reading, 1e-11)
+      assert.ok(Math.min(initial, warm, cold) >= 0)
+      // Sum narrow strips of the plotted kernel independently of the closed form.
+      const width = Math.max(0, Math.min(t, end) - start) / 1000
+      let area = 0
+      for (let i = 0; i < 1000; i++) area += width / tau * Math.exp((start + width * (i + 0.5) - t) / tau)
+      near(area, cold, 2e-7)
+    }
+  }
+  const early = probeMemory({ start: 5, t: 60, tau: 15 }), late = probeMemory({ start: 35, t: 60, tau: 15 })
+  near((15 - 9) * 0.1, 0.6, 1e-12)
+  near(early.reading, 14.85, 0.005)
+  near(late.reading, 13.93, 0.005)
+  near(early.cold / late.cold, Math.exp(-2), 1e-12)
+  assert.equal((15 * 50 + 9 * 10) / 60, 14)
+  assert.ok(evaluateCheck(check('gust-order'), '2').ok)
+})
+
+test('half-life and logarithms stay inside the right side of the fraction bar', () => {
+  const shown = { shown: true }
+  const html = page({ checks: { 'sensor-step': shown, 'thermo-tau': shown, 'tea-time': shown } })
+  for (const n of [10, 12, 5600]) {
+    const fraction = html.split('<mfrac><mn>' + n + '</mn>').slice(1).map(s => s.split('</mfrac>')[0])
+    assert.ok(fraction.some(s => s.includes('>ln</mi>') && s.includes('<mn>2</mn>')), String(n))
+  }
+  assert.match(html, /<mfrac><mrow><mrow><mi mathvariant="normal">ln<\/mi>[^]*?<mn>10<\/mn><\/mrow><mn>0\.03<\/mn><\/mfrac>/)
+})
+
+test('the sensor experiment uses one elapsed time and diagnoses a change of sign', () => {
+  const inputs = mathLearnById[lesson.block].teaching.experiment.inputs
+  for (const [, id] of page().matchAll(/data-gl-experiment="([^"]+)"/g)) assert.ok(inputs.some(input => input.id === id), id)
+  const code = inputs.find(input => input.id === 'sensor-step')
+  const rows = code.observed.split('\n').slice(1)
+  assert.equal(rows.length, 4)
+  const rate = v => -Math.log(2) / 12 * v
+  near(solve(rate, 8, 12).y, 4, 1e-9)
+  near(solve(rate, 8, 24).y, 2, 1e-9)
+  near(reach(rate, 8, 8 / Math.E, 36), 17.31, 0.005)
+  near(check('sensor-step').answer, 8 + 36 * rate(8), 1e-12)
+  for (const row of rows) {
+    const [dt, value, exact] = row.trim().split(/\s+/).map(Number)
+    near(value, 8 * (1 + dt * rate(1)) ** (36 / dt), 0.0005)
+    near(exact, solve(rate, 8, 36).y, 1e-9)
+  }
+  assert.match(evaluateCheck(check('sensor-step'), '1').say, /Three halvings/)
+  assert.ok(evaluateCheck(check('sensor-step'), '-8.64 °C').ok)
 })

@@ -188,7 +188,7 @@ const symbolMarkup = symbols => symbols ? '<details class="gl-symbols learn-bloc
 const blank = () => ({ checks: {}, steps: {}, hints: {} })
 
 export function createGuidedLessons({ main, store, rerender }) {
-  let lesson, checks, state, observer, dragging, playing
+  let lesson, checks, state, observer, dragging, playing, workspace
   const key = () => ({ id: 'guided-' + lesson.block, version: lesson.version })
   const save = () => store.saveCheckpoint(key(), state)
   const find = selector => main.querySelector(selector)
@@ -219,6 +219,7 @@ export function createGuidedLessons({ main, store, rerender }) {
       if (part.figure) return '<div class="gl-figure">' + studyFigure(part.figure) +
         (part.play ? '<p class="gl-play"><button type="button" data-gl-play="' + part.play.key + '">' + escape(part.play.label) + '</button></p>' : '') + '</div>'
       if (part.derive) return deriveMarkup(part.derive)
+      if (part.experiment) return '<button type="button" data-gl-experiment="' + escape(part.experiment) + '">' + escape(part.label) + '</button>'
       if (part.aside) return '<details class="study-disclosure gl-aside"><summary>' + escape(part.aside.title) + '</summary>' + draw(part.aside.parts) + '</details>'
       if (part.after) return '<div class="gl-after" data-gl-after="' + part.after + '"' + (state.checks[part.after]?.shown || right(checks.find(check => check.id === part.after)) ? '' : ' hidden') + '>' + draw(part.parts) + '</div>'
       if (part.predict) return predictMarkup(part.predict, state)
@@ -245,13 +246,17 @@ export function createGuidedLessons({ main, store, rerender }) {
       '<div class="gl-later-questions" tabindex="-1"' + (open ? '' : ' hidden') + '>' + draw(later.parts) + '</div></div>'
   }
 
+  function checkName(check) {
+    const problem = check.problem && parts().find(part => part.problem?.id === check.problem).problem
+    const prefix = problem?.title ?? check.example ?? sections().find(section => section.id === check.section).title
+    return prefix + ', ' + check.label.toLowerCase()
+  }
+
   // Answers that were wrong, or whose working was opened, with a way back to each.
   function looseMarkup(loose) {
     const open = checks.filter(check => !right(check) && (state.checks[check.id]?.tries || state.checks[check.id]?.shown))
-    const name = check => (check.problem ? parts().find(part => part.problem?.id === check.problem).problem.title + ', part ' + check.label.slice(-1) :
-      check.example ? check.example + ', ' + check.label.toLowerCase() : sections().find(section => section.id === check.section).title + ', ' + check.label.toLowerCase())
     return '<h4>' + escape(loose.title) + '</h4>' + (open.length ? '<p>' + prose(loose.some) + '</p><ul>' + open.map(check =>
-      '<li><button type="button" class="quiet" data-gl-to="' + check.id + '">' + escape(name(check)) + '</button></li>').join('') + '</ul>' :
+      '<li><button type="button" class="quiet" data-gl-to="' + check.id + '">' + escape(checkName(check)) + '</button></li>').join('') + '</ul>' :
       '<p>' + prose(checks.some(check => state.checks[check.id]?.tries) ? loose.none : loose.blank) + '</p>')
   }
 
@@ -271,7 +276,19 @@ export function createGuidedLessons({ main, store, rerender }) {
     }).join('') + '<li><button type="button" data-jump-checkpoint><span class="gl-number">' + (sections().length + 1) + '</span><span>Checkpoint</span></button></li>'
   }
 
+  // The Python runner redraws the whole page when an input changes or a job
+  // finishes. Carry the controls and disclosures through that redraw only.
+  const panels = '.gl-aside, .gl-solution, .gl-symbols, .gl-map'
+  function workspaceSnapshot() {
+    const controls = new Map()
+    for (const panel of main.querySelectorAll('.gl-figure [data-study-figure]')) {
+      controls.set(panel.dataset.studyFigure, new Map([...panel.querySelectorAll('[data-key]')].map(input => [input.dataset.key, input.value])))
+    }
+    return { controls, open: [...main.querySelectorAll(panels)].map(panel => panel.open) }
+  }
+
   function view(block) {
+    workspace = lesson && lesson.block === block.id ? workspaceSnapshot() : null
     // Every page of the course passes through here, so stop following the sections of the last one.
     observer?.abort()
     lesson = guidedLessons[block.id]
@@ -285,6 +302,7 @@ export function createGuidedLessons({ main, store, rerender }) {
     return {
       map: symbolMarkup(lesson.symbols) + '<details class="gl-map learn-blocks"><summary>In this lesson</summary><nav aria-label="Sections of this lesson"><ol data-gl-map>' + mapRows() + '</ol></nav></details>',
       opening: (place || later ? '<p class="gl-resume">' + (place ? '<button type="button" data-gl-jump="gl-' + place.id + '">Continue at ' + (sections().indexOf(place) + 1) + '. ' + escape(place.title) + '</button>' : '') +
+        (last ? '<button type="button" class="quiet" data-gl-to="' + last.id + '">Last question · ' + escape(last.problem || last.example ? checkName(last) : last.label) + '</button>' : '') +
         (later ? '<button type="button" data-gl-jump="gl-' + later.id + '">Try ' + laterChecks().length + ' questions from memory</button><span>You started this lesson ' + (days === 1 ? 'yesterday' : days + ' days ago') + '.</span>' : '') + '</p>' : '') +
         lesson.opening.map((section, i) => sectionMarkup(section, i + 1, draw)).join(''),
       closing: lesson.closing.map((section, i) => sectionMarkup(section, lesson.opening.length + i + 1, draw)).join('') +
@@ -294,6 +312,19 @@ export function createGuidedLessons({ main, store, rerender }) {
 
   // Mark the section being read in the map.
   function bind() {
+    // The figure kit reads these controls when it draws the initial frame.
+    if (workspace) {
+      for (const panel of main.querySelectorAll('.gl-figure [data-study-figure]')) {
+        const saved = workspace.controls.get(panel.dataset.studyFigure)
+        for (const input of panel.querySelectorAll('[data-key]')) {
+          if (saved?.has(input.dataset.key)) input.value = saved.get(input.dataset.key)
+        }
+      }
+      main.querySelectorAll(panels).forEach((panel, i) => {
+        if (workspace.open[i] !== undefined && !panel.hidden) panel.open = workspace.open[i]
+      })
+      workspace = null
+    }
     // Keep playback next to the clock, in reach when the pictures stack on a phone.
     for (const play of main.querySelectorAll('.gl-play')) {
       play.closest('.gl-figure').querySelector('.study-inputs').append(play)
@@ -484,6 +515,14 @@ export function createGuidedLessons({ main, store, rerender }) {
     if (!button || !active(button)) return
     if (playing && button.hasAttribute('data-preset')) playing()
     const { glSubmit, glShow, glJump, glUncover, glHint, glAnother, glTo } = button.dataset
+    if (button.dataset.glExperiment) {
+      const input = find('#math-input')
+      if (!input || input.disabled) return
+      input.value = button.dataset.glExperiment
+      // Use the same save, redraw and focus path as choosing the option by hand.
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      return
+    }
     if (glSubmit) return submit(glSubmit)
     if (glShow) {
       state.checks[glShow].shown = true
@@ -501,7 +540,8 @@ export function createGuidedLessons({ main, store, rerender }) {
       const panel = find('[data-gl-check="' + glTo + '"]')
       for (let node = panel.parentElement; node && node !== main; node = node.parentElement)
         if (node.tagName === 'DETAILS') node.open = true
-      panel.querySelector('input:checked, input, select').focus({ preventScroll: true })
+      const field = panel.querySelector('input:checked') ?? panel.querySelector('input, select')
+      field.focus({ preventScroll: true })
       return panel.scrollIntoView({ block: 'center' })
     }
     if (glAnother) {
@@ -571,7 +611,9 @@ export function createGuidedLessons({ main, store, rerender }) {
       }
       state = blank()
       save()
-      rerender('#gl-' + sections()[0].id)
+      const first = sections()[0].id
+      lesson = undefined
+      rerender('#gl-' + first)
     }
   })
 

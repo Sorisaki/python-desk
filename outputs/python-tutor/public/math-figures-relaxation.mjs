@@ -186,6 +186,57 @@ function chaseFigure({ kind, tau, t = 30 }) {
       : (kind === 0 && gap < 0.005 ? 'Gap below 0.005 °C.' : 'Gap now ' + fixed(gap) + ' °C.') + (kind === 1 ? ' Limiting gap 0.030 × ' + tau + ' = ' + fixed(0.03 * tau) + ' °C.' : ' The gap tends to zero.')) + '</p>' }
 }
 
+// A ten-second cold gust in otherwise steady air. Weight accumulated during
+// the gust decays after it ends. The reading is continuous at both switches.
+export function probeMemory({ start, tau, t }) {
+  const elapsed = Math.max(0, t - start)
+  const cold = -Math.expm1(-Math.min(elapsed, 10) / tau) * Math.exp(-Math.max(0, elapsed - 10) / tau)
+  const initial = Math.exp(-t / tau)
+  return { cold, initial, warm: Math.max(0, 1 - initial - cold), reading: 15 - 6 * cold }
+}
+
+function memoryFigure({ start, tau, t }) {
+  const { cold, initial, warm, reading } = probeMemory({ start, tau, t })
+  const end = start + 10, x = s => 42 + 5 * s, temp = v => 44 + 16 * (15 - v)
+  const weight = s => 292 - 82 * Math.exp((s - t) / tau)
+  const base = y => line(x(0), y, x(60), y, 'study-axis')
+  const axis = [0, 10, 20, 30, 40, 50, 60].map(s =>
+    line(x(s), 34, x(s), 292, 'gl-grid') + label(x(s), 310, s, 'middle', 'study-tick')).join('')
+  // Include the exact switches in the polyline, even if the time step changes.
+  const trace = Array.from({ length: 2 * t + 1 }, (_, i) =>
+    [x(i / 2), temp(probeMemory({ start, tau, t: i / 2 }).reading)])
+  const area = (left, right, cls) => right <= left ? '' : path([[x(left), 292],
+    ...Array.from({ length: 61 }, (_, i) => {
+      const s = left + (right - left) * i / 60
+      return [x(s), weight(s)]
+    }), [x(right), 292]], cls)
+  const air = t >= start && t < end ? 9 : 15
+  const result = 'At ' + t + ' s the air is at ' + air + ' °C and the probe reads ' + fixed(reading) +
+    ' °C. The gust accounts for ' + fixed(100 * cold, 1) + '% of the weight.'
+  const panel = axis + label(12, 19, 'Temperature (°C)', 'start', 'gl-label') +
+    [9, 12, 15].map(v => label(34, temp(v) + 4, v, 'end', 'study-tick') + line(x(0), temp(v), x(60), temp(v), 'gl-grid')).join('') +
+    '<rect x="' + x(start) + '" y="34" width="50" height="117" class="gl-missed"/>' +
+    path([[x(0), temp(15)], [x(start), temp(15)], [x(start), temp(9)], [x(end), temp(9)],
+      [x(end), temp(15)], [x(60), temp(15)]], 'gl-curve-second') +
+    path(trace, 'gl-curve') + base(151) +
+    label(12, 184, 'Weight per second', 'start', 'gl-label') +
+    label(34, 215, '1/τ', 'end', 'study-tick') + label(34, 296, '0', 'end', 'study-tick') +
+    line(x(0), 210, x(60), 210, 'gl-grid') +
+    area(0, Math.min(start, t), 'gl-distance') + area(start, Math.min(t, end), 'gl-missed') +
+    area(end, t, 'gl-distance') + base(292) +
+    path(trace.map(([xPos], i) => [xPos, weight(i / 2)]), 'gl-curve') +
+    [start, end].filter(s => s <= t).map(s => line(x(s), weight(s), x(s), 292, 'gl-gap')).join('') +
+    line(x(t), 30, x(t), 151, 'gl-tangent') + line(x(t), 201, x(t), 292, 'gl-tangent') +
+    dot(x(t), temp(reading), 'gl-dot', 5) + dot(x(t), weight(t), 'gl-dot', 4) +
+    label(192, 330, 'time since launch (s)')
+  const shares = [['Starting reading', initial], ['15 °C air', warm], ['9 °C gust', cold]]
+  const detail = '<div class="gl-shares">' + shares.map(([name, fraction]) =>
+    '<span>' + name + '<strong>' + fixed(100 * fraction, 1) + '%</strong></span>').join('') + '</div>' +
+    '<p class="small">Gust from ' + start + ' to ' + end + ' s. The area under the lower curve gives the air’s total weight, ' +
+    fixed(100 * (1 - initial), 1) + '%. The starting reading carries the rest.</p>'
+  return { plot: svg(364, 338, 'Air and probe above, weight of earlier air temperatures below. ' + result, panel), result, detail }
+}
+
 // The same balance as the wall, in SI units. Radii are entered in micrometres.
 // Water spheres in still air at 20 °C, neglecting buoyancy (Kleppner & Kolenkow §3.6).
 export function waterDrop(microns) {
@@ -375,6 +426,15 @@ function sharedFigure({ elapsed }) {
 }
 
 export const relaxationFigures = {
+  mpProbeMemory: { guided: true, title: 'What does the thermometer remember?',
+    prompt: 'Compare Early and Late at 60 s. Choose At launch and slide the clock forwards. Watch the gust’s share grow and then fade.',
+    controls: [slider('start', 'Gust begins (s)', 0, 45, 35, 5), slider('tau', 'Time constant (s)', 5, 40, 15, 5),
+      slider('t', 'Read the probe at (s)', 0, 60, 60, 1)],
+    presets: [{ label: 'Early', values: { start: 5, t: 60 } }, { label: 'Late', values: { start: 35, t: 60 } },
+      { label: 'At launch', values: { t: 0 } }],
+    scrub: { values: x => ({ t: (x - 42) / 5 }) },
+    draw: memoryFigure, key: 'Above, the dashed line is the air and the solid line is the probe. Below, the area between the two gust edges belongs to cold air. The height at the clock is 1/τ. Drag either plot to change the time.',
+    places: { lesson: [block], parts: [] } },
   mpOneCurve: { guided: true, title: 'Four clocks, one fraction',
     prompt: 'Move each clock forward by one of its own time constants. Which quantities rise? Which fall? Compare the fraction left to go.',
     controls: [slider('elapsed', 'Time in units of τ', 0, 4, 1, 0.1)],

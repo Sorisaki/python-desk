@@ -71,7 +71,8 @@
 .gl-list { padding-inline-start: 1.5em; }
 .gl-list li { margin-block: .4em; padding-inline-start: .25em; }
 .gl-list li::marker { color: var(--bronze); }
-.gl-resume { margin-block: .25rem 1rem; }
+.gl-resume { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .25rem 1rem; }
+.gl-resume button { white-space: normal; }
 .gl-reset { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-block: 1.5rem; }
 
 /* Displayed mathematics */
@@ -365,3 +366,10 @@
 
 .guided .gl-clock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @container (width <= 38rem) { .guided .gl-clock-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.guided [data-study-figure="mpProbeMemory"] svg { max-width: 31rem; }
+.gl-shares { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; font: 500 .85rem/1.35 system-ui, sans-serif; }
+.gl-shares span { display: flex; flex-direction: column; justify-content: space-between; gap: .25rem; border-top: .2rem solid var(--muted); padding-top: .45rem; }
+.gl-shares span:nth-child(2) { border-color: var(--series); }
+.gl-shares span:last-child { border-color: var(--bronze); }
+.gl-shares strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }

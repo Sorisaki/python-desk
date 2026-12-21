@@ -64,6 +64,10 @@ Use the same clock and ruler for competing predictions. Problem 6 matches termin
 
 The section map follows headings through the host page’s example and sandbox to the next heading and then the scored checkpoint. Keep introductory links ahead of the first section and the recap ahead of the closing sections. Check both scroll directions. Give optional checks a descriptive `label` to preserve the numbers on later checks. Each worked example numbers its own turns. A retry link must open any enclosing disclosure and focus the intended control.
 
+Give a second representation a job of its own. Section 12 holds the duration and temperature of a gust fixed. The upper graph answers when it happened. The lower graph shows how much of it the probe still remembers. Check the start of the clock, both switches and the recovery. The initial reading and all the later contributions must account for the entire reading.
+
+Follow a paper prediction with a program that can challenge it. In section 14, every run ends at 36 seconds. A learner who fixes the sign of the error can still see why that falls short of accuracy. When the runner redraws the page, keep open investigations and slider positions. After reloading, **Last question** returns to the saved answer, even inside a folded investigation.
+
 ## Write a check
 
 Put a check after each new idea, and ask about that idea only.
@@ -96,6 +100,7 @@ A lesson is data. Put maths between `$` signs and key terms between `**`. Everyt
 | `beside`, with `parts` | A tall picture next to the text |
 | `split` | Two parts side by side, such as a table and its graph |
 | `figure` | An interactive figure from the catalog. Mark it `guided: true` so that the page does not draw it twice. `play` adds a button that runs one slider in real time |
+| `experiment`, with `label` | Opens the matching `teaching.experiment.inputs` entry by ID. The learner decides when to run it. |
 | `aside` | `title` and `parts`, folded. Use it for a question that only some readers will have |
 | `predict`, then `revisit` | The guess at the start, and the reply to it at the end. A lesson has one of each. `predict.sketch` adds axes to draw on, and the true curve joins the sketch at the end |
 | `check` | `kind: 'number'`, `'choice'` or `'match'` |

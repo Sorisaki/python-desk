@@ -46,3 +46,9 @@ The scan of [Millikan’s Nobel lecture, Table 1](https://www.nobelprize.org/upl
 Probe an answer three ways. For the brake, try `470.4 N·s/m`, `470.4 s` and `470 kg/s`. The first meets the limit, the second has the wrong dimension and the third breaks the bound. Rounding a correct answer symmetrically was enough to approve an unsafe design. Check the first whole number above the threshold too.
 
 For a plot with a threshold, land on it by keyboard. In section 5 try 2τ and then one step to the right. At 2τ the numerical gap alternates without shrinking. At 2.1τ it grows. The [browser test](../../browser-tests/guided-lesson.spec.mjs) also exercises the section map through the Python example, edits one classification after grading and checks wide labels inside opened solutions. A useful transfer question is whether a 36 s step works for a probe with a 12 s half-life.
+
+**2026-12-20 · Codex · Verified with the Python runner and rendered MathML.**
+
+The half-life probe above is now a runnable question in section 14. Select 20 s on the memory figure in section 12, answer −8.64 in section 14, then open and run the sensor input. Previously, changing a Python input rebuilt the page and silently reset the probe to 15 s. The [browser test](../../browser-tests/guided-lesson.spec.mjs) checks that the setting and open question survive both redraws. Reload and use **Last question** to return to the input.
+
+Inspect the fraction itself when a denominator contains a function. In this renderer `12/ln 2` left the 2 outside the denominator. Use `12/(ln 2)` and check that the numeral is inside the denominator of the MathML fraction. The same issue occurred in the carbon clock and the probe calibration, and in the numerator of the tea peak time.

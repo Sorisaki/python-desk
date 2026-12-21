@@ -299,7 +299,7 @@ const clock = { id: 'time-constant', title: 'What the time constant tells you', 
   { text: 'Set $e^(−t/τ) = 1/2$. Taking logarithms gives $t = τ ln 2$, about 0.693 of a time constant. That interval is the **half-life**. On the wall it takes about 0.139 s to halve the gap and another 0.139 s to halve what remains.',
     gloss: 'Willard Libby could check a carbon date against a second clock. For redwood heartwood, he could count the tree rings.' },
   { text: 'The 1960 Nobel presentation for Libby used a rounded carbon-14 half-life of 5,600 years. It also gave a mean lifetime of roughly 8,000 years. Could both be right?' },
-  { eq: 'τ = 5600/ln 2 ≈ 8079', unit: 'years' },
+  { eq: 'τ = 5600/(ln 2) ≈ 8079', unit: 'years' },
   { text: 'Yes. The mean lifetime is the time constant in this decay model. After that long the surviving fraction is about 37 %. After two half-lives it is 25 %. The 5,600 years here is the historical figure used in the speech.' },
   { drill: { id: 'drill', title: 'Read it, then write it down', make: relaxationDrill } }
 ] }
@@ -580,6 +580,23 @@ const moving = { id: 'moving', title: 'When the target moves', parts: [
     { eq: 'dy/dt = (v_t t − y)/τ' },
     { text: 'Your distance chases the moving target $v_t t$, with the same time constant as your speed.' }
   ] } },
+  { ask: 'Can two thermometers disagree even when the air around them is the same?' },
+  { text: 'Two probes start at 15 °C in air at 15 °C. Each meets a ten-second gust of 9 °C air, then returns to 15 °C air. One gust starts at 5 s, the other at 35 s. Both probes have a time constant of 15 s.' },
+  { check: { id: 'gust-order', label: 'Two gusts', kind: 'choice', prompt: 'At 60 s, which probe reads colder?', correct: 2, options: [
+    ['The one that met the gust early', 'During the gust the probe cools. Once the gust ends, which way does the gap drive it?'],
+    ['They agree because the average air temperatures agree', 'That would fit a recorder that adds up every second with equal weight. Does the probe keep all of an earlier change?'],
+    ['The one that met the gust late', 'Both cool by the same amount. The later probe has only 15 s to recover, while the earlier one has 45 s.']
+  ] } },
+  { figure: 'mpProbeMemory' },
+  { aside: { title: 'How can an area tell us what the probe remembers?', parts: [
+    { text: 'The probe starts at 15 °C and the warm air is also at 15 °C. Only the gust pulls the reading away from 15 °C. Its temperature is 6 °C lower, so a 10 % share would lower the reading by 0.6 °C. How do we find the actual share?' },
+    { text: 'Start with the late gust and $τ = 15$ s. At 35 s the probe still reads 15 °C. For the next 10 s it closes a fraction $1 − e^(−10/15)$ of the 6 °C gap. Once the gust ends, the cold trace itself decays. By 60 s only $e^(−15/15)$ of that trace survives.' },
+    { eq: 'T(60) = 15 − 6(1 − e^(−10/15))e^(−15/15) ≈ 13.93', unit: '°C' },
+    { text: 'Move the gust 30 s earlier. The same cooling now has two extra time constants to fade. Its effect shrinks by a factor $e^(−2)$, leaving a reading of 14.85 °C. Both histories have the same average air temperature, 14 °C. Neither probe reads that value.' },
+    { text: 'Now imagine a very short gust lasting $Δs$, starting at time $s$. The fraction picked up during it is about $Δs/τ$. To find what survives at time $t$, multiply by the decay since then. As we narrow the interval, the weight per second approaches the height of the lower curve.' },
+    { eq: 'w(s) = e^(−(t − s)/τ)/τ' },
+    { text: 'Here $t$ is when you look at the dial. Read $s$ along the bottom axis. Height times a short width gives a fraction, since seconds cancel. Add the strips over the gust and you have its weight. Over the whole history the area is $1 − e^(−t/τ)$. The missing $e^(−t/τ)$ belongs to the starting reading. Try **At launch** to see why it must be there.' }
+  ] } },
   { text: 'For a more complicated target we can use an **integrating factor**. It turns two terms into the derivative of one product.',
     gloss: 'In 1739–40 Alexis Clairaut showed that a factor like this exists for every first-order linear equation. Euler was working on the same question. The useful surprise is that you can find the factor before you know the solution.', link: [math('de-integrating-factor'), 'It has a lesson of its own.'] }
 ] }
@@ -631,7 +648,7 @@ const problems = { id: 'problems', title: 'Problems', parts: [
         ],
         hint: 'The gains are 8 °C and then 4 °C. If the same fraction of the gap closes every 10 s, what gains come next, and what do they add up to?' },
       { id: 'thermo-tau', kind: 'number', prompt: 'What is the time constant of the probe?', answer: 10 / Math.log(2), tol: 0.06, unit: 's',
-        right: 'The gap halves in 10 s, so $e^(−10/τ) = 1/2$ and $τ = 10/ln 2 = 14.4$ s.',
+        right: 'The gap halves in 10 s, so $e^(−10/τ) = 1/2$ and $τ = 10/(ln 2) = 14.4$ s.',
         wrong: [
           [10, 'In 10 s the gap falls to one half. The time constant is when it falls to $1/e$, which is further down.'],
           [10 * Math.log(2), 'Solve $e^(−10/τ) = 1/2$ for $τ$. The logarithm goes underneath.', 0.06]
@@ -652,7 +669,7 @@ const problems = { id: 'problems', title: 'Problems', parts: [
     ],
     solution: [
       { text: 'In every 10 s the gap is multiplied by the same factor $r = e^(−10/τ)$, and so are the gains. The gains are 8 °C and 4 °C, so $r = 1/2$. Half of the gap closes in each 10 s, so the first gain of 8 °C was half of 16 °C. Therefore $T_f$ is 22.0 + 16.0 = 38.0 °C.' },
-      { text: 'From $e^(−10/τ) = 1/2$ comes $τ = 10/ln 2 = 14.4$ s. The probe comes within 0.1 °C when $16e^(−t/τ) = 0.1$, at $t = 14.4 ln 160 = 73$ s.' },
+      { text: 'From $e^(−10/τ) = 1/2$ comes $τ = 10/(ln 2) = 14.4$ s. The probe comes within 0.1 °C when $16e^(−t/τ) = 0.1$, at $t = 14.4 ln 160 = 73$ s.' },
       { text: 'Check it: after 73 s, about 7.3 halvings have gone by, and $16/2^(7.3)$ is 0.10. The weak point is the prediction. An error of 0.1 °C in the last reading moves $T_f$ by about 0.4 °C, so a real thermometer uses many readings.' }
     ] } },
   { problem: { id: 'fins', title: 'Magnets at the end of the ride', art: 'track',
@@ -727,7 +744,7 @@ const problems = { id: 'problems', title: 'Problems', parts: [
         ['The reading equals the temperature of the tea at that moment', 'At a peak the rate is zero, and the rate is the gap divided by $τ$. So the gap is zero there.'],
         ['The reading is one time constant behind the tea', 'That is the rule for a steady drift, once it has settled. At a peak the rate is zero, and so is the gap.']] },
       { id: 'tea-time', kind: 'number', prompt: 'How long after you put it in does the reading peak?', answer: Math.log(10) / 0.03, tol: 0.4, unit: 's',
-        right: 'The rate is zero when $e^(−t/30)/30 = e^(−t/300)/300$. So $e^(0.03t) = 10$, and $t = ln 10/0.03 = 77$ s.',
+        right: 'The rate is zero when $e^(−t/30)/30 = e^(−t/300)/300$. So $e^(0.03t) = 10$, and $t = (ln 10)/0.03 = 77$ s.',
         wrong: [
           [30, 'After one time constant it has closed most of its first gap, but it is still well below the tea.'],
           [90, 'Three time constants is the rule for a target that stands still. This one is coming down to meet the reading, so they meet a little sooner.'],
@@ -795,7 +812,25 @@ const problems = { id: 'problems', title: 'Problems', parts: [
 ] }
 
 const computer = { id: 'computer', title: 'Check it by computer', parts: [
-  { text: 'You took four steps of 0.05 s by hand. A short program can take as many as you like. The example below repeats the comparison with $m = 2$ kg and $b = 0.5$ kg/s. These numbers do not describe any real brake. They stretch the time constant from 0.2 s to 4 s, so that the whole curve is easy to see.' }
+  { text: 'You took four steps of 0.05 s by hand. A short program can take as many as you like. The example below repeats the comparison with $m = 2$ kg and $b = 0.5$ kg/s. These numbers do not describe any real brake. They stretch the time constant from 0.2 s to 4 s, so that the whole curve is easy to see.' },
+  { aside: { title: 'A test before you run the code · Is the sensor broken?', parts: [
+    { text: 'A sensor is settling towards a fixed reference. Its reading minus the reference is +8 °C at the start, +4 °C at 12 s and +2 °C at 24 s. Assume a single exponential. A colleague says the simulation crosses the reference and gets further away on every step.' },
+    { check: { id: 'sensor-step', label: 'The sensor simulation', kind: 'number', unit: '°C',
+      prompt: 'The simulation takes one forward Euler step of 36 s from the start. What signed difference will it report? Give two decimal places.',
+      answer: 8 * (1 - 3 * Math.LN2), tol: 0.005,
+      right: 'The gap halves every 12 s, so $τ = 12/(ln 2) ≈ 17.31$ s. Euler keeps the initial rate $−8/τ$ for 36 s. That gives $8 − 36 × 8/τ ≈ −8.64$ °C. The multiplier is about $−1.08$. The simulation overshoots by more than the entire starting gap.',
+      wrong: [
+        [1, 'Three halvings give the actual sensor reading relative to the reference. What happens if you hold the initial rate fixed for the full 36 s?'],
+        [-16, 'That uses 12 s as the time constant. At 12 s half the gap is left. How much is left after one time constant?'],
+        [8 * (3 * Math.LN2 - 1), 'That is the size of the gap. Which side of the reference did the step land on?']
+      ],
+      hint: 'Infer the time constant from one pair of readings. Then use the initial slope for a single step, even if the result looks implausible.' } },
+    { after: 'sensor-step', parts: [
+      { text: 'The real sensor has only 1 °C left after three halvings. How small a step would keep the simulation on the original side of the reference? Would that alone make the answer accurate?' },
+      { text: 'Simulate the same 36 s using shorter steps. Each row ends at the same instant. Compare the size of the error as well as the sign.' },
+      { experiment: 'sensor-step', label: 'Open the sensor experiment in Python' }
+    ] }
+  ] } }
 ] }
 
 const keep = { id: 'keep', title: 'What to keep', parts: [
@@ -841,7 +876,7 @@ const keep = { id: 'keep', title: 'What to keep', parts: [
   { explain: { id: 'explain', prompt: 'A friend says, “The brake kicks in once you are going fast enough.” In two or three sentences, tell them what really happens.',
     answer: 'The brake pulls as soon as you move, and its pull grows in proportion to your speed. As the pull grows, less of your weight is left over to speed you up, so you gain speed more and more slowly. The speed levels off where the pull equals your weight, and 95 % of the gap has closed after three time constants.',
     points: [
-      ['The brake pulls from the very first moment.', 'balance'],
+      ['The brake starts pulling as soon as there is motion.', 'balance'],
       ['The pull grows with the speed.', 'balance'],
       ['The speed levels off where the pull equals the weight.', 'read'],
       ['The speed gets there gradually, because the rate shrinks with the gap.', 'step']
@@ -854,7 +889,7 @@ const keep = { id: 'keep', title: 'What to keep', parts: [
 const later = { id: 'later', title: 'Come back in a day or two', parts: [
   { text: 'You will keep more of this if you have to dig for it once, after some of it has faded. Use no notes, and work out where things settle before you calculate anything.' },
   { later: { button: 'Open the five questions', wait: 'These five questions are worth more tomorrow than today. The lesson will offer them at the top of the page when you come back.', parts: [
-    { check: { id: 'later-settle', kind: 'number', prompt: 'A machine puts 30 g of stage fog into a hall every minute. The fans take out a quarter of whatever is there every minute, so $dm/dt = 30 − 0.25m$. How much fog does the hall settle at?', answer: 120, tol: 0.5, unit: 'g',
+    { check: { id: 'later-settle', kind: 'number', prompt: 'A machine puts 30 g of stage fog into a hall every minute. The fans remove fog continuously at a rate of 0.25 times the current mass per minute, so $dm/dt = 30 − 0.25m$. How much fog does the hall settle at?', answer: 120, tol: 0.5, unit: 'g',
       right: 'The rate is zero at $30/0.25 = 120$ g.',
       wrong: [[7.5, 'You multiplied. Set $30 − 0.25m$ to zero and solve for $m$.'], [30, 'That is what comes in every minute. What has to be true for the amount to stop changing?'], [4, 'That is the time constant, in minutes.']],
       hint: 'It settles where as much goes out as comes in.' } },
