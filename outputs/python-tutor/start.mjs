@@ -40,7 +40,7 @@ const appFiles = new Map([
     'math-physics-plot', 'math-figures-physics-transfer', 'math-book-physics-transfer',
     'math-dynamics-connections', 'math-physics-dynamics', 'math-book-physics-dynamics', 'math-physics-de1', 'math-book-physics-de1', 'math-figures-physics-de1', 'math-physics-de2', 'math-book-physics-de2', 'math-figures-physics-de2', 'math-dynamics-labs', 'math-figures-dynamics',
     'math-physics-fields', 'math-physics-fourier', 'math-physics-fourier-a', 'math-physics-fourier-b', 'math-physics-fourier-support',
-    'math-book-physics-fourier', 'math-book-physics-fourier-studies', 'math-figures-physics-fourier', 'math-methods-review', 'math-hand', 'source-names', 'math-field-problems', 'math-figures-fields',
+    'math-book-physics-fourier', 'math-book-physics-fourier-studies', 'math-figures-physics-fourier', 'math-methods-review', 'math-hand', 'math-hand-problems', 'source-names', 'math-field-problems', 'math-figures-fields',
     'math-physics-systems', 'math-physics-systems-a', 'math-physics-systems-b', 'math-physics-systems-support', 'math-physics-cases-systems',
     'math-figures-physics-systems', 'math-book-physics-systems',
     'math-physics-cases', 'math-physics-cases-calculus', 'math-physics-cases-linear', 'math-physics-cases-fields',

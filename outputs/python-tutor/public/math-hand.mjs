@@ -1,18 +1,20 @@
-// Problems worked by hand for a Maths lesson. Each lesson's rule (math-methods-review.mjs) makes four sets of
-// numbers. The lesson page shows one at a time, ungraded, and Review asks the same rules as typed questions, so
+// Problems worked by hand for a Maths lesson. Each lesson's rule (math-methods-review.mjs for Mathematics for
+// physics, math-hand-problems.mjs for the other strands) makes four sets of numbers. The lesson page shows one at a time, ungraded, and Review asks the same rules as typed questions, so
 // a lesson comes back with other numbers instead of its one checkpoint.
+import { handProblems } from './math-hand-problems.mjs'
 import { methods, problemCard } from './math-methods-review.mjs'
 
 export const HAND_NUMBERS = [3, 4, 5, 6]
 
-export const hasHandProblem = objective => Object.hasOwn(methods, objective)
+const rules = { ...methods, ...handProblems }
+export const hasHandProblem = objective => Object.hasOwn(rules, objective)
 
 // A rule's four problems as Review questions. The id names the lesson and the numbers. Raise the version when a
 // change to a rule changes an answer, because saved reviews refer to it.
 export function handItems(objective) {
   if (!hasHandProblem(objective)) return []
   return HAND_NUMBERS.map(n => {
-    const { prompt, answer, hint, solution, slips } = methods[objective](n)
+    const { prompt, answer, hint, solution, slips } = rules[objective](n)
     return {
       id: objective + '-hand-' + n, version: 1, objective, kind: 'short', format: 'number', prompt, hint,
       accepted: [String(answer)], solution: String(answer), explanation: solution,
@@ -35,7 +37,7 @@ export function createHandPractice() {
   function show(card, objective, turn) {
     // Review starts from the first set of numbers, so the lesson starts from the second.
     const n = HAND_NUMBERS[(turn + 1) % HAND_NUMBERS.length]
-    const { input } = problemCard(card, methods[objective](n), {
+    const { input } = problemCard(card, rules[objective](n), {
       // The checkpoint above has its own Check answer button.
       label: 'Problem ' + (turn + 1), check: 'Check number',
       finish: () => ({ label: 'Another with new numbers', next: () => show(card, objective, turn + 1).focus() })

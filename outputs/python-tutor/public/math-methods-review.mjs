@@ -2,7 +2,7 @@ import { studyText } from './math-typeset.mjs'
 
 // Short, ungraded retrieval practice. Each problem has an integer result.
 // Numeric matches suggest a check rather than claiming to know the learner's work.
-function problem(prompt, answer, hint, solution, slips) {
+export function problem(prompt, answer, hint, solution, slips) {
   return { prompt, answer, hint, solution: solution.replace(/(^|[ (=])-(?=\d)/g, '$1−'), slips }
 }
 

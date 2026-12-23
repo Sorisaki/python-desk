@@ -53,3 +53,22 @@ test('Review asks a Maths lesson with new numbers and explains the slip', async 
   expect(saved).toHaveLength(1)
   expect(saved[0]).toMatchObject({ item: 'mp-lin-dot-cross-hand-3@1', objective: 'mp-lin-dot-cross', kind: 'short', answer: '6', ok: false })
 })
+
+for (const [name, path, problem] of [
+  ['Numerical Calculus', '/math#learn/math-calculus@1/math-newton-roots', 'Take one step of Newton’s method'],
+  ['Discrete Maths', '/math#learn/math-discrete@1/math-logic-truth-tables', 'In how many rows']
+]) test(name + ' lessons have a problem to work by hand on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(path)
+  const hand = page.locator('.hand-practice')
+  await expect(hand).toContainText(problem)
+  await hand.getByRole('button', { name: 'Show solution' }).click()
+  await expect(hand.getByRole('status')).toContainText('Worked solution.')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('a lesson waiting for its problems shows no empty section', async ({ page }) => {
+  await page.goto('/math#learn/math-linear@1/math-matrix-rows')
+  await expect(page.locator('#checkpoint-title')).toBeVisible()
+  await expect(page.locator('.hand-practice')).toHaveCount(0)
+})
