@@ -1,4 +1,4 @@
-import { gradeAnswer, normalizeAnswer } from './bank.mjs'
+import { gradeAnswer, isNumberAnswer, normalizeAnswer } from './bank.mjs'
 import { answerFeedback } from './answer-feedback.mjs'
 import { isGradeResult } from './model.mjs'
 import { contentKey } from './course.mjs'
@@ -102,6 +102,7 @@ export const initialAnswer = item => item.kind === 'code' ? item.starter : ''
 export function hasAnswer(item, answer) {
   if (typeof answer !== 'string' || !answer.trim()) return false
   if (item.kind === 'choice') return /^(0|[1-9]\d*)$/.test(answer) && Number(answer) < item.options.length
+  if (item.format === 'number') return isNumberAnswer(answer)
   return item.kind !== 'code' || answer.trim() !== item.starter.trim()
 }
 

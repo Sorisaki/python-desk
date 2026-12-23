@@ -152,7 +152,7 @@ function buildEvaluator({ subject, events, draftMap, now, config, schedule, math
       baseLabel,
       task.mode ?? '',
       task.rung ? (rungs[task.rung] ?? task.rung) : '',
-      task.gateway ? 'Gateway' : '',
+      task.gateway ? 'Try before the chapter' : '',
       task.level === 'foundation' ? 'Foundation' : '',
       task.optional && task.level !== 'core' ? (subject === 'physics' ? 'Optional Python' : 'Optional') : '',
       extraMeta
@@ -661,7 +661,7 @@ export function buildPracticeModel({
         ['physics-written', 'Written & Transfer'],
         ['physics-optional', 'Optional Python'],
         ['physics-warmup', 'Warm-up & Standard'],
-        ['physics-challenge', 'Challenge & Gateway']
+        ['physics-challenge', 'Challenge & try first']
       ]
     : subject === 'math'
       ? [

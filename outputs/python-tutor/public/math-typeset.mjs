@@ -259,6 +259,12 @@ function variable(word) {
     /^(?:mgy|IQR|[A-Za-z]{1,2})$/.test(word) && !commonWords.has(word.toLowerCase())
 }
 
+// A unit after a number or "in" is upright text, not a product or fraction of italic variables: 3 N·m, in kg/m³.
+const unitName = '(?:[mckµμn]?[msg]|rad|sr|mol|min|h|[kmMG]?(?:N|J|W|V|A|C|F|T|K|H|S|Hz|Pa|eV)|Wb|Ω|°C)'
+const unitPower = '(?:[⁻]?[²³⁴]|⁻¹)?'
+const unitText = new RegExp(`^${unitName}${unitPower}(?:[·/]${unitName}${unitPower})*$`, 'u')
+const isUnit = (src, before) => unitText.test(src) && /(?:[\d½¼¾⅓π] |\bin )$/u.test(before)
+
 function unmarkedMath(text) {
   const tokens = [...text.matchAll(mathToken)]
   const at = i => tokens[i]?.[0] ?? ''
@@ -318,7 +324,7 @@ function unmarkedMath(text) {
     const src = text.slice(start, stop)
     const expression = j > i + 1 || src.includes('_') || /[\p{Script=Greek}]/u.test(src)
     const literal = /^(?:[aA] log|[01]s|[23]D|0[xbo]\w+|[a-zA-Z]+\[.*\]|\[[a-zA-Z0-9]+\])$/.test(src)
-    if (expression && !literal && !/^(?:m\/s²?|km\/h|kg·m\/s²?|N\/m|rad\/s²?|s\/m)$/.test(src)) {
+    if (expression && !literal && !/^(?:m\/s²?|km\/h|kg·m\/s²?|N\/m|rad\/s²?|s\/m)$/.test(src) && !isUnit(src, text.slice(0, start))) {
       result += esc(text.slice(cursor, start))
       // A complete derivation after a colon or at the start of a sentence
       // gets its own line. Keep the full stop with the last term.

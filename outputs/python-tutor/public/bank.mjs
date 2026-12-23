@@ -350,11 +350,19 @@ export function getRefresher(skill, items = bank) {
   if (source) return asRefresher(source)
 }
 
+const isDecimal = text => /^[+-]?(\d+\.?\d*|\.\d+)$/.test(text)
+// Whether a typed answer to a `format: 'number'` question is a number at all, with no unit or working.
+export const isNumberAnswer = value => isDecimal(normalizeAnswer(value, 'number'))
+
 // The form a typed answer is compared in: case, spacing and leading zeros do not matter.
 export function normalizeAnswer(value, format) {
   const normalized = value.trim().toLowerCase().replace(/\s+/g, ' ')
   if (format === 'integer-list' && /^\[\s*[+-]?\d+(\s*,\s*[+-]?\d+)*\s*,?\s*\]$/.test(normalized)) {
     return JSON.stringify(normalized.match(/[+-]?\d+/g).map(Number))
+  }
+  if (format === 'number') {
+    const plain = normalized.replace(/^[−–]\s*/, '-')
+    return isDecimal(plain) ? String(Number(plain)) : normalized
   }
   return /^[+-]?\d+$/.test(normalized) ? String(Number(normalized)) : normalized
 }

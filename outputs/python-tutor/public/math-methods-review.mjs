@@ -1,7 +1,9 @@
+import { studyText } from './math-typeset.mjs'
+
 // Short, ungraded retrieval practice. Each problem has an integer result.
 // Numeric matches suggest a check rather than claiming to know the learner's work.
 function problem(prompt, answer, hint, solution, slips) {
-  return { prompt, answer, hint, solution, slips }
+  return { prompt, answer, hint, solution: solution.replace(/(^|[ (=])-(?=\d)/g, '$1−'), slips }
 }
 
 export const methods = {
@@ -186,9 +188,9 @@ export const methods = {
     `The determinant is ${n*n + 4}, so ω² = ${n*n + 4} − 4 = ${n*n} and ω = ${n} rad/s.`,
     [[n*n + 4, 'That is the squared natural frequency ω₀², which ignores the damping. Subtract the square of the real part.'], [2, 'That is the decay rate, the real part of the eigenvalue.']]),
   'de-matrix-exp': n => problem(
-    `For A = [[0, ${n}], [0, 0]] the series for e^{At} stops after two terms. Find its upper-right entry at t = 2.`,
+    `For A = [[0, ${n}], [0, 0]] the series for e^(At) stops after two terms. Find its upper-right entry at t = 2.`,
     2*n, 'Square A. What happens to the terms after the linear one?',
-    `A² = 0, so e^{At} = I + tA, whose upper-right entry is t × ${n} = ${2*n}.`,
+    `A² = 0, so e^(At) = I + tA, whose upper-right entry is t × ${n} = ${2*n}.`,
     [[n, 'That is the entry of A. Multiply by the time.'], [4*n, 'The quadratic term is zero because A² = 0, so there is no t² contribution.']]),
   'de-phase-plane': n => problem(
     `A system x′ = Ax has A = [[−${n}, 1], [−5, 0]]. Find T² − 4D, where T is the trace and D the determinant. Its sign separates nodes from spirals.`,
@@ -288,6 +290,60 @@ export function reviewSession(ids, start = 0) {
   }
 }
 
+function button(parent, text, action) {
+  const el = document.createElement('button')
+  el.type = 'button'
+  el.textContent = text
+  el.addEventListener('click', action)
+  parent.append(el)
+  return el
+}
+
+// One problem with a typed number, a hint, a response to known slips and a worked solution. `finish` receives
+// whether the learner solved it without help and returns { note, label, next }: what to add to the result, and
+// the button that follows.
+export function problemCard(card, item, { label, finish, check = 'Check answer' }) {
+  let assisted = false
+  let finished = false
+  card.innerHTML = '<form class="math-book-check"><p class="small muted"></p><label><strong></strong><input type="number" step="any" required></label>' +
+    '<div class="actions spaced"><button type="submit"></button></div>' +
+    '<p role="status"></p><div class="actions spaced" data-review-next></div></form>'
+  const form = card.querySelector('form')
+  form.querySelector('.muted').textContent = label
+  form.querySelector('[type=submit]').textContent = check
+  form.querySelector('strong').innerHTML = studyText(item.prompt)
+  const input = form.querySelector('input')
+  const result = form.querySelector('[role=status]')
+  const actions = form.querySelector('.actions')
+  const next = form.querySelector('[data-review-next]')
+  button(actions, 'Hint', () => {
+    assisted = true
+    result.innerHTML = studyText(item.hint)
+    input.focus()
+  })
+  function end(correct) {
+    if (finished) return
+    finished = true
+    input.readOnly = true
+    const after = finish(correct && !assisted)
+    result.innerHTML = studyText((correct ? 'Correct. ' : 'Worked solution. ') + item.solution + (after.note ?? ''))
+    actions.replaceChildren()
+    button(next, after.label, after.next).focus()
+  }
+  button(actions, 'Show solution', () => end(false))
+  form.onsubmit = event => {
+    event.preventDefault()
+    if (finished || !form.reportValidity()) return
+    const value = input.valueAsNumber
+    if (value === item.answer) return end(true)
+    assisted = true
+    const slip = item.slips.find(([expected]) => value === expected)
+    result.innerHTML = studyText('Try again. ' + (slip?.[1] ?? item.hint))
+    input.select()
+  }
+  return { input, next }
+}
+
 export function reviewPanel() {
   return '<details class="study-disclosure methods-review"><summary>Mixed practice · Mathematics for physics</summary>' +
     '<p>Try a short set without a grade. Choose New situations to apply familiar ideas in a different setting. If you need a hint or miss a question, it returns once with new numbers. This set lasts until you leave the page.</p>' +
@@ -304,14 +360,6 @@ export function bindReview(main, groups, chapterLink) {
     for (const group of topics) if (group[i]) mixed.push(group[i])
   }
   let start = 0
-  function button(parent, text, action) {
-    const el = document.createElement('button')
-    el.type = 'button'
-    el.textContent = text
-    el.addEventListener('click', action)
-    parent.append(el)
-    return el
-  }
   function choose(title, ids) {
     button(choices, title + ' · ' + ids.length, () => {
       choices.hidden = true
@@ -337,46 +385,18 @@ export function bindReview(main, groups, chapterLink) {
       card.querySelector('h3').focus()
       return
     }
-    let assisted = false
-    let finished = false
-    card.innerHTML = '<form class="math-book-check"><p class="small muted">' + (item.retry ? 'Retry with new numbers' : 'Quick check') +
-      ' · ' + remaining + ' left</p><label><strong></strong><input type="number" step="any" required></label>' +
-      '<div class="actions spaced"><button type="submit">Check answer</button></div>' +
-      '<p role="status"></p><div class="actions spaced" data-review-next></div></form>'
-    const form = card.querySelector('form')
-    form.querySelector('strong').textContent = item.prompt
-    const input = form.querySelector('input')
-    const result = form.querySelector('[role=status]')
-    const actions = form.querySelector('.actions')
-    const next = form.querySelector('[data-review-next]')
-    button(actions, 'Hint', () => {
-      assisted = true
-      result.textContent = item.hint
-      input.focus()
+    const { input, next } = problemCard(card, item, {
+      label: (item.retry ? 'Retry with new numbers' : 'Quick check') + ' · ' + remaining + ' left',
+      finish(alone) {
+        session.advance(!alone)
+        return {
+          note: alone ? '' : item.retry ? ' This idea is on your review list.' : ' Try this idea again later in the set.',
+          label: session.summary.remaining ? 'Next question' : 'See results',
+          next: () => show(session)
+        }
+      }
     })
-    function finish(correct) {
-      if (finished) return
-      finished = true
-      input.readOnly = true
-      session.advance(assisted || !correct)
-      const { remaining } = session.summary
-      result.textContent = (correct ? 'Correct. ' : 'Worked solution. ') + item.solution +
-        (assisted || !correct ? (item.retry ? ' This idea is on your review list.' : ' Try this idea again later in the set.') : '')
-      actions.replaceChildren()
-      button(next, remaining ? 'Next question' : 'See results', () => show(session)).focus()
-    }
-    button(actions, 'Show solution', () => finish(false))
     button(next, 'End set', reset).className = 'quiet'
-    form.onsubmit = event => {
-      event.preventDefault()
-      if (finished || !form.reportValidity()) return
-      const value = input.valueAsNumber
-      if (value === item.answer) return finish(true)
-      assisted = true
-      const slip = item.slips.find(([expected]) => value === expected)
-      result.textContent = 'Try again. ' + (slip?.[1] ?? item.hint)
-      input.select()
-    }
     input.focus()
   }
 }

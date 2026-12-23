@@ -7,6 +7,7 @@ import { isUnfinishedDraft, keyOfEvent } from './model.mjs'
 import { mathCodeNotes, mathGuides, mathNavigation } from './math-guides.mjs'
 import { createMathTextbook } from './math-textbook.mjs'
 import { guidedLessons } from './guided-lesson.mjs'
+import { createHandPractice, handSection } from './math-hand.mjs'
 import { physicsApplicationLinks } from './physics-routes.mjs'
 import { mathTrack, strands, strandFor, applicationReadiness, mathPracticeURL,
   mathBooks, mathBookURL, mathReadingURL, bookChapter, bookOrigin, bookPracticeOrigin, mathReturn, pythonLessonURL, validMathOrigin, validMathReadingOrigin,
@@ -35,6 +36,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
     [strand.title, '/math#learn/math-unit-' + strand.id + '@1'], [section, href], [current]
   ])
   let readingJob
+  const handPractice = createHandPractice()
   const openCodeNotes = new Set()
   const physicsLinks = (surface, chapter, part, context) => {
     const links = physicsApplicationLinks(surface, chapter, part, context)
@@ -460,7 +462,7 @@ export function createMathUI({ main, escape, heading, breadcrumbs, pythonCourse,
   return {
     renderApplications, renderLocked, renderReading, pythonConnections, pythonPracticeConnections,
     mathConnections, lessonStart, lessonStage, practiceLinks, quizAction, topics, topicIndex, bindDirectory, bindOutline,
-    codeNote, focusCodeNote,
+    codeNote, focusCodeNote, handSection, bindHandPractice: () => handPractice.bind(main),
     bookContents: textbook.contents,
     focusBook: textbook.focus,
     bookEntry: skill => {

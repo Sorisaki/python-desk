@@ -785,6 +785,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
             ${anchor('#practice/' + taskKey(studyPath[1]), 'Independent · ' + studyPath[1].title, 'button')}
           </div>
         </section>` : ''}
+        ${mathematics ? mathUI.handSection(block.id) : ''}
         ${mathematics ? mathUI.mathConnections(chapter, block) : language === 'Python' ? mathUI?.pythonConnections(block) ?? '' : ''}
         ${physicsLinks.length ? `<nav class="lesson-checkpoint physics-applications" aria-label="Physics applications">
           <h2>Apply this in Physics</h2><ul class="library">${physicsLinks.map(([url, label]) =>
@@ -820,6 +821,7 @@ export function createLearn({ main, runner, prefix, locked, epoch, practiceBusy,
       </div></div>`
     if (topics.length) mathUI.bindOutline(main.querySelector('.methods-lesson'))
     if (guide) guidedLessons.bind()
+    if (mathematics) mathUI.bindHandPractice()
     if (margin) return margin()
     // Keep the selected entry visible inside long outlines, without scrolling the lesson.
     const outline = main.querySelector('.lesson-layout:not(.physics-bench) > .learn-blocks[open]')

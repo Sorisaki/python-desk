@@ -19,6 +19,7 @@ import { numberTheoryBook, divisorPairsPractice, euclidStepsPractice, bezoutPrac
   crackShiftPractice, inversePractice, crtPractice } from './math-book-number-theory.mjs'
 import { powerPractice, phiPractice, millerRabinPractice } from './math-book-number-theory-powers.mjs'
 import { physicsMathBook, physicsMathPractice } from './math-book-physics.mjs'
+import { handItems } from './math-hand.mjs'
 
 export const strands = [linear, calculus, discrete, numberTheory, physicsMaths]
 export const mathBooks = { linear: linearBook, calculus: calculusBook, discrete: discreteBook, 'number-theory': numberTheoryBook, 'physics-maths': physicsMathBook }
@@ -40,6 +41,8 @@ export const mathTrack = {
   })), strands.map(strand => unit('math-unit-' + strand.id, strand.title, [strand.skill])))
 }
 mathTrack.course.quizzes.push(...strands.flatMap(strand => strand.checks.slice(1)))
+// Questions that only Review asks (review-session.mjs).
+mathTrack.course.reviewItems = strands.flatMap(strand => strand.blocks).flatMap(block => handItems(block.id))
 
 export const strandFor = task => strands.find(strand => strand.skill === task?.skill)
 function pythonOriginTask(strand, origin, pythonBank) {
