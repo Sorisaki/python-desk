@@ -327,6 +327,94 @@ export const coupledCode = [
     'The mass matrix belongs in the projection because the kinetic energy defines the product in which the modes are perpendicular.'), optional: true, rung: 'two', level: 'core' }
 ]
 
+export const waveEquationSet = [
+  coached('wave-speed-tune', 'wave-equation', 'string-equation', 'warmup', 'Find a wave speed, a crossing time and a new tension', [60, 50, 720], {
+    prompt: 'A string of 0.05 kg/m is stretched with a tension of 180 N. Enter [wave speed in m/s, time in ms for a pulse to cross 3 m of it, tension in N that would double the wave speed].',
+    picture: 'One pulse moving along a stretched string, with its speed set by the string alone.',
+    principle: 'c = √(T/μ). Time is distance over speed. Speed grows as the square root of tension.',
+    setup: 'c = √(180/0.05). t = 3/c. To double √T, multiply T by 4.',
+    check: 'Doubling the speed needs four times the tension, not twice.',
+    explanation: 'c = √3600 = 60 m/s. A 3 m crossing takes 0.05 s = 50 ms. Twice the speed needs four times the tension: 720 N.',
+    mistake: [[60, 50, 360], null]
+  }),
+  coached('split-release', 'wave-equation', 'string-equation', 'standard', 'Follow a bump released from rest', [4, 7, 4], {
+    prompt: 'A bump 8 mm high is centred at x = 5 m on a very long string with c = 40 m/s, held still and released. Enter [height in mm of each pulse after they separate, position in m of the right-moving pulse at t = 0.05 s, distance in m between the two pulses at that time].',
+    picture: 'Draw the string at t = 0 and at 0.05 s.',
+    principle: 'From rest, y = [h(x − ct) + h(x + ct)]/2.',
+    setup: 'Each pulse is half as high and moves c t from x = 5 m, in opposite directions.',
+    check: 'The pulses move apart at twice the wave speed.',
+    explanation: 'Each pulse is 4 mm. In 0.05 s each moves 2 m, so the right one is at 7 m and the left at 3 m: 4 m apart.',
+    mistake: [[8, 7, 4], 'phys.released-shape-moves-one-way']
+  }),
+  coached('knot-echo', 'wave-equation', 'reflect-transmit', 'standard', 'Find the echo from a heavier string', [-6, 6, 75], {
+    prompt: 'A 12 mm pulse travels along a string with c₁ = 30 m/s into one with c₂ = 10 m/s at the same tension. Enter [reflected height in mm (negative if inverted), transmitted height in mm, percentage of the energy that goes onward].',
+    picture: 'Sketch the knot with the incoming pulse on the left, and ask whether the second string moves easily.',
+    principle: 'r = (c₂ − c₁)/(c₂ + c₁), t = 2c₂/(c₁ + c₂), and the energy onward is (c₁/c₂) t².',
+    setup: 'r = (10 − 30)/40 and t = 20/40.',
+    check: 'A slower second string is heavier, so the echo is inverted. The energy fractions r² and (c₁/c₂)t² add to 1.',
+    explanation: 'r = −0.5 gives −6 mm and t = 0.5 gives 6 mm. The energy onward is 3 × 0.25 = 0.75 = 75 %, and 25 % is reflected.',
+    mistake: [[-6, 6, 25], null]
+  }),
+  coached('light-string-energy', 'wave-equation', 'reflect-transmit', 'two', 'Send a pulse from a heavy string to a light one', [4, 12, 75], {
+    prompt: 'A string of 0.9 kg/m is tied to one of 0.1 kg/m under the same tension. An 8 mm pulse travels along the heavy string to the knot. Enter [reflected height in mm (negative if inverted), transmitted height in mm, percentage of the energy that goes onward].',
+    picture: 'The light string is easy to move. Predict whether the pulse on it is taller or shorter than 8 mm.',
+    principle: 'c = √(T/μ) gives the speed ratio. Then r, t and the energy onward (c₁/c₂) t².',
+    setup: 'c₂/c₁ = √(0.9/0.1) = 3. r = (3 − 1)/(3 + 1) and t = 2 × 3/(1 + 3).',
+    check: 'The energy reflected, r² = 25 %, and the energy onward must add to 100 %.',
+    explanation: 'c₂ = 3c₁, so r = 1/2 (4 mm, same way up) and t = 3/2 (12 mm). The energy onward is (1/3)(9/4) = 0.75 = 75 %.',
+    mistake: [[-4, 4, 25], 'phys.junction-pulse-cannot-grow']
+  }),
+  coached('pluck-silence', 'wave-equation', 'string-fourier', 'context', 'Find the missing harmonic of a plucked string', [5, 220, 1100], {
+    prompt: 'A string 0.65 m long with wave speed 286 m/s is plucked 13 cm from one end. Enter [number of the lowest harmonic that is absent, frequency of the fundamental in Hz, frequency that the absent harmonic would have had in Hz].',
+    picture: 'Mark the pluck point at one fifth of the length and ask which standing wave has a node there.',
+    principle: 'Frequencies are n c/(2L). A mode with a node at the pluck point receives no share.',
+    setup: 'p/L = 13/65 = 1/5. f₁ = 286/(2 × 0.65).',
+    check: 'The absent harmonic’s frequency is n times the fundamental.',
+    explanation: 'p = L/5, so sin(nπ/5) = 0 first for n = 5. f₁ = 286/1.3 = 220 Hz, and the absent fifth would be 1100 Hz.',
+    mistake: [[0, 220, 0], 'phys.pluck-point-does-not-matter']
+  }),
+  coached('quarter-pluck', 'wave-equation', 'string-fourier', 'two', 'Compare the harmonics of a pluck at a quarter of the length', [35, 0, 50], {
+    prompt: 'A string is plucked at one quarter of its length. Enter [amplitude of harmonic 2 as a percentage of harmonic 1, amplitude of harmonic 4 as a percentage of harmonic 1, energy of harmonic 2 as a percentage of the energy of harmonic 1], each rounded to a whole number.',
+    picture: 'Sketch sin(2πx/L) and sin(4πx/L) and mark x = L/4 on each.',
+    principle: 'bₙ is proportional to sin(nπp/L)/n². The energy of a mode is proportional to n² bₙ².',
+    setup: 'b₂/b₁ = sin(π/2)/(4 sin(π/4)). E₂/E₁ = 4 (b₂/b₁)².',
+    check: 'Harmonic 4 has a node at the pluck point.',
+    explanation: 'b₂/b₁ = 1/(4 × 0.707) = 0.354, or 35 %. b₄ = 0. The energy ratio is 4 × 0.354² = 0.5, or 50 %.',
+    mistake: [[35, 0, 13], null]
+  }),
+  coached('swell-forecast', 'wave-equation', 'dispersion', 'challenge', 'Forecast when swell arrives from its period', [306, 11, 38], {
+    prompt: 'A buoy records deep-water swell with a period of 14 s from a storm 1500 km away. Take g = 9.8 m/s². Enter [wavelength in m, speed at which the energy travels in m/s, travel time in hours], each rounded to a whole number.',
+    picture: 'One storm, many wavelengths, each arriving at its own time.',
+    principle: 'For deep water ω² = gk, so λ = gT²/(2π), and the energy moves at half of λ/T.',
+    setup: 'λ = 9.8 × 14²/(2π). v_g = λ/(2T). Time = distance/v_g.',
+    check: 'About a day and a half for a distant storm is typical of swell.',
+    explanation: 'λ = 9.8 × 196/(2π) = 306 m. The crests move at λ/T = 21.8 m/s and the energy at 10.9 m/s. 1500 km takes 38 hours.',
+    mistake: [[306, 22, 19], 'phys.group-moves-with-crests']
+  }),
+  coached('chain-group', 'wave-equation', 'dispersion', 'challenge', 'Find how fast energy moves along a chain of masses', [200, 141, 0], {
+    prompt: 'A long chain of masses spaced 2 cm apart has k/m = 10 000 s⁻². Enter [group speed of long waves in cm/s, group speed at a wavelength of four spacings in cm/s, group speed at a wavelength of two spacings in cm/s], whole numbers.',
+    picture: 'At four spacings neighbouring masses are a quarter cycle apart; at two spacings they move in opposition.',
+    principle: 'ω = 2√(k/m) sin(Ka/2), so v_g = a√(k/m) cos(Ka/2), with K = 2π/λ.',
+    setup: 'a√(k/m) = 0.02 × 100 = 2 m/s. Ka = 2πa/λ is π/2 for four spacings and π for two.',
+    check: 'The energy of the shortest wave cannot travel at all.',
+    explanation: 'Long waves move at a√(k/m) = 200 cm/s. At four spacings Ka/2 = π/4, so v_g = 200 cos 45° = 141 cm/s. At two spacings cos(π/2) = 0.',
+    mistake: [[200, 180, 127], 'phys.group-moves-with-crests']
+  })
+]
+
+export const waveEquationCode = [
+  { ...codingTask('physics-code-sine-coefficient', 'physics-wave-equation', 'physics-string-fourier', 'independent', 'Project a sampled shape onto a sine mode',
+    'Finish sine_coefficient(samples, n). samples holds the heights y at N + 1 equally spaced points from one fixed end of a string to the other, so N = len(samples) − 1 and both ends are zero. Return bₙ = (2/N) Σ yᵢ sin(nπi/N). If n is not between 1 and N − 1, return None.',
+    'import math\n\ndef sine_coefficient(samples, n):\n    total = sum(y * math.sin(n * math.pi * i / len(samples)) for i, y in enumerate(samples))\n    return 2 * total / len(samples)',
+    'import math\n\ndef sine_coefficient(samples, n):\n    N = len(samples) - 1\n    if n < 1 or n > N - 1:\n        return None\n    total = sum(y * math.sin(n * math.pi * i / N) for i, y in enumerate(samples))\n    return 2 * total / N',
+    [['sine_coefficient', [[0, 3, 0], 1], 3, 'One interior point', 'With N = 2 the only mode is sin(πi/2), and its coefficient is the middle height.'],
+     ['sine_coefficient', [[0, 1, 2, 1, 0], 1], 1.7071067811865475, 'A triangle', 'The first mode carries most of a symmetric triangle: (1 + 4 + 1)/2 weighted by the sines.'],
+     ['sine_coefficient', [[0, 1, 2, 1, 0], 3], -0.2928932188134524, 'A higher mode comes out reversed', 'Mode 3 is negative at the middle, where the triangle is highest, so its coefficient is negative.'],
+     ['sine_coefficient', [[0, 1, 2, 1, 0], 4], null, 'No such mode', 'With N = 4 the samples can only hold modes 1 to 3.']],
+    ['The number of intervals is one less than the number of samples.', 'Reject n outside 1 to N − 1 before adding.'],
+    'On a grid the sine modes are perpendicular under the ordinary sum, so projecting recovers each amplitude exactly.'), optional: true, rung: 'two', level: 'core' }
+]
+
 const wavesCodeBase = [
   { ...codingTask('physics-code-epicentre', 'physics-wave-motion', 'physics-wave-travel', 'independent', 'Locate an earthquake from a wave delay',
     'Finish distance(vp, vs, delay). P waves travel at vp and S waves at vs (km/s, with vp > vs) through the same rock, and the S waves arrive delay seconds after the P waves. Return the distance in km. If the two speeds are equal, the delay cannot locate anything: return None.',
@@ -348,5 +436,5 @@ const wavesCodeBase = [
     'Superposition is addition point by point. A flat result does not mean the pulses are gone.'), optional: true, level: 'foundation', rung: 'standard' }
 ]
 
-export const wavesCode = [...wavesCodeBase, ...oscillatorsCode, ...coupledCode]
-export const wavesProblems = [...waveMotionSet, ...oscillatorsSet.map(task => ({ ...task, level: 'core' })), ...coupledSet.map(task => ({ ...task, level: 'core' })), ...interferenceSet]
+export const wavesCode = [...wavesCodeBase, ...oscillatorsCode, ...coupledCode, ...waveEquationCode]
+export const wavesProblems = [...waveMotionSet, ...oscillatorsSet.map(task => ({ ...task, level: 'core' })), ...coupledSet.map(task => ({ ...task, level: 'core' })), ...interferenceSet, ...waveEquationSet.map(task => ({ ...task, level: 'core' }))]

@@ -7,6 +7,7 @@ import { equilibriumUnit, balanceTask, torqueLab, torqueTask, supportsTask } fro
 import { rigidBodiesUnit, rodTask } from './physics-rigid-bodies.mjs'
 import { oscillatorsUnit, damperTask } from './physics-oscillators.mjs'
 import { coupledOscillatorsUnit, modeTask } from './physics-coupled-oscillators.mjs'
+import { waveEquationUnit, junctionTask } from './physics-wave-equation.mjs'
 import { waveMotionUnit, crestTask, waveArrivalLab, wavelengthTask } from './physics-wave-motion.mjs'
 import { waveInterferenceUnit, harmonicTask, waveOverlapLab } from './physics-wave-interference.mjs'
 import { electricFieldsUnit, fieldTask, balancePointTask } from './physics-electric-fields.mjs'
@@ -26,7 +27,7 @@ import { simProblems } from './physics-problems-sims.mjs'
 
 export const physicsTopics = [
   { title: 'Mechanics', units: [motionUnit, forcesUnit, conservationUnit, equilibriumUnit, rigidBodiesUnit] },
-  { title: 'Wave mechanics', units: [waveMotionUnit, oscillatorsUnit, coupledOscillatorsUnit, waveInterferenceUnit] },
+  { title: 'Wave mechanics', units: [waveMotionUnit, oscillatorsUnit, coupledOscillatorsUnit, waveInterferenceUnit, waveEquationUnit] },
   { title: 'Electricity and magnetism', units: [electricFieldsUnit, circuitsUnit, magneticFieldsUnit, inductionUnit] }
 ]
 export const physicsUnits = physicsTopics.flatMap(topic => topic.units)
@@ -45,7 +46,7 @@ export const physicsBook = {
 
 export const physicsTrack = {
   language: 'Physics',
-  bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, rodTask, crestTask, damperTask, modeTask, waveArrivalLab, harmonicTask, waveOverlapLab,
+  bank: [graphTask, displacementTask, forceTask, collisionTask, balanceTask, torqueLab, torqueTask, supportsTask, rodTask, crestTask, damperTask, modeTask, junctionTask, waveArrivalLab, harmonicTask, waveOverlapLab,
     fieldTask, circuitTask, circuitLab, magneticTask, inductionTask, inductionLab, lightTask, kinematicsTask, elasticTask, balancePointTask, wavelengthTask, energyDropTask, ...physicsProblems,
     ...mechanicsProblems, ...mechanicsCode, ...mechanicsHard, ...wavesProblems, ...wavesCode, ...emProblems, ...emCode, ...simProblems, ...circuitPhysicsBank, ...mathsProblems],
   skills: physicsUnits.map(({ id, title, intro, requires }, i) => ({

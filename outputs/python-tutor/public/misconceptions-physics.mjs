@@ -501,7 +501,34 @@ export const physicsMisconceptions = {
     appeal: 'Guitar strings and organ pipes have overtones at whole-number multiples, and a chain looks like a string.',
     breaker: 'For five 1 kg masses with 100 N/m springs the modes are 5.18, 10.0, 14.1, 17.3 and 19.3 rad/s. The fifth is 3.7 times the first, not 5, and none can exceed 20 rad/s.',
     model: 'The chain’s frequencies are 2√(k/m) sin(nπ/(2(N + 1))). The sine is below its argument, so the modes lie below equal steps, with a ceiling at 2√(k/m). Equal steps appear only for slow, long-wavelength modes.',
-    confront: 'physics-chain-limit', prereq: ['physics-mode-expansion'], sources: [college, 'mit-8.03sc']
+    confront: 'physics-chain-limit', prereq: ['physics-mode-expansion'], sources: [college, 'mit-8.03sc']  },
+  'phys.released-shape-moves-one-way': {
+    belief: 'A shape on a string that is released from rest travels off in one piece, at its full height.',
+    appeal: 'Waves are seen as humps that travel, so a hump on a string should simply set off.',
+    breaker: 'Release a 10 mm bump from rest on a string with c = 20 m/s: after 30 ms there are two 5 mm bumps, 60 cm either side of the start, and the string is flat where the bump was.',
+    model: 'With no initial velocity the solution is half the shape moving right plus half moving left. A single one-way pulse needs the matching starting velocity.',
+    confront: 'physics-string-equation', prereq: ['physics-wave-travel'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.junction-pulse-cannot-grow': {
+    belief: 'A pulse that crosses a junction can never be taller on the far side than it was coming in.',
+    appeal: 'Part of the pulse is reflected, so what is left over ought to be smaller.',
+    breaker: 'From a 0.2 kg/m string into a 0.05 kg/m string at the same tension, a 10 mm pulse gives 13.3 mm onward and 3.3 mm back.',
+    model: 'The knot keeps height and slope continuous, giving t = 2c₂/(c₁ + c₂), which exceeds 1 when c₂ > c₁. Energy goes as height² over speed, so the taller pulse on a lighter string still carries less than all of it.',
+    confront: 'physics-reflect-transmit', prereq: ['physics-string-equation'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.pluck-point-does-not-matter': {
+    belief: 'Which harmonics a string sounds does not depend on where it is plucked.',
+    appeal: 'The harmonics are fixed by the string’s length and tension, which the pluck does not change.',
+    breaker: 'Pluck a string at one fifth of its length and the fifth and tenth harmonics are exactly zero. Pluck it in the middle and every even harmonic vanishes.',
+    model: 'The frequencies are set by the string, the amplitudes by the projection of the starting shape. A mode with a node at the pluck point gets none.',
+    confront: 'physics-string-fourier', prereq: ['physics-mode-expansion'], sources: [college, 'mit-8.03sc']
+  },
+  'phys.group-moves-with-crests': {
+    belief: 'A group of waves, and the energy in it, travels at the same speed as the crests.',
+    appeal: 'The crests are what you watch, and v = fλ gives a single speed for a wave.',
+    breaker: 'On deep water the crests of 100 m waves move at 12.5 m/s, but swell from a storm 1000 km away takes 44.5 hours to arrive, which is 6.2 m/s.',
+    model: 'The envelope of nearby wavelengths moves at dω/dk, the group velocity. It equals the crest speed ω/k only when ω is proportional to k.',
+    confront: 'physics-dispersion', prereq: ['physics-string-equation'], sources: [college, 'mit-8.03sc']
   }
 }
 
@@ -769,6 +796,35 @@ export const physicsDiagnostics = {
         'Motion away stretches the wavefronts by a fixed amount each second, so the pitch is lower but steady while the speed stays constant.',
         { 1: 'phys.doppler-keeps-changing', 2: 'phys.doppler-is-loudness' }) }
   ],
+  'physics-wave-equation': [
+    { id: 'physics-diag-released-shape', misconception: 'phys.released-shape-moves-one-way',
+      pre: item('A small bump is raised in the middle of a very long stretched string, held still and then released. What does the string show a moment later?',
+        ['The whole bump, at full height, travelling to the right', 'The whole bump, at full height, travelling toward whichever end is farther', 'Two bumps of half the height, moving apart'], 2,
+        'A shape released from rest splits into two copies of half the height that travel in opposite directions.',
+        { 0: 'phys.released-shape-moves-one-way', 1: 'phys.released-shape-moves-one-way' }),
+      post: item('A triangular shape is held on a long string and let go from rest. When the two ends of the string are still far away, the triangle',
+        ['slides off to one side unchanged', 'sets off as one full-height pulse, in a direction set by chance', 'splits into two half-height triangles moving in opposite directions'], 2,
+        'Nothing in a shape at rest picks a direction, so it divides equally between the two.',
+        { 0: 'phys.released-shape-moves-one-way', 1: 'phys.released-shape-moves-one-way' }) },
+    { id: 'physics-diag-junction-height', misconception: 'phys.junction-pulse-cannot-grow',
+      pre: item('A pulse travels along a heavy string that is tied to a much lighter one under the same tension. How tall is the pulse that continues onto the light string?',
+        ['Smaller than the incoming pulse, since some is reflected', 'At most equal to the incoming pulse, since no energy is added', 'Taller than the incoming pulse'], 2,
+        'The light string moves more for less energy. The transmitted height is 2c₂/(c₁ + c₂) times the incoming one, more than 1.',
+        { 0: 'phys.junction-pulse-cannot-grow', 1: 'phys.junction-pulse-cannot-grow' }),
+      post: item('A 6 mm pulse crosses from a string with wave speed 10 m/s into one with wave speed 30 m/s. What is the height of the transmitted pulse?',
+        ['Less than 6 mm, because part of it went back', 'Exactly 6 mm, because the knot passes the motion on', '9 mm'], 2,
+        't = 2 × 30/(10 + 30) = 1.5, so 9 mm. The energy still adds up because the far string is lighter.',
+        { 0: 'phys.junction-pulse-cannot-grow', 1: 'phys.junction-pulse-cannot-grow' }) },
+    { id: 'physics-diag-group-speed', misconception: 'phys.group-moves-with-crests',
+      pre: item('Ocean waves from a distant storm have crests moving at 16 m/s on deep water. When does their energy reach a coast?',
+        ['As if it travels at 16 m/s, with the crests', 'Sooner than at 16 m/s, since the energy runs ahead of the crests', 'Later: it travels at half the crest speed'], 2,
+        'On deep water the group velocity is half the phase velocity, so the energy takes twice as long.',
+        { 0: 'phys.group-moves-with-crests', 1: 'phys.group-moves-with-crests' }),
+      post: item('In a tank of deep water, a short group of waves is sent out. You watch one crest. It',
+        ['stays at the same place within the group as both travel', 'stays at the front of the group, leading it', 'moves forward through the group and disappears at its front'], 2,
+        'The crest moves at twice the group speed, so it appears at the back, runs through and vanishes at the front.',
+        { 0: 'phys.group-moves-with-crests', 1: 'phys.group-moves-with-crests' }) }
+  ],
   'physics-electric-fields': [
     { id: 'physics-diag-field-path', misconception: 'phys.field-lines-are-paths',
       pre: item('A proton is fired horizontally into a region where a uniform electric field points straight down. What path does it follow?',
@@ -941,6 +997,12 @@ export const physicsCheckTags = {
   'physics-mode-expansion-check': { 0: 'phys.mode-plain-dot' },
   'physics-molecule-modes-check': { 0: 'phys.free-body-all-modes-vibrate' },
   'physics-chain-limit-check': { 0: 'phys.chain-harmonics-exact' },
+  'physics-string-equation-check': { 0: 'phys.released-shape-moves-one-way' },
+  'physics-string-fourier-check': { 0: 'phys.pluck-point-does-not-matter' },
+  'physics-dispersion-check': { 0: 'phys.group-moves-with-crests' },
+  'physics-q-release-bump': { 0: 'phys.released-shape-moves-one-way' },
+  'physics-q-light-end': { 1: 'phys.junction-pulse-cannot-grow' },
+  'physics-q-group-crest': { 0: 'phys.group-moves-with-crests' },
   'physics-q-pull-one-block': { 1: 'phys.coupled-keeps-own-frequency' },
   'physics-q-mode-projection': { 0: 'phys.mode-plain-dot' },
   'physics-q-chain-ceiling': { 0: 'phys.chain-harmonics-exact' }

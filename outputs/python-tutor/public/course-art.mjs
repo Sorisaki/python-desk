@@ -9,7 +9,7 @@ const cChapters = ['c-values-arrays', 'c-pointers-memory', 'c-strings-records']
 const physicsChapters = [
   'physics-motion', 'physics-forces', 'physics-conservation', 'physics-equilibrium',
   'physics-rigid-bodies', 'physics-wave-motion', 'physics-oscillators', 'physics-coupled-oscillators',
-  'physics-wave-interference', 'physics-electric-fields', 'physics-circuits',
+  'physics-wave-interference', 'physics-wave-equation', 'physics-electric-fields', 'physics-circuits',
   'physics-magnetic-fields', 'physics-induction'
 ]
 const practiceStrands = ['linear', 'calculus', 'discrete', 'number-theory']
