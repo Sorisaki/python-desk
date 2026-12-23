@@ -408,7 +408,7 @@ export const waveEquationCode = [
     'import math\n\ndef sine_coefficient(samples, n):\n    total = sum(y * math.sin(n * math.pi * i / len(samples)) for i, y in enumerate(samples))\n    return 2 * total / len(samples)',
     'import math\n\ndef sine_coefficient(samples, n):\n    N = len(samples) - 1\n    if n < 1 or n > N - 1:\n        return None\n    total = sum(y * math.sin(n * math.pi * i / N) for i, y in enumerate(samples))\n    return 2 * total / N',
     [['sine_coefficient', [[0, 3, 0], 1], 3, 'One interior point', 'With N = 2 the only mode is sin(πi/2), and its coefficient is the middle height.'],
-     ['sine_coefficient', [[0, 1, 2, 1, 0], 1], 1.7071067811865475, 'A triangle', 'The first mode carries most of a symmetric triangle: (1 + 4 + 1)/2 weighted by the sines.'],
+     ['sine_coefficient', [[0, 1, 2, 1, 0], 1], 1.7071067811865475, 'A triangle', 'The first mode carries most of a symmetric triangle: (2/4)(0.707 + 2 + 0.707) = 1.707.'],
      ['sine_coefficient', [[0, 1, 2, 1, 0], 3], -0.2928932188134524, 'A higher mode comes out reversed', 'Mode 3 is negative at the middle, where the triangle is highest, so its coefficient is negative.'],
      ['sine_coefficient', [[0, 1, 2, 1, 0], 4], null, 'No such mode', 'With N = 4 the samples can only hold modes 1 to 3.']],
     ['The number of intervals is one less than the number of samples.', 'Reject n outside 1 to N − 1 before adding.'],

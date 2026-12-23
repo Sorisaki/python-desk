@@ -817,7 +817,7 @@ export const physicsDiagnostics = {
         { 0: 'phys.junction-pulse-cannot-grow', 1: 'phys.junction-pulse-cannot-grow' }) },
     { id: 'physics-diag-group-speed', misconception: 'phys.group-moves-with-crests',
       pre: item('Ocean waves from a distant storm have crests moving at 16 m/s on deep water. When does their energy reach a coast?',
-        ['As if it travels at 16 m/s, with the crests', 'Sooner than at 16 m/s, since the energy runs ahead of the crests', 'Later: it travels at half the crest speed'], 2,
+        ['As if it travels at 16 m/s, with the crests', 'After the distance divided by 16 m/s, since a wave has only one speed', 'Later: it travels at half the crest speed'], 2,
         'On deep water the group velocity is half the phase velocity, so the energy takes twice as long.',
         { 0: 'phys.group-moves-with-crests', 1: 'phys.group-moves-with-crests' }),
       post: item('In a tank of deep water, a short group of waves is sent out. You watch one crest. It',
