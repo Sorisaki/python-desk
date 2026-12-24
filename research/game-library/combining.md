@@ -6,14 +6,15 @@ Part of the [Python Desk game reference library](README.md). Read this before yo
 
 **For:** every role, before designing anything.
 
-The library is a box of parts, not a menu. The job is to put two or three distant parts together until something appears that neither part had alone: a new rule, a mechanic, a principle, a creature or a sound. One part used on its own, or a familiar part dressed in a new skin, is the average answer this library exists to avoid. Agents drift toward the most typical idea by default, so the method below works against that on purpose.
+The library is a box of parts, not a menu. The job is to put two or three distant parts together until something appears that neither part had alone: a new rule, a mechanic, a principle, a creature or a sound. One part used on its own, or a familiar part dressed in a new skin, is the average answer this library exists to avoid. So is a strange mix that serves nothing: every combination has to earn its place in the world, in play and in the look. Agents drift toward the most typical idea by default, so the method below works against that on purpose.
 
 **The method**
 
 - **Draw, don’t pick.** Start from a dealt set of idea cards rather than your own choice: `node tools/game-library.mjs combine` deals two or three cards of different kinds, from different fields and cultures, weighted toward rare and rarely used ones. Put the seed in your pull request so others can deal the same set. Hand-picking slides back to the familiar.
 - **At least one niche part,** and one from a minority, Indigenous, diaspora or small-language tradition whenever the draw allows it.
-- **Write five ideas and drop the first three.** The first ideas are the most typical ones. Rate each idea by how typical it is, and keep the least typical one that still works.
+- **Write five ideas and drop the first three.** The first ideas are the most typical ones. Rate each idea by how typical it is, and keep the least typical one that passes the keep-or-cut test.
 - **Emergence, not collage.** Test whether a new rule or principle comes from how the parts interact. If you can remove one part and the idea still works, that part was a costume. Juul’s games of emergence and Breath of the Wild’s chemistry rules, below, show the target: a few rules that combine into many situations.
+- **Earn its place: the keep-or-cut test.** Novelty is not the goal on its own; a combination stays only if it passes all three checks. **World:** it fits the ecology and logic of where it lands, so a creature has something to eat, a building answers its climate and a machine has a reason to exist there. **Play:** it makes play clearer, richer or more meaningful, and the player can learn and use it. **Look and sound:** it belongs with what surrounds it. If it fails one, change it or cut it, however clever it is. Nature is the model: in [Biomes, landscapes and natural phenomena](biomes-phenomena.md), every strange thing has a job.
 - **Borrow the logic, not only the look.** Take how a thing works as well as how it appears: Llull’s rotating wheels as a way to recombine, a khipu’s knots as a way to store state, a stick chart as a model of waves.
 - **Keep the physics true.** Whatever the parts, the physics and maths must check out against the textbooks in this library. The strangeness goes everywhere else.
 - **Keep several directions alive.** Offer two or three ideas that differ in kind, not three versions of one. Quality-diversity search, below, is the model: the best idea in each niche, not one winner.

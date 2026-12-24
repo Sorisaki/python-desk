@@ -12,7 +12,7 @@
 
 1. **The physics is real.** Every phenomenon in the game can be checked against a source in [Physics and maths](physics-maths.md). Strangeness comes from combining true things, never from wrong physics.
 2. **Knowledge is the progression.** What the player understands opens the world, as in Outer Wilds, so the game and the Python Desk lessons can feed each other.
-3. **Assembly is the core verb.** The player puts parts together (machines, instruments, maps, creatures, rules) and something new emerges. The game works the way this library asks agents to work.
+3. **Assembly is the core verb.** The player puts parts together (machines, instruments, maps, creatures, rules) and something new emerges. Each assembled thing has a job in its world, as in nature, where every strange form serves its environment. The game works the way this library asks agents to work.
 4. **Many traditions, kept distinct.** Places and objects come from many cultures, each kept true to its own logic, and they meet at clear boundaries rather than blending into one average style. See the [style guide](style-guide.md).
 
 ## Open questions for the owner

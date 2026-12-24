@@ -82,3 +82,20 @@ baba-is-you	Baba Is You: the rules are blocks in the level that the player pushe
 opus-magnum	Opus Magnum: build alchemical machines; every solution is scored on cost, cycles and area.	mechanic	games	Game	1	Opus Magnum
 hyperrogue	HyperRogue: a roguelike on the hyperbolic plane, where space grows too fast to backtrack.	mechanic	maths	Game	2	HyperRogue
 noita	Noita: every pixel is simulated, so fire, liquid and gas interact.	mechanic	physics	Game	2	Noita
+namib-fog	Namib fog desert: a whole food web that drinks fog instead of rain.	place	ecology	Namibian	2	Namib Sand Sea (Namibia)
+fairy-circles	Fairy circles: bare rings in grass, kept open by plants competing for water.	principle	ecology	Namibian	3	Fairy circles (Namib)
+vents	Hydrothermal vents: life without sunlight, fed by chemistry from the sea floor.	place	biology	Deep sea	2	Hydrothermal vents (deep sea)
+fireflies-sync	Synchronous fireflies: scattered flashes that fall into step until the forest blinks as one.	principle	biology	Appalachian	2	Synchronous fireflies (Great Smoky Mountains)
+bio-bay	Bioluminescent bay: water that glows wherever it is disturbed, and dims when the balance breaks.	visual	biology	Puerto Rican	2	Bioluminescent bays (Puerto Rico)
+tepui	Tepuis: flat-topped sky islands, each with its own rules, in Pemón country.	place	geology	Pemón	3	Tepuis, Canaima (Venezuela)
+son-doong	Sơn Đoòng: a cave large enough for its own clouds and forest.	place	geology	Vietnamese	2	Hang Sơn Đoòng (Vietnam)
+naica	Naica: gypsum crystals 11 m long, grown over ages in hot water.	visual	geology	Mexican	3	Cueva de los Cristales, Naica (Mexico)
+uyuni	Salar de Uyuni: a salt flat so even it calibrates satellites, and a mirror after rain.	place	geology	Bolivian	2	Salar de Uyuni (Bolivia)
+catatumbo	Catatumbo lightning: a silent storm that lights the same lake most nights.	principle	weather	Venezuelan	3	Relámpago del Catatumbo (Venezuela)
+morning-glory	Morning Glory: a roll cloud hundreds of kilometres long, arriving at dawn like a wave.	physics	weather	Australian	3	Morning Glory cloud (Gulf of Carpentaria, Australia)
+sailing-stones	Sailing stones: rocks that travel on wind-pushed ice and leave tracks to read.	physics	geology	Death Valley	3	Sliding rocks, Racetrack Playa (Death Valley)
+brinicle	Brinicle: sinking brine freezes a hollow ice finger that grows down to the sea floor.	physics	chemistry	Polar	3	Brinicles (polar seas)
+ice-disc	Ice discs: melting ice that spins itself, faster in warmer water.	physics	physics	Belgian	3	Ice discs (rivers)
+booming-dune	Booming dunes: a sand slope that hums at one pitch when it slides.	sound	acoustics	Desert	3	Booming dunes
+mosi-oa-tunya	Mosi-oa-Tunya: a waterfall you find from 50 km away by its column of spray.	place	geography	Tonga and Lozi	2	Mosi-oa-Tunya / Victoria Falls (Zambia and Zimbabwe)
+dallol	Dallol: acid pools and salt towers that look invented but obey real chemistry.	visual	chemistry	Afar	3	Danakil Depression and Dallol (Ethiopia)

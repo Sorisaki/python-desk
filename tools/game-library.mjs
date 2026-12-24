@@ -39,6 +39,7 @@ const SECTIONS = [
   ['Science fiction', 'science-fiction.md'],
   ['Non-English', 'non-english.md'],
   ['World traditions', 'world-traditions.md'],
+  ['Biomes', 'biomes-phenomena.md', 'Biomes and phenomena'],
   ['Music, sound', 'music-sound.md', 'Music and sound'],
   ['Music theory', 'music-theory.md'],
   ['Image banks', 'image-banks.md'],
@@ -159,7 +160,11 @@ function split(exportPath) {
     .replace(/\]\(agent-tools\.md\)/g, '](../agent-tools.md)')
     .replace(/`research\/agent-tools\.md` in the repo/g, '[`research/agent-tools.md`](../agent-tools.md)')
     .replace(/`research\/game-library\/use-log\.tsv`/g, '[`use-log.tsv`](use-log.tsv)')
-    .replace(/\*Combining the pieces\*/g, '[Combining the pieces](combining.md)')
+    .replace(/(?<![*\w])\*([^*\n]+?)\*(?![*\w])/g, (m, name) => {
+      // An italic section name becomes a link to that section's file.
+      const h = [...fileFor.keys()].find((k) => k === name) ?? [...fileFor.keys()].find((k) => fileFor.get(k).short === name || k.startsWith(name + ':'))
+      return h ? `[${name}](${fileFor.get(h).file})` : m
+    })
   const sizes = []
   for (const [h, s] of fileFor) {
     const body = relink(byHeading.get(h))
@@ -229,13 +234,18 @@ function combine(args) {
     hand.push(pick(pool))
   }
   const twist = TWISTS[Math.floor(rand() * TWISTS.length)]
-  console.log(`Seed ${seed}. Combine these ${hand.length} cards until a rule, mechanic or principle appears that none has alone:\n`)
+  console.log(`Seed ${seed}. Combine these ${hand.length} cards until a rule, mechanic or principle appears that none has alone and that serves the world it lands in:\n`)
   for (const c of hand) {
     const e = urlOf.get(c.entry)
     console.log(`- ${c.id} (${c.kind}, ${c.field}, ${c.culture}): ${c.hook}\n  ${e ? `${e.url} · ${e.file} · licence: ${e.licence}` : c.entry}`)
   }
   console.log(`\nTwist: ${twist}\n`)
-  console.log('Write five ideas and drop the first three. Keep the physics true. Explain in one sentence why the combination works, then log it:')
+  console.log('Write five ideas and drop the first three. Keep the physics true.')
+  console.log('Keep an idea only if it passes all three checks, otherwise change it or cut it:')
+  console.log('- World: it fits the ecology and logic of where it lands; it has a job there.')
+  console.log('- Play: it makes play clearer, richer or more meaningful, and the player can learn it.')
+  console.log('- Look and sound: it belongs with what surrounds it.')
+  console.log('Explain in one sentence why the combination works, then log it:')
   console.log(`${new Date().toISOString().slice(0, 10)}\t${seed}\t${hand.map((c) => c.id).join(',')}\t<agent>\t<what came of it>\t<kept or dropped>\t<pull request or file>`)
 }
 

@@ -15,7 +15,9 @@ This is a toolkit of references for the people and agents building the Python De
 
 **Links.** Every link was checked on Dec 23 or 24, 2026, and goes straight to the source: the book or its publisher, the scan, the course page, the museum record or the official site. Go to the link rather than searching for the title. An encyclopedia article appears only where the subject is a place, object or idea with no better page of its own, and it is named as an overview. Paid books link to the publisher’s page. If a link breaks, search the exact title and the holding institution named beside it. One exception: the BBC Sound Effects archive blocks automated checks, so its address comes from news coverage of the archive.
 
-**Minority cultures and niche topics come first.** This is a standing priority for every worker. When you choose references for any part of the game, look first at minority, Indigenous, diaspora and small-language traditions and at niche subjects, not only the best-known canon. When you add to this library, fill a thin region, people or topic before adding another familiar one, and list what is still thin under *Open questions and limits*. Name each culture you draw from, and follow the respect note at the start of *World traditions*.
+**Minority cultures and niche topics come first.** This is a standing priority for every worker. When you choose references for any part of the game, look first at minority, Indigenous, diaspora and small-language traditions and at niche subjects, not only the best-known canon. When you add to this library, fill a thin region, people or topic before adding another familiar one, and list what is still thin under [Open questions and limits](open-questions.md). Name each culture you draw from, and follow the respect note at the start of [World traditions](world-traditions.md).
+
+**Native-language sources first.** This is also a standing rule. Where a good source exists in the language of the place or tradition, use it ahead of an English one, and add an English source only when it gives something the original lacks. Tag the language in the link text, such as “(Spanish)” or “(Vietnamese)”. When you port an idea from such a source, take it from the original.
 
 ## Start here by role
 
@@ -23,12 +25,12 @@ Each worker reads only its own row: the sections listed and the first picks. Eve
 
 | Role | Building | Read these sections | First picks |
 | --- | --- | --- | --- |
-| Physics and maths content | Puzzles, facts, worked answers, in-game explanations | [Physics and maths](physics-maths.md) (rigorous textbooks and problem sets first for puzzles and lessons); [Non-English](non-english.md) (physics and maths table); [World traditions](world-traditions.md) (maths and physics rows); [Music theory](music-theory.md) (tuning and acoustics table) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
+| Physics and maths content | Puzzles, facts, worked answers, in-game explanations | [Physics and maths](physics-maths.md) (rigorous textbooks and problem sets first for puzzles and lessons); [Non-English](non-english.md) (physics and maths table); [World traditions](world-traditions.md) (maths and physics rows); [Music theory](music-theory.md) (tuning and acoustics table); [Biomes and phenomena](biomes-phenomena.md) (phenomena table) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
 | Simulation and engine code | Game loop, physics, grids, procedural shapes | [Physics and maths](physics-maths.md) (“Making physics run in a game”); [Gameplay](gameplay.md) (design books) | Gaffer on Games, The Nature of Code, Game Programming Patterns |
 | Game and systems design | Mechanics, progression, puzzles, economy | [Gameplay](gameplay.md); [Science fiction](science-fiction.md) (games table) | Outer Wilds, Opus Magnum, Baba Is You, the Machinations chapter |
-| Art direction and visuals | Look, palette, UI, characters, props | [Visual design](visual-design.md); [Furniture and interiors](furniture-interiors.md); [Niche art](niche-art.md); [Bestiaries](bestiaries.md); [Non-English](non-english.md) (art table); [World traditions](world-traditions.md) (art rows); [Image banks](image-banks.md) | Obra Dinn’s 1-bit notes, Haeckel’s plates, the Public Domain Image Archive, Met Open Access |
-| World, props and level building | Machines, objects, places, landmarks | [Tools and architecture](tools-architecture.md); [Furniture and interiors](furniture-interiors.md); [Sacred sites](sacred-sites.md); [World traditions](world-traditions.md); [Niche art](niche-art.md) | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
-| Creatures | Animals, monsters, beings | [Bestiaries](bestiaries.md) (including the sea and land tables); [World traditions](world-traditions.md) (creature rows) | Aldrovandi, Renard’s fish, the Shan Hai Jing, Sekien’s yokai |
+| Art direction and visuals | Look, palette, UI, characters, props | [Visual design](visual-design.md); [Furniture and interiors](furniture-interiors.md); [Niche art](niche-art.md); [Bestiaries](bestiaries.md); [Non-English](non-english.md) (art table); [World traditions](world-traditions.md) (art rows); [Biomes and phenomena](biomes-phenomena.md); [Image banks](image-banks.md) | Obra Dinn’s 1-bit notes, Haeckel’s plates, the Public Domain Image Archive, Met Open Access |
+| World, props and level building | Machines, objects, places, landmarks | [Tools and architecture](tools-architecture.md); [Furniture and interiors](furniture-interiors.md); [Sacred sites](sacred-sites.md); [World traditions](world-traditions.md); [Biomes and phenomena](biomes-phenomena.md); [Niche art](niche-art.md) | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
+| Creatures | Animals, monsters, beings | [Bestiaries](bestiaries.md) (including the sea and land tables); [World traditions](world-traditions.md) (creature rows); [Biomes and phenomena](biomes-phenomena.md) (ecosystems table) | Aldrovandi, Renard’s fish, the Shan Hai Jing, Sekien’s yokai |
 | Story and lore | Setting, invented texts, ciphers, myths | [Niche art](niche-art.md); [Bestiaries](bestiaries.md); [World traditions](world-traditions.md); [Science fiction](science-fiction.md); [Non-English](non-english.md); [Sacred sites](sacred-sites.md); [Furniture and interiors](furniture-interiors.md) | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
 | Audio and music | Sound effects, music, procedural sound | [Music and sound](music-sound.md); [Music theory](music-theory.md); [Non-English](non-english.md) (sound table); [World traditions](world-traditions.md) (sound rows) | Kenney audio packs, Tone.js, Designing Sound, the music of Outer Wilds |
 
@@ -44,7 +46,7 @@ Any worker about to put an asset into the game also reads [How to use this libra
 
 ## Sections
 
-- [Combining the pieces](combining.md): 8 KB
+- [Combining the pieces](combining.md): 9 KB
 - [Physics and maths references](physics-maths.md): 44 entries, 14 KB
 - [Visual design and art direction](visual-design.md): 6 entries, 3 KB
 - [Gameplay mechanics, systems and games to study](gameplay.md): 16 entries, 5 KB
@@ -56,6 +58,7 @@ Any worker about to put an asset into the game also reads [How to use this libra
 - [Science fiction and speculative design](science-fiction.md): 16 entries, 5 KB
 - [Non-English references worth porting](non-english.md): 17 entries, 6 KB
 - [World traditions: Africa, Oceania, the Americas and Asia](world-traditions.md): 46 entries, 15 KB
+- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 20 entries, 8 KB
 - [Music, sound effects and sound design](music-sound.md): 13 entries, 4 KB
 - [Music theory across times and cultures](music-theory.md): 35 entries, 12 KB
 - [Image banks, maps, fonts and free 3D assets](image-banks.md): 8 entries, 3 KB
