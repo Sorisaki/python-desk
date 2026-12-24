@@ -1,10 +1,14 @@
 # Combining the pieces
 
-Part of the [Python Desk game reference library](README.md). Read this before you design anything. Deal cards from [idea-cards.tsv](idea-cards.tsv) with `node tools/game-library.mjs combine`, and log what you used in [use-log.tsv](use-log.tsv).
+Part of the [Python Desk game reference library](README.md). Read this when you invent something new. Deal cards from [idea-cards.tsv](idea-cards.tsv) with `node tools/game-library.mjs combine`, and log what you used in [use-log.tsv](use-log.tsv).
 
 > This file is the master copy. Edit it directly in a pull request, then run `node tools/game-library.mjs index` and `check`. See [MAINTAINING.md](MAINTAINING.md).
 
-**For:** every role, before designing anything.
+**For:** whoever invents a new place, creature, instrument or story. Not for fixes, tuning, reviews, or building from a finished brief.
+
+**One hand per design.** The person who designs the place deals once and passes the result on. If each helper deals its own cards, the room's look, sound and puzzle stop belonging together.
+
+**In The Silent Giant** the world is almost Earth, only a little stranger, and its makers were never on Earth. Take how a thing works and leave its look, names and ornaments behind: a stick chart may become a way to read swell, but no stick chart hangs on a wall there. The game's own physics problems and places come first, and a dealt card may lose to them.
 
 The library is a box of parts, not a menu. The job is to put two or three distant parts together until something appears that neither part had alone: a new rule, a mechanic, a principle, a creature or a sound. One part used on its own, or a familiar part dressed in a new skin, is the average answer this library exists to avoid. So is a strange mix that serves nothing: every combination has to earn its place in the world, in play and in the look. Agents drift toward the most typical idea by default, so the method below works against that on purpose.
 

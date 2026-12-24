@@ -9,7 +9,6 @@ How to add to the library without breaking it. The files in this folder are the 
 | `README.md`, the section files, `combining.md`, `open-questions.md` | Hand, the master copy (first imported from the owner's Claude Doc) | Editing them directly, then running `index` |
 | `index.tsv` and the README's Sections list | `index` | Never by hand: run `node tools/game-library.mjs index` |
 | `idea-cards.tsv`, `use-log.tsv`, `local-sources.tsv` | Hand | Editing them directly |
-| `design-brief.md`, `style-guide.md` | Hand, as drafts | A pull request; the owner decides |
 | `sources/` | `fetch` | Never committed; re-run `fetch` |
 
 `split` was the one-time import from the doc. It refuses to run without `--force`, because it would overwrite the section files; don't use it for ordinary edits.

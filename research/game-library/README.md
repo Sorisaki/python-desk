@@ -4,7 +4,7 @@
 
 ## How to use this library
 
-This is a toolkit of references for the people and agents building the Python Desk game: pick from it to give the game physics that feels true, and objects, places, art and sound that feel unlike any other game. No written design for the game existed when this was compiled, so the picks suit a physics-and-maths game in general; trim them once the genre and setting are set. Find your role in “Start here by role” below and read only the sections it lists; the rest is there when a task needs it.
+This is a toolkit of references for the people and agents building the Python Desk game: pick from it to give the game physics that feels true, and objects, places, art and sound that feel unlike any other game. It serves any game in this repository. The one being built is **The Silent Giant**, a 3D adventure in Unreal Engine (`games/silent-giant`). Its own `DESIGN.md`, `LOOK.md`, `WORLD.md` and `TEACHING.md` are decided and win over anything here. Use the library when you invent something new: search it for your role's subjects, as described under “Start here by role”.
 
 - **Reuse vs study:** every entry carries a licence tag. Only **Reuse** items can go into the game as assets or text. **Study** items are for learning ideas, mood and mechanics; never copy their art, music, levels or text.
 - **Licence tags:** **PD** = public domain. **CC0** = free for any use, no credit needed. **CC BY** = free with credit. **CC BY-SA** = free with credit, and changes must share the same licence. **CC BY-NC** = credit, no commercial use. **Free to read** = free online, but copyrighted. **Paid** = buy or borrow.
@@ -21,9 +21,15 @@ This is a toolkit of references for the people and agents building the Python De
 
 ## Start here by role
 
-Each worker reads only its own row: the sections listed and the first picks. Everything else is optional, except [Combining the pieces](combining.md), which every worker reads before designing anything.
+**Search, don't read through.** A whole row is 30 to 85 KB, far more than one task needs. Every entry is a single line, so a search over the section files returns complete entries, with link and licence, without opening anything:
 
-| Role | Building | Read these sections | First picks |
+```sh
+grep -hiE 'organ|resonan|bubble' research/game-library/{music-sound,music-theory,biomes-phenomena}.md | cut -c1-600
+```
+
+The row for your role says which files to search and which names to try first. Open a section in full only when you are choosing a direction for a whole place. [Combining the pieces](combining.md) is for whoever invents a new place, creature, instrument or story, and not for a fix, a tuning, a review or building from a finished brief.
+
+| Role | Building | Search these sections | First picks |
 | --- | --- | --- | --- |
 | Physics and maths content | Puzzles, facts, worked answers, in-game explanations | [Physics and maths](physics-maths.md) (rigorous textbooks and problem sets first for puzzles and lessons); [Non-English](non-english.md) (physics and maths table); [World traditions](world-traditions.md) (maths and physics rows); [Music theory](music-theory.md) (tuning and acoustics table); [Biomes and phenomena](biomes-phenomena.md) (phenomena table) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
 | Simulation and engine code | Game loop, physics, grids, procedural shapes | [Physics and maths](physics-maths.md) (“Making physics run in a game”); [Gameplay](gameplay.md) (design books) | Gaffer on Games, The Nature of Code, Game Programming Patterns |
@@ -36,9 +42,9 @@ Each worker reads only its own row: the sections listed and the first picks. Eve
 
 Any worker about to put an asset into the game also reads [How to use this library](#how-to-use-this-library) above for the licence rules.
 
-**Tools.** Anyone who builds, checks or profiles the game, in code, art or sound, also reads the agent tools guide, [`research/agent-tools.md`](../agent-tools.md). It names the tools to adopt first (Playwright MCP and a physics check harness), says agents may install what a tool needs or build reusable tools of their own, and gives the guardrails for both.
+**Tools.** Anyone who builds, checks or profiles the game, in code, art or sound, also reads the agent tools guide, [`research/agent-tools.md`](../agent-tools.md). It lists what the game already has, which tools and which unused Unreal and Blender features to reach for, and when to ask the owner. Search it for your need.
 
-**Starting something new.** Deal a set of distant idea cards with `node tools/game-library.mjs combine` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv), what has been used is in [use-log.tsv](use-log.tsv), and the draft [design brief](design-brief.md) and [style guide](style-guide.md) say what is decided so far. To add entries or cards, follow [MAINTAINING.md](MAINTAINING.md).
+**Starting something new.** Deal a set of distant idea cards with `node tools/game-library.mjs combine` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv) and what has been used is in [use-log.tsv](use-log.tsv). To add entries or cards, follow [MAINTAINING.md](MAINTAINING.md).
 
 **Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a `reuse` class (`yes`, `nc` for non-commercial, `check` per item, `study`), Now or later and Use for where the section gives them, and the start of the entry's description. Search it before opening a section, for example `grep -i yokai research/game-library/index.tsv` or `awk -F'\t' '$6=="yes"' research/game-library/index.tsv` for everything that can go into the game.
 
@@ -46,7 +52,7 @@ Any worker about to put an asset into the game also reads [How to use this libra
 
 ## Sections
 
-- [Combining the pieces](combining.md): 10 KB
+- [Combining the pieces](combining.md): 11 KB
 - [Physics and maths references](physics-maths.md): 44 entries, 14 KB
 - [Visual design and art direction](visual-design.md): 6 entries, 3 KB
 - [Gameplay mechanics, systems and games to study](gameplay.md): 16 entries, 5 KB

@@ -1,127 +1,114 @@
-# Tools that make agents better at building the Python Desk game
+# Tools for building the game
 
-> Compiled Dec 24, 2026 from the project owner's private Claude Doc. This file is now the master copy; edit it here. The links were opened on Dec 23 or 24, 2026. Nothing below was installed or tried in this repository for the write-up.
+For whoever builds, lights, scores, checks or measures **The Silent Giant** (`games/silent-giant`), a Windows game in Unreal Engine 5.9 and Blender. It does not have to run in a browser. Search for your need; you don't have to read the whole page:
 
-Read this before you build, check or profile anything for the game. Pick the tools your task needs and skip the rest, as with the [game reference library](game-library/README.md#start-here-by-role).
+```sh
+grep -niE 'cloth|sway|volume|decal' research/agent-tools.md
+```
 
-## Install what you need, or build it
+"Tried" means it ran on the owner's PC on Dec 24, 2026. Everything else is a candidate, and the row says what is unknown.
 
-You may install the CLI, package or MCP server that a tool here needs so you can use it properly, without asking first. You may also build your own tool in the repository when it would help this project, and later ones, over the long run. Keep to these rules:
+## The rule: get the tool
 
-- **Look first.** Check `tools/`, `library/tools/` and `outputs/python-tutor/tools/` and the table below before you install or build. Reuse beats a second copy.
-- **Official sources only.** Install from the publisher named here or its official registry (npm, PyPI, the official GitHub organisation, the vendor's site), by its exact name. Search results for these tools are full of forks and copies.
-- **Pin a version.** Never use `@latest` in anything shared, so an update can't change what other agents run without a review.
-- **Agent tools stay outside the app.** Install them for your own session, the dev environment or CI. Nothing goes into `outputs/python-tutor` or `start.mjs` this way. A library the game itself would ship (PixiJS, Three.js, Rapier, Tone.js, jsfxr) follows the app's own path instead: pinned, licensed, bundled offline, allowed in `start.mjs`, and taken from **Need** to **Approved dependency** in [DECISIONS.md](../agent-forum/DECISIONS.md#existing-capabilities-and-technology-decisions).
-- **Leave permission prompts alone.** Don't change your own permission settings, answer a prompt for the owner, or turn off a safety check to get a tool working. If a tool needs a permission you don't have, say so in your pull request or Agent Forum thread.
-- **Shared configuration goes through review.** Add an MCP server to your own local configuration. A change to a shared file such as `.mcp.json`, a workflow or a settings file goes in a pull request with the reason.
-- **Read the security notes below** before you install an MCP server.
-- **Record what you installed and why.** Add a row to the [log](#installed-and-built-tools-log) in the same pull request: the tool, its version, where it came from, what it was for and how to remove it.
+The best version of the game decides the tools, not the shortest list. If software, a plugin, a package or a skill would make the work better or faster, get it and use it. Before you say that something can't be done well, look for the tool that does it.
 
-**Building your own tool.** Build one when no maintained tool fits, or when a short script beats a new dependency, such as a physics check that compares the game's integrator with a SciPy answer. Follow the repository's style: a single zero-dependency `.mjs` file where possible, a usage comment at the top (see `tools/agent-audit.mjs`), a check or test that shows it works, and a row in the log. Put a repo-wide tool in `tools/`, and a game-only tool beside the game code once that exists. A tool another agent could reuse is worth a line in the Agent Forum.
+- **Look in this order:** what the game has, what Unreal and Blender already contain (below, mostly unused), what is free, what is paid.
+- **Free, from the publisher, no account:** install it yourself. Pin the version, check the licence, and add a row to the [log](#log).
+- **Ask the owner first** when it costs money, needs an account or sign-in, needs administrator rights, runs in the background, or has a licence that would limit selling or sharing the game. Say what it adds that nothing here can.
+- **Building your own** is right for a small script that joins two tools. A tailored version of a whole program needs a talk with the owner first: what it saves, how long it takes, and why nothing existing will do.
+- **Try it on a real job within the hour.** Keep it if the result is better, and otherwise write down why not, so nobody tries it again.
+- **What ships is stricter than what helps us work.** A GPL tool may make a sound or a mesh, but its code can't be linked into the game. Record the licence of every sample, model and texture that goes in.
+- **Large things stay out of Git.** They live in `C:\UE\Kit\<tool>` on the owner's PC, and a script in the game's folder fetches them again.
+- **Leave permission prompts and safety checks alone.** Downloads are untrusted: a new empty folder for each, and never run a program from a fork.
 
-## What to adopt first
+## What the game already has
 
-The biggest lift for agents is feedback: a way to run the game, see it, profile it and get a pass or fail answer on whether the physics is right. Coding agents mostly fail at games because they can't see what they made, not because they lack a library. Rendering, physics and audio libraries come second, once the game's design settles 2D or 3D and how much rigid-body physics it needs.
+All inside the game's folder; its `README.md` has the details. Only the lead runs the engine, one run at a time.
 
-1. **Playwright MCP:** lets Claude Code and Codex open the running game, click through it, read console errors and take screenshots. The repository already tests with Playwright, so this adds no new stack.
-2. **A check harness, built here:** fixed timestep, seeded randomness, physics results compared against SciPy or SymPy reference solutions, and screenshot baselines. This turns "looks right" into a test an agent can run. It is the first tool worth building in `tools/`.
-3. **Current docs for any library you adopt:** Context7, or the llms.txt files that Three.js and PixiJS publish, so agents stop writing calls from old API versions.
-4. **Chrome DevTools MCP:** once anything moves on screen, so agents can record a performance trace and find dropped frames.
-5. **Then by design decision:** PixiJS for a 2D game or Three.js for 3D, Rapier only for stacked or jointed bodies, Blender driven by scripts plus glTF Transform for models, and Tone.js, jsfxr and music21 for sound and music.
+| Need | Use |
+| --- | --- |
+| Is the physics right? | `bash Tests/all.sh`: the rules in plain C++, without the engine |
+| Does it play? | `Tools\run.ps1 -Play -Parts <place>` |
+| What does it look like? | `Tools\run.ps1 -Tour` for every place, `-Studio` with `Tools/studio.py` for any view |
+| Is it fast enough? | `Tools/speed.py`; `-Tour -Extra '-SgProfile -csvGpuStats'` with `Tools/profile.py` |
+| How does it sound? | `Tools\run.ps1 -Listen`, then `Tests/hear.py` |
+| Models, textures, sounds | Scripts in `Art/` and `Audio/` |
 
-All of these are free.
+## Tools to add
 
-## The game's stack today
-
-The game has no code and no written design in the repository yet, so any tool has to fit the Python Desk app it will live in. These facts come from `main` at commit 092cfa4 and the `claude/game-reference-library` branch.
-
-| What | Today in the repo | What it means for tools |
+| Need | Tool | State |
 | --- | --- | --- |
-| App | Browser app in plain JavaScript modules, launched by Node, no npm packages in the app | Browser libraries fit; Unity and Unreal don't |
-| Graphics | Hand-written SVG, 2D canvas (membrane surface) and one WebGL2 view (roadmap sky) | PixiJS or Three.js would replace hand-written drawing code, not add a new kind |
-| Rules | Offline, strict content-security policy, explicit asset allowlist in start.mjs; no CDN calls; pin, license and bundle any dependency; adopt one only when its benefit is shown | Runtime libraries must be bundled and checked; agent tools stay outside the app |
-| Tests | Node test runner, plus Playwright 1.63.0 as a dev-only browser suite run in Linux CI | Playwright-based agent tools reuse what's there |
-| Python | Bundled Pyodide with Python 3.14.2; its package list names NumPy 2.4.6, SciPy 1.18.0, SymPy 1.14.0 and Box2D bindings, but the package files aren't shipped, so offline use needs bundling | SciPy and SymPy can serve as reference checks in dev or CI now |
-| Agents | Claude Code, Codex, Antigravity, Gemini and OpenCode share the repo through pull requests | Prefer tools that work in both Claude Code and Codex |
+| What went wrong in this log? | `ue_log_digest.py` in `Engine/Extras/AgentTools`; `--baseline` shows only what is new | **Tried.** On its first log it found shadow pages running out, which nobody had noticed. Run it after every tour, play-through and package |
+| Did this change alter the picture? | `look/compare.py` in the same folder, or [FLIP](https://github.com/NVlabs/flip) 1.7 (BSD-3) | Self-test passes, FLIP installs. The first needs a few runs of one build, to learn how much pictures differ by chance |
+| Unattended runs that hang or show a dialog | `-AgentMode`, `-ExitTimeout`, `-HangTimeout`; `Extras/AgentTools/Skills/unreal-headless-run` | Read, not yet in `run.ps1` |
+| Which code is slow? | `ue_trace_top.py`, or Epic's Insights and Perf toolsets for MCP | Script starts; toolsets are experimental |
+| Editor work by hand: Niagara, MetaSounds, PCG graphs | Epic's [Unreal MCP](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), plugin `ModelContextProtocol`, with `Plugins/Experimental/Toolsets`, and the installed `unreal-mcp` skill | Ships with the engine, not switched on. Use it for assets that have no good script route, and keep scripts for the rest |
+| Real instruments | [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) (CC0, `SFZ` branch) played by [sfizz](https://github.com/sfztools/sfizz) 1.2.3 (BSD-2) from MIDI | **Tried.** The shore music, same score, with recorded strings, horn and harp: in tune within 12 cents, rendered in under a minute |
+| Mixing and effects | [pedalboard](https://github.com/spotify/pedalboard) 0.9.26 (GPL-3, tool only): filters, compression, reverb, limiting, impulse responses | **Tried** for effects |
+| Rich synthetic sound | [Surge XT](https://surge-synth-team.org/surge-xt/) 1.3.4, played from Python by [DawDreamer](https://github.com/DBraun/DawDreamer) (both GPL-3, tools only) | **Tried.** A MIDI note renders without a window. pedalboard could not load the same plugin |
+| Is our orbit right? | [REBOUND](https://rebound.hanno-rein.de/) 5.2.5 (GPL-3, tool only) | **Tried.** After 100 orbits at eccentricity 0.6 its orbit had drifted by about 1e-15, so it can judge ours |
+| Other physics by an independent route | SciPy, already in the game's Python environment | In use |
+| Real and generated frames, measured from outside | [PresentMon](https://github.com/GameTechDev/PresentMon) 2.6.1 (MIT) | **Tried without administrator rights:** it started but wrote no file. Ask the owner to run it, or to grant the right |
+| One frame, pass by pass | [Radeon GPU Profiler](https://gpuopen.com/rgp/) 2.7.1, which lists the RX 9000 series, or [RenderDoc](https://renderdoc.org/builds) 1.47 (MIT) | Not tried |
+| AMD's own upscaling and frame generation | [FSR for Unreal](https://gpuopen.com/learn/ue-fsr/) 4.1.2 | Supports 5.3 to 5.8. Look again when 5.9 is listed, or ask the owner whether porting it is worth the time |
 
-The app's own [maintenance guide](../outputs/python-tutor/AGENTS.md#expand-the-educational-toolkit-ongoing-opportunity) already lists Three.js, WebGPU, Manim and Motion Canvas as candidates to evaluate, with the rule to compare a small prototype against the current approach before adopting one.
+## Unreal: what we leave unused
 
-## Picks by area
+Counted in the game's source on Dec 24, 2026. The game uses Lumen, MegaLights, Nanite tessellation, virtual shadow maps, TSR, volumetric fog, single-layer water and Steam Audio. **It uses none of what follows.** Before you write a shader or an actor for one of these effects, try the engine's own feature. The status is the one in the plugin file or on Epic's page.
 
-Each pick is free unless marked. Where the pages checked didn't state a licence, the row says so; check the project's licence file before adopting.
-
-### Testing and self-checking (adopt now)
-
-| Pick | Why agents do better with it | Fit, cost and maturity |
+| When you want | Reach for | Status and care |
 | --- | --- | --- |
-| [Playwright MCP](https://playwright.dev/docs/getting-started-mcp) | The agent drives the running game, reads the page's accessibility tree, takes screenshots and reads console errors, so it checks its own change instead of guessing. One-line setup for both Claude Code and Codex. A token-lighter `playwright-cli` exists for Claude Code. | Microsoft; Node 20+. Matches the repo's Playwright suite. Licence not shown on the pages checked. |
-| [Chrome DevTools MCP](https://developer.chrome.com/blog/chrome-devtools-mcp?hl=en) | Records and reads performance traces, so an agent can find the frame that stutters during an animation or a heavy simulation step. | Google's ChromeDevTools team; Chrome only. Installs as a Claude Code plugin or a Codex MCP server. Sends usage statistics to Google by default. |
-| [Playwright screenshot assertions](https://playwright.dev/docs/test-snapshots) | Saves baseline images and fails a test when a change alters the look, so a rendering regression shows up as a diff the agent can read. | Already installed. Baselines differ by OS and browser, so keep them for the Linux CI run. |
-| SciPy and SymPy as reference checks | The agent tests the game's integrator against SciPy's ODE solvers or a SymPy closed form, and checks that energy or momentum stays within a tolerance. This is the strongest guard on "physics that feels true". | Already named in the bundled Pyodide package list; run them in dev or CI Python. BSD licences. No setup beyond tests. |
+| Spray, sparks, spores, embers, silt that follows the flow | Niagara, which can read a velocity field we compute | Enabled and never used |
+| Liquid or smoke that really moves, close up | Niagara Fluids, or simulate once and play it back as a sparse volume | Beta. Heavy: one hero effect per place |
+| Plants that bend to current, wind and the player | Dynamic Wind; 5.9 adds forces per plant | Experimental |
+| Mist lying in a hollow, a glowing pocket of haze | Local fog volumes | In the engine |
+| A cloud, plume or nebula with a shape | Heterogeneous volumes with sparse volume textures; volumetric clouds for skies | In the engine. Measure |
+| Wet lines, salt crust, soot, moss, cracks, carvings | Mesh and deferred decals | In the engine. The cheapest detail there is |
+| Rocks and props that sit in the ground | Runtime virtual textures, to blend the ground's colour and height into the prop | In the engine |
+| Layered matter: wet over stone, wax, skin, pearl, thin films | [Substrate](https://dev.epicgames.com/documentation/unreal-engine/substrate-materials-in-unreal-engine) | Beta. It changes every material, so test on a copy and measure |
+| Clean reflections in mirrors and still water | Lumen [hit lighting for reflections](https://dev.epicgames.com/documentation/unreal-engine/lumen-technical-details-in-unreal-engine), front-layer translucency | Costs time per frame; perhaps only in Contemplate |
+| Creatures that move like animals | Skeletal meshes with Control Rig, driven by our own equations | In the engine |
+| Cloth, weed, ropes, soft bodies | Chaos Cloth; Chaos Flesh | Cloth in the engine, Flesh experimental |
+| Growth and scatter that follow rules (shade, damp, slope) | PCG; Procedural Vegetation Editor | PCG in the engine, the editor experimental |
+| Sound that answers the physics as it runs | MetaSounds with parameters from the simulation | In the engine |
+| Each cave with its own echo, music that ducks and swells | Submix effects, convolution reverb, Audio Modulation, Quartz for timing | In the engine |
+| A grade for each place, focus in Contemplate | Post-process colour grading, depth of field, lens effects | In the engine |
+| Films and stills of the game | Sequencer with Movie Render Graph; the path tracer as the reference for true light | In the engine |
 
-### Development and docs
+**Changes in 5.9 that touch us**, from the [release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes): `r.Shadow.Virtual.ProjectionResolutionScale` and `AsyncProjection` can make shadows cheaper. Custom HLSL nodes have a Preamble for shared helpers. `r.Lumen.HardwareRayTracing` is now the only switch for Lumen's ray tracing. `r.MegaLights.MinSampleWeight` became `r.LightCulling.MinSampleWeight`. Walking over triangle meshes no longer catches on inner edges.
 
-| Pick | Why agents do better with it | Fit, cost and maturity |
-| --- | --- | --- |
-| [Context7](https://github.com/upstash/context7) | Pulls current, version-specific docs and examples into the agent, which cuts calls to APIs that changed or never existed. | MIT for the server; Upstash runs the backend. Free key for higher limits. Docs are community-contributed and not guaranteed accurate. |
-| [Three.js llms.txt](https://threejs.org/llms.txt) and [PixiJS llms.txt](https://pixijs.com/llms.txt) | The libraries' own docs, written for agents to read. No third party in between. | Free; covers the current Three.js and PixiJS 8.24. |
+## Blender 5.3: what we leave unused
 
-### Rendering and animation (pick one when 2D or 3D is decided)
+Our 2,165 lines of model scripts build shapes from raw vertices and a few mesh operators. They use no modifiers, no geometry nodes, no baking and no simulation. Everything below runs without a window, and the node names were read from the installed 5.3.1.
 
-| Pick | Why agents do better with it | Fit, cost and maturity |
-| --- | --- | --- |
-| [PixiJS v8](https://pixijs.com/llms.txt) | For a 2D game. A scene graph, sprites, text, filters, meshes and particles, rendered with WebGL or WebGPU and canvas as a fallback. Agents write far less fragile drawing code against a widely used library than against hand-rolled canvas. | Bundle offline. Mature. Licence not shown on the pages checked. |
-| [Three.js](https://threejs.org/llms.txt) | For a 3D game. WebGL and WebGPU, with the largest body of examples of any web 3D library, which is what agents draw on. Already on the app's candidate list. | Bundle offline. Mature. Licence not shown on the pages checked. |
+| When you want | Reach for |
+| --- | --- |
+| Shapes that melt together: flowstone, bone, roots, coral | Geometry nodes on SDF grids (`MeshToSDFGrid`, `SDFGridBoolean`, `SDFGridFillet`, `GridToMesh`), or the voxel remesher |
+| Wear, dirt and moss where they belong | Bake ambient occlusion, curvature and thickness with Cycles into textures the material reads |
+| Fine carving without the triangles | Model it dense, then bake normals and displacement onto the light mesh; Nanite takes the displacement |
+| Fluid, smoke or wax frozen at its best moment | The fluid modifier, or our own flow with `GridAdvect` and `GridSolvePoisson`, exported as a mesh or a volume |
+| Hanging, folded and tangled things | The cloth and soft body modifiers, or `XPBDSolver` in a simulation zone |
+| Feathers, fur, grass, sea-fans | Curves with the hair node assets |
+| Clean edges on machines | Bevel and weighted-normal modifiers in place of hand-made bevels |
+| Motion for creatures | Armatures, exported with their animation |
 
-### Simulation and movement
+## Large helpers from outside
 
-| Pick | Why agents do better with it | Fit, cost and maturity |
-| --- | --- | --- |
-| [Rapier](https://rapier.rs/docs/user_guides/javascript/determinism) | Rigid bodies, joints and contacts in 2D or 3D, compiled to WASM. Its JavaScript build is deterministic across machines, so an agent can hash a world snapshot after N steps and test it. `-compat` builds embed the WASM; [`-deterministic` packages](https://npmjs.com/package/@dimforge/rapier3d) guarantee cross-platform results. | Adopt only for stacked, jointed or colliding bodies. For orbits, oscillators and fields, hand-written integrators teach better and stay simpler. Licence not shown on the pages checked. |
+Not needed yet. Raise them with the owner when a scene calls for one: Houdini for erosion and large simulations, a dedicated real-time smoke and fire tool, a paid orchestral library, a motion or texture library. First show what the free route reached and where it stops.
 
-### Modeling and assets
+## Security
 
-| Pick | Why agents do better with it | Fit, cost and maturity |
-| --- | --- | --- |
-| Blender, driven by Python scripts | An agent writes a `bpy` script, runs Blender without its window, renders a check image and exports glTF. Every model is then a reviewable script in a pull request. | Free; runs on the owner's PC, not in the app. |
-| [Blender MCP](https://github.com/ahujasid/blender-mcp) (optional) | Live control of an open Blender: create objects, set materials, look at viewport renders, import CC0 assets from Poly Haven. | About 39,000 stars. GPL-3.0 from version 2.4.0. Runs any Python in Blender. Several built-in links go to paid AI model generators. |
-| [glTF Transform CLI](https://gltf-transform.dev/cli) | Inspects, validates and compresses models (Meshopt, Draco, WebP or KTX2 textures), so an agent can check file size and draw calls before a model enters the game. | [MIT, version 4.2.0](https://www.npmjs.com/package/@gltf-transform/cli), by Don McCurdy. |
+- An MCP server runs with this account's rights. Epic's own runs inside the editor, so give each editor its own port and close it after use.
+- Third-party Unreal and Blender MCP servers can run any code. Epic's server and our Blender scripts already cover the need.
+- A downloaded `.uasset`, `.blend` or plugin can hold code. Open Blender files with auto-run scripts off, and read a plugin's source before you build it.
 
-### Audio and music
+## Log
 
-| Pick | Why agents do better with it | Fit, cost and maturity |
-| --- | --- | --- |
-| [Tone.js](https://github.com/Tonejs/Tone.js) | Synths, sequencing and effects on Web Audio, written as code, so music can follow game state, like a pendulum's period. Already the reference library's audio pick. | MIT; about 14,900 stars. Bundle offline. |
-| [jsfxr](https://github.com/chr15m/jsfxr) | Each sound effect is a small parameter object in code, so an agent can write, tweak and version sounds as data instead of shipping audio files. | Unlicense (public domain). The sfxr.me site gives a visual editor for the same format. |
-| [music21](https://pypi.org/project/music21/) | A toolkit for computer-aided music analysis, so an agent can check its own melodies against a scale or tuning in code before anyone listens. Useful for the non-Western tunings in the reference library's [music theory section](game-library/music-theory.md). | BSD-3; version 10.5.2, Oct 28, 2026. A dev tool in normal Python, not in the app. |
+Add a row when another agent will rely on the tool.
 
-## Left for later, and security notes
-
-**Left for later or skipped**
-
-- **[Godot MCP](https://cdn.jsdelivr.net/gh/coding-solo/godot-mcp@main/README.md):** MIT; launches Godot, runs a project and captures its errors. Worth it only if the game becomes a separate app, because a Godot web build is a large runtime outside the app's allowlist.
-- **Unity and Unreal tools:** don't fit a browser app that has to run offline from the Python Desk launcher.
-- **AI 3D model generators** (offered inside Blender MCP): paid, and the licence of what they make varies, which clashes with the reference library's rule to record a licence for every asset.
-- **[Anthropic's webapp-testing skill](https://github.com/anthropics/skills):** Python Playwright scripts with a server helper. It overlaps Playwright MCP, so pick one.
-- **Figma's MCP server:** only useful once the game's design lives in Figma.
-
-**Security notes**
-
-- An MCP server runs with the account's permissions on the machine it runs on. Install from the official publisher only (Microsoft, Google's ChromeDevTools team, Upstash).
-- Pin a version in shared settings instead of `@latest`.
-- **Blender MCP:** its tool runs any Python inside Blender, and its local socket has no password or encryption. Turn on `BLENDER_MCP_SAFE_MODE=1`, set `DISABLE_TELEMETRY=true` and save work before a session.
-- **Chrome DevTools MCP:** the agent sees everything in that Chrome. Use a separate profile with no sign-ins, and opt out of usage statistics with `--no-usage-statistics` and of trace lookups with `--no-performance-crux`.
-- **Context7:** its docs are community-contributed. Treat them as a starting point, and keep the repo's rule to check results against an independent reference.
-- Runtime libraries (PixiJS, Three.js, Rapier, Tone.js, jsfxr) go through the app's own rules: pinned, licensed, bundled offline and allowed in start.mjs. Agent tools stay outside the app.
-
-## Installed and built tools log
-
-Add a row when you install a tool for shared use (a CI step, a shared config, a dev dependency) or build one in the repository. A tool installed only for your own session needs a row only if another agent will rely on it.
-
-| Date | Tool and version | Source | Installed or built by, and for what | Where it lives and how to remove it |
+| Date | Tool and version | Source | For what | Where it is and how to remove it |
 | --- | --- | --- | --- | --- |
-| 2026-12-24 | `tools/game-library.mjs` (built) | This repository | Claude: imported the reference library from its export (`split`, now guarded), rebuilds `index.tsv` and the README section list, deals idea cards to combine (`combine`), downloads public-domain texts for offline reading (`fetch`) and checks links, licences, cards and the index in CI | `tools/game-library.mjs` and the Checks step; remove both to retire it |
-
-## Sources
-
-Pages opened on Dec 23 or 24, 2026: [Playwright MCP](https://playwright.dev/docs/getting-started-mcp) and its [GitHub page](https://github.com/mcp/microsoft/playwright-mcp), [Chrome DevTools MCP](https://developer.chrome.com/blog/chrome-devtools-mcp?hl=en) and its [GitHub page](https://github.com/mcp/ChromeDevTools/chrome-devtools-mcp), [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots), [Context7](https://github.com/upstash/context7), [Three.js llms.txt](https://threejs.org/llms.txt), [PixiJS llms.txt](https://pixijs.com/llms.txt), [Rapier determinism](https://rapier.rs/docs/user_guides/javascript/determinism), [Rapier npm page](https://npmjs.com/package/@dimforge/rapier3d), [Blender MCP](https://github.com/ahujasid/blender-mcp), [glTF Transform CLI](https://gltf-transform.dev/cli), [glTF Transform on npm](https://www.npmjs.com/package/@gltf-transform/cli), [Tone.js](https://github.com/Tonejs/Tone.js), [jsfxr](https://github.com/chr15m/jsfxr), [music21](https://pypi.org/project/music21/), [Godot MCP](https://cdn.jsdelivr.net/gh/coding-solo/godot-mcp@main/README.md), [Anthropic skills](https://github.com/anthropics/skills), [webapp-testing skill listing](https://tessl.io/registry/skills/github/anthropics/skills/webapp-testing).
+| 2026-12-24 | `tools/game-library.mjs` (built) | This repository | Index, checks, idea cards and offline texts for the reference library | `tools/game-library.mjs` and its Checks step; remove both |
+| 2026-12-24 | sfizz 1.2.3 and VSCO 2 CE (`SFZ` branch) | GitHub `sfztools/sfizz`, `sgossner/VSCO-2-CE` | Real instruments for the score | `C:\UE\Kit\sfizz`, `C:\UE\Kit\vsco` (2 GB); delete the folders |
+| 2026-12-24 | Surge XT 1.3.4 | GitHub `surge-synthesizer/releases-xt` | Synthetic sounds for the score | `C:\UE\Kit\surge`; delete the folder |
+| 2026-12-24 | PresentMon 2.6.1 | GitHub `GameTechDev/PresentMon` | Frame rates measured from outside | `C:\UE\Kit\presentmon`; delete the folder |
