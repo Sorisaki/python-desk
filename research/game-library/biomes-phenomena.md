@@ -18,6 +18,7 @@ Part of the [Python Desk game reference library](README.md). Licence tags: **PD*
 | Hydrothermal vents (deep sea) | Life without sunlight: microbes feed on chemicals from the vents and carry a whole food web. | A biome powered by geology, not light; a possible origin of life. | [NOAA Ocean Exploration fact sheet](https://oceanexplorer.noaa.gov/edu/materials/hydrothermal-vents-fact-sheet.pdf) | PD (US government) |
 | Bioluminescent bays (Puerto Rico) | Dinoflagellates glow blue when water is disturbed; their density follows rain, wind and tides. | Light as a trace of movement, and a fragile balance the player can break. | [Revista de Biología Tropical (Spanish abstract)](https://www.scielo.sa.cr/pdf/rbt/v72n1/0034-7744-rbt-72-01-e56729.pdf) | Study |
 | Synchronous fireflies (Great Smoky Mountains) | Thousands of males flash five to eight times, then go dark together; scattered flashing gradually falls into step. | Coupled oscillators the player can see and join. | [National Park Service](https://www.nps.gov/grsm/learn/nature/fireflies.htm) | PD (US government) |
+| Movile Cave (Romania) | A cave sealed from the surface whose food web runs on sulfide and methane in the water, not on light. 37 of its 52 invertebrate species live nowhere else, and a centipede is among the top hunters. | A closed world with its own fuel, its own bad air and its own top hunter, small enough to work out completely. | [Brad, Iepure and Sarbu (2021), Diversity](https://www.mdpi.com/1424-2818/13/3/128) | CC BY 4.0 |
 
 **Landmarks, and the people who know them**
 
