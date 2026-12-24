@@ -44,6 +44,8 @@ jobs:
         run: node library/tools/verify-library.mjs --schema-only
       - name: Game reference library check
         run: node tools/game-library.mjs check
+      - name: Game reference library tests
+        run: node --test tools/game-library.test.mjs
 
   test-shards:
     name: App test suite (${{ matrix.shard }})

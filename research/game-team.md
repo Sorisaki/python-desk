@@ -59,10 +59,10 @@ Two agents, sometimes three, may talk before something is decided. The lead star
 | New ideas | Two agents, each with its own hand of cards from the [library](game-library/combining.md) |
 
 1. **Apart first.** The lead sends both the same question and what must stay true. Each writes its own answer before it sees the other's. For ideas, each deals its own hand with `node tools/game-library.mjs combine`, searches the library for its craft, and brings two ideas with their sources.
-2. **Then two rounds at most,** in one file, `talk-<subject>.md`. The lead wakes them in turn. Each reply says what it takes over, what it still disputes and which test, picture or source would settle it, and offers one thing neither had: a better version, or a blend of both. No praise, and no agreeing just to finish.
+2. **Then two rounds at most,** in one file that the lead gives them, `talk-<subject>.md`. The lead wakes them in turn. Each reply says what it takes over, what it still disputes and which test, picture or source would settle it, and offers one thing neither had: a better version, or a blend of both. No praise, and no agreeing just to finish.
 3. **Then one answer.** The last to write puts ten lines at the top: the choice, the best argument against it, the runner-up, what is still open and the cheapest test. The lead decides, or the owner where it is taste. What binds other places goes on the board, and used cards go in the use log.
 
-Choose different model families where you can. In [published tests](https://arxiv.org/abs/2502.08788), debate between copies of one model did not reliably beat a single agent, and mixing models did help. Groups of agents that talk closely also [settle on similar ideas too early](https://arxiv.org/abs/2604.18005), hence *apart first*. Reviewers stay out of it: a Physicist or Player who helped choose a design can't be the one who reviews it.
+Choose different model families where you can. In [published tests](https://arxiv.org/abs/2502.08788), debate between copies of one model did not reliably beat a single agent, and mixing models did help. Groups of agents that talk closely also [settle on similar ideas too early](https://arxiv.org/abs/2604.18005), hence *apart first*. Keep reviews independent: a Physicist or Player who helped choose a design can't be the one who reviews it.
 
 ## The brief
 
@@ -75,7 +75,7 @@ One page, in this order. Paste the few lines a helper needs instead of naming lo
 5. **Board lines:** the output of the board search, pasted in.
 6. **Read:** at most three files or sections, each with the reason.
 7. **Check:** the commands that must pass.
-8. **Limits:** its own folder; no engine, no Git, no changes to the real tree. It keeps a `STATE.md` of ten lines at most: done, in progress, next.
+8. **Limits:** its own folder; no engine, no commits, no changes to the real tree (reading with `git diff` and `git apply --check` is fine). It keeps a `STATE.md` of ten lines at most: done, in progress, next.
 9. **Return:** what the hand-over must hold.
 
 ## The hand-over
@@ -84,6 +84,7 @@ One page, in this order. Paste the few lines a helper needs instead of naming lo
 - **Depends on:** every pair of changes that only holds together, such as a smaller shadow pool and the light that stopped casting shadows.
 - What was checked, with results, and what was not.
 - **Others must know:** new names or numbers taken, and any choice another place has to match. Only this part reaches the board.
+- **Finds:** sources worth passing on, as a `finds.txt` note. The lead [adds them to the library](game-library/MAINTAINING.md#add-what-you-find) with one command.
 
 **If the lead takes only part of it,** it runs the check that belongs to the rest again and reads the new log. **If lead and helper disagree,** each says what would prove them wrong, and the cheapest of those tests decides. Where only taste decides, the owner does. **If an agent is cut off** by a usage limit, resume it if the limit returns soon. Otherwise give its folder, `STATE.md` and brief to a new one with the same name.
 

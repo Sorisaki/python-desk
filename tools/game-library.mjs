@@ -1,56 +1,39 @@
-// Splits, indexes, deals from and checks the Python Desk game reference library.
+// Searches, extends, deals from and checks the Python Desk game reference library.
 //
-//   node tools/game-library.mjs index                rebuild index.tsv and the README's section list after editing a file
-//   node tools/game-library.mjs split <export.md> --force
-//                                                    one-time import from a Markdown export; overwrites the section files
 //   node tools/game-library.mjs search <words>       entries that hold all the words, with link and licence; works in any shell
+//   node tools/game-library.mjs add <note.txt> [--dry-run] [--offline]
+//                                                    slot new finds into the right tables, with cards and new groups or sections;
+//                                                    the note's format is in research/game-library/MAINTAINING.md
 //   node tools/game-library.mjs combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c]
 //                                                    deal a set of distant idea cards to combine, with one twist;
 //                                                    --cards deals a logged set again (a seed repeats only while cards and log are unchanged)
+//   node tools/game-library.mjs index                rebuild index.tsv and the README's section list after editing a file by hand
+//   node tools/game-library.mjs links                ask every linked page whether it is still there (about a minute)
 //   node tools/game-library.mjs fetch [--id ID] [--force]
 //                                                    download the public-domain texts in local-sources.tsv to sources/ (not committed)
-//   node tools/game-library.mjs check                verify files, links, licences, cards, use log and index (run in CI)
+//   node tools/game-library.mjs check                verify files, links, licences, cards, logs and index (run in CI)
 //
-// The files in research/game-library/ are the master copy: edit them directly. The owner's
-// Claude Doc they were first imported from is now a reading copy and may lag behind.
-// `split` was the import step; it refuses to run without --force, because it would
-// overwrite edits made here. Hand-made files (cards, logs, drafts) are never touched by it.
-// Zero external dependencies.
+// The files in research/game-library/ are the master copy. Zero external dependencies.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
-const DIR = join(ROOT, 'research', 'game-library')
+const DIR = process.env.GAME_LIBRARY_DIR ? resolve(process.env.GAME_LIBRARY_DIR) : join(ROOT, 'research', 'game-library') // the tests point it at a copy
 const INDEX = join(DIR, 'index.tsv')
 const CARDS = join(DIR, 'idea-cards.tsv')
 const USE_LOG = join(DIR, 'use-log.tsv')
+const FINDS = join(DIR, 'finds.tsv')
 const LOCAL = join(DIR, 'local-sources.tsv')
 const SOURCES = join(DIR, 'sources')
 
-// Section heading prefix -> file and the short name the role table uses.
-const SECTIONS = [
-  ['Combining the pieces', 'combining.md'],
-  ['Physics and maths', 'physics-maths.md'],
-  ['Visual design', 'visual-design.md'],
-  ['Gameplay', 'gameplay.md'],
-  ['Tools, machines', 'tools-architecture.md', 'Tools and architecture'],
-  ['Furniture and interiors', 'furniture-interiors.md'],
-  ['Niche art', 'niche-art.md'],
-  ['Sacred sites', 'sacred-sites.md'],
-  ['Bestiaries', 'bestiaries.md'],
-  ['Science fiction', 'science-fiction.md'],
-  ['Non-English', 'non-english.md'],
-  ['World traditions', 'world-traditions.md'],
-  ['Biomes', 'biomes-phenomena.md', 'Biomes and phenomena'],
-  ['Music, sound', 'music-sound.md', 'Music and sound'],
-  ['Music theory', 'music-theory.md'],
-  ['Image banks', 'image-banks.md'],
-  ['Open questions', 'open-questions.md'],
-].map(([prefix, file, short]) => ({ prefix, file, short: short ?? prefix }))
-const README_SECTIONS = ['How to use this library', 'Start here by role']
-const GENERATED = ['README.md', 'index.tsv', ...SECTIONS.map((s) => s.file)]
+// The order of the README's list. A section file that is not named here is found by itself and comes before the open questions.
+const FIRST = ['combining.md', 'physics-maths.md', 'visual-design.md', 'gameplay.md', 'tools-architecture.md', 'furniture-interiors.md',
+  'niche-art.md', 'sacred-sites.md', 'bestiaries.md', 'science-fiction.md', 'non-english.md', 'world-traditions.md', 'biomes-phenomena.md',
+  'music-sound.md', 'music-theory.md', 'image-banks.md']
+const NOT_ENTRIES = ['README.md', 'MAINTAINING.md', 'combining.md', 'combining-sources.md', 'open-questions.md']
+const NEW_SECTION_MIN = 5
 const CARD_KINDS = new Set(['mechanic', 'principle', 'physics', 'visual', 'sound', 'story', 'creature', 'place', 'object'])
 
 const TWISTS = [
@@ -76,8 +59,8 @@ const NC = /CC BY-NC/i
 const CHECK = /^(Check|Varies|Mostly|Per )/i
 const PERSONAL = /(^|\s)@[A-Z][a-z]+|\bI (read|found|checked|opened|think)\b/
 
-const generatedNote = (extra = '') =>
-  `> This file is the master copy.${extra} Edit it directly in a pull request, then run \`node tools/game-library.mjs index\` and \`check\`. See [MAINTAINING.md](MAINTAINING.md).`
+const masterNote =
+  '> This file is the master copy. Edit it directly in a pull request, then run `node tools/game-library.mjs index` and `check`. See [MAINTAINING.md](MAINTAINING.md).'
 const licenceLine =
   'Licence tags: **PD**, **CC0**, **CC BY** and **CC BY-SA** items can go into the game, with credit where the tag asks, and **CC BY-NC** only while the game is non-commercial. Everything else, including **Study**, **Free to read** and **Paid**, is for ideas only. Full rules: [How to use this library](README.md#how-to-use-this-library).'
 
@@ -91,10 +74,9 @@ const plain = (s) => s
 const firstUrl = (s) => { const m = s.match(/\]\(<(https?:[^>]+)>\)|\]\((https?:\/\/[^)\s]+)\)/); return m ? (m[1] || m[2]) : '' }
 const reuseClass = (licence) => {
   const l = licence.trim()
-  if (!l || /^(Study|Free to read|Free to watch|Free sample|Paid|All rights|©)/i.test(l)) return 'study'
-  if (/\bND\b|read only/i.test(l)) return 'study'
+  if (!l || /^(Free to read|Free to watch|Free sample|Paid)|\b(Study|ND)\b|read only|all rights|©/i.test(l)) return 'study'
   if (CHECK.test(l)) return 'check'
-  if (REUSE.test(l)) return /\bStudy\b/.test(l) ? 'study' : /check|paid|NC/i.test(l) ? 'check' : 'yes'
+  if (REUSE.test(l)) return /check|paid|NC|\bvar(y|ies)\b/i.test(l) ? 'check' : 'yes'
   if (NC.test(l)) return 'nc'
   return 'study'
 }
@@ -122,7 +104,7 @@ function entries(file, text) {
     out.push({
       file, group, title: plain(row[0]), url: firstUrl(line), licence: licence || 'Study (no licence column)',
       reuse: reuseClass(licence), when: plain(col(/^(Now or later|Fits)$/i)), use: plain(col(/^Use for$/i)),
-      note: plain(row[1] ?? '').slice(0, 200), text: row.map(plain).join(' · '),
+      note: plain(col(/^(Why|What|Idea|The idea)/i) || (row[1] ?? '')).slice(0, 200), text: row.map(plain).join(' · '),
     })
   }
   return out
@@ -132,7 +114,10 @@ const tsv = (rows) =>
   ['file\tgroup\ttitle\turl\tlicence\treuse\twhen\tuse\tnote', ...rows.map((r) =>
     [r.file, r.group, r.title, r.url, r.licence, r.reuse, r.when, r.use, r.note].map((v) => String(v).replace(/[\t\n]/g, ' ')).join('\t'))].join('\n') + '\n'
 
-const entryFiles = () => SECTIONS.filter((s) => !['open-questions.md', 'combining.md'].includes(s.file)).map((s) => s.file)
+const entryFiles = () => {
+  const extra = readdirSync(DIR).filter((f) => f.endsWith('.md') && !FIRST.includes(f) && !NOT_ENTRIES.includes(f)).sort()
+  return [...FIRST.filter((f) => !NOT_ENTRIES.includes(f)), ...extra]
+}
 function buildIndex() {
   const rows = []
   for (const f of entryFiles()) {
@@ -141,71 +126,6 @@ function buildIndex() {
     rows.push(...entries(f, readFileSync(p, 'utf8')))
   }
   return rows
-}
-
-function split(exportPath) {
-  if (!exportPath) die('Usage: node tools/game-library.mjs split <export.md> --force')
-  if (!process.argv.includes('--force') && existsSync(join(DIR, 'README.md'))) die('The repo files are the master copy, and split would overwrite them. Edit the section files instead, or pass --force for a deliberate re-import.')
-  let src = readFileSync(exportPath, 'utf8').replace(/\r\n/g, '\n')
-  src = src.replace(/^[A-Z][a-z]{2} \d{1,2}, \d{4} · @\S+\n/m, '')
-  const personal = src.match(PERSONAL)
-  if (personal) die(`Remove personal or first-person notes from the export first: "${personal[0].trim()}"`)
-  const parts = src.split(/^## /m)
-  const title = parts.shift().split('\n')[0].replace(/^# /, '')
-  const byHeading = new Map(parts.map((p) => { const nl = p.indexOf('\n'); return [p.slice(0, nl).trim(), p.slice(nl + 1).trim()] }))
-  for (const h of README_SECTIONS) if (!byHeading.has(h)) die(`Export has no "## ${h}" section`)
-  const fileFor = new Map()
-  for (const h of byHeading.keys()) {
-    if (README_SECTIONS.includes(h)) continue
-    const s = SECTIONS.find((x) => h.startsWith(x.prefix))
-    if (!s) die(`No file for section "${h}": add it to SECTIONS in tools/game-library.mjs`)
-    fileFor.set(h, s)
-  }
-  mkdirSync(DIR, { recursive: true })
-  for (const f of GENERATED) rmSync(join(DIR, f), { force: true })
-  const relink = (body) => body
-    .replace(/\]\(agent-tools\.md\)/g, '](../agent-tools.md)')
-    .replace(/`research\/agent-tools\.md` in the repo/g, '[`research/agent-tools.md`](../agent-tools.md)')
-    .replace(/`research\/game-library\/use-log\.tsv`/g, '[`use-log.tsv`](use-log.tsv)')
-    .replace(/(?<![*\w])\*([^*\n]+?)\*(?![*\w])/g, (m, name) => {
-      // An italic section name becomes a link to that section's file.
-      const h = [...fileFor.keys()].find((k) => k === name) ?? [...fileFor.keys()].find((k) => fileFor.get(k).short === name || k.startsWith(name + ':'))
-      return h ? `[${name}](${fileFor.get(h).file})` : m
-    })
-  const sizes = []
-  for (const [h, s] of fileFor) {
-    const body = relink(byHeading.get(h))
-    const lead = s.file === 'open-questions.md' ? 'For maintainers: what is still thin and what to add next.'
-      : s.file === 'combining.md' ? 'Read this before you design anything. Deal cards from [idea-cards.tsv](idea-cards.tsv) with `node tools/game-library.mjs combine`, and log what you used in [use-log.tsv](use-log.tsv).'
-        : licenceLine
-    const text = `# ${h}\n\nPart of the [${title}](README.md). ${lead}\n\n${generatedNote()}\n\n${body}\n`
-    writeFileSync(join(DIR, s.file), text)
-    sizes.push({ h, s, kb: Math.max(1, Math.round(Buffer.byteLength(text) / 1024)), n: entryFiles().includes(s.file) ? entries(s.file, text).length : 0 })
-  }
-  // README: how to use, role table with linked sections, how to search and deal, a section list with sizes.
-  const link = (s) => `[${s.short}](${s.file})`
-  let roles = byHeading.get('Start here by role').split('\n').map((line) => {
-    if (!line.startsWith('|') || /^\|\s*(---|Role)/.test(line)) return line
-    const c = cells(line)
-    c[2] = c[2].split('; ').map((item) => {
-      const s = SECTIONS.find((x) => item.startsWith(x.short))
-      return s ? item.replace(s.short, link(s)) : item
-    }).join('; ')
-    return `| ${c.join(' | ')} |`
-  }).join('\n')
-  roles = relink(roles.replace(/\*\*Sections, in order:\*\*[^\n]*/, ''))
-    .replace(/reads “How to use this library” above/, 'reads [How to use this library](#how-to-use-this-library) above')
-  const list = sectionList()
-  const readme = `# ${title}\n\n${generatedNote(' Section files live beside this one; read only the ones your role lists.')}\n\n` +
-    `## How to use this library\n\n${relink(byHeading.get('How to use this library'))}\n\n` +
-    `## Start here by role\n\n${roles.trim()}\n\n` +
-    `**Starting something new.** Deal a set of distant idea cards with \`node tools/game-library.mjs combine\` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv) and what has been used is in [use-log.tsv](use-log.tsv). To add entries or cards, follow [MAINTAINING.md](MAINTAINING.md).\n\n` +
-    `**Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a \`reuse\` class (\`yes\`, \`nc\` for non-commercial, \`check\` per item, \`study\`), Now or later and Use for where the section gives them, and the start of the entry's description. Search it before opening a section, for example \`grep -i yokai research/game-library/index.tsv\` or \`awk -F'\\t' '$6=="yes"' research/game-library/index.tsv\` for everything that can go into the game.\n\n` +
-    `**Reading offline.** \`node tools/game-library.mjs fetch\` downloads the public-domain texts listed in [local-sources.tsv](local-sources.tsv) to \`research/game-library/sources/\`, which is not committed. Read those copies instead of fetching the same pages again.\n\n` +
-    `## Sections\n\n${list}\n`
-  writeFileSync(join(DIR, 'README.md'), readme)
-  writeFileSync(INDEX, tsv(buildIndex()))
-  console.log(`Wrote README.md, ${sizes.length} section files and index.tsv (${buildIndex().length} entries) in research/game-library.`)
 }
 
 // Seeded pseudo-random numbers (mulberry32), so a dealt set can be repeated from its seed.
@@ -244,6 +164,7 @@ function combine(args) {
   const distant = (c) => hand.every((h) => h.kind !== c.kind && h.field !== c.field && h.culture !== c.culture)
   // First card: of the asked kind and field if given, and rare (rarity 3) where there is one.
   const asked = cards.filter((c) => (!kind || c.kind === kind) && (!field || c.field === field))
+  if (kind && !CARD_KINDS.has(kind)) die(`No kind "${kind}". Kinds: ${[...CARD_KINDS].sort().join(', ')}`)
   if (!asked.length) die(`No card has ${[kind && `kind "${kind}"`, field && `field "${field}"`].filter(Boolean).join(' and ')}. Fields: ${[...new Set(cards.map((c) => c.field))].sort().join(', ')}`)
   const rare = asked.filter((c) => c.rarity === '3')
   if (!hand.length) hand.push(pick(rare.length ? rare : asked))
@@ -271,9 +192,205 @@ function combine(args) {
 function search(words) {
   if (!words.length) die('Usage: node tools/game-library.mjs search <words>')
   const want = words.map((w) => w.toLowerCase())
-  const hits = buildIndex().filter((r) => { const all = Object.values(r).join(' ').toLowerCase(); return want.every((w) => all.includes(w)) })
-  for (const r of hits) console.log(`- ${r.title} [${r.reuse}: ${r.licence}] ${r.file}\n  ${r.text.slice(0, 600)}\n  ${r.url}`)
-  console.log(`${hits.length} entries. Reuse only "yes", or "check" after checking.`)
+  const jobs = new Map()
+  for (const f of readTsv(FINDS)) jobs.set(f.entry, [...(jobs.get(f.entry) ?? []), f.job])
+  const hits = buildIndex().filter((r) => { const all = [...Object.values(r), ...(jobs.get(r.title) ?? [])].join(' ').toLowerCase(); return want.every((w) => all.includes(w)) })
+  for (const r of hits) {
+    const job = jobs.get(r.title)
+    console.log(`- ${r.title} [${r.reuse}: ${r.licence}] ${r.file}\n  ${r.text.slice(0, 600)}\n  ${r.url}${job ? `\n  Found for: ${job.join('; ')}` : ''}`)
+  }
+  console.log(`${hits.length} entries. Reuse only "yes", or "check" after checking, and take the work itself, not the photographs or text of a page about it.`)
+  if (hits.length < 3) console.log('Thin here. Try one broader word. If you then find a good source yourself, add it for the next agent: "Add what you find" in research/game-library/MAINTAINING.md.')
+}
+
+// --- add: turn a note into rows, cards, groups and sections ---------------------------------------------------------
+
+const same = (a, b) => a.toLowerCase().replace(/[.:]+$/, '').trim() === b.toLowerCase().replace(/[.:]+$/, '').trim()
+const cell = (s) => s.replace(/\\?\|/g, '\\|')
+const webAddress = (u) => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/#.*$/, '').replace(/\/+$/, '')
+const KEYS = ['section', 'group', 'title', 'url', 'link', 'language', 'why', 'idea', 'use', 'when', 'licence', 'job', 'agent', 'card', 'kind', 'field', 'culture', 'rarity', 'new group', 'section title', 'for', 'roles']
+
+// A note is one or more finds separated by a line of ---. Each line is "key: value"; section, group, job and agent carry over.
+function parseNote(path) {
+  if (!path || !existsSync(path)) die('Usage: node tools/game-library.mjs add <note.txt> [--dry-run] [--offline]. The format is in research/game-library/MAINTAINING.md.')
+  const text = readFileSync(path, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+  if (/\u0000|\uFFFD/.test(text)) die('The note is not UTF-8 text. In PowerShell 5.1 save it with Set-Content -Encoding utf8.')
+  const finds = []
+  let carry = {}
+  for (const block of text.split(/^---+\s*$/m)) {
+    const find = {}
+    for (const line of block.split('\n').filter((l) => l.trim() && !l.startsWith('#'))) {
+      const m = line.match(/^([A-Za-z][A-Za-z ]*?)\s*:\s*(.*)$/)
+      if (!m) die(`Not "key: value": ${line}`)
+      const key = m[1].toLowerCase()
+      if (find[key]) die(`"${key}" is given twice in one find: ${line}`)
+      find[key] = m[2].replace(/\s+/g, ' ').trim()
+    }
+    if (!Object.keys(find).length) continue
+    if (find.section && find.section !== carry.section) carry = { ...carry, group: undefined }
+    for (const k of ['section', 'group', 'job', 'agent']) if (find[k]) carry[k] = find[k]
+    finds.push({ ...Object.fromEntries(Object.entries(carry).filter(([, v]) => v)), ...find })
+  }
+  if (!finds.length) die('The note holds no finds.')
+  return finds
+}
+
+// Every table of a section: its group, its columns, and the line after its last row.
+function tables(text) {
+  const out = []
+  let group = '', now = null
+  text.split('\n').forEach((line, i) => {
+    const bold = line.match(/^\*\*(.+?)\*\*\s*$/)
+    if (bold) group = bold[1].replace(/[.:]$/, '')
+    if (!line.startsWith('|')) { now = null; return }
+    if (!now) out.push(now = { group, head: cells(line) })
+    now.end = i + 1
+  })
+  return out
+}
+
+// Fit one find to a table's own columns. Throws the list of keys the table still needs.
+function row(find, head, where) {
+  const place = head.findIndex((h) => /^(Where to (read|see|hear)|Free route)/i.test(h))
+  const named = (h) => find[h.toLowerCase()]
+  const tongue = find.language && !/^english$/i.test(find.language) ? ` (${find.language})` : ''
+  const needs = [], used = new Set()
+  let described = false
+  const out = head.map((h, i) => {
+    const take = (key) => { const v = named(h) ?? find[key]; used.add(named(h) ? h.toLowerCase() : key); if (!v) needs.push(key); return cell(v ?? '') }
+    if (i === 0) return place < 0 ? `[${cell(find.title)}${tongue}](${find.url})` : cell(find.title)
+    if (i === place) return `[${cell(find.link ?? new URL(find.url).hostname.replace(/^www\./, ''))}${tongue}](${find.url})`
+    if (/^Licence/i.test(h)) return take('licence')
+    if (/^(Now or later|Fits)$/i.test(h)) return take('when')
+    if (/^Use for$/i.test(h)) return take('use')
+    if (!described) { described = true; return take('why') }
+    if (/idea/i.test(h)) return take('idea')
+    return take(h.toLowerCase())
+  })
+  if (needs.length) throw new Error(`the table in ${where} also needs: ${needs.map((k) => `"${k}:"`).join(', ')}. Its columns are ${head.join(' | ')}`)
+  const lost = [...Object.keys(find)].filter((k) => (['idea', 'use', 'when'].includes(k) || !KEYS.includes(k)) && !used.has(k))
+  if (lost.length) throw new Error(`the table in ${where} has no column for ${lost.map((k) => `"${k}:"`).join(', ')}. Its columns are ${head.join(' | ')}`)
+  if (!head.some((h) => /^Licence/i.test(h)) && find.licence && reuseClass(find.licence) !== 'study') throw new Error(`the table in ${where} has no licence column, so "${find.licence}" would be lost. Choose a group that has one, or start a new group`)
+  return `| ${out.join(' | ')} |`
+}
+
+async function reachable(url) {
+  try {
+    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'python-desk-game-library' } })
+    await res.body?.cancel()
+    return res.status
+  } catch (e) { return e.cause?.code ?? e.name }
+}
+
+// Every link of the library, 16 at a time. Reports pages that are gone; sites that turn automated readers away are only counted.
+async function links() {
+  const rows = buildIndex(), todo = [...rows], gone = []
+  let refused = 0
+  await Promise.all(Array.from({ length: 16 }, async () => {
+    for (let r = todo.shift(); r; r = todo.shift()) {
+      const status = await reachable(r.url)
+      if ([404, 410, 'ENOTFOUND'].includes(status)) gone.push(`${status} ${r.file}: "${r.title}" ${r.url}`)
+      else if (typeof status !== 'number' || status >= 400) refused++
+    }
+  }))
+  console.log(`${gone.sort().join('\n')}${gone.length ? '\n' : ''}${rows.length} links: ${gone.length} gone, ${refused} would not answer this tool (often a site that blocks it), the rest answer.`)
+}
+
+async function add(args) {
+  const finds = parseNote(args.find((a) => !a.startsWith('--')))
+  const dry = args.includes('--dry-run'), today = new Date().toISOString().slice(0, 10)
+  const files = new Map() // path -> new text; nothing is written until every find fits
+  const read = (p) => files.get(p) ?? (existsSync(p) ? readFileSync(p, 'utf8') : null)
+  const known = buildIndex(), problems = [], report = []
+  const cards = [], log = []
+  for (const f of finds) {
+    const name = f.title ?? '(no title)'
+    const bad = (msg) => problems.push(`${name}: ${msg}.`)
+    const missing = ['section', 'title', 'url', 'why', 'licence', 'job', 'agent'].filter((k) => !f[k])
+    if (missing.length) { bad(`missing ${missing.map((k) => `"${k}:"`).join(', ')}`); continue }
+    if (!URL.canParse(f.url) || !/^https?:$/.test(new URL(f.url).protocol) || /[\s()|<>]/.test(f.url)) { bad(`"${f.url}" is not a plain web address (write brackets as %28 and %29)`); continue }
+    if (/\t/.test(Object.values(f).join(''))) { bad('tabs are not allowed'); continue }
+    if (/\]\(|[`<>]/.test([f.title, f.why, f.idea, f.link].join(' '))) { bad('write plain words, without links, code marks or angle brackets'); continue }
+    if (f.why.length < 40 || f.why.length > 320) { bad(`"why" has ${f.why.length} characters; say what it holds and what it is good for in 40 to 320`); continue }
+    if (PERSONAL.test(Object.values(f).join(' '))) { bad('leave out names of people working here and first-person notes'); continue }
+    const twin = known.find((r) => webAddress(r.url) === webAddress(f.url) || same(r.title, f.title))
+    if (twin) { bad(`already in ${twin.file} as "${twin.title}". Improve that row instead`); continue }
+
+    // The section, new or old.
+    const file = f.section.endsWith('.md') ? f.section : `${f.section}.md`
+    const path = join(DIR, file)
+    if (!/^[a-z][a-z0-9-]*\.md$/.test(file) || NOT_ENTRIES.includes(file)) { bad(`"${file}" is not a section. Sections: ${entryFiles().join(', ')}`); continue }
+    let text = read(path)
+    if (text === null) {
+      const alike = finds.filter((x) => x.section === f.section).length
+      const roles = (f.roles ?? '').split(';').map((x) => x.trim()).filter(Boolean)
+      if (!f['section title'] || !f.for || !roles.length) { bad(`there is no section ${file}. Sections: ${entryFiles().join(', ')}. To start one, give "section title:", "for:" and "roles:" with its first find`); continue }
+      if (alike < NEW_SECTION_MIN) { bad(`a new section needs at least ${NEW_SECTION_MIN} finds that fit nowhere else, and this note has ${alike}. Start a new group in an existing section instead`); continue }
+      text = `# ${f['section title']}\n\nPart of the [Python Desk game reference library](README.md). ${licenceLine}\n\n${masterNote}\n\n**For:** ${f.for}\n`
+      const readmePath = join(DIR, 'README.md')
+      let readme = read(readmePath), lost = null
+      for (const role of roles) {
+        const line = readme.split('\n').find((l) => l.startsWith('|') && same(cells(l)[0], role))
+        if (!line) { lost = role; break }
+        const c = cells(line)
+        c[2] += `; [${f['section title'].split(':')[0]}](${file})`
+        readme = readme.replace(line, () => `| ${c.join(' | ')} |`)
+      }
+      if (lost) { bad(`the README has no role "${lost}"`); continue }
+      files.set(readmePath, readme)
+      report.push(`New section ${file}, linked for: ${roles.join('; ')}`)
+    }
+
+    // The group, new or old.
+    const all = tables(text)
+    const isNew = /^yes$/i.test(f['new group'] ?? '')
+    let table = f.group ? all.filter((t) => same(t.group, f.group)).pop() : all.length === 1 && !all[0].group ? all[0] : null
+    const lines = text.split('\n')
+    if (!table) {
+      if (!f.group || !(isNew || !all.length)) { bad(`${f.group ? `${file} has no group "${f.group}"` : 'missing "group:"'}. Groups: ${all.map((t) => `"${t.group}"`).join(', ') || 'none yet'}. For a new one, name it and add "new group: yes"`); continue }
+      while (lines.at(-1) === '') lines.pop()
+      const head = ['Reference', 'Why it helps the game', 'Licence']
+      lines.push('', `**${f.group}**`, '', `| ${head.join(' | ')} |`, '| --- | --- | --- |', '')
+      table = { group: f.group, head, end: lines.length - 1 }
+      report.push(`New group "${f.group}" in ${file}`)
+    }
+    let made
+    try { made = row(f, table.head, `${file}, "${table.group || 'the only table'}"`) } catch (e) { bad(e.message); continue }
+    lines.splice(table.end, 0, made)
+    files.set(path, lines.join('\n'))
+    const entry = entries(file, lines.join('\n')).find((r) => r.url === f.url)
+    known.push(entry)
+    report.push(`${file} > ${table.group || 'its table'} [${entry.reuse}]\n  ${made}`)
+    log.push([today, entry.title, f.agent, f.job].join('\t'))
+    if (f.card) {
+      const id = f.card.split(':')[0].normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().match(/[a-z0-9]+/g)?.slice(0, 4).join('-') ?? `card-${cards.length + 1}` // the thing named before the colon
+      cards.push([id, f.card, f.kind, f.field, f.culture, f.rarity, entry.title].map((v) => v ?? '').join('\t'))
+      report.push(`  card ${id}: ${f.card}`)
+    }
+  }
+  if (!problems.length && !args.includes('--offline')) {
+    await Promise.all(finds.map(async (f) => {
+      const status = await reachable(f.url)
+      if (status === 404 || status === 410 || status === 'ENOTFOUND') problems.push(`${f.title}: ${f.url} answers ${status}. Find the page's own address.`)
+      else if (typeof status !== 'number' || status >= 400) report.push(`Note: ${f.url} answers ${status} to this tool. Fine if you opened it in a browser or fetcher.`)
+    }))
+  }
+  if (problems.length) die(`Nothing was added.\n${problems.join('\n')}`)
+  const append = (p, head, rows) => { if (rows.length) files.set(p, `${(read(p) ?? head).replace(/\n*$/, '')}\n${rows.join('\n')}\n`) }
+  append(CARDS, '', cards)
+  append(FINDS, 'date\tentry\tagent\tjob', log)
+  console.log(report.join('\n'))
+  if (dry) { console.log(`Dry run: finds that fit: ${finds.length}. Nothing was written.`); return }
+  // Write everything, then check the whole library; put every file back if it no longer passes.
+  const before = new Map([...files.keys(), INDEX, join(DIR, 'README.md')].map((p) => [p, existsSync(p) ? readFileSync(p) : null]))
+  for (const [p, text] of files) writeFileSync(p, text)
+  refresh()
+  const after = findProblems()
+  if (after.length) {
+    for (const [p, old] of before) old === null ? rmSync(p, { force: true }) : writeFileSync(p, old)
+    die(`Nothing was added. The library would no longer pass its check:\n${after.join('\n')}`)
+  }
+  console.log(`Added. Finds: ${finds.length}, cards: ${cards.length}. Index, section list and check are done. Changed: ${[...before.keys()].map((p) => p.slice(DIR.length + 1)).join(', ')}`)
 }
 
 async function fetchSources(args) {
@@ -300,12 +417,12 @@ async function fetchSources(args) {
 
 // Rewrite the README's "## Sections" list from the section files' headings, sizes and entry counts.
 function sectionList() {
-  return SECTIONS.filter((s) => existsSync(join(DIR, s.file))).map((s) => {
-    const text = readFileSync(join(DIR, s.file), 'utf8')
-    const h = text.match(/^# (.+)$/m)?.[1] ?? s.prefix
+  return ['combining.md', ...entryFiles(), 'open-questions.md'].map((f) => {
+    const text = readFileSync(join(DIR, f), 'utf8')
+    const h = text.match(/^# (.+)$/m)?.[1] ?? f
     const kb = Math.max(1, Math.round(Buffer.byteLength(text) / 1024))
-    const n = entryFiles().includes(s.file) ? entries(s.file, text).length : 0
-    return `- [${h}](${s.file}): ${n ? `${n} entries, ` : ''}${kb} KB`
+    const n = NOT_ENTRIES.includes(f) ? 0 : entries(f, text).length
+    return `- [${h}](${f}): ${n ? `${n} entries, ` : ''}${kb} KB`
   }).join('\n')
 }
 function refreshSectionList() {
@@ -315,8 +432,9 @@ function refreshSectionList() {
   if (at < 0) die('README.md has no "## Sections" heading')
   writeFileSync(p, text.slice(0, at) + `## Sections\n\n${sectionList()}\n`)
 }
+function refresh() { writeFileSync(INDEX, tsv(buildIndex())); refreshSectionList() }
 
-function check() {
+function findProblems() {
   const problems = []
   const rows = buildIndex()
   if (!existsSync(INDEX) || readFileSync(INDEX, 'utf8') !== tsv(rows)) problems.push('index.tsv is out of date: run `node tools/game-library.mjs index`.')
@@ -333,7 +451,7 @@ function check() {
     }
     if (PERSONAL.test(text)) problems.push(`${f}: personal or first-person note.`)
   }
-  const titles = new Set(rows.map((r) => r.title))
+  const titles = new Set(rows.map((r) => r.title)), sacred = new Set(rows.filter((r) => /sacred/i.test(r.licence)).map((r) => r.title))
   const cards = readTsv(CARDS), ids = new Set()
   for (const c of cards) {
     const at = `idea-cards.tsv line ${c._line}`
@@ -342,6 +460,7 @@ function check() {
     if (!CARD_KINDS.has(c.kind)) problems.push(`${at}: kind "${c.kind}" is not one of ${[...CARD_KINDS].join(', ')}.`)
     if (!['1', '2', '3'].includes(c.rarity)) problems.push(`${at}: rarity must be 1, 2 or 3.`)
     if (!c.hook || !c.field || !c.culture) problems.push(`${at}: hook, field and culture are required.`)
+    if (sacred.has(c.entry)) problems.push(`${at}: "${c.entry}" is sacred; it can be an entry but not a card.`)
     if (!titles.has(c.entry)) problems.push(`${at}: entry "${c.entry}" is not a title in index.tsv.`)
   }
   if (cards.length < 20) problems.push('idea-cards.tsv has fewer than 20 cards.')
@@ -352,6 +471,16 @@ function check() {
     if (!/^https:\/\//.test(s.url || '')) problems.push(`local-sources.tsv line ${s._line}: url must be https.`)
     if (!titles.has(s.entry)) problems.push(`local-sources.tsv line ${s._line}: entry "${s.entry}" is not a title in index.tsv.`)
   }
+  for (const f of readTsv(FINDS)) {
+    if (!titles.has(f.entry)) problems.push(`finds.tsv line ${f._line}: entry "${f.entry}" is not a title in index.tsv.`)
+    if (!f.date || !f.agent || !f.job) problems.push(`finds.tsv line ${f._line}: date, agent and job are required.`)
+  }
+  for (const f of entryFiles()) if (!readme.slice(0, readme.indexOf('## Sections\n')).includes(`](${f})`)) problems.push(`README.md: no role is sent to ${f}.`)
+  return problems
+}
+
+function check() {
+  const problems = findProblems(), rows = buildIndex(), cards = readTsv(CARDS)
   const seen = new Map()
   for (const r of rows) if (r.url) seen.set(r.url, [...(seen.get(r.url) ?? []), `${r.file} (${r.title})`])
   for (const [url, where] of [...seen].filter(([, v]) => v.length > 1)) console.log(`Note: ${url} appears ${where.length} times: ${where.join('; ')}`)
@@ -361,10 +490,11 @@ function check() {
 }
 
 const [cmd, ...rest] = process.argv.slice(2)
-if (cmd === 'split') split(rest[0])
-else if (cmd === 'index') { writeFileSync(INDEX, tsv(buildIndex())); refreshSectionList(); console.log('Wrote research/game-library/index.tsv and the README section list.') }
+if (cmd === 'add') await add(rest)
+else if (cmd === 'index') { refresh(); console.log('Wrote research/game-library/index.tsv and the README section list.') }
 else if (cmd === 'combine') combine(rest)
 else if (cmd === 'search') search(rest)
 else if (cmd === 'fetch') await fetchSources(rest)
+else if (cmd === 'links') await links()
 else if (cmd === 'check') check()
-else die('Usage: node tools/game-library.mjs split <export.md> | index | search <words> | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | fetch [--id ID] [--force] | check')
+else die('Usage: node tools/game-library.mjs search <words> | add <note.txt> [--dry-run] [--offline] | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | index | links | fetch [--id ID] [--force] | check')

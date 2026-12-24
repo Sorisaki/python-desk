@@ -20,6 +20,7 @@ First picks: 507 Mechanical Movements for animated mechanisms that could become 
 | [Oxford astrolabe catalogue (History of Science Museum)](https://www.mhs.ox.ac.uk/astrolabe/catalogue/) | Detailed records of Islamic and European astrolabes; beautiful working instruments for navigation or star puzzles. | Check per item |
 | [Jansen’s linkage (Strandbeest legs)](https://en.wikipedia.org/wiki/Jansen%27s_linkage) and [MathWorld](https://mathworld.wolfram.com/JansenLinkage.html) | A walking mechanism from 11 rods; easy to simulate and fascinating to watch. Theo Jansen’s beasts themselves are study only. | Mechanism free; study the art |
 | [The Secret Life of Machines (Tim Hunkin)](https://en.wikipedia.org/wiki/The_Secret_Life_of_Machines) | Hand-drawn, funny explanations of how everyday machines work; a tone model for explaining tech in-game. | Study |
+| [Tartaglia, Nova scientia (1537) (Italian)](https://library.si.edu/digital-library/book/novascientia00tart) | Woodcuts of cannon, a gunner's sector and a quadrant at a cliff, from a founding book on the flight of cannon shot. A look for instruments that aim. | PD (CC0 at Smithsonian Libraries) |
 
 **Architecture and imagined spaces**
 

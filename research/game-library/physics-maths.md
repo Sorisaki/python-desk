@@ -10,7 +10,7 @@ First picks: OpenStax University Physics for any fact a puzzle rests on, The Nat
 
 | Reference | Why it helps the game | Licence |
 | --- | --- | --- |
-| [OpenStax University Physics, vols 1 to 3](https://openstax.org/books/university-physics-volume-1/pages/preface) | Calculus-based intro physics in clear sections; the safest source for numbers, worked examples and puzzle answers. | CC BY, reuse with credit |
+| [OpenStax University Physics, vols 1 to 3](https://openstax.org/books/university-physics-volume-1/pages/preface) | Calculus-based intro physics in clear sections; the safest source for numbers, worked examples and puzzle answers. | CC BY-NC-SA 4.0 |
 | [Light and Matter (Crowell)](https://lightandmatter.com/lm) | A second intro text with a lot of hand-drawn figures and conceptual questions that make good in-game riddles. | CC BY-SA |
 | [MIT 8.02 Electricity and Magnetism](https://www.ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2007/pages/syllabus) and the [TEAL course notes](https://web.mit.edu/8.02t/www/coursedocs/overview/book.htm) | The free stand-in for Purcell & Morin; strong on field-line pictures. | OCW: CC BY-NC-SA |
 | [MIT TEAL field visualizations](https://web.mit.edu/viz/EM/visualizations/coursenotes/) | Animated field and charge visualizations; a direct model for how fields could look and move in the game. | Study |
@@ -82,7 +82,7 @@ From the Russian tradition, Irodov’s Problems in General Physics ([Open Librar
 | Source | What makes it good | Where to see it | Licence |
 | --- | --- | --- | --- |
 | 3Blue1Brown | Shows what each operation does geometrically, as motion; a model for turning a proof into an animation. | [Linear algebra series](https://3blue1brown.com/topics/linear-algebra) | Free to watch |
-| PhET simulations (University of Colorado Boulder) | Each simulation is tested with students and built around a common wrong intuition. | [PhET](https://phet.colorado.edu/) | CC BY |
+| PhET simulations (University of Colorado Boulder) | Each simulation is tested with students and built around a common wrong intuition. | [PhET](https://phet.colorado.edu/) | CC BY-NC 4.0; versions before March 29, 2026 were CC BY 4.0 |
 | Falstad applets | Live ripple tanks, circuits and quantum states where the physics itself is the toy. | [Falstad maths and physics](https://www.falstad.com/mathphysics.html) | Free to use; check terms before reuse |
 | Seeing Theory (Brown) | Probability and statistics taught through interactive visuals. | [Seeing Theory](https://seeing-theory.brown.edu/) | Free to read |
 | Quantum Country | A quantum primer with review questions built into the text and spaced over days; a model for in-game review. | [Quantum Country](https://quantum.country/) | Free to read |
@@ -94,3 +94,13 @@ From the Russian tradition, Irodov’s Problems in General Physics ([Open Librar
 | Pólya, How to Solve It | Understand the problem, make a plan, carry it out, look back; a ready-made ladder of hints. | [Princeton University Press](https://press.princeton.edu/books/paperback/9780691164076/how-to-solve-it) | Paid |
 | Context-rich problems (University of Minnesota) | Problems written as real situations with no symbols given, so the solver must choose the physics; close to quest design. | [Introduction](https://groups.physics.umn.edu/physed/Research/CRP/crintro.html), [PhysPort guide](https://www.physport.org/methods/Context_Rich_Problems) | Free to read |
 | Peer Instruction and ConcepTests (Mazur, Harvard) | Short conceptual questions that expose a wrong intuition before any maths; good checkpoints between levels. | [Mazur group](https://mazur.harvard.edu/research-areas/peer-instruction) | Free to read |
+
+**Flight: thrown balls, cannon shot and rockets**
+
+| Reference | Why it helps the game | Licence |
+| --- | --- | --- |
+| [NASA Glenn, Ballistic Flight Equations](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ballistic-flight-equations/) | Height, speed and range of a body thrown without drag, each formula derived on one short page. The baseline to compare a real shot against. | PD (US government) |
+| [OpenRocket technical documentation (Niskanen)](https://openrocket.info/documentation.html) | How a real rocket simulator works: stability, drag of noses and fins, wind and air models, and flights compared with measured ones. The engineer's side of a rocket puzzle. | CC BY-SA 3.0 |
+| [MIT 16.50 Introduction to Propulsion Systems](https://ocw.mit.edu/courses/16-50-introduction-to-propulsion-systems-spring-2012/) | An undergraduate engineering course on rocket and jet engines with ten problem sets and their solutions, for harder problems than a physics textbook sets. | CC BY-NC-SA 4.0 |
+| [Galileo, Two New Sciences (Crew and de Salvio translation, 1914)](https://archive.org/details/dialoguesconcern00galiuoft) | The talk among three friends that first proves a thrown body follows a parabola. A model for teaching a proof through argument. | PD (US) |
+| [Plume and ground, NASA and JPL (2011)](https://ntrs.nasa.gov/citations/20110014613) | What a landing rocket's exhaust does to the ground on worlds with thin air or none, and at which nozzle pressures the ground feels it most. For landings that leave a true mark. | Check: NASA report, "Public Use Permitted" |

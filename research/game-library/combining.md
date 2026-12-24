@@ -28,7 +28,7 @@ The library is a box of parts, not a menu. The job is to put two or three distan
 
 **A worked example**
 
-`node tools/game-library.mjs combine --cards ans-synth,himmapan,banu-musa` deals the ANS synthesizer (Russian: drawings on glass that play as sound), Himmapan creatures (Thai: hybrids from a hidden forest) and Banū Mūsā’s trick vessels (Arabic: siphons and valves that pour and refill by themselves), with the twist “swap a sense: hear what was seen”.
+`node tools/game-library.mjs combine --cards ans-synth,himmapan,banu-musa` deals the ANS synthesizer (Russian: drawings on glass that play as sound), Himmapan creatures (Thai: hybrids from a hidden forest) and Banū Mūsā’s trick vessels (Arabic: siphons and valves that pour and refill by themselves), with the twist “swap a sense: hear what was seen”. (Dealing the same cards again draws a new twist.)
 
 1. A Himmapan beast that sings. Dropped: one of the first, most typical ideas.
 2. A trick vessel shaped like a Himmapan beast. Cut: the creature is a costume, and removing it changes nothing.

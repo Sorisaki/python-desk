@@ -88,5 +88,5 @@ First picks for a physics game: San Petronio’s meridian line, Konark’s sundi
 | Site | What to draw from it | Where to read |
 | --- | --- | --- |
 | Panthéon, Paris | Foucault hung his pendulum here in 1851 to show the Earth turning; a perfect in-game proof. | [Foucault pendulum](https://en.wikipedia.org/wiki/Foucault_pendulum) |
-| Leiden anatomical theatre | A steep wooden amphitheatre for dissections, decorated with skeletons and mottos. | [Oxford Cabinet](https://www.cabinet.ox.ac.uk/node/7348), [Wellcome etching](https://wellcomecollection.org/works/taghxdj9) |
+| Leiden anatomical theatre | A steep wooden amphitheatre for dissections, decorated with skeletons and mottos. | [Rijksmuseum Boerhaave’s replica](https://www.museum.nl/en/rijksmuseum-boerhaave/showpiece/anatomisch-theater), [Wellcome etching](https://wellcomecollection.org/works/taghxdj9) |
 | Museo Galileo, Florence | Galileo’s telescopes and the Medici instruments, with an [online catalogue](https://catalogue.museogalileo.it/introduction/Introduction.html). | [Museo Galileo](https://museogalileo.it/en/collections.html) |
