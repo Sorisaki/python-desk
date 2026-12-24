@@ -44,6 +44,8 @@ Part of the [Python Desk game reference library](README.md). Licence tags: **PD*
 | [Riven, Game Narrative Review (Burgess, GDC)](https://media.gdcvault.com/gdc2018/GameNarrativeReview/Burgess_Game%20Narrative%20Review_Riven.pdf) | Why Riven's puzzles feel like part of a culture: a school toy teaches the number system and hints at something dark. Also shows clues that drowned under too much lore. Spoils the game. | Study |
 | [Fumito Ueda, The World Comes Last (Game Spark interview) (Japanese)](https://www.gamespark.jp/article/2017/01/12/70947_2.html) | The maker of Ico settles world and story last, as the soft piece that lets the hard ones fit: the strongest case against planning a world first. Also on telling little, as a haiku does, and on ruins of human size. | Study |
 | [Longboat, Reset and Redefine: Never Alone and the Rise of Indigenous Games](https://journals.kent.ac.uk/index.php/transmotion/article/view/245) | A Mohawk scholar on a game made with the Iñupiat community whose stories it tells. How a world can belong to the people it comes from. | CC BY 4.0 |
+| [The making of Outer Wilds (Edge, on GamesRadar)](https://www.gamesradar.com/the-making-of-outer-wilds) | Edge magazine's history of the game through its many versions, from student project to a solar system whose planets change while you explore them. Good on what was rebuilt, and why. | Study |
+| [Alex Beachum, The intentionality of wandering](https://www.mobiusdigitalgames.com/blog/the-intentionality-of-wandering) | The Outer Wilds designers found players choosing paths at random, so they hinted at where each one leads without giving it away. Also on paths that still make sense after half the planet has fallen in. | Study |
 
 **Eerie, weird and frightening places**
 
