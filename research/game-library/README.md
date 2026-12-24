@@ -56,7 +56,7 @@ Any worker about to put an asset into the game also reads [How to use this libra
 
 - [Combining the pieces](combining.md): 7 KB
 - [Physics and maths references](physics-maths.md): 49 entries, 16 KB
-- [Visual design and art direction](visual-design.md): 7 entries, 3 KB
+- [Visual design and art direction](visual-design.md): 8 entries, 3 KB
 - [Gameplay mechanics, systems and games to study](gameplay.md): 16 entries, 5 KB
 - [Tools, machines, trinkets, inventions and architecture](tools-architecture.md): 17 entries, 6 KB
 - [Furniture and interiors across cultures and periods](furniture-interiors.md): 53 entries, 20 KB
@@ -66,9 +66,9 @@ Any worker about to put an asset into the game also reads [How to use this libra
 - [Science fiction and speculative design](science-fiction.md): 16 entries, 5 KB
 - [Non-English references worth porting](non-english.md): 17 entries, 6 KB
 - [World traditions: Africa, Oceania, the Americas and Asia](world-traditions.md): 55 entries, 18 KB
-- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 20 entries, 8 KB
+- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 21 entries, 8 KB
 - [Music, sound effects and sound design](music-sound.md): 14 entries, 5 KB
 - [Music theory across times and cultures](music-theory.md): 35 entries, 12 KB
 - [Image banks, maps, fonts and free 3D assets](image-banks.md): 8 entries, 3 KB
-- [Worldbuilding: how to build a world, and worlds that show how](worldbuilding.md): 25 entries, 9 KB
+- [Worldbuilding: how to build a world, and worlds that show how](worldbuilding.md): 35 entries, 13 KB
 - [Open questions and limits](open-questions.md): 2 KB
