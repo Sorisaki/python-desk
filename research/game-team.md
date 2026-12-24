@@ -69,8 +69,8 @@ Choose different model families where you can. In [published tests](https://arxi
 One page, in this order. Paste the few lines a helper needs instead of naming long files.
 
 1. **Name:** `You are <Name> · <Subject>`, and who leads.
-2. **Outcome:** what exists when it is done, and what the player feels.
-3. **Hardest decision:** and who takes it.
+2. **Outcome:** what exists when it is done, what the player feels there, and how its mood and look differ from the places around it.
+3. **Hardest decision:** and who takes it. Say where the helper should be bold, and what small trial shows early whether it works.
 4. **Facts:** the numbers and positions to keep to, and the chapter, desk numbers and name prefix **reserved for it**. It takes no others.
 5. **Board lines:** the output of the board search, pasted in.
 6. **Read:** at most three files or sections, each with the reason.

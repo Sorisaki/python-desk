@@ -70,7 +70,7 @@ test('a new group is made only on purpose, and later finds join it', (t) => {
 })
 
 test('a new section needs five finds, a role and a heading, and is then part of the library', (t) => {
-  const lib = library(t)
+  const lib = library(t), count = () => Number(lib.run('check').out.match(/in (\d+) files/)[1]), files = count()
   const start = `section: ballistics.md\nsection title: Ballistics: things that fly\nfor: puzzles about flight.\nroles: Creatures; Simulation and engine code\ngroup: Flight\n${base}`
   refuses(lib, start, /at least 5 finds/)
   const rest = [2, 3, 4, 5].map((n) => `---\n${base.replace('Test source', `Source ${n}`).replace('/one', `/${n}`)}`).join('')
@@ -79,7 +79,7 @@ test('a new section needs five finds, a role and a heading, and is then part of 
   assert.equal(r.code, 0, r.out)
   assert.match(lib.read('README.md'), /\| Creatures \|.*\[Ballistics\]\(ballistics\.md\) \|/)
   assert.match(lib.read('README.md'), /- \[Ballistics: things that fly\]\(ballistics\.md\): 5 entries/)
-  assert.match(lib.run('check').out, /in 16 files/)
+  assert.equal(count(), files + 1)
 })
 
 test('notes that would hurt the library are refused and change nothing', (t) => {
