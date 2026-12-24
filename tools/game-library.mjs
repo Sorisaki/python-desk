@@ -263,6 +263,7 @@ function row(find, head, where) {
     if (/^Licence/i.test(h)) return take('licence')
     if (/^(Now or later|Fits)$/i.test(h)) return take('when')
     if (/^Use for$/i.test(h)) return take('use')
+    if (/^Where it is taught$/i.test(h)) return take(h.toLowerCase())
     if (!described) { described = true; return take('why') }
     if (/idea/i.test(h)) return take('idea')
     return take(h.toLowerCase())
@@ -313,7 +314,8 @@ async function add(args) {
     if (/\]\(|[`<>]/.test([f.title, f.why, f.idea, f.link].join(' '))) { bad('write plain words, without links, code marks or angle brackets'); continue }
     if (f.why.length < 40 || f.why.length > 320) { bad(`"why" has ${f.why.length} characters; say what it holds and what it is good for in 40 to 320`); continue }
     if (PERSONAL.test(Object.values(f).join(' '))) { bad('leave out names of people working here and first-person notes'); continue }
-    const twin = known.find((r) => webAddress(r.url) === webAddress(f.url) || same(r.title, f.title))
+    if (/[[\]]/.test(f.title + (f.link ?? ''))) { bad('leave square brackets out of the title and link'); continue }
+    const twin = known.find((r) => webAddress(r.url) === webAddress(f.url) || [f.title, `${f.title} (${f.language})`].some((t) => same(r.title, t)))
     if (twin) { bad(`already in ${twin.file} as "${twin.title}". Improve that row instead`); continue }
 
     // The section, new or old.
@@ -380,16 +382,16 @@ async function add(args) {
   append(CARDS, '', cards)
   append(FINDS, 'date\tentry\tagent\tjob', log)
   console.log(report.join('\n'))
-  if (dry) { console.log(`Dry run: finds that fit: ${finds.length}. Nothing was written.`); return }
-  // Write everything, then check the whole library; put every file back if it no longer passes.
+  // Write everything, then check the whole library; put every file back if it no longer passes, or if this is a dry run.
   const before = new Map([...files.keys(), INDEX, join(DIR, 'README.md')].map((p) => [p, existsSync(p) ? readFileSync(p) : null]))
   for (const [p, text] of files) writeFileSync(p, text)
   refresh()
   const after = findProblems()
+  if (after.length || dry) for (const [p, old] of before) old === null ? rmSync(p, { force: true }) : writeFileSync(p, old)
   if (after.length) {
-    for (const [p, old] of before) old === null ? rmSync(p, { force: true }) : writeFileSync(p, old)
     die(`Nothing was added. The library would no longer pass its check:\n${after.join('\n')}`)
   }
+  if (dry) { console.log(`Dry run: finds that fit: ${finds.length}. Nothing was changed.`); return }
   console.log(`Added. Finds: ${finds.length}, cards: ${cards.length}. Index, section list and check are done. Changed: ${[...before.keys()].map((p) => p.slice(DIR.length + 1)).join(', ')}`)
 }
 

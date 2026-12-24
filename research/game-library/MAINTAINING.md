@@ -70,7 +70,7 @@ A card is one row of `idea-cards.tsv`:
 | `rarity` | 1 well known, 2 known to specialists, 3 rare. Rare cards are dealt more. |
 | `entry` | The entry's title exactly as in `index.tsv`, so the deal can show its link and licence |
 
-Cards are for the strongest entries, not all of them. Leave out sacred objects and living sacred landscapes. The quickest way to add one is with its entry, in the same note.
+Cards are for the strongest entries, not all of them. Leave out sacred objects and living sacred landscapes, because a card is dealt by chance. That limits the deck, not you: look up a sacred source on purpose, learn how it works and why it moves people, and make something of your own from that. The quickest way to add one is with its entry, in the same note.
 
 ## Log a deal
 

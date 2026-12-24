@@ -52,6 +52,14 @@ test('a table with other columns gets them, with the link and the language in pl
   assert.match(lib.read('biomes-phenomena.md'), /\| Test source \| Shows .* \| A flight the player can predict \\\| or not\. \| \[Museum page \(Thai\)\]\(https:\/\/example\.org\/one\) \| CC BY \|/)
 })
 
+test('the textbook table keeps the school and the reason apart', (t) => {
+  const lib = library(t), note = `section: physics-maths.md\ngroup: Rigorous textbooks and problem sets from top programmes\n${base}`
+  refuses(lib, note, /also needs: "where it is taught:"/)
+  const r = lib.add(`${note}where it is taught: MIT\n`)
+  assert.equal(r.code, 0, r.out)
+  assert.match(lib.read('physics-maths.md'), /\| Test source \| MIT \| Shows how .* \| \[example\.org\]\(https:\/\/example\.org\/one\) \| CC BY \|/)
+})
+
 test('a new group is made only on purpose, and later finds join it', (t) => {
   const lib = library(t)
   const one = `section: tools-architecture.md\ngroup: Rockets\n${base}`
@@ -83,6 +91,8 @@ test('notes that would hurt the library are refused and change nothing', (t) => 
   refuses(lib, into + base.replace(/why:.*/, 'why: Read [this](https://example.org/x) first, it shows how balls slow down.'), /plain words/)
   refuses(lib, into + base.replace('https://example.org/one', 'javascript:alert(1)'), /not a plain web address/)
   refuses(lib, into + base + 'idea: something\n', /no column for "idea:"/)
+  refuses(lib, into + base.replace('Test source', 'Test [1999]'), /square brackets/)
+  refuses(lib, `${into}${base.replace('Test source', 'Tartaglia, Nova scientia (1537)')}language: Italian\n`, /already in tools-architecture/)
   refuses(lib, `section: README.md\n${base}`, /not a section/)
   refuses(lib, `${into}${base}card: Test ball: a hook.\nkind: rocket\nfield: x\nculture: y\nrarity: 2\n`, /kind "rocket" is not one of/)
   refuses(lib, `section: sacred-sites.md\ngroup: Observatories\n${base}`, /no licence column/)
@@ -103,4 +113,6 @@ test('a dry run writes nothing', (t) => {
   const lib = library(t), before = lib.all()
   const r = lib.add(`section: visual-design.md\n${base}`, '--dry-run')
   assert.equal(r.code, 0, r.out); assert.match(r.out, /finds that fit: 1/); assert.equal(lib.all(), before)
+  const bad = lib.add(`section: visual-design.md\n${base}card: Test ball: a hook.\nkind: bogus\n`, '--dry-run')
+  assert.equal(bad.code, 1); assert.match(bad.out, /kind "bogus"/); assert.equal(lib.all(), before)
 })

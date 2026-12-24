@@ -67,7 +67,7 @@ Any worker about to put an asset into the game also reads [How to use this libra
 - [Non-English references worth porting](non-english.md): 17 entries, 6 KB
 - [World traditions: Africa, Oceania, the Americas and Asia](world-traditions.md): 55 entries, 18 KB
 - [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 20 entries, 8 KB
-- [Music, sound effects and sound design](music-sound.md): 13 entries, 4 KB
+- [Music, sound effects and sound design](music-sound.md): 14 entries, 5 KB
 - [Music theory across times and cultures](music-theory.md): 35 entries, 12 KB
 - [Image banks, maps, fonts and free 3D assets](image-banks.md): 8 entries, 3 KB
 - [Open questions and limits](open-questions.md): 2 KB

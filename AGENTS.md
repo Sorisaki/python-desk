@@ -55,7 +55,7 @@ Codex, Antigravity, and OpenCode read the root `AGENTS.md` plus the nearest scop
 
 Codex reads this section during `@codex review`. Claude and Antigravity follow it too. A review here is advice to the author, not a merge decision.
 
-- Flag as blocking: a change outside the linked issue's scope, a removed, skipped or loosened test, a learner-visible claim without evidence, saved learner data that could be lost or mis-scored, and any file that must never be committed (`library/sources`, `library/restricted`, `library/derived`, `library/local`, `.library-local.json`, `work`, release ZIPs).
+- Flag as blocking: a change outside the linked issue's scope (sources a job [adds to the game library](research/game-library/MAINTAINING.md#add-what-you-find) belong to it), a removed, skipped or loosened test, a learner-visible claim without evidence, saved learner data that could be lost or mis-scored, and any file that must never be committed (`library/sources`, `library/restricted`, `library/derived`, `library/local`, `.library-local.json`, `work`, release ZIPs).
 - Check that the PR body's **Evidence** names real commands with results, and that **Not verified** lists what still needs the owner's PC, a browser or a learner.
 - Block Maths or Physics content lacking [reading evidence](library/README.md#required-lesson-readings) for each changed objective. Check the assigned primary and any supplement against the command output. Reject substitutions and unverified claims.
 - For curriculum changes, check that IDs, objectives and links resolve to the assembled course as described in the [app maintenance guide](outputs/python-tutor/AGENTS.md).
