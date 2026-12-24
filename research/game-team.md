@@ -48,6 +48,22 @@ Give two jobs that keep changing each other's answers to one helper. Run at most
 - A lead does best with its own family: Neon with Helium, Opus with Haiku, Codex with a smaller GPT.
 - The team ends with the job. If it did no better than one agent, say so here.
 
+## Talking a choice over
+
+Two agents, sometimes three, may talk before something is decided. The lead starts it, and any helper may ask for it. It is worth it for a choice that several places will depend on, one that is costly to undo, one where two crafts pull apart, or a place that needs a new idea. Not for a fix, a fact that a test or a source settles, or a detail inside one room.
+
+| Need | Who talks |
+| --- | --- |
+| A design seen from another side | Different crafts: Maker with Tuner (can we afford it?), Physicist (is it true?) or Composer (can it be heard?) |
+| A second way to build it | The same craft from another model family, such as Maker on Opus with Coder on Neon or Codex |
+| New ideas | Two agents, each with its own hand of cards from the [library](game-library/combining.md) |
+
+1. **Apart first.** The lead sends both the same question and what must stay true. Each writes its own answer before it sees the other's. For ideas, each deals its own hand with `node tools/game-library.mjs combine`, searches the library for its craft, and brings two ideas with their sources.
+2. **Then two rounds at most,** in one file, `talk-<subject>.md`. The lead wakes them in turn. Each reply says what it takes over, what it still disputes and which test, picture or source would settle it, and offers one thing neither had: a better version, or a blend of both. No praise, and no agreeing just to finish.
+3. **Then one answer.** The last to write puts ten lines at the top: the choice, the best argument against it, the runner-up, what is still open and the cheapest test. The lead decides, or the owner where it is taste. What binds other places goes on the board, and used cards go in the use log.
+
+Choose different model families where you can. In [published tests](https://arxiv.org/abs/2502.08788), debate between copies of one model did not reliably beat a single agent, and mixing models did help. Groups of agents that talk closely also [settle on similar ideas too early](https://arxiv.org/abs/2604.18005), hence *apart first*. Reviewers stay out of it: a Physicist or Player who helped choose a design can't be the one who reviews it.
+
 ## The brief
 
 One page, in this order. Paste the few lines a helper needs instead of naming long files.
@@ -79,7 +95,7 @@ Each game keeps a `BOARD.md`, which starts with its tags and search command, and
 - **Only the lead writes it**, from *Others must know*. Helpers who think a line is wrong propose a better one there, and don't work around it.
 - **In flight** heads the board: each running or paused agent, its tags, its folder and what is reserved for it, written *before* it starts.
 - A changed decision replaces its line. The lead sends the new line at once to every agent in flight with that tag.
-- Two helpers whose places touch both ask the lead, who sends both the same line.
+- Two helpers whose places touch may talk it over, but the lead decides and sends both the same line.
 - About 40 lines at most. When a test can enforce a line, move it into the test and delete it.
 
 The pinned [Agent board](../COLLABORATION.md#agent-board) issue is something else: it tracks who holds which task in the repository.

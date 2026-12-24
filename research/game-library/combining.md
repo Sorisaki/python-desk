@@ -6,7 +6,7 @@ Part of the [Python Desk game reference library](README.md). Read this when you 
 
 **For:** whoever invents a new place, creature, instrument or story. Not for fixes, tuning, reviews, or building from a finished brief.
 
-**One hand per design.** The person who designs the place deals once and passes the result on. If each helper deals its own cards, the room's look, sound and puzzle stop belonging together.
+**One hand per design.** The person who designs the place deals once and passes the result on. If each helper deals its own cards, the room's look, sound and puzzle stop belonging together. The one exception comes before the design: in an [idea talk](../game-team.md#talking-a-choice-over), two agents each deal a hand and compare what they found, and the designer then builds one idea.
 
 **In The Silent Giant** the world is almost Earth, only a little stranger, and nothing in it names or copies a culture of Earth. Take how a thing works and leave its look, names and ornaments behind: a stick chart may become a way to read swell, but no stick chart hangs on a wall there. The game's own physics problems and places come first, and a dealt card may lose to them.
 
