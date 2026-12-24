@@ -13,7 +13,7 @@ This is a toolkit of references for the people and agents building the Python De
 
 **Now and later.** The library is chosen for what the game could become, not only what it is today. Many entries look ahead on purpose: advanced physics (Tong’s notes, Egan’s alternate universes), new kinds of space (HyperRogue, 4D games, Flatland), a full computer-building track (Turing Complete), 3D worlds (Poly Haven, Smithsonian 3D scans), procedural sound (Designing Sound) and space settings (NASA colony art, Atomic Rockets). The science fiction section marks each entry **Now** or **Later**; elsewhere, treat anything beyond the current physics and maths chapters as a later direction.
 
-**Links.** Every link was checked on Dec 23, 2026, and goes straight to the source: the book or its publisher, the scan, the course page, the museum record or the official site. Go to the link rather than searching for the title. An encyclopedia article appears only where the subject is a place, object or idea with no better page of its own, and it is named as an overview. Paid books link to the publisher’s page. If a link breaks, search the exact title and the holding institution named beside it. One exception: the BBC Sound Effects archive blocks automated checks, so its address comes from news coverage of the archive.
+**Links.** Every link was checked on Dec 23 or 24, 2026, and goes straight to the source: the book or its publisher, the scan, the course page, the museum record or the official site. Go to the link rather than searching for the title. An encyclopedia article appears only where the subject is a place, object or idea with no better page of its own, and it is named as an overview. Paid books link to the publisher’s page. If a link breaks, search the exact title and the holding institution named beside it. One exception: the BBC Sound Effects archive blocks automated checks, so its address comes from news coverage of the archive.
 
 ## Start here by role
 
@@ -21,18 +21,18 @@ Each worker reads only its own row: the sections listed and the first picks. Eve
 
 | Role | Building | Read these sections | First picks |
 | --- | --- | --- | --- |
-| Physics and maths content | Puzzles, facts, worked answers, in-game explanations | Physics and maths (rigorous textbooks and problem sets first for puzzles and lessons); Non-English (physics and maths table); World traditions (maths and physics rows) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
+| Physics and maths content | Puzzles, facts, worked answers, in-game explanations | Physics and maths (rigorous textbooks and problem sets first for puzzles and lessons); Non-English (physics and maths table); World traditions (maths and physics rows); Music theory (tuning and acoustics table) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
 | Simulation and engine code | Game loop, physics, grids, procedural shapes | Physics and maths (“Making physics run in a game”); Gameplay (design books) | Gaffer on Games, The Nature of Code, Game Programming Patterns |
 | Game and systems design | Mechanics, progression, puzzles, economy | Gameplay; Science fiction (games table) | Outer Wilds, Opus Magnum, Baba Is You, the Machinations chapter |
-| Art direction and visuals | Look, palette, UI, characters, props | Visual design; Niche art; Bestiaries; Non-English (art table); World traditions (art rows); Image banks | Obra Dinn’s 1-bit notes, Haeckel’s plates, the Public Domain Image Archive, Met Open Access |
-| World, props and level building | Machines, objects, places, landmarks | Tools and architecture; Sacred sites; World traditions; Niche art | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
+| Art direction and visuals | Look, palette, UI, characters, props | Visual design; Furniture and interiors; Niche art; Bestiaries; Non-English (art table); World traditions (art rows); Image banks | Obra Dinn’s 1-bit notes, Haeckel’s plates, the Public Domain Image Archive, Met Open Access |
+| World, props and level building | Machines, objects, places, landmarks | Tools and architecture; Furniture and interiors; Sacred sites; World traditions; Niche art | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
 | Creatures | Animals, monsters, beings | Bestiaries (including the sea and land tables); World traditions (creature rows) | Aldrovandi, Renard’s fish, the Shan Hai Jing, Sekien’s yokai |
-| Story and lore | Setting, invented texts, ciphers, myths | Niche art; Bestiaries; World traditions; Science fiction; Non-English; Sacred sites | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
-| Audio and music | Sound effects, music, procedural sound | Music and sound; Non-English (sound table); World traditions (sound rows) | Kenney audio packs, Tone.js, Designing Sound, the music of Outer Wilds |
+| Story and lore | Setting, invented texts, ciphers, myths | Niche art; Bestiaries; World traditions; Science fiction; Non-English; Sacred sites; Furniture and interiors | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
+| Audio and music | Sound effects, music, procedural sound | Music and sound; Music theory; Non-English (sound table); World traditions (sound rows) | Kenney audio packs, Tone.js, Designing Sound, the music of Outer Wilds |
 
 Any worker about to put an asset into the game also reads “How to use this library” above for the licence rules.
 
-**Sections, in order:** Physics and maths references · Visual design and art direction · Gameplay mechanics, systems and games to study · Tools, machines, trinkets, inventions and architecture · Niche art · Sacred sites, observatories and historic science places · Bestiaries, monsters and folklore · Science fiction and speculative design · Non-English references worth porting · World traditions: Africa, Oceania, the Americas and Asia · Music, sound effects and sound design · Image banks, maps, fonts and free 3D assets · Open questions and limits.
+**Sections, in order:** Physics and maths references · Visual design and art direction · Gameplay mechanics, systems and games to study · Tools, machines, trinkets, inventions and architecture · Furniture and interiors across cultures and periods · Niche art · Sacred sites, observatories and historic science places · Bestiaries, monsters and folklore · Science fiction and speculative design · Non-English references worth porting · World traditions: Africa, Oceania, the Americas and Asia · Music, sound effects and sound design · Music theory across times and cultures · Image banks, maps, fonts and free 3D assets · Open questions and limits.
 
 ## Physics and maths references
 
@@ -199,6 +199,88 @@ First picks: 507 Mechanical Movements for animated mechanisms that could become 
 | [Islamic geometric design (Eric Broug’s GeoGebra constructions)](https://www.geogebra.org/m/dtdza7gp) | Step-by-step compass constructions of star patterns; tiles, floors and doors built from real geometry. | Patterns free; check GeoGebra terms |
 | [Chand Baori stepwell](https://en.wikipedia.org/wiki/Chand_Baori) | 3,500 steps arranged in a deep geometric well; a striking descending level. | Study |
 | [Yingzao Fashi, the 1103 Chinese building manual](https://en.wikipedia.org/wiki/Yingzao_Fashi) | Modular timber rules and interlocking bracket sets; a building system with built-in maths, good for a construction mechanic. | Study |
+
+## Furniture and interiors across cultures and periods
+
+**For:** Art direction and visuals; World, props and level building; Story and lore. Physics and maths content can skip this section.
+
+**First picks:** the Gubbio studiolo for a ready-made “scholar’s study” room full of instruments, Petronella Oortman’s dolls’ house for a whole furnished home in one cabinet, and the Science History Institute’s Fisher Collection for alchemists’ laboratories. All three have public-domain images.
+
+How to read this section: the licence tags follow “How to use this library” above (PD, CC0, CC BY, Study and so on). A scan of an old book is marked PD when the book is long out of copyright, but a library can still attach its own terms to its scan, so record the source of anything you take. “Now” means useful for the rooms, props and study spaces the game is likely to need first; “Later” means a direction for new regions, eras or cultures.
+
+**Pattern books and design treatises (public-domain plates for props)**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Chippendale, *The Gentleman and Cabinet-Maker’s Director* (1754), Smithsonian Libraries](https://library.si.edu/digital-library/book/gentlemancabine00chip), with the Met’s [essay on the Director](https://www.metmuseum.org/toah/hd/tcgc/hd_tcgc.htm) | 160 engraved designs for chairs, bookcases, desks and Chinese and Gothic fancies; a catalogue of drawable 18th-century furniture. | CC0 (Smithsonian scan) | Now |
+| [Hepplewhite, *The Cabinet-Maker and Upholsterer’s Guide* (1788), Met record](https://www.metmuseum.org/art/collection/search/700240) | Lighter Neoclassical chairs, sideboards and shield backs; the plate images shown are downloadable. The full book is not on this page. | PD (Met Open Access) | Later |
+| [Sheraton, *The Cabinet-Maker and Upholsterer’s Drawing-Book* (1793), Internet Archive](https://archive.org/details/cabinetmakerupho00sher_0/mode/2up) | Full scan with plates, including Sheraton’s perspective lessons and trick furniture with hidden mechanisms; good for puzzle desks and secret drawers. | PD book | Now |
+| [Roubo, *L’Art du menuisier* (1769–75), overview](https://en.wikipedia.org/wiki/Andr%C3%A9_Jacob_Roubo) | 383 engraved plates on joinery, coaches, cabinetmaking and marquetry; the workbench-and-tools view of furniture. Scans of the plates are linked from the article but were not checked. | PD book; article CC BY-SA | Now |
+| [Thomas Hope, *Household Furniture and Interior Decoration* (1807), full PDF](https://ia801507.us.archive.org/13/items/Householdfurnit00Hope/Householdfurnit00Hope.pdf), with the [Met’s record and plates](https://www.metmuseum.org/art/collection/search/351777) | Regency rooms styled as Egyptian, Greek and Indian fantasies; a model for themed rooms that mix cultures on purpose. | PD book | Later |
+| [Percier and Fontaine, *Recueil de décorations intérieures* (Internet Archive scan, 70 plates)](https://archive.org/details/gri_33125003480577/gri_33125003480577) and the [1812 edition on Europeana](https://www.europeana.eu/item/07931/diglit_percier1812) | Napoleonic Empire style: beds, thrones, bronzes, wall schemes; crisp line plates that suit an engraved art style. | PD (Archive scan); CC BY-SA 3.0 DE (Heidelberg scan) | Later |
+| [Viollet-le-Duc, *Dictionnaire raisonné du mobilier français*, vol. 2 (1873–74)](https://archive.org/details/dictionnairerai02violuoft) | Medieval French furniture, utensils, musical instruments, games and tools, drawn by the restorer of Notre-Dame; the best single source for medieval rooms. | PD book | Later |
+| [Owen Jones, *The Grammar of Ornament* (1856), full scan](https://archive.org/details/McGillLibrary-rbsc_grammar-ornament_elfNK1510J71856-22115), with the [Met’s article on it](https://www.metmuseum.org/perspectives/grammar-of-ornament) | 100 colour plates of ornament from Egypt, Greece, the Islamic world, India, China, the Celts and more; a pattern source for wallpapers, tiles and borders. | PD book | Now |
+| [Eastlake, *Hints on Household Taste* (1869), Internet Archive](https://archive.org/details/hintsonhousehold00eastiala/page/88/mode/2up) | The Victorian reformer’s guide, with 34 plates of furniture, metalwork and wallpaper; sets a cluttered-versus-honest contrast. | PD book | Later |
+| [Wharton and Codman, *The Decoration of Houses* (1897), Project Gutenberg](https://www.gutenberg.org/ebooks/40367) | A room-by-room guide (libraries, studies, ballrooms, nurseries) with illustrations; useful for how each room’s purpose shapes its layout. | PD (US) | Now |
+| [Edward Morse, *Japanese Homes and Their Surroundings* (1886), Project Gutenberg](https://gutenberg.org/ebooks/52868) | Hundreds of line drawings of Japanese houses: sliding screens, alcoves, cabinets, gardens, joinery; a complete washitsu kit. | PD (US) | Later |
+
+**Period rooms you can walk through (layouts and lighting)**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Studiolo from the Ducal Palace in Gubbio (ca. 1478–82), Met](https://www.metmuseum.org/art/collection/search/198556) | A small study whose inlaid wooden walls fake open cupboards full of instruments, books and scientific objects; perfect for a trompe-l’oeil puzzle room. | PD (Met Open Access) | Now |
+| [Cubiculum from the Villa at Boscoreale (ca. 50–40 BCE), Met](https://www.metmuseum.org/art/collection/search/247017) | A whole Roman bedroom with painted architecture, grotto and townscapes; Roman domestic space beyond temples. | PD (Met Open Access) | Later |
+| [The Damascus Room (1707), Met essay](https://www.metmuseum.org/toah/hd/dama/hd_dama.htm) | An Ottoman-era Syrian reception room with painted and gilded woodwork, stained-glass windows, muqarnas and calligraphy panels. | Free to read | Later |
+| [Boiserie from the Hôtel de Varengeville (ca. 1736–52), Met](https://www.metmuseum.org/art/collection/search/202996) | Carved and gilded Rococo panelling with scrolls, flowers and long-necked birds; the reference for a lavish Rococo salon. | PD (Met Open Access) | Later |
+| [The Lansdowne Dining Room (1766–69), Met essay](https://www.metmuseum.org/toah/hd/lans/hd_lans.htm) | Robert Adam’s Neoclassical room with stucco ceiling, column screen, sculpture niches and Chippendale furniture; Georgian order and symmetry. | Free to read | Later |
+| [Shaker Retiring Room (ca. 1835), Met](https://www.metmuseum.org/about-the-met/collection-areas/the-american-wing/period-rooms/shaker-room), with the [Shaker furniture essay](https://www.metmuseum.org/toah/hd/shak/hd_shak.htm) | Built-in cupboards, peg rails and plain furniture; a calm, minimal room style that reads clearly in a game. | Free to read | Now |
+| [Chinese Scholar’s Study (1797), Minneapolis Institute of Art](https://new.artsmia.org/programs/teachers-and-students/teaching-the-arts/artwork-in-focus/chinese-scholars-study) | “The Studio of Gratifying Discourse”: desk, rocks, root stand and lacquer; a Qing scholar’s room ready to adapt. | Study | Later |
+| [Chinese period rooms, Philadelphia Museum of Art guide](https://philamuseum.libguides.com/period-rooms/east-asian/chinese) and [Iranian and Persian rooms guide](https://philamuseum.libguides.com/period-rooms/east-asian/iranian-persian) | A Ming palace reception hall, a coffered temple ceiling and scholar’s study panels; plus a Sasanian portal, Safavid tile court and a 17th-century Persian room. Each links to the object record. | Study; check each object | Later |
+| [Dolls’ house of Petronella Oortman (ca. 1686–1710), Rijksmuseum](https://rijksmuseum.nl/en/collection/BK-NM-1010), with [10 things about it](https://www.rijksmuseum.nl/en/stories/10-things/story/10-things-about-petronella-s-doll-house) | A wealthy Amsterdam house in miniature: kitchen with running water, a library of 83 tiny books, linen room, nursery; a dollhouse-scale level layout. | PD (Public Domain Mark) | Now |
+| [Thorne Miniature Rooms (1932–40), overview](https://en.wikipedia.org/wiki/Thorne_miniature_rooms) | About 100 rooms at 1:12 scale, Europe from the 13th century and America from the 17th century to the 1930s; a style guide in miniature. Most are at the Art Institute of Chicago. | Study | Later |
+| [Rooms Through Time, Museum of the Home, London](https://www.museumofthehome.org.uk/whats-on/rooms-through-time) | One London living room shown from 1630 to a speculative 2049; how the same room changes across four centuries. | Study | Later |
+| [Mackintosh House virtual tour, Hunterian, Glasgow](https://www.gla.ac.uk/hunterian/visit/our-venues/mackintosh-house/mackintosh-house-virtual-tour) | A 3D walk through the reassembled Mackintosh home: Glasgow Style white rooms, high-backed chairs, stencilled motifs. | Study | Later |
+| [Case Study House #8 (1949), Eames Office](https://eamesoffice.com/the-work/case-study-house-8/) | The Eames house kept as they lived in it: steel-and-glass frame, books, objects and their own furniture; the mid-century modern reference. | Study | Later |
+
+**Cultures and periods, by region**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Tutankhamun object cards, Griffith Institute](https://tutankhamun.griffith.ox.ac.uk/object-cards) | Howard Carter’s excavation cards for the tomb’s chests, beds, chairs and boxes; Egyptian furniture with an archaeologist’s notes attached. | © Griffith Institute; low-resolution downloads; Study | Later |
+| [Canopy of Queen Hetepheres I (reproduction), MFA Boston](https://www.mfa.org/collections/object/canopy-of-queen-hetepheres-i-reproduction-148163) | A gilded portable bed-canopy from about 2575 BC, rebuilt from tomb remains; Old Kingdom furniture that folds and travels. | Study | Later |
+| [Miniature furniture from a Ming tomb, Smarthistory](https://smarthistory.org/miniature-furniture-and-figurines-ming-tomb) and [Ming furniture in woodblock prints, Sotheby’s](https://www.sothebys.com/en/articles/at-home-in-ming-dynasty-china-a-golden-age-of-furniture-seen-in-woodblock-illustrations) | A complete set of 16th-century miniature household furniture, and woodblock scenes showing stools, couch-beds and incense stands in use. | Study | Later |
+| [Korean munbangdo and chaekgeori paintings, Met essay](https://www.metmuseum.org/ja/essays/korean-chaekgeori-paintings) (English text) and [scholar’s studio objects, Smarthistory](https://smarthistory.org/?p=55411) | Joseon screens of books, brushes and inkstones stacked on shelves; illusionistic bookcases for a Korean study. | Free to read | Later |
+| [Tansu chest from Sado Island, Brooklyn Museum](https://brooklynmuseum.org/opencollection/objects/111947) | A Meiji paulownia-and-iron chest of drawers; a usable prop with an open licence. | CC BY | Now |
+| [Beyond the Throne: India’s seats and chairs, Google Arts & Culture](https://artsandculture.google.com/exhibit/beyond-the-throne-the-untold-story-of-india-s-seats-and-chairs/9AKiE_B1vhUNIA) and [silver throne chairs, V&A](https://collections.vam.ac.uk/item/O90873/throne-chairs-and-unknown/) | Indian seating from low stools and thrones through Indo-Islamic and colonial forms; the V&A pair is teak sheathed in silver. | Study; V&A images non-commercial only | Later |
+| [Čehel Sotūn, Isfahan, Encyclopaedia Iranica](https://www.iranicaonline.org/articles/cehel-sotun) | The Safavid pavilion of painted halls and columns (1647); a Persian palace interior with its murals described. | Free to read | Later |
+| [Gold in Asante courtly arts, Met essay](https://www.metmuseum.org/en/essays/gold-in-asante-courtly-arts) | The Golden Stool and the carved stools of Asante chiefs; a stool as a seat of power and soul, ideal for lore. | Free to read | Later |
+| [Headrests, stools and chairs, SIU exhibition](https://conversation2art.siu.edu/headrests-stools-chairs) and [Abbink on southwest Ethiopian headrest-stools (PDF)](https://exchange.umma.umich.edu/system/local_files/files/000/000/199/original/Abbink__Artistry_and_Identity_in_the_Headrests_and_Stools_of_Southwest_Ethiopian_Peoples.pdf) | Ethiopian, Lobi, Ashanti and Kongo seats and headrests; the article explains forms, carving and what each says about its owner. | Study | Later |
+| [Te Hau-ki-Tūranga meeting house, Te Ara](https://teara.govt.nz/en/interactive/43104/te-hau-ki-turanga-meeting-house) and a [papahou treasure box, Te Papa](https://collections.tepapa.govt.nz/object/147564) | An 1840s carved Māori house you can explore panel by panel, and a carved box for treasured items. Treat these as cultural treasures to learn from, not to copy. | Te Ara text CC BY-NC 3.0 NZ; Te Papa image all rights reserved; Study | Later |
+| [Tlingit house partition (about 1840), Denver Art Museum](https://denverartmuseum.org/object/1951.315A-E) and [Northwest Coast bentwood boxes, Smarthistory](https://smarthistory.org/bentwood-boxes-northwest-coast/) | A painted clan-crest screen that divided a house, and boxes bent from a single board; Northwest Coast interiors. Treat as study only. | Study | Later |
+| [Traveling desk (escritorio), Oaxaca, Brooklyn Museum](https://www.brooklynmuseum.org/opencollection/objects/1052) and [cabinet and writing desk, Paraguay missions, LACMA](https://collections.lacma.org/node/2300449) | Inlaid 18th-century Latin American colonial desks; portable writing boxes with many compartments make good puzzle props. | Study | Later |
+| [Biedermeier side chair (ca. 1815–20), Met](https://www.metmuseum.org/art/collection/search/208558) | A Viennese chair in the plain, curved Biedermeier style; a cozy middle-class look between Empire and Victorian. | PD (Met Open Access) | Later |
+| [Watercolor interiors from the Thaw Collection, Cooper Hewitt](https://collection.cooperhewitt.org/highlights/2318805565) | 36 “room portraits” painted 1816 to the 1840s in England, Russia, Austria, Italy, Germany and France; exactly how real 19th-century rooms were furnished and lit. | Check per item | Now |
+| [Carl Larsson, *Ett hem* (A Home), Nationalmuseum via Europeana](https://www.europeana.eu/en/item/2064116/Museu_ProvidedCHO_Nationalmuseum__Sweden_24212) | Watercolours of Larsson’s own Swedish house; the root of the bright Scandinavian home style. | PD (Public Domain Mark) | Later |
+| [Hôtel Tassel (1892–93), overview](https://en.wikipedia.org/wiki/H%C3%B4tel_Tassel) | Horta’s first Art Nouveau house: whiplash curves, iron columns and a glass-roofed stair; organic metalwork for a greenhouse or observatory. | Study | Later |
+| [French Art Deco, Met essay](https://www.metmuseum.org/essays/french-art-deco) | Ruhlmann’s luxury furniture and the 1925 Paris exhibition; streamlined, geometric, rich materials. | Free to read | Later |
+| [Bauhaus-Archiv furniture holdings](https://www.bauhaus.de/en/sammlung/6300_bestaende/6304_moebel/) | Breuer and Mies tubular-steel prototypes and workshop interiors; the clean, functional end of the spectrum. The digital collection is still being built. | Study (images © VG Bild-Kunst) | Later |
+
+**Studies, libraries, laboratories and cabinets of curiosities**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Fisher Collection of alchemy and laboratory art, Science History Institute](https://digital.sciencehistory.org/collections/6108vb26w) | 123 paintings, prints and objects of alchemists, laboratories and early pharmacies; the furnishings of a working lab, shelf by shelf. | PD (122 items); 1 item CC BY | Now |
+| [Ole Worm’s cabinet of curiosities (1655), Public Domain Image Archive](https://pdimagearchive.org/images/71cd4c17-e8e3-471e-b6fb-03b24b2ba864/) | The famous engraving of a collector’s room hung with fish, skulls and specimens; a template for a collection room the player fills. | PD | Now |
+| [The Oval Room (1784), Teylers Museum](https://www.museum.nl/en/teylers-museum/showpiece/de-ovale-zaal) | An intact 18th-century science museum room with display cases and the great electrostatic machine; a real physics room to model. | Study | Now |
+| [Strahov Library halls, Prague](https://www.strahovskyklaster.cz/en/architecture/library-halls) | Baroque Theological Hall (1671–79) with globes and the larger Philosophical Hall (1792–94) with walnut cases and a painted ceiling. | Study | Now |
+| [Admont Abbey library architecture](https://stiftadmont.at/en/architektur/) | The largest monastic library hall: 70 m long, seven domes, 48 windows and a diamond-patterned marble floor; a grand library level. | Study | Later |
+
+**Gaps and what was not checked**
+
+- Roubo’s plates and a full Hepplewhite scan could not be opened; the entries point to an overview and to the Met’s plate images instead.
+- The Columbia and Wisconsin scans of Stickley’s *The Craftsman* (American Arts and Crafts) would not open, so American Arts and Crafts has no entry yet.
+- Coverage is thinner for Indigenous American interiors beyond the Northwest Coast, for Ethiopia beyond headrests and stools, and for Pacific furniture beyond Aotearoa.
+- Several museum pages do not state image terms (MFA Boston, Denver, LACMA, Cooper Hewitt highlights). Treat those as Study until the object’s own rights line says otherwise.
 
 ## Niche art: alchemy, manuscripts, mandalas and outsider art
 
@@ -550,6 +632,81 @@ First picks: Kenney’s CC0 sound packs for placeholder and UI sound today, Tone
 | [Harry Partch’s instruments](https://en.wikipedia.org/wiki/Instruments_by_Harry_Partch) and [43-tone scale](https://en.wikipedia.org/wiki/Harry_Partch%27s_43-tone_scale) | Invented instruments tuned by whole-number ratios; tuning as physics, and strange instruments as in-game objects. | Study |
 | [Kepler’s Harmonices Mundi](https://archive.org/details/ioanniskepplerih00kepl/page/n65) and an [overview](https://en.wikipedia.org/wiki/Harmonice_Mundi) | Planets’ speeds turned into musical intervals; a 1619 “music of the spheres” ready to be made audible. | Original PD |
 
+## Music theory across times and cultures
+
+**For:** Audio and music; Physics and maths content (the tuning and acoustics table, where sound becomes ratios, waves and number).
+
+**First picks:** Ableton’s tuning site to hear and edit maqam, gamelan, Persian and historical European tunings in the browser, Benson’s *Music: A Mathematical Offering* for the maths and physics underneath, and Toussaint’s Euclidean rhythms paper for a rhythm generator that is literally Euclid’s algorithm.
+
+How to read this section: the licence tags follow “How to use this library” above. Theory itself (a ratio, a scale, a rhythm cycle) is free for anyone to use; the tags below are about the texts, recordings and images on each page. “Now” means it fits a physics-and-maths game today (tuning as ratios, acoustics, rhythm as number); “Later” means a culture-specific direction for music in new regions of the game.
+
+**Tuning, acoustics and the maths of sound**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Ableton Tuning site](https://tuning.ableton.com/) | Interactive guide to Arabic maqam, equal divisions, European historical temperaments, just intonation, Persian radif and Sundanese gamelan, with tools to try and edit each tuning. | Free to use; Study | Now |
+| [Benson, *Music: A Mathematical Offering* (free PDF, author’s page)](https://homepages.abdn.ac.uk/d.j.benson/pages/html/maths-music.html) | A mathematician’s full book on the maths and physics of sound and scales, free as a 531-page PDF; the textbook for any tuning puzzle. | Free to read; the author asks people not to re-post it | Now |
+| [Helmholtz, *On the Sensations of Tone* (Ellis translation, 1895), Internet Archive](https://archive.org/details/onsensationsofto00helmrich/mode/2up) | The founding physics of timbre, beats and consonance; its resonators and sirens make good in-game devices. | PD book | Now |
+| [Sethares, *Tuning, Timbre, Spectrum, Scale*: sound examples](https://sethares.engr.wisc.edu/html/soundexamples.html) | Shows that a timbre can be built to fit any scale, so strange tunings sound consonant; a direct recipe for alien-but-pleasing instruments. | Study | Now |
+| [Xenharmonic Wiki, beginner’s guide to scales and tunings](https://en.xen.wiki/w/Beginners_Guide_to_Scales_and_Tunings) | Generators, periods, cents and equal temperaments explained simply; the door to microtonal and non-12-note music. | Study (licence not checked) | Later |
+| [Hass, Tuning and Temperament intro, *Electronic and Computer Music*](https://cmtext.com/appendices/appendix_D.php) | A short, clear walk from the harmonic series through the Pythagorean comma, meantone and microtonal systems, written for electronic musicians. | Free to read, copyrighted | Now |
+| [Kepler, *Harmonices Mundi* (1619), Library of Congress](https://www.loc.gov/item/08009734) | Kepler gave each planet a melody from its orbital speeds; the most famous bridge between physics and music, made for a puzzle. | PD book | Now |
+| [Open Music Theory (version 2)](https://viva.pressbooks.pub/openmusictheory/) | A free undergraduate textbook on harmony, form, rhythm and counterpoint; the default Western reference for composers. | CC BY-SA 4.0 | Now |
+
+**Ancient Mediterranean and the Near East**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Hurrian songs (Ugarit, about 1400 BCE)](https://en.wikipedia.org/wiki/Hurrian_songs) | The oldest substantially complete notated music, for a nine-string lyre; at least five rival reconstructions, which makes a lovely decoding puzzle. | Study; article CC BY-SA | Later |
+| [Hagel, *Music of the Ancient Near East*](https://www.oeaw.ac.at/kal/mane) and [*Ancient Greek Music: The Melodies*](https://www.oeaw.ac.at/kal/agm/docum/main.htm) | A scholar’s notation and MIDI renderings of the Ugarit fragments and the surviving Greek melodies, tuned to the ratios ancient theorists gave. | Study | Later |
+| [Musical system of ancient Greece](https://en.wikipedia.org/wiki/Musical_system_of_ancient_Greece) | Tetrachords, the three genera (diatonic, chromatic, enharmonic), tonoi and the Greater Perfect System; Pythagorean ratios as a game mechanic. | Study; article CC BY-SA | Now |
+| [Monro, *The Modes of Ancient Greek Music* (1894), Project Gutenberg](https://gutenberg.org/cache/epub/40288/pg40288-images.html) | A full Victorian study of the Greek modes and their sources; good for in-game texts in a scholarly voice. | PD (US) | Later |
+
+**Medieval, Renaissance and Baroque Europe**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Boethius songs project, Cambridge: manuscript sources](https://boethius.mus.cam.ac.uk/sources) | Recovered medieval melodies for Boethius’s *Consolation of Philosophy*, with links to 33 manuscripts; Boethius also passed on the idea of the “music of the spheres”. | Study | Later |
+| [Octoechos, the eight church modes](https://en.wikipedia.org/wiki/Octoechos) | The eight-mode system behind Byzantine and medieval chant, compared across Greek, Slavonic and Latin traditions. | Study; article CC BY-SA | Later |
+| [Zarlino, *Le Istitutioni Harmoniche* (1558), IMSLP](<https://imslp.org/wiki/Le_Istitutioni_Harmoniche_(Zarlino,_Gioseffo)>) | The Renaissance case for just intonation and the 12 modes; scans of the 1558, 1562 and 1573 editions. | PD scans | Later |
+| [Mersenne, *Harmonie universelle* (1636–37), IMSLP](<https://imslp.org/wiki/Harmonie_universelle_(Mersenne,_Marin)>) | Mersenne’s study of vibrating strings and of the instruments of his day; physics and instrument plates together. | PD scans; some typeset extracts CC BY-NC-SA or CC BY-SA | Now |
+| [Kircher, *Musurgia Universalis* (1650), IMSLP](<https://imslp.org/wiki/Musurgia_Universalis_(Kircher,_Athanasius)>) | Includes the *arca musarithmica*, a box of rods for composing music by combinatorics; a natural in-game device. | PD scans | Now |
+
+**The Islamic world and Persia**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Maqam World](https://maqamworld.com) | The standard English guide to Arabic maqamat, the ajnas they are built from, and the iqa’at rhythm cycles, with audio. | All rights reserved; Study | Later |
+| [Ṣafī al-Dīn al-Urmawī, *Kitāb al-Adwār* (manuscript), University of Pennsylvania](https://colenda.library.upenn.edu/catalog/81431-p3zm0w) | A 13th-century treatise on modal cycles with circle diagrams of intervals; a beautiful public-domain source for a “music wheel” artefact. | No copyright (US) | Later |
+| [Introduction to Persian Radif, Ableton Tuning](https://tuning.ableton.com/persian-radif) | The radif of melodic figures (gusheh) grouped into twelve dastgāh, with playable tunings. | Study | Later |
+
+**South, East and Southeast Asia**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Rāga Junglism raga index](https://ragajunglism.org/ragas/about) | A free guide to over 366 Hindustani ragas, each with melodic snapshots, audio and video examples and context. | Free, non-commercial; Study | Later |
+| [Tala (music)](<https://en.wikipedia.org/wiki/Tala_(music)>) and [Carnatic tāḷa examples, CompMusic](https://compmusic.upf.edu/examples-taala-carnatic) | How Indian rhythm cycles are counted and grouped around the downbeat (sam), with annotated audio of ādi, rūpaka and chāpu cycles. | Study; article CC BY-SA | Later |
+| [Chinese music theory, Harvard’s Sounding China](https://soundingchina.fas.harvard.edu/Service.html) | The twelve lü pitch pipes and how they were generated, the pentatonic scale and the “eight sounds” grouping of instruments by material. | Study | Later |
+| [Zhu Zaiyu](https://en.wikipedia.org/wiki/Zhu_Zaiyu) | The Ming prince who calculated equal temperament exactly in 1584; a maths-history character and puzzle. | Study; article CC BY-SA | Now |
+| [The modal system in kangen music, Stanford gagaku site](https://gagaku.stanford.edu/en/theory/pitch) | How Japanese court music’s six modes come from the nine tones of the shō mouth organ. | Study | Later |
+| [Korean gugak analysis and datasets, KAIST](https://mac.kaist.ac.kr/gugak/gugak.html) | Korean court music digitised from jeongganbo grid notation, with scale and rhythm (jangdan) data; machine-readable traditional music. | Check the dataset terms | Later |
+| [Alves, graphic representations of gamelan tunings](https://pages.hmc.edu/alves/laras.html) | Measured slendro and pelog tunings, in cents, of named Javanese gamelan; real numbers for an in-game gamelan. | Study (measurements are facts) | Now |
+
+**Africa and rhythm**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Toussaint, “The Euclidean Algorithm Generates Traditional Musical Rhythms”](https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf) | Euclid’s gcd algorithm spreads beats as evenly as possible and reproduces many West African, Cuban and other timelines; rhythm as a maths mechanic. | Study | Now |
+| [Anku, “Circles and Time”, *Music Theory Online*](https://mtosmt.org/issues/mto.00.6.1/mto.00.6.1.anku.php) | African ensemble music as cycles anchored on a regulative bell pattern; a design model for looping, layered rhythm. | Free to read | Later |
+| [Anku, “Principles of Rhythm Integration in African Drumming”](https://sites.ualberta.ca/~michaelf/African%20Music_Site/Rhythm.htm) | How Akan adowa drum parts combine into one composite rhythm that no single player plays. | Free to read | Later |
+
+**Gaps and what was not checked**
+
+- The Thesaurus Musicarum Latinarum (the big archive of medieval Latin music treatises) was offline after an outage at Indiana University, so it has no entry.
+- The Huygens-Fokker Scala archive of about 5,000 scales was not checked; its home page did not come up in searches.
+- Sub-Saharan tunings (mbira, kora), Andean and Indigenous American music, and Byzantine theory beyond the eight modes have no dedicated entries yet.
+- Licences on scholarly pages were mostly not stated; treat them as Study, and take only the theory, never their recordings or text.
+
 ## Image banks, maps, fonts and free 3D assets
 
 First picks: the Met, Smithsonian and Art Institute of Chicago open-access collections, because their public-domain images are released as CC0 and can go straight into the game.
@@ -583,5 +740,5 @@ First picks: the Met, Smithsonian and Art Institute of Chicago open-access colle
 - **Licences:** The compiler read the licence on the source’s own page only for Light and Matter (CC BY-SA) and The Nature of Code (CC BY-NC-SA). The rest come from the sources’ own descriptions or are marked “check”; confirm on the item’s page before shipping an asset, and keep a credits file.
 - **Commercial use:** several sources (MIT OCW, Rumsey maps, some Wellcome and Freesound items, the BBC archive) forbid commercial use. If the game might ever be sold, ship only PD, CC0, CC BY and CC BY-SA items.
 - **Now and later:** only the science fiction section labels each entry. Elsewhere, anything beyond the current physics and maths chapters counts as a later direction.
-- **Thin areas:** the World traditions section now covers Africa, Oceania, the Americas and South and Southeast Asia, but each region has only six to ten entries. Central Asia, the Caucasus, the Arctic beyond Sedna and the Caribbean are still light; add depth where a part of the game calls for it.
+- **Thin areas:** the World traditions section now covers Africa, Oceania, the Americas and South and Southeast Asia, but each region has only six to ten entries. Central Asia, the Caucasus, the Arctic beyond Sedna and the Caribbean are still light. Furniture has no American Arts and Crafts entry and little on Indigenous American interiors beyond the Northwest Coast; music theory lacks the Scala tuning archive, sub-Saharan tunings and Andean music. Add depth where a part of the game calls for it.
 - **Not opened:** the GDC Vault talk, paid books, films and game store pages were judged from search results and reviews, not opened in full.
