@@ -19,19 +19,25 @@ Run at most two makers at once, with a cheap job beside them. More only queue fo
 
 **One maker owns a whole place.** Its physics, puzzle, props, sound, words and automatic play-through all come from the same equation, so splitting one room into an art, a sound and a code department costs more in coordination than it saves. What does deserve its own agent is work that needs fresh eyes, or one voice across many places.
 
-| Role | Call it when | Model and effort | Why |
-| --- | --- | --- | --- |
-| **Maker of a place** | A new room, creature or instrument, start to finish | Opus, medium. High only if the physics has no settled textbook answer | Taste, teaching and true physics in one head. A mistake here teaches something wrong |
-| **Physics reviewer** | After every few places | Opus, medium, a new agent each round | Solves the machines again without seeing the author's sums. Never tell it earlier scores |
-| **Immersion reviewer** | When a stretch can be played through | Opus, medium | Judges look, sound, pace and fun together, as a player meets them |
-| **Music and sound pass** | When several places exist and should sound like one world. Not per room | Opus, medium | One composer's ear over the whole. A room's own noises stay with its maker |
-| **Light and surface pass** | The same, for the look | Opus, medium | Same reason. The lead takes the pictures |
-| **Speed audit** | After a batch of places, or when a place falls below its floor | Gemini 4 Neon, medium. High for a whole-game audit | Long reading of code and profiles, judged by measurements |
-| **Words for the player** | Rarely alone. The maker writes them | Opus, or Sonnet for a revision to a clear example | The owner wants learner-facing prose from these two only |
-| **Pattern work** | Variants of a finished prop, test scaffolding, tidying documents | Gemini Helium, medium | Clear steps, and a check catches mistakes |
-| **Reading that has to choose** | What in these notes, papers or logs matters to us? | Gemini Helium, medium | Kept to the brief better than Haiku in the trial below |
-| **Reading that only has to find** | Pull out every value, quote, link or licence, in a form a script can check | Claude Haiku 5.5, medium | As exact as Helium in the trial, and third-party price lists put it far below Helium per token |
-| **Code to a written contract** | An engine-free core or a tool whose tests already exist | Codex when a session is open, otherwise Helium | The tests decide |
+| Name | Role | Call it when | Model and effort | Why |
+| --- | --- | --- | --- | --- |
+| **Maker** | Maker of a place | A new room, creature or instrument, start to finish | Opus, medium. High only if the physics has no settled textbook answer | Taste, teaching and true physics in one head. A mistake here teaches something wrong |
+| **Physicist** | Physics reviewer | After every few places | Opus, medium, a new agent each round | Solves the machines again without seeing the author's sums. Never tell it earlier scores |
+| **Player** | Immersion reviewer | When a stretch can be played through | Opus, medium | Judges look, sound, pace and fun together, as a player meets them |
+| **Composer** | Music and sound pass | When several places exist and should sound like one world. Not per room | Opus, medium | One composer's ear over the whole. A room's own noises stay with its maker |
+| **Lighter** | Light and surface pass | The same, for the look | Opus, medium | Same reason. The lead takes the pictures |
+| **Tuner** | Speed audit | After a batch of places, or when a place falls below its floor | Gemini 4 Neon, medium. High for a whole-game audit | Long reading of code and profiles, judged by measurements |
+| **Writer** | Words for the player | Rarely alone. The maker writes them | Opus, or Sonnet for a revision to a clear example | The owner wants learner-facing prose from these two only |
+| **Builder** | Pattern work | Variants of a finished prop, test scaffolding, tidying documents | Gemini Helium, medium | Clear steps, and a check catches mistakes |
+| **Scout** | Reading that has to choose | What in these notes, papers or logs matters to us? | Gemini Helium, medium | Kept to the brief better than Haiku in the trial below |
+| **Finder** | Reading that only has to find | Pull out every value, quote, link or licence, in a form a script can check | Claude Haiku 5.5, medium | As exact as Helium in the trial, and third-party price lists put it far below Helium per token |
+| **Coder** | Code to a written contract | An engine-free core or a tool whose tests already exist | Codex when a session is open, otherwise Helium | The tests decide |
+
+**Names.** Every agent is called by its name from the table, then its own subject: `Maker · Salt Garden`, `Physicist · Round 4`, `Composer · Whole score`. The thread that leads is `Lead · The Silent Giant`. A helper's helper puts its lead's name first: `Tuner › Finder · Cave lights`.
+
+- Use the name as the title of the task, in the first line of the brief ("You are Maker · Salt Garden"), as the heading of the hand-over, and wherever one agent mentions another.
+- One name, one agent. A second one on the same subject gets a narrower subject, not a number. Only review rounds are numbered.
+- If an agent gets a different kind of job, start a new agent, or rename it. The name says what it does now.
 
 **Choosing.** Name the hardest decision in the job, then take the cheapest model and lowest effort that gets it right. If only one part is hard, split that part off. Haiku finds, and does not decide. Opus on extra high needs a sentence in the brief saying what it will achieve that high would not, and so far nothing has needed it. If a cheap run fails its check twice, move up one step instead of trying a third time.
 
@@ -45,14 +51,15 @@ Run at most two makers at once, with a cheap job beside them. More only queue fo
 
 One page, in this order. Paste the few lines a helper needs instead of naming long files to read.
 
-1. **Outcome:** what exists when it is done, and what the player feels.
-2. **Hardest decision:** and who takes it.
-3. **Facts:** the numbers, positions and names it must keep to.
-4. **Board lines:** the output of the search below, pasted in.
-5. **Read:** at most three files or sections, each with the reason.
-6. **Check:** the commands that must pass.
-7. **Limits:** its own folder to write in; no engine, no git, no changes to the real tree.
-8. **Return:** what the hand-over must hold.
+1. **Name:** `You are <Name> · <Subject>`, and who leads.
+2. **Outcome:** what exists when it is done, and what the player feels.
+3. **Hardest decision:** and who takes it.
+4. **Facts:** the numbers, positions and names it must keep to.
+5. **Board lines:** the output of the search below, pasted in.
+6. **Read:** at most three files or sections, each with the reason.
+7. **Check:** the commands that must pass.
+8. **Limits:** its own folder to write in; no engine, no git, no changes to the real tree.
+9. **Return:** what the hand-over must hold.
 
 Leave out history, praise, and rules for other roles.
 
