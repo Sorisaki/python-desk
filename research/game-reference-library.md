@@ -1,6 +1,6 @@
 # Python Desk game reference library
 
-> Exported on Dec 23, 2026 from the project owner's private Claude Doc, which stays the working copy. Re-export this file after large edits there.
+> Exported on Dec 24, 2026 from the project owner's private Claude Doc, which stays the working copy. Re-export this file after large edits there.
 
 ## How to use this library
 
@@ -19,7 +19,7 @@ Each worker reads only its own row: the sections listed and the first picks. Eve
 
 | Role | Building | Read these sections | First picks |
 | --- | --- | --- | --- |
-| Physics and maths content | Puzzles, facts, worked answers, in-game explanations | Physics and maths; Non-English (physics and maths table); World traditions (maths and physics rows) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
+| Physics and maths content | Puzzles, facts, worked answers, in-game explanations | Physics and maths (rigorous textbooks and problem sets first for puzzles and lessons); Non-English (physics and maths table); World traditions (maths and physics rows) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
 | Simulation and engine code | Game loop, physics, grids, procedural shapes | Physics and maths (“Making physics run in a game”); Gameplay (design books) | Gaffer on Games, The Nature of Code, Game Programming Patterns |
 | Game and systems design | Mechanics, progression, puzzles, economy | Gameplay; Science fiction (games table) | Outer Wilds, Opus Magnum, Baba Is You, the Machinations chapter |
 | Art direction and visuals | Look, palette, UI, characters, props | Visual design; Niche art; Bestiaries; Non-English (art table); World traditions (art rows); Image banks | Obra Dinn’s 1-bit notes, Haeckel’s plates, the Public Domain Image Archive, Met Open Access |
@@ -34,7 +34,7 @@ Any worker about to put an asset into the game also reads “How to use this lib
 
 ## Physics and maths references
 
-First picks: OpenStax University Physics for any fact a puzzle rests on, The Nature of Code for turning that physics into moving things on screen, and Gaffer on Games before writing the game loop. Everything here is free to read except the last table.
+First picks: OpenStax University Physics for any fact a puzzle rests on, The Nature of Code for turning that physics into moving things on screen, and Gaffer on Games before writing the game loop. For puzzles and lessons, also read the rigorous textbooks and problem sets at the end of this section. Every entry carries its licence.
 
 **Textbooks to check the physics and maths against**
 
@@ -67,6 +67,63 @@ First picks: OpenStax University Physics for any fact a puzzle rests on, The Nat
 | --- | --- | --- |
 | [Visual Complex Analysis (Needham)](https://maa.org/node/113634) | Complex numbers as rotations and flows, all in pictures; rich source of visual puzzles. | Paid |
 | Purcell & Morin, Electricity and Magnetism | The helper’s preferred E&M text; add a copy when you can, and use MIT 8.02 until then. | Paid |
+
+**Rigorous textbooks and problem sets from top programmes**
+
+These set the quality bar for any puzzle, lesson or problem in the game. Read a few problems from each before writing your own. A good problem here has these traits:
+
+- **Well posed:** it gives everything needed, asks one clear thing and has one answer that can be checked.
+- **Full depth:** it uses calculus, linear algebra or differential equations where the physics needs them, and never hides a step behind “it can be shown”.
+- **Checkable:** the solution tests units, limiting cases and symmetry, so a wrong answer shows itself.
+- **Built in stages:** an easy case comes first, and each part leans on the last, which maps well onto levels.
+- **More than one view:** the same idea appears as an equation, a picture and a number.
+
+| Reference | Where it is taught | What makes it good | Free route | Licence |
+| --- | --- | --- | --- | --- |
+| Kleppner & Kolenkow, An Introduction to Mechanics | MIT 8.012, honours first-year mechanics | Calculus and vectors from page one, rotating frames and rigid bodies; problems demand a real setup and a clean derivation. | [8.012 problem sets](https://ocw.mit.edu/courses/8-012-physics-i-classical-mechanics-fall-2008/pages/assignments) | Book paid; OCW CC BY-NC-SA |
+| Morin, Introduction to Classical Mechanics | Harvard Physics 16 | Hundreds of problems graded by difficulty, each with a full solution that checks limiting cases. | [Morin’s books page](https://davidmorin.physics.fas.harvard.edu/books) has sample chapters and extras | Paid |
+| Georgi, The Physics of Waves | Harvard | Builds waves from coupled oscillators, with normal modes as eigenvectors; linear algebra and differential equations working together. | [Author’s free files](https://sites.harvard.edu/hgeorgi/physics-of-wave-files), [LibreTexts edition](<https://phys.libretexts.org/Bookshelves/Waves_and_Acoustics/The_Physics_of_Waves_(Goergi)>) | Free to read |
+| Sussman & Wisdom, Structure and Interpretation of Classical Mechanics | MIT 6.946 and 12.620 | Lagrangian and Hamiltonian mechanics written as runnable code, so no step can be skipped; the textbook closest to how a game computes physics. | [MIT HTML edition](https://groups.csail.mit.edu/mac/users/gjs/6946/sicm-html/book-Z-H-1.html), [open-access edition](https://library.oapen.org/handle/20.500.12657/26048) | Open access |
+| Tong, Classical Dynamics and Vector Calculus | Cambridge Mathematical Tripos | Lecture notes with example sheets; vector calculus taught through fluids and fields. | [Dynamics](https://www.damtp.cam.ac.uk/user/tong/dynamics.htm), [Vector Calculus](https://www.damtp.cam.ac.uk/user/tong/vc.html) | Free to read |
+| MIT 8.04 Quantum Physics I (Zwiebach) | MIT | Complete notes, problem sets and exams; careful with operators and the linear algebra underneath. | [OCW course](https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/) | CC BY-NC-SA |
+| MIT 18.03SC Differential Equations | MIT | Linear equations, Fourier series and Laplace transforms, with small interactive applets (mathlets) beside the problems. | [OCW course](https://www.ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011) | CC BY-NC-SA |
+| Strogatz, Nonlinear Dynamics and Chaos | Cornell; MIT 18.353J | Phase portraits, bifurcations and chaos reasoned out geometrically; rich in systems that surprise. | [18.353J problem sets](https://ocw.mit.edu/courses/18-353j-nonlinear-dynamics-i-chaos-fall-2012/pages/assignments) | Book paid; OCW CC BY-NC-SA |
+| Axler, Linear Algebra Done Right (4th edition) | Proof-based linear algebra courses widely | Operators and eigenvalues without determinants first; short, exact proofs. | [Free edition](https://linear.axler.net/) | CC BY-NC |
+| Treil, Linear Algebra Done Wrong | Brown | A rigorous free companion with more matrix work and applications. | [Author’s page](https://www.math.brown.edu/streil/papers/LADW) | Free to read |
+| Spivak, Calculus, and Apostol, Calculus | Harvard Math 55, Caltech Ma 1, Chicago | Calculus built from axioms; the exercises teach proof as much as computation. | None | Paid |
+| Griffiths, Electrodynamics and Quantum Mechanics; Schroeder, Thermal Physics; Boas, Mathematical Methods | Standard upper-level texts across top US programmes | Clear derivations and deep problem sets for E&M, quantum, statistical physics and the maths toolbox. | MIT OCW courses use matching material | Paid |
+
+**Problem collections**
+
+| Collection | What makes it good | Where to read | Licence |
+| --- | --- | --- | --- |
+| Cambridge Tripos past papers | Short, exact, multi-part questions that climb from a definition to a hard result; a model for staged puzzles. | [Past papers](https://www.maths.cam.ac.uk/undergrad/pastpapers) | Free to read |
+| Putnam competition archive | Twelve hard maths problems a year with solutions; short statements hiding deep ideas. | [Kedlaya’s archive](https://kskedlaya.org/putnam-archive/) | Free to read |
+| Kevin Zhou’s physics olympiad handouts | Problems ordered by difficulty, with full solutions and notes on technique; a model of how to sequence problems. | [Syllabus](https://knzhou.github.io/handouts/Syllabus.pdf), [Mechanics 1](https://knzhou.github.io/handouts/M1.pdf) | Free to read |
+| Mahajan, Street-Fighting Mathematics | Estimation, dimensions and easy cases, the habits that catch errors in a rigorous answer. | [Free PDF on MIT OCW](https://ocw.mit.edu/courses/18-098-street-fighting-mathematics-january-iap-2008/resources/mit18_098iap08_text_pdf/) | CC BY-NC-SA |
+| Morin, Problems and Solutions in Introductory Mechanics | Hundreds of mechanics problems with complete solutions. | [Morin’s books page](https://davidmorin.physics.fas.harvard.edu/books) | Paid |
+| Princeton Problems in Physics with Solutions (Newbury and others) | Problems from Princeton’s graduate preliminary exams. | Library or bookshop | Paid |
+| Lim Yung-Kuo (ed.), Major American Universities PhD Qualifying Questions and Solutions | Qualifying-exam problems from Berkeley, Columbia, MIT, Princeton and others, by subject. | Library or bookshop | Paid |
+
+From the Russian tradition, Irodov’s Problems in General Physics ([Open Library record](https://openlibrary.org/works/OL4544687W)) is the classic book of hard, compact problems across all of introductory physics; check the licence of any edition before reuse. Kvant, in the Non-English section, comes from the same school.
+
+**Visual and interactive problems**
+
+| Source | What makes it good | Where to see it | Licence |
+| --- | --- | --- | --- |
+| 3Blue1Brown | Shows what each operation does geometrically, as motion; a model for turning a proof into an animation. | [Linear algebra series](https://3blue1brown.com/topics/linear-algebra) | Free to watch |
+| PhET simulations (University of Colorado Boulder) | Each simulation is tested with students and built around a common wrong intuition. | [PhET](https://phet.colorado.edu/) | CC BY |
+| Falstad applets | Live ripple tanks, circuits and quantum states where the physics itself is the toy. | [Falstad maths and physics](https://www.falstad.com/mathphysics.html) | Free to use; check terms before reuse |
+| Seeing Theory (Brown) | Probability and statistics taught through interactive visuals. | [Seeing Theory](https://seeing-theory.brown.edu/) | Free to read |
+| Quantum Country | A quantum primer with review questions built into the text and spaced over days; a model for in-game review. | [Quantum Country](https://quantum.country/) | Free to read |
+
+**How good teaching and problems are built**
+
+| Source | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- |
+| Pólya, How to Solve It | Understand the problem, make a plan, carry it out, look back; a ready-made ladder of hints. | [Princeton University Press](https://press.princeton.edu/books/paperback/9780691164076/how-to-solve-it) | Paid |
+| Context-rich problems (University of Minnesota) | Problems written as real situations with no symbols given, so the solver must choose the physics; close to quest design. | [Introduction](https://groups.physics.umn.edu/physed/Research/CRP/crintro.html), [PhysPort guide](https://www.physport.org/methods/Context_Rich_Problems) | Free to read |
+| Peer Instruction and ConcepTests (Mazur, Harvard) | Short conceptual questions that expose a wrong intuition before any maths; good checkpoints between levels. | [Mazur group](https://mazur.harvard.edu/research-areas/peer-instruction) | Free to read |
 
 ## Visual design and art direction
 
