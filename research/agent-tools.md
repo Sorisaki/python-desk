@@ -1,6 +1,6 @@
 # Tools that make agents better at building the Python Desk game
 
-> Compiled Dec 24, 2026 from the project owner's private Claude Doc, which stays the working copy. The links were opened on Dec 23 or 24, 2026. Nothing below was installed or tried in this repository for the write-up.
+> Compiled Dec 24, 2026 from the project owner's private Claude Doc. This file is now the master copy; edit it here. The links were opened on Dec 23 or 24, 2026. Nothing below was installed or tried in this repository for the write-up.
 
 Read this before you build, check or profile anything for the game. Pick the tools your task needs and skip the rest, as with the [game reference library](game-library/README.md#start-here-by-role).
 
@@ -120,7 +120,7 @@ Add a row when you install a tool for shared use (a CI step, a shared config, a 
 
 | Date | Tool and version | Source | Installed or built by, and for what | Where it lives and how to remove it |
 | --- | --- | --- | --- | --- |
-| 2026-12-24 | `tools/game-library.mjs` (built) | This repository | Claude: splits the reference library export into section files, rebuilds `index.tsv`, deals idea cards to combine (`combine`), downloads public-domain texts for offline reading (`fetch`) and checks links, licences, cards and the index in CI | `tools/game-library.mjs` and the Checks step; remove both to retire it |
+| 2026-12-24 | `tools/game-library.mjs` (built) | This repository | Claude: imported the reference library from its export (`split`, now guarded), rebuilds `index.tsv` and the README section list, deals idea cards to combine (`combine`), downloads public-domain texts for offline reading (`fetch`) and checks links, licences, cards and the index in CI | `tools/game-library.mjs` and the Checks step; remove both to retire it |
 
 ## Sources
 
