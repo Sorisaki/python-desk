@@ -10,7 +10,7 @@ The library is a box of parts, not a menu. The job is to put two or three distan
 
 **The method**
 
-- **Draw, don’t pick.** Start from a dealt set of idea cards rather than your own choice: `node tools/game-library.mjs combine` deals two or three cards of different kinds, from different fields and cultures, weighted toward rare and rarely used ones. Put the seed in your pull request so others can deal the same set. Hand-picking slides back to the familiar.
+- **Draw, don’t pick.** Start from a dealt set of idea cards rather than your own choice: `node tools/game-library.mjs combine` deals two or three cards of different kinds, from different fields and cultures, weighted toward rare and rarely used ones. Put the card ids in your pull request; `combine --cards` with those ids deals the same set again, while a seed repeats a deal only until the cards or the log change. Hand-picking slides back to the familiar.
 - **At least one niche part,** and one from a minority, Indigenous, diaspora or small-language tradition whenever the draw allows it.
 - **Write five ideas and drop the first three.** The first ideas are the most typical ones. Rate each idea by how typical it is, and keep the least typical one that passes the keep-or-cut test.
 - **Emergence, not collage.** Test whether a new rule or principle comes from how the parts interact. If you can remove one part and the idea still works, that part was a costume. Juul’s games of emergence and Breath of the Wild’s chemistry rules, below, show the target: a few rules that combine into many situations.
@@ -21,6 +21,18 @@ The library is a box of parts, not a menu. The job is to put two or three distan
 - **Use a twist when stuck.** The combine command prints one constraint, such as “do it the other way round” or “make the mistake the mechanic”. Oulipo, Oblique Strategies and TRIZ are where this habit comes from.
 - **Treat living and sacred traditions with care.** Draw on what communities have published, follow each entry’s licence and notes, and never copy a sacred object.
 - **Say why it works and log it.** Explain the combination in one sentence, then add a row to the use log, [`use-log.tsv`](use-log.tsv). Cards used often are dealt less, so the whole set keeps rotating.
+
+**A worked example**
+
+`node tools/game-library.mjs combine --cards ans-synth,himmapan,banu-musa` deals the ANS synthesizer (Russian: drawings on glass that play as sound), Himmapan creatures (Thai: hybrids from a hidden forest) and Banū Mūsā’s trick vessels (Arabic: siphons and valves that pour and refill by themselves), with the twist “swap a sense: hear what was seen”.
+
+1. A Himmapan beast that sings. Dropped: one of the first, most typical ideas.
+2. A trick vessel shaped like a Himmapan beast. Cut: the creature is a costume, and removing it changes nothing.
+3. Drawings that summon creatures. Dropped: typical, and the drawing does no work.
+4. **Kept.** The hidden forest’s water runs through chains of self-filling vessels, and Himmapan hybrids nest in their air chambers. As siphons fill and empty, each chamber’s resonant pitch changes, so the creatures’ calls tell the player where the water is. *World:* the creatures use the pitch to know when to move, so the vessels and the beasts belong together. *Play:* flow puzzles are solved by ear, and the player learns siphons and air-column resonance, which the physics textbooks can check. *Look and sound:* the vessels are carved in the forest’s own style, so the Abbasid design gives the logic, not the look.
+5. **Changed, then kept as a second direction.** The player paints a spectrum on glass to compose a call; each part of a hybrid answers one band, so drawing the call assembles the creature. It failed *World* at first (why would a forest answer drawings?) and passed once the glass became the forest’s own wind-chimes, so the drawing became a tuning.
+
+Log line: `2026-12-24  21  ans-synth,himmapan,banu-musa  <agent>  idea 4 kept, idea 5 kept after a change  kept  <pull request>`.
 
 **Sources on combining ideas**
 

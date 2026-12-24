@@ -2,8 +2,9 @@
 //
 //   node tools/game-library.mjs split <export.md>    rebuild the generated files in research/game-library/ from a Markdown export
 //   node tools/game-library.mjs index                rebuild index.tsv after editing a section file
-//   node tools/game-library.mjs combine [--seed N] [--n 2|3] [--kind K] [--field F]
-//                                                    deal a set of distant idea cards to combine, with one twist
+//   node tools/game-library.mjs combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c]
+//                                                    deal a set of distant idea cards to combine, with one twist;
+//                                                    --cards deals a logged set again (a seed repeats only while cards and log are unchanged)
 //   node tools/game-library.mjs fetch [--id ID] [--force]
 //                                                    download the public-domain texts in local-sources.tsv to sources/ (not committed)
 //   node tools/game-library.mjs check                verify files, links, licences, cards, use log and index (run in CI)
@@ -116,15 +117,16 @@ function entries(file, text) {
     const licence = plain(col(/^Licence/i))
     out.push({
       file, group, title: plain(row[0]), url: firstUrl(line), licence: licence || 'Study (no licence column)',
-      reuse: reuseClass(licence), when: plain(col(/^(Now or later|Fits)$/i)),
+      reuse: reuseClass(licence), when: plain(col(/^(Now or later|Fits)$/i)), use: plain(col(/^Use for$/i)),
+      note: plain(row[1] ?? '').slice(0, 200),
     })
   }
   return out
 }
 
 const tsv = (rows) =>
-  ['file\tgroup\ttitle\turl\tlicence\treuse\twhen', ...rows.map((r) =>
-    [r.file, r.group, r.title, r.url, r.licence, r.reuse, r.when].map((v) => String(v).replace(/[\t\n]/g, ' ')).join('\t'))].join('\n') + '\n'
+  ['file\tgroup\ttitle\turl\tlicence\treuse\twhen\tuse\tnote', ...rows.map((r) =>
+    [r.file, r.group, r.title, r.url, r.licence, r.reuse, r.when, r.use, r.note].map((v) => String(v).replace(/[\t\n]/g, ' ')).join('\t'))].join('\n') + '\n'
 
 const entryFiles = () => SECTIONS.filter((s) => !['open-questions.md', 'combining.md'].includes(s.file)).map((s) => s.file)
 function buildIndex() {
@@ -192,8 +194,8 @@ function split(exportPath) {
   const readme = `# ${title}\n\n${generatedNote(' Section files live beside this one; read only the ones your role lists.')}\n\n` +
     `## How to use this library\n\n${relink(byHeading.get('How to use this library'))}\n\n` +
     `## Start here by role\n\n${roles.trim()}\n\n` +
-    `**Starting something new.** Deal a set of distant idea cards with \`node tools/game-library.mjs combine\` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv), what has been used is in [use-log.tsv](use-log.tsv), and the draft [design brief](design-brief.md) and [style guide](style-guide.md) say what is decided so far.\n\n` +
-    `**Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a \`reuse\` class (\`yes\`, \`nc\` for non-commercial, \`check\` per item, \`study\`) and Now or later where the section gives it. Search it before opening a section, for example \`grep -i yokai research/game-library/index.tsv\` or \`awk -F'\\t' '$6=="yes"' research/game-library/index.tsv\` for everything that can go into the game.\n\n` +
+    `**Starting something new.** Deal a set of distant idea cards with \`node tools/game-library.mjs combine\` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv), what has been used is in [use-log.tsv](use-log.tsv), and the draft [design brief](design-brief.md) and [style guide](style-guide.md) say what is decided so far. To add entries or cards, follow [MAINTAINING.md](MAINTAINING.md).\n\n` +
+    `**Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a \`reuse\` class (\`yes\`, \`nc\` for non-commercial, \`check\` per item, \`study\`), Now or later and Use for where the section gives them, and the start of the entry's description. Search it before opening a section, for example \`grep -i yokai research/game-library/index.tsv\` or \`awk -F'\\t' '$6=="yes"' research/game-library/index.tsv\` for everything that can go into the game.\n\n` +
     `**Reading offline.** \`node tools/game-library.mjs fetch\` downloads the public-domain texts listed in [local-sources.tsv](local-sources.tsv) to \`research/game-library/sources/\`, which is not committed. Read those copies instead of fetching the same pages again.\n\n` +
     `## Sections\n\n${list}\n`
   writeFileSync(join(DIR, 'README.md'), readme)
@@ -224,11 +226,19 @@ function combine(args) {
     return pool[pool.length - 1]
   }
   const hand = []
+  const chosen = option('--cards', args)
+  if (chosen) {
+    for (const id of chosen.split(',').map((x) => x.trim())) {
+      const c = cards.find((x) => x.id === id)
+      if (!c) die(`No card "${id}" in idea-cards.tsv`)
+      hand.push(c)
+    }
+  }
   const distant = (c) => hand.every((h) => h.kind !== c.kind && h.field !== c.field && h.culture !== c.culture)
   // First card: rare (rarity 3), and of the asked kind or field if given.
   const first = cards.filter((c) => c.rarity === '3' && (!kind || c.kind === kind) && (!field || c.field === field))
-  hand.push(pick(first.length ? first : cards))
-  while (hand.length < n) {
+  if (!hand.length) hand.push(pick(first.length ? first : cards))
+  while (!chosen && hand.length < n) {
     const pool = cards.filter(distant)
     if (!pool.length) break
     hand.push(pick(pool))
@@ -319,4 +329,4 @@ else if (cmd === 'index') { writeFileSync(INDEX, tsv(buildIndex())); console.log
 else if (cmd === 'combine') combine(rest)
 else if (cmd === 'fetch') await fetchSources(rest)
 else if (cmd === 'check') check()
-else die('Usage: node tools/game-library.mjs split <export.md> | index | combine [--seed N] [--n 2|3] [--kind K] [--field F] | fetch [--id ID] [--force] | check')
+else die('Usage: node tools/game-library.mjs split <export.md> | index | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | fetch [--id ID] [--force] | check')

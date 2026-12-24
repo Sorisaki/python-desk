@@ -86,6 +86,13 @@ How to read this section: the licence tags follow “How to use this library” 
 | [Knife River earthlodge, National Park Service](https://www.nps.gov/places/knife-river-earthlodge.htm) and [Hidatsa women and earthlodges](https://www.nps.gov/articles/knri-hidatsa-women-earthlodges-cultural-landscape.htm) | A round timber-and-earth home built and owned by Hidatsa women, with a central fire and a smoke hole; a warm domed interior. | Study | Later |
 | [Seneca bark longhouse, Ganondagan](https://www.ganondagan.org/bark-longhouse) and [Mohawk village construction, New York State Museum](https://exhibitions.nysm.nysed.gov/iroquoisvillage/constructionone.html) | Haudenosaunee longhouses shared by related families, with fires down the middle and sleeping platforms on each side. | Study | Later |
 
+**Pueblo and Southeastern homes**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Taos Pueblo, UNESCO](https://whc.unesco.org/en/list/492/) | Multi-storey adobe homes kept in shape by tribal members, who replaster them with traditional materials; a building that lasts because people keep remaking it. | Study; living community | Now |
+| [Ocmulgee earth lodge, National Park Service](https://www.nps.gov/places/ocmulgee-mounds-earth-lodge.htm) | A Mississippian council chamber whose clay floor dates to about 1015; a round room built for gathering. | PD (US government) | Now |
+
 **Gaps and what was not checked**
 
 - Roubo’s plates and a full Hepplewhite scan could not be opened; the entries point to an overview and to the Met’s plate images instead.

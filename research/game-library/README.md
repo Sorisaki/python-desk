@@ -27,37 +27,37 @@ Each worker reads only its own row: the sections listed and the first picks. Eve
 | --- | --- | --- | --- |
 | Physics and maths content | Puzzles, facts, worked answers, in-game explanations | [Physics and maths](physics-maths.md) (rigorous textbooks and problem sets first for puzzles and lessons); [Non-English](non-english.md) (physics and maths table); [World traditions](world-traditions.md) (maths and physics rows); [Music theory](music-theory.md) (tuning and acoustics table); [Biomes and phenomena](biomes-phenomena.md) (phenomena table) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
 | Simulation and engine code | Game loop, physics, grids, procedural shapes | [Physics and maths](physics-maths.md) (“Making physics run in a game”); [Gameplay](gameplay.md) (design books) | Gaffer on Games, The Nature of Code, Game Programming Patterns |
-| Game and systems design | Mechanics, progression, puzzles, economy | [Gameplay](gameplay.md); [Science fiction](science-fiction.md) (games table) | Outer Wilds, Opus Magnum, Baba Is You, the Machinations chapter |
+| Game and systems design | Mechanics, progression, puzzles, economy | [Gameplay](gameplay.md); [Science fiction](science-fiction.md) (games table); [Biomes and phenomena](biomes-phenomena.md) (phenomena table) | Outer Wilds, Opus Magnum, Baba Is You, the Machinations chapter |
 | Art direction and visuals | Look, palette, UI, characters, props | [Visual design](visual-design.md); [Furniture and interiors](furniture-interiors.md); [Niche art](niche-art.md); [Bestiaries](bestiaries.md); [Non-English](non-english.md) (art table); [World traditions](world-traditions.md) (art rows); [Biomes and phenomena](biomes-phenomena.md); [Image banks](image-banks.md) | Obra Dinn’s 1-bit notes, Haeckel’s plates, the Public Domain Image Archive, Met Open Access |
 | World, props and level building | Machines, objects, places, landmarks | [Tools and architecture](tools-architecture.md); [Furniture and interiors](furniture-interiors.md); [Sacred sites](sacred-sites.md); [World traditions](world-traditions.md); [Biomes and phenomena](biomes-phenomena.md); [Niche art](niche-art.md) | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
 | Creatures | Animals, monsters, beings | [Bestiaries](bestiaries.md) (including the sea and land tables); [World traditions](world-traditions.md) (creature rows); [Biomes and phenomena](biomes-phenomena.md) (ecosystems table) | Aldrovandi, Renard’s fish, the Shan Hai Jing, Sekien’s yokai |
-| Story and lore | Setting, invented texts, ciphers, myths | [Niche art](niche-art.md); [Bestiaries](bestiaries.md); [World traditions](world-traditions.md); [Science fiction](science-fiction.md); [Non-English](non-english.md); [Sacred sites](sacred-sites.md); [Furniture and interiors](furniture-interiors.md) | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
-| Audio and music | Sound effects, music, procedural sound | [Music and sound](music-sound.md); [Music theory](music-theory.md); [Non-English](non-english.md) (sound table); [World traditions](world-traditions.md) (sound rows) | Kenney audio packs, Tone.js, Designing Sound, the music of Outer Wilds |
+| Story and lore | Setting, invented texts, ciphers, myths | [Niche art](niche-art.md); [Bestiaries](bestiaries.md); [World traditions](world-traditions.md); [Science fiction](science-fiction.md); [Non-English](non-english.md); [Sacred sites](sacred-sites.md); [Furniture and interiors](furniture-interiors.md); [Biomes and phenomena](biomes-phenomena.md) (landmarks table) | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
+| Audio and music | Sound effects, music, procedural sound | [Music and sound](music-sound.md); [Music theory](music-theory.md); [Non-English](non-english.md) (sound table); [World traditions](world-traditions.md) (sound rows); [Biomes and phenomena](biomes-phenomena.md) (phenomena table) | Kenney audio packs, Tone.js, Designing Sound, the music of Outer Wilds |
 
 Any worker about to put an asset into the game also reads [How to use this library](#how-to-use-this-library) above for the licence rules.
 
 **Tools.** Anyone who builds, checks or profiles the game, in code, art or sound, also reads the agent tools guide, [`research/agent-tools.md`](../agent-tools.md). It names the tools to adopt first (Playwright MCP and a physics check harness), says agents may install what a tool needs or build reusable tools of their own, and gives the guardrails for both.
 
-**Starting something new.** Deal a set of distant idea cards with `node tools/game-library.mjs combine` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv), what has been used is in [use-log.tsv](use-log.tsv), and the draft [design brief](design-brief.md) and [style guide](style-guide.md) say what is decided so far.
+**Starting something new.** Deal a set of distant idea cards with `node tools/game-library.mjs combine` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv), what has been used is in [use-log.tsv](use-log.tsv), and the draft [design brief](design-brief.md) and [style guide](style-guide.md) say what is decided so far. To add entries or cards, follow [MAINTAINING.md](MAINTAINING.md).
 
-**Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a `reuse` class (`yes`, `nc` for non-commercial, `check` per item, `study`) and Now or later where the section gives it. Search it before opening a section, for example `grep -i yokai research/game-library/index.tsv` or `awk -F'\t' '$6=="yes"' research/game-library/index.tsv` for everything that can go into the game.
+**Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a `reuse` class (`yes`, `nc` for non-commercial, `check` per item, `study`), Now or later and Use for where the section gives them, and the start of the entry's description. Search it before opening a section, for example `grep -i yokai research/game-library/index.tsv` or `awk -F'\t' '$6=="yes"' research/game-library/index.tsv` for everything that can go into the game.
 
 **Reading offline.** `node tools/game-library.mjs fetch` downloads the public-domain texts listed in [local-sources.tsv](local-sources.tsv) to `research/game-library/sources/`, which is not committed. Read those copies instead of fetching the same pages again.
 
 ## Sections
 
-- [Combining the pieces](combining.md): 9 KB
+- [Combining the pieces](combining.md): 10 KB
 - [Physics and maths references](physics-maths.md): 44 entries, 14 KB
 - [Visual design and art direction](visual-design.md): 6 entries, 3 KB
 - [Gameplay mechanics, systems and games to study](gameplay.md): 16 entries, 5 KB
 - [Tools, machines, trinkets, inventions and architecture](tools-architecture.md): 16 entries, 5 KB
-- [Furniture and interiors across cultures and periods](furniture-interiors.md): 51 entries, 19 KB
+- [Furniture and interiors across cultures and periods](furniture-interiors.md): 53 entries, 20 KB
 - [Niche art: alchemy, manuscripts, mandalas and outsider art](niche-art.md): 14 entries, 5 KB
 - [Sacred sites, observatories and historic science places](sacred-sites.md): 35 entries, 10 KB
 - [Bestiaries, monsters and folklore](bestiaries.md): 30 entries, 11 KB
 - [Science fiction and speculative design](science-fiction.md): 16 entries, 5 KB
 - [Non-English references worth porting](non-english.md): 17 entries, 6 KB
-- [World traditions: Africa, Oceania, the Americas and Asia](world-traditions.md): 46 entries, 15 KB
+- [World traditions: Africa, Oceania, the Americas and Asia](world-traditions.md): 54 entries, 17 KB
 - [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 20 entries, 8 KB
 - [Music, sound effects and sound design](music-sound.md): 13 entries, 4 KB
 - [Music theory across times and cultures](music-theory.md): 35 entries, 12 KB

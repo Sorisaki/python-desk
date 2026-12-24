@@ -93,3 +93,26 @@ Many of these traditions belong to living communities. Use the published ideas, 
 | Taíno peoples | Art, lore | The first Caribbean peoples Columbus met, long called extinct and very much alive; their zemí spirit figures and carved seats. | [Smithsonian magazine](https://www.smithsonianmag.com/smithsonian-institution/bringing-taino-peoples-back-history-180967637/) | Study; living community |
 | Vèvè (Haitian Vodou) | Art, lore | Symmetric ritual diagrams drawn in cornmeal to call each spirit (lwa). | [Figge Art Museum, Vèvè of Atibon Legba](https://figgeartmuseum.org/art/collections/item/veve-of-atibon-legba-20030023/1244), [overview](https://en.wikipedia.org/wiki/Veve) | Study; sacred, don’t copy |
 | Lafcadio Hearn, *Two Years in the French West Indies* (1890) | Lore, creatures | Martinique folk tales, ghosts and zombis recorded by a writer who lived there. | [Project Gutenberg](https://gutenberg.org/ebooks/6381) | PD |
+
+**The Pacific beyond Aotearoa and Micronesia**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Vanuatu sand drawings | Maths, art, lore | One finger traces a single unbroken line over an imagined grid; the drawings carry myths and messages among some 80 language groups. | [UNESCO](https://ich.unesco.org/en/RL/vanuatu-sand-drawing-00073) | Study; living tradition |
+| Rapa Nui and the moai | Places, lore | Ancestor statues raised between about the 10th and 16th centuries, and a society changed by an ecological crisis. | [UNESCO](https://whc.unesco.org/en/list/715/) | Study |
+
+**The Horn of Africa and Nubia**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Somali gabay poetry | Sound, lore | Long lines split into half-lines with a strict quantitative metre, every line alliterating on one sound; a poem as a rule system. | [Orwin on Raage Ugaas (2022)](https://unora.unior.it/retrieve/aeeaf281-f9fa-4c75-b8c6-735f9f0f6084/Orwin%20-%202022%20-%20Language%20and%20its%20sound%20in%20%27Allayl%20Dumay%27%20by%20Raage%20.pdf) | Study |
+| Asmara, Eritrea | Places, art | A modernist African city built mostly 1893 to 1941, mixing rationalist cinemas with local building techniques. | [UNESCO](https://whc.unesco.org/en/urban-heritage-atlas/asmara) | Study |
+| Meroë, Sudan | Places | Steep Kushite pyramids of a kingdom that lasted from the 8th century BCE to the 4th century CE. | [UNESCO](https://whc.unesco.org/en/list/1336/) | Study |
+
+**Peoples without a state of their own**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| RomArchive (Roma) | Art, sound, lore | An archive of Romani arts and cultures across every genre, curated with Roma, published in German, English and Romani. | [RomArchive](https://romarchive.eu/en/about/frequently-answered-questions) | Study; check per item |
+| Upopoy and Ainu culture (Japanese) | Places, sound, lore | Reconstructed chise houses, mukkuri mouth harp and dance, and a world in which everything has a soul (ramat). | [Government of Japan (Japanese)](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202012/202012_02_jp.html) | Study; living culture |
+| Omaha music, Library of Congress | Sound | 1890s wax cylinders, 1983 pow-wow songs and Hethu’shka Society songs, with copies returned to the Omaha under the Federal Cylinder Project. | [Library of Congress](https://www.loc.gov/collections/omaha-indian-music/about-this-collection/) | Study; reproduction by tribal permission |
