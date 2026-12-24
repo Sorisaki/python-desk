@@ -54,7 +54,7 @@ Any worker about to put an asset into the game also reads [How to use this libra
 
 ## Sections
 
-- [Combining the pieces](combining.md): 7 KB
+- [Combining the pieces](combining.md): 9 KB
 - [Physics and maths references](physics-maths.md): 49 entries, 16 KB
 - [Visual design and art direction](visual-design.md): 8 entries, 3 KB
 - [Gameplay mechanics, systems and games to study](gameplay.md): 16 entries, 5 KB

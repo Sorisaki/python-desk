@@ -109,6 +109,17 @@ test('a sacred source can be an entry but not a card, and licence words are read
   for (const [i, l] of names.entries()) assert.equal(lib.read('index.tsv').split('\n').find((x) => x.includes(`\tLicence ${i}\t`)).split('\t')[5], classes[l], l)
 })
 
+test('a deal repeats from its seed, and --avoid keeps used moods, situations and moves out', (t) => {
+  const lib = library(t)
+  const line = (r) => r.out.match(/^For a place: mood (.+?); situation (.+?); last move (.+?)\. /m)
+  assert.equal(lib.run('combine', '--seed', '7').out, lib.run('combine', '--seed', '7').out)
+  for (let seed = 1; seed <= 12; seed++) {
+    const [, mood, situation, move] = line(lib.run('combine', '--seed', String(seed)))
+    const again = line(lib.run('combine', '--seed', String(seed), '--avoid', `${mood}, ${situation},${move.toUpperCase()}`))
+    assert.ok(again[1] !== mood && again[2] !== situation && again[3] !== move, `seed ${seed}`)
+  }
+})
+
 test('a dry run writes nothing', (t) => {
   const lib = library(t), before = lib.all()
   const r = lib.add(`section: visual-design.md\n${base}`, '--dry-run')

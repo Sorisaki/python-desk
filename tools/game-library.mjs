@@ -5,7 +5,8 @@
 //                                                    slot new finds into the right tables, with cards and new groups or sections;
 //                                                    the note's format is in research/game-library/MAINTAINING.md
 //   node tools/game-library.mjs combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c]
-//                                                    deal a set of distant idea cards to combine, with one twist;
+//                                                    deal a set of distant idea cards to combine, with one twist,
+//                                                    and for a place a mood, a situation and a last move (--avoid a,b: what the game's places already use);
 //                                                    --cards deals a logged set again (a seed repeats only while cards and log are unchanged)
 //   node tools/game-library.mjs index                rebuild index.tsv and the README's section list after editing a file by hand
 //   node tools/game-library.mjs links                ask every linked page whether it is still there (about a minute)
@@ -35,6 +36,11 @@ const FIRST = ['combining.md', 'physics-maths.md', 'visual-design.md', 'gameplay
 const NOT_ENTRIES = ['README.md', 'MAINTAINING.md', 'combining.md', 'combining-sources.md', 'open-questions.md']
 const NEW_SECTION_MIN = 5
 const CARD_KINDS = new Set(['mechanic', 'principle', 'physics', 'visual', 'sound', 'story', 'creature', 'place', 'object'])
+
+// What a place can be like, beside its cards. The first word or words are what --avoid takes.
+const MOODS = ['frightening', 'eerie', 'funny', 'tender', 'grand', 'furious', 'festive', 'lonely', 'playful', 'solemn', 'dreamlike', 'suspicious', 'hurried', 'greedy', 'proud', 'plain odd']
+const SITUATIONS = ['rescue', 'dispute', 'craft', 'ritual', 'chase', 'repair', 'hunt', 'performance', 'crossing', 'bargain', 'contest', 'siege', 'homecoming', 'escape', 'experiment gone wrong', 'something waking up']
+const MOVES = ['aim', 'tune', 'build', 'balance', 'steer', 'time', 'arrange', 'release', 'carry', 'choose a route', 'hold still', 'listen', 'weigh', 'predict', 'take apart', 'set in motion']
 
 const TWISTS = [
   'Do it the other way round: the player is the thing being measured.',
@@ -180,12 +186,15 @@ function combine(args) {
     console.log(`- ${c.id} (${c.kind}, ${c.field}, ${c.culture}): ${c.hook}\n  ${e ? `${e.url} · ${e.file} · licence: ${e.licence}` : c.entry}`)
   }
   console.log(`\nTwist: ${twist}\n`)
-  console.log('Write five ideas and drop the first three. Keep the physics true.')
+  const avoid = new Set((option('--avoid', args) ?? '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean))
+  const draw = (list) => { const left = list.filter((x) => !avoid.has(x.split(':')[0])); const pool = left.length ? left : list; return pool[Math.floor(rand() * pool.length)] }
+  console.log(`For a place: mood ${draw(MOODS)}; situation ${draw(SITUATIONS)}; last move ${draw(MOVES)}. Keep them, or swap one and say why. Leave out what the game's places already use with --avoid.\n`)
+  console.log('Write five ideas in a file, a line each, before you work any of them out, and drop the first three. Keep the physics true.')
   console.log('Keep an idea only if it passes all three checks, otherwise change it or cut it:')
   console.log('- World: it follows from a cause that world already has, and it has a job there.')
   console.log('- Play: it makes play clearer, richer or more meaningful, and the player can learn it.')
   console.log('- Look and sound: it belongs with what surrounds it.')
-  console.log('For a new place, go on with research/game-world.md: a rough trial of the two boldest, the five-line card, what gets out, the blind check.')
+  console.log('Then try it so that it can fail, play it through on paper, and let a fresh agent check it: "From idea to finished design" in research/game-library/combining.md.')
   console.log('Explain in one sentence why the combination works, then log it:')
   console.log(`${new Date().toISOString().slice(0, 10)}\t${seed}\t${hand.map((c) => c.id).join(',')}\t<agent>\t<what came of it>\t<kept or dropped>\t<pull request or file>`)
 }
