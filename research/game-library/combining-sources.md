@@ -1,0 +1,24 @@
+# Sources on combining ideas
+
+Background to [Combining the pieces](combining.md), for maintainers.
+
+| Source | Idea to use | Where to read | Licence |
+| --- | --- | --- | --- |
+| Koestler, *The Act of Creation* (1964) | Bisociation: a new idea is two unrelated frames of reference colliding. | [Open Library record](https://openlibrary.org/books/OL43325082M) | Study; book in copyright |
+| Boden, *The Creative Mind* (2nd ed., 2004) | Three kinds of creativity: combining, exploring a space and transforming it. Aim past combination toward changing the rules of the space. | [Routledge](https://www.routledge.com/9780415314534) | Paid |
+| Fauconnier and Turner, *The Way We Think* (2002) | Conceptual blending: a blend has structure that neither input had. The test for emergence above. | [Basic Books](https://www.hachettebookgroup.com/titles/gilles-fauconnier/the-way-we-think/9780465087860/) | Paid |
+| Stanley and Lehman, *Why Greatness Cannot Be Planned* (2015) | Fixed objectives mislead; interesting stepping stones lead further. | [Springer](https://www.springer.com/gp/book/9783319155234) | Paid |
+| Lehman and Stanley, “Abandoning Objectives: Evolution through the Search for Novelty Alone” (2011) | Novelty search: rewarding difference alone can beat searching for the goal. | [Paper PDF](https://www.cs.swarthmore.edu/~meeden/cs81/f17/papers/lehman_ecj11.pdf) | Study |
+| Mouret and Clune, “Illuminating search spaces by mapping elites” (2015) | MAP-Elites: keep the best solution in each niche across chosen traits instead of one overall best. | [arXiv](https://arxiv.org/abs/1504.04909) | Study |
+| Zhang and others, “Verbalized Sampling” (2025) | Why language models collapse to typical answers, and a fix: ask for several candidates with how likely each is, then choose from the tail. | [arXiv](https://arxiv.org/abs/2510.01171v3) | Study |
+| Johnson, *Where Good Ideas Come From* (2010) | The adjacent possible: new ideas sit one step from parts that already exist. | [Penguin Random House](https://www.penguinrandomhouse.com/books/299687/where-good-ideas-come-from-by-steven-johnson/9781101444207) | Paid |
+| Arthur, *The Nature of Technology* (2009) | New technologies arise as combinations of existing ones. | [Simon & Schuster](https://www.simonandschuster.com/books/The-Nature-of-Technology/W-Brian-Arthur/9781416544067) | Paid |
+| Lévi-Strauss, *Wild Thought* (*La Pensée sauvage*, 1962; new translation 2021) | The bricoleur: building from a fixed set of odds and ends, much like this library. | [University of Chicago Press excerpt](https://pressblog.uchicago.edu/2021/03/29/read-an-excerpt-from-wild-thought.html) | Paid |
+| Ramon Llull’s *Ars* (Majorca, 13th century) | Lettered rotating wheels that generate every combination of a set of ideas; an early combination machine and a ready interface. | [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/llull/) | Study |
+| Ifá divination system (Yoruba, West Africa) | A corpus of 256 odù, each with its own signature cast with palm nuts or a chain; a living tradition built on a combinatorial set of signs. Structure only, never sacred text. | [UNESCO](https://ich.unesco.org/en/RL/ifa-divination-system-00146) | Study; living sacred tradition |
+| Mitate-e (見立絵, Japan) | Parody pictures that restage a classic in a contemporary scene, read only by viewers who know both; recombination by allusion. | [JAANUS](https://projects.mcah.columbia.edu/jaanus/record/mitatee) | Study |
+| Oulipo, *L’Oulipo : mode d’emploi* (French, BnF, 2014) | Writing under constraints; Queneau’s ten sonnets whose cut lines make 10^14 poems. | [BnF teaching sheet (PDF)](https://multimedia-ext.bnf.fr/pdf/fiche_Oulipo.pdf) | Study |
+| Eno and Schmidt, *Oblique Strategies* (1975) | A deck of cards, each with one sideways instruction for breaking a rut. | [V&A record](https://collections.vam.ac.uk/item/O189938/oblique-strategies-card-eno-brian/) | Study |
+| TRIZ inventive principles (Altshuller, Soviet Union; Livotov’s 2022 edition) | Forty principles for inventing, such as segmentation, “the other way round” and turning harm into benefit, usable as prompts. | [Livotov brochure (PDF)](https://www.hs-kl.de/fileadmin/betriebswirtschaft/Aus_der_BW/Opinnometh/OntoSustIP/40_Inventive_Principles_with_160_Operators_2022.pdf) | Study |
+| Juul, “The Open and the Closed: Games of Emergence and Games of Progression” (2002) | Simple rules combining, leading to variation. | [Author’s site](https://jesperjuul.net/text/openandtheclosed.html) | Free to read |
+| Fujibayashi, Takizawa and Dohta, “Change and Constant: Breaking Conventions with Breath of the Wild” (GDC 2017) | A few element rules (fire, wind, electricity) interacting with physics give many solutions. | [GDC Vault](https://gdcvault.com/play/1024562/Change-and-Constant-Breaking-Conventions) | Free to watch |

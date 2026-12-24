@@ -12,11 +12,11 @@ First picks: OpenStax University Physics for any fact a puzzle rests on, The Nat
 | --- | --- | --- |
 | [OpenStax University Physics, vols 1 to 3](https://openstax.org/books/university-physics-volume-1/pages/preface) | Calculus-based intro physics in clear sections; the safest source for numbers, worked examples and puzzle answers. | CC BY, reuse with credit |
 | [Light and Matter (Crowell)](https://lightandmatter.com/lm) | A second intro text with a lot of hand-drawn figures and conceptual questions that make good in-game riddles. | CC BY-SA |
-| [MIT 8.02 Electricity and Magnetism](https://www.ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2007/pages/syllabus) and the [TEAL course notes](https://web.mit.edu/8.02t/www/coursedocs/overview/book.htm) | The free stand-in for Purcell & Morin that the physics helper already needs; strong on field-line pictures. | OCW: CC BY-NC-SA |
+| [MIT 8.02 Electricity and Magnetism](https://www.ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2007/pages/syllabus) and the [TEAL course notes](https://web.mit.edu/8.02t/www/coursedocs/overview/book.htm) | The free stand-in for Purcell & Morin; strong on field-line pictures. | OCW: CC BY-NC-SA |
 | [MIT TEAL field visualizations](https://web.mit.edu/viz/EM/visualizations/coursenotes/) | Animated field and charge visualizations; a direct model for how fields could look and move in the game. | Study |
 | [Feynman Lectures on Physics](https://www.feynmanlectures.caltech.edu) | Intuition-first explanations, good for in-game lore, a mentor character’s voice or a puzzle’s “aha”. | Free to read, copyrighted |
 | [David Tong’s lecture notes](https://davidtong.org/teaching/) | Cambridge notes from mechanics to field theory; for late-game or advanced content. [Electromagnetism](https://davidtong.org/teaching/electromagnetism/) is a free Purcell-level companion. | Free to read |
-| [MIT 18.06SC Linear Algebra (Strang)](https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011) | Strang’s lectures and notes, the free route to the Strang material the maths helper wanted. | OCW: CC BY-NC-SA |
+| [MIT 18.06SC Linear Algebra (Strang)](https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011) | Strang’s lectures and notes, the free route to Strang’s material. | OCW: CC BY-NC-SA |
 | [Book of Proof (Hammack)](https://www.people.vcu.edu/~rhammack/BookOfProof/indexRED.html) | Sets, logic and proof; fits proof-style puzzles where the player builds an argument step by step. | CC BY-NC-ND, read only |
 | [Byrne’s Euclid, interactive edition](https://www.c82.net/euclid/) | Euclid drawn in coloured shapes instead of letters (1847). Both a maths source and a striking visual style for geometry. | Original PD; check the site’s terms for the redraw |
 | [Sangaku temple geometry](https://en.wikipedia.org/wiki/Sangaku) | Edo-period Japanese geometry problems painted on wooden tablets and hung in shrines; ready-made in-world puzzles with a beautiful look. [More on the solving methods](https://arxiv.org/pdf/1701.08815). | Problems are old and free to use; check image licences |
@@ -25,7 +25,7 @@ First picks: OpenStax University Physics for any fact a puzzle rests on, The Nat
 
 | Reference | Why it helps the game | Licence |
 | --- | --- | --- |
-| [The Nature of Code (Shiffman)](https://natureofcode.com/) | Forces, oscillation, particles, flocking and cellular automata, coded step by step in JavaScript; the closest fit for a browser game. | CC BY-NC-SA |
+| [The Nature of Code (Shiffman)](https://natureofcode.com/) | Forces, oscillation, particles, flocking and cellular automata, coded step by step in JavaScript and easy to carry over to C++. | CC BY-NC-SA |
 | [Gaffer on Games: Fix Your Timestep](https://gafferongames.com/post/fix_your_timestep/) and [Integration Basics](https://gafferongames.com/post/integration_basics/) | Why a game’s physics drifts or explodes and how to keep it stable; read before writing the game loop. | Free to read |
 | [Erin Catto’s Box2D talks](https://box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf), plus [Understanding Constraints](https://box2d.org/files/ErinCatto_UnderstandingConstraints_GDC2014.pdf) | How real game physics engines solve contacts and joints; for anything with ropes, hinges or stacked blocks. | Free to read |
 | [Red Blob Games: hexagonal grids](https://redblobgames.com/grids/hexagons) and [Amit’s A\* pages](https://theory.stanford.edu/~amitp/GameProgramming/) | Grids, coordinates and pathfinding explained with interactive diagrams. The site is also a model for teaching maths interactively. | Free to read |
@@ -36,7 +36,7 @@ First picks: OpenStax University Physics for any fact a puzzle rests on, The Nat
 | Reference | Why it helps the game | Licence |
 | --- | --- | --- |
 | [Visual Complex Analysis (Needham)](https://mitpressbookstore.mit.edu/book/9780192868923) | Complex numbers as rotations and flows, all in pictures; rich source of visual puzzles. | Paid |
-| [Purcell & Morin, Electricity and Magnetism](https://www.cambridge.org/9781107014022) | The helper’s preferred E&M text; add a copy when you can, and use MIT 8.02 until then. | Paid |
+| [Purcell & Morin, Electricity and Magnetism](https://www.cambridge.org/9781107014022) | The best undergraduate E&M text; use MIT 8.02 where no copy is at hand. | Paid |
 
 **Rigorous textbooks and problem sets from top programmes**
 

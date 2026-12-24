@@ -4,7 +4,7 @@ Part of the [Python Desk game reference library](README.md). Licence tags: **PD*
 
 > This file is the master copy. Edit it directly in a pull request, then run `node tools/game-library.mjs index` and `check`. See [MAINTAINING.md](MAINTAINING.md).
 
-First picks: Kenney’s CC0 sound packs for placeholder and UI sound today, Tone.js for making music and sound live in the browser, and Farnell’s Designing Sound for sounds generated from the physics itself. Since Python Desk runs in the browser, prefer tools that work with Web Audio.
+First picks: Kenney’s CC0 sound packs for placeholder and UI sound today, the recorded orchestra in the [tools guide](../agent-tools.md#tools-to-add) for the score, and Farnell’s Designing Sound for sounds generated from the physics itself.
 
 **Sound libraries you can reuse**
 
@@ -16,11 +16,11 @@ First picks: Kenney’s CC0 sound packs for placeholder and UI sound today, Tone
 | [Musopen](https://musopen.org/) | Recordings and scores of classical music released free; period music for historic or alchemical scenes. | Mostly PD; check per recording |
 | [BBC Sound Effects archive](https://sound-effects.bbcrewind.co.uk/search) | 33,000 archive recordings, great for study and prototypes. | Personal, educational or research use only; not for release |
 
-**Making sound in the browser**
+**Making sound from rules**
 
 | Reference | Why it helps the game | Licence |
 | --- | --- | --- |
-| [Tone.js](https://github.com/Tonejs/Tone.js) | A Web Audio framework for synths, sequencing and effects; tie notes to physics events, such as a pendulum’s period. | MIT, reuse |
+| [Tone.js](https://github.com/Tonejs/Tone.js) | For browser pages only. A Web Audio framework for synths, sequencing and effects; tie notes to physics events, such as a pendulum’s period. | MIT, reuse |
 | [sfxr.me (jsfxr)](https://sfxr.me) and [jfxr](https://github.com/ttencate/jfxr) | Make retro sound effects in seconds with sliders, then export or generate them in code. | Open source; sounds you make are yours |
 | [Designing Sound (Andy Farnell)](https://penguinrandomhouse.ca/books/655213/designing-sound-by-andy-farnell/9780262014410) | Builds sounds from their physics (fire, rain, engines, bells) in Pure Data; the reference for procedural audio. Some [practical chapters](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical34.html) are free online. | Paid book; free sample chapters |
 

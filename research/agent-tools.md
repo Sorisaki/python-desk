@@ -2,9 +2,7 @@
 
 For whoever builds, lights, scores, checks or measures **The Silent Giant** (`games/silent-giant`), a Windows game in Unreal Engine 5.9 and Blender. It does not have to run in a browser. Search for your need; you don't have to read the whole page:
 
-```sh
-grep -niE 'cloth|sway|volume|decal' research/agent-tools.md
-```
+`grep -niE 'cloth|sway|decal' research/agent-tools.md`, or in PowerShell `Select-String -Path research\agent-tools.md -Pattern 'cloth|sway|decal'`.
 
 "Tried" means it ran on the owner's PC on Dec 24, 2026. Everything else is a candidate, and the row says what is unknown.
 
@@ -40,7 +38,10 @@ All inside the game's folder; its `README.md` has the details. Only the lead run
 | --- | --- | --- |
 | What went wrong in this log? | `ue_log_digest.py` in `Engine/Extras/AgentTools`; `--baseline` shows only what is new | **Tried.** On its first log it found shadow pages running out, which nobody had noticed. Run it after every tour, play-through and package |
 | Did this change alter the picture? | `look/compare.py` in the same folder, or [FLIP](https://github.com/NVlabs/flip) 1.7 (BSD-3) | Self-test passes, FLIP installs. The first needs a few runs of one build, to learn how much pictures differ by chance |
-| Unattended runs that hang or show a dialog | `-AgentMode`, `-ExitTimeout`, `-HangTimeout`; `Extras/AgentTools/Skills/unreal-headless-run` | Read, not yet in `run.ps1` |
+| Unattended runs that hang or show a dialog | `-AgentMode`, `-ExitTimeout`, `-NoProgressTimeout`, `-HangTimeout`; `Extras/AgentTools/Skills/unreal-headless-run` | Not yet in `run.ps1`. The skill also warns about `Start-Process -Wait` and about two runs sharing one Zen data folder. `run.ps1` does both, so far without trouble |
+| A build fails, or one file needs a quick compile check | `unreal-build-diagnosis` in `Extras/AgentTools/Skills` | Not tried |
+| A crash, or several editors open at once | `ue_crash_triage.py`, `ue_instances.py` in `Extras/AgentTools` | Not tried |
+| A smaller download | `unreal-trim` in `Extras/AgentTools/Skills` | For release time |
 | Which code is slow? | `ue_trace_top.py`, or Epic's Insights and Perf toolsets for MCP | Script starts; toolsets are experimental |
 | Editor work by hand: Niagara, MetaSounds, PCG graphs | Epic's [Unreal MCP](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), plugin `ModelContextProtocol`, with `Plugins/Experimental/Toolsets`, and the installed `unreal-mcp` skill | Ships with the engine, not switched on. Use it for assets that have no good script route, and keep scripts for the rest |
 | Real instruments | [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) (CC0, `SFZ` branch) played by [sfizz](https://github.com/sfztools/sfizz) 1.2.3 (BSD-2) from MIDI | **Tried.** The shore music, same score, with recorded strings, horn and harp: in tune within 12 cents, rendered in under a minute |
@@ -66,7 +67,7 @@ Counted in the game's source on Dec 24, 2026. The game uses Lumen, MegaLights, N
 | Wet lines, salt crust, soot, moss, cracks, carvings | Mesh and deferred decals | In the engine. The cheapest detail there is |
 | Rocks and props that sit in the ground | Runtime virtual textures, to blend the ground's colour and height into the prop | In the engine |
 | Layered matter: wet over stone, wax, skin, pearl, thin films | [Substrate](https://dev.epicgames.com/documentation/unreal-engine/substrate-materials-in-unreal-engine) | Beta. It changes every material, so test on a copy and measure |
-| Clean reflections in mirrors and still water | Lumen [hit lighting for reflections](https://dev.epicgames.com/documentation/unreal-engine/lumen-technical-details-in-unreal-engine), front-layer translucency | Costs time per frame; perhaps only in Contemplate |
+| Clean reflections in mirrors and still water | Lumen [hit lighting for reflections](https://dev.epicgames.com/documentation/unreal-engine/lumen-technical-details-in-unreal-engine), front-layer translucency | Costs time per frame. Measure it, and look for a hitch if it is switched while playing |
 | Creatures that move like animals | Skeletal meshes with Control Rig, driven by our own equations | In the engine |
 | Cloth, weed, ropes, soft bodies | Chaos Cloth; Chaos Flesh | Cloth in the engine, Flesh experimental |
 | Growth and scatter that follow rules (shade, damp, slope) | PCG; Procedural Vegetation Editor | PCG in the engine, the editor experimental |
@@ -75,7 +76,7 @@ Counted in the game's source on Dec 24, 2026. The game uses Lumen, MegaLights, N
 | A grade for each place, focus in Contemplate | Post-process colour grading, depth of field, lens effects | In the engine |
 | Films and stills of the game | Sequencer with Movie Render Graph; the path tracer as the reference for true light | In the engine |
 
-**Changes in 5.9 that touch us**, from the [release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes): `r.Shadow.Virtual.ProjectionResolutionScale` and `AsyncProjection` can make shadows cheaper. Custom HLSL nodes have a Preamble for shared helpers. `r.Lumen.HardwareRayTracing` is now the only switch for Lumen's ray tracing. `r.MegaLights.MinSampleWeight` became `r.LightCulling.MinSampleWeight`. Walking over triangle meshes no longer catches on inner edges.
+**Changes in 5.9 that touch us**, from the [release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes): `r.Shadow.Virtual.ProjectionResolutionScale` and `AsyncProjection` can make virtual shadow maps cheaper, which here means the shore: most cave lights are traced by MegaLights. Custom HLSL nodes have a Preamble for shared helpers. `r.Lumen.HardwareRayTracing` is now the only switch for Lumen's ray tracing. `r.MegaLights.MinSampleWeight` became `r.LightCulling.MinSampleWeight`. Walking over triangle meshes no longer catches on inner edges.
 
 ## Blender 5.3: what we leave unused
 

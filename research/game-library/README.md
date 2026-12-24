@@ -21,10 +21,10 @@ This is a toolkit of references for the people and agents building the Python De
 
 ## Start here by role
 
-**Search, don't read through.** A whole row is 30 to 85 KB, far more than one task needs. Every entry is a single line, so a search over the section files returns complete entries, with link and licence, without opening anything:
+**Search, don't read through.** A whole row is 30 to 85 KB, far more than one task needs. This prints every entry that holds all the words, with its link and licence, and works in any shell (use `.\outputs\python-tutor\windows\node.exe` where `node` is not installed):
 
 ```sh
-grep -hiE 'organ|resonan|bubble' research/game-library/{music-sound,music-theory,biomes-phenomena}.md | cut -c1-600
+node tools/game-library.mjs search bell
 ```
 
 The row for your role says which files to search and which names to try first. Open a section in full only when you are choosing a direction for a whole place. [Combining the pieces](combining.md) is for whoever invents a new place, creature, instrument or story, and not for a fix, a tuning, a review or building from a finished brief.
@@ -38,7 +38,7 @@ The row for your role says which files to search and which names to try first. O
 | World, props and level building | Machines, objects, places, landmarks | [Tools and architecture](tools-architecture.md); [Furniture and interiors](furniture-interiors.md); [Sacred sites](sacred-sites.md); [World traditions](world-traditions.md); [Biomes and phenomena](biomes-phenomena.md); [Niche art](niche-art.md) | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
 | Creatures | Animals, monsters, beings | [Bestiaries](bestiaries.md) (including the sea and land tables); [World traditions](world-traditions.md) (creature rows); [Biomes and phenomena](biomes-phenomena.md) (ecosystems table) | Aldrovandi, Renard’s fish, the Shan Hai Jing, Sekien’s yokai |
 | Story and lore | Setting, invented texts, ciphers, myths | [Niche art](niche-art.md); [Bestiaries](bestiaries.md); [World traditions](world-traditions.md); [Science fiction](science-fiction.md); [Non-English](non-english.md); [Sacred sites](sacred-sites.md); [Furniture and interiors](furniture-interiors.md); [Biomes and phenomena](biomes-phenomena.md) (landmarks table) | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
-| Audio and music | Sound effects, music, procedural sound | [Music and sound](music-sound.md); [Music theory](music-theory.md); [Non-English](non-english.md) (sound table); [World traditions](world-traditions.md) (sound rows); [Biomes and phenomena](biomes-phenomena.md) (phenomena table) | Kenney audio packs, Tone.js, Designing Sound, the music of Outer Wilds |
+| Audio and music | Sound effects, music, procedural sound | [Music and sound](music-sound.md); [Music theory](music-theory.md); [Non-English](non-english.md) (sound table); [World traditions](world-traditions.md) (sound rows); [Biomes and phenomena](biomes-phenomena.md) (phenomena table) | Kenney audio packs, Designing Sound, the just-intonation and tuning tables, the music of Outer Wilds |
 
 Any worker about to put an asset into the game also reads [How to use this library](#how-to-use-this-library) above for the licence rules.
 
@@ -46,13 +46,13 @@ Any worker about to put an asset into the game also reads [How to use this libra
 
 **Starting something new.** Deal a set of distant idea cards with `node tools/game-library.mjs combine` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv) and what has been used is in [use-log.tsv](use-log.tsv). To add entries or cards, follow [MAINTAINING.md](MAINTAINING.md).
 
-**Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a `reuse` class (`yes`, `nc` for non-commercial, `check` per item, `study`), Now or later and Use for where the section gives them, and the start of the entry's description. Search it before opening a section, for example `grep -i yokai research/game-library/index.tsv` or `awk -F'\t' '$6=="yes"' research/game-library/index.tsv` for everything that can go into the game.
+**Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a `reuse` class (`yes`, `nc` for non-commercial, `check` per item, `study`), Now or later and Use for where the section gives them, and the start of the entry's description. Search it with `node tools/game-library.mjs search <words>` before opening a section.
 
 **Reading offline.** `node tools/game-library.mjs fetch` downloads the public-domain texts listed in [local-sources.tsv](local-sources.tsv) to `research/game-library/sources/`, which is not committed. Read those copies instead of fetching the same pages again.
 
 ## Sections
 
-- [Combining the pieces](combining.md): 11 KB
+- [Combining the pieces](combining.md): 6 KB
 - [Physics and maths references](physics-maths.md): 44 entries, 14 KB
 - [Visual design and art direction](visual-design.md): 6 entries, 3 KB
 - [Gameplay mechanics, systems and games to study](gameplay.md): 16 entries, 5 KB

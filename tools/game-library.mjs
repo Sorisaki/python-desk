@@ -3,6 +3,7 @@
 //   node tools/game-library.mjs index                rebuild index.tsv and the README's section list after editing a file
 //   node tools/game-library.mjs split <export.md> --force
 //                                                    one-time import from a Markdown export; overwrites the section files
+//   node tools/game-library.mjs search <words>       entries that hold all the words, with link and licence; works in any shell
 //   node tools/game-library.mjs combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c]
 //                                                    deal a set of distant idea cards to combine, with one twist;
 //                                                    --cards deals a logged set again (a seed repeats only while cards and log are unchanged)
@@ -91,8 +92,9 @@ const firstUrl = (s) => { const m = s.match(/\]\(<(https?:[^>]+)>\)|\]\((https?:
 const reuseClass = (licence) => {
   const l = licence.trim()
   if (!l || /^(Study|Free to read|Free to watch|Free sample|Paid|All rights|©)/i.test(l)) return 'study'
+  if (/\bND\b|read only/i.test(l)) return 'study'
   if (CHECK.test(l)) return 'check'
-  if (REUSE.test(l)) return /\bStudy\b/.test(l) ? 'study' : /check|NC/i.test(l) ? 'check' : 'yes'
+  if (REUSE.test(l)) return /\bStudy\b/.test(l) ? 'study' : /check|paid|NC/i.test(l) ? 'check' : 'yes'
   if (NC.test(l)) return 'nc'
   return 'study'
 }
@@ -120,7 +122,7 @@ function entries(file, text) {
     out.push({
       file, group, title: plain(row[0]), url: firstUrl(line), licence: licence || 'Study (no licence column)',
       reuse: reuseClass(licence), when: plain(col(/^(Now or later|Fits)$/i)), use: plain(col(/^Use for$/i)),
-      note: plain(row[1] ?? '').slice(0, 200),
+      note: plain(row[1] ?? '').slice(0, 200), text: row.map(plain).join(' · '),
     })
   }
   return out
@@ -214,7 +216,9 @@ function rng(seed) {
 
 function combine(args) {
   const seed = Number(option('--seed', args) ?? Math.floor(Math.random() * 1e6))
-  const n = Math.min(3, Math.max(2, Number(option('--n', args) ?? 3)))
+  const n = Number(option('--n', args) ?? 3)
+  if (!Number.isInteger(seed)) die('--seed must be a whole number')
+  if (n !== 2 && n !== 3) die('--n must be 2 or 3')
   const kind = option('--kind', args), field = option('--field', args)
   const cards = readTsv(CARDS)
   const uses = new Map()
@@ -238,9 +242,11 @@ function combine(args) {
     }
   }
   const distant = (c) => hand.every((h) => h.kind !== c.kind && h.field !== c.field && h.culture !== c.culture)
-  // First card: rare (rarity 3), and of the asked kind or field if given.
-  const first = cards.filter((c) => c.rarity === '3' && (!kind || c.kind === kind) && (!field || c.field === field))
-  if (!hand.length) hand.push(pick(first.length ? first : cards))
+  // First card: of the asked kind and field if given, and rare (rarity 3) where there is one.
+  const asked = cards.filter((c) => (!kind || c.kind === kind) && (!field || c.field === field))
+  if (!asked.length) die(`No card has ${[kind && `kind "${kind}"`, field && `field "${field}"`].filter(Boolean).join(' and ')}. Fields: ${[...new Set(cards.map((c) => c.field))].sort().join(', ')}`)
+  const rare = asked.filter((c) => c.rarity === '3')
+  if (!hand.length) hand.push(pick(rare.length ? rare : asked))
   while (!chosen && hand.length < n) {
     const pool = cards.filter(distant)
     if (!pool.length) break
@@ -260,6 +266,14 @@ function combine(args) {
   console.log('- Look and sound: it belongs with what surrounds it.')
   console.log('Explain in one sentence why the combination works, then log it:')
   console.log(`${new Date().toISOString().slice(0, 10)}\t${seed}\t${hand.map((c) => c.id).join(',')}\t<agent>\t<what came of it>\t<kept or dropped>\t<pull request or file>`)
+}
+
+function search(words) {
+  if (!words.length) die('Usage: node tools/game-library.mjs search <words>')
+  const want = words.map((w) => w.toLowerCase())
+  const hits = buildIndex().filter((r) => { const all = Object.values(r).join(' ').toLowerCase(); return want.every((w) => all.includes(w)) })
+  for (const r of hits) console.log(`- ${r.title} [${r.reuse}: ${r.licence}] ${r.file}\n  ${r.text.slice(0, 600)}\n  ${r.url}`)
+  console.log(`${hits.length} entries. Reuse only "yes", or "check" after checking.`)
 }
 
 async function fetchSources(args) {
@@ -350,6 +364,7 @@ const [cmd, ...rest] = process.argv.slice(2)
 if (cmd === 'split') split(rest[0])
 else if (cmd === 'index') { writeFileSync(INDEX, tsv(buildIndex())); refreshSectionList(); console.log('Wrote research/game-library/index.tsv and the README section list.') }
 else if (cmd === 'combine') combine(rest)
+else if (cmd === 'search') search(rest)
 else if (cmd === 'fetch') await fetchSources(rest)
 else if (cmd === 'check') check()
-else die('Usage: node tools/game-library.mjs split <export.md> | index | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | fetch [--id ID] [--force] | check')
+else die('Usage: node tools/game-library.mjs split <export.md> | index | search <words> | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | fetch [--id ID] [--force] | check')
