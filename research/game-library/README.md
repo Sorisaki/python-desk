@@ -38,7 +38,7 @@ The row for your role says which files to search and which names to try first. O
 | World, props and level building | Machines, objects, places, landmarks | [Tools and architecture](tools-architecture.md); [Furniture and interiors](furniture-interiors.md); [Sacred sites](sacred-sites.md); [World traditions](world-traditions.md); [Biomes and phenomena](biomes-phenomena.md); [Niche art](niche-art.md); [Worldbuilding](worldbuilding.md) | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
 | Creatures | Animals, monsters, beings | [Bestiaries](bestiaries.md) (including the sea and land tables); [World traditions](world-traditions.md) (creature rows); [Biomes and phenomena](biomes-phenomena.md) (ecosystems table); [Worldbuilding](worldbuilding.md) | Aldrovandi, Renard’s fish, the Shan Hai Jing, Sekien’s yokai |
 | Story and lore | Setting, invented texts, ciphers, myths | [Niche art](niche-art.md); [Bestiaries](bestiaries.md); [World traditions](world-traditions.md); [Science fiction](science-fiction.md); [Non-English](non-english.md); [Sacred sites](sacred-sites.md); [Furniture and interiors](furniture-interiors.md); [Biomes and phenomena](biomes-phenomena.md) (landmarks table); [Worldbuilding](worldbuilding.md) | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
-| Audio and music | Sound effects, music, procedural sound | [Music and sound](music-sound.md); [Instruments of the world](instruments.md) (start from the sound you need); [Music theory](music-theory.md); [Non-English](non-english.md) (sound table); [World traditions](world-traditions.md) (sound rows); [Biomes and phenomena](biomes-phenomena.md) (phenomena table) | the list of instruments by sound and VCSL’s free recordings, Kenney audio packs, Designing Sound, the just-intonation and tuning tables, the music of Outer Wilds |
+| Audio and music | Sound effects, music, procedural sound | [Music and sound](music-sound.md); [Instruments of the world](instruments.md) (start from the sound you need); [Making music for a game](../game-music.md) (the start page: idea to master, and the review sheet); [Music theory](music-theory.md); [Non-English](non-english.md) (sound table); [World traditions](world-traditions.md) (sound rows); [Biomes and phenomena](biomes-phenomena.md) (phenomena table); [Making the music](making-music.md) | the list of instruments by sound and VCSL’s free recordings, Kenney audio packs, Designing Sound, the just-intonation and tuning tables, the music of Outer Wilds |
 
 Any worker about to put an asset into the game also reads [How to use this library](#how-to-use-this-library) above for the licence rules.
 
@@ -66,10 +66,11 @@ Any worker about to put an asset into the game also reads [How to use this libra
 - [Science fiction and speculative design](science-fiction.md): 16 entries, 5 KB
 - [Non-English references worth porting](non-english.md): 17 entries, 6 KB
 - [World traditions: Africa, Oceania, the Americas and Asia](world-traditions.md): 55 entries, 18 KB
-- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 21 entries, 8 KB
+- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 24 entries, 9 KB
 - [Music, sound effects and sound design](music-sound.md): 14 entries, 5 KB
 - [Music theory across times and cultures](music-theory.md): 35 entries, 12 KB
 - [Image banks, maps, fonts and free 3D assets](image-banks.md): 8 entries, 3 KB
 - [Instruments of the world, and writing for them](instruments.md): 53 entries, 24 KB
-- [Worldbuilding: how to build a world, and worlds that show how](worldbuilding.md): 35 entries, 13 KB
+- [Making the music: timing, mixing, treatment and other ways to compose](making-music.md): 36 entries, 13 KB
+- [Worldbuilding: how to build a world, and worlds that show how](worldbuilding.md): 37 entries, 14 KB
 - [Open questions and limits](open-questions.md): 2 KB
