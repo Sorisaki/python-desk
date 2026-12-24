@@ -13,6 +13,8 @@ This is a toolkit of references for the people and agents building the Python De
 
 **Now and later.** The library is chosen for what the game could become, not only what it is today. Many entries look ahead on purpose: advanced physics (Tong’s notes, Egan’s alternate universes), new kinds of space (HyperRogue, 4D games, Flatland), a full computer-building track (Turing Complete), 3D worlds (Poly Haven, Smithsonian 3D scans), procedural sound (Designing Sound) and space settings (NASA colony art, Atomic Rockets). The science fiction section marks each entry **Now** or **Later**; elsewhere, treat anything beyond the current physics and maths chapters as a later direction.
 
+**Links.** Every link was checked on Dec 23, 2026, and goes straight to the source: the book or its publisher, the scan, the course page, the museum record or the official site. Go to the link rather than searching for the title. An encyclopedia article appears only where the subject is a place, object or idea with no better page of its own, and it is named as an overview. Paid books link to the publisher’s page. If a link breaks, search the exact title and the holding institution named beside it. One exception: the BBC Sound Effects archive blocks automated checks, so its address comes from news coverage of the archive.
+
 ## Start here by role
 
 Each worker reads only its own row: the sections listed and the first picks. Everything else is optional.
@@ -45,9 +47,9 @@ First picks: OpenStax University Physics for any fact a puzzle rests on, The Nat
 | [MIT 8.02 Electricity and Magnetism](https://www.ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2007/pages/syllabus) and the [TEAL course notes](https://web.mit.edu/8.02t/www/coursedocs/overview/book.htm) | The free stand-in for Purcell & Morin that the physics helper already needs; strong on field-line pictures. | OCW: CC BY-NC-SA |
 | [MIT TEAL field visualizations](https://web.mit.edu/viz/EM/visualizations/coursenotes/) | Animated field and charge visualizations; a direct model for how fields could look and move in the game. | Study |
 | [Feynman Lectures on Physics](https://www.feynmanlectures.caltech.edu) | Intuition-first explanations, good for in-game lore, a mentor character’s voice or a puzzle’s “aha”. | Free to read, copyrighted |
-| [David Tong’s lecture notes](https://www.damtp.cam.ac.uk/user/tong/teaching.html) | Cambridge notes from mechanics to field theory; for late-game or advanced content. [Electromagnetism](https://damtp.cam.ac.uk/user/tong/em.html) is a free Purcell-level companion. | Free to read |
+| [David Tong’s lecture notes](https://davidtong.org/teaching/) | Cambridge notes from mechanics to field theory; for late-game or advanced content. [Electromagnetism](https://davidtong.org/teaching/electromagnetism/) is a free Purcell-level companion. | Free to read |
 | [MIT 18.06SC Linear Algebra (Strang)](https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011) | Strang’s lectures and notes, the free route to the Strang material the maths helper wanted. | OCW: CC BY-NC-SA |
-| [Book of Proof (Hammack)](https://people.vcu.edu/~rhammack/BookOfProof) | Sets, logic and proof; fits proof-style puzzles where the player builds an argument step by step. | CC BY-NC-ND, read only |
+| [Book of Proof (Hammack)](https://www.people.vcu.edu/~rhammack/BookOfProof/indexRED.html) | Sets, logic and proof; fits proof-style puzzles where the player builds an argument step by step. | CC BY-NC-ND, read only |
 | [Byrne’s Euclid, interactive edition](https://www.c82.net/euclid/) | Euclid drawn in coloured shapes instead of letters (1847). Both a maths source and a striking visual style for geometry. | Original PD; check the site’s terms for the redraw |
 | [Sangaku temple geometry](https://en.wikipedia.org/wiki/Sangaku) | Edo-period Japanese geometry problems painted on wooden tablets and hung in shrines; ready-made in-world puzzles with a beautiful look. [More on the solving methods](https://arxiv.org/pdf/1701.08815). | Problems are old and free to use; check image licences |
 
@@ -55,7 +57,7 @@ First picks: OpenStax University Physics for any fact a puzzle rests on, The Nat
 
 | Reference | Why it helps the game | Licence |
 | --- | --- | --- |
-| [The Nature of Code (Shiffman)](https://natureofcode.com/credits) | Forces, oscillation, particles, flocking and cellular automata, coded step by step in JavaScript; the closest fit for a browser game. | CC BY-NC-SA |
+| [The Nature of Code (Shiffman)](https://natureofcode.com/) | Forces, oscillation, particles, flocking and cellular automata, coded step by step in JavaScript; the closest fit for a browser game. | CC BY-NC-SA |
 | [Gaffer on Games: Fix Your Timestep](https://gafferongames.com/post/fix_your_timestep/) and [Integration Basics](https://gafferongames.com/post/integration_basics/) | Why a game’s physics drifts or explodes and how to keep it stable; read before writing the game loop. | Free to read |
 | [Erin Catto’s Box2D talks](https://box2d.org/files/ErinCatto_SequentialImpulses_GDC2006.pdf), plus [Understanding Constraints](https://box2d.org/files/ErinCatto_UnderstandingConstraints_GDC2014.pdf) | How real game physics engines solve contacts and joints; for anything with ropes, hinges or stacked blocks. | Free to read |
 | [Red Blob Games: hexagonal grids](https://redblobgames.com/grids/hexagons) and [Amit’s A\* pages](https://theory.stanford.edu/~amitp/GameProgramming/) | Grids, coordinates and pathfinding explained with interactive diagrams. The site is also a model for teaching maths interactively. | Free to read |
@@ -65,8 +67,8 @@ First picks: OpenStax University Physics for any fact a puzzle rests on, The Nat
 
 | Reference | Why it helps the game | Licence |
 | --- | --- | --- |
-| [Visual Complex Analysis (Needham)](https://maa.org/node/113634) | Complex numbers as rotations and flows, all in pictures; rich source of visual puzzles. | Paid |
-| Purcell & Morin, Electricity and Magnetism | The helper’s preferred E&M text; add a copy when you can, and use MIT 8.02 until then. | Paid |
+| [Visual Complex Analysis (Needham)](https://mitpressbookstore.mit.edu/book/9780192868923) | Complex numbers as rotations and flows, all in pictures; rich source of visual puzzles. | Paid |
+| [Purcell & Morin, Electricity and Magnetism](https://www.cambridge.org/9781107014022) | The helper’s preferred E&M text; add a copy when you can, and use MIT 8.02 until then. | Paid |
 
 **Rigorous textbooks and problem sets from top programmes**
 
@@ -84,14 +86,14 @@ These set the quality bar for any puzzle, lesson or problem in the game. Read a 
 | Morin, Introduction to Classical Mechanics | Harvard Physics 16 | Hundreds of problems graded by difficulty, each with a full solution that checks limiting cases. | [Morin’s books page](https://davidmorin.physics.fas.harvard.edu/books) has sample chapters and extras | Paid |
 | Georgi, The Physics of Waves | Harvard | Builds waves from coupled oscillators, with normal modes as eigenvectors; linear algebra and differential equations working together. | [Author’s free files](https://sites.harvard.edu/hgeorgi/physics-of-wave-files), [LibreTexts edition](<https://phys.libretexts.org/Bookshelves/Waves_and_Acoustics/The_Physics_of_Waves_(Goergi)>) | Free to read |
 | Sussman & Wisdom, Structure and Interpretation of Classical Mechanics | MIT 6.946 and 12.620 | Lagrangian and Hamiltonian mechanics written as runnable code, so no step can be skipped; the textbook closest to how a game computes physics. | [MIT HTML edition](https://groups.csail.mit.edu/mac/users/gjs/6946/sicm-html/book-Z-H-1.html), [open-access edition](https://library.oapen.org/handle/20.500.12657/26048) | Open access |
-| Tong, Classical Dynamics and Vector Calculus | Cambridge Mathematical Tripos | Lecture notes with example sheets; vector calculus taught through fluids and fields. | [Dynamics](https://www.damtp.cam.ac.uk/user/tong/dynamics.htm), [Vector Calculus](https://www.damtp.cam.ac.uk/user/tong/vc.html) | Free to read |
+| Tong, Classical Dynamics and Vector Calculus | Cambridge Mathematical Tripos | Lecture notes with example sheets; vector calculus taught through fluids and fields. | [Dynamics](https://davidtong.org/teaching/classical-dynamics/), [Vector Calculus](https://davidtong.org/teaching/vector-calculus/) | Free to read |
 | MIT 8.04 Quantum Physics I (Zwiebach) | MIT | Complete notes, problem sets and exams; careful with operators and the linear algebra underneath. | [OCW course](https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/) | CC BY-NC-SA |
 | MIT 18.03SC Differential Equations | MIT | Linear equations, Fourier series and Laplace transforms, with small interactive applets (mathlets) beside the problems. | [OCW course](https://www.ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011) | CC BY-NC-SA |
 | Strogatz, Nonlinear Dynamics and Chaos | Cornell; MIT 18.353J | Phase portraits, bifurcations and chaos reasoned out geometrically; rich in systems that surprise. | [18.353J problem sets](https://ocw.mit.edu/courses/18-353j-nonlinear-dynamics-i-chaos-fall-2012/pages/assignments) | Book paid; OCW CC BY-NC-SA |
-| Axler, Linear Algebra Done Right (4th edition) | Proof-based linear algebra courses widely | Operators and eigenvalues without determinants first; short, exact proofs. | [Free edition](https://linear.axler.net/) | CC BY-NC |
-| Treil, Linear Algebra Done Wrong | Brown | A rigorous free companion with more matrix work and applications. | [Author’s page](https://www.math.brown.edu/streil/papers/LADW) | Free to read |
-| Spivak, Calculus, and Apostol, Calculus | Harvard Math 55, Caltech Ma 1, Chicago | Calculus built from axioms; the exercises teach proof as much as computation. | None | Paid |
-| Griffiths, Electrodynamics and Quantum Mechanics; Schroeder, Thermal Physics; Boas, Mathematical Methods | Standard upper-level texts across top US programmes | Clear derivations and deep problem sets for E&M, quantum, statistical physics and the maths toolbox. | MIT OCW courses use matching material | Paid |
+| Axler, Linear Algebra Done Right (4th edition) | Proof-based linear algebra courses widely | Operators and eigenvalues without determinants first; short, exact proofs. | [Free edition](https://linear.axler.net/), [direct PDF](https://linear.axler.net/LADR4e.pdf) | CC BY-NC |
+| Treil, Linear Algebra Done Wrong | Brown | A rigorous free companion with more matrix work and applications. | [Author’s page](https://sites.google.com/a/brown.edu/sergei-treil-homepage/linear-algebra-done-wrong) | Free to read |
+| Spivak, Calculus, and Apostol, Calculus | Harvard Math 55, Caltech Ma 1, Chicago | Calculus built from axioms; the exercises teach proof as much as computation. | None free; [Spivak](https://mathpop.com/products/calculus-4th-edition), [Apostol](https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0471000051,descCd-tableOfContents.html) | Paid |
+| Griffiths, Electrodynamics and Quantum Mechanics; Schroeder, Thermal Physics; Boas, Mathematical Methods | Standard upper-level texts across top US programmes | Clear derivations and deep problem sets for E&M, quantum, statistical physics and the maths toolbox. | [Griffiths, Electrodynamics](https://www.cambridge.org/highereducation/product/FD23E188E2BDCDB40199CFE3386EC08F), [Schroeder](https://physics.weber.edu/thermal), [Boas](https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0471198269.html) | Paid |
 
 **Problem collections**
 
@@ -102,8 +104,8 @@ These set the quality bar for any puzzle, lesson or problem in the game. Read a 
 | Kevin Zhou’s physics olympiad handouts | Problems ordered by difficulty, with full solutions and notes on technique; a model of how to sequence problems. | [Syllabus](https://knzhou.github.io/handouts/Syllabus.pdf), [Mechanics 1](https://knzhou.github.io/handouts/M1.pdf) | Free to read |
 | Mahajan, Street-Fighting Mathematics | Estimation, dimensions and easy cases, the habits that catch errors in a rigorous answer. | [Free PDF on MIT OCW](https://ocw.mit.edu/courses/18-098-street-fighting-mathematics-january-iap-2008/resources/mit18_098iap08_text_pdf/) | CC BY-NC-SA |
 | Morin, Problems and Solutions in Introductory Mechanics | Hundreds of mechanics problems with complete solutions. | [Morin’s books page](https://davidmorin.physics.fas.harvard.edu/books) | Paid |
-| Princeton Problems in Physics with Solutions (Newbury and others) | Problems from Princeton’s graduate preliminary exams. | Library or bookshop | Paid |
-| Lim Yung-Kuo (ed.), Major American Universities PhD Qualifying Questions and Solutions | Qualifying-exam problems from Berkeley, Columbia, MIT, Princeton and others, by subject. | Library or bookshop | Paid |
+| Princeton Problems in Physics with Solutions (Newbury and others) | Problems from Princeton’s graduate preliminary exams. | [Princeton University Press](https://press.princeton.edu/isbn/9781400873142) | Paid |
+| Lim Yung-Kuo (ed.), Major American Universities PhD Qualifying Questions and Solutions | Qualifying-exam problems from Berkeley, Columbia, MIT, Princeton and others, by subject. | [World Scientific series page](https://worldscientific.com/worldscibooks/10.1142/4139) | Paid |
 
 From the Russian tradition, Irodov’s Problems in General Physics ([Open Library record](https://openlibrary.org/works/OL4544687W)) is the classic book of hard, compact problems across all of introductory physics; check the licence of any edition before reuse. Kvant, in the Non-English section, comes from the same school.
 
@@ -210,7 +212,7 @@ First picks: the Public Domain Image Archive for a fast, reusable mood board, At
 | [Atalanta Fugiens: Furnace and Fugue digital edition](https://open.upress.virginia.edu/projects/furnace-and-fugue) | Michael Maier’s 1618 alchemy book of 50 emblems, each paired with a three-voice fugue you can play and hear. A model for linking puzzles, images and music. | Original PD; check the edition’s terms for recordings |
 | [Robert Fludd’s images of the divine](https://publicdomainreview.org/essay/robert-fludd-and-his-images-of-the-divine/) and [full scans of Utriusque Cosmi](https://archive.org/details/utriusquecosmima01flud) | 17th-century engravings of the cosmos as nested rings, monochords and machines. | PD |
 | [Splendor Solis (British Library, Harley MS 3469)](https://www.medievalists.net/2012/08/harley-ms-3469-splendor-solis-or-splendour-of-the-sun-a-german-alchemical-manuscript/) | Lavish 16th-century alchemical paintings with flasks, suns and kings; colour and symbolism to borrow. A 1920s [black-and-white edition](https://archive.org/details/cu31924012366021) is on Internet Archive. | PD |
-| [Voynich Manuscript (Beinecke Library)](https://beinecke.library.yale.edu/collections/highlights/voynich-manuscript) and the [full digitized copy](https://collections.library.yale.edu/catalog/2002046) | An unreadable illustrated book of plants, stars and bathing figures; perfect for an in-game cipher or lost text. | Check Yale’s rights note |
+| [Voynich Manuscript (Beinecke Library)](https://beinecke.library.yale.edu/collections/highlights/voynich-manuscript) and the [full digitized copy](https://pre1600ms.beinecke.library.yale.edu/docs/pre1600.ms408.HTM) | An unreadable illustrated book of plants, stars and bathing figures; perfect for an in-game cipher or lost text. | Check Yale’s rights note |
 | [Athanasius Kircher, Mundus Subterraneus](https://digital.sciencehistory.org/works/48i3cct) | 1665 cutaways of a fire-filled, water-veined Earth; volcanic and underground level ideas. | PD |
 | [Codex Seraphinianus (Serafini)](https://en.wikipedia.org/wiki/Codex_Seraphinianus) | A modern encyclopedia of an imaginary world in an invented script; the gold standard for fake-scientific worldbuilding. | Study only, copyrighted |
 
@@ -219,17 +221,17 @@ First picks: the Public Domain Image Archive for a fast, reusable mood board, At
 | Reference | Why it helps the game | Licence |
 | --- | --- | --- |
 | [Book of Kells (Trinity College Dublin)](https://www.tcd.ie/library/research-collections/book-of-kells.php) | Interlace knots and decorated capitals; ideal for borders, titles and knot puzzles. TCD also opened [60 more manuscripts](https://www.irishtimes.com/culture/books/2023/12/02/not-just-the-book-of-kells-trinity-college-dublin-opens-online-access-to-60-of-its-medieval-manuscripts). | Check TCD’s terms |
-| [Mandalas at the Rubin Museum](https://collection.rubinmuseum.org/objects/1109/mandala-of-hevajra) and [Himalayan Art Resources](https://www.himalayanart.org/items/364) | Tibetan mandalas: symmetric maps of a palace and cosmos; a natural layout for a hub level or skill map. | Check per item |
-| [Hokusai at the Met](https://www.metmuseum.org/art/collection/search?q=hokusai) | Woodblock prints and sketchbooks; waves, machines and everyday crafts in bold line. | PD; Met open-access items free to use |
-| [Angkor’s temple-mountain plan (Penn Museum)](https://penn.museum/sites/expedition/the-angkorean-temple-mountain) and [time and astronomy in Angkor Wat](https://www.ece.lsu.edu/kak/ang3.pdf) | A temple laid out as a model of the cosmos, with astronomical alignments; a level whose geometry carries a secret. | Study |
+| [Mandalas at the Rubin Museum](https://rubinmuseum.org/collection/f1996-1-8/) and [Himalayan Art Resources](https://www.himalayanart.org/items/364) | Tibetan mandalas: symmetric maps of a palace and cosmos; a natural layout for a hub level or skill map. | Check per item |
+| [Hokusai’s Manga sketchbooks at the Met](https://metmuseum.org/art/collection/search/57804) | Woodblock prints and sketchbooks; waves, machines and everyday crafts in bold line. | PD; Met open-access items free to use |
+| [Angkor at UNESCO](https://whc.unesco.org/en/list/668/) and [time and astronomy in Angkor Wat](https://www.ece.lsu.edu/kak/ang3.pdf) | A temple laid out as a model of the cosmos, with astronomical alignments; a level whose geometry carries a secret. | Study |
 
 **Outsider art**
 
 | Reference | Why it helps the game | Licence |
 | --- | --- | --- |
 | [Collection de l’Art Brut, Lausanne](https://artbrut.ch/en/events/permanent-exhibition) and its [Adolf Wölfli page](https://artbrut.ch/en/artists/woelfli-adolf) | The founding collection of outsider art; Wölfli’s dense, map-like pages mix music staves, numbers and invented cities. | Study; Wölfli died 1930, check image rights |
-| [Prinzhorn Collection, Heidelberg](https://en.wikipedia.org/wiki/Prinzhorn_Collection) | Early 20th-century art made in psychiatric hospitals; strange machines and personal cosmologies. | Study |
-| [Hilma af Klint](https://en.wikipedia.org/wiki/Hilma_af_Klint) | Early abstract spiritual diagrams: spirals, petals and paired symbols in soft colour. | Study; she died 1944, so check rights per image |
+| [Prinzhorn Collection, Heidelberg](https://www.sammlung-prinzhorn.de/en/sammlung/kuenstlerinnen/) | Early 20th-century art made in psychiatric hospitals; strange machines and personal cosmologies. | Study |
+| [Hilma af Klint](https://hilmaafklint.se/hilma-af-klint-catalogue-raisonne/) | Early abstract spiritual diagrams: spirals, petals and paired symbols in soft colour. | Study; she died 1944, so check rights per image |
 
 ## Sacred sites, observatories and historic science places
 
@@ -239,7 +241,7 @@ First picks for a physics game: San Petronio’s meridian line, Konark’s sundi
 
 | Site or style | What to draw from it | Where to read |
 | --- | --- | --- |
-| Konark Sun Temple, Odisha | A temple built as the sun god’s chariot; its carved stone wheels work as sundials. | [UNESCO](https://whc.unesco.org/en/list/246/.htm), [World History](https://www.worldhistory.org/Konark_Sun_Temple) |
+| Konark Sun Temple, Odisha | A temple built as the sun god’s chariot; its carved stone wheels work as sundials. | [UNESCO](https://whc.unesco.org/en/list/246/), [World History](https://www.worldhistory.org/Konark_Sun_Temple) |
 | Khajuraho temples | Towers that rise in repeating, nested peaks, an almost fractal profile. | [UNESCO](https://whc.unesco.org/fr/list/240) |
 | Meenakshi Temple, Madurai | Gateway towers (gopurams) covered in painted figures; dense colour and vertical layering. | [Smarthistory](https://smarthistory.org/?p=25759) |
 
@@ -247,7 +249,7 @@ First picks for a physics game: San Petronio’s meridian line, Konark’s sundi
 
 | Site or style | What to draw from it | Where to read |
 | --- | --- | --- |
-| Borobudur, Java | A whole hill shaped as a mandala; pilgrims climb terrace by terrace past carved panels. A natural model for a level you ascend. | [UNESCO Silk Road page](https://en.unesco.org/silkroad/silk-road-themes/world-heritage-sites/borobudur-temple-compounds) |
+| Borobudur, Java | A whole hill shaped as a mandala; pilgrims climb terrace by terrace past carved panels. A natural model for a level you ascend. | [UNESCO](https://whc.unesco.org/en/list/592/) |
 | Mogao Caves, Dunhuang | Hundreds of painted caves on the Silk Road, now digitized. | [Smarthistory](https://smarthistory.org/?p=1924), [Digital Dunhuang](https://en.people.cn/n3/2023/0419/c90000-20007995.html) |
 | Tibetan mandalas | See the Niche art section. |  |
 
@@ -257,7 +259,7 @@ First picks for a physics game: San Petronio’s meridian line, Konark’s sundi
 | --- | --- | --- |
 | Alhambra, Granada | Andalusian palace of tiled patterns, carved plaster, water channels and courts. | [UNESCO](https://whc.unesco.org/en/list/314/) |
 | Mosque-Cathedral of Córdoba | A forest of striped double arches; a hypnotic repeating space. | [UNESCO, Historic Centre of Córdoba](https://whc.unesco.org/en/list/00313/) |
-| Sheikh Lotfollah Mosque, Isfahan | A dome whose tilework spirals to a single point; muqarnas (honeycomb vaults) at the entry. | [Overview](https://www.ancient-history-sites.com/sites/sheikh-lotfollah-mosque/) |
+| Sheikh Lotfollah Mosque, Isfahan | A dome whose tilework spirals to a single point; muqarnas (honeycomb vaults) at the entry. | [UNESCO, Meidan Emam](https://whc.unesco.org/en/list/115/) |
 | Darb-e Imam shrine girih tiles, Isfahan | 15th-century tiles that form near-perfect quasicrystal patterns, centuries before Penrose. A real maths secret hidden in decoration. | [Nature news](https://www.nature.com/news/2007/070219/full/news070219-9.html), [Physics World](https://physicsworld.com/a/islamic-quasicrystals-predate-penrose-tiles/), [tiling details](https://tilings.math.uni-bielefeld.de/substitution/darb-i-imam-shrine/) |
 
 **Sikh**
@@ -274,7 +276,7 @@ First picks for a physics game: San Petronio’s meridian line, Konark’s sundi
 | San Petronio, Bologna | Cassini’s meridian line: a hole in the roof casts the sun onto a 67 m brass line on the floor, turning the church into an observatory. | [Linda Hall Library](https://www.lindahall.org/experience/digital-exhibitions/sun-in-early-modernity/04-architecture-solar-design/meridian-lines/), [Cassini’s account](https://ssp.imcce.fr/meridienne/italie.php?lang=en) |
 | Hagia Sophia, Istanbul | A vast dome floating on pendentives over a ring of windows; Byzantine engineering at its peak. | [ASCE engineering article](https://www.asce.org/publications-and-news/civil-engineering-source/civil-engineering-magazine/issues/magazine-issue/article/2022/01/tent-of-the-heavens) |
 | Kizhi Pogost, Russia | Orthodox wooden churches with 22 onion domes, built without nails. | [UNESCO](https://whc.unesco.org/en/list/544) |
-| Rock-hewn churches of Lalibela, Ethiopia | Ethiopian Orthodox churches carved downward out of solid rock. | [UNESCO](https://whc.unesco.org/en/list/18/documents), [Met essay](https://www.metmuseum.org/ko/essays/the-rock-hewn-churches-of-lalibela) |
+| Rock-hewn churches of Lalibela, Ethiopia | Ethiopian Orthodox churches carved downward out of solid rock. | [UNESCO](https://whc.unesco.org/en/list/18/), [Met essay](https://www.metmuseum.org/essays/the-rock-hewn-churches-of-lalibela) |
 | Urnes Stave Church, Norway | A wooden church whose carvings of interlocking beasts carry Viking-age style into Christian building. | [UNESCO](https://whc.unesco.org/en/list/58) |
 
 **Shinto and Confucian**
@@ -282,9 +284,9 @@ First picks for a physics game: San Petronio’s meridian line, Konark’s sundi
 | Site or style | What to draw from it | Where to read |
 | --- | --- | --- |
 | Ise Grand Shrine | Rebuilt from new timber every 20 years for over a millennium; a world where renewal is the rule. | [National Geographic](https://www.nationalgeographic.com/travel/article/this-japanese-shrine-is-torn-down-every-20-years) |
-| Itsukushima Shrine | Shrine and torii gate standing in the sea, changing with the tide. | [Japan National Tourism Organization](https://www.japan.travel/world-heritage/itsukushima-shinto-shrine) |
-| Temple of Confucius, Qufu | Courtyards in strict axial order; architecture as ritual hierarchy. | [UNESCO](https://whc.unesco.org/en/list/704/.htm) |
-| Temple of Heaven, Beijing | Round halls for heaven on square terraces for earth, laid out in sacred numbers; the Echo Wall carries a whisper around its curve. | [UNESCO](https://whc.unesco.org/en/list/881/.htm), [Beijing government guide](https://english.beijing.gov.cn/latest/news/202505/t20250504_4080373.html) |
+| Itsukushima Shrine | Shrine and torii gate standing in the sea, changing with the tide. | [UNESCO](https://whc.unesco.org/en/list/776/) |
+| Temple of Confucius, Qufu | Courtyards in strict axial order; architecture as ritual hierarchy. | [UNESCO](https://whc.unesco.org/en/list/704/) |
+| Temple of Heaven, Beijing | Round halls for heaven on square terraces for earth, laid out in sacred numbers; the Echo Wall carries a whisper around its curve. | [UNESCO](https://whc.unesco.org/en/list/881/), [Beijing government guide](https://english.beijing.gov.cn/latest/news/202505/t20250504_4080373.html) |
 
 **Ancient, pagan and Mesoamerican**
 
@@ -344,11 +346,11 @@ First picks: Aldrovandi’s Monstrorum historia and the Hortus Sanitatis for the
 | Source | What makes it useful | Where to see it | Licence |
 | --- | --- | --- | --- |
 | Shan Hai Jing, Classic of Mountains and Seas (China) | An ancient guide to mountains and their impossible creatures: nine-tailed foxes, headless warriors, birds with one wing. | [Chinese text, Project Gutenberg](https://www.gutenberg.org/ebooks/25288), [Strassberg’s translation, A Chinese Bestiary](https://www.ucpress.edu/books/a-chinese-bestiary/paper) | Text PD; translation paid |
-| Toriyama Sekien, yokai encyclopedias (Japan, 1776 on) | Hundreds of yokai drawn in ink, from umbrella spirits to living lanterns; the source of most yokai imagery. | [National Diet Library guide](https://ndlsearch.ndl.go.jp/en/imagebank/column/sekienyokai), [Library of Congress copy](https://www.loc.gov/item/2021666551/) | PD |
+| Toriyama Sekien, yokai encyclopedias (Japan, 1776 on) | Hundreds of yokai drawn in ink, from umbrella spirits to living lanterns; the source of most yokai imagery. | [National Diet Library guide](https://www.ndl.go.jp/en/imagebank/column/sekienyokai), [Library of Congress copy](https://www.loc.gov/item/2021666551/) | PD |
 | Qazwini, Wonders of Creation (Persian and Arabic) | A 13th-century cosmography of angels, stars, sea creatures and marvels, copied with lively paintings. | [Manchester digitized copy](https://www.digitalcollections.manchester.ac.uk/view/MS-PERSIAN-00004), [Walters Art Museum](https://art.thewalters.org/detail/385/wonders-of-creation-2/) | Check per library |
 | Kitab al-Bulhan, Book of Wonders (14th c.) | Vivid paintings of demon kings, astrology and marvels. | [Public Domain Review](https://publicdomainreview.org/collections/kitab-al-bulhan-or-book-of-wonders-late-14thc/), [Bodleian](https://iiif.biblissima.fr/collections/manifest/248459728d90308ab0c3bc2dbd3f093d55561620) | PD; check Bodleian terms |
 | Florentine Codex (Aztec, 16th c.) | Sahagún’s Nahua encyclopedia, with hundreds of paintings of animals, gods and daily life. | [World Digital Library at LOC](https://www.loc.gov/item/2021667856), [Getty’s digital edition](https://www.getty.edu/news/a-rare-500-year-old-manuscript-gets-a-second-life-online) | Check LOC rights |
-| Prose Edda (Norse) | World tree, giants, the wolf Fenrir, the serpent around the world. | [Project Gutenberg](https://gutenberg.org/ebooks/18947), [1916 Brodeur translation](<https://en.wikisource.org/wiki/The_Prose_Edda_(1916_translation_by_Arthur_Gilchrist_Brodeur)>) | PD |
+| Prose Edda (Norse) | World tree, giants, the wolf Fenrir, the serpent around the world. | [Project Gutenberg](https://gutenberg.org/ebooks/18947), [1916 Brodeur translation](https://www.sacred-texts.com/neu/pre/index.htm) | PD |
 
 **Sea creatures, real and imagined**
 
@@ -358,7 +360,7 @@ Also in this section: the Carta Marina, Gessner’s sea monsters and the Hortus 
 | --- | --- | --- | --- |
 | Louis Renard, Poissons, écrevisses et crabes (1719) | Fish and crabs from the East Indies painted in impossible colours and patterns, plus a mermaid; ideal for a bright, strange sea. | [Biodiversity Heritage Library](https://blog.biodiversitylibrary.org/2016/08/renards-book-of-fantastical-fish), [Public Domain Review](https://publicdomainreview.org/collections/images-from-the-earliest-known-colour-book-on-fish-1754/) | PD |
 | Sea monsters on medieval and Renaissance maps | How mapmakers filled oceans with whale-islands, sea-pigs and serpents. | [Smithsonian Ocean](https://ocean.si.edu/human-connections/history-cultures/enchanting-sea-monsters-medieval-maps), [Van Duzer’s book review](https://www.scientificamerican.com/blog/tetrapod-zoology/book-review-sea-monsters-on-medieval-and-renaissance-maps/) | Map images PD; book paid |
-| Aspidochelone, the whale-island | A beast so vast sailors land on it and light fires; a ready-made moving level. | [Overview](https://en.wikipedia.org/wiki/Aspidochelone), [Old English Physiologus](https://www.gutenberg.org/ebooks/14529.html.images) | PD |
+| Aspidochelone, the whale-island | A beast so vast sailors land on it and light fires; a ready-made moving level. | [Bestiary.ca entry](https://bestiary.ca/beasts/beast282.htm), [Old English Physiologus](https://www.gutenberg.org/ebooks/14529.html.images) | PD |
 | Pontoppidan, Natural History of Norway (1755) | The source of the kraken, mistaken for islands, and the great sea serpent. | [Internet Archive scan](https://archive.org/details/naturalhistoryNc1Pont) | PD |
 | HMS Challenger reports (1872 to 1876) | The first deep-ocean survey: radiolarians, glass sponges and abyssal fish in exact plates. | [Illustrated index](https://19thcenturyscience.org/HMSC/HMSC-INDEX/index-illustrated.htm), [Biodiversity Heritage Library](https://biodiversitylibrary.org/subject/Challenger+Expedition,+1872-1876) | PD |
 | Twenty Thousand Leagues Under the Sea, Neuville and Riou engravings (1871) | The Nautilus, the giant squid and drowned Atlantis in engraved black and white. | [Project Gutenberg French edition](https://www.gutenberg.org:443/ebooks/54873), [Linda Hall on Neuville](https://lindahall.org/about/news/scientist-of-the-day/alphonse-de-neuville) | PD |
@@ -371,7 +373,7 @@ Also in this section: Topsell, Aldrovandi, Gessner, the Shan Hai Jing and Sekien
 | Source | What makes it useful | Where to see it | Licence |
 | --- | --- | --- | --- |
 | Dürer’s Rhinoceros (1515) | A rhino drawn from a description alone, in plate armour; a perfect lesson in creatures half-understood. | [National Gallery of Art](https://www.nga.gov/artworks/47903-rhinoceros), [Natural History Museum](https://www.nhm.ac.uk/discover/the-legacy-of-durers-rhinoceros.html) | PD; NGA open-access images CC0 |
-| Albertus Seba, Cabinet of Natural Curiosities (1734 to 1765) | Snakes, lizards, armadillos and a seven-headed hydra laid out in decorative spreads. | [Biodiversity Heritage Library](https://blog.biodiversitylibrary.org/2013/01/curiositycabinet), [Met essay](https://www.metmuseum.org/fr/perspectives/natural-curiosities) | PD |
+| Albertus Seba, Cabinet of Natural Curiosities (1734 to 1765) | Snakes, lizards, armadillos and a seven-headed hydra laid out in decorative spreads. | [Biodiversity Heritage Library](https://blog.biodiversitylibrary.org/2013/01/curiositycabinet), [Met essay](https://www.metmuseum.org/perspectives/natural-curiosities) | PD |
 | Jan Jonston, Historiae naturalis (1650s) | Engraved plates that mix real animals with dragons and many kinds of unicorn. | [On Jonston’s unicorns](https://penelope.uchicago.edu/oddnotes/jonstonunicorns1.html), [American Philosophical Society](https://www.amphilsoc.org/exhibits/animals/case-two.php) | PD |
 | Maria Sibylla Merian, Metamorphosis insectorum Surinamensium (1705) | Insects shown through every life stage on their food plants; spiders eating birds, caterpillars turning to moths. Great for creatures that transform. | [Royal Collection Trust](https://www.rct.uk/collection/exhibitions/maria-merians-butterflies/the-queens-gallery-buckingham-palace/metamorphosis-insectorum-surinamensium), [online copies list](https://www.themariasibyllameriansociety.humanities.uva.nl/?p=65) | PD |
 
@@ -392,7 +394,7 @@ First picks: Greg Egan’s Orthogonal pages for a universe with different but fu
 | Work | The idea to take | Fits | Where to read |
 | --- | --- | --- | --- |
 | Flatland (Abbott, 1884) | Beings who live in fewer dimensions and meet a higher one; a whole level design built on dimensions. | Now | [Project Gutenberg](https://gutenberg.org/ebooks/201) (PD) |
-| Greg Egan, Orthogonal and Dichronauts | Universes where time and space follow different, fully worked rules; Egan publishes the maths and applets on his site. | Later | [Orthogonal physics pages](https://gregegan.net/ORTHOGONAL/ORTHOGONAL.html), [Dichronauts](https://www.wikipedia.org/wiki/Dichronauts) |
+| Greg Egan, Orthogonal and Dichronauts | Universes where time and space follow different, fully worked rules; Egan publishes the maths and applets on his site. | Later | [Orthogonal physics pages](https://gregegan.net/ORTHOGONAL/ORTHOGONAL.html), [Dichronauts](https://en.wikipedia.org/wiki/Dichronauts) |
 | Hal Clement, Mission of Gravity | A disc-shaped planet whose gravity varies from 3 g at the equator to hundreds of g at the poles; one physical rule shapes a whole culture. | Now | [Overview](https://en.wikipedia.org/wiki/Mission_of_Gravity), [Mesklin](https://en.wikipedia.org/wiki/Mesklin) |
 | Robert Forward, Dragon’s Egg | Tiny beings living fast on a neutron star; time scale as a mechanic. | Later | [Overview](https://en.wikipedia.org/wiki/Dragon%27s_Egg) |
 | Ted Chiang, Story of Your Life | Aliens who think in Fermat’s least-time principle; a way to frame variational physics as a way of seeing. | Later | [A physicist on its variational ideas](https://scienceblogs.com/principles/2008/01/10/variational-principles-and-the) |
@@ -405,17 +407,17 @@ First picks: Greg Egan’s Orthogonal pages for a universe with different but fu
 
 | Work | The idea to take | Fits | Where to read |
 | --- | --- | --- | --- |
-| NASA space colony art (1970s) | Rotating habitats with farms and towns inside; ready-made settings for later chapters on rotation and orbits. | Later | [Public Domain Review](https://publicdomainreview.org/collection/space-colony-art-from-the-1970s/), [NSS high-res set](https://nss.org/settlement/nasa/70sArtHiRes/70sArt/art.html) (mostly NASA, PD; check per image) |
+| NASA space colony art (1970s) | Rotating habitats with farms and towns inside; ready-made settings for later chapters on rotation and orbits. | Later | [Public Domain Review](https://publicdomainreview.org/collection/space-colony-art-from-the-1970s/), [NSS high-res set](https://settlement.nss.org/70sArtHiRes/70sArt/art.html) (mostly NASA, PD; check per image) |
 | Interstellar’s black hole Gargantua | The film’s renderer traced light around a spinning black hole; the paper explains how. | Later | [Paper on arXiv](https://arxiv.org/abs/1502.03808v2), [Physics World](https://physicsworld.com/a/decoding-the-dark-arts-of-interstellars-black-hole/) (paper open access) |
 | Moebius (Jean Giraud) | Clean line, vast deserts, strange architecture; a huge influence on game art. | Now | [How Moebius changed comic art](https://www.creativebloq.com/illustration/how-moebius-revolutionised-comic-art-21514203) |
-| Atomic Rockets (Project Rho) | A deep reference for realistic spacecraft, propulsion and space combat physics. | Later | [About the site](https://news.lavx.hu/article/atomic-rockets-the-tech-behind-hard-sci-fi-s-most-realistic-spaceships) |
+| Atomic Rockets (Project Rho) | A deep reference for realistic spacecraft, propulsion and space combat physics. | Later | [the Atomic Rockets site](https://www.projectrho.com/public_html/rocket/) |
 | Speculative Everything (Dunne and Raby) | Designing objects from imagined futures to ask questions; a method for inventing in-game artefacts. | Later | [MIT Press](https://mitpressbookstore.mit.edu/book/9780262548687) (paid) |
 
 **Games that point to future directions**
 
 | Game | The idea to take | Fits | Where to read |
 | --- | --- | --- | --- |
-| Miegakure and 4D Miner | Play in four spatial dimensions, seen as 3D slices; a direct extension of Flatland. | Later | [Miegakure](https://en.wikipedia.org/wiki/Miegakure), [4D Miner](https://store.steampowered.com/app/1941640), [list of 4D games](https://en.wikipedia.org/wiki/List_of_four-dimensional_games) |
+| Miegakure and 4D Miner | Play in four spatial dimensions, seen as 3D slices; a direct extension of Flatland. | Later | [Miegakure](https://store.steampowered.com/app/355750), [4D Miner](https://store.steampowered.com/app/1941640), [list of 4D games](https://en.wikipedia.org/wiki/List_of_four-dimensional_games) |
 | Universal Paperclips | A browser game that grows from clicking to the scale of the universe; exponential growth and scale as the story. | Now | [Paper on its design](https://septentrio.uit.no/index.php/eludamos/article/view/vol10no1-7) |
 
 ## Non-English references worth porting
@@ -429,8 +431,8 @@ First picks: Kvant’s archive of Russian physics and maths puzzles, Lilavati’
 | Kvant magazine (Russian) | Decades of clever physics and maths problems for students, with articles that build intuition; a deep puzzle bank. | [Kvant on Math-Net.Ru](https://www.mathnet.ru/eng/kvant1060), [about Kvant](<https://en.wikipedia.org/wiki/Kvant_(magazine)>) | Free to read; credit and adapt, don’t copy |
 | Yakov Perelman, Physics for Entertainment (Russian) | Everyday paradoxes and quick experiments told as stories; a model for in-game “aha” moments. | [Open Library](https://openlibrary.org/works/OL8643229W/Physics_for_Entertainment), [about Perelman](https://en.wikipedia.org/wiki/Yakov_Perelman) | Check per edition |
 | Dimensions film series (French, many dubs) | Nine animated chapters from 2D shadows to the 4D sphere and fibrations; a template for visual maths cutscenes. | [Dimensions site and downloads](https://dimensions-math.org/Dim_download_E.htm) | Free to download; check its licence |
-| LEIFIphysik (German) | A large free school-physics site with clear diagrams, experiments and graded exercises. | [About the Leifi project](https://www.physik.lmu.de/didaktik/en/research-in-physics-didactics/projects/leifi-project-of-the-jhs-joachim-herz-foundation/) | Free to read |
-| Bhāskara II, Līlāvatī (Sanskrit, 1150) | Maths problems written as verse riddles addressed to a reader, about bees, peacocks and pearls; a voice for in-game puzzles. | [Overview](https://en.wikipedia.org/wiki/L%C4%ABl%C4%81vat%C4%AB), [lecture notes](https://uou.ac.in/lecturenotes/science/MSCMT-19/lilavati.pdf) | Text PD |
+| LEIFIphysik (German) | A large free school-physics site with clear diagrams, experiments and graded exercises. | [LEIFIphysik](https://www.leifiphysik.de/) | Free to read |
+| Bhāskara II, Līlāvatī (Sanskrit, 1150) | Maths problems written as verse riddles addressed to a reader, about bees, peacocks and pearls; a voice for in-game puzzles. | [Colebrooke’s 1817 translation](https://archive.org/details/algebrawitharith00brahuoft/page/n5/mode/2up), [lecture notes](https://uou.ac.in/lecturenotes/science/MSCMT-19/lilavati.pdf) | Text PD |
 | Jinkōki (Japanese, 1627) | The bestselling Edo maths book, full of illustrated puzzles like rat population growth and dividing oil. | [National Diet Library](https://www.ndl.go.jp/math/e/s1/1.html), [overview](https://en.wikipedia.org/wiki/Jink%C5%8Dki) | PD |
 | Euler’s works (Latin, French) | The original papers behind graph theory (Königsberg bridges), mechanics and much more; source puzzles straight from history. | [Euler Archive](https://scholarlycommons.pacific.edu/euler/) | PD originals; translations vary |
 | Ibn al-Haytham, Kitāb al-Manāẓir (Arabic, c. 1020) | Careful light experiments with dark rooms and pinholes; an origin story for an optics chapter. | [MacTutor biography](https://mathshistory.st-andrews.ac.uk/Biographies/Al-Haytham/), [Nature](https://www.nature.com/articles/518164a) | Text PD |
@@ -471,8 +473,8 @@ Many of these traditions belong to living communities. Use the published ideas, 
 
 | Source | Use for | Idea to take | Where to read | Licence |
 | --- | --- | --- | --- | --- |
-| African fractals (Ron Eglash) | Maths, art, places | Villages, braids and textiles that repeat at smaller and smaller scales; fractals already living in design. | [Yale fractals page](https://gauss.math.yale.edu/public_html/People/frame/Fractals/Panorama/Architecture/AfricanArch/AfricanArch.html), [book](https://ubcpress.ca/african-fractals) | Study; book paid |
-| Ishango bone (Congo, about 20,000 years old) | Maths, lore | A notched bone that may record counting or a lunar calendar; a mysterious first artefact. | [Overview](https://en.wikipedia.org/wiki/Ishango_bone), [recent paper](https://arxiv.org/pdf/2504.06412) | Study |
+| African fractals (Ron Eglash) | Maths, art, places | Villages, braids and textiles that repeat at smaller and smaller scales; fractals already living in design. | [Eglash’s paper on fractal design tools](https://csdt.org/culture/adinkra/resources/Fractal_Simulations_of_African_Design_in_Pre-Colle.pdf), [book](https://ubcpress.ca/african-fractals) | Study; book paid |
+| Ishango bone (Congo, about 20,000 years old) | Maths, lore | A notched bone that may record counting or a lunar calendar; a mysterious first artefact. | [Royal Belgian Institute of Natural Sciences](https://www.naturalsciences.be/en/museum/exhibitions-activities/250-years-of-natural-sciences/the-ishango-bone), [recent paper](https://arxiv.org/pdf/2504.06412) | Study |
 | Plimpton 322 (Babylon, about 1800 BCE) | Maths, lore | A clay tablet of Pythagorean triples written in base 60, a thousand years before Pythagoras. | [ISAW exhibit](https://isaw.nyu.edu/exhibitions/before-pythagoras/items/plimpton-322/), [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_Pythagoras/) | Study |
 | Great Zimbabwe | Places | Curving dry-stone walls and a conical tower built without mortar. | [UNESCO](https://whc.unesco.org/en/list/00364) | Study |
 | Great Mosque of Djenné, Mali | Places, systems | The largest mud-brick building, replastered by the whole town every year; maintenance as a festival and a mechanic. | [Google Arts and Culture](https://artsandculture.google.com/story/iAVBFtM7yl3Rtw) | Study |
@@ -488,7 +490,7 @@ Many of these traditions belong to living communities. Use the published ideas, 
 | --- | --- | --- | --- | --- |
 | Marshall Islands stick charts | Physics, machines | Sticks and shells that model how swells refract and interfere around islands; wave physics as a navigation puzzle. | [Smithsonian Ocean](https://ocean.si.edu/human-connections/history-cultures/navigating-waters-micronesian-stick-charts), [Library of Congress](https://blogs.loc.gov/maps/2021/11/the-unique-seafaring-charts-of-the-marshall-islands/) | Study |
 | Polynesian wayfinding and the star compass | Physics, systems | Crossing the Pacific by rising and setting stars, swells and birds; the Hōkūleʻa revival. | [Polynesian Voyaging Society](https://archive.hokulea.com/navigate/stars.html), [Te Ara diagram](https://teara.govt.nz/en/diagram/2220/navigating-by-the-stars) | Study |
-| Nan Madol, Pohnpei | Places | A city of basalt columns built on artificial islets over a reef. | [UNESCO](https://whc.unesco.org/en/list/1503&) | Study |
+| Nan Madol, Pohnpei | Places | A city of basalt columns built on artificial islets over a reef. | [UNESCO](https://whc.unesco.org/en/list/1503/) | Study |
 | Budj Bim eel traps (Gunditjmara, Australia) | Machines, systems | Stone channels and weirs over 6,000 years old that farm eels by guiding water flow. | [UNESCO](https://whc.unesco.org/en/list/1577/), [National Museum of Australia](https://nma.gov.au/defining-moments/resources/budj-bim-cultural-landscape) | Study |
 | Aboriginal astronomy, such as the Emu in the Sky | Lore, physics | Constellations made of dark dust lanes, tied to seasons and the emus’ breeding. | [Hamacher’s overview](https://ar5iv.arxiv.org/html/1306.0971), [Emu sky paper](https://opus.lib.uts.edu.au/bitstream/10453/115981/1/The%20Emu%20Sky%20Knowledge%20of%20the%20Kamilaroi%20and%20Euahlayi%20Peoples.pdf) | Study; use only what communities have published |
 | Taniwha (Māori) | Creatures (water) | Guardians or dangers living in rivers, caves and the sea. | [Te Ara encyclopedia](https://teara.govt.nz/en/taniwha) | Study |
@@ -513,7 +515,7 @@ Many of these traditions belong to living communities. Use the published ideas, 
 | Himmapan forest creatures (Thailand) | Creatures (land and water) | A mythical forest of hybrids, like elephant-lions and fish-horses, painted on temple walls. | [Paper on their forms](https://he02.tci-thaijo.org/index.php/Veridian-E-Journal/article/view/49809), [Thailand Foundation](https://thailandfoundation.or.th/?p=1926) | Study |
 | Bakunawa (Philippines) | Creatures (sea), physics | A sea serpent that swallows the Moon; an eclipse myth to pair with real eclipse physics. | [Overview](https://en.wikipedia.org/wiki/Bakunawa) | Study |
 | Wayang shadow puppetry (Indonesia) | Art, physics | Cut leather figures and a lamp; light, shadow and projection as storytelling. | [UNESCO intangible heritage](https://ich.unesco.org/en/RL/wayang-puppet-theatre-00063?RL=00063) | Study |
-| Gamelan tuning (Java and Bali) | Sound | Bronze orchestras in sléndro and pélog scales that fit no Western tuning, and paired instruments tuned to beat against each other. | [Smithsonian essay](https://asia-archive.si.edu/essays/article-baumbusch/) | Study |
+| Gamelan tuning (Java and Bali) | Sound | Bronze orchestras in sléndro and pélog scales that fit no Western tuning, and paired instruments tuned to beat against each other. | [Bill Alves on gamelan tuning](https://pages.hmc.edu/alves/pleng.html) | Study |
 | Cheomseongdae, Gyeongju (Korea) | Places | A 7th-century stone bottle-shaped observatory, among the oldest standing in East Asia. | [World History Encyclopedia](https://www.worldhistory.org/Cheomseongdae) | Study |
 
 ## Music, sound effects and sound design
@@ -526,9 +528,9 @@ First picks: Kenney’s CC0 sound packs for placeholder and UI sound today, Tone
 | --- | --- | --- |
 | [Kenney audio: UI](https://kenney.nl/assets/ui-audio), [sci-fi](https://kenney.nl/assets/sci-fi-sounds), [digital](https://kenney.nl/assets/digital-audio), [music jingles](https://kenney.nl/assets/music-jingles) | Clean, consistent packs for clicks, beeps, machines and short stings. | CC0, reuse |
 | [Freesound](https://freesound.org/help/faq) | Huge community library of field recordings and effects; search for real machines, bells, water, glass. | Per sound: CC0, CC BY or CC BY-NC; filter before use |
-| [Sonniss GDC game audio bundles](https://bedroomproducersblog.com/2026/03/16/sonniss-gdc-2026-bundle/) | Gigabytes of professional effects released free each year for games. | Royalty-free, commercial use; check the bundle’s licence file |
+| [Sonniss GDC game audio bundles](https://gdc.sonniss.com/) | Gigabytes of professional effects released free each year for games. | Royalty-free, commercial use; check the bundle’s licence file |
 | [Musopen](https://musopen.org/) | Recordings and scores of classical music released free; period music for historic or alchemical scenes. | Mostly PD; check per recording |
-| [BBC Sound Effects archive](https://www.techradar.com/news/the-bbc-is-letting-you-download-more-than-16000-free-sound-effect-samples) | 33,000 archive recordings, great for study and prototypes. | Personal, educational or research use only; not for release |
+| [BBC Sound Effects archive](https://sound-effects.bbcrewind.co.uk/search) | 33,000 archive recordings, great for study and prototypes. | Personal, educational or research use only; not for release |
 
 **Making sound in the browser**
 
@@ -546,7 +548,7 @@ First picks: Kenney’s CC0 sound packs for placeholder and UI sound today, Tone
 | [Disasterpeace on the Fez soundtrack](https://vice.com/en/article/layers-disasterpeace-resamples-his-soundtrack-for-ifezi-and-breaks-it-down-for-us) | Chiptune-rooted, warm and spacious; how a small palette can sound huge. | Study |
 | [Daphne Oram’s Oramics machine](https://collection.sciencemuseumgroup.org.uk/objects/co8242587) | Sound made by drawing shapes on film; a direct idea for a draw-a-waveform mechanic. | Study; check museum image terms |
 | [Harry Partch’s instruments](https://en.wikipedia.org/wiki/Instruments_by_Harry_Partch) and [43-tone scale](https://en.wikipedia.org/wiki/Harry_Partch%27s_43-tone_scale) | Invented instruments tuned by whole-number ratios; tuning as physics, and strange instruments as in-game objects. | Study |
-| [Kepler’s Harmonices Mundi](https://en.wikipedia.org/wiki/Harmonice_Mundi) and a [Wolfram demonstration](https://demonstrations.wolfram.com/KeplersHarmonicesMundi/) | Planets’ speeds turned into musical intervals; a 1619 “music of the spheres” ready to be made audible. | Original PD |
+| [Kepler’s Harmonices Mundi](https://archive.org/details/ioanniskepplerih00kepl/page/n65) and an [overview](https://en.wikipedia.org/wiki/Harmonice_Mundi) | Planets’ speeds turned into musical intervals; a 1619 “music of the spheres” ready to be made audible. | Original PD |
 
 ## Image banks, maps, fonts and free 3D assets
 
