@@ -15,6 +15,8 @@ This is a toolkit of references for the people and agents building the Python De
 
 **Links.** Every link was checked on Dec 23 or 24, 2026, and goes straight to the source: the book or its publisher, the scan, the course page, the museum record or the official site. Go to the link rather than searching for the title. An encyclopedia article appears only where the subject is a place, object or idea with no better page of its own, and it is named as an overview. Paid books link to the publisher’s page. If a link breaks, search the exact title and the holding institution named beside it. One exception: the BBC Sound Effects archive blocks automated checks, so its address comes from news coverage of the archive.
 
+**Minority cultures and niche topics come first.** This is a standing priority for every worker. When you choose references for any part of the game, look first at minority, Indigenous, diaspora and small-language traditions and at niche subjects, not only the best-known canon. When you add to this library, fill a thin region, people or topic before adding another familiar one, and list what is still thin under *Open questions and limits*. Name each culture you draw from, and follow the respect note at the start of *World traditions*.
+
 ## Start here by role
 
 Each worker reads only its own row: the sections listed and the first picks. Everything else is optional.
@@ -275,11 +277,20 @@ How to read this section: the licence tags follow “How to use this library” 
 | [Strahov Library halls, Prague](https://www.strahovskyklaster.cz/en/architecture/library-halls) | Baroque Theological Hall (1671–79) with globes and the larger Philosophical Hall (1792–94) with walnut cases and a painted ceiling. | Study | Now |
 | [Admont Abbey library architecture](https://stiftadmont.at/en/architektur/) | The largest monastic library hall: 70 m long, seven domes, 48 windows and a diamond-patterned marble floor; a grand library level. | Study | Later |
 
+**American Arts and Crafts and Indigenous American homes**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [The Arts and Crafts Movement in America, Met essay](https://www.metmuseum.org/essays/the-arts-and-crafts-movement-in-america) | Stickley, Greene and Greene and the Roycrofters: plain oak, exposed joints and hand-hammered copper; honest furniture for a workshop or cabin. | Free to read | Now |
+| [Gamble House (Greene and Greene, 1908), Craft in America](https://www.craftinamerica.org/artist/the-gamble-house) and [SAH Archipedia entry](https://sah-archipedia.org/buildings/CA-01-037-0072) | A whole house designed down to the light fittings, with rounded teak and stained glass; a model of total-design interiors. | Study | Later |
+| [Knife River earthlodge, National Park Service](https://www.nps.gov/places/knife-river-earthlodge.htm) and [Hidatsa women and earthlodges](https://www.nps.gov/articles/knri-hidatsa-women-earthlodges-cultural-landscape.htm) | A round timber-and-earth home built and owned by Hidatsa women, with a central fire and a smoke hole; a warm domed interior. | Study | Later |
+| [Seneca bark longhouse, Ganondagan](https://www.ganondagan.org/bark-longhouse) and [Mohawk village construction, New York State Museum](https://exhibitions.nysm.nysed.gov/iroquoisvillage/constructionone.html) | Haudenosaunee longhouses shared by related families, with fires down the middle and sleeping platforms on each side. | Study | Later |
+
 **Gaps and what was not checked**
 
 - Roubo’s plates and a full Hepplewhite scan could not be opened; the entries point to an overview and to the Met’s plate images instead.
-- The Columbia and Wisconsin scans of Stickley’s *The Craftsman* (American Arts and Crafts) would not open, so American Arts and Crafts has no entry yet.
-- Coverage is thinner for Indigenous American interiors beyond the Northwest Coast, for Ethiopia beyond headrests and stools, and for Pacific furniture beyond Aotearoa.
+- The Columbia and Wisconsin scans of Stickley’s *The Craftsman* (American Arts and Crafts) would not open; the Met essay and the Gamble House cover American Arts and Crafts instead.
+- Coverage is still thin for Pueblo, Southeastern and Arctic interiors, for Ethiopia beyond headrests and stools, and for Pacific furniture beyond Aotearoa.
 - Several museum pages do not state image terms (MFA Boston, Denver, LACMA, Cooper Hewitt highlights). Treat those as Study until the object’s own rights line says otherwise.
 
 ## Niche art: alchemy, manuscripts, mandalas and outsider art
@@ -600,6 +611,43 @@ Many of these traditions belong to living communities. Use the published ideas, 
 | Gamelan tuning (Java and Bali) | Sound | Bronze orchestras in sléndro and pélog scales that fit no Western tuning, and paired instruments tuned to beat against each other. | [Bill Alves on gamelan tuning](https://pages.hmc.edu/alves/pleng.html) | Study |
 | Cheomseongdae, Gyeongju (Korea) | Places | A 7th-century stone bottle-shaped observatory, among the oldest standing in East Asia. | [World History Encyclopedia](https://www.worldhistory.org/Cheomseongdae) | Study |
 
+**Central Asia and Siberia**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Yurt making (Kyrgyz, Kazakh and Karakalpak) | Places, machines | A house of bent wooden lattice and felt that packs onto animals and goes up in an hour, held by a crown ring at the top. | [UNESCO intangible heritage](https://ich.unesco.org/en/RL/traditional-knowledge-and-skills-in-making-kyrgyz-kazakh-and-karakalpak-yurts-turkic-nomadic-dwellings-02284) | Study |
+| Manas epic (Kyrgyz) | Lore | An oral epic of about half a million lines, recited from memory by specialist singers called manaschi. | [UNESCO intangible heritage](https://ich.unesco.org/en/RL/kyrgyz-epic-trilogy-manas-semetey-seitek-00876) | Study |
+| Al-Khwarizmi (Khwarazm, about 780–850) | Maths, lore | The scholar whose book gave us the word algebra and whose name gave us algorithm. | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/) | Study |
+| Suzani embroidery (Bukhara) | Art | Large hangings covered in sun-like rosettes and vines; a pattern source for rugs, banners and walls. | [Met, early 19th-century cover](https://www.metmuseum.org/art/collection/search/447384) | PD (Met Open Access) |
+| Tuvan throat singing (khoomei) | Sound, physics | One singer makes two pitches at once by shaping the vocal tract to pick out a single overtone. | [eLife paper with MRI imaging](https://elifesciences.org/articles/50476v2), [Smithsonian Folkways](https://folkways.si.edu/throat-singing-unique-vocalization-three-cultures/world/music/article/smithsonian) | Paper CC BY; Study |
+
+**The Caucasus**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Georgian polyphonic singing | Sound | Three-voice songs with sharp dissonances and intervals outside the Western scale. | [UNESCO intangible heritage](https://ich.unesco.org/en/RL/georgian-polyphonic-song-00008) | Study |
+| Khachkars (Armenian cross-stones) | Art, places | Carved stone slabs with lace-like knotwork, no two alike; a model for unique carved markers. | [UNESCO intangible heritage](https://ich.unesco.org/en/RL/armenian-cross-stones-art-symbolism-and-craftsmanship-of-khachkars-00434) | Study |
+| Svan towers, Upper Svaneti (Georgia) | Places | Medieval defensive tower houses clustered in high mountain villages. | [UNESCO](https://whc.unesco.org/en/list/709/) | Study |
+| Nart sagas (Circassian, Abkhaz, Ossetian and Ubykh) | Lore, creatures | Hero tales with giants, a smith god, a magic cauldron and a wise matriarch, Satanaya. | [Colarusso’s translation, Princeton University Press](https://press.princeton.edu/isbn/9780691169149) | Paid |
+
+**The Arctic**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Inuit katajjaq (throat-singing games) | Sound | Two women face each other and trade rhythmic breath sounds until one laughs; music as a contest. | [Smithsonian Folkways article](https://folkways.si.edu/throat-singing-unique-vocalization-three-cultures/world/music/article/smithsonian) | Study |
+| Inuinnait string figures | Maths, art | String figures as topology puzzles, taught by the community itself in video tutorials. | [Kitikmeot Heritage Society tutorials](https://inuinnaqtun.ca/collection/string-figure-tutorials/) | Study; community-made |
+| Sámi yoik | Sound, lore | A yoik is said to be its subject, a person, animal or place, rather than a song about it. | [University of Texas Sámi course](https://www.laits.utexas.edu/sami/diehtu/giella/music/yoiksunna.htm) | Study |
+| Sámi drums | Art, lore | Painted drum skins that map the Sámi cosmos; one seized after a 1692 trial was handed back to Sámi ownership in 2022. | [University of Texas Sámi course](https://www.laits.utexas.edu/sami/diehtu/giella/music/noaidi.htm), [Library of Congress blog](https://blogs.loc.gov/law/2022/02/return-of-a-smi-drum/) | Study; sacred objects, don’t copy |
+
+**The Caribbean**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Steelpan (Trinidad and Tobago) | Sound, physics | An oil drum hammered into tuned domes, each shaped so its overtones fall on harmonics; physics you can hear. | [Physics Today](https://physicstoday.aip.org/features/music-from-oil-drums-the-acoustics-of-the-steel-pan) | Study |
+| Taíno peoples | Art, lore | The first Caribbean peoples Columbus met, long called extinct and very much alive; their zemí spirit figures and carved seats. | [Smithsonian magazine](https://www.smithsonianmag.com/smithsonian-institution/bringing-taino-peoples-back-history-180967637/) | Study; living community |
+| Vèvè (Haitian Vodou) | Art, lore | Symmetric ritual diagrams drawn in cornmeal to call each spirit (lwa). | [Figge Art Museum, Vèvè of Atibon Legba](https://figgeartmuseum.org/art/collections/item/veve-of-atibon-legba-20030023/1244), [overview](https://en.wikipedia.org/wiki/Veve) | Study; sacred, don’t copy |
+| Lafcadio Hearn, *Two Years in the French West Indies* (1890) | Lore, creatures | Martinique folk tales, ghosts and zombis recorded by a writer who lived there. | [Project Gutenberg](https://gutenberg.org/ebooks/6381) | PD |
+
 ## Music, sound effects and sound design
 
 First picks: Kenney’s CC0 sound packs for placeholder and UI sound today, Tone.js for making music and sound live in the browser, and Farnell’s Designing Sound for sounds generated from the physics itself. Since Python Desk runs in the browser, prefer tools that work with Web Audio.
@@ -700,11 +748,21 @@ How to read this section: the licence tags follow “How to use this library” 
 | [Anku, “Circles and Time”, *Music Theory Online*](https://mtosmt.org/issues/mto.00.6.1/mto.00.6.1.anku.php) | African ensemble music as cycles anchored on a regulative bell pattern; a design model for looping, layered rhythm. | Free to read | Later |
 | [Anku, “Principles of Rhythm Integration in African Drumming”](https://sites.ualberta.ca/~michaelf/African%20Music_Site/Rhythm.htm) | How Akan adowa drum parts combine into one composite rhythm that no single player plays. | Free to read | Later |
 
+**More tunings: the Scala archive, African tunings and the Andes**
+
+| Reference | Why it helps the game | Licence | Now or later |
+| --- | --- | --- | --- |
+| [Scala scale archive, Huygens-Fokker Foundation](https://www.huygens-fokker.org/scala/downloads.html) | Over 5,100 tuning files from every culture and theory, in one plain-text format a game can load. | Free download; check notes in each file | Now |
+| [African tunings, Xenharmonic Wiki](https://en.xen.wiki/w/Ugandan) | Equipentatonic and equiheptatonic scales, where the octave is split into near-equal steps unlike any Western scale. | Study | Now |
+| [Kubik, “The Structure of Kiganda Xylophone Music”](https://journal.ru.ac.za/index.php/africanmusic/article/view/606/353) | How two or three players on one amadinda xylophone interlock parts into a melody none of them plays alone. | Study | Later |
+| [International Library of African Music archive, Rhodes University](https://digitalarchives.ru.ac.za/s/ilam/page/about-the-archive) | Hugh Tracey’s field recordings and instruments from across sub-Saharan Africa; listen before designing any African instrument. | Study; recordings keep their rights | Later |
+| [Andean Music Teacher Guide, Ohio State University](https://clas.osu.edu/andean-music-teacher-guide) | The siku panpipe is split into two halves, ira and arka, so two players must alternate notes to play one tune; a ready-made co-op mechanic. | Free to read | Now |
+
 **Gaps and what was not checked**
 
 - The Thesaurus Musicarum Latinarum (the big archive of medieval Latin music treatises) was offline after an outage at Indiana University, so it has no entry.
-- The Huygens-Fokker Scala archive of about 5,000 scales was not checked; its home page did not come up in searches.
-- Sub-Saharan tunings (mbira, kora), Andean and Indigenous American music, and Byzantine theory beyond the eight modes have no dedicated entries yet.
+- Kora and mbira tunings have no measured entry yet; the Xenharmonic and ILAM entries are the place to start.
+- North American Indigenous music and Byzantine theory beyond the eight modes have no dedicated entries yet.
 - Licences on scholarly pages were mostly not stated; treat them as Study, and take only the theory, never their recordings or text.
 
 ## Image banks, maps, fonts and free 3D assets
@@ -740,5 +798,5 @@ First picks: the Met, Smithsonian and Art Institute of Chicago open-access colle
 - **Licences:** The compiler read the licence on the source’s own page only for Light and Matter (CC BY-SA) and The Nature of Code (CC BY-NC-SA). The rest come from the sources’ own descriptions or are marked “check”; confirm on the item’s page before shipping an asset, and keep a credits file.
 - **Commercial use:** several sources (MIT OCW, Rumsey maps, some Wellcome and Freesound items, the BBC archive) forbid commercial use. If the game might ever be sold, ship only PD, CC0, CC BY and CC BY-SA items.
 - **Now and later:** only the science fiction section labels each entry. Elsewhere, anything beyond the current physics and maths chapters counts as a later direction.
-- **Thin areas:** the World traditions section now covers Africa, Oceania, the Americas and South and Southeast Asia, but each region has only six to ten entries. Central Asia, the Caucasus, the Arctic beyond Sedna and the Caribbean are still light. Furniture has no American Arts and Crafts entry and little on Indigenous American interiors beyond the Northwest Coast; music theory lacks the Scala tuning archive, sub-Saharan tunings and Andean music. Add depth where a part of the game calls for it.
+- **Thin areas:** the World traditions section now covers Africa, Oceania, the Americas and South and Southeast Asia, but each region has only six to ten entries. Central Asia, the Caucasus, the Arctic and the Caribbean now have four or five entries each. Still thin: the Pacific beyond Aotearoa and Micronesia, the Horn of Africa beyond Ethiopia, minority peoples inside larger states such as the Roma and the Ainu, Pueblo and Southeastern homes, and North American Indigenous music. Add depth where a part of the game calls for it.
 - **Not opened:** the GDC Vault talk, paid books, films and game store pages were judged from search results and reviews, not opened in full.
