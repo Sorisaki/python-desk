@@ -64,13 +64,15 @@ Leave out history, praise, and rules for other roles.
 
 ## The decision board
 
-Each game keeps one `BOARD.md` in its own folder. It is a list of what is true now, not a discussion:
+Each game keeps one `BOARD.md` in its own folder, and a short `AGENTS.md` that every agent working there loads by itself: who decides, what to read for which job, and the rules for all. It is a list of what is true now, not a discussion:
 
 - One line per decision, at most 200 characters, tagged with whoever it binds: `all`, `physics`, `puzzle`, `look`, `sound`, `words`, `code`, `speed`.
 - It holds only what **two or more places must agree on**, or a name or number that can be taken once. A choice inside one room stays in that room.
 - **Only the lead writes it**, from the *Others must know* part of each hand-over. Helpers propose there. So it has no conflicts and nobody waits for an answer.
-- A changed decision replaces its line. Git keeps the old one.
-- About 40 lines at most. When it grows past that, move what one test can enforce into the test, and delete the line.
+- A changed decision replaces its line. Git keeps the old one. If a helper that is still running is bound by it, the lead sends it the new line at once.
+- A line binds everyone it is tagged for. A helper who thinks it is wrong says so in the hand-over with a better line, and does not work around it.
+- Two helpers whose places touch don't settle it between themselves. Both tell the lead, who decides once and sends both the same line.
+- About 40 lines at most. When it grows past that, move what a test can enforce into the test, and delete the line. The Silent Giant's `Tests/names.py` does this for names; on its first run it found two chapters using the same one.
 
 **Nobody reads the whole board.** The lead searches for the tags of the job and pastes the result into the brief:
 
