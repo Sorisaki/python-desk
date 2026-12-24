@@ -71,6 +71,6 @@ Any worker about to put an asset into the game also reads [How to use this libra
 - [Music theory across times and cultures](music-theory.md): 35 entries, 12 KB
 - [Image banks, maps, fonts and free 3D assets](image-banks.md): 8 entries, 3 KB
 - [Instruments of the world, and writing for them](instruments.md): 53 entries, 24 KB
-- [Making the music: timing, mixing, treatment and other ways to compose](making-music.md): 36 entries, 13 KB
+- [Making the music: timing, mixing, treatment and other ways to compose](making-music.md): 41 entries, 15 KB
 - [Worldbuilding: how to build a world, and worlds that show how](worldbuilding.md): 37 entries, 14 KB
 - [Open questions and limits](open-questions.md): 2 KB

@@ -14,6 +14,21 @@ A start page for whoever composes, produces, mixes or reviews. It should get you
 6. **Build it for the game:** stems that add up to the mix, tails that ring across the loop's join, a chart of beats, chords and good moments to leave, so that the game can start, answer and change the music in time.
 7. **Fresh ears.** Someone who didn't write it goes through the [review sheet](#reviewing). Fix, then ask someone new.
 
+## A workshop where an idea is heard in a minute
+
+An agent that must build a synthesiser before it hears a note will write the first thing that works. So give each game these six things before its second piece, and mend them when they get in the way. The Silent Giant has them in `Audio/` (on its branch until its first pull request lands); copy from there.
+
+| What | There | Why |
+| --- | --- | --- |
+| A list of instruments that says what each is good for and corrects its tuning and its late attack | `kit.py list` | Nobody loses an hour to a flute that speaks 80 ms late |
+| A few bars as plain text, turned into sound and a short report | `try.py new idea.txt`, `try.py idea.txt` | Three sketches that differ in kind cost less than one argument |
+| Ways to turn a sound into something else: stretched, spoken, played through a gong, echoed | `strange.py` | The odd, personal thing often starts here |
+| One tiny runnable sketch for each way of building a piece: phasing, additive layers, unequal beats, one note, breath, clocks that drift | `sketches/school_*.txt` | Try a school by changing it, not by reading about it. They are starting points, not styles to choose from |
+| Players with hands: strong and weak strokes, wandering time, a place in the room | `players.py` | The feel is in one place, so every piece gets it and any piece can change it |
+| Measurements under the headings of the review sheet, for a mix and its stems | `review.py` | Faults are found before anyone's ears are spent |
+
+A finished piece leaves the workshop as a mix, its stems with their tails, and a chart of bars and beats. Print it at 24 bits and keep the script that made it.
+
 ## What makes it feel played
 
 - **Place notes by when they are felt, not by where the file starts.** A bowed bass may speak 60 ms after its recording begins, a drum 1 ms. Uncorrected, this is what most often makes sampled music stumble. ([Sound On Sound](https://www.soundonsound.com/techniques/sampled-orchestra-part3), [Danielsen](https://jyx.jyu.fi/bitstream/handle/123456789/63979/where%20is%20the%20beataccepted.pdf))
@@ -40,10 +55,28 @@ Simple often wins: in one listening test, a mix made only of level, panning and 
 
 Mastering makes a set of pieces one family, and is no place for repairs. Leave the peaks alone and turn the piece down instead of squeezing it; keep true peak under -1 dB. Match loudness by place, not all to one number, and compare bright and dark across the whole set. The whole game together is usually near -24 LUFS at home ([ITU](https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BS.2434-2018-PDF-E.pdf)), so music alone has room to be quiet. Keep 24-bit files. Render loops so that every tail runs over the join, and listen to the join.
 
+## Round the listener
+
+Surround is worth having where a direction *means* something, and it isn't free.
+
+**What is known.** With real loudspeakers round the player, surround was preferred to stereo and players did better. On headphones, virtual surround through a general head model did no better than stereo, and several players disliked what it did to the tone ([Rees-Jones](https://etheses.whiterose.ac.uk/id/eprint/23687/)). Headphones that follow the head helped where finding a sound was the task; elsewhere often not ([Hedke](https://pub.dega-akustik.de/DAGA_2017/data/articles/000368.pdf)). Which 3D tool sounds best depends on the piece ([Zhang and Pras](https://eprints.whiterose.ac.uk/id/eprint/213771/)). In our own test, putting a whole band round the head took 3 to 5 dB out of the bass until it was corrected.
+
+**So, until a listener's verdict says otherwise:**
+
+- **Things in the world** are single sources at their real place: water, creatures, machines, footsteps. Turning must turn them.
+- **The band** stays in ordinary stereo, with its depth, low notes and punch whole.
+- **What belongs to the place** may leave the band and stand in the world: a cave's breath behind you, a voice that wanders, an answer from the machine you touched. Give such a part its own mono stem. It can then be walked up to, which is the best reason to do it ([Popp and Murphy](https://eprints.whiterose.ac.uk/id/eprint/189360/)).
+- **Lows stay in the middle.** Nobody can point at them, and they lose most.
+- **Ask what the player listens on.** A head model is for headphones only. Loudspeakers need ordinary panning, over as many as there are. Offer both, and make sure that one is never fed to the other.
+- **Never hide a clue in direction alone.** Many will play in stereo, and some hear with one ear.
+
+To decide for a piece, render it three ways (stereo, only the place round you, everybody round you), match the loudness, and let someone listen on headphones without knowing which is which.
+
 ## Woven into the game
 
 - The player's own sound comes at once. The music answers on its next beat, in its present chord. Machines and bells share the key.
 - Change by carrying something across: a held note, the pulse, the sound of the place. A bare crossfade between two pieces is the last choice.
+- Start everything that must be together from the engine's musical clock (Quartz in Unreal). Keep the *decisions*, what plays and when it may change, in plain code that can be tested without the engine.
 - Not always a tune. Silence, and a place's own sound tuned to the music, are part of the score.
 - Each touch must tell the player something true or let them feel what they did. If taking it out loses neither, take it out.
 - Learn how a tradition builds music; don't take its songs. Nothing sacred, nothing worn as a costume. Credit every recording, and check its licence before it goes in.
@@ -51,6 +84,12 @@ Mastering makes a set of pieces one family, and is no place for repairs. Leave t
 ## What an agent can and can't judge
 
 Tools can measure timing, tuning, clicks, loudness, balance, width, mono loss and sameness. A model that hears can judge character, and helps most with blind pairs at equal loudness; it also invents faults, so check its times against the sound. Neither can say that a piece is beautiful. The owner's ear settles that. Say which of the three a claim comes from.
+
+**The hearing model hears in mono.** Gemini 4 Neon says so itself, and in a blind test it couldn't tell a new stage from the old one. The game isn't mono; only this reviewer is. It can still judge near and far, tone, timing and what covers what. For left and right, width, and anything round the listener:
+
+1. Measure it: balance between the sides, likeness of left and right in each part of the range, what is lost in mono.
+2. Give the model one file per ear or per direction, and ask how they differ.
+3. Leave the verdict to a person on headphones, and write "sound stage: not heard" in the review until then.
 
 ## Reviewing
 
@@ -85,7 +124,7 @@ For whoever listens: an agent that can hear, the composer going back over their 
 | --- | --- |
 | **Sound quality** | Clicks, hiss, hum, cut-off tails, warble from stretching, a note that repeats exactly, a recording that sounds small or cheap beside the others? |
 | **Mix** | What is masked, and by what? Mud (200-500 Hz), honk (500-1500), harshness (2-5 kHz), dullness? Is the bass one clear thing? Are the levels right at the quietest and at the fullest moment? |
-| **Sound stage** | Close your eyes and point: where is each player, left to right and near to far? Are they in the same room? Is the middle clear, is the width real, or is it a wide blur? Does it hold up on one speaker, and on headphones? |
+| **Sound stage** | Close your eyes and point: where is each player, left to right and near to far? Are they in the same room? Is the middle clear, is the width real, or is it a wide blur? Does what stands round the listener belong there, and does it turn with the world? Does it hold up on one speaker, and on headphones? |
 | **Master** | Loudness beside the other pieces, true peak under -1 dB, room left to swell? Is the balance of dark and bright one family with the others? Any squeezing you can hear? |
 
 ### In the game
