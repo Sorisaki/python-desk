@@ -69,7 +69,7 @@ Choose different model families where you can. In [published tests](https://arxi
 One page, in this order. Paste the few lines a helper needs instead of naming long files.
 
 1. **Name:** `You are <Name> · <Subject>`, and who leads.
-2. **Outcome:** what exists when it is done, what the player feels there, and how its mood and look differ from the places around it.
+2. **Outcome:** what exists when it is done, what the player feels there, and how it differs from the places around it. For a new place, give its cause and three image words, not a look ([One logic, many faces](game-world.md)).
 3. **Hardest decision:** and who takes it. Say where the helper should be bold, and what small trial shows early whether it works.
 4. **Facts:** the numbers and positions to keep to, and the chapter, desk numbers and name prefix **reserved for it**. It takes no others.
 5. **Board lines:** the output of the board search, pasted in.
@@ -84,6 +84,7 @@ One page, in this order. Paste the few lines a helper needs instead of naming lo
 - **Depends on:** every pair of changes that only holds together, such as a smaller shadow pool and the light that stopped casting shadows.
 - What was checked, with results, and what was not.
 - **Others must know:** new names or numbers taken, and any choice another place has to match. Only this part reaches the board.
+- **For a new place:** its five-line card, and what the [blind check](game-world.md#5-the-blind-check) answered. If a step was skipped, which and why.
 - **Finds:** sources worth passing on, as a `finds.txt` note. The lead [adds them to the library](game-library/MAINTAINING.md#add-what-you-find) with one command.
 
 **If the lead takes only part of it,** it runs the check that belongs to the rest again and reads the new log. **If lead and helper disagree,** each says what would prove them wrong, and the cheapest of those tests decides. Where only taste decides, the owner does. **If an agent is cut off** by a usage limit, resume it if the limit returns soon. Otherwise give its folder, `STATE.md` and brief to a new one with the same name.

@@ -182,9 +182,10 @@ function combine(args) {
   console.log(`\nTwist: ${twist}\n`)
   console.log('Write five ideas and drop the first three. Keep the physics true.')
   console.log('Keep an idea only if it passes all three checks, otherwise change it or cut it:')
-  console.log('- World: it fits the ecology and logic of where it lands; it has a job there.')
+  console.log('- World: it follows from a cause that world already has, and it has a job there.')
   console.log('- Play: it makes play clearer, richer or more meaningful, and the player can learn it.')
   console.log('- Look and sound: it belongs with what surrounds it.')
+  console.log('For a new place, go on with research/game-world.md: a rough trial of the two boldest, the five-line card, what gets out, the blind check.')
   console.log('Explain in one sentence why the combination works, then log it:')
   console.log(`${new Date().toISOString().slice(0, 10)}\t${seed}\t${hand.map((c) => c.id).join(',')}\t<agent>\t<what came of it>\t<kept or dropped>\t<pull request or file>`)
 }
