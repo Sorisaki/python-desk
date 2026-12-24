@@ -19,18 +19,18 @@ Each worker reads only its own row: the sections listed and the first picks. Eve
 
 | Role | Building | Read these sections | First picks |
 | --- | --- | --- | --- |
-| Physics and maths content | Puzzles, facts, worked answers, in-game explanations | Physics and maths; Non-English (physics and maths table) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
+| Physics and maths content | Puzzles, facts, worked answers, in-game explanations | Physics and maths; Non-English (physics and maths table); World traditions (maths and physics rows) | OpenStax University Physics, MIT 8.02 notes, Kvant’s problem archive, sangaku and Līlāvatī puzzles |
 | Simulation and engine code | Game loop, physics, grids, procedural shapes | Physics and maths (“Making physics run in a game”); Gameplay (design books) | Gaffer on Games, The Nature of Code, Game Programming Patterns |
 | Game and systems design | Mechanics, progression, puzzles, economy | Gameplay; Science fiction (games table) | Outer Wilds, Opus Magnum, Baba Is You, the Machinations chapter |
-| Art direction and visuals | Look, palette, UI, characters, props | Visual design; Niche art; Bestiaries; Non-English (art table); Image banks | Obra Dinn’s 1-bit notes, Haeckel’s plates, the Public Domain Image Archive, Met Open Access |
-| World, props and level building | Machines, objects, places, landmarks | Tools and architecture; Sacred sites; Niche art | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
-| Creatures | Animals, monsters, beings | Bestiaries (including the sea and land tables) | Aldrovandi, Renard’s fish, the Shan Hai Jing, Sekien’s yokai |
-| Story and lore | Setting, invented texts, ciphers, myths | Niche art; Bestiaries; Science fiction; Non-English; Sacred sites | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
-| Audio and music | Sound effects, music, procedural sound | Music and sound; Non-English (sound table) | Kenney audio packs, Tone.js, Designing Sound, the music of Outer Wilds |
+| Art direction and visuals | Look, palette, UI, characters, props | Visual design; Niche art; Bestiaries; Non-English (art table); World traditions (art rows); Image banks | Obra Dinn’s 1-bit notes, Haeckel’s plates, the Public Domain Image Archive, Met Open Access |
+| World, props and level building | Machines, objects, places, landmarks | Tools and architecture; Sacred sites; World traditions; Niche art | 507 Mechanical Movements, Piranesi’s Imaginary Prisons, Jantar Mantar, Borobudur |
+| Creatures | Animals, monsters, beings | Bestiaries (including the sea and land tables); World traditions (creature rows) | Aldrovandi, Renard’s fish, the Shan Hai Jing, Sekien’s yokai |
+| Story and lore | Setting, invented texts, ciphers, myths | Niche art; Bestiaries; World traditions; Science fiction; Non-English; Sacred sites | Atalanta Fugiens, the Voynich Manuscript, Flatland, the Motif-Index of Folk-Literature |
+| Audio and music | Sound effects, music, procedural sound | Music and sound; Non-English (sound table); World traditions (sound rows) | Kenney audio packs, Tone.js, Designing Sound, the music of Outer Wilds |
 
 Any worker about to put an asset into the game also reads “How to use this library” above for the licence rules.
 
-**Sections, in order:** Physics and maths references · Visual design and art direction · Gameplay mechanics, systems and games to study · Tools, machines, trinkets, inventions and architecture · Niche art · Sacred sites, observatories and historic science places · Bestiaries, monsters and folklore · Science fiction and speculative design · Non-English references worth porting · Music, sound effects and sound design · Image banks, maps, fonts and free 3D assets · Open questions and limits.
+**Sections, in order:** Physics and maths references · Visual design and art direction · Gameplay mechanics, systems and games to study · Tools, machines, trinkets, inventions and architecture · Niche art · Sacred sites, observatories and historic science places · Bestiaries, monsters and folklore · Science fiction and speculative design · Non-English references worth porting · World traditions: Africa, Oceania, the Americas and Asia · Music, sound effects and sound design · Image banks, maps, fonts and free 3D assets · Open questions and limits.
 
 ## Physics and maths references
 
@@ -404,6 +404,61 @@ First picks: Kvant’s archive of Russian physics and maths puzzles, Lilavati’
 
 The Shan Hai Jing, Sekien, Qazwini, Kitab al-Bulhan and the Florentine Codex in the bestiary section are also non-English sources.
 
+## World traditions: Africa, Oceania, the Americas and Asia
+
+First picks: the Marshall Islands stick charts, which map ocean swells and how islands bend them; Inca khipu, knotted cords that store numbers; and the Chaco Canyon sun dagger, a solstice marker made of light on a spiral. These fill regions the rest of the library covers lightly. The **Use for** column says which part of the game each entry serves, so each role can pick its rows.
+
+Many of these traditions belong to living communities. Use the published ideas, physics and forms; credit the culture by name; keep sacred or restricted knowledge out; and don’t make sacred beings into enemies or jokes. If the game leans heavily on one tradition, look for advice from people of that culture.
+
+**Africa and the ancient Near East**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| African fractals (Ron Eglash) | Maths, art, places | Villages, braids and textiles that repeat at smaller and smaller scales; fractals already living in design. | [Yale fractals page](https://gauss.math.yale.edu/public_html/People/frame/Fractals/Panorama/Architecture/AfricanArch/AfricanArch.html), [book](https://ubcpress.ca/african-fractals) | Study; book paid |
+| Ishango bone (Congo, about 20,000 years old) | Maths, lore | A notched bone that may record counting or a lunar calendar; a mysterious first artefact. | [Overview](https://en.wikipedia.org/wiki/Ishango_bone), [recent paper](https://arxiv.org/pdf/2504.06412) | Study |
+| Plimpton 322 (Babylon, about 1800 BCE) | Maths, lore | A clay tablet of Pythagorean triples written in base 60, a thousand years before Pythagoras. | [ISAW exhibit](https://isaw.nyu.edu/exhibitions/before-pythagoras/items/plimpton-322/), [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_Pythagoras/) | Study |
+| Great Zimbabwe | Places | Curving dry-stone walls and a conical tower built without mortar. | [UNESCO](https://whc.unesco.org/en/list/00364) | Study |
+| Great Mosque of Djenné, Mali | Places, systems | The largest mud-brick building, replastered by the whole town every year; maintenance as a festival and a mechanic. | [Google Arts and Culture](https://artsandculture.google.com/story/iAVBFtM7yl3Rtw) | Study |
+| Timbuktu manuscripts | Lore, maths | Centuries of handwritten astronomy, maths and law saved from destruction. | [Google’s Timbuktu Manuscripts](https://artsandculture.google.com/experiment/the-timbuktu-manuscripts/BQE6pL2U3Qsu2A) | Study |
+| Book of the Dead, Papyrus of Ani (Egypt) | Creatures, lore, art | The weighing of the heart, Ammit the devourer and a whole illustrated underworld journey. | [British Museum](https://www.britishmuseum.org/collection/object/Y_EA10470-14), [Budge facsimile scan](https://archive.org/stream/papyrusofanirepr01budg/papyrusofanirepr01budg_djvu.txt) | PD |
+| Mami Wata (West and Central Africa) | Creatures (sea) | A water spirit of wealth and danger, often a mermaid with snakes; art from many countries. | [Smithsonian](https://www.smithsonianmag.com/smithsonian-institution/the-many-faces-of-mami-wata-44637742/) | Study |
+| Anansi tales (Akan, West Africa) | Lore | The spider trickster who wins the world’s stories with cleverness. | [West African Folk-Tales, Project Gutenberg](https://gutenberg.org/ebooks/66923) | PD |
+| Mbira (Zimbabwe and Malawi) | Sound | Plucked metal keys over a resonator, with interlocking patterns; a physics-of-vibration instrument. | [UNESCO intangible heritage](https://ich.unesco.org/en/RL/art-of-crafting-and-playing-mbira-sansi-the-finger-plucking-traditional-musical-instrument-in-malawi-and-zimbabwe-01541) | Study |
+
+**Oceania**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Marshall Islands stick charts | Physics, machines | Sticks and shells that model how swells refract and interfere around islands; wave physics as a navigation puzzle. | [Smithsonian Ocean](https://ocean.si.edu/human-connections/history-cultures/navigating-waters-micronesian-stick-charts), [Library of Congress](https://blogs.loc.gov/maps/2021/11/the-unique-seafaring-charts-of-the-marshall-islands/) | Study |
+| Polynesian wayfinding and the star compass | Physics, systems | Crossing the Pacific by rising and setting stars, swells and birds; the Hōkūleʻa revival. | [Polynesian Voyaging Society](https://archive.hokulea.com/navigate/stars.html), [Te Ara diagram](https://teara.govt.nz/en/diagram/2220/navigating-by-the-stars) | Study |
+| Nan Madol, Pohnpei | Places | A city of basalt columns built on artificial islets over a reef. | [UNESCO](https://whc.unesco.org/en/list/1503&) | Study |
+| Budj Bim eel traps (Gunditjmara, Australia) | Machines, systems | Stone channels and weirs over 6,000 years old that farm eels by guiding water flow. | [UNESCO](https://whc.unesco.org/en/list/1577/), [National Museum of Australia](https://nma.gov.au/defining-moments/resources/budj-bim-cultural-landscape) | Study |
+| Aboriginal astronomy, such as the Emu in the Sky | Lore, physics | Constellations made of dark dust lanes, tied to seasons and the emus’ breeding. | [Hamacher’s overview](https://ar5iv.arxiv.org/html/1306.0971), [Emu sky paper](https://opus.lib.uts.edu.au/bitstream/10453/115981/1/The%20Emu%20Sky%20Knowledge%20of%20the%20Kamilaroi%20and%20Euahlayi%20Peoples.pdf) | Study; use only what communities have published |
+| Taniwha (Māori) | Creatures (water) | Guardians or dangers living in rivers, caves and the sea. | [Te Ara encyclopedia](https://teara.govt.nz/en/taniwha) | Study |
+
+**The Americas**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Chaco Canyon sun dagger, Fajada Butte | Places, physics | Slabs that let daggers of light cross a spiral carving at solstices and equinoxes. | [NCAR High Altitude Observatory](https://www2.hao.ucar.edu/Education/SolarAstronomy/sun-dagger), [National Park Service](https://www.nps.gov/articles/000/archeoastronomy-in-stone.htm) | Study |
+| Cahokia Woodhenge | Places | A circle of posts marking sunrise at the solstices, beside the largest earthen mound north of Mexico. | [National Park Service](https://www.nps.gov/articles/000/cahokia-mounds-state-historic-site-world-heritage-site.htm) | Study |
+| Inca khipu | Maths, systems | Knotted cords storing numbers in base 10 by knot type and position; a ready-made data puzzle. | [Khipu numeration paper](https://arxiv.org/pdf/1405.6093), [National Geographic](https://www.nationalgeographic.com/history/article/inca-khipus-code-discovery-peru) | Study |
+| Machu Picchu’s solar windows | Places, physics | Windows and stones aligned to the solstice sunrise. | [Scientific American](https://www.scientificamerican.com/blog/observations/the-astronomical-genius-of-the-inca/), [NASA Sun-Earth Day](https://science.gsfc.nasa.gov/attic/sunearthday.nasa.gov/2005/locations/machupichu.htm) | Study |
+| Northwest Coast formline art (Haida and others) | Art | Bold flowing lines, ovoids and U-shapes that fill a space with a creature. | [Canadian Museum of History](https://www.historymuseum.ca/teachers-zone/haida-arts-and-technologies/formline-design) | Study; don’t copy specific crests |
+| Popol Vuh (K’iche’ Maya) | Lore, creatures | Creation in several failed attempts, hero twins and an underworld ball game. | [World History Encyclopedia](https://www.worldhistory.org/Popol_Vuh/) | Text PD; translations vary |
+| Sedna (Inuit) | Creatures (sea), lore | The sea woman whose fingers became the sea animals. | [Canadian Museum of History, Cape Dorset prints](https://www.historymuseum.ca/capedorsetprints/themes/myths) | Study |
+
+**South, Southeast and East Asia**
+
+| Source | Use for | Idea to take | Where to read | Licence |
+| --- | --- | --- | --- | --- |
+| Panchatantra (Sanskrit) | Lore | Animal fables nested inside each other, stories within stories. | [Ryder’s translation](https://franpritchett.com/00litlinks/panchatantra_ryder/index.html) | Translation PD in the US; check elsewhere |
+| Himmapan forest creatures (Thailand) | Creatures (land and water) | A mythical forest of hybrids, like elephant-lions and fish-horses, painted on temple walls. | [Paper on their forms](https://he02.tci-thaijo.org/index.php/Veridian-E-Journal/article/view/49809), [Thailand Foundation](https://thailandfoundation.or.th/?p=1926) | Study |
+| Bakunawa (Philippines) | Creatures (sea), physics | A sea serpent that swallows the Moon; an eclipse myth to pair with real eclipse physics. | [Overview](https://en.wikipedia.org/wiki/Bakunawa) | Study |
+| Wayang shadow puppetry (Indonesia) | Art, physics | Cut leather figures and a lamp; light, shadow and projection as storytelling. | [UNESCO intangible heritage](https://ich.unesco.org/en/RL/wayang-puppet-theatre-00063?RL=00063) | Study |
+| Gamelan tuning (Java and Bali) | Sound | Bronze orchestras in sléndro and pélog scales that fit no Western tuning, and paired instruments tuned to beat against each other. | [Smithsonian essay](https://asia-archive.si.edu/essays/article-baumbusch/) | Study |
+| Cheomseongdae, Gyeongju (Korea) | Places | A 7th-century stone bottle-shaped observatory, among the oldest standing in East Asia. | [World History Encyclopedia](https://www.worldhistory.org/Cheomseongdae) | Study |
+
 ## Music, sound effects and sound design
 
 First picks: Kenney’s CC0 sound packs for placeholder and UI sound today, Tone.js for making music and sound live in the browser, and Farnell’s Designing Sound for sounds generated from the physics itself. Since Python Desk runs in the browser, prefer tools that work with Web Audio.
@@ -469,5 +524,5 @@ First picks: the Met, Smithsonian and Art Institute of Chicago open-access colle
 - **Licences:** The compiler read the licence on the source’s own page only for Light and Matter (CC BY-SA) and The Nature of Code (CC BY-NC-SA). The rest come from the sources’ own descriptions or are marked “check”; confirm on the item’s page before shipping an asset, and keep a credits file.
 - **Commercial use:** several sources (MIT OCW, Rumsey maps, some Wellcome and Freesound items, the BBC archive) forbid commercial use. If the game might ever be sold, ship only PD, CC0, CC BY and CC BY-SA items.
 - **Now and later:** only the science fiction section labels each entry. Elsewhere, anything beyond the current physics and maths chapters counts as a later direction.
-- **Thin areas:** sub-Saharan Africa beyond Ethiopia, Oceania, Indigenous Americas beyond the Aztec and Maya, and South and Southeast Asian folklore are still light. Add them when a part of the game calls for them.
+- **Thin areas:** the World traditions section now covers Africa, Oceania, the Americas and South and Southeast Asia, but each region has only six to ten entries. Central Asia, the Caucasus, the Arctic beyond Sedna and the Caribbean are still light; add depth where a part of the game calls for it.
 - **Not opened:** the GDC Vault talk, paid books, films and game store pages were judged from search results and reviews, not opened in full.
