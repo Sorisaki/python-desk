@@ -61,7 +61,7 @@ Surround is worth having where a direction *means* something, and it isn't free.
 
 **What is known.** With real loudspeakers round the player, surround was preferred to stereo and players did better. On headphones, virtual surround through a general head model did no better than stereo, and several players disliked what it did to the tone ([Rees-Jones](https://etheses.whiterose.ac.uk/id/eprint/23687/)). Headphones that follow the head helped where finding a sound was the task; elsewhere often not ([Hedke](https://pub.dega-akustik.de/DAGA_2017/data/articles/000368.pdf)). Which 3D tool sounds best depends on the piece ([Zhang and Pras](https://eprints.whiterose.ac.uk/id/eprint/213771/)). In our own test, putting a whole band round the head took 3 to 5 dB out of the bass until it was corrected.
 
-**So, until a listener's verdict says otherwise:**
+**So, as decided:** the owner compared stereo, only the place round the listener, and everybody round the listener, on three pieces, and preferred the place version of each. Direction is for where it means something; the aim is a world that feels alive and is a pleasure to be in.
 
 - **Things in the world** are single sources at their real place: water, creatures, machines, footsteps. Turning must turn them.
 - **The band** stays in ordinary stereo, with its depth, low notes and punch whole.
