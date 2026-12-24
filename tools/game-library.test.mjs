@@ -127,3 +127,25 @@ test('a dry run writes nothing', (t) => {
   const bad = lib.add(`section: visual-design.md\n${base}card: Test ball: a hook.\nkind: bogus\n`, '--dry-run')
   assert.equal(bad.code, 1); assert.match(bad.out, /kind "bogus"/); assert.equal(lib.all(), before)
 })
+
+test('every craft card makes a brief, and a wrong name lists what there is', (t) => {
+  const lib = library(t), names = lib.read('crafts.tsv').trim().split('\n').slice(1).map((l) => l.split('\t')[0])
+  assert.ok(names.length >= 25)
+  for (const n of names) for (const step of ['first', 'make', 'look']) { const r = lib.run('craft', n, '--place', 'Home', '--for', step); assert.equal(r.code, 0, r.out); assert.match(r.out, /^You are .+ · Home /); assert.match(r.out, /\nShow: /) }
+  assert.match(lib.run('craft', 'furniture').out, /^You are Furniture and interiors · <place>/)
+  assert.match(lib.run('craft', 'clothing').out, /The library is thin here/)
+  const wrong = lib.run('craft', 'plumbing'); assert.equal(wrong.code, 1); assert.match(wrong.out, /No craft is called "plumbing"/)
+})
+
+test('a ledger shows what is owed and what nobody has looked at, and refuses a claim without a reason', (t) => {
+  const lib = library(t), path = join(tmpdir(), `ledger-${process.pid}.tsv`), head = 'place\tcraft\tstate\tnote\n'
+  t.after(() => rmSync(path, { force: true }))
+  const ledger = (...rows) => { writeFileSync(path, head + rows.join('\n') + '\n'); return lib.run('owed', path) }
+  const r = ledger('Everywhere\tnames and writing\tmade\tone list', 'Home\tarchitecture\tmade\tplan.png', 'Home\tfurniture and interiors\towed\ta bed and no more', 'Home\tcreature design\tnone\tnobody lives in it')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /Home: 1 made, 0 thin, 1 owed, 1 left out on purpose/)
+  assert.match(r.out, /owed  furniture and interiors: a bed and no more/)
+  const home = r.out.slice(r.out.indexOf('Home:'), r.out.indexOf('Missing or thin'))
+  assert.match(home, /\?     .*landscape/); assert.ok(!home.includes('names and writing'), 'what is looked after everywhere is not asked of each place')
+  for (const [row, why] of [['Home\tplumbing\tmade\tx', /no craft is called "plumbing"/], ['Home\tpuzzles\tdone\tx', /state "done"/], ['Home\tpuzzles\tnone\t', /why it is left out/]]) { const b = ledger(row); assert.equal(b.code, 1); assert.match(b.out, why) }
+})
