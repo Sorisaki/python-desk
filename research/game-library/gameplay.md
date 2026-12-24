@@ -31,3 +31,52 @@ First picks: Outer Wilds for a world run by real physics where knowledge is the 
 | [Game Programming Patterns (Nystrom)](https://gameprogrammingpatterns.com/contents.html) | Game loop, update method, state machines and more, explained plainly; the coding companion to everything above. | Free to read |
 | [The Art of Game Design: A Book of Lenses (Schell)](https://www.routledge.com/The-Art-of-Game-Design-A-Book-of-Lenses-Third-Edition/Schell/p/book/9781315208435) | About 100 question “lenses” for reviewing any design; good checklist for review passes. | Paid |
 | [A Theory of Fun for Game Design (Koster)](https://www.oreilly.com/library/view/theory-of-fun/9781449363208/) | Fun as learning patterns; directly relevant to a game that teaches. | Paid |
+
+**Level design, wayfinding and spatial guidance**
+
+| Reference | Why it helps the game | Licence |
+| --- | --- | --- |
+| [The Level Design Book — Wayfinding](https://book.leveldesignbook.com/process/blockout/wayfinding) | Reframing player guidance as wayfinding grounded in architecture and mental maps, with a critique of trying to secretly manipulate players onto a single critical path. | CC BY-NC-SA 4.0 |
+| [The Level Design Book — Prospect-refuge](https://book.leveldesignbook.com/process/blockout/massing/prospect-refuge) | Applies Appleton's landscape theory of wide views (prospect) and sheltered vantage points (refuge) to 3D blockouts and spatial massing. | CC BY-NC-SA 4.0 |
+| [The Level Design Book — Lighting](https://book.leveldesignbook.com/process/lighting) | Practical guide to motivating light, managing contrast and readability, and using brightness and shadow to shape space during level production. | CC BY-NC-SA 4.0 |
+| [Mitchell, Connecting Visuals to Gameplay at Valve (MIGS 2008)](https://cdn.fastly.steamstatic.com/apps/valve/2008/MIGS08_ConnectingVisualsToGameplay.pdf) | Valve slides showing how silhouettes, value gradients and rim highlights establish an instant gameplay read hierarchy in Team Fortress 2 and Left 4 Dead. | Study |
+| [El-Nasr et al., Dynamic Lighting for Tension in Games (Game Studies, 2007)](https://gamestudies.org/0701/articles/elnasr_niedenthal_knez_almeida_zupko/) | Open-access journal paper analysing how dynamic lighting contrast and mise-en-scène focus visual attention and shape dramatic tension in 3D play. | Study |
+| [Gazzard, Unlocking the Gameworld: The Rewards of Space and Time (Game Studies, 2011)](https://gamestudies.org/1101/articles/gazzard_alison/) | Open-access paper examining how games treat unlocked routes, shortcuts and newly opened spaces as primary rewards alongside progression and sustenance. | Study |
+| [Denfaminicogamer, Report on Nintendo's 8 CEDEC 2017 lectures on Breath of the Wild (Japanese)](https://news.denfaminicogamer.jp/kikakuthetower/171016) | Japanese report on Nintendo's CEDEC 2017 talks covering the triangle rule for gradual terrain reveals and attraction points (inryoku) that guide open-world exploration. | Study |
+| [Dark Souls 1 Design Works Interview (Hidetaka Miyazaki et al., archived on Souls Lore)](https://soulslore.wikidot.com/das1-design-works) | Transcript of FromSoftware's Design Works interview describing how rough map layouts and spatial flow dictated lore and area design across Lordran's interconnected world. | Study |
+| [A Pattern Language — Open Pattern Index (patternlanguage.cc)](https://patternlanguage.cc/) | Browsable index of all 253 architectural patterns from Alexander et al.'s A Pattern Language, useful for looking up path, light, transition and view concepts across scales. | Study |
+
+**Puzzle teaching and movement feel**
+
+| Reference | Why it helps the game | Licence |
+| --- | --- | --- |
+| [Swift and Wolpaw, Integrating Narrative and Design: A Portal Post-Mortem (GDC 2008)](https://cdn.fastly.steamstatic.com/apps/valve/2008/GDC2008_PortalPostMortem.pdf) | Valve post-mortem slides on shrinking the delta between story and gameplay, trimming narrative fat, and letting playtests reveal where players actually need help. | Study |
+| [Stelly, Physical Gameplay in Half-Life 2 (GDC 2006)](https://cdn.fastly.steamstatic.com/apps/valve/2006/GDC2006_PhysicalGameplayInHL2.pdf) | Valve talk framing game design as training and testing physical skills, listing teaching tools (sandbox, clues, forced choices) and obstacles like peril and combat. | Study |
+| [The Structure of Fun: Learning from Super Mario 3D Land's Director (Game Developer)](https://www.gamedeveloper.com/design/the-structure-of-fun-learning-from-i-super-mario-3d-land-i-s-director) | Interview with Koichi Hayashida explaining how Nintendo adapts the four-panel manga structure kishoutenketsu to introduce, develop, twist and conclude one mechanic per level. | Study |
+| [Mental staircases and paradoxical suitcases: Crafting the world-hopping puzzles of Cocoon (Game Developer)](https://www.gamedeveloper.com/design/mental-staircases-and-paradoxical-suitcases-crafting-the-world-hopping-puzzles-of-cocoon) | Interview with Jeppe Carlsen on conceptualising nested worlds, evaluating puzzles beyond sheer difficulty, and streamlining mechanics through iteration. | Study |
+| [Road to the IGF: Croteam's The Talos Principle (Game Developer)](https://www.gamedeveloper.com/design/road-to-the-igf-croteam-s-i-the-talos-principle-i-) | Lead designer Davor Hunski on shifting a shooter studio into first-person philosophical puzzle design and structuring its mechanics. | Study |
+| [Thorson, Celeste & Forgiveness (Maddy Makes Games)](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html) | Creator's concise breakdown of ten movement forgiveness tricks—coyote time, jump buffering, corner correction, halved-gravity peaks and stamina refunds—that make hard platforming feel kind. | Study |
+| [Thorson, Celeste & TowerFall Physics (Maddy Makes Games)](https://maddymakesgames.com/articles/celeste_and_towerfall_physics/index.html) | Creator's implementation notes on separating collidable Solids from dynamic Actors with simple grid-based collision rules that keep platformer physics predictable. | Study |
+| [Swink, Game Feel: The Secret Ingredient (Game Developer)](https://www.gamedeveloper.com/design/game-feel-the-secret-ingredient) | Foundational essay defining game feel through real-time control, kinetic response and polish, using Super Mario 64 to explain why movement is enjoyable before any goal exists. | Study |
+| [The Level Design Book — Metrics](https://book.leveldesignbook.com/process/blockout/metrics) | Defines player and architectural metrics as decision-making tools for scale and clearances while warning against treating numbers as infallible design laws. | CC BY-NC-SA 4.0 |
+| [The Level Design Book — Quake metrics](https://book.leveldesignbook.com/process/blockout/metrics/quake) | Concrete engine case study tying player collision bounds, jump reach and movement speed to grid-based architectural proportions. | CC BY-NC-SA 4.0 |
+| [Valve, Character Locomotion in Half-Life: Alyx (SIGGRAPH 2021)](http://media.steampowered.com/apps/valve/2021/Half-Life_Alyx_Locomotion_Slides.pdf) | Technical slides on first-person VR locomotion comfort, movement tuning and spatial constraints in a physics-driven environment. | Study |
+
+**Pacing, playtesting and difficulty**
+
+| Reference | Why it helps the game | Licence |
+| --- | --- | --- |
+| [Grip, 4-Layers, A Narrative Design Approach (Frictional Games)](https://frictionalgames.com/2014-04-4-layers-a-narrative-design-approach/) | Thomas Grip's framework integrating story, mechanics, atmosphere and player presence so puzzles and pacing do not break the subjective journey. | Study |
+| [Valve, Half-Life 2 Design Process (GDC 2006)](https://cdn.fastly.steamstatic.com/apps/valve/2006/GDC2006_HL2DesignProcess.pdf) | Valve's internal account of building Half-Life 2 through decentralised cabals, iterative blockouts and playtest-driven pacing adjustments. | Study |
+| [Valve, Replayable Cooperative Game Design: Left 4 Dead (GDC 2009)](https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf) | Valve GDC slides on structuring cooperative maps for varied pacing and repeated playthroughs around a procedural director. | Study |
+| [Ambinder, Valve's Approach to Playtesting: The Application of Empiricism (GDC 2009)](https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ValvesApproachToPlaytesting.pdf) | Compares direct observation, think-aloud verbal reports, Q&As, telemetry and physiological data, explicitly listing the biases and blind spots of each method. | Study |
+| [The Level Design Book — Playtesting](https://book.leveldesignbook.com/process/blockout/playtesting) | Concise handbook on running playtests, catching unknown unknowns with outside players, prioritising observed behaviour over opinions, and taking lightweight stats. | CC BY-NC-SA 4.0 |
+| [Difficulty in games (Game Developer)](https://www.gamedeveloper.com/design/difficulty-in-games) | Developer essay critiquing upfront easy/medium/hard menus because new players lack the context to judge which setting fits their skill before playing. | Study |
+
+**Creature behaviour and readable AI**
+
+| Reference | Why it helps the game | Licence |
+| --- | --- | --- |
+| [Booth, The AI Systems of Left 4 Dead (Valve, 2009)](https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | Primary slide deck detailing Left 4 Dead's navigation meshes, reactive path following and AI Director, distinguishing pacing frequency from difficulty amplitude. | Study |
+| [Thompson, Revisiting the AI of Alien: Isolation (Game Developer)](https://www.gamedeveloper.com/design/revisiting-the-ai-of-alien-isolation) | Breakdown of the Xenomorph's two-part system—an all-knowing director that nudges the area without giving exact positions, and a local behaviour tree that hunts fairly. | Study |
+| [Simpson, Behavior trees for AI: How they work (Game Developer)](https://www.gamedeveloper.com/programming/behavior-trees-for-ai-how-they-work) | Clear programmer's guide to composite, decorator and leaf nodes for structuring modular, inspectable NPC decision trees that stay readable as creatures grow complex. | Study |

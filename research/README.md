@@ -22,6 +22,7 @@ The [scholarly library](../library/README.md) holds the acquired primary materia
 | Cross-disciplinary educational interaction hypotheses | [Scholarly synthesis, 2026-12-01](python-desk-scholarly-synthesis-2026-12-01.md) (use task-local forum search for current probes) |
 | Live & planned lesson resource coverage | [Lesson-to-resource coverage matrix](python-desk-knowledge-coverage.md) · [Owner acquisition wishlist](../library/OWNER-WISHLIST.md) |
 | Game design, art, creatures, places, lore and sound | [Game reference library](game-library/README.md) (start with its role table; search [index.tsv](game-library/index.tsv) for one entry) |
+| Laying out a level or a puzzle, watching people play it, reviewing it | [Play and level design](game-levels.md) (from paper to grey blocks to players, and the review sheet) |
 | Making, mixing and reviewing game music | [Making music for a game](game-music.md) (from idea to master, what makes it feel played, and the review sheet) |
 | Handing game work to helpers: roles, model and effort, briefs, decision board | [Working on a game with helpers](game-team.md) |
 | Starting a game's world or adding a place: one logic under very different places | [One logic, many faces](game-world.md) |
