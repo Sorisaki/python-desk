@@ -34,6 +34,8 @@ Each worker reads only its own row: the sections listed and the first picks. Eve
 
 Any worker about to put an asset into the game also reads “How to use this library” above for the licence rules.
 
+**Tools.** Anyone who builds, checks or profiles the game, in code, art or sound, also reads the [agent tools guide](agent-tools.md). It names the tools to adopt first (Playwright MCP and a physics check harness), says agents may install what a tool needs or build reusable tools of their own, and gives the guardrails for both.
+
 **Sections, in order:** Physics and maths references · Visual design and art direction · Gameplay mechanics, systems and games to study · Tools, machines, trinkets, inventions and architecture · Furniture and interiors across cultures and periods · Niche art · Sacred sites, observatories and historic science places · Bestiaries, monsters and folklore · Science fiction and speculative design · Non-English references worth porting · World traditions: Africa, Oceania, the Americas and Asia · Music, sound effects and sound design · Music theory across times and cultures · Image banks, maps, fonts and free 3D assets · Open questions and limits.
 
 ## Physics and maths references
