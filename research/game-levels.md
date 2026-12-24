@@ -29,6 +29,14 @@ Do the smallest thing that teaches you something about the player, and do it soo
 - Join them more than once. A way that loops back and opens a short cut turns a far place into a near one.
 - One way in is found only by the curious, and nothing on the road needs it.
 
+**Joins**
+
+- A place is one body, not a pile of parts. Where rooms, ways and slopes belong to the same rock, model them as one shape with one skin, so there is no seam to hide.
+- Each asset touches what carries it: ask the surface where it is (a trace) before you set a lamp, a plant or a rope on it. Nothing floats, sinks in or flickers against its neighbour.
+- Materials, grain and scale carry on across a join. Water meets rock along a shore, not along a straight cut.
+- Feet, camera and swimmer cross every join in both directions without a snag, a jump or a gap.
+- Cut the shape across before you build it. Three slices show thin walls, slivers and rooms that break through.
+
 **Teaching without words**
 
 - Teach where nothing threatens. Danger, hurry and forced choices use up the attention that learning needs.
@@ -79,6 +87,7 @@ Answer each line with a place or a minute and what you saw, not with a mark. "No
 | First sight | What draws the eye on entering? Is it what matters? |
 | Way | Where could someone be lost, and what would bring them back? Can they tell where they've been? |
 | Levels | What can be seen before it is reached? Which way loops back? What do only the curious find? |
+| Joins | Follow every seam, on foot and by eye: gaps, steps, flicker, floating or sunken things, stretched grain, a sudden change of scale or style? |
 | Teaching | Where is each idea first met, and is it safe there? What does a wrong idea show? |
 | Wrong ideas | The three likeliest. What happens for each, and can it be read? |
 | Luck | What does a random try win? Can it win twice? |
