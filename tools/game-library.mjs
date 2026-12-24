@@ -188,7 +188,8 @@ function combine(args) {
   console.log(`\nTwist: ${twist}\n`)
   const avoid = new Set((option('--avoid', args) ?? '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean))
   const draw = (list) => { const left = list.filter((x) => !avoid.has(x.split(':')[0])); const pool = left.length ? left : list; return pool[Math.floor(rand() * pool.length)] }
-  console.log(`For a place: mood ${draw(MOODS)}; situation ${draw(SITUATIONS)}; last move ${draw(MOVES)}. Keep them, or swap one and say why. Leave out what the game's places already use with --avoid.\n`)
+  console.log(`For a place: mood ${draw(MOODS)}; situation ${draw(SITUATIONS)}; last move ${draw(MOVES)}. Keep them, or swap one and say why.\n`)
+  if (!avoid.size) console.log('You gave no --avoid. If the game has places already, deal again without what they use: --avoid "tender,dispute,weigh"\n')
   console.log('Write five ideas in a file, a line each, before you work any of them out, and drop the first three. Keep the physics true.')
   console.log('Keep an idea only if it passes all three checks, otherwise change it or cut it:')
   console.log('- World: it follows from a cause that world already has, and it has a job there.')
