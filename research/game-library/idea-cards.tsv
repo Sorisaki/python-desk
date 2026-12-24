@@ -1,0 +1,120 @@
+id	hook	kind	field	culture	rarity	entry
+stick-chart	Marshall Islands stick charts: a map of how swells bend around islands, read by feel; navigation as wave physics.	mechanic	navigation	Marshallese	3	Marshall Islands stick charts
+star-compass	Polynesian star compass: houses on the horizon where stars rise and set; a heading system with no instruments.	mechanic	astronomy	Polynesian	2	Polynesian wayfinding and the star compass
+khipu	Inca khipu: knotted cords that store numbers by knot type and position; data you can touch and tie.	mechanic	maths	Andean	3	Inca khipu
+eel-traps	Budj Bim eel traps: channels and weirs that farm a lava flow's water; engineering a landscape over millennia.	place	engineering	Gunditjmara	3	Budj Bim eel traps (Gunditjmara, Australia)
+emu-in-sky	The Emu in the Sky: a constellation made of dark dust lanes, read in the gaps between stars.	visual	astronomy	Aboriginal Australian	3	Aboriginal astronomy, such as the Emu in the Sky
+sun-dagger	Fajada Butte sun dagger: slabs that split sunlight onto a spiral on the solstices; light as a clock.	principle	astronomy	Ancestral Puebloan	3	Chaco Canyon sun dagger, Fajada Butte
+ishango	Ishango bone: tally notches in groups that may show counting patterns; maths 20,000 years before writing.	object	maths	Central African	3	Ishango bone (Congo, about 20,000 years old)
+african-fractals	African fractals: villages and braids built by repeating a shape at smaller scales.	principle	maths	African	2	African fractals (Ron Eglash)
+plimpton	Plimpton 322: a clay tablet of Pythagorean triples, centuries before Pythagoras.	object	maths	Babylonian	2	Plimpton 322 (Babylon, about 1800 BCE)
+lilavati	Līlāvatī: maths problems written as verse riddles about bees, peacocks and pearls.	story	maths	Sanskrit	2	Bhāskara II, Līlāvatī (Sanskrit, 1150)
+sangaku	Sangaku: geometry problems painted on boards and hung in shrines as offerings.	mechanic	maths	Japanese	2	Sangaku temple geometry
+jinkoki	Jinkōki: a 1627 Japanese arithmetic book of puzzles, from rats breeding to dividing oil.	mechanic	maths	Japanese	3	Jinkōki (Japanese, 1627)
+kvant	Kvant: Soviet magazine problems that need one sharp physical insight, not long algebra.	mechanic	physics	Russian	2	Kvant magazine (Russian)
+street-fighting	Street-fighting mathematics: estimate first, by dimensions and limiting cases, then compute.	principle	maths	American	1	Mahajan, Street-Fighting Mathematics
+fix-timestep	Fix your timestep: a simulation that runs the same at any frame rate, so physics is repeatable.	principle	physics	Programming	1	Gaffer on Games: Fix Your Timestep and Integration Basics
+strogatz	Nonlinear dynamics: fixed points, limit cycles and chaos from a few equations.	physics	physics	American	1	Strogatz, Nonlinear Dynamics and Chaos
+dragons-egg	Dragon's Egg: life on a neutron star, where a day lasts a fifth of a second and gravity is crushing.	story	physics	American	2	Robert Forward, Dragon’s Egg
+mission-gravity	Mission of Gravity: a world spinning so fast that gravity changes from pole to equator.	physics	physics	American	2	Hal Clement, Mission of Gravity
+dichronauts	Dichronauts: a universe with two time dimensions, where you can only see sideways.	principle	physics	Australian	3	Greg Egan, Orthogonal and Dichronauts
+flatland	Flatland: beings in two dimensions meet a sphere; dimension as a level and a revelation.	story	maths	English	1	Flatland (Abbott, 1884)
+library-babel	The Library of Babel: every possible book on the shelves; a combinatorial space you can walk.	place	maths	Argentine	2	Borges, The Library of Babel
+cosmicomics	Cosmicomics: physics laws narrated as characters' everyday lives.	story	physics	Italian	2	Italo Calvino, Cosmicomics
+cyberiad	The Cyberiad: robot constructors who build machines that write poetry or make anything starting with n.	story	engineering	Polish	2	Stanisław Lem, The Cyberiad
+al-jazari	Al-Jazari's automata: a water-driven elephant clock and musical robots from 1206.	object	engineering	Arabic	2	Al-Jazari’s Ingenious Mechanical Devices
+banu-musa	Banū Mūsā's trick vessels: valves and siphons that pour, stop and refill by themselves.	object	engineering	Arabic	3	Banū Mūsā, Book of Ingenious Devices (Arabic, 850)
+su-song	Su Song's clock tower: an escapement driven by a water wheel turning an armillary sphere.	object	engineering	Chinese	2	Su Song’s astronomical clock tower
+reuleaux	Reuleaux's kinematic models: a catalogue of every way two parts can be joined to move.	mechanic	engineering	German	2	Cornell Reuleaux kinematic models (KMODDL)
+jansen	Jansen's linkage: a few rods that turn rotation into a walking stride.	mechanic	engineering	Dutch	2	Jansen’s linkage (Strandbeest legs) and MathWorld
+gaudi-chains	Gaudí's hanging chains: hang a model upside down and gravity finds the arch.	principle	architecture	Catalan	2	Gaudí’s hanging chain models and the maths of funicular curves
+girih	Darb-e Imam girih tiles: five tile shapes that make near-quasicrystal patterns, centuries early.	visual	maths	Persian	2	Darb-e Imam shrine girih tiles, Isfahan
+yingzao	Yingzao Fashi: a 1103 building code where timber parts come in modular units.	mechanic	architecture	Chinese	3	Yingzao Fashi, the 1103 Chinese building manual
+stepwell	Chand Baori: a stepwell of 3,500 steps descending to water; architecture that follows the water table.	place	architecture	Rajasthani	2	Chand Baori stepwell
+svan-towers	Svan towers: a defensive tower for every family in a high valley.	place	architecture	Svan	3	Svan towers, Upper Svaneti (Georgia)
+earthlodge	Hidatsa earthlodge: a dome of timber and earth, built and owned by women.	place	architecture	Hidatsa	3	Knife River earthlodge, National Park Service and Hidatsa women and earthlodges
+yurt	Yurt: a home that folds into a lattice and travels on horseback.	object	architecture	Kyrgyz and Kazakh	2	Yurt making (Kyrgyz, Kazakh and Karakalpak)
+san-petronio	San Petronio's meridian line: a pinhole in a cathedral roof that measures the year on the floor.	principle	astronomy	Italian	2	San Petronio, Bologna
+jantar-mantar	Jantar Mantar: instruments the size of buildings for reading the sky.	place	astronomy	Rajput	2	Jantar Mantar, Jaipur
+cheomseongdae	Cheomseongdae: a 7th-century stone observatory tower in Korea.	place	astronomy	Korean	3	Cheomseongdae, Gyeongju (Korea)
+string-figures	Inuinnait string figures: loops of string that make animals and tell stories as they change.	mechanic	topology	Inuinnait	3	Inuinnait string figures
+katajjaq	Katajjaq: two singers face each other in a breathing game until one laughs.	sound	music	Inuit	3	Inuit katajjaq (throat-singing games)
+khoomei	Khoomei: one singer makes two notes at once by shaping overtones.	sound	acoustics	Tuvan	3	Tuvan throat singing (khoomei)
+sami-yoik	Sámi yoik: a song that is a person or a place, not about it.	sound	music	Sámi	3	Sámi yoik
+georgian-polyphony	Georgian polyphony: three voices with dissonant intervals that sound bright, not tense.	sound	music	Georgian	3	Georgian polyphonic singing
+gamelan	Gamelan tuning: instruments tuned in pairs slightly apart so they shimmer.	sound	acoustics	Javanese and Balinese	2	Gamelan tuning (Java and Bali)
+kiganda	Kiganda xylophone: two players interlock their parts so a third melody appears that neither plays.	principle	music	Ganda	3	Kubik, “The Structure of Kiganda Xylophone Music”
+euclid-rhythm	Euclidean rhythms: spreading k beats evenly over n steps gives rhythms from many traditions.	principle	music	Global	2	Toussaint, “The Euclidean Algorithm Generates Traditional Musical Rhythms”
+partch	Harry Partch: a 43-note scale and instruments he built to play it.	sound	music	American	2	Harry Partch’s instruments and 43-tone scale
+ans-synth	ANS synthesizer: draw on glass plates and the drawing plays as sound.	sound	music	Russian	3	ANS synthesizer (Russian)
+oramics	Oramics: Daphne Oram's machine that turns drawn shapes on film into sound.	sound	music	English	3	Daphne Oram’s Oramics machine
+steelpan	Steelpan: oil drums hammered into tuned instruments; tuning as metal-shaping physics.	sound	acoustics	Trinidadian	2	Steelpan (Trinidad and Tobago)
+shan-hai-jing	Shan Hai Jing: an ancient guide to mountains and their impossible creatures, one beast per peak.	creature	folklore	Chinese	2	Shan Hai Jing, Classic of Mountains and Seas (China)
+sekien-yokai	Sekien's yokai: everyday objects that come alive after a hundred years.	creature	folklore	Japanese	2	Toriyama Sekien, yokai encyclopedias (Japan, 1776 on)
+aspidochelone	Aspidochelone: a whale so vast that sailors land on it and light fires; a level that dives.	creature	folklore	European	2	Aspidochelone, the whale-island
+himmapan	Himmapan creatures: hybrids from a hidden forest, half lion and half bird or fish.	creature	folklore	Thai	3	Himmapan forest creatures (Thailand)
+bakunawa	Bakunawa: a sea serpent that swallows the moon, explaining eclipses.	creature	folklore	Filipino	3	Bakunawa (Philippines)
+sedna	Sedna: the mother of sea animals, whose cut fingers became seals and whales.	creature	folklore	Inuit	3	Sedna (Inuit)
+nart-sagas	Nart sagas: Caucasus heroes forged, tempered and reborn in fire.	story	folklore	Circassian and Ossetian	3	Nart sagas (Circassian, Abkhaz, Ossetian and Ubykh)
+anansi	Anansi: a spider who wins all the world's stories by trickery.	story	folklore	Akan	2	Anansi tales (Akan, West Africa)
+baba-yaga	Baba Yaga's hut on chicken legs, and Koschei whose death is hidden in a needle inside an egg.	story	folklore	Russian	2	Afanasyev’s Russian folktales
+merian	Merian's Surinam plates: insects drawn with their food plants through every stage of metamorphosis.	visual	biology	Dutch and Surinamese	2	Maria Sibylla Merian, Metamorphosis insectorum Surinamensium (1705)
+haeckel	Haeckel's plates: radiolarians and jellyfish drawn as symmetric ornaments.	visual	biology	German	1	Haeckel, Kunstformen der Natur (100 plates, 300 dpi scans)
+seba	Seba's cabinet: snakes, shells and specimens arranged as decoration.	visual	biology	Dutch	2	Albertus Seba, Cabinet of Natural Curiosities (1734 to 1765)
+worm-cabinet	Ole Worm's cabinet: a whole room ordered as a picture of the world.	place	collecting	Danish	2	Ole Worm’s cabinet of curiosities (1655), Public Domain Image Archive
+voynich	Voynich Manuscript: an unread script with plants and diagrams nobody can identify.	story	language	Unknown	2	Voynich Manuscript (Beinecke Library) and the full digitized copy
+seraphinianus	Codex Seraphinianus: an encyclopedia of an invented world in an invented script.	visual	language	Italian	2	Codex Seraphinianus (Serafini)
+atalanta	Atalanta Fugiens: alchemical emblems, each paired with a three-voice fugue.	visual	alchemy	German	3	Atalanta Fugiens: Furnace and Fugue digital edition
+fludd	Fludd's diagrams: the cosmos drawn as nested instruments and monochords.	visual	cosmology	English	3	Robert Fludd’s images of the divine and full scans of Utriusque Cosmi
+kircher-underground	Kircher's Mundus Subterraneus: the earth drawn as a body of fire channels and water veins.	visual	geology	German	3	Athanasius Kircher, Mundus Subterraneus
+wolfli	Adolf Wölfli: an outsider artist's vast invented cosmology in dense pattern and notation.	visual	art	Swiss	3	Collection de l’Art Brut, Lausanne and its Adolf Wölfli page
+formline	Northwest Coast formline: ovoids and U-forms that flow into each other with strict rules.	visual	art	Haida and others	2	Northwest Coast formline art (Haida and others)
+suzani	Suzani: embroidered suns and pomegranates sewn by many hands in pieces, then joined.	visual	craft	Uzbek	3	Suzani embroidery (Bukhara)
+wayang	Wayang kulit: leather puppets whose shadows play the story on a screen.	visual	theatre	Javanese	2	Wayang shadow puppetry (Indonesia)
+chaekgeori	Chaekgeori: Korean painted bookshelves in odd perspective, full of scholar's objects.	visual	art	Korean	3	Korean munbangdo and chaekgeori paintings, Met essay (English text) and scholar’s studio objects, Smarthistory
+scholars-study	A Chinese scholar's study: a room built for slow attention, with a scholar's rock as a mountain in miniature.	place	interiors	Chinese	2	Chinese Scholar’s Study (1797), Minneapolis Institute of Art
+oortman-house	Petronella Oortman's dolls' house: a merchant home in miniature, every room working.	object	interiors	Dutch	2	Dolls’ house of Petronella Oortman (ca. 1686–1710), Rijksmuseum, with 10 things about it
+tutankhamun-cards	Tutankhamun's object cards: Carter's handwritten records for every object in the tomb.	object	archaeology	Egyptian	3	Tutankhamun object cards, Griffith Institute
+khachkar	Khachkars: stone crosses carved so densely with knots that no two are alike.	visual	craft	Armenian	3	Khachkars (Armenian cross-stones)
+outer-wilds	Outer Wilds: a solar system on a 22-minute loop where knowledge is the only upgrade.	mechanic	games	Game	1	Outer Wilds
+baba-is-you	Baba Is You: the rules are blocks in the level that the player pushes to rewrite.	mechanic	games	Game	1	Baba Is You
+opus-magnum	Opus Magnum: build alchemical machines; every solution is scored on cost, cycles and area.	mechanic	games	Game	1	Opus Magnum
+hyperrogue	HyperRogue: a roguelike on the hyperbolic plane, where space grows too fast to backtrack.	mechanic	maths	Game	2	HyperRogue
+noita	Noita: every pixel is simulated, so fire, liquid and gas interact.	mechanic	physics	Game	2	Noita
+namib-fog	Namib fog desert: a whole food web that drinks fog instead of rain.	place	ecology	Namibian	2	Namib Sand Sea (Namibia)
+fairy-circles	Fairy circles: bare rings in grass, kept open by plants competing for water.	principle	ecology	Namibian	3	Fairy circles (Namib)
+vents	Hydrothermal vents: life without sunlight, fed by chemistry from the sea floor.	place	biology	Deep sea	2	Hydrothermal vents (deep sea)
+fireflies-sync	Synchronous fireflies: scattered flashes that fall into step until the forest blinks as one.	principle	biology	Appalachian	2	Synchronous fireflies (Great Smoky Mountains)
+bio-bay	Bioluminescent bay: water that glows wherever it is disturbed, and dims when the balance breaks.	visual	biology	Puerto Rican	2	Bioluminescent bays (Puerto Rico)
+tepui	Tepuis: flat-topped sky islands, each with its own rules, in Pemón country.	place	geology	Pemón	3	Tepuis, Canaima (Venezuela)
+son-doong	Sơn Đoòng: a cave large enough for its own clouds and forest.	place	geology	Vietnamese	2	Hang Sơn Đoòng (Vietnam)
+naica	Naica: gypsum crystals 11 m long, grown over ages in hot water.	visual	geology	Mexican	3	Cueva de los Cristales, Naica (Mexico)
+uyuni	Salar de Uyuni: a salt flat so even it calibrates satellites, and a mirror after rain.	place	geology	Bolivian	2	Salar de Uyuni (Bolivia)
+catatumbo	Catatumbo lightning: a silent storm that lights the same lake most nights.	principle	weather	Venezuelan	3	Relámpago del Catatumbo (Venezuela)
+morning-glory	Morning Glory: a roll cloud hundreds of kilometres long, arriving at dawn like a wave.	physics	weather	Australian	3	Morning Glory cloud (Gulf of Carpentaria, Australia)
+sailing-stones	Sailing stones: rocks that travel on wind-pushed ice and leave tracks to read.	physics	geology	Death Valley	3	Sliding rocks, Racetrack Playa (Death Valley)
+brinicle	Brinicle: sinking brine freezes a hollow ice finger that grows down to the sea floor.	physics	chemistry	Polar	3	Brinicles (polar seas)
+ice-disc	Ice discs: melting ice that spins itself, faster in warmer water.	physics	physics	Belgian	3	Ice discs (rivers)
+booming-dune	Booming dunes: a sand slope that hums at one pitch when it slides.	sound	acoustics	Desert	3	Booming dunes
+mosi-oa-tunya	Mosi-oa-Tunya: a waterfall you find from 50 km away by its column of spray.	place	geography	Tonga and Lozi	2	Mosi-oa-Tunya / Victoria Falls (Zambia and Zimbabwe)
+dallol	Dallol: acid pools and salt towers that look invented but obey real chemistry.	visual	chemistry	Afar	3	Danakil Depression and Dallol (Ethiopia)
+sand-drawing	Vanuatu sand drawings: one unbroken line traced over an imagined grid, carrying a myth or a message.	mechanic	maths	Ni-Vanuatu	3	Vanuatu sand drawings
+gabay	Somali gabay: half-lines in strict metre, every line alliterating on one sound; a poem as a rule system.	sound	poetry	Somali	3	Somali gabay poetry
+asmara	Asmara: a modernist African city where rationalist cinemas meet local building techniques.	place	architecture	Eritrean	3	Asmara, Eritrea
+meroe	Meroë: steep Kushite pyramids of a kingdom that lasted a thousand years.	place	architecture	Kushite	2	Meroë, Sudan
+mukkuri	Upopoy: chise houses, the mukkuri mouth harp, and a world where everything has a soul.	sound	music	Ainu	3	Upopoy and Ainu culture (Japanese)
+taos-replaster	Taos Pueblo: adobe homes that last because the community replasters them by hand.	principle	architecture	Taos Pueblo	3	Taos Pueblo, UNESCO
+ocmulgee-lodge	Ocmulgee earth lodge: a round council chamber on a thousand-year-old clay floor.	place	architecture	Mississippian	3	Ocmulgee earth lodge, National Park Service
+openrocket	OpenRocket: a rocket flies straight only while its centre of pressure stays behind its centre of mass.	principle	rocketry	Finnish	2	OpenRocket technical documentation (Niskanen)
+shock-diamonds	Shock diamonds: a flame that writes the outside pressure in a row of bright knots.	visual	gas dynamics	none	2	Shock diamonds in a rocket's exhaust (Aerospaceweb)
+tartaglias-gunners-sector	Tartaglia's gunner's sector: an instrument set to the cannon that turns an angle into a distance.	object	ballistics	Italian Renaissance	3	Tartaglia, Nova scientia (1537) (Italian)
+bang-fai	Bang fai: a village rocket held straight by a long tail, sent up to ask the sky for rain.	story	rocketry	Isaan Thai and Lao	3	Bun Bang Fai rocket festival (Isaan, Thailand)
+chladni-figures	Chladni figures: sand on a ringing plate draws a different sign for every note.	physics	acoustics	German Enlightenment	2	Chladni, Entdeckungen über die Theorie des Klanges (1787), plates
+jemisins-iceberg	Jemisin's iceberg: a world where nine tenths is worked out and never told, only felt.	principle	worldbuilding	African American	2	N. K. Jemisin, Growing Your Iceberg (workshop slides)
+habitable-edge	Habitable edge: a moon too close to its giant is cooked by the kneading of its own tides.	physics	astrophysics	none	3	Heller and Barnes, Exomoon Habitability Constrained by Illumination and Tidal Heating
+hyrules-triangles	Hyrule's triangles: every hill hides something, offers a way over or round, and reveals the next goal slowly.	principle	level design	Japanese	2	How Hyrule was built, Nintendo at CEDEC 2017 (Famitsu) (Japanese)
+web-of-curiosities	Web of curiosities: every small place points at a great question, and each great answer explains many small places.	principle	narrative design	none	2	Beachum, Outer Wilds: A Game of Curiosity-Driven Space Exploration (thesis, 2013)
+rivens-school-toy	Riven's school toy: a child's game in an empty classroom teaches a people's numbers and what they feared.	mechanic	puzzle design	none	3	Riven, Game Narrative Review (Burgess, GDC)
+weird-or-eerie	Weird or eerie: a thing that should not be there, or a place where something should be and is not.	principle	aesthetics	British	2	Mark Fisher, The Weird and the Eerie (2016)
+the-willows	The Willows: an island that shrinks each night while the trees seem to have moved closer.	place	literature	English	2	Algernon Blackwood, The Willows (1907)
+skull-sound	Skull sound: music sent through bone, so it seems to come from inside the listener.	sound	acoustics	Danish	3	The human skull behind INSIDE's sound (Kill Screen)

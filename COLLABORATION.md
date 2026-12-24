@@ -172,6 +172,8 @@ Running Codex from the PC (worktrees, the dispatcher, the plugin, one-time setup
 
 All three agents can do most work here. Route by what each environment can verify, what each model does best, and which subscription carries the load: Codex runs on the owner's ChatGPT plan, Claude on the Claude plan, and Antigravity in its own Ubuntu 24.04 cloud VM with loopback, WASM runners, and headless Chromium.
 
+Game work has its own table of roles, models and effort: [Working on a game with helpers](research/game-team.md).
+
 | Work | Owner | Why |
 | --- | --- | --- |
 | Lesson and content writing, explanations, worked examples | Claude | Teaching voice and accuracy need judgement more than volume |

@@ -1,0 +1,118 @@
+// node --test tools/game-library.test.mjs     Tests of `add` and `search` on a throwaway copy of the library. No network.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
+const base = `agent: Maker · Test
+job: a projectile puzzle
+title: Test source
+url: https://example.org/one
+why: Shows how a thrown ball slows down in air, with measured numbers to compare against.
+licence: CC BY
+`
+function library(t) {
+  const root = mkdtempSync(join(tmpdir(), 'game-library-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  cpSync(join(ROOT, 'research'), join(root, 'research'), { recursive: true, filter: (p) => !p.endsWith('sources') })
+  const dir = join(root, 'research', 'game-library')
+  const run = (...args) => { const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'game-library.mjs'), ...args], { env: { ...process.env, GAME_LIBRARY_DIR: dir }, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr } }
+  const add = (note, ...more) => { const p = join(root, 'note.txt'); writeFileSync(p, note); return run('add', p, '--offline', ...more) }
+  const read = (f) => readFileSync(join(dir, f), 'utf8')
+  const all = () => readdirSync(dir).filter((f) => /\.(md|tsv)$/.test(f)).map((f) => f + read(f)).join('')
+  return { run, add, read, all }
+}
+const refuses = (lib, note, pattern) => {
+  const before = lib.all(), r = lib.add(note)
+  assert.equal(r.code, 1, r.out); assert.match(r.out, pattern); assert.equal(lib.all(), before, 'a refused note must change nothing')
+}
+
+test('a find lands in its table, the index and the log, and is found by its job', (t) => {
+  const lib = library(t)
+  const r = lib.add(`section: physics-maths.md\ngroup: making physics run in a game\n${base}card: Test ball: air takes speed away faster the faster it goes.\nkind: physics\nfield: ballistics\nculture: none\nrarity: 2\n`)
+  assert.equal(r.code, 0, r.out)
+  const text = lib.read('physics-maths.md')
+  assert.match(text, /\| \[Test source\]\(https:\/\/example\.org\/one\) \| Shows how .* \| CC BY \|\n\n\*\*Worth buying/)
+  assert.match(lib.read('index.tsv'), /Making physics run in a game\tTest source\thttps:\/\/example\.org\/one\tCC BY\tyes/)
+  assert.match(lib.read('idea-cards.tsv'), /\ntest-ball\tTest ball/)
+  assert.match(lib.read('finds.tsv'), /\tTest source\tMaker · Test\ta projectile puzzle\n$/)
+  assert.equal(lib.run('check').code, 0)
+  assert.match(lib.run('search', 'projectile', 'puzzle').out, /Test source[\s\S]*Found for: a projectile puzzle/)
+})
+
+test('a table with other columns gets them, with the link and the language in place', (t) => {
+  const lib = library(t)
+  const note = `section: biomes-phenomena.md\ngroup: Phenomena with physics you can model\n${base}language: Thai\nlink: Museum page\n`
+  refuses(lib, note, /also needs: "idea:"/)
+  assert.equal(lib.add(`${note}idea: A flight the player can predict | or not.\n`).code, 0)
+  assert.match(lib.read('biomes-phenomena.md'), /\| Test source \| Shows .* \| A flight the player can predict \\\| or not\. \| \[Museum page \(Thai\)\]\(https:\/\/example\.org\/one\) \| CC BY \|/)
+})
+
+test('the textbook table keeps the school and the reason apart', (t) => {
+  const lib = library(t), note = `section: physics-maths.md\ngroup: Rigorous textbooks and problem sets from top programmes\n${base}`
+  refuses(lib, note, /also needs: "where it is taught:"/)
+  const r = lib.add(`${note}where it is taught: MIT\n`)
+  assert.equal(r.code, 0, r.out)
+  assert.match(lib.read('physics-maths.md'), /\| Test source \| MIT \| Shows how .* \| \[example\.org\]\(https:\/\/example\.org\/one\) \| CC BY \|/)
+})
+
+test('a new group is made only on purpose, and later finds join it', (t) => {
+  const lib = library(t)
+  const one = `section: tools-architecture.md\ngroup: Rockets\n${base}`
+  refuses(lib, one, /has no group "Rockets"\. Groups: "Machines/)
+  const two = `---\n${base.replace('Test source', 'Second source').replace('/one', '/two')}`
+  assert.equal(lib.add(`${one}new group: yes\n${two}`).code, 0)
+  assert.match(lib.read('tools-architecture.md'), /\*\*Rockets\*\*\n\n\| Reference \|.*\n\| ---.*\n\| \[Test source\].*\n\| \[Second source\].*\n$/)
+})
+
+test('a new section needs five finds, a role and a heading, and is then part of the library', (t) => {
+  const lib = library(t), count = () => Number(lib.run('check').out.match(/in (\d+) files/)[1]), files = count()
+  const start = `section: ballistics.md\nsection title: Ballistics: things that fly\nfor: puzzles about flight.\nroles: Creatures; Simulation and engine code\ngroup: Flight\n${base}`
+  refuses(lib, start, /at least 5 finds/)
+  const rest = [2, 3, 4, 5].map((n) => `---\n${base.replace('Test source', `Source ${n}`).replace('/one', `/${n}`)}`).join('')
+  refuses(lib, start.replace('Creatures', 'Creature team') + rest, /no role "Creature team"/)
+  const r = lib.add(start + rest)
+  assert.equal(r.code, 0, r.out)
+  assert.match(lib.read('README.md'), /\| Creatures \|.*\[Ballistics\]\(ballistics\.md\) \|/)
+  assert.match(lib.read('README.md'), /- \[Ballistics: things that fly\]\(ballistics\.md\): 5 entries/)
+  assert.equal(count(), files + 1)
+})
+
+test('notes that would hurt the library are refused and change nothing', (t) => {
+  const lib = library(t), into = 'section: physics-maths.md\ngroup: Making physics run in a game\n'
+  refuses(lib, into + base.replace(/licence.*\n/, ''), /missing "licence:"/)
+  refuses(lib, into + base.replace('https://example.org/one', 'http://natureofcode.com'), /already in physics-maths\.md as "The Nature of Code/)
+  refuses(lib, into + base.replace(/why:.*/, 'why: Good.'), /has 5 characters/)
+  refuses(lib, into + base.replace(/why:.*/, 'why: I found this one and it shows how a thrown ball slows down in air.'), /first-person/)
+  refuses(lib, into + base.replace(/why:.*/, 'why: Read [this](https://example.org/x) first, it shows how balls slow down.'), /plain words/)
+  refuses(lib, into + base.replace('https://example.org/one', 'javascript:alert(1)'), /not a plain web address/)
+  refuses(lib, into + base + 'idea: something\n', /no column for "idea:"/)
+  refuses(lib, into + base.replace('Test source', 'Test [1999]'), /square brackets/)
+  refuses(lib, `${into}${base.replace('Test source', 'Tartaglia, Nova scientia (1537)')}language: Italian\n`, /already in tools-architecture/)
+  refuses(lib, `section: README.md\n${base}`, /not a section/)
+  refuses(lib, `${into}${base}card: Test ball: a hook.\nkind: rocket\nfield: x\nculture: y\nrarity: 2\n`, /kind "rocket" is not one of/)
+  refuses(lib, `section: sacred-sites.md\ngroup: Observatories\n${base}`, /no licence column/)
+  refuses(lib, `${into}${base}---\n${base}`, /already in physics-maths\.md as "Test source"/)
+})
+
+test('a sacred source can be an entry but not a card, and licence words are read the safe way', (t) => {
+  const lib = library(t), into = 'section: physics-maths.md\ngroup: Making physics run in a game\n'
+  refuses(lib, `${into}${base.replace('CC BY', 'Study; sacred, don’t copy')}card: Test ball: a hook.\nkind: story\nfield: x\nculture: y\nrarity: 2\n`, /can be an entry but not a card/)
+  const classes = { 'PD (US)': 'yes', 'CC BY-SA 4.0': 'yes', 'CC BY-NC-SA 4.0': 'nc', 'CC BY-NC-ND 4.0': 'study', 'Text CC BY-NC; photograph all rights reserved': 'study', 'PD work; check this page’s own images and text': 'check', 'Text PD; translations vary': 'check', 'CC BY; Study': 'study' }
+  const names = Object.keys(classes)
+  const r = lib.add(into + names.map((l, i) => base.replace('Test source', `Licence ${i}`).replace('/one', `/l${i}`).replace('CC BY', l)).join('---\n'))
+  assert.equal(r.code, 0, r.out)
+  for (const [i, l] of names.entries()) assert.equal(lib.read('index.tsv').split('\n').find((x) => x.includes(`\tLicence ${i}\t`)).split('\t')[5], classes[l], l)
+})
+
+test('a dry run writes nothing', (t) => {
+  const lib = library(t), before = lib.all()
+  const r = lib.add(`section: visual-design.md\n${base}`, '--dry-run')
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /finds that fit: 1/); assert.equal(lib.all(), before)
+  const bad = lib.add(`section: visual-design.md\n${base}card: Test ball: a hook.\nkind: bogus\n`, '--dry-run')
+  assert.equal(bad.code, 1); assert.match(bad.out, /kind "bogus"/); assert.equal(lib.all(), before)
+})
