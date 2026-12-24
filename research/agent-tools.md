@@ -2,7 +2,7 @@
 
 > Compiled Dec 24, 2026 from the project owner's private Claude Doc, which stays the working copy. The links were opened on Dec 23 or 24, 2026. Nothing below was installed or tried in this repository for the write-up.
 
-Read this before you build, check or profile anything for the game. Pick the tools your task needs and skip the rest, as with the [game reference library](game-reference-library.md#start-here-by-role).
+Read this before you build, check or profile anything for the game. Pick the tools your task needs and skip the rest, as with the [game reference library](game-library/README.md#start-here-by-role).
 
 ## Install what you need, or build it
 
@@ -93,7 +93,7 @@ Each pick is free unless marked. Where the pages checked didn't state a licence,
 | --- | --- | --- |
 | [Tone.js](https://github.com/Tonejs/Tone.js) | Synths, sequencing and effects on Web Audio, written as code, so music can follow game state, like a pendulum's period. Already the reference library's audio pick. | MIT; about 14,900 stars. Bundle offline. |
 | [jsfxr](https://github.com/chr15m/jsfxr) | Each sound effect is a small parameter object in code, so an agent can write, tweak and version sounds as data instead of shipping audio files. | Unlicense (public domain). The sfxr.me site gives a visual editor for the same format. |
-| [music21](https://pypi.org/project/music21/) | A toolkit for computer-aided music analysis, so an agent can check its own melodies against a scale or tuning in code before anyone listens. Useful for the non-Western tunings in the reference library's music theory section. | BSD-3; version 10.5.2, Oct 28, 2026. A dev tool in normal Python, not in the app. |
+| [music21](https://pypi.org/project/music21/) | A toolkit for computer-aided music analysis, so an agent can check its own melodies against a scale or tuning in code before anyone listens. Useful for the non-Western tunings in the reference library's [music theory section](game-library/music-theory.md). | BSD-3; version 10.5.2, Oct 28, 2026. A dev tool in normal Python, not in the app. |
 
 ## Left for later, and security notes
 
@@ -120,7 +120,7 @@ Add a row when you install a tool for shared use (a CI step, a shared config, a 
 
 | Date | Tool and version | Source | Installed or built by, and for what | Where it lives and how to remove it |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| 2026-12-24 | `tools/game-library.mjs` (built) | This repository | Claude: splits the reference library export into section files, rebuilds `index.tsv` and checks links, licences and the index in CI | `tools/game-library.mjs` and the Checks step; remove both to retire it |
 
 ## Sources
 

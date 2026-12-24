@@ -21,6 +21,6 @@ The [scholarly library](../library/README.md) holds the acquired primary materia
 | Systems, performance, and infrastructure | [Systems curriculum and lab readiness](python-desk-systems-knowledge-map.md) |
 | Cross-disciplinary educational interaction hypotheses | [Scholarly synthesis, 2026-12-01](python-desk-scholarly-synthesis-2026-12-01.md) (use task-local forum search for current probes) |
 | Live & planned lesson resource coverage | [Lesson-to-resource coverage matrix](python-desk-knowledge-coverage.md) · [Owner acquisition wishlist](../library/OWNER-WISHLIST.md) |
-| Game design, art, creatures, places, lore and sound | [Game reference library](game-reference-library.md) (start with its role table) |
+| Game design, art, creatures, places, lore and sound | [Game reference library](game-library/README.md) (start with its role table; search [index.tsv](game-library/index.tsv) for one entry) |
 | Tools agents install or build to make and check the game | [Agent tools guide](agent-tools.md) |
 | Packages & alternate programming languages | [Educational toolkit and alternate-language catalogue](python-desk-educational-toolkit-catalogue.md) |
