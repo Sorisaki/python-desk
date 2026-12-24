@@ -9,6 +9,7 @@ How to add to the library without breaking it. The files in this folder are the 
 | `README.md`, the section files, `combining.md`, `open-questions.md` | Hand, the master copy (first imported from the owner's Claude Doc) | Editing them directly, then running `index`. New entries come in through [`add`](#add-what-you-find) |
 | `index.tsv` and the README's Sections list | `index` | Never by hand: run `node tools/game-library.mjs index` |
 | `idea-cards.tsv`, `use-log.tsv`, `local-sources.tsv` | Hand, and `add` for cards | Editing them directly |
+| `crafts.tsv` | Hand: one row per craft. Questions are parted by a vertical bar with spaces round it, places to look by a semicolon, each `page:` (from `research/`) or `search:` | Editing it directly, then `check`. When a job shows that a question never helps, or a better one, change it |
 | `finds.tsv` | `add` | Only to follow a changed title |
 | `sources/` | `fetch` | Never committed; re-run `fetch` |
 

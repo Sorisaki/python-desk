@@ -44,6 +44,8 @@ Any worker about to put an asset into the game also reads [How to use this libra
 
 **Tools.** Anyone who builds, checks or profiles the game, in code, art or sound, also reads the agent tools guide, [`research/agent-tools.md`](../agent-tools.md). It lists what the game already has, which tools and which unused Unreal and Blender features to reach for, and when to ask the owner. Search it for your need.
 
+**One craft at a time.** The table above is by role. Under the roles lie thirty crafts, from architecture and interiors to creature motion and instruments. `node tools/game-library.mjs craft` lists them, and `craft interiors --place "Home"` prints one craft's questions with the entries here that serve it. [Departments and crafts](../game-team.md#departments-and-crafts) says when to use them.
+
 **Starting something new.** Deal a set of distant idea cards with `node tools/game-library.mjs combine` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv) and what has been used is in [use-log.tsv](use-log.tsv). 
 
 **Leaving something behind.** The library grows from real work. When a job makes you look further than it reaches, [add what you found](MAINTAINING.md#add-what-you-find) with one command, so the next agent starts where you stopped.
@@ -66,7 +68,7 @@ Any worker about to put an asset into the game also reads [How to use this libra
 - [Science fiction and speculative design](science-fiction.md): 16 entries, 5 KB
 - [Non-English references worth porting](non-english.md): 17 entries, 6 KB
 - [World traditions: Africa, Oceania, the Americas and Asia](world-traditions.md): 55 entries, 18 KB
-- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 24 entries, 9 KB
+- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 26 entries, 10 KB
 - [Music, sound effects and sound design](music-sound.md): 14 entries, 5 KB
 - [Music theory across times and cultures](music-theory.md): 35 entries, 12 KB
 - [Image banks, maps, fonts and free 3D assets](image-banks.md): 8 entries, 3 KB

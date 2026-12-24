@@ -16,11 +16,12 @@ Give two jobs that keep changing each other's answers to one helper. Run at most
 
 ## Roles
 
-**One Maker owns a whole place.** Its physics, puzzle, props, sound, words and automatic play-through come from the same equation, so don't split a room into departments. Separate agents are for fresh eyes, or for one voice across many places.
+**One Maker owns a whole place.** Its physics, puzzle, props, sound, words and automatic play-through come from the same equation, so don't split a room between Makers. Separate agents are for fresh eyes, for one voice across many places, or for a craft that the Maker's own hand leaves thin ([Specialist](#departments-and-crafts)).
 
 | Name | Call it for | Model and effort | Why |
 | --- | --- | --- | --- |
 | **Maker** | A new room, creature or instrument, start to finish | Opus, medium. High only if the physics has no settled textbook answer | A mistake here teaches something wrong |
+| **Specialist** | One craft, or two that touch, in one place: architecture, interiors, landscape, creature motion, instruments and so on. Only where the ledger says thin, owed or never looked at | Opus, medium, for what is a matter of taste. Helium, medium, for a last look that only asks whether something is there | Its craft card is the start of its brief |
 | **Physicist** | Physics review after every few places | Opus, medium, a new agent each round. Neon, medium, for a second opinion | Solves each machine before it sees the author's sums. Never tell it earlier scores |
 | **Listener** | Every new or changed piece of music, and sound that must sit with it | Neon, high: it can hear. A new agent each round | Answers every heading of the [review sheet](game-music.md#reviewing), timing, sound quality, mix, sound stage and master included. Blind pairs at equal loudness; the key stays with the lead. Check its times against the sound: it can invent a fault. It hears in mono, so [measure the stage](game-music.md#what-an-agent-can-and-cant-judge) |
 | **Player** | Immersion review of a stretch that can be played through | Opus, medium | Judges from the lead's pictures, video, sound, log and words. How it feels in the hands stays with the lead and the owner |
@@ -48,6 +49,43 @@ Give two jobs that keep changing each other's answers to one helper. Run at most
 - One level deep, at most two helpers at once, and only if the brief allows it.
 - A lead does best with its own family: Neon with Helium, Opus with Haiku, Codex with a smaller GPT.
 - The team ends with the job. If it did no better than one agent, say so here.
+
+## Departments and crafts
+
+So that no speciality is forgotten, and nobody is hired for show. The owner asked for both on 24 December 2026.
+
+**Departments** are world, art, life, sound, play, learning, story and making. One coordinating thread stands over them: it holds the board, the engine, Git, the reviews between departments and every report to the owner. A department gets a thread of its own once it has steady work of its own, and not before. Until then the coordinator or another department looks after its crafts. A department's thread may call Specialists by the rules for teams below.
+
+**Crafts** are the thirty specialities under the departments. Each has a card in [`crafts.tsv`](game-library/crafts.tsv): what it asks, where to look in the library, and what it must show.
+
+```sh
+node tools/game-library.mjs craft                                              # all crafts, and when each first speaks
+node tools/game-library.mjs craft architecture --place "Home" --for first      # ready to paste at the top of a brief
+node tools/game-library.mjs owed games/silent-giant/CRAFTS.tsv                  # what is thin, owed or never looked at
+```
+
+| A craft speaks | When | What it gives |
+| --- | --- | --- |
+| `--for first` | Before anything is built, or on a plan | Ten lines at most: what it needs, one bold idea, one thing to avoid |
+| `--for make` | When grey blocks can be walked, or later for looks and sound | The work itself, handed over like any other |
+| `--for look` | At the end, by an agent that didn't make it | Each question answered with a spot or a second, and the three worst faults |
+
+**The ledger.** Each game keeps a `CRAFTS.tsv`: place, craft, state, note. *Made* says where it can be seen or heard, *thin* and *owed* say what is missing, *none* says why it is left out on purpose. What nobody has written down counts as never looked at. The place called `Everywhere` holds crafts that are looked after for the whole game at once. Only the coordinator writes it, from the hand-overs.
+
+- **A place is finished** when no craft in it is owed, thin or never looked at. *None* is a good answer: a bare cave needs no furniture. It has to be somebody's decision, though.
+- **In this order:** the Maker reads the card and tries it; one fresh general reader looks over the whole place; then a Specialist for the crafts that are still thin. Start with what people made and use, such as buildings, rooms, furniture and machines, where a sum or a tape measure finds faults that others pass over.
+- **Give crafts that touch to one Specialist:** architecture with interiors, landscape with plants, composition with instruments.
+- **Everything still comes from one cause.** A Specialist who needs a different cause for its craft's sake asks for a talk; it doesn't decorate.
+
+**Does it help?** One trial, 24 December 2026: three Opus agents read the same plan for a shore. Two had cards, the third was only asked what the plan neglects. The place's own lead judged all 32 suggestions, shuffled and unsigned, from 0 to 3.
+
+| Reader | Suggestions | Mean worth | Rated 3 |
+| --- | --- | --- | --- |
+| Architecture with interiors | 8 | 2.5 | 4 |
+| Landscape with plants | 8 | 1.5 | 0 |
+| General reader, no card | 16 | 1.8 | 3 |
+
+Each cost about the same. The first found real faults: a stair whose blocks floated, a roof slab of 49 tonnes, a bed shorter than its sleeper, a pipe that physics could not warm. The second mostly said again, in more detail, what the general reader had also seen. One place and one judge prove little, so add a line here when you learn more.
 
 ## Talking a choice over
 
