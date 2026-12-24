@@ -120,7 +120,7 @@ Add a row when you install a tool for shared use (a CI step, a shared config, a 
 
 | Date | Tool and version | Source | Installed or built by, and for what | Where it lives and how to remove it |
 | --- | --- | --- | --- | --- |
-| 2026-12-24 | `tools/game-library.mjs` (built) | This repository | Claude: splits the reference library export into section files, rebuilds `index.tsv` and checks links, licences and the index in CI | `tools/game-library.mjs` and the Checks step; remove both to retire it |
+| 2026-12-24 | `tools/game-library.mjs` (built) | This repository | Claude: splits the reference library export into section files, rebuilds `index.tsv`, deals idea cards to combine (`combine`), downloads public-domain texts for offline reading (`fetch`) and checks links, licences, cards and the index in CI | `tools/game-library.mjs` and the Checks step; remove both to retire it |
 
 ## Sources
 

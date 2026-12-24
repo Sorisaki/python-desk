@@ -25,3 +25,6 @@ Desktop.ini
 # Gemini CLI scratch folder and credentials (Gemini worker and responder)
 .gemini/
 gha-creds-*.json
+
+# Public-domain texts fetched by tools/game-library.mjs fetch; restore them with that command.
+/research/game-library/sources/

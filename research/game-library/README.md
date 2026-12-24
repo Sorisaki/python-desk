@@ -19,7 +19,7 @@ This is a toolkit of references for the people and agents building the Python De
 
 ## Start here by role
 
-Each worker reads only its own row: the sections listed and the first picks. Everything else is optional.
+Each worker reads only its own row: the sections listed and the first picks. Everything else is optional, except [Combining the pieces](combining.md), which every worker reads before designing anything.
 
 | Role | Building | Read these sections | First picks |
 | --- | --- | --- | --- |
@@ -36,10 +36,15 @@ Any worker about to put an asset into the game also reads [How to use this libra
 
 **Tools.** Anyone who builds, checks or profiles the game, in code, art or sound, also reads the agent tools guide, [`research/agent-tools.md`](../agent-tools.md). It names the tools to adopt first (Playwright MCP and a physics check harness), says agents may install what a tool needs or build reusable tools of their own, and gives the guardrails for both.
 
+**Starting something new.** Deal a set of distant idea cards with `node tools/game-library.mjs combine` and follow [Combining the pieces](combining.md). The cards are in [idea-cards.tsv](idea-cards.tsv), what has been used is in [use-log.tsv](use-log.tsv), and the draft [design brief](design-brief.md) and [style guide](style-guide.md) say what is decided so far.
+
 **Finding one thing.** Every entry is a row of [index.tsv](index.tsv): file, group, title, link, licence, a `reuse` class (`yes`, `nc` for non-commercial, `check` per item, `study`) and Now or later where the section gives it. Search it before opening a section, for example `grep -i yokai research/game-library/index.tsv` or `awk -F'\t' '$6=="yes"' research/game-library/index.tsv` for everything that can go into the game.
+
+**Reading offline.** `node tools/game-library.mjs fetch` downloads the public-domain texts listed in [local-sources.tsv](local-sources.tsv) to `research/game-library/sources/`, which is not committed. Read those copies instead of fetching the same pages again.
 
 ## Sections
 
+- [Combining the pieces](combining.md): 8 KB
 - [Physics and maths references](physics-maths.md): 44 entries, 14 KB
 - [Visual design and art direction](visual-design.md): 6 entries, 3 KB
 - [Gameplay mechanics, systems and games to study](gameplay.md): 16 entries, 5 KB
