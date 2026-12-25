@@ -72,23 +72,34 @@ One-time steps for the owner:
 
 ## Codex models and reasoning
 
-Pick the smallest model and effort that fits the task. Model IDs and the task wording below follow OpenAI's Codex [Models](https://learn.chatgpt.com/codex/models) and [Model selection](https://learn.chatgpt.com/codex/model-selection) pages, checked 2026-12-02. Re-check them when OpenAI ships a new model.
+Pick the smallest model and effort that fits the task. Model IDs and the task wording below follow OpenAI's Codex [Models](https://learn.chatgpt.com/codex/models) and [Model selection](https://learn.chatgpt.com/codex/model-selection) pages, checked 2026-12-25. Re-check them when OpenAI ships a new model.
 
 | Task | Model | Reasoning | Profile |
 | --- | --- | --- | --- |
-| Roadmap packets, multi-file features, planning work across the app | `gpt-6.2-astra` | `medium` | `packet` |
-| Open-ended problems: an unexplained failure, a design with trade-offs | `gpt-6.2-astra` | `xhigh` | `deep` |
+| Roadmap packets, multi-file features, planning work across the app | `gpt-6.3-astra` | `medium` | `packet` |
+| Open-ended problems: an unexplained failure, a design with trade-offs | `gpt-6.3-astra` | `xhigh` | `deep` |
 | Implementing a spec with failing tests, scoped bug fixes, small features | `gpt-6.2-sol` | `medium` | `build` |
 | Multi-step work that needs testing and revising along the way | `gpt-6.2-sol` | `xhigh` | `build-long` |
 | Reviewing a PR (`@codex review`) | `gpt-6.2-sol` | `high` | `review` |
 | Browser or desktop checks on the PC, focused fixes you can verify by eye | `gpt-6.1-terra` | `medium` | `qa` |
 | Small mechanical edits where the result is clear: renames, field extraction | `gpt-6-luna` | `low` | `chore` |
 
+- **`packet` and `deep` lag behind.** Their files on the PC still named `gpt-6.2-astra` on 2026-12-25, which OpenAI now calls an earlier model. Until their `model` line is changed, `-p packet` and `-p deep` run the old one. The dispatcher and the plugin wrapper take their model from these files too.
 - **Codex CLI on the PC:** choose per run with `codex -m <model>` or `codex exec -m <model> "<task>"`, or with `codex -p <profile>` using the profile files below. Levels are `low`, `medium`, `high`, `xhigh`, `max` and `ultra`. Not every model offers every level.
 - **GitHub `@codex review`:** uses the model picked in Codex's GitHub code-review settings.
 - A model can be missing for a plan, client or sign-in method. If the CLI rejects one, update the CLI first, then fall back one row down the table, and say so in the PR.
 
-Profiles on the owner's PC (set up 2026-12-02). Current Codex CLIs refuse `[profiles.*]` tables inside `config.toml`, so each profile is its own file, `~/.codex/<profile>.config.toml`, with two lines:
+### Astra for game work
+
+What it is called for, and who checks it, is in [Working on a game with helpers](research/game-team.md#roles). Use `gpt-6.3-astra` on medium or high, and name the effort every time, because its default is low.
+
+- **From a T3 Code thread:** `delegate_task` with provider `codex`, model `gpt-6.3-astra` and option `reasoningEffort`.
+- **From a shell:** `codex exec -m gpt-6.3-astra -c model_reasoning_effort="high" --sandbox workspace-write -C <folder> -`, with the brief on stdin. The game has no profile of its own.
+- The brief limits it to its own folder, with no engine and no commits, like any other helper.
+
+### Profile files
+
+Profiles on the owner's PC (set up 2026-12-02, read again 2026-12-25). Current Codex CLIs refuse `[profiles.*]` tables inside `config.toml`, so each profile is its own file, `~/.codex/<profile>.config.toml`, with two lines:
 
 ```toml
 # ~/.codex/build.config.toml
