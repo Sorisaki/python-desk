@@ -11,6 +11,7 @@
 //   contrast { bad, fixed, why } side-by-side buggy vs fixed snippets and why
 //   sources  [sourceId, ...] repo-safe bibliographic source IDs or citations
 // Text may use `code` and **bold**; everything else is escaped.
+import { sourceLabel } from './source-names.mjs'
 import { studyText } from './math-typeset.mjs'
 import { pythonNotes } from './lesson-notes-python.mjs'
 import { cppNotes } from './lesson-notes-cpp.mjs'
@@ -25,9 +26,13 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character =>
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character])
 
+// *One or two words* in programming prose are emphasis. A lone star stays, as in int *p or 2 * 3.
+const plainText = value => escapeHTML(value)
+  .replace(/(^|[\s(])\*([A-Za-z][^*<]{0,40}[A-Za-z])\*(?=[\s.,;:)—]|$)/g, '$1<em>$2</em>')
+
 // Each formatter escapes its own text. Never format the contents of a code span.
 // Bold markers inside a code span stay literal, so `**` can be shown as code.
-export function inline(text, format = escapeHTML) {
+export function inline(text, format = plainText) {
   return String(text ?? '').split('`').map((part, i) => i % 2 ? '<code>' + escapeHTML(part) + '</code>' :
     part.split(/\*\*([^*]+)\*\*/).map((value, j) => j % 2 ? '<strong>' + format(value) + '</strong>' : format(value)).join('')).join('')
 }
@@ -42,7 +47,7 @@ const reference = /\b\w+(?:\[\w+\]|\([\w., ]*\))|\b\w+_\w+\b/
 const codeFragment = new RegExp('(' + calculation.source + '|' + reference.source + '|==|!=|(?<= )=(?= ))', 'g')
 export function programText(text) {
   return String(text ?? '').split(codeFragment).map((part, i) => {
-    if (i % 2 === 0) return escapeHTML(part)
+    if (i % 2 === 0) return plainText(part)
     // A mention of the operator itself, e.g. "written == in Python".
     if (/^(?:written|write|use|using|single|operator|symbol|with|of|by|as|to) /.test(part)) {
       return part.split(' ').map(token => operator.test(token) && !/\w/.test(token)
@@ -69,18 +74,19 @@ export function lessonProse(paragraphs = [], illustration, format = escapeHTML) 
 }
 
 function noteText(id, text) {
-  return inline(text, Object.hasOwn(mathNotes, id) || Object.hasOwn(physicsNotes, id) ? studyText : escapeHTML)
+  return inline(text, Object.hasOwn(mathNotes, id) || Object.hasOwn(physicsNotes, id) ? studyText : plainText)
 }
 
 // Extra explanation, the key idea, the vocabulary and optional grounding sources, shown after the block prose.
 export function noteBody(id) {
   const note = lessonNotes[id]
   if (!note) return ''
+  const sources = (note.sources ?? []).map(sourceLabel).filter(Boolean)
   return (note.more ?? []).map(text => '<p>' + noteText(id, text) + '</p>').join('') +
     `<aside class="lesson-note key-idea" aria-label="Key idea"><p class="note-label">Key idea</p><p>${noteText(id, note.key)}</p>` +
     (note.terms?.length ? '<dl class="note-terms">' + note.terms.map(([term, meaning]) =>
       '<div><dt>' + inline(term) + '</dt><dd>' + noteText(id, meaning) + '</dd></div>').join('') + '</dl>' : '') +
-    (note.sources?.length ? '<p class="lesson-sources">Sources: ' + note.sources.map(source => inline(source)).join(' · ') + '</p>' : '') +
+    (sources.length ? '<p class="lesson-sources">Sources: ' + sources.map(source => inline(source)).join(' · ') + '</p>' : '') +
     '</aside>'
 }
 

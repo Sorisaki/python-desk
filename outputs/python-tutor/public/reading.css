@@ -150,7 +150,7 @@ main:has(.lesson-layout) .page-head > p {
   border-radius: 0 .35rem .35rem 0;
 }
 .key-idea > p:not(.note-label, .lesson-sources) { font: 400 var(--body-size)/1.6 var(--text-font); }
-.lesson-note .lesson-sources { font: 400 .82rem/1.6 system-ui, sans-serif; }
+.lesson-note > .lesson-sources:not(.note-label) { font: 400 .82rem/1.6 system-ui, sans-serif; }
 .note-terms { border-top-color: var(--line); gap: .6rem; padding-top: .85rem; }
 .note-terms dt { color: var(--formula); }
 .lesson-sheet .study-prediction {
@@ -275,8 +275,12 @@ main:has(.lesson-layout) .page-head > p {
 }
 .learn-options label > span, .diagnostic-item label > span { min-width: 0; overflow-wrap: anywhere; }
 .learn-options label input, .diagnostic-item label input { flex: none; accent-color: var(--formula); margin: 0; }
+/* A question can take several lines, so it sits inside its frame instead of across the top border. */
+.physics-diagnostic .diagnostic-item > legend { float: left; width: 100%; margin-block-end: .5rem; }
+.physics-diagnostic .diagnostic-item > legend + * { clear: both; }
+.physics-diagnostic .diagnostic-item > .field-label { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin-block-start: .7rem; padding: 0; border: 0; background: none; }
 :is(.learn-options, .physics-diagnostic .diagnostic-item) label:has(input[type="radio"]):hover { border-color: var(--formula); }
-:is(.learn-options, .physics-diagnostic .diagnostic-item) label:has(:checked) {
+:is(.learn-options, .physics-diagnostic .diagnostic-item) label:has(input:checked) {
   border-color: var(--formula);
   background: color-mix(in srgb, var(--formula) 9%, var(--surface));
   box-shadow: inset 3px 0 var(--formula);
@@ -340,6 +344,9 @@ main:has(.math-book-contents .methods-index, .methods-reading) .book-navigation 
 .methods-lesson .learn-blocks ol a { padding-block: .48rem; }
 .methods-lesson .learn-blocks > summary { font-size: .85rem; }
 .methods-guide .lesson-checkpoint { min-width: 0; }
+.hand-practice .math-book-check, [data-review-card] .math-book-check { margin-top: .9rem; }
+:is(.hand-practice, [data-review-card]) label > strong { display: block; margin-block-end: .55rem; }
+:is(.hand-practice, [data-review-card]) [role="status"]:not(:empty) { margin-block: .9rem 0; }
 /* Keep each experiment in reading order when the graph stacks below its controls. */
 .study-inputs { display: contents; }
 :is(.methods-reading, .methods-lesson) .study-figure {
