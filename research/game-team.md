@@ -25,9 +25,9 @@ Find the job, then read across. Every maker also opens the card of its craft (`n
 | **Lead** | The whole game: engine, Git, board, final choice, every report to the owner | Opus, high | The game's `BOARD.md` | The owner |
 | **Maker** | A new room, creature or instrument, start to finish | Opus, medium. High if the physics has no settled textbook answer | [One logic, many faces](game-world.md), [levels](game-levels.md) | Physicist, Player |
 | **Specialist** | One craft, or two that touch, in one place, where the ledger says thin, owed or never looked at | Opus, medium, for looks and taste | Its craft card | Auditor · art, or the card with `--for look` |
-| **Landscape artist** | All land that nobody built, across the game: rock, coast, sand, horizon | Opus, medium | [Landscape](game-landscape.md) | Geologist |
+| **Landscape artist** | All land that nobody built, across the game: rock, coast, sand, horizon | Opus, high: one cause has to run through everything | [Landscape](game-landscape.md) | Geologist |
 | **3D maker** | Furniture, machines and buildings, where use, joints and measures decide the shape | Astra, high, **on trial**. Opus, medium, where the look decides, and for the final look of anything | The craft card; [tools](agent-tools.md) | Auditor · art for Astra's and Opus's work alike |
-| **Composer** | The music of the whole game, one voice | Opus, medium. Astra and Neon, high, **on trial** in a blind comparison | [Making music](game-music.md) | Listener |
+| **Composer** | The music of the whole game, one voice | Opus, high. Astra and Neon, high, **on trial** in a blind comparison | [Making music](game-music.md) | Listener |
 | **Effects maker** | Steps, creatures, water, machines: every sound that isn't music. A job apart from the Composer's | Opus, medium | The cards `sound effects`, `ambience` | Listener |
 | **Lighter** | Light and surfaces across several finished places. The lead takes the pictures | Opus, medium | The cards `light and colour`, `materials and textures` | Auditor · art |
 | **Writer** | One voice over the words of many places | Opus, or Sonnet for a revision to a clear example. The owner wants learner-facing prose from these two only | The card `names and writing` | Physicist for facts, the lead for voice |
@@ -67,12 +67,12 @@ Started on 25 December 2026. OpenAI [rates it](https://learn.chatgpt.com/codex/m
 
 | Job | Effort | It earns the role if | Result |
 | --- | --- | --- | --- |
-| Code review | high | Its findings hold when checked, and some are new | open |
-| Physics review | medium | It finds real errors, solved before it read the author's sums | open |
+| Code review | high | Its findings hold when checked, and some are new | Named faults that the tests and an earlier audit had missed, and agreed with that audit on the main cost. Whether they hold is being checked |
+| Physics review | medium | It finds real errors, solved before it read the author's sums | A good first round: confirmed four models with sums of its own, found errors in three other places, and named what a player could see of it. One finding, a stiffness wrong by up to two, is being settled on high |
 | A room's furniture | high | It passes the art audit, and the look needs little from Opus | open |
 | Composing, blind, against Opus and Neon | high | The owner's ear prefers it at equal loudness | open |
 
-Its entry in Codex's model list also names sound as an input. Nobody has tried it as a Listener; give it a pile with known answers first.
+It can take in sound: in the composing trial it reported hearing its own sketches, in mono, and revising by ear. As a Listener it is untried; give it a pile with known answers first. Then Neon's music could have an ear from another family.
 
 **Names.** `Maker · Salt Garden`, `Physicist · Round 4`, `Lead · The Silent Giant`; a helper's helper is `Tuner › Finder · Cave lights`. Use the name as the task's title, in the first line of the brief and on the hand-over. A second agent on the same subject gets a narrower subject, not a number. For a different kind of job, start a new agent.
 
