@@ -12,6 +12,12 @@
 //                                                    a craft's card as the start of a brief: its questions, where to look, what to show,
 //                                                    and with --game DIR its ledger state, KNOWLEDGE.md notes and BOARD.md lines;
 //                                                    without a name, all crafts by department
+//   node tools/game-library.mjs brief <name> [--place P] [--for first|make|look] [--game DIR] [--topic T] [--focus N|words] [--max-words N]
+//                                                    one bounded packet (<= 1,500 words) for a helper: craft card, ledger, open
+//                                                    KNOWLEDGE.md contradictions/notes, open SEAMS.md rows, BOARD.md lines,
+//                                                    Maths/Physics readings and check commands (with --focus to narrow to one
+//                                                    contradiction/seam and verify its cited file:line refs); works across worktrees
+//                                                    and reports missing files plainly without failing
 //   node tools/game-library.mjs owed <ledger.tsv> [--place P]
 //                                                    which crafts a game's places still owe, or nobody has looked at (its CRAFTS.tsv)
 //   node tools/game-library.mjs index                rebuild index.tsv and the README's section list after editing a file by hand
@@ -21,9 +27,10 @@
 //   node tools/game-library.mjs check                verify files, links, licences, cards, logs and index (run in CI)
 //
 // The files in research/game-library/ are the master copy. Zero external dependencies.
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
@@ -84,6 +91,13 @@ const plain = (s) => s
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
   .replace(/(?<!\\)[*_`]/g, '').replace(/\\([*_|`])/g, '$1')
   .replace(/\s+/g, ' ').trim()
+const cleanCell = (s) => s
+  .replace(/\[([^\]]*)\]\(<[^>]*>\)/g, '$1')
+  .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+  .replace(/(?<!\\)[*`]/g, '')
+  .replace(/(^|[^\p{L}\p{N}])_+|_+($|[^\p{L}\p{N}])/gu, '$1$2')
+  .replace(/\\([*_|`])/g, '$1')
+  .replace(/\s+/g, ' ').trim()
 const firstUrl = (s) => { const m = s.match(/\]\(<(https?:[^>]+)>\)|\]\((https?:\/\/[^)\s]+)\)/); return m ? (m[1] || m[2]) : '' }
 const reuseClass = (licence) => {
   const l = licence.trim()
@@ -93,9 +107,11 @@ const reuseClass = (licence) => {
   if (NC.test(l)) return 'nc'
   return 'study'
 }
-const readTsv = (path) => {
-  if (!existsSync(path)) return []
-  const [head, ...lines] = readFileSync(path, 'utf8').replace(/\r\n/g, '\n').split('\n').filter((l) => l.trim())
+const hasFile = (p, overlay) => Boolean(overlay?.has(p)) || existsSync(p)
+const readText = (p, overlay) => (overlay?.has(p) ? overlay.get(p) : readFileSync(p, 'utf8'))
+const readTsv = (path, overlay) => {
+  if (!hasFile(path, overlay)) return []
+  const [head, ...lines] = readText(path, overlay).replace(/\r\n/g, '\n').split('\n').filter((l) => l.trim())
   const keys = head.split('\t')
   return lines.map((l, i) => Object.fromEntries([['_line', i + 2], ...l.split('\t').map((v, j) => [keys[j], v.trim()])]))
 }
@@ -127,16 +143,20 @@ const tsv = (rows) =>
   ['file\tgroup\ttitle\turl\tlicence\treuse\twhen\tuse\tnote', ...rows.map((r) =>
     [r.file, r.group, r.title, r.url, r.licence, r.reuse, r.when, r.use, r.note].map((v) => String(v).replace(/[\t\n]/g, ' ')).join('\t'))].join('\n') + '\n'
 
-const entryFiles = () => {
-  const extra = readdirSync(DIR).filter((f) => f.endsWith('.md') && !FIRST.includes(f) && !NOT_ENTRIES.includes(f)).sort()
+const entryFiles = (overlay) => {
+  const names = new Set(readdirSync(DIR).filter((f) => f.endsWith('.md')))
+  if (overlay) {
+    for (const p of overlay.keys()) if (dirname(p) === DIR && p.endsWith('.md')) names.add(basename(p))
+  }
+  const extra = [...names].filter((f) => !FIRST.includes(f) && !NOT_ENTRIES.includes(f)).sort()
   return [...FIRST.filter((f) => !NOT_ENTRIES.includes(f)), ...extra]
 }
-function buildIndex() {
+function buildIndex(overlay) {
   const rows = []
-  for (const f of entryFiles()) {
+  for (const f of entryFiles(overlay)) {
     const p = join(DIR, f)
-    if (!existsSync(p)) die(`Missing ${p}`)
-    rows.push(...entries(f, readFileSync(p, 'utf8')))
+    if (!hasFile(p, overlay)) die(`Missing ${p}`)
+    rows.push(...entries(f, readText(p, overlay)))
   }
   return rows
 }
@@ -208,9 +228,9 @@ function combine(args) {
 }
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-function jobMap() {
+function jobMap(overlay) {
   const jobs = new Map()
-  for (const f of readTsv(FINDS)) jobs.set(f.entry, [...(jobs.get(f.entry) ?? []), f.job])
+  for (const f of readTsv(FINDS, overlay)) jobs.set(f.entry, [...(jobs.get(f.entry) ?? []), f.job])
   return jobs
 }
 // Word-aware match used by craft cards and checks: avoids substring noise (e.g. "weather" hitting "weathering")
@@ -249,10 +269,174 @@ const JOINS = ['first', 'grey', 'look'] // before anything is built; when grey b
 const STATES = ['made', 'thin', 'owed', 'none']
 const EVERYWHERE = 'Everywhere'
 const DEPT_TAGS = { world: ['all', 'look', 'puzzle'], art: ['all', 'look'], life: ['all', 'look'], sound: ['all', 'sound'], play: ['all', 'puzzle'], learning: ['all', 'physics', 'puzzle'], story: ['all', 'words'], making: ['all', 'speed', 'code'] }
-const CRAFT_EXTRA_TAGS = { speed: ['speed', 'look'], physics: ['physics'], 'movement and camera': ['code', 'physics'], 'touch and controls': ['code'], 'comfort and access': ['look', 'sound'] }
-const STOPWORDS = new Set(['and', 'of', 'the', 'in', 'for', 'to', 'a', 'mode', 'living', 'ground'])
+const CRAFT_EXTRA_TAGS = {
+  speed: ['speed', 'look'],
+  physics: ['physics', 'world'],
+  'movement and camera': ['code', 'physics', 'movement'],
+  'touch and controls': ['code', 'movement'],
+  'comfort and access': ['look', 'sound', 'movement'],
+  'light and colour': ['look', 'speed'],
+  'materials and textures': ['look'],
+  'weather and water': ['look', 'physics', 'world'],
+  'plants and living ground': ['look', 'life'],
+  'creature design': ['look', 'life'],
+  'creature motion': ['look', 'life', 'code'],
+  'learner\'s mode': ['physics', 'puzzle', 'words'],
+}
+const CRAFT_READING_TOPICS = {
+  physics: ['physics', 'mechanics', 'waves', 'thermal'],
+  'learner\'s mode': ['physics', 'calculus', 'linear-algebra', 'differential-equations'],
+}
+const STOPWORDS = new Set(['and', 'of', 'the', 'in', 'for', 'to', 'a', 'mode', 'living', 'ground', 'all', 'one', 'not', 'with', 'from', 'that', 'this'])
 const parts = (s, by) => (s ?? '').split(by).map((x) => x.trim()).filter(Boolean)
 const tokens = (s) => (s ?? '').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.length > 2 && !STOPWORDS.has(w)) ?? []
+const wordCount = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0)
+const clipWords = (s, max) => { const w = s.trim().split(/\s+/); return w.length <= max ? s.trim() : `${w.slice(0, max).join(' ')}…` }
+const craftKeywords = (c) => {
+  const want = new Set([...tokens(c.craft), ...tokens(c.department)])
+  for (const l of parts(c.look, ';')) if (l.startsWith('search:')) for (const w of tokens(l.slice(7))) want.add(w)
+  if (c.craft === 'speed') { want.add('unreal'); want.add('fps'); want.add('frame'); want.add('vsm'); want.add('lumen') }
+  if (c.craft === 'light and colour') { want.add('shadow'); want.add('lamp'); want.add('smrt'); want.add('giant') }
+  if (c.craft === 'materials and textures') { want.add('basalt'); want.add('skin'); want.add('rock'); want.add('roughness'); want.add('glass') }
+  if (c.craft === 'ambience' || c.craft === 'mix and space' || c.craft === 'sound effects' || c.craft === 'composition' || c.craft === 'instruments') want.add('sound')
+  if (c.craft === 'comfort and access') { want.add('camera'); want.add('controls'); want.add('roll') }
+  return want
+}
+function parseKnowledge(text, c) {
+  const want = craftKeywords(c)
+  const contradictions = []
+  let inContra = false
+  for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+    if (/^##\s+Contradictions/i.test(line)) { inContra = true; continue }
+    if (inContra && /^##\s+/.test(line)) break
+    const m = inContra && line.match(/^(\d+)\.\s+\*\*(.+?)\*\*(.*)$/)
+    if (m) contradictions.push({ num: Number(m[1]), what: m[2], detail: m[3].replace(/^\s*[—–-]\s*/, '').trim(), settled: false })
+    else if (contradictions.length && /^\s+\*\*Settled\b/.test(line)) contradictions.at(-1).settled = true
+  }
+  const sections = []
+  let cur = null
+  for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+    const h = line.match(/^###\s+(.+)$/)
+    if (h) { cur = { head: h[1], lines: [] }; sections.push(cur); continue }
+    if (/^##\s+/.test(line)) { cur = null; continue }
+    if (cur && line.trim() && !/^---+$/.test(line.trim())) cur.lines.push(line)
+  }
+  const matched = sections.filter((s) => tokens(s.head.replace(/\(.*?\)/g, '')).some((w) => want.has(w)))
+  return { contradictions, matched, want }
+}
+function parseOpenSeams(text, c, place, focusTokens = null) {
+  const want = craftKeywords(c)
+  const placeTokens = place && place !== '<place>' ? new Set(tokens(place)) : new Set()
+  const rows = []
+  let section = '', head = null, inOwner = false
+  for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+    const h = line.match(/^##\s+(.+)$/)
+    if (h) { section = h[1]; head = null; inOwner = /ownership/i.test(section); continue }
+    if (inOwner) continue
+    if (!line.startsWith('|')) { head = null; continue }
+    if (/^\|\s*---/.test(line)) continue
+    const row = cells(line)
+    if (!head) { head = row; continue }
+    const col = (re) => { const i = head.findIndex((x) => re.test(x)); return i < 0 ? '' : row[i] ?? '' }
+    const state = cleanCell(col(/^State/i))
+    if (!state || /^(agreed and built|settled|retired)\b/i.test(state)) continue
+    const seam = cleanCell(col(/^Seam/i) || row[0])
+    const sets = cleanCell(col(/^Sets/i))
+    const uses = cleanCell(col(/^Uses/i))
+    const value = cleanCell(col(/^Agreed/i))
+    const source = cleanCell(col(/^Source/i))
+    const who = cleanCell(col(/^Who/i))
+    const hay = `${section} ${seam} ${sets} ${uses} ${value} ${source} ${who}`
+    const hayTokens = new Set(tokens(hay))
+    const craftHits = [...want].filter((w) => hayTokens.has(w)).length
+    const placeHits = [...placeTokens].filter((w) => hayTokens.has(w)).length
+    const focusHits = focusTokens ? [...focusTokens].filter((w) => hayTokens.has(w)).length : 0
+    if (focusTokens ? focusHits === 0 : craftHits === 0) continue
+    rows.push({ state, seam, value, source, who, score: focusHits * 6 + craftHits * 3 + placeHits + (/^differs/i.test(state) ? 1 : 0) })
+  }
+  rows.sort((a, b) => b.score - a.score)
+  return rows
+}
+// Check file:line references cited in a focused contradiction/seam against the live game tree,
+// flagging drifted line numbers and surfacing the current line when a cited symbol moved.
+function checkCitedRefs(dir, texts) {
+  const seen = new Set(), out = []
+  const fileStems = new Set()
+  for (const text of texts) for (const m of text.matchAll(/\b([A-Za-z0-9_./-]+\.(?:py|cpp|h|ush|ini))\b/g)) fileStems.add(basename(m[1]).replace(/\.[^.]+$/, ''))
+  const symbols = [...new Set(texts.join(' ').match(/\b[A-Za-z_][A-Za-z0-9_]{3,}\b/g)?.filter((s) => !fileStems.has(s) && (/_/.test(s) || /^[A-Z][a-z]+[A-Z]/.test(s))) ?? [])]
+  for (const text of texts) {
+    for (const m of text.matchAll(/\b([A-Za-z0-9_./-]+\.(?:py|cpp|h|ush|ini)):(\d+)(?:-\d+)?\b/g)) {
+      const rel = m[1], lineNo = Number(m[2]), key = `${rel}:${lineNo}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const full = join(dir, rel)
+      if (!existsSync(full)) { out.push(`- ${key}: file not found in game folder`); continue }
+      const lines = readFileSync(full, 'utf8').replace(/\r\n/g, '\n').split('\n')
+      const at = (lines[lineNo - 1] ?? '').trim()
+      const hitAt = symbols.some((s) => at.includes(s))
+      if (at && hitAt) { out.push(`- ${key}: ${clipWords(at, 20)}`); continue }
+      const moved = []
+      for (const s of symbols) {
+        for (let i = 0; i < lines.length && moved.length < 3; i++) {
+          if (i + 1 !== lineNo && lines[i].includes(s)) moved.push(`line ${i + 1} (${s}): ${clipWords(lines[i].trim(), 16)}`)
+        }
+      }
+      out.push(moved.length ? `- ${key} (drifted; at ${lineNo}: "${clipWords(at, 10) || '<empty>'}") -> ${moved.slice(0, 2).join('; ')}` : `- ${key}: ${clipWords(at, 20) || '<empty line>'}`)
+    }
+  }
+  return out
+}
+function parseBoardDecisions(text, c) {
+  const tags = new Set([...(DEPT_TAGS[c.department] ?? ['all']), ...(CRAFT_EXTRA_TAGS[c.craft] ?? [])])
+  const specific = new Set([...tags].filter((t) => t !== 'all'))
+  const allRe = new RegExp(`^- \\[[^\\]]*\\b(${[...tags].join('|')})\\b`)
+  const lines = text.replace(/\r\n/g, '\n').split('\n').filter((l) => allRe.test(l))
+  const active = []
+  let skipNextTag = null
+  for (const line of lines) {
+    const tagList = (line.match(/^- \[([^\]]+)\]/)?.[1] ?? '').split(/\s+/).filter(Boolean)
+    if (skipNextTag && tagList.includes(skipNextTag)) { skipNextTag = null; continue }
+    active.push({ line, isSpecific: tagList.some((t) => specific.has(t)) })
+    if (/replaces .*line below/i.test(line)) skipNextTag = tagList.find((t) => t !== 'all') ?? null
+  }
+  return { tags, active }
+}
+function runReadings(topics) {
+  const script = join(ROOT, 'library', 'tools', 'reading.mjs')
+  if (!existsSync(script)) return { entries: [], missing: ['library/tools/reading.mjs'] }
+  const entriesOut = [], missing = []
+  for (const raw of topics) {
+    const [topic, purpose] = raw.split(':').map((x) => x.trim()).filter(Boolean)
+    if (!topic) continue
+    const args = purpose ? [script, topic, purpose] : [script, topic]
+    const r = spawnSync(process.execPath, args, { encoding: 'utf8' })
+    if (r.status !== 0) { missing.push(`reading topic "${raw}" (not in library/tools/reading.mjs)`); continue }
+    const lines = r.stdout.replace(/\r\n/g, '\n').trim().split('\n').filter((l) => !/^Inspect only the section/i.test(l))
+    entriesOut.push(`- ${raw}: ${lines.join(' | ')}`)
+  }
+  return { entries: entriesOut, missing }
+}
+const quoteArg = (s) => `"${String(s).replace(/["\\]/g, '\\$&')}"`
+function detectGameChecks(dir, gameArg, c, place) {
+  const checks = [], missing = []
+  const display = gameArg.replaceAll('\\', '/')
+  const namesPy = join(dir, 'Tests', 'names.py')
+  if (existsSync(namesPy)) checks.push(`python Tests/names.py (in ${display})`)
+  else if (!existsSync(join(dir, 'Tests'))) missing.push(`${display}/Tests/ (no game tests folder found)`)
+  if (existsSync(join(dir, 'CRAFTS.tsv'))) {
+    const pFlag = place && place !== '<place>' ? ` --place ${quoteArg(place)}` : ''
+    checks.push(`node tools/game-library.mjs owed ${quoteArg(`${display}/CRAFTS.tsv`)}${pFlag}`)
+  }
+  const testsDir = join(dir, 'Tests')
+  if (existsSync(testsDir)) {
+    const want = craftKeywords(c)
+    const extra = readdirSync(testsDir).filter((f) => f !== 'names.py' && /\.(py|cpp)$/i.test(f) && tokens(f.replace(/[_.-]/g, ' ')).some((w) => want.has(w)))
+    for (const f of extra.slice(0, 3)) checks.push(`${display}/Tests/${f}`)
+  }
+  if (existsSync(join(dir, 'Tools', 'run.ps1'))) checks.push(`Unreal checks (${display}/Tools/run.ps1): lead only; helpers validate edits with git diff / git apply --check`)
+  checks.push('If adding sources (finds.txt): node tools/game-library.mjs add finds.txt --dry-run && node tools/game-library.mjs check')
+  return { checks, missing }
+}
 function craftNamed(name) {
   const all = readTsv(CRAFTS), n = (name ?? '').toLowerCase()
   const hits = all.filter((c) => c.craft === n)
@@ -273,33 +457,10 @@ function printGameContext(gameArg, c, place) {
   }
   const knowledgePath = join(dir, 'KNOWLEDGE.md')
   if (existsSync(knowledgePath)) {
-    const text = readFileSync(knowledgePath, 'utf8').replace(/\r\n/g, '\n')
-    const want = new Set([...tokens(c.craft), ...tokens(c.department)])
-    if (c.craft === 'speed') want.add('unreal')
-    if (c.craft === 'ambience' || c.craft === 'mix and space' || c.craft === 'sound effects' || c.craft === 'composition' || c.craft === 'instruments') want.add('sound')
-    if (c.craft === 'comfort and access') { want.add('camera'); want.add('controls') }
-    const contradictions = []
-    let inContra = false
-    for (const line of text.split('\n')) {
-      if (/^##\s+Contradictions/i.test(line)) { inContra = true; continue }
-      if (inContra && /^##\s+/.test(line)) break
-      const m = inContra && line.match(/^\d+\.\s+\*\*(.+?)\*\*/)
-      if (m) contradictions.push({ what: m[1], settled: false })
-      // A line under the point that begins "**Settled" closes it, so an old finding isn't handed on as an open order.
-      else if (contradictions.length && /^\s+\*\*Settled\b/.test(line)) contradictions.at(-1).settled = true
-    }
-    const sections = []
-    let cur = null
-    for (const line of text.split('\n')) {
-      const h = line.match(/^###\s+(.+)$/)
-      if (h) { cur = { head: h[1], lines: [] }; sections.push(cur); continue }
-      if (/^##\s+/.test(line)) { cur = null; continue }
-      if (cur && line.trim() && !/^---+$/.test(line.trim())) cur.lines.push(line)
-    }
-    const matched = sections.filter((s) => tokens(s.head.replace(/\(.*?\)/g, '')).some((w) => want.has(w)))
+    const { contradictions, matched } = parseKnowledge(readFileSync(knowledgePath, 'utf8'), c)
     console.log(`\nGame knowledge (${join(gameArg, 'KNOWLEDGE.md').replaceAll('\\', '/')}):`)
-    const open = contradictions.filter((c) => !c.settled), settled = contradictions.length - open.length
-    if (contradictions.length) console.log(`- Check contradictions first (${open.length} open${settled ? `, ${settled} settled` : ''}): ${open.map((c) => c.what).join('; ') || 'none open'}`)
+    const open = contradictions.filter((x) => !x.settled), settled = contradictions.length - open.length
+    if (contradictions.length) console.log(`- Check contradictions first (${open.length} open${settled ? `, ${settled} settled` : ''}): ${open.map((x) => x.what).join('; ') || 'none open'}`)
     if (matched.length) {
       for (const s of matched) {
         console.log(`- ${s.head}`)
@@ -309,14 +470,32 @@ function printGameContext(gameArg, c, place) {
   }
   const boardPath = join(dir, 'BOARD.md')
   if (existsSync(boardPath)) {
-    const tags = new Set([...(DEPT_TAGS[c.department] ?? ['all']), ...(CRAFT_EXTRA_TAGS[c.craft] ?? [])])
-    const re = new RegExp(`^- \\[[^\\]]*\\b(${[...tags].join('|')})\\b`)
-    const lines = readFileSync(boardPath, 'utf8').replace(/\r\n/g, '\n').split('\n').filter((l) => re.test(l))
-    if (lines.length) {
-      console.log(`\nBoard lines (${[...tags].join('|')}, ${lines.length} in BOARD.md):`)
+    const { tags, active } = parseBoardDecisions(readFileSync(boardPath, 'utf8'), c)
+    if (active.length) {
+      console.log(`\nBoard lines (${[...tags].join('|')}, ${active.length} in BOARD.md):`)
       console.log(`- Select-String -Path ${join(gameArg, 'BOARD.md').replaceAll('\\', '/')} -Pattern '^- \\[[^\\]]*\\b(${[...tags].join('|')})\\b'`)
     }
   }
+}
+function craftHeaderLines(c, place, step) {
+  const how = {
+    first: 'Nothing is built yet. Answer in ten lines at most: what your craft needs from the plan, one bold idea that follows from the causes of the place, one thing to avoid, and what you must see before you can say more.',
+    make: 'Do the work of your craft in this place, and leave the other crafts\' work alone. Where theirs stands in your way, say so and offer the smallest change.',
+    look: 'You did not make this. Answer each question with a spot or a second and what you saw or heard there; "not seen" is an answer. Then name the three worst faults, worst first, each with its cheapest cure. If your craft has nothing to do here, say so in one line and stop.',
+  }[step]
+  if (!how) die('--for takes first, make or look.')
+  const out = [`You are ${c.craft[0].toUpperCase()}${c.craft.slice(1)} · ${place}   (department: ${c.department})`, '', how, '', 'Ask:', ...parts(c.asks, ' | ').map((a) => `- ${a}`), '', `Show: ${c.shows}.`, '', 'Where to look (open one or two, not all):']
+  const rows = buildIndex(), jobs = jobMap()
+  let found = 0
+  for (const l of parts(c.look, ';')) {
+    const [kind, what] = [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1)]
+    if (kind === 'page') { out.push(`- research/${what}`); found += 3; continue }
+    const hits = craftSearch(rows, jobs, what)
+    found += hits.length
+    out.push(`- search "${what}": ${hits.length} ${hits.length === 1 ? 'entry' : 'entries'}${hits.length ? `, such as ${hits.slice(0, 3).map((r) => `${r.title} <${r.url}>`).join('; ')}` : ''}`)
+  }
+  if (found < 3) out.push('The library is thin here. Find up to three good sources first, read them, and leave them as a finds.txt note ("Add what you find" in research/game-library/MAINTAINING.md).')
+  return out
 }
 function craft(args) {
   const all = readTsv(CRAFTS), name = args.slice(0, args.findIndex((a) => a.startsWith('--')) < 0 ? args.length : args.findIndex((a) => a.startsWith('--'))).join(' ')
@@ -326,24 +505,156 @@ function craft(args) {
     return
   }
   const c = craftNamed(name), place = option('--place', args) ?? '<place>', step = option('--for', args) ?? 'make', game = option('--game', args)
-  const how = {
-    first: 'Nothing is built yet. Answer in ten lines at most: what your craft needs from the plan, one bold idea that follows from the causes of the place, one thing to avoid, and what you must see before you can say more.',
-    make: 'Do the work of your craft in this place, and leave the other crafts\' work alone. Where theirs stands in your way, say so and offer the smallest change.',
-    look: 'You did not make this. Answer each question with a spot or a second and what you saw or heard there; "not seen" is an answer. Then name the three worst faults, worst first, each with its cheapest cure. If your craft has nothing to do here, say so in one line and stop.',
-  }[step]
-  if (!how) die('--for takes first, make or look.')
-  console.log(`You are ${c.craft[0].toUpperCase()}${c.craft.slice(1)} · ${place}   (department: ${c.department})\n\n${how}\n\nAsk:\n${parts(c.asks, ' | ').map((a) => `- ${a}`).join('\n')}\n\nShow: ${c.shows}.\n\nWhere to look (open one or two, not all):`)
-  const rows = buildIndex(), jobs = jobMap()
-  let found = 0
-  for (const l of parts(c.look, ';')) {
-    const [kind, what] = [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1)]
-    if (kind === 'page') { console.log(`- research/${what}`); found += 3; continue }
-    const hits = craftSearch(rows, jobs, what)
-    found += hits.length
-    console.log(`- search "${what}": ${hits.length} ${hits.length === 1 ? 'entry' : 'entries'}${hits.length ? `, such as ${hits.slice(0, 3).map((r) => `${r.title} <${r.url}>`).join('; ')}` : ''}`)
-  }
-  if (found < 3) console.log('The library is thin here. Find up to three good sources first, read them, and leave them as a finds.txt note ("Add what you find" in research/game-library/MAINTAINING.md).')
+  console.log(craftHeaderLines(c, place, step).join('\n'))
   if (game) printGameContext(game, c, place)
+}
+function brief(args) {
+  const flagAt = args.findIndex((a) => a.startsWith('--'))
+  const name = args.slice(0, flagAt < 0 ? args.length : flagAt).join(' ')
+  if (!name) die('Usage: node tools/game-library.mjs brief <craft> [--place "<place>"] [--for first|make|look] [--game <dir>] [--topic <t1,t2>] [--focus <N|words>] [--max-words 1500]')
+  const c = craftNamed(name), place = option('--place', args) ?? '<place>', step = option('--for', args) ?? 'make'
+  const gameArg = option('--game', args), focusArg = option('--focus', args)
+  const maxWords = Number(option('--max-words', args) ?? 1500)
+  if (!Number.isFinite(maxWords) || maxWords < 200) die('--max-words must be a number >= 200')
+  const topicOpt = option('--topic', args)
+  const topics = [...new Set([...(CRAFT_READING_TOPICS[c.craft] ?? []), ...(topicOpt ? topicOpt.split(',').map((x) => x.trim()).filter(Boolean) : [])])]
+  const focusNum = focusArg && /^\d+$/.test(focusArg.trim()) ? Number(focusArg.trim()) : null
+  let focusTokens = focusArg && !focusNum ? new Set(tokens(focusArg)) : null
+
+  const missing = []
+  const core = focusArg
+    ? [`You are ${c.craft[0].toUpperCase()}${c.craft.slice(1)} · ${place}   (department: ${c.department}; focus: ${focusArg})`]
+    : craftHeaderLines(c, place, step)
+  const sections = [] // { title, lines, trimOrder }
+
+  if (!gameArg) {
+    missing.push('no --game path given (skipped CRAFTS.tsv, KNOWLEDGE.md, SEAMS.md, BOARD.md and game checks)')
+  } else {
+    const dir = existsSync(resolve(gameArg)) ? resolve(gameArg) : resolve(ROOT, gameArg)
+    if (!existsSync(dir)) {
+      missing.push(`game folder "${gameArg}" not found`)
+    } else {
+      const display = gameArg.replaceAll('\\', '/')
+      const ledgerPath = join(dir, 'CRAFTS.tsv')
+      if (!existsSync(ledgerPath)) missing.push(`${display}/CRAFTS.tsv`)
+      else {
+        const rows = readTsv(ledgerPath).filter((r) => r.craft === c.craft && (r.place === EVERYWHERE || (place !== '<place>' && r.place.toLowerCase() === place.toLowerCase())))
+        sections.push({
+          title: 'Game ledger (CRAFTS.tsv):',
+          lines: rows.length ? rows.map((r) => `- ${r.place} [${r.state}]: ${r.note}`) : [`- No row for "${c.craft}" at "${place}" (unexamined).`],
+          trimOrder: 5,
+        })
+      }
+
+      const focusTexts = []
+      const knowledgePath = join(dir, 'KNOWLEDGE.md')
+      if (!existsSync(knowledgePath)) missing.push(`${display}/KNOWLEDGE.md`)
+      else {
+        const { contradictions, matched, want } = parseKnowledge(readFileSync(knowledgePath, 'utf8'), c)
+        const open = contradictions.filter((x) => !x.settled), settled = contradictions.length - open.length
+        const kLines = []
+        if (focusNum !== null) {
+          const hit = contradictions.find((x) => x.num === focusNum)
+          if (!hit) missing.push(`contradiction #${focusNum} not found in ${display}/KNOWLEDGE.md`)
+          else if (hit.settled) kLines.push(`- Contradiction #${hit.num} is already settled in KNOWLEDGE.md: **${hit.what}**`)
+          else {
+            kLines.push(`- Focused contradiction #${hit.num}: **${hit.what}** — ${hit.detail}`)
+            focusTexts.push(`${hit.what} ${hit.detail}`)
+            focusTokens = new Set(tokens(hit.what))
+          }
+        } else if (contradictions.length) {
+          kLines.push(`- Open contradictions (${open.length} open${settled ? `, ${settled} settled omitted` : ''}):`)
+          const coreWant = new Set([...tokens(c.craft), ...tokens(c.department), ...(c.craft === 'light and colour' ? ['shadow', 'lamp', 'smrt'] : [])])
+          for (const x of open) {
+            const rel = focusTokens
+              ? [...focusTokens].some((w) => tokens(`${x.what} ${x.detail}`).includes(w))
+              : tokens(x.what).some((w) => coreWant.has(w))
+            if (focusTokens && !rel) continue
+            kLines.push(rel ? `  ${x.num}. **${x.what}** — ${clipWords(x.detail, 70)}` : `  ${x.num}. **${x.what}**`)
+            if (focusTokens && rel) focusTexts.push(`${x.what} ${x.detail}`)
+          }
+        }
+        if (!focusArg && matched.length) {
+          for (const s of matched) {
+            kLines.push(`- ${s.head}`)
+            for (const l of s.lines.slice(0, 5)) kLines.push(`  ${clipWords(l, 70)}`)
+          }
+        } else if (!focusArg) kLines.push('- No craft-specific heading matched; check open contradictions above.')
+        sections.push({ title: `Game knowledge (${display}/KNOWLEDGE.md):`, lines: kLines, trimOrder: 3 })
+      }
+
+      const seamsPath = join(dir, 'SEAMS.md')
+      if (!existsSync(seamsPath)) missing.push(`${display}/SEAMS.md`)
+      else {
+        const openSeams = parseOpenSeams(readFileSync(seamsPath, 'utf8'), c, place, focusTokens)
+        const shown = openSeams.slice(0, focusArg ? 2 : 4)
+        for (const r of shown) if (focusArg) focusTexts.push(`${r.seam} ${r.value} ${r.source}`)
+        const sLines = shown.length
+          ? shown.map((r) => `- [${r.state}] ${r.seam} — ${clipWords(r.value, 45)} (${r.source}; acts: ${r.who})`)
+          : [`- No open seams matched "${focusArg ?? c.craft}".`]
+        if (openSeams.length > shown.length) sLines.push(`- (${openSeams.length - shown.length} lower-ranked open seams omitted)`)
+        sections.push({ title: `Open seams (${display}/SEAMS.md):`, lines: sLines, trimOrder: 2 })
+      }
+
+      if (focusArg && focusTexts.length) {
+        const refs = checkCitedRefs(dir, focusTexts)
+        if (refs.length) sections.push({ title: 'Cited source lines (checked live in game folder):', lines: refs, trimOrder: 5 })
+      }
+
+      const boardPath = join(dir, 'BOARD.md')
+      if (!existsSync(boardPath)) missing.push(`${display}/BOARD.md`)
+      else {
+        const { tags, active } = parseBoardDecisions(readFileSync(boardPath, 'utf8'), c)
+        const spec = active.filter((x) => x.isSpecific).map((x) => x.line)
+        const gen = active.filter((x) => !x.isSpecific).map((x) => x.line)
+        const picked = focusTokens
+          ? active.filter((x) => [...focusTokens].some((w) => tokens(x.line).includes(w)) || /\[speed\b/.test(x.line)).map((x) => x.line).slice(0, 5)
+          : [...spec.slice(0, 6), ...gen.slice(0, 3)]
+        const omitted = active.length - picked.length
+        const bLines = picked.length ? [...picked] : [`- No BOARD.md lines matched tags (${[...tags].join('|')}).`]
+        if (omitted > 0) bLines.push(`- (${omitted} older board lines omitted; run Select-String -Path ${quoteArg(`${display}/BOARD.md`)} -Pattern '^- \\[[^\\]]*\\b(${[...tags].join('|')})\\b' if needed)`)
+        sections.push({ title: `Board decisions (${[...tags].join('|')}):`, lines: bLines, trimOrder: 1 })
+      }
+
+      const { checks, missing: cMiss } = detectGameChecks(dir, gameArg, c, place)
+      missing.push(...cMiss)
+      sections.push({ title: 'Checks:', lines: checks.map((x) => `- ${x}`), trimOrder: 4 })
+    }
+  }
+
+  if (topics.length) {
+    const { entries: rEntries, missing: rMiss } = runReadings(topics)
+    missing.push(...rMiss)
+    if (rEntries.length) {
+      sections.push({
+        title: 'Assigned readings (library/tools/reading.mjs — verify the matching section before authoring Maths/Physics):',
+        lines: rEntries,
+        trimOrder: 4,
+      })
+    }
+  }
+
+  if (missing.length) sections.push({ title: 'Not found:', lines: missing.map((m) => `- ${m}`), trimOrder: 6 })
+
+  // Enforce the word cap cleanly by dropping lowest-priority trailing lines first.
+  const render = () => [core.join('\n'), ...sections.filter((s) => s.lines.length).map((s) => `\n${s.title}\n${s.lines.join('\n')}`)].join('\n')
+  const trimmed = []
+  for (const order of [1, 2, 3]) {
+    if (wordCount(render()) <= maxWords) break
+    for (const s of sections.filter((x) => x.trimOrder === order)) {
+      let dropped = 0
+      while (wordCount(render()) > maxWords && s.lines.length > 1) { s.lines.pop(); dropped++ }
+      if (dropped) trimmed.push(`${dropped} from ${s.title.replace(/:$/, '')}`)
+    }
+  }
+  let out = render()
+  if (trimmed.length) out += `\n\n(Trimmed to stay under ${maxWords} words: omitted ${trimmed.join('; ')}.)`
+  if (wordCount(out) > maxWords) {
+    const lines = out.split('\n')
+    while (lines.length > 1 && wordCount(lines.join('\n')) > maxWords - 12) lines.pop()
+    out = `${lines.join('\n')}\n(Trimmed to stay under ${maxWords} words.)`
+  }
+  console.log(out)
 }
 function ledgerProblems(rows, all) {
   const out = [], seen = new Set()
@@ -558,17 +869,17 @@ async function add(args) {
   append(CARDS, '', cards)
   append(FINDS, 'date\tentry\tagent\tjob', log)
   console.log(report.join('\n'))
-  // Write everything, then check the whole library; put every file back if it no longer passes, or if this is a dry run.
-  const before = new Map([...files.keys(), INDEX, join(DIR, 'README.md')].map((p) => [p, existsSync(p) ? readFileSync(p) : null]))
-  for (const [p, text] of files) writeFileSync(p, text)
-  refresh()
-  const after = findProblems()
-  if (after.length || dry) for (const [p, old] of before) old === null ? rmSync(p, { force: true }) : writeFileSync(p, old)
+  // Validate everything against an in-memory overlay so neither --dry-run nor a failed add touches disk.
+  const overlay = new Map(files)
+  overlay.set(INDEX, tsv(buildIndex(overlay)))
+  overlay.set(join(DIR, 'README.md'), nextReadme(overlay))
+  const after = findProblems(overlay)
   if (after.length) {
     die(`Nothing was added. The library would no longer pass its check:\n${after.join('\n')}`)
   }
   if (dry) { console.log(`Dry run: finds that fit: ${finds.length}. Nothing was changed.`); return }
-  console.log(`Added. Finds: ${finds.length}, cards: ${cards.length}. Index, section list and check are done. Changed: ${[...before.keys()].map((p) => p.slice(DIR.length + 1)).join(', ')}`)
+  for (const [p, text] of overlay) writeFileSync(p, text)
+  console.log(`Added. Finds: ${finds.length}, cards: ${cards.length}. Index, section list and check are done. Changed: ${[...overlay.keys()].map((p) => p.slice(DIR.length + 1)).join(', ')}`)
 }
 
 async function fetchSources(args) {
@@ -594,43 +905,45 @@ async function fetchSources(args) {
 }
 
 // Rewrite the README's "## Sections" list from the section files' headings, sizes and entry counts.
-function sectionList() {
-  return ['combining.md', ...entryFiles(), 'open-questions.md'].map((f) => {
-    const text = readFileSync(join(DIR, f), 'utf8')
+function sectionList(overlay) {
+  return ['combining.md', ...entryFiles(overlay), 'open-questions.md'].map((f) => {
+    const text = readText(join(DIR, f), overlay)
     const h = text.match(/^# (.+)$/m)?.[1] ?? f
     const kb = Math.max(1, Math.round(Buffer.byteLength(text) / 1024))
     const n = NOT_ENTRIES.includes(f) ? 0 : entries(f, text).length
     return `- [${h}](${f}): ${n ? `${n} entries, ` : ''}${kb} KB`
   }).join('\n')
 }
-function refreshSectionList() {
-  const p = join(DIR, 'README.md')
-  const text = readFileSync(p, 'utf8')
+function nextReadme(overlay) {
+  const text = readText(join(DIR, 'README.md'), overlay)
   const at = text.indexOf('## Sections\n')
   if (at < 0) die('README.md has no "## Sections" heading')
-  writeFileSync(p, text.slice(0, at) + `## Sections\n\n${sectionList()}\n`)
+  return text.slice(0, at) + `## Sections\n\n${sectionList(overlay)}\n`
 }
+function refreshSectionList() { writeFileSync(join(DIR, 'README.md'), nextReadme()) }
 function refresh() { writeFileSync(INDEX, tsv(buildIndex())); refreshSectionList() }
 
-function findProblems() {
+function findProblems(overlay) {
   const problems = []
-  const rows = buildIndex()
-  if (!existsSync(INDEX) || readFileSync(INDEX, 'utf8') !== tsv(rows)) problems.push('index.tsv is out of date: run `node tools/game-library.mjs index`.')
-  const readme = readFileSync(join(DIR, 'README.md'), 'utf8')
-  if (!readme.endsWith(`## Sections\n\n${sectionList()}\n`)) problems.push('The README section list is out of date: run `node tools/game-library.mjs index`.')
+  const rows = buildIndex(overlay)
+  if (!hasFile(INDEX, overlay) || readText(INDEX, overlay) !== tsv(rows)) problems.push('index.tsv is out of date: run `node tools/game-library.mjs index`.')
+  const readme = readText(join(DIR, 'README.md'), overlay)
+  if (!readme.endsWith(`## Sections\n\n${sectionList(overlay)}\n`)) problems.push('The README section list is out of date: run `node tools/game-library.mjs index`.')
   for (const r of rows) {
     if (!r.url) problems.push(`${r.file}: "${r.title}" has no link.`)
     if (!r.title) problems.push(`${r.file}: a row has no title.`)
   }
-  for (const f of readdirSync(DIR).filter((f) => f.endsWith('.md'))) {
-    const text = readFileSync(join(DIR, f), 'utf8')
+  const mdFiles = new Set(readdirSync(DIR).filter((f) => f.endsWith('.md')))
+  if (overlay) for (const p of overlay.keys()) if (dirname(p) === DIR && p.endsWith('.md')) mdFiles.add(basename(p))
+  for (const f of mdFiles) {
+    const text = readText(join(DIR, f), overlay)
     for (const m of text.matchAll(/\]\(((?!https?:|#|<)[^)\s#]+)(#[^)]*)?\)/g)) {
-      if (!existsSync(resolve(DIR, m[1]))) problems.push(`${f}: broken local link ${m[1]}.`)
+      if (!hasFile(resolve(DIR, m[1]), overlay)) problems.push(`${f}: broken local link ${m[1]}.`)
     }
     if (PERSONAL.test(text)) problems.push(`${f}: personal or first-person note.`)
   }
   const titles = new Set(rows.map((r) => r.title)), sacred = new Set(rows.filter((r) => /sacred/i.test(r.licence)).map((r) => r.title))
-  const cards = readTsv(CARDS), ids = new Set()
+  const cards = readTsv(CARDS, overlay), ids = new Set()
   for (const c of cards) {
     const at = `idea-cards.tsv line ${c._line}`
     if (!c.id || ids.has(c.id)) problems.push(`${at}: missing or repeated id "${c.id}".`)
@@ -642,18 +955,18 @@ function findProblems() {
     if (!titles.has(c.entry)) problems.push(`${at}: entry "${c.entry}" is not a title in index.tsv.`)
   }
   if (cards.length < 20) problems.push('idea-cards.tsv has fewer than 20 cards.')
-  for (const u of readTsv(USE_LOG)) for (const id of (u.cards || '').split(',').map((x) => x.trim()).filter(Boolean)) {
+  for (const u of readTsv(USE_LOG, overlay)) for (const id of (u.cards || '').split(',').map((x) => x.trim()).filter(Boolean)) {
     if (!ids.has(id)) problems.push(`use-log.tsv line ${u._line}: unknown card "${id}".`)
   }
-  for (const s of readTsv(LOCAL)) {
+  for (const s of readTsv(LOCAL, overlay)) {
     if (!/^https:\/\//.test(s.url || '')) problems.push(`local-sources.tsv line ${s._line}: url must be https.`)
     if (!titles.has(s.entry)) problems.push(`local-sources.tsv line ${s._line}: entry "${s.entry}" is not a title in index.tsv.`)
   }
-  for (const f of readTsv(FINDS)) {
+  for (const f of readTsv(FINDS, overlay)) {
     if (!titles.has(f.entry)) problems.push(`finds.tsv line ${f._line}: entry "${f.entry}" is not a title in index.tsv.`)
     if (!f.date || !f.agent || !f.job) problems.push(`finds.tsv line ${f._line}: date, agent and job are required.`)
   }
-  const crafts = readTsv(CRAFTS), jobs = jobMap()
+  const crafts = readTsv(CRAFTS, overlay), jobs = jobMap(overlay)
   for (const c of crafts) {
     const at = `crafts.tsv line ${c._line}`
     if (!c.craft || !c.department || !c.shows || parts(c.asks, ' | ').length < 2) problems.push(`${at}: craft, department, at least two questions and what to show are required.`)
@@ -661,11 +974,11 @@ function findProblems() {
     if (!JOINS.includes(c.joins)) problems.push(`${at}: joins "${c.joins}" is not one of ${JOINS.join(', ')}.`)
     for (const l of parts(c.look, ';')) {
       if (!/^(page|search):\S/.test(l)) problems.push(`${at}: "${l}" must start with page: or search:.`)
-      else if (l.startsWith('page:') && !existsSync(join(DIR, '..', l.slice(5)))) problems.push(`${at}: there is no research/${l.slice(5)}.`)
+      else if (l.startsWith('page:') && !hasFile(join(DIR, '..', l.slice(5)), overlay)) problems.push(`${at}: there is no research/${l.slice(5)}.`)
       else if (l.startsWith('search:') && !craftSearch(rows, jobs, l.slice(7)).length) problems.push(`${at}: "${l}" matches no entry in the library.`)
     }
   }
-  for (const f of entryFiles()) if (!readme.slice(0, readme.indexOf('## Sections\n')).includes(`](${f})`)) problems.push(`README.md: no role is sent to ${f}.`)
+  for (const f of entryFiles(overlay)) if (!readme.slice(0, readme.indexOf('## Sections\n')).includes(`](${f})`)) problems.push(`README.md: no role is sent to ${f}.`)
   return problems
 }
 
@@ -685,8 +998,9 @@ else if (cmd === 'index') { refresh(); console.log('Wrote research/game-library/
 else if (cmd === 'combine') combine(rest)
 else if (cmd === 'search') search(rest)
 else if (cmd === 'craft') craft(rest)
+else if (cmd === 'brief') brief(rest)
 else if (cmd === 'owed') owed(rest)
 else if (cmd === 'fetch') await fetchSources(rest)
 else if (cmd === 'links') await links()
 else if (cmd === 'check') check()
-else die('Usage: node tools/game-library.mjs search <words> | add <note.txt> [--dry-run] [--offline] | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | craft [name] [--place P] [--for first|make|look] [--game DIR] | owed <ledger.tsv> [--place P] | index | links | fetch [--id ID] [--force] | check')
+else die('Usage: node tools/game-library.mjs search <words> | add <note.txt> [--dry-run] [--offline] | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | craft [name] [--place P] [--for first|make|look] [--game DIR] | brief <name> [--place P] [--for first|make|look] [--game DIR] [--topic T] [--focus N|words] [--max-words N] | owed <ledger.tsv> [--place P] | index | links | fetch [--id ID] [--force] | check')

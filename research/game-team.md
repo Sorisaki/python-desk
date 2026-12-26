@@ -136,7 +136,7 @@ One page, in this order. Paste the few lines a helper needs instead of naming lo
 2. **Outcome:** what exists when it is done, what the player feels there, and how it differs from the places around it. For a new place, give its cause, a mood and a situation that the game's other places don't use, and no picture of the answer ([One logic, many faces](game-world.md)).
 3. **Hardest decision:** and who takes it. Say where the helper should be bold, and what small trial shows early whether it works.
 4. **Facts:** the numbers and positions to keep to, and the chapter, desk numbers and name prefix **reserved for it**. It takes no others.
-5. **Board lines and game knowledge:** run `node tools/game-library.mjs craft <name> --place "<place>" --game games/<game>` and paste its card, matching `KNOWLEDGE.md` facts/contradictions, and `BOARD.md` search output.
+5. **Packet (board lines, seams, knowledge, readings and checks):** run `node tools/game-library.mjs brief <name> --place "<place>" --game <dir>` (works across worktrees; add `--topic <key>` when teaching Maths/Physics) to emit one bounded packet under 1,500 words with the craft card, ledger state, open `KNOWLEDGE.md` contradictions, open `SEAMS.md` rows, `BOARD.md` lines and check commands.
 6. **Read:** at most three files or sections, each with the reason.
 7. **Check:** the commands that must pass.
 8. **Limits:** its own folder; no engine, no commits, no changes to the real tree (reading with `git diff` and `git apply --check` is fine). It keeps a `STATE.md` of ten lines at most: done, in progress, next. So does every thread that leads: a usage limit can stop several at the same moment.
