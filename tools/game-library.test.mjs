@@ -141,6 +141,25 @@ test('every craft card makes a brief, and a wrong name lists what there is', (t)
   const wrong = lib.run('craft', 'plumbing'); assert.equal(wrong.code, 1); assert.match(wrong.out, /No craft is called "plumbing"/)
 })
 
+test('craft --game pulls ledger state, KNOWLEDGE.md notes and BOARD.md lines, and check catches dead craft searches', (t) => {
+  const lib = library(t), game = mkdtempSync(join(tmpdir(), 'game-ctx-'))
+  t.after(() => rmSync(game, { recursive: true, force: true }))
+  writeFileSync(join(game, 'CRAFTS.tsv'), 'place\tcraft\tstate\tnote\nOpening shore\tspeed\tthin\t143 fps bare\n')
+  writeFileSync(join(game, 'KNOWLEDGE.md'), '# Knowledge\n\n## Contradictions\n1. **Shadows clamp at 52 deg** — test.\n2. **The stick turns by frame** — test.\n   **Settled by the lead:** it turns by time.\n\n## By craft\n\n### Speed — Unreal Engine 5.9\n- Batch ISM dirty flags.\n')
+  writeFileSync(join(game, 'BOARD.md'), '# Board\n\n## Decisions\n- [speed] Never below 100 fps at 1440p.\n')
+  const r = lib.run('craft', 'speed', '--place', 'Opening shore', '--game', game)
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /Opening shore \[thin\]: 143 fps bare/)
+  assert.match(r.out, /Check contradictions first \(1 open, 1 settled\): Shadows clamp at 52 deg/)
+  assert.doesNotMatch(r.out, /The stick turns by frame/)
+  assert.match(r.out, /Batch ISM dirty flags/)
+  assert.match(r.out, /Board lines \(.*speed.*1 in BOARD\.md\)/)
+  // A dead craft search fails check so pointers never silently rot.
+  lib.write('crafts.tsv', lib.read('crafts.tsv').split('\n').map((l) => { const c = l.split('\t'); if (c[0] === 'speed') c[4] = 'search:zzqqxx'; return c.join('\t') }).join('\n'))
+  const bad = lib.run('check')
+  assert.equal(bad.code, 1); assert.match(bad.out, /"search:zzqqxx" matches no entry/)
+})
+
 test('a ledger shows what is owed and what nobody has looked at, and refuses a claim without a reason', (t) => {
   const lib = library(t), path = join(tmpdir(), `ledger-${process.pid}.tsv`), head = 'place\tcraft\tstate\tnote\n'
   t.after(() => rmSync(path, { force: true }))

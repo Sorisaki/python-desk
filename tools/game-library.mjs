@@ -8,8 +8,9 @@
 //                                                    deal a set of distant idea cards to combine, with one twist,
 //                                                    and for a place a mood, a situation and a last move (--avoid a,b: what the game's places already use);
 //                                                    --cards deals a logged set again (a seed repeats only while cards and log are unchanged)
-//   node tools/game-library.mjs craft [name] [--place P] [--for first|make|look]
-//                                                    a craft's card as the start of a brief: its questions, where to look, what to show;
+//   node tools/game-library.mjs craft [name] [--place P] [--for first|make|look] [--game DIR]
+//                                                    a craft's card as the start of a brief: its questions, where to look, what to show,
+//                                                    and with --game DIR its ledger state, KNOWLEDGE.md notes and BOARD.md lines;
 //                                                    without a name, all crafts by department
 //   node tools/game-library.mjs owed <ledger.tsv> [--place P]
 //                                                    which crafts a game's places still owe, or nobody has looked at (its CRAFTS.tsv)
@@ -206,11 +207,33 @@ function combine(args) {
   console.log(`${new Date().toISOString().slice(0, 10)}\t${seed}\t${hand.map((c) => c.id).join(',')}\t<agent>\t<what came of it>\t<kept or dropped>\t<pull request or file>`)
 }
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function jobMap() {
+  const jobs = new Map()
+  for (const f of readTsv(FINDS)) jobs.set(f.entry, [...(jobs.get(f.entry) ?? []), f.job])
+  return jobs
+}
+// Word-aware match used by craft cards and checks: avoids substring noise (e.g. "weather" hitting "weathering")
+// and ranks title/group/job hits ahead of incidental body mentions.
+function craftSearch(rows, jobs, query) {
+  const words = query.trim().split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  const res = words.map((w) => new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRe(w)}(?:s|es|['’]s)?(?=$|[^\\p{L}\\p{N}])`, 'iu'))
+  const scored = []
+  for (const r of rows) {
+    const head = [r.title, r.group, ...(jobs.get(r.title) ?? [])].join(' ')
+    const all = `${head} ${r.use} ${r.note} ${r.text}`
+    if (!res.every((re) => re.test(all))) continue
+    const score = res.reduce((n, re) => n + (re.test(head) ? 2 : 0) + (re.test(r.title) ? 2 : 0), 0)
+    scored.push({ r, score })
+  }
+  return scored.sort((a, b) => b.score - a.score).map((x) => x.r)
+}
+
 function search(words) {
   if (!words.length) die('Usage: node tools/game-library.mjs search <words>')
   const want = words.map((w) => w.toLowerCase())
-  const jobs = new Map()
-  for (const f of readTsv(FINDS)) jobs.set(f.entry, [...(jobs.get(f.entry) ?? []), f.job])
+  const jobs = jobMap()
   const hits = buildIndex().filter((r) => { const all = [...Object.values(r), ...(jobs.get(r.title) ?? [])].join(' ').toLowerCase(); return want.every((w) => all.includes(w)) })
   for (const r of hits) {
     const job = jobs.get(r.title)
@@ -225,13 +248,75 @@ function search(words) {
 const JOINS = ['first', 'grey', 'look'] // before anything is built; when grey blocks can be walked; when it gets its look and sound
 const STATES = ['made', 'thin', 'owed', 'none']
 const EVERYWHERE = 'Everywhere'
+const DEPT_TAGS = { world: ['all', 'look', 'puzzle'], art: ['all', 'look'], life: ['all', 'look'], sound: ['all', 'sound'], play: ['all', 'puzzle'], learning: ['all', 'physics', 'puzzle'], story: ['all', 'words'], making: ['all', 'speed', 'code'] }
+const CRAFT_EXTRA_TAGS = { speed: ['speed', 'look'], physics: ['physics'], 'movement and camera': ['code', 'physics'], 'touch and controls': ['code'], 'comfort and access': ['look', 'sound'] }
+const STOPWORDS = new Set(['and', 'of', 'the', 'in', 'for', 'to', 'a', 'mode', 'living', 'ground'])
 const parts = (s, by) => (s ?? '').split(by).map((x) => x.trim()).filter(Boolean)
+const tokens = (s) => (s ?? '').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.length > 2 && !STOPWORDS.has(w)) ?? []
 function craftNamed(name) {
   const all = readTsv(CRAFTS), n = (name ?? '').toLowerCase()
   const hits = all.filter((c) => c.craft === n)
   const near = hits.length ? hits : all.filter((c) => c.craft.includes(n))
   if (near.length !== 1) die(`${near.length ? `"${name}" fits ${near.map((c) => c.craft).join(', ')}` : `No craft is called "${name}"`}. All of them: node tools/game-library.mjs craft`)
   return near[0]
+}
+function printGameContext(gameArg, c, place) {
+  const dir = existsSync(resolve(gameArg)) ? resolve(gameArg) : resolve(ROOT, gameArg)
+  if (!existsSync(dir)) die(`No game folder "${gameArg}".`)
+  const ledgerPath = join(dir, 'CRAFTS.tsv')
+  if (existsSync(ledgerPath)) {
+    const rows = readTsv(ledgerPath).filter((r) => r.craft === c.craft && (r.place === EVERYWHERE || (place !== '<place>' && r.place.toLowerCase() === place.toLowerCase())))
+    if (rows.length) {
+      console.log('\nGame ledger (CRAFTS.tsv):')
+      for (const r of rows) console.log(`- ${r.place} [${r.state}]: ${r.note}`)
+    }
+  }
+  const knowledgePath = join(dir, 'KNOWLEDGE.md')
+  if (existsSync(knowledgePath)) {
+    const text = readFileSync(knowledgePath, 'utf8').replace(/\r\n/g, '\n')
+    const want = new Set([...tokens(c.craft), ...tokens(c.department)])
+    if (c.craft === 'speed') want.add('unreal')
+    if (c.craft === 'ambience' || c.craft === 'mix and space' || c.craft === 'sound effects' || c.craft === 'composition' || c.craft === 'instruments') want.add('sound')
+    if (c.craft === 'comfort and access') { want.add('camera'); want.add('controls') }
+    const contradictions = []
+    let inContra = false
+    for (const line of text.split('\n')) {
+      if (/^##\s+Contradictions/i.test(line)) { inContra = true; continue }
+      if (inContra && /^##\s+/.test(line)) break
+      const m = inContra && line.match(/^\d+\.\s+\*\*(.+?)\*\*/)
+      if (m) contradictions.push({ what: m[1], settled: false })
+      // A line under the point that begins "**Settled" closes it, so an old finding isn't handed on as an open order.
+      else if (contradictions.length && /^\s+\*\*Settled\b/.test(line)) contradictions.at(-1).settled = true
+    }
+    const sections = []
+    let cur = null
+    for (const line of text.split('\n')) {
+      const h = line.match(/^###\s+(.+)$/)
+      if (h) { cur = { head: h[1], lines: [] }; sections.push(cur); continue }
+      if (/^##\s+/.test(line)) { cur = null; continue }
+      if (cur && line.trim() && !/^---+$/.test(line.trim())) cur.lines.push(line)
+    }
+    const matched = sections.filter((s) => tokens(s.head.replace(/\(.*?\)/g, '')).some((w) => want.has(w)))
+    console.log(`\nGame knowledge (${join(gameArg, 'KNOWLEDGE.md').replaceAll('\\', '/')}):`)
+    const open = contradictions.filter((c) => !c.settled), settled = contradictions.length - open.length
+    if (contradictions.length) console.log(`- Check contradictions first (${open.length} open${settled ? `, ${settled} settled` : ''}): ${open.map((c) => c.what).join('; ') || 'none open'}`)
+    if (matched.length) {
+      for (const s of matched) {
+        console.log(`- ${s.head}`)
+        for (const l of s.lines.slice(0, 6)) console.log(`  ${l}`)
+      }
+    } else console.log('- No craft-specific heading matched; skim Contradictions above before guessing.')
+  }
+  const boardPath = join(dir, 'BOARD.md')
+  if (existsSync(boardPath)) {
+    const tags = new Set([...(DEPT_TAGS[c.department] ?? ['all']), ...(CRAFT_EXTRA_TAGS[c.craft] ?? [])])
+    const re = new RegExp(`^- \\[[^\\]]*\\b(${[...tags].join('|')})\\b`)
+    const lines = readFileSync(boardPath, 'utf8').replace(/\r\n/g, '\n').split('\n').filter((l) => re.test(l))
+    if (lines.length) {
+      console.log(`\nBoard lines (${[...tags].join('|')}, ${lines.length} in BOARD.md):`)
+      console.log(`- Select-String -Path ${join(gameArg, 'BOARD.md').replaceAll('\\', '/')} -Pattern '^- \\[[^\\]]*\\b(${[...tags].join('|')})\\b'`)
+    }
+  }
 }
 function craft(args) {
   const all = readTsv(CRAFTS), name = args.slice(0, args.findIndex((a) => a.startsWith('--')) < 0 ? args.length : args.findIndex((a) => a.startsWith('--'))).join(' ')
@@ -240,7 +325,7 @@ function craft(args) {
     console.log('In brackets, when a craft first speaks: first = before anything is built, grey = when grey blocks can be walked, look = with its look and sound.')
     return
   }
-  const c = craftNamed(name), place = option('--place', args) ?? '<place>', step = option('--for', args) ?? 'make'
+  const c = craftNamed(name), place = option('--place', args) ?? '<place>', step = option('--for', args) ?? 'make', game = option('--game', args)
   const how = {
     first: 'Nothing is built yet. Answer in ten lines at most: what your craft needs from the plan, one bold idea that follows from the causes of the place, one thing to avoid, and what you must see before you can say more.',
     make: 'Do the work of your craft in this place, and leave the other crafts\' work alone. Where theirs stands in your way, say so and offer the smallest change.',
@@ -248,16 +333,17 @@ function craft(args) {
   }[step]
   if (!how) die('--for takes first, make or look.')
   console.log(`You are ${c.craft[0].toUpperCase()}${c.craft.slice(1)} · ${place}   (department: ${c.department})\n\n${how}\n\nAsk:\n${parts(c.asks, ' | ').map((a) => `- ${a}`).join('\n')}\n\nShow: ${c.shows}.\n\nWhere to look (open one or two, not all):`)
-  const rows = buildIndex()
+  const rows = buildIndex(), jobs = jobMap()
   let found = 0
   for (const l of parts(c.look, ';')) {
     const [kind, what] = [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1)]
     if (kind === 'page') { console.log(`- research/${what}`); found += 3; continue }
-    const hits = rows.filter((r) => Object.values(r).join(' ').toLowerCase().includes(what.toLowerCase()))
+    const hits = craftSearch(rows, jobs, what)
     found += hits.length
     console.log(`- search "${what}": ${hits.length} ${hits.length === 1 ? 'entry' : 'entries'}${hits.length ? `, such as ${hits.slice(0, 3).map((r) => `${r.title} <${r.url}>`).join('; ')}` : ''}`)
   }
   if (found < 3) console.log('The library is thin here. Find up to three good sources first, read them, and leave them as a finds.txt note ("Add what you find" in research/game-library/MAINTAINING.md).')
+  if (game) printGameContext(game, c, place)
 }
 function ledgerProblems(rows, all) {
   const out = [], seen = new Set()
@@ -567,7 +653,7 @@ function findProblems() {
     if (!titles.has(f.entry)) problems.push(`finds.tsv line ${f._line}: entry "${f.entry}" is not a title in index.tsv.`)
     if (!f.date || !f.agent || !f.job) problems.push(`finds.tsv line ${f._line}: date, agent and job are required.`)
   }
-  const crafts = readTsv(CRAFTS)
+  const crafts = readTsv(CRAFTS), jobs = jobMap()
   for (const c of crafts) {
     const at = `crafts.tsv line ${c._line}`
     if (!c.craft || !c.department || !c.shows || parts(c.asks, ' | ').length < 2) problems.push(`${at}: craft, department, at least two questions and what to show are required.`)
@@ -576,6 +662,7 @@ function findProblems() {
     for (const l of parts(c.look, ';')) {
       if (!/^(page|search):\S/.test(l)) problems.push(`${at}: "${l}" must start with page: or search:.`)
       else if (l.startsWith('page:') && !existsSync(join(DIR, '..', l.slice(5)))) problems.push(`${at}: there is no research/${l.slice(5)}.`)
+      else if (l.startsWith('search:') && !craftSearch(rows, jobs, l.slice(7)).length) problems.push(`${at}: "${l}" matches no entry in the library.`)
     }
   }
   for (const f of entryFiles()) if (!readme.slice(0, readme.indexOf('## Sections\n')).includes(`](${f})`)) problems.push(`README.md: no role is sent to ${f}.`)
@@ -602,4 +689,4 @@ else if (cmd === 'owed') owed(rest)
 else if (cmd === 'fetch') await fetchSources(rest)
 else if (cmd === 'links') await links()
 else if (cmd === 'check') check()
-else die('Usage: node tools/game-library.mjs search <words> | add <note.txt> [--dry-run] [--offline] | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | craft [name] [--place P] [--for first|make|look] | owed <ledger.tsv> [--place P] | index | links | fetch [--id ID] [--force] | check')
+else die('Usage: node tools/game-library.mjs search <words> | add <note.txt> [--dry-run] [--offline] | combine [--seed N] [--n 2|3] [--kind K] [--field F] [--cards a,b,c] | craft [name] [--place P] [--for first|make|look] [--game DIR] | owed <ledger.tsv> [--place P] | index | links | fetch [--id ID] [--force] | check')

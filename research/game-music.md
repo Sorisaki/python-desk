@@ -2,7 +2,7 @@
 
 A start page for whoever composes, produces, mixes or reviews. It should get you from an idea to a sound in a minute and stop you from relearning what others found out the hard way. It doesn't tell you what to write. Everything here serves the place, the play and the feeling the game is after, and any habit below may be broken on purpose.
 
-**Where to look:** [Instruments of the world](game-library/instruments.md) starts from the sound you need. [Music theory](game-library/music-theory.md) has tunings, modes and rhythm cycles. [Making the music](game-library/making-music.md) has timing, mixing, treatments and other people's ways of building a piece. The game's own music page says what holds in that world, and what tools it has.
+**Where to look:** [Instruments of the world](game-library/instruments.md) starts from the sound you need. [Music theory](game-library/music-theory.md) has tunings, modes and rhythm cycles. [Making the music](game-library/making-music.md) has timing, mixing, treatments and other people's ways of building a piece. [World traditions](game-library/world-traditions.md) holds interlocking and regional instruments (such as Andean *siku*, Ainu *tonkori*, Māori *taonga pūoro*, and RomArchive *Muzika*), and [Biomes and phenomena](game-library/biomes-phenomena.md) holds physical acoustics (thin-air Mars attenuation and pressure-scaled Minnaert bubbles). The game's own music page and `KNOWLEDGE.md` say what holds in that world, and what tools it has.
 
 ## From idea to finished piece
 
