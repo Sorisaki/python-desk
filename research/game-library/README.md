@@ -58,22 +58,22 @@ Any worker about to put an asset into the game also reads [How to use this libra
 
 - [Combining the pieces](combining.md): 9 KB
 - [Physics and maths references](physics-maths.md): 49 entries, 16 KB
-- [Visual design and art direction](visual-design.md): 8 entries, 3 KB
-- [Gameplay mechanics, systems and games to study](gameplay.md): 45 entries, 14 KB
-- [Tools, machines, trinkets, inventions and architecture](tools-architecture.md): 17 entries, 6 KB
+- [Visual design and art direction](visual-design.md): 13 entries, 5 KB
+- [Gameplay mechanics, systems and games to study](gameplay.md): 51 entries, 16 KB
+- [Tools, machines, trinkets, inventions and architecture](tools-architecture.md): 28 entries, 10 KB
 - [Furniture and interiors across cultures and periods](furniture-interiors.md): 53 entries, 20 KB
 - [Niche art: alchemy, manuscripts, mandalas and outsider art](niche-art.md): 14 entries, 5 KB
 - [Sacred sites, observatories and historic science places](sacred-sites.md): 35 entries, 10 KB
-- [Bestiaries, monsters and folklore](bestiaries.md): 30 entries, 11 KB
+- [Bestiaries, monsters and folklore](bestiaries.md): 36 entries, 13 KB
 - [Science fiction and speculative design](science-fiction.md): 16 entries, 5 KB
 - [Non-English references worth porting](non-english.md): 17 entries, 6 KB
 - [World traditions: Africa, Oceania, the Americas and Asia](world-traditions.md): 55 entries, 18 KB
-- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 26 entries, 10 KB
+- [Biomes, landscapes and natural phenomena](biomes-phenomena.md): 32 entries, 13 KB
 - [Music, sound effects and sound design](music-sound.md): 14 entries, 5 KB
 - [Music theory across times and cultures](music-theory.md): 35 entries, 12 KB
-- [Image banks, maps, fonts and free 3D assets](image-banks.md): 8 entries, 3 KB
+- [Image banks, maps, fonts and free 3D assets](image-banks.md): 9 entries, 3 KB
 - [Instruments of the world, and writing for them](instruments.md): 53 entries, 24 KB
 - [Landforms and geology](landforms.md): 12 entries, 5 KB
 - [Making the music: timing, mixing, treatment and other ways to compose](making-music.md): 41 entries, 15 KB
 - [Worldbuilding: how to build a world, and worlds that show how](worldbuilding.md): 37 entries, 14 KB
-- [Open questions and limits](open-questions.md): 2 KB
+- [Open questions and limits](open-questions.md): 3 KB

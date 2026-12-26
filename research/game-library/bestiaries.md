@@ -64,3 +64,14 @@ Also in this section: Topsell, Aldrovandi, Gessner, the Shan Hai Jing and Sekien
 | [D. L. Ashliman’s Folklore and Mythology texts](https://sites.pitt.edu/~dash/folktexts.html) | Hundreds of folktales from many cultures, grouped by tale type. | Free to read |
 | [Thompson’s Motif-Index of Folk-Literature](https://en.wikisource.org/wiki/Motif-Index_of_Folk-Literature/Volume_1) | A huge index of story motifs (magic objects, transformations, tasks); a generator for quests and creatures. | Free to read |
 | [Internet Sacred Text Archive](https://sacred-texts.com) | Older translations of myth and scripture from around the world. | Mostly PD texts |
+
+**How real bodies move: measured gaits and mechanics**
+
+| Reference | Why it helps the game | Licence |
+| --- | --- | --- |
+| [Lacquaniti and others, Human Locomotion in Hypogravity (Frontiers in Physiology, 2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5682019/) | Biomechanics review linking Froude number scaling, inverted-pendulum recovery (peaking near 65 percent), and the walk-to-run transition near Fr 0.55 across Earth, Moon (0.16 g), and Mars (0.38 g) gravity. | CC BY 4.0 |
+| [Alexander, Bipedal animals, and their differences from humans (Journal of Anatomy, 2004)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1571302/) | Foundational gait paper defining walking by duty factor above 0.5 and running below 0.5, contrasting upright double-peaked pendulum steps with crouched avian and small-animal strides. | Free to read |
+| [Patterson and others, Untethered Brittle Star-Inspired Soft Robot (arXiv, 2020)](https://arxiv.org/abs/2003.13529) | Underwater soft-robot study modeling pentaradial brittle-star crawling with five flexible limbs, showing how one leading arm and paired rowing arms let a five-limbed body change heading without turning around. | Free to read |
+| [Menzer, Gong, Fish and others, Pectoral Fin Kinematics in Manta-like Swimming (Biomimetics, 2022)](https://www.mdpi.com/2313-7673/7/2/45) | Hydrodynamic study contrasting oscillatory mobuliform fins (wave numbers 0 to 0.8, efficiency up to 0.89) with multi-wave undulating rajiform fins, quantifying bending, pitching, and leading-edge vortex thrust. | CC BY 4.0 |
+| [Jumping Performance and Behavior of the Globular Springtail Dicyrtomina minuta (IOB, 2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11360184/) | High-speed measurements of a 1 to 2 mm elastic-latch jumper hitting 1 m/s takeoff velocity, 1,938 m/s2 peak acceleration, and 50 to 100 body-length arcs with rapid spin and tumbling landings. | CC BY 4.0 |
+| [Yang and others, Swarming Soldier Crab Mictyris guinotae Reintegration (PLOS ONE, 2026)](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0350642) | Intertidal crab-swarm experiment tracking 1 to 2 cm individuals in anonymous pouring collectives that conserve moisture, showing how brief isolation disrupts coordination and speed when rejoining the crowd. | CC BY 4.0 |
