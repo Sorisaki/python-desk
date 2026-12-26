@@ -190,6 +190,16 @@ test('brief emits one bounded packet across worktrees, drops settled items, incl
   const miss = lib.run('brief', 'speed', '--place', 'Opening shore', '--game', join(game, 'no-such-dir'))
   assert.equal(miss.code, 0, miss.out)
   assert.match(miss.out, /Not found:[\s\S]*game folder/)
+
+  const spaced = mkdtempSync(join(tmpdir(), 'game brief '))
+  t.after(() => rmSync(spaced, { recursive: true, force: true }))
+  writeFileSync(join(spaced, 'CRAFTS.tsv'), 'place\tcraft\tstate\tnote\nOpening shore\tspeed\tthin\t143 fps bare\n')
+  const sp = lib.run('brief', 'speed', '--place', 'Opening shore', '--game', spaced)
+  assert.equal(sp.code, 0, sp.out)
+  const expectedLedger = `${spaced.replaceAll('\\', '/')}/CRAFTS.tsv`
+  assert.match(sp.out, new RegExp(`node tools/game-library\\.mjs owed "${expectedLedger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" --place "Opening shore"`))
+  const owedRun = lib.run('owed', expectedLedger, '--place', 'Opening shore')
+  assert.equal(owedRun.code, 0, owedRun.out)
 })
 
 test('every craft card makes a brief, and a wrong name lists what there is', (t) => {

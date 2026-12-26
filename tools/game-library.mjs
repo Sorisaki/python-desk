@@ -416,6 +416,7 @@ function runReadings(topics) {
   }
   return { entries: entriesOut, missing }
 }
+const quoteArg = (s) => `"${String(s).replace(/["\\]/g, '\\$&')}"`
 function detectGameChecks(dir, gameArg, c, place) {
   const checks = [], missing = []
   const display = gameArg.replaceAll('\\', '/')
@@ -423,8 +424,8 @@ function detectGameChecks(dir, gameArg, c, place) {
   if (existsSync(namesPy)) checks.push(`python Tests/names.py (in ${display})`)
   else if (!existsSync(join(dir, 'Tests'))) missing.push(`${display}/Tests/ (no game tests folder found)`)
   if (existsSync(join(dir, 'CRAFTS.tsv'))) {
-    const pFlag = place && place !== '<place>' ? ` --place "${place}"` : ''
-    checks.push(`node tools/game-library.mjs owed ${display}/CRAFTS.tsv${pFlag}`)
+    const pFlag = place && place !== '<place>' ? ` --place ${quoteArg(place)}` : ''
+    checks.push(`node tools/game-library.mjs owed ${quoteArg(`${display}/CRAFTS.tsv`)}${pFlag}`)
   }
   const testsDir = join(dir, 'Tests')
   if (existsSync(testsDir)) {
@@ -611,7 +612,7 @@ function brief(args) {
           : [...spec.slice(0, 6), ...gen.slice(0, 3)]
         const omitted = active.length - picked.length
         const bLines = picked.length ? [...picked] : [`- No BOARD.md lines matched tags (${[...tags].join('|')}).`]
-        if (omitted > 0) bLines.push(`- (${omitted} older board lines omitted; run Select-String -Path ${display}/BOARD.md -Pattern '^- \\[[^\\]]*\\b(${[...tags].join('|')})\\b' if needed)`)
+        if (omitted > 0) bLines.push(`- (${omitted} older board lines omitted; run Select-String -Path ${quoteArg(`${display}/BOARD.md`)} -Pattern '^- \\[[^\\]]*\\b(${[...tags].join('|')})\\b' if needed)`)
         sections.push({ title: `Board decisions (${[...tags].join('|')}):`, lines: bLines, trimOrder: 1 })
       }
 
