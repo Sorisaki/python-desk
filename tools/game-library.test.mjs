@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,7 +25,7 @@ function library(t) {
   const read = (f) => readFileSync(join(dir, f), 'utf8')
   const all = () => readdirSync(dir).filter((f) => /\.(md|tsv)$/.test(f)).map((f) => f + read(f)).join('')
   const write = (f, text) => writeFileSync(join(dir, f), text)
-  return { run, add, read, write, all }
+  return { root, dir, run, add, read, write, all }
 }
 const refuses = (lib, note, pattern) => {
   const before = lib.all(), r = lib.add(note)
@@ -121,12 +121,75 @@ test('a deal repeats from its seed, and --avoid keeps used moods, situations and
   }
 })
 
-test('a dry run writes nothing', (t) => {
+test('a dry run writes nothing, not even momentarily', (t) => {
   const lib = library(t), before = lib.all()
+  const files = readdirSync(lib.dir).filter((f) => /\.(md|tsv)$/.test(f)).map((f) => join(lib.dir, f))
+  const past = new Date('2020-01-01T00:00:00Z')
+  for (const p of files) { utimesSync(p, past, past); chmodSync(p, 0o444) }
+  t.after(() => { for (const p of files) try { chmodSync(p, 0o644) } catch {} })
+  const mtimes = () => Object.fromEntries(files.map((p) => [p, statSync(p).mtimeMs]))
+  const mBefore = mtimes()
+
   const r = lib.add(`section: visual-design.md\n${base}`, '--dry-run')
-  assert.equal(r.code, 0, r.out); assert.match(r.out, /finds that fit: 1/); assert.equal(lib.all(), before)
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /finds that fit: 1/)
+  assert.deepEqual(mtimes(), mBefore, 'valid --dry-run must never write or restore any file on disk')
+  assert.equal(lib.all(), before)
+
   const bad = lib.add(`section: visual-design.md\n${base}card: Test ball: a hook.\nkind: bogus\n`, '--dry-run')
-  assert.equal(bad.code, 1); assert.match(bad.out, /kind "bogus"/); assert.equal(lib.all(), before)
+  assert.equal(bad.code, 1); assert.match(bad.out, /kind "bogus"/)
+  assert.deepEqual(mtimes(), mBefore, 'failing --dry-run must never touch disk')
+  assert.equal(lib.all(), before)
+
+  const five = `section: ballistics.md\nsection title: Ballistics: things that fly\nfor: puzzles about flight.\nroles: Creatures; Simulation and engine code\ngroup: Flight\n${base}`
+    + [2, 3, 4, 5].map((n) => `---\n${base.replace('Test source', `Source ${n}`).replace('/one', `/${n}`)}`).join('')
+  const sec = lib.add(five, '--dry-run')
+  assert.equal(sec.code, 0, sec.out); assert.match(sec.out, /finds that fit: 5/)
+  assert.equal(readdirSync(lib.dir).includes('ballistics.md'), false, 'new-section --dry-run must never create files on disk')
+  assert.deepEqual(mtimes(), mBefore)
+})
+
+test('brief emits one bounded packet across worktrees, drops settled items, includes readings and checks, and reports missing files plainly', (t) => {
+  const lib = library(t), game = mkdtempSync(join(tmpdir(), 'game-brief-'))
+  t.after(() => rmSync(game, { recursive: true, force: true }))
+  writeFileSync(join(game, 'CRAFTS.tsv'), 'place\tcraft\tstate\tnote\nOpening shore\tlight and colour\tthin\tgiant light is narrow\nOpening shore\tphysics\tmade\tverified\n')
+  writeFileSync(join(game, 'KNOWLEDGE.md'), '# Knowledge\n\n## Contradictions\n1. **Wet basalt stays dark** — touches `Shaders/SgShoreSkin.ush`.\n   **Settled by the lead:** handled.\n2. **Shadows clamp at 52 deg** — touches `Tools/build_content.py:585` and UE 5.9 VSM SMRT.\n\n## By craft\n\n### Plants, light and colour\n- Keep orange lamps distinct by shape and brightness.\n')
+  writeFileSync(join(game, 'SEAMS.md'), '# Seams\n\n## 1. Light and shore\n\n| Seam | Sets | Uses | Agreed value | Source (file:line) | Who acts | State |\n| --- | --- | --- | --- | --- | --- | --- |\n| Giant light width | World | Light | 52 deg soft shadows | `Tools/build_content.py:585` | Lead | differs |\n| Old lamp fix | World | Light | Already shipped | `SgLamp.cpp:10` | Lead | agreed and built |\n\n## 2. File ownership\n- **World builder:** `Tools/build_content.py`, `Shaders/SgLife.ush`.\n')
+  const oldLines = Array.from({ length: 20 }, (_, i) => `- [all] Old general rule number ${i + 1} with extra detail to test bounding and omission of oldest lines cleanly.`).join('\n')
+  writeFileSync(join(game, 'BOARD.md'), `# Board\n\n## Decisions\n- [look] 26 December: New light rule. This replaces the line below.\n- [look] 25 December: Superseded light rule.\n- [physics] SI units everywhere.\n${oldLines}\n`)
+  writeFileSync(join(game, 'Tests-placeholder.txt'), '')
+  const r = lib.run('brief', 'light and colour', '--place', 'Opening shore', '--game', game)
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /Opening shore \[thin\]: giant light is narrow/)
+  assert.match(r.out, /Shadows clamp at 52 deg/)
+  assert.doesNotMatch(r.out, /Wet basalt stays dark/)
+  assert.match(r.out, /Giant light width/)
+  assert.match(r.out, /Tools\/build_content\.py:585/)
+  assert.doesNotMatch(r.out, /Old lamp fix/)
+  assert.match(r.out, /New light rule/)
+  assert.doesNotMatch(r.out, /Superseded light rule/)
+  assert.match(r.out, /older board lines omitted/)
+  assert.match(r.out, /Checks:/)
+  assert.match(r.out, /Not found:[\s\S]*Tests\//)
+  assert.ok(r.out.trim().split(/\s+/).length <= 1500, 'brief must stay under 1,500 words')
+
+  const phys = lib.run('brief', 'physics', '--place', 'Opening shore', '--game', game, '--topic', 'optics,bogus-topic')
+  assert.equal(phys.code, 0, phys.out)
+  assert.match(phys.out, /Assigned readings/)
+  assert.match(phys.out, /Hecht — Optics/)
+  assert.match(phys.out, /Not found:[\s\S]*bogus-topic/)
+
+  mkdirSync(join(game, 'Tools'), { recursive: true })
+  writeFileSync(join(game, 'Tools', 'build_content.py'), '\n'.repeat(10) + '# shifted line\nlight_source_angle = 25\n')
+  const focused = lib.run('brief', 'light and colour', '--place', 'Opening shore', '--game', game, '--focus', '2')
+  assert.equal(focused.code, 0, focused.out)
+  assert.match(focused.out, /Focused contradiction #2/)
+  assert.match(focused.out, /Cited source lines/)
+  assert.match(focused.out, /Tools\/build_content\.py:585/)
+  assert.doesNotMatch(focused.out, /Where to look/)
+
+  const miss = lib.run('brief', 'speed', '--place', 'Opening shore', '--game', join(game, 'no-such-dir'))
+  assert.equal(miss.code, 0, miss.out)
+  assert.match(miss.out, /Not found:[\s\S]*game folder/)
 })
 
 test('every craft card makes a brief, and a wrong name lists what there is', (t) => {
