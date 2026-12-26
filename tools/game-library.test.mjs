@@ -24,7 +24,8 @@ function library(t) {
   const add = (note, ...more) => { const p = join(root, 'note.txt'); writeFileSync(p, note); return run('add', p, '--offline', ...more) }
   const read = (f) => readFileSync(join(dir, f), 'utf8')
   const all = () => readdirSync(dir).filter((f) => /\.(md|tsv)$/.test(f)).map((f) => f + read(f)).join('')
-  return { run, add, read, all }
+  const write = (f, text) => writeFileSync(join(dir, f), text)
+  return { run, add, read, write, all }
 }
 const refuses = (lib, note, pattern) => {
   const before = lib.all(), r = lib.add(note)
@@ -133,6 +134,9 @@ test('every craft card makes a brief, and a wrong name lists what there is', (t)
   assert.ok(names.length >= 25)
   for (const n of names) for (const step of ['first', 'make', 'look']) { const r = lib.run('craft', n, '--place', 'Home', '--for', step); assert.equal(r.code, 0, r.out); assert.match(r.out, /^You are .+ · Home /); assert.match(r.out, /\nShow: /) }
   assert.match(lib.run('craft', 'furniture').out, /^You are Furniture and interiors · <place>/)
+  // A craft whose searches find nothing says so. The real rows fill up over time, so one is emptied in this copy.
+  assert.doesNotMatch(lib.run('craft', 'clothing').out, /The library is thin here/)
+  lib.write('crafts.tsv', lib.read('crafts.tsv').split('\n').map((l) => { const c = l.split('\t'); if (c[0].startsWith('clothing')) c[4] = 'search:zzqqxx'; return c.join('\t') }).join('\n'))
   assert.match(lib.run('craft', 'clothing').out, /The library is thin here/)
   const wrong = lib.run('craft', 'plumbing'); assert.equal(wrong.code, 1); assert.match(wrong.out, /No craft is called "plumbing"/)
 })

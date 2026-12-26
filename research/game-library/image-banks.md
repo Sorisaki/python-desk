@@ -22,6 +22,7 @@ First picks: the Met, Smithsonian and Art Institute of Chicago open-access colle
 | --- | --- | --- |
 | [IM Fell typefaces](https://fontsource.org/fonts/im-fell-english/about) | Digitized 17th-century printing types; instantly reads as an old book or treatise. | SIL Open Font License, reuse |
 | [Junicode](https://junicode.sourceforge.io/) | A scholarly medieval font with many historic letters and symbols; good for manuscripts and alchemy notes. | SIL Open Font License, reuse |
+| [Atkinson Hyperlegible typeface (Braille Institute)](https://fontsource.org/fonts/atkinson-hyperlegible/about) | Open-licence grotesque sans-serif crafted by the Braille Institute with unambiguous letterforms for low-vision readers, well suited to clean subtitles, menus, and sofa-distance game UI. | SIL Open Font License, reuse |
 
 **3D and texture assets**
 
