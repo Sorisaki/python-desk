@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { sourceLabel } from '../public/source-names.mjs'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { loadPyodide } from '../runtime/pyodide.mjs'
@@ -113,7 +114,8 @@ test('lesson-notes and figure-kit support contrast, sources, choice prediction, 
         assert.ok(note?.contrast?.bad && note?.contrast?.fixed && note?.contrast?.why, `${scope}/${block.id}: missing contrast`)
         assert.ok(Array.isArray(note?.sources) && note.sources.length > 0, `${scope}/${block.id}: missing sources`)
         const html = lessonProse(block.prose) + noteBody(block.id) + notePitfall(block.id, true)
-        assert.match(html, /class="lesson-sources"/)
+        // Teaching research and works nobody has opened yet are recorded in the note but not shown to the learner.
+        assert.equal(html.includes('class="lesson-sources"'), note.sources.some(source => sourceLabel(source)), block.id)
         assert.match(html, /class="note-contrast"/)
         assert.doesNotMatch(html, /\sstyle=|\son(click|change|input)=/i)
         blockCount++

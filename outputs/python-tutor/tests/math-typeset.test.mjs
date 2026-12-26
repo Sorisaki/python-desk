@@ -2,7 +2,7 @@
 // and every $…$ span in the Physics stages is closed and renders.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { equationLine, inlineMath, proseWithMath } from '../public/math-typeset.mjs'
+import { equationLine, inlineMath, proseWithMath, studyText } from '../public/math-typeset.mjs'
 import { physicsStages } from '../public/physics-stages.mjs'
 import { physicsBook } from '../public/physics-course.mjs'
 
@@ -44,4 +44,12 @@ test('every $…$ span in the Physics stages is closed and renders, and every le
     }
   }
   for (const chapter of physicsBook.chapters) for (const part of chapter.parts) for (const line of part.math ?? []) assert.doesNotMatch(equationLine(line), /undefined|NaN|<mrow\/><mrow\/>/, line)
+})
+
+test('a unit after a number or "in" stays upright text, and a quotient of variables is still a fraction', () => {
+  for (const text of ['It falls at 4 cm/s.', 'Find the impulse in N·s.', 'a density of 2 kg/m³', '18 kg·m²/s', 'a rate of 6 s⁻¹'])
+    assert.doesNotMatch(studyText(text), /<math/, text)
+  assert.match(studyText('The gap is V/R at first.'), /<mfrac>/)
+  assert.match(studyText('The error grows like N².'), /<msup>/)
+  assert.match(studyText('The speed is Δx/Δt.'), /<mfrac>/)
 })

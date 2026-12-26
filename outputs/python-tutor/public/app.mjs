@@ -682,12 +682,14 @@ function gradeFeedback(grade, archived = false) {
     next.url !== '#practice/' + taskKey(task) ? `<a class="button" href="${escape(next.url)}">${escape(next.label + ' · ' + next.title)}</a>` :
       '<a class="button" href="#today">Back to dashboard</a>'
   const example = task && feedbackCase(task, grade)
-  const nextMove = example && (result.caseDetail.inputChanged
+  const nextMove = example && (subject === 'python' && String(result.caseDetail.actual).trim() === 'Ellipsis'
+    ? 'The code still has the ... placeholder. Replace it with your own expression, then run it again.'
+    : result.caseDetail.inputChanged
     ? 'Compare the input before and after the call. Trace which object each name refers to when the first edit happens, then rerun this case.'
     : result.caseDetail.hint || task.study?.feedback?.[result.caseDetail.index])
   const diagnostic = !example && issues.find(issue => issue.error)
   return `<div class="feedback ${grade.outcome === 'miss' ? 'miss' : ''}" id="grade" tabindex="-1">
-    <div class="feedback-title"><h3>${verdict}</h3><span class="tag">Verified</span></div>
+    <div class="feedback-title"><h3>${verdict}</h3></div>
     <p class="small evidence-meta">${escape(labels[grade.activity])} · ${escape(grade.evidence)} · <time datetime="${escape(grade.at)}">${escape(dateTime.format(new Date(grade.at)))}</time></p>
     <p>${diagnostic ? 'Fix the diagnostic and try the sample again.' : `${passed} of ${result?.results?.length ?? 0} checks passed.`}</p>
     ${diagnostic ? `<pre class="output error-detail" tabindex="0">${escape(diagnostic.error)}</pre>

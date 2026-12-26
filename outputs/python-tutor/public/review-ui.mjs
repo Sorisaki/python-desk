@@ -41,7 +41,7 @@ export function createReviewUI({ main, escape, prose = escape, heading, status, 
         ${order.map(index => `<label><input type="radio" name="review-choice" data-review-answer value="${index}"
           ${String(index) === answer ? 'checked' : ''}> <span>${prose(item.options[index])}</span></label>`).join('')}</fieldset>`
     }
-    return `<label class="field-label" for="review-answer">Your answer</label>
+    return `<label class="field-label" for="review-answer">${item.format === 'number' ? 'Your answer, as a number without units' : 'Your answer'}</label>
       <input type="text" id="review-answer" data-review-answer autocomplete="off" maxlength="500" value="${escape(answer)}">`
   }
 
@@ -113,7 +113,8 @@ export function createReviewUI({ main, escape, prose = escape, heading, status, 
     const { item } = current
     if (!hasAnswer(item, answer)) {
       const message = form.querySelector('#review-message')
-      message.textContent = item.kind === 'choice' ? 'Choose an answer first.' : 'Enter your answer first.'
+      message.textContent = item.kind === 'choice' ? 'Choose an answer first.' :
+        item.format === 'number' ? 'Enter one number, without units or working.' : 'Enter your answer first.'
       message.hidden = false
       return message.focus?.()
     }

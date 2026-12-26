@@ -357,7 +357,8 @@ export function checkContent(subjects = tracks) {
       unique(quiz.items, item => item.id, `item in ${contentKey(quiz)}`)
       if (quiz.chapter && !chapterIds.has(quiz.chapter)) fail(`${quiz.id} references missing lesson chapter ${quiz.chapter}`)
     }
-    for (const item of [...bank, ...checkpoints, ...course.quizzes.flatMap(quiz => quiz.items)]) {
+    unique(course.reviewItems ?? [], contentKey, 'review question')
+    for (const item of [...bank, ...checkpoints, ...(course.reviewItems ?? []), ...course.quizzes.flatMap(quiz => quiz.items)]) {
       if (item.skill && !skillIds.has(item.skill)) fail(`${item.id} references missing skill ${item.skill}`)
       if (item.objective && !objectives.has(item.objective)) fail(`${item.id} references missing objective ${item.objective}`)
     }

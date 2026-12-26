@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tracks } from '../public/tracks.mjs'
-import { noteSets, lessonNotes, inline, lessonProse, noteBody, notePitfall, chapterSummary } from '../public/lesson-notes.mjs'
+import { noteSets, lessonNotes, inline, lessonProse, programText, noteBody, notePitfall, chapterSummary } from '../public/lesson-notes.mjs'
 
 const blocksOf = id => tracks[id].course.chapters.flatMap(chapter => chapter.blocks)
 // Courses whose every main lesson block carries a key idea and a common mistake.
@@ -91,7 +91,7 @@ test('contrast and sources render cleanly with HTML escaping and no inline style
   }
   try {
     const body = noteBody(syntheticId)
-    assert.match(body, /<p class="lesson-sources">Sources: <code>cpp-core-guidelines<\/code> §F\.15 · beej-c &lt;guide&gt;<\/p>/)
+    assert.match(body, /<p class="lesson-sources">Sources: C\+\+ Core Guidelines §F\.15 · beej-c &lt;guide&gt;<\/p>/)
     assert.doesNotMatch(body, /\sstyle=|\sonclick=/i)
 
     for (const attempted of [true, false]) {
@@ -127,4 +127,10 @@ test('a predict paragraph becomes a prompt and the worked reasoning folds behind
   assert.match(html, /<details class="study-disclosure predict-answer"><summary>Check your prediction<\/summary><p>A is faster\.<\/p><p>Because slope\.<\/p><\/details>$/)
   assert.equal(lessonProse(['One.', 'Two.']), '<p>One.</p><p>Two.</p>')
   assert.equal(lessonProse(['Predict before reading on. Nothing follows.']), '<p>Predict before reading on. Nothing follows.</p>')
+})
+
+test('starred words in programming prose are emphasis, and operators keep their stars', () => {
+  assert.equal(programText('Find the *first* difference.'), 'Find the <em>first</em> difference.')
+  assert.equal(inline('Run it *before* you edit.'), 'Run it <em>before</em> you edit.')
+  for (const text of ['int *p and *q point here.', 'the pattern *args and *rest']) assert.doesNotMatch(inline(text), /<em>/, text)
 })

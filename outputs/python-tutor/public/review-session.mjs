@@ -37,7 +37,9 @@ export function createReviewLog(storage, prefix, { now = () => new Date(), uuid 
 // because a review is only offered when the schedule asks for it. A checkpoint or quiz question answered again
 // within a day of its counted answer is marked 'retry' there, and the schedule skips retries and guided grades.
 
-// Every reviewable question for each lesson objective in a course: its checkpoint, then its quiz items.
+// Every reviewable question for each lesson objective in a course. Questions only Review asks
+// (course.reviewItems) alternate with the ones the learner has already met: the first of them, then the
+// checkpoint and quiz items, then the rest.
 export function reviewPool(course) {
   const pool = new Map()
   const add = item => {
@@ -45,8 +47,11 @@ export function reviewPool(course) {
     if (!pool.has(item.objective)) pool.set(item.objective, [])
     if (!pool.get(item.objective).some(other => contentKey(other) === contentKey(item))) pool.get(item.objective).push(item)
   }
+  const fresh = course.reviewItems ?? []
+  for (const item of fresh) if (!pool.has(item.objective)) add(item)
   for (const chapter of course.chapters) for (const block of chapter.blocks) add(block.checkpoint)
   for (const quiz of course.quizzes ?? []) for (const item of quiz.items) add(item)
+  for (const item of fresh) add(item)
   return pool
 }
 
