@@ -51,7 +51,7 @@ const appFiles = new Map([
     'physics-compass', 'physics-electric-fields', 'physics-equilibrium', 'physics-fieldwork', 'physics-fieldwork-ui', 'physics-figures', 'physics-forces', 'physics-history',
     'physics-induction', 'physics-lesson-illustrations', 'physics-spring', 'physics-weight', 'physics-magnetic-fields', 'physics-math-labs',
     'physics-math-paths', 'physics-math-practice', 'physics-mechanics-hard', 'physics-membrane', 'membrane-surface', 'physics-model-notes',
-    'physics-motion', 'physics-oscillators', 'physics-coupled-oscillators', 'physics-problems-em', 'physics-problems-mechanics',
+    'physics-motion', 'physics-oscillators', 'physics-coupled-oscillators', 'physics-wave-equation', 'physics-problems-em', 'physics-problems-mechanics',
     'physics-problems-sims', 'physics-problems-waves', 'physics-problems', 'physics-quiz-extra',
     'physics-rigid-bodies', 'physics-routes', 'physics-sim-ui', 'physics-sims', 'physics-stage-labs-forces',
     'physics-stage-labs', 'physics-stage-opener', 'physics-stage', 'physics-stages-em', 'physics-stages-energy',

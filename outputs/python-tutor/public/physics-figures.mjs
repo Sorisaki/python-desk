@@ -1350,6 +1350,85 @@ function drawChain(s) {
   return { plot: svg(350, 145, 'Chain mode frequency against a string line: ' + result, body), result, detail: '<p class="small">The curve is 2√(k/m) sin(θ/2). The low modes follow the straight line of a string, the high ones fall below it, and the string line passes the chain’s ceiling.</p>' }
 }
 
+
+// ---------- The wave equation (physics-string-equation, -reflect-transmit, -string-fourier, -dispersion) -----------
+export const splitTimes = [0, 0.01, 0.02, 0.03]
+export const splitStarts = ['Released from rest', 'Started moving to the right']
+const bumpAt = x => 10 * Math.exp(-(((x - 1) / 0.08) ** 2))
+export function splitModel(timeIdx, startIdx) {
+  const t = splitTimes[timeIdx], c = 20
+  const y = startIdx === 0 ? x => (bumpAt(x - c * t) + bumpAt(x + c * t)) / 2 : x => bumpAt(x - c * t)
+  return { t, c, shift: c * t, y }
+}
+export const junctionDensities = [0.05, 0.2, 0.8, 20]
+export function junctionModel(idx) {
+  const c1 = 20, mu2 = junctionDensities[idx], c2 = Math.sqrt(80 / mu2)
+  const r = (c2 - c1) / (c2 + c1), t = 2 * c2 / (c1 + c2)
+  return { mu2, c1, c2, r, t, reflected: r * r, transmitted: c1 / c2 * t * t }
+}
+export const pluckPoints = [0.5, 1 / 3, 0.2]
+export const pluckPointNames = ['Middle', 'One third', 'One fifth']
+export const pluckTerms = [1, 3, 10, 40]
+export function pluckModel(pointIdx, termsIdx) {
+  const p = pluckPoints[pointIdx], N = pluckTerms[termsIdx], h = 10
+  const b = n => 2 * h * Math.sin(n * Math.PI * p) / (Math.PI ** 2 * n * n * p * (1 - p))
+  const shape = x => x <= p ? h * x / p : h * (1 - x) / (1 - p)
+  const sum = x => { let total = 0; for (let n = 1; n <= N; n++) total += b(n) * Math.sin(n * Math.PI * x); return total }
+  let worst = 0
+  for (let i = 0; i <= 200; i++) worst = Math.max(worst, Math.abs(shape(i / 200) - sum(i / 200)))
+  return { p, N, b, shape, sum, worst }
+}
+export const groupTimes = [0, 10, 20]
+export function groupModel(timeIdx) {
+  const g = 9.8, k1 = 2 * Math.PI / 105, k2 = 2 * Math.PI / 95, w1 = Math.sqrt(g * k1), w2 = Math.sqrt(g * k2), t = groupTimes[timeIdx]
+  const vg = (w2 - w1) / (k2 - k1), vp = (w1 + w2) / (k1 + k2)
+  return { t, vg, vp, envelopeAt: vg * t, crestAt: vp * t, height: x => (Math.cos(k1 * x - w1 * t) + Math.cos(k2 * x - w2 * t)) / 2, envelope: x => Math.abs(Math.cos(((k2 - k1) * x - (w2 - w1) * t) / 2)) }
+}
+
+function drawSplit(s) {
+  const m = splitModel(s.time, s.start), pts = []
+  for (let i = 0; i <= 200; i++) { const x = i / 100; pts.push([30 + x * 145, 90 - 6 * m.y(x)]) }
+  const body = line(30, 90, 320, 90, 'study-axis') + path(pts, 'study-curve') + label(30, 108, 'x = 0', 'start', 'study-tick') + label(320, 108, '2 m', 'end', 'study-tick') +
+    label(30, 14, `t = ${number(m.t * 1000)} ms`, 'start', 'study-tick')
+  const moved = `each pulse has moved ${number(m.shift * 100)} cm`
+  const result = m.t === 0
+    ? `At t = 0 the string holds the 10 mm bump. ${s.start === 0 ? 'It is at rest, so it will split into two halves.' : 'It already has the velocity of a pulse moving right.'}`
+    : s.start === 0
+    ? `Released from rest, at t = ${number(m.t * 1000)} ms ${moved}: two copies of half the height travel apart at 20 m/s.`
+    : `With the matching starting velocity, at t = ${number(m.t * 1000)} ms the whole 10 mm bump has moved ${number(m.shift * 100)} cm to the right.`
+  return { plot: svg(350, 115, 'A bump on a stretched string at a chosen time: ' + result, body), result, detail: '<p class="small">The same shape at t = 0 gives different motions for different starting velocities.</p>' }
+}
+
+function drawJunction(s) {
+  const m = junctionModel(s.density), knot = 175, base = 70
+  const bump = (centre, height, width) => { const pts = []; for (let i = -30; i <= 30; i++) { const u = i / 10; pts.push([centre + u * width, base - 3 * height * Math.exp(-u * u)]) } return pts }
+  const narrow = m.c2 / m.c1 // the same duration covers less string where the wave is slower
+  const body = line(15, base, 335, base, 'study-axis') + line(knot, 20, knot, 120, 'study-axis') +
+    path(bump(95, 10 * m.r, 13), 'study-first') + path(bump(255, 10 * m.t, 13 * narrow), 'study-curve') +
+    label(knot, 132, 'knot', 'middle', 'study-tick') + label(95, 14, 'reflected', 'middle', 'study-tick') + label(255, 14, 'transmitted', 'middle', 'study-tick')
+  const result = `Second string ${number(m.mu2)} kg/m: a 10 mm pulse gives a reflected height of ${number(10 * m.r)} mm and a transmitted height of ${number(10 * m.t)} mm. Energy: ${number(m.reflected * 100)} % back, ${number(m.transmitted * 100)} % onward.`
+  return { plot: svg(350, 140, 'Reflected and transmitted pulses at a knot: ' + result, body), result, detail: '<p class="small">A lighter second string returns the pulse the same way up, a heavier one inverts it, and identical strings return nothing.</p>' }
+}
+
+function drawPluck(s) {
+  const m = pluckModel(s.point, s.terms), shape = [], sum = []
+  for (let i = 0; i <= 200; i++) { const x = i / 200; shape.push([30 + x * 290, 100 - 8 * m.shape(x)]); sum.push([30 + x * 290, 100 - 8 * m.sum(x)]) }
+  const body = line(30, 100, 320, 100, 'study-axis') + path(shape, 'study-first') + path(sum, 'study-curve') + label(30, 118, '0', 'start', 'study-tick') + label(320, 118, '1 m', 'end', 'study-tick')
+  const missing = [2, 3, 4, 5].filter(n => Math.abs(m.b(n)) < 1e-9)
+  const result = `${pluckPointNames[s.point]} pluck with ${m.N} term${m.N === 1 ? '' : 's'}: largest error ${number(m.worst)} mm. Among harmonics 2 to 5, ${missing.length ? missing.join(' and ') + (missing.length === 1 ? ' is' : ' are') + ' missing' : 'none is missing'}.`
+  return { plot: svg(350, 125, 'A plucked string and the sum of its first modes: ' + result, body), result, detail: '<p class="small">The straight lines are the pluck and the curve is the sum of modes. A node at the pluck point removes a mode.</p>' }
+}
+
+function drawGroup(s) {
+  const m = groupModel(s.time), wave = [], upper = [], lower = []
+  const px = x => 30 + x / 1200 * 290
+  for (let i = 0; i <= 600; i++) { const x = i * 2; wave.push([px(x), 75 - 40 * m.height(x)]); upper.push([px(x), 75 - 40 * m.envelope(x)]); lower.push([px(x), 75 + 40 * m.envelope(x)]) }
+  const body = line(30, 75, 320, 75, 'study-axis') + path(upper, 'study-first') + path(lower, 'study-first') + path(wave, 'study-curve') +
+    dot(px(m.envelopeAt), 28, 'study-open study-probe', 5) + dot(px(m.crestAt), 122, 'study-dot', 5) + label(320, 14, '1200 m of sea', 'end', 'study-tick') + label(30, 14, `t = ${m.t} s`, 'start', 'study-tick')
+  const result = `After ${m.t} s the envelope peak has moved ${number(m.envelopeAt)} m (${number(m.vg)} m/s) and the crest that started under it ${number(m.crestAt)} m (${number(m.vp)} m/s).`
+  return { plot: svg(350, 135, 'A group of deep-water waves: ' + result, body), result, detail: '<p class="small">The open ring follows the group, the filled dot one crest. The crest runs ahead at twice the speed.</p>' }
+}
+
 export const physicsFigures = {
   physMembrane: membraneFigure,
   ...compassFigures,
@@ -1795,5 +1874,41 @@ export const physicsFigures = {
     draw: drawChain,
     key: 'The low modes follow the string line. The chain has a ceiling at 2√(k/m) that a string does not have.',
     places: { lesson: ['physics-chain-limit'] }
+  },
+  physStringSplit: {
+    title: 'Release a bump and compare two starting velocities',
+    prompt: 'A 10 mm bump sits on a string with c = 20 m/s. Release it from rest, or start it already moving, and step through time.',
+    presets: [{ label: 'From rest, later', values: { time: 3, start: 0 } }, { label: 'Moving right, later', values: { time: 3, start: 1 } }, { label: 'At the start', values: { time: 0, start: 0 } }],
+    controls: [choice('time', 'Time', splitTimes.map(t => `${number(t * 1000)} ms`)), choice('start', 'Starting velocity', splitStarts)],
+    draw: drawSplit,
+    key: 'From rest the bump splits into two halves. With the matching velocity it travels one way, whole.',
+    places: { lesson: ['physics-string-equation'] }
+  },
+  physJunction: {
+    title: 'Change the second string and watch the echo flip',
+    prompt: 'A 10 mm pulse arrives from a 0.2 kg/m string at a knot. Choose the second string and predict the sign of the echo.',
+    presets: [{ label: 'Much lighter', values: { density: 0 } }, { label: 'Identical', values: { density: 1 } }, { label: 'Much heavier', values: { density: 3 } }],
+    controls: [choice('density', 'Second string', junctionDensities.map(m => `${number(m)} kg/m`))],
+    draw: drawJunction,
+    key: 'r = (c₂ − c₁)/(c₂ + c₁) and t = 2c₂/(c₁ + c₂). Heights are not energies.',
+    places: { lesson: ['physics-reflect-transmit'] }
+  },
+  physPluck: {
+    title: 'Build a plucked string from its modes',
+    prompt: 'Choose where the string is plucked and how many modes to add. Find which modes never appear.',
+    presets: [{ label: 'One fifth, one mode', values: { point: 2, terms: 0 } }, { label: 'One fifth, ten modes', values: { point: 2, terms: 2 } }, { label: 'Middle, forty modes', values: { point: 0, terms: 3 } }],
+    controls: [choice('point', 'Pluck point', pluckPointNames), choice('terms', 'Number of modes', pluckTerms.map(n => `${n}`))],
+    draw: drawPluck,
+    key: 'The corner is the hardest part to build: it needs the short waves.',
+    places: { lesson: ['physics-string-fourier'] }
+  },
+  physWaveGroup: {
+    title: 'Follow a group of waves and one of its crests',
+    prompt: 'Two deep-water waves of 95 m and 105 m add. Step through time and compare the envelope with a crest.',
+    presets: [{ label: 'Start', values: { time: 0 } }, { label: 'After 20 s', values: { time: 2 } }],
+    controls: [choice('time', 'Time', groupTimes.map(t => `${t} s`))],
+    draw: drawGroup,
+    key: 'The group moves at dω/dk, half the crest speed on deep water.',
+    places: { lesson: ['physics-dispersion'] }
   }
 }

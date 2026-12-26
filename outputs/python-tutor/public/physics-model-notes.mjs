@@ -64,6 +64,16 @@ export const physicsModelNotes = {
     check: 'Run the three couplings in the lesson: the transfer time falls from 6.44 s to 0.31 s as the coupling grows.',
     related: ['physics-oscillators', 'physics-damped-motion', 'Compare with a single block on one spring']
   },
+  'physics-reflect-transmit': {
+    title: 'Change the second string, not the pulse',
+    model: 'A 10 mm pulse travels along a 0.2 kg/m string toward a knot. Both strings carry 80 N. Ignore loss and the mass of the knot.',
+    predict: 'For second strings of 0.05, 0.2, 0.8 and 20 kg/m, which way up is the echo, and how much energy comes back?',
+    comparison: { caption: 'The same pulse, four second strings', columns: ['Second string (kg/m)', 'Reflected (mm)', 'Transmitted (mm)', 'Energy back'],
+      rows: [['0.05', '+3.3', '13.3', '11 %'], ['0.2', '0', '10', '0 %'], ['0.8', '−3.3', '6.7', '11 %'], ['20', '−8.2', '1.8', '67 %']] },
+    reason: 'The knot keeps the height and the slope continuous, giving r = (c₂ − c₁)/(c₂ + c₁). A lighter second string is faster, so r is positive; a heavier one is slower, so r is negative. Energy depends only on r², so a factor of four either way reflects the same share.',
+    check: 'Run the grid pulse in the lesson: a heavy second string returns −3.32 mm and passes 6.67 mm.',
+    related: ['physics-wave-interference', 'physics-wave-superpose', 'Compare with two pulses that add on one string']
+  },
   'physics-inertia': {
     title: 'Change the axis and the shape, not the mass',
     model: 'A uniform rod of mass 3 kg and length 1.2 m is spun by a steady 3.6 N·m torque, once about an axis through its centre and once about one end. Both axes are perpendicular to the rod. Treat the rod as thin and ignore friction.',

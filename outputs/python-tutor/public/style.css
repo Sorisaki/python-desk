@@ -208,6 +208,7 @@
 .study-head { stroke: none; }
 .study-zero { fill: none; stroke-width: 2.5; }
 .study-first { stroke: var(--series-model); } .study-head.study-first { fill: var(--series-model); }
+polyline:is([class="study-first"], [class="study-second"]) { fill: none; stroke-width: 2; }
 .study-second { stroke: var(--series-alt); stroke-dasharray: 6 4; } .study-head.study-second { fill: var(--series-alt); stroke-dasharray: none; }
 .study-vector { stroke: var(--series); stroke-width: 4; } .study-head.study-vector { fill: var(--series); }
 .study-scaled { stroke: var(--series-scaled); stroke-dasharray: 2 4; } .study-head.study-scaled { fill: var(--series-scaled); stroke-dasharray: none; }

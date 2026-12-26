@@ -538,5 +538,49 @@ export const physicsNotes = {
       why: 'sin x is smaller than x, so the chain falls below the straight line of a string, and it can never pass 2√(k/m).'
     },
     sources: ['`mit-8.03sc` (coupled oscillators)']
+  },
+  'physics-string-equation': {
+    key: 'A stretched string obeys **μ ∂²y/∂t² = T ∂²y/∂x²**, so waves travel at **c = √(T/μ)**. A shape released from rest splits into two halves moving opposite ways.',
+    terms: [['wave equation', 'acceleration of each piece is proportional to the curvature there'], ['Courant number', 'c Δt/Δx, which must not exceed 1 in a stepping calculation']],
+    pitfall: 'Expecting a released bump to travel one way whole. With no starting velocity it divides equally.',
+    contrast: {
+      bad: '# c = 20 m/s, after 0.03 s:\ny = bump(x - 20 * 0.03)              # "it moves right"',
+      fixed: 'y = (bump(x - 0.6) + bump(x + 0.6)) / 2',
+      why: 'The solution is f(x − ct) + g(x + ct), and zero starting velocity forces f = g = half the shape.'
+    },
+    sources: ['`mit-8.03sc` (Georgi, section 6.1)']
+  },
+  'physics-reflect-transmit': {
+    key: 'At a junction the height and the slope are continuous: **r = (c₂ − c₁)/(c₂ + c₁)**, **t = 2c₂/(c₁ + c₂)**. Energy fractions are r² and (c₁/c₂)t², and they add to 1.',
+    terms: [['reflection factor', 'reflected height divided by incoming height, negative for an inverted echo'], ['matched', 'no change in the medium, so nothing is reflected']],
+    pitfall: 'Treating height fractions as energy fractions. A transmitted pulse can be taller than the incoming one and still carry less energy.',
+    contrast: {
+      bad: '# t = 4/3:\nenergy_onward = t ** 2               # 178 %, impossible',
+      fixed: 'energy_onward = c1 / c2 * t ** 2     # 8/9 when c2 = 2 * c1',
+      why: 'At equal tension the power in a wave is proportional to height² divided by the speed.'
+    },
+    sources: ['`mit-8.03sc` (Georgi, sections 9.1.2–9.1.5)']
+  },
+  'physics-string-fourier': {
+    key: 'A plucked string is a sum of modes with **bₙ = (2/L)∫ y sin(nπx/L) dx**. A mode with a **node at the pluck point is absent**.',
+    terms: [['Fourier coefficient', 'the projection of a shape on one sine mode'], ['harmonic', 'a mode whose frequency is a whole multiple of the lowest']],
+    pitfall: 'Believing the pluck point only changes loudness. It decides which harmonics are present.',
+    contrast: {
+      bad: '# pluck at L/5:\nharmonics = [1, 2, 3, 4, 5, 6]       # "all present"',
+      fixed: 'harmonics = [n for n in range(1, 7) if n % 5 != 0]   # 5 is missing',
+      why: 'sin(nπp/L) is zero when n is a multiple of 5 and p = L/5.'
+    },
+    sources: ['`mit-8.03sc` (Georgi, section 6.2)']
+  },
+  'physics-dispersion': {
+    key: 'Crests move at **ω/k** and a group of waves, with its energy, at **dω/dk**. On deep water the group moves at half the crest speed.',
+    terms: [['phase velocity', 'ω/k, the speed of a single crest'], ['group velocity', 'dω/dk, the speed of the envelope']],
+    pitfall: 'Using the crest speed for the travel time of a wave group in a dispersive medium.',
+    contrast: {
+      bad: '# 100 m swell, 1000 km:\nhours = 1000e3 / 12.49 / 3600        # 22 h',
+      fixed: 'hours = 1000e3 / (12.49 / 2) / 3600   # 44.5 h',
+      why: 'ω = √(gk) gives dω/dk = ω/(2k).'
+    },
+    sources: ['`mit-8.03sc` (Georgi, sections 10.2 and 11.5)']
   }
 }
