@@ -24,6 +24,7 @@ Find the job, then read across. Every maker also opens the card of its craft (`n
 | --- | --- | --- | --- | --- |
 | **Lead** | The whole game: engine, Git, board, final choice, every report to the owner | Opus, high | The game's `BOARD.md` | The owner |
 | **Maker** | A new room, creature or instrument, start to finish | Opus, medium. High if the physics has no settled textbook answer | [One logic, many faces](game-world.md), [levels](game-levels.md) | Physicist, Player |
+| **Puzzle and learning designer** | How understanding becomes play across all places, in ordinary play and learner's mode | Opus, high | [Levels](game-levels.md), `craft puzzles`, `craft "learner's mode"`, the game's `KNOWLEDGE.md` | Physicist, Player |
 | **Specialist** | One craft, or two that touch, in one place, where the ledger says thin, owed or never looked at | Opus, medium, for looks and taste | Its craft card | Auditor · art, or the card with `--for look` |
 | **Landscape artist** | All land that nobody built, across the game: rock, coast, sand, horizon | Opus, high: one cause has to run through everything | [Landscape](game-landscape.md) | Geologist |
 | **3D maker** | Furniture, machines and buildings, where use, joints and measures decide the shape | Astra, high, **on trial**. Opus, medium, where the look decides, and for the final look of anything | The craft card; [tools](agent-tools.md) | Auditor · art for Astra's and Opus's work alike |
@@ -91,9 +92,9 @@ So that no speciality is forgotten, and nobody is hired for show. The owner aske
 **Crafts** are the thirty specialities under the departments. Each has a card in [`crafts.tsv`](game-library/crafts.tsv): what it asks, where to look in the library, and what it must show.
 
 ```sh
-node tools/game-library.mjs craft                                              # all crafts, and when each first speaks
-node tools/game-library.mjs craft architecture --place "Home" --for first      # ready to paste at the top of a brief
-node tools/game-library.mjs owed games/silent-giant/CRAFTS.tsv                  # what is thin, owed or never looked at
+node tools/game-library.mjs craft                                                                 # all crafts, and when each first speaks
+node tools/game-library.mjs craft architecture --place "Home" --for first --game games/silent-giant # brief header: card, sources, ledger, KNOWLEDGE.md, BOARD.md
+node tools/game-library.mjs owed games/silent-giant/CRAFTS.tsv                                    # what is thin, owed or never looked at
 ```
 
 | A craft speaks | When | What it gives |
@@ -135,7 +136,7 @@ One page, in this order. Paste the few lines a helper needs instead of naming lo
 2. **Outcome:** what exists when it is done, what the player feels there, and how it differs from the places around it. For a new place, give its cause, a mood and a situation that the game's other places don't use, and no picture of the answer ([One logic, many faces](game-world.md)).
 3. **Hardest decision:** and who takes it. Say where the helper should be bold, and what small trial shows early whether it works.
 4. **Facts:** the numbers and positions to keep to, and the chapter, desk numbers and name prefix **reserved for it**. It takes no others.
-5. **Board lines:** the output of the board search, pasted in.
+5. **Board lines and game knowledge:** run `node tools/game-library.mjs craft <name> --place "<place>" --game games/<game>` and paste its card, matching `KNOWLEDGE.md` facts/contradictions, and `BOARD.md` search output.
 6. **Read:** at most three files or sections, each with the reason.
 7. **Check:** the commands that must pass.
 8. **Limits:** its own folder; no engine, no commits, no changes to the real tree (reading with `git diff` and `git apply --check` is fine). It keeps a `STATE.md` of ten lines at most: done, in progress, next. So does every thread that leads: a usage limit can stop several at the same moment.
@@ -148,7 +149,7 @@ One page, in this order. Paste the few lines a helper needs instead of naming lo
 - What was checked, with results, and what was not.
 - **Others must know:** new names or numbers taken, and any choice another place has to match. Only this part reaches the board.
 - **For a new place or puzzle:** `trials.md`, the play-through and what the [fresh check](game-library/combining.md#from-idea-to-finished-design) found. If one was skipped, which and why.
-- **Finds:** sources worth passing on, as a `finds.txt` note. The lead [adds them to the library](game-library/MAINTAINING.md#add-what-you-find) with one command.
+- **Finds:** sources worth passing on, as a `finds.txt` note. The lead [adds them to the library](game-library/MAINTAINING.md#add-what-you-find) with one command, distills any game-specific numbers or contradictions into the game's `KNOWLEDGE.md`, and promotes settled contradictions onto `BOARD.md` and `WORLD.md`.
 
 **If the lead takes only part of it,** it runs the check that belongs to the rest again and reads the new log. **If lead and helper disagree,** each says what would prove them wrong, and the cheapest of those tests decides. Where only taste decides, the owner does. **If an agent is cut off** by a usage limit, resume it if the limit returns soon. Otherwise give its folder, `STATE.md` and brief to a new one with the same name.
 
