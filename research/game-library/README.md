@@ -76,4 +76,4 @@ Any worker about to put an asset into the game also reads [How to use this libra
 - [Landforms and geology](landforms.md): 12 entries, 5 KB
 - [Making the music: timing, mixing, treatment and other ways to compose](making-music.md): 41 entries, 15 KB
 - [Worldbuilding: how to build a world, and worlds that show how](worldbuilding.md): 37 entries, 14 KB
-- [Open questions and limits](open-questions.md): 4 KB
+- [Open questions and limits](open-questions.md): 3 KB
