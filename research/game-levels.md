@@ -41,8 +41,8 @@ Do the smallest thing that teaches you something about the player, and do it soo
 
 - Teach where nothing threatens. Danger, hurry and forced choices use up the attention that learning needs.
 - One idea grows in four beats: meet it safely, use it a little further, meet it turned round, bring it home. The third beat is where the surprise lives.
-- Show that trying is allowed, and make failing cheap. Across 53 studies, letting learners try a problem before formal explanation beats instruction-first (Sinha and Kapur, 2021), and paired contrasting cases help learners invent the right quantity before seeing a formula (Brahmia and others, 2017).
-- Remove on-screen chrome cautiously: dropping non-diegetic HUD elements deepens involvement for experienced players, while first-time guidance still needs quiet world cues or brief key prompts (Iacovides and others, 2015).
+- Show that trying is allowed, and make failing cheap. Across 53 studies, letting learners try a problem before formal explanation beats instruction-first on average, though not for the youngest pupils, grades two to five (Sinha and Kapur, 2021), and paired contrasting cases help learners invent the right quantity before seeing a formula (Brahmia and others, 2017).
+- Remove on-screen chrome cautiously: dropping non-diegetic HUD elements deepened involvement for expert players (Iacovides and others, 2015). The abstract claims nothing for newcomers, so watch some of them play without it.
 - An idea that nothing later needs is cut.
 - **A great finish is an easy puzzle with time pressure and drama.** Portal's makers dropped three busier endings after watching people play them, and the easy one worked. The hard thinking comes before.
 

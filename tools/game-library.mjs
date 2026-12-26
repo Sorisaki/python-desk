@@ -284,7 +284,9 @@ function printGameContext(gameArg, c, place) {
       if (/^##\s+Contradictions/i.test(line)) { inContra = true; continue }
       if (inContra && /^##\s+/.test(line)) break
       const m = inContra && line.match(/^\d+\.\s+\*\*(.+?)\*\*/)
-      if (m) contradictions.push(m[1])
+      if (m) contradictions.push({ what: m[1], settled: false })
+      // A line under the point that begins "**Settled" closes it, so an old finding isn't handed on as an open order.
+      else if (contradictions.length && /^\s+\*\*Settled\b/.test(line)) contradictions.at(-1).settled = true
     }
     const sections = []
     let cur = null
@@ -296,7 +298,8 @@ function printGameContext(gameArg, c, place) {
     }
     const matched = sections.filter((s) => tokens(s.head.replace(/\(.*?\)/g, '')).some((w) => want.has(w)))
     console.log(`\nGame knowledge (${join(gameArg, 'KNOWLEDGE.md').replaceAll('\\', '/')}):`)
-    if (contradictions.length) console.log(`- Check contradictions first (${contradictions.length}): ${contradictions.join('; ')}`)
+    const open = contradictions.filter((c) => !c.settled), settled = contradictions.length - open.length
+    if (contradictions.length) console.log(`- Check contradictions first (${open.length} open${settled ? `, ${settled} settled` : ''}): ${open.map((c) => c.what).join('; ') || 'none open'}`)
     if (matched.length) {
       for (const s of matched) {
         console.log(`- ${s.head}`)
