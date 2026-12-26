@@ -61,6 +61,8 @@ Many of these traditions belong to living communities. Use the published ideas, 
 | Gamelan tuning (Java and Bali) | Sound | Bronze orchestras in sléndro and pélog scales that fit no Western tuning, and paired instruments tuned to beat against each other. | [Bill Alves on gamelan tuning](https://pages.hmc.edu/alves/pleng.html) | Study |
 | Cheomseongdae, Gyeongju (Korea) | Places | A 7th-century stone bottle-shaped observatory, among the oldest standing in East Asia. | [World History Encyclopedia](https://www.worldhistory.org/Cheomseongdae) | Study |
 | Bun Bang Fai rocket festival (Isaan, Thailand) | Lore, machines | Villages build rockets up to 7 m long, with a tail of about 10 m that steers like a ship's rudder, and send them up to ask for rain. | [Thailand Foundation](https://thailandfoundation.or.th/th/isaan-rocket-festival-an-ancient-promise-of-rain/) | Study; living tradition |
+| Noh stage acoustic resonance jars and eye-fixing column (Japan) | Sound, places | Empty clay jars placed beneath traditional hinoki cypress Noh stages resonate with footsteps, drums and chorus, while the metsuke-bashira column gives masked performers a steady spatial anchor. | [the-noh.com](https://www.the-noh.com/en/world/stage.html) | Study; living tradition |
+| Mizhavu and edaykka ensemble synchronization in Kutiyattam (Kerala, India) | Sound | Documents how percussionists behind the actor synchronize beats tightly to gestures and why narrow-timbre copper-jar drums grow repetitive over long recitals unless paired with pitch-bending edaykka. | [Sahapedia](http://www.sahapedia.org/mizhavu-and-other-musical-instruments-kutiyattam) | Study; living tradition, sacred, don't copy |
 
 **Central Asia and Siberia**
 
