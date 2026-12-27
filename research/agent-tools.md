@@ -23,6 +23,8 @@ The best version of the game decides the tools, not the shortest list. If softwa
 
 All inside the game's folder; its `README.md` has the details. Only the lead runs the engine, one run at a time.
 
+For graphics, use [The view in play](game-levels.md#the-view-in-play) to choose the comparison. Check the dated inventory below against the current project, runtime overrides and the lead's capture before proposing a switch. For sound, pair the measurements with [listening in play](game-music.md#reviewing).
+
 | Need | Use |
 | --- | --- |
 | Is the physics right? | `bash Tests/all.sh`: the rules in plain C++, without the engine |

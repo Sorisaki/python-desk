@@ -1,6 +1,10 @@
 # Making music for a game, and reviewing it
 
-A start page for whoever composes, produces, mixes or reviews. It should get you from an idea to a sound in a minute and stop you from relearning what others found out the hard way. It doesn't tell you what to write. Everything here serves the place, the play and the feeling the game is after, and any habit below may be broken on purpose.
+For whoever composes, makes effects, mixes or reviews. Follow the game's score and physical rules. The musical techniques are choices. Originality, permissions and honest checks apply even to a sketch.
+
+**The Silent Giant.** The owner chose Astra (high) to lead music and sound together. Keep the existing `Audio/` workshop, MIDI and sample setup. For effects and ambience go straight to [Round the listener](#round-the-listener) and [Woven into the game](#woven-into-the-game). Gemini Neon (high) [reviews placement](#reviewing). A person on headphones still judges stereo and spatial sound.
+
+**Before writing or sampling.** Write original music. Never recreate a recognisable part of protected music in any form, including MIDI or a changed arrangement. Learn how a tradition works from its practitioners, name it and respect its limits. Leave out sacred or restricted material. Check each sound's [licence and credit](game-library/README.md#how-to-use-this-library), including individual samples. Study recordings stay out of the game.
 
 **Where to look:** [Instruments of the world](game-library/instruments.md) starts from the sound you need. [Music theory](game-library/music-theory.md) has tunings, modes and rhythm cycles. [Making the music](game-library/making-music.md) has timing, mixing, treatments and other people's ways of building a piece. [World traditions](game-library/world-traditions.md) holds interlocking and regional instruments (such as Andean *siku*, Ainu *tonkori*, Māori *taonga pūoro*, and RomArchive *Muzika*), and [Biomes and phenomena](game-library/biomes-phenomena.md) holds physical acoustics (thin-air Mars attenuation and pressure-scaled Minnaert bubbles). The game's own music page and `KNOWLEDGE.md` say what holds in that world, and what tools it has.
 
@@ -8,11 +12,13 @@ A start page for whoever composes, produces, mixes or reviews. It should get you
 
 1. **Stand in the place.** What is it made of, what moves there and how fast, what does the player do, what do the light and the people say? Talk with whoever builds and lights it. A cause in the world, such as a tide or a pressure, should be felt in sound, light and movement together, not decorated three times.
 2. **Find one idea** you can hum, tap or say in a sentence, and one odd thing nobody else would have done. Look at an instrument and a way of building a piece that you have never used, then take what serves best, an old friend included.
-3. **Sketch ten to thirty seconds** and listen, or have it listened to. Make two or three that differ in kind, and throw most away. Don't polish a sketch.
-4. **Write the parts so that they need little mixing.** Give each its own register, moment and place. Decide who leads, and let the others lean back. If two parts fight, take one out before you reach for a knob.
+3. **Sketch ten to thirty seconds** and listen, or have it listened to. Make two or three that differ in kind before committing. Don't polish a sketch. Develop the strongest into a complete passage. What builds, turns and releases even if the player stands still? Listen through the whole arc before looping it.
+4. **Write the parts so that they need little mixing.** Give each its own register, moment and place. Decide who leads, and let the others lean back. If two parts fight, change the arrangement before reaching for EQ or compression.
 5. **Make it breathe** (below). Then **mix**, then **master**, in that order. A fault goes back to the step it came from.
 6. **Build it for the game:** stems that add up to the mix, tails that ring across the loop's join, a chart of beats, chords and good moments to leave, so that the game can start, answer and change the music in time.
 7. **Fresh ears.** Someone who didn't write it goes through the [review sheet](#reviewing). Fix, then ask someone new.
+
+**Ways to develop an idea.** Let a familiar motif return in a new role. Try counterpoint or modal interchange with clear voice leading to change its feeling. A machine's cycle might suggest a rhythm that shifts against another pulse or metre. Its resonances might colour an acoustic or electronic voice, or suggest spectral harmony, just intonation or microtonal inflections. Keep the connection only if it works by ear without the explanation.
 
 ## A workshop where an idea is heard in a minute
 
@@ -36,7 +42,7 @@ A finished piece leaves the workshop as a mix, its stems with their tails, and a
 - **Players have habits:** a small lean that returns every bar or two, the same each time. A groove can hold several at once, one player straight, one swung, one dragging, as long as each is faithful to its own. ([Räsänen](https://doi.org/10.1371/journal.pone.0127902), [Hein on Dilla](https://ethanhein.substack.com/p/dilla-time))
 - **Keep the drums steady among themselves,** and the busier the music, the less looseness it bears. ([Senn](https://www.frontiersin.org/articles/10.3389/fpsyg.2017.01709/full))
 - **Phrases arch.** Press on a little into the end, settle on the first beat, let one voice speak while others make room, and stop sometimes. A bar where everybody drops out is worth more than another layer.
-- **Never the same stroke twice.** Several takes, changing force, real breaths, slides and releases.
+- **Never the same stroke twice.** Choose articulations for the phrase, vary force and rotate takes (round robin) where available. Leave real breaths, slides and releases.
 - **Funk is mostly gaps.** A bass that leaves the beat after the first one empty, dry muted answers, and patience.
 
 ## Mixing
@@ -70,16 +76,16 @@ Surround is worth having where a direction *means* something, and it isn't free.
 - **Ask what the player listens on.** A head model is for headphones only. Loudspeakers need ordinary panning, over as many as there are. Offer both, and make sure that one is never fed to the other.
 - **Never hide a clue in direction alone.** Many will play in stereo, and some hear with one ear.
 
-To decide for a piece, render it three ways (stereo, only the place round you, everybody round you), match the loudness, and let someone listen on headphones without knowing which is which.
+If testing a departure from that decision, render it three ways (stereo, only the place round you, everybody round you), match the loudness, and let someone listen on headphones without knowing which is which.
 
 ## Woven into the game
 
+- If the scene changes gradually, try bringing compatible stems in and out (vertical reorchestration). For a distinct turn, try choosing the next phrase at a shared exit beat (horizontal resequencing). Check the outgoing tail against the incoming harmony in either case.
 - The player's own sound comes at once. The music answers on its next beat, in its present chord. Machines and bells share the key.
 - Change by carrying something across: a held note, the pulse, the sound of the place. A bare crossfade between two pieces is the last choice.
 - Start everything that must be together from the engine's musical clock (Quartz in Unreal). Keep the *decisions*, what plays and when it may change, in plain code that can be tested without the engine.
-- Not always a tune. Silence, and a place's own sound tuned to the music, are part of the score.
+- Let a sounding object in the world carry a phrase, or leave silence where the player needs to think or hear a physical clue. Try MetaSounds when a changing simulation value needs to shape the sound live.
 - Each touch must tell the player something true or let them feel what they did. If taking it out loses neither, take it out.
-- Learn how a tradition builds music; don't take its songs. Nothing sacred, nothing worn as a costume. Credit every recording, and check its licence before it goes in.
 
 ## What an agent can and can't judge
 
@@ -92,6 +98,8 @@ Tools can measure timing, tuning, clicks, loudness, balance, width, mono loss an
 3. Leave the verdict to a person on headphones, and write "sound stage: not heard" in the review until then.
 
 ## Reviewing
+
+**Use the render in play.** The lead alone runs Unreal and supplies [the recording](agent-tools.md#what-the-game-already-has). Repeat a walk, stop, turn and retrace it. Compare the same events across versions, including a loop and changes just before and after a beat. Check when each source enters, where it stands and how far it carries. Distinguish what the map or code predicts from what the [mono listener](#what-an-agent-can-and-cant-judge) heard, what was measured and what a person confirmed. Mark missing evidence unverified.
 
 For whoever listens: an agent that can hear, the composer going back over their own work, or the owner. Go through every heading. "Nothing to say" is an answer, a heading left out is not. A review that only says whether you like it can't be used.
 

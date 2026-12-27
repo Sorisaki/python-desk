@@ -31,6 +31,8 @@ What the physics sets, it sets: how a hall echoes, how thick air slows a jump. E
 
 ## Seeing it with other eyes
 
+For work on the look or sound of a playable place, take the relevant part of [The view in play](game-levels.md#the-view-in-play) or [the music and sound guide](game-music.md) into the brief. Run the same craft card with `--for look` for the independent check. Keep the intended answer and the comparison key with the lead.
+
 - **One pair of eyes** sees every place, not to make them alike, but to notice when two are. That is the lead.
 - **When a place can be walked:** a new agent that has read nothing gets a few frames from just before the entrance. *What lies ahead? Why do you think so? What would you try?* It has to name something true that the place is really sending out. A marked surprise is asked about inside instead.
 - **At each milestone:** a person who doesn't know the game plays while we watch and say nothing. Pictures can't show an unfair jump or a dull walk.

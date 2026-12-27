@@ -11,7 +11,21 @@ Do the smallest thing that teaches you something about the player, and do it soo
 3. **Grey blocks, playable.** True sizes, true physics, plain lights, no art. Everything the player must read has to be readable already.
 4. **An automatic player** tries the right way, the sensible wrong ways and random ones. It proves that the place *can* be won, and that wrong ideas lose. It proves nothing about people.
 5. **People play. We keep quiet.** See *Watching*. Fix the worst thing, and watch again. The place is finished when it no longer hurts to watch.
-6. **Then its look, sound and creatures,** and one more watching, because light and detail change where people look.
+6. **Then its [look](#the-view-in-play), [sound](game-music.md) and creatures,** and one more watching, because light and detail change where people look.
+
+## The view in play
+
+**Lead and Maker.** For the first polish pass in The Silent Giant, pick one playable stretch from a reveal to a puzzle response. Keep its physics, route and local direction (`LOOK.md`) intact. What makes it recognisable even in silhouette? Put a familiar measure in the foreground, frame the action in the middle distance or let a far landmark appear as you turn. Keep the walk as a benchmark for quality and cost. Let the next place choose its own palette.
+
+**Specialists and Lighter.** Start with the fault you can see from the path. Try [native tools](agent-tools.md#the-rule-get-the-tool) first. The techniques below are options. Check the [rights and credits](game-library/README.md#how-to-use-this-library) of every imported asset.
+
+- **Form before finish.** Follow the [history of the land](game-landscape.md#shaping-a-landscape) from skyline to ledge to chip. Where rock meets water, carry cracks down through the waterline and collect sediment where the flow slackens. Fix the contour and contact in geometry before blending the join. Try Blender Geometry Nodes for related shapes, baked normals or displacement for relief.
+- **Surfaces.** Layer PBR maps at the scale of the material. Let the same wear or wetting change colour, roughness and fine relief as the substance warrants. Try decals for isolated marks or runtime virtual textures for ground contact. Look for repeating stock patterns at walking distance.
+- **Light and motion.** Trace shadows and reflections back to their sources. Check softness against apparent source size and exposure on both sides of a threshold. Where would mist collect, what depth does it reveal, what clue does it hide? Let the simulated flow carry Niagara particles where they make a force legible. Keep filmic grading restrained. Cut bloom and busy detail that compete with the interaction.
+
+**Before accepting a change.** Only the lead runs Unreal, one run at a time. For The Silent Giant use the [project checks](agent-tools.md#what-the-game-already-has) for physics, Tour and Studio. Match before and after at player height on approach, at the decision and during the response. Repeat the same camera move and settings. On target hardware report GPU frame time in ms for both runs with GPU, resolution and quality. Check moving edges, reflections and shadows for shimmer, trails or popping.
+
+Give a fresh reviewer the unlabelled views and clips before the design. Ask where the eye goes, what to try and what changed in response. Report faults by view or second. [Watch a new player](#watching) when readability is at stake. Separate what was seen, measured or done by a player and mark missing checks unverified.
 
 ## What a good place does
 
